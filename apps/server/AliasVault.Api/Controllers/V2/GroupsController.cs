@@ -37,9 +37,9 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="timeProvider">Time provider.</param>
 /// <param name="cache">Memory cache holding the server's SRP ephemeral between the delete initiate and confirm calls.</param>
 /// <param name="authLoggingService">Auth logging service, recording shared manifest creation and the master password checks guarding deletion.</param>
-/// <param name="accountFingerprintLookupRateLimit">Limits how many account fingerprints a caller may look up.</param>
+/// <param name="accountLookupRateLimit">Limits how many accounts a caller may look up, shared with the username checks.</param>
 [ApiVersion("2")]
-public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountFingerprintLookupRateLimitService accountFingerprintLookupRateLimit) : AuthenticatedRequestController(userManager)
+public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountLookupRateLimitService accountLookupRateLimit) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
     /// Get the overview of the caller's shared groups and the access offers awaiting their answer.
@@ -178,7 +178,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        if (!accountFingerprintLookupRateLimit.TryConsume(me.Id))
+        if (!accountLookupRateLimit.TryConsume(me.Id))
         {
             return ApiError.Result(ApiErrorCode.RATE_LIMIT_EXCEEDED, 429);
         }
