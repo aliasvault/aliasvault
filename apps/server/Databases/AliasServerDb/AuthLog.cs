@@ -101,6 +101,7 @@ public enum AuthFailureReason
 [Index(nameof(EventType), Name = "IX_EventType")]
 [Index(nameof(Username), nameof(Timestamp), IsDescending = new[] { false, true }, Name = "IX_Username_Timestamp")]
 [Index(nameof(Username), nameof(IsSuccess), nameof(Timestamp), IsDescending = new[] { false, false, true }, Name = "IX_Username_IsSuccess_Timestamp")]
+[Index(nameof(UserId), Name = "IX_AuthLogs_UserId")]
 public class AuthLog
 {
     /// <summary>
@@ -136,6 +137,12 @@ public class AuthLog
     [Required]
     [MaxLength(UsernameMaxLength)]
     public string Username { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the id of the account the username belonged to when the event was logged; null when no account had it.
+    /// </summary>
+    [MaxLength(255)]
+    public string? UserId { get; set; }
 
     /// <summary>
     /// Gets or sets the type of authentication event (e.g., Login, Logout, FailedLogin).
