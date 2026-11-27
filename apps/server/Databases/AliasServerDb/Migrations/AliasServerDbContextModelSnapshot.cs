@@ -17,7 +17,7 @@ namespace AliasServerDb.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Proxies:ChangeTracking", false)
                 .HasAnnotation("Proxies:CheckEquality", false)
                 .HasAnnotation("Proxies:LazyLoading", true)
@@ -266,12 +266,18 @@ namespace AliasServerDb.Migrations
                     b.Property<DateTime>("Timestamp")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("UserId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex(new[] { "UserId" }, "IX_AuthLogs_UserId");
 
                     b.HasIndex(new[] { "EventType" }, "IX_EventType");
 
@@ -1255,6 +1261,42 @@ namespace AliasServerDb.Migrations
                         .HasDatabaseName("IX_UserUnlockMethodsHistory_UserId_Type_ArchivedAt");
 
                     b.ToTable("UserUnlockMethodsHistory", (string)null);
+                });
+
+            modelBuilder.Entity("AliasServerDb.UsernameHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ChangedByAdmin")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NewUsername")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("OldUsername")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "OldUsername" }, "IX_UsernameHistory_OldUsername");
+
+                    b.HasIndex(new[] { "UserId", "ChangedAt" }, "IX_UsernameHistory_UserId_ChangedAt");
+
+                    b.ToTable("UsernameHistory");
                 });
 
             modelBuilder.Entity("AliasServerDb.VaultBlobObject", b =>
