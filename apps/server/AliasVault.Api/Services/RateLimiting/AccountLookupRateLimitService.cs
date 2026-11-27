@@ -1,5 +1,5 @@
 //-----------------------------------------------------------------------
-// <copyright file="AccountFingerprintLookupRateLimitService.cs" company="aliasvault">
+// <copyright file="AccountLookupRateLimitService.cs" company="aliasvault">
 // Copyright (c) aliasvault. All rights reserved.
 // Licensed under the AGPLv3 license. See LICENSE.md file in the project root for full license information.
 // </copyright>
@@ -11,14 +11,15 @@ using System;
 using System.Threading.RateLimiting;
 
 /// <summary>
-/// In-memory per-user limit on account fingerprint lookups, so a caller cannot probe the fingerprint space for accounts.
+/// In-memory per-user limit on lookups that tell whether an account exists (account fingerprints, usernames), so an account
+/// cannot be used to probe for others. All such lookups share one allowance per user.
 /// </summary>
-public sealed class AccountFingerprintLookupRateLimitService : IDisposable
+public sealed class AccountLookupRateLimitService : IDisposable
 {
     /// <summary>
-    /// Lookups a user can make in a burst.
+    /// Lookups a user can make in a burst: room for setting up sharing and a username change in one session.
     /// </summary>
-    public const int BurstLimit = 10;
+    public const int BurstLimit = 20;
 
     /// <summary>
     /// How often a user gets one more lookup, which caps the sustained rate at 10 per hour.
