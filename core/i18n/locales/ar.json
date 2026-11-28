@@ -1264,12 +1264,12 @@
     "credentialAutofill": "الملء التلقائي لبيانات الاعتماد",
     "credentialAutofillDescription": "إظهار نافذة الملء التلقائي عند اكتشاف حقول اسم المستخدم/كلمة المرور",
     "credentialExchange": {
-      "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
-      "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
-      "importTitle": "Import from another app",
-      "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
-      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+      "description": "انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.",
+      "exportTitle": "تصدير إلى تطبيق آخر",
+      "importInstructionsIos": "افتح التطبيق الذي تريد الاستيراد منه، على سبيل المثال iOS Passwords، ثم اختر \"Export Data to Another App\" وحدد AliasVault. وسيفتح AliasVault بعد ذلك لتتمكن من مراجعة العناصر قبل حفظها.",
+      "importTitle": "استيراد من تطبيق آخر",
+      "summaryCustomFields": "تم حفظ {{count}} عنصرًا من نوع لا يتوفر في AliasVault كحقول مخصصة.",
+      "summaryUnsupported": "تم تخطي {{count}} من بيانات الاعتماد التي لا يمكن تخزينها في AliasVault."
     },
     "customApiUrl": "رابط API",
     "dark": "داكن",
@@ -1278,7 +1278,7 @@
     "disabledSitesDescription": "المواقع التي لن تظهر فيها نافذة الملء التلقائي.",
     "exportConfirmTitle": "تصدير الخزنة",
     "exportSectionTitle": "تصدير",
-    "exportToFileTitle": "Export to file",
+    "exportToFileTitle": "تصدير إلى ملف",
     "exportWarning": "تحذير: تصدير خزنتك إلى ملف غير مشفر سيكشف جميع كلمات المرور والمعلومات الحساسة الخاصة بك كنص عادي. لا تفعل ذلك إلا على أجهزة موثوقة وتأكد من:\n\n• تخزين الملف المُصدَّر في مكان آمن\n• حذف الملف عندما لا تعد بحاجة إليه\n• عدم مشاركة الملف المُصدَّر مع الآخرين أبدًا\n\nهل أنت متأكد أنك تريد متابعة التصدير؟",
     "general": {
       "aliasGenerationAgeRangeDescription": "عيّن نطاق العمر الافتراضي لتوليد هويات جديدة. يؤثر هذا على تاريخ الميلاد المعيَّن للهوية المولّدة.",
@@ -1324,9 +1324,9 @@
       "languageDescription": "عيّن اللغة التي ستُستخدم عند توليد هويات جديدة."
     },
     "importExport": "استيراد / تصدير",
-    "importFromFileTitle": "Import from file",
+    "importFromFileTitle": "استيراد من ملف",
     "importSectionTitle": "استيراد",
-    "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
+    "importWebNote": "لاستيراد كلمات المرور من ملف، يرجى استخدام تطبيق ويب AliasVault.",
     "iosAutofillSettings": {
       "headerText": "يمكنك تهيئة AliasVault لتوفير وظيفة الملء التلقائي الأصلية لكلمات المرور ومفاتيح المرور في iOS. اتبع التعليمات أدناه لتفعيلها.",
       "openIosSettings": "فتح إعدادات iOS",
@@ -1538,7 +1538,7 @@
     "selectLanguage": "اختيار اللغة",
     "serverConfiguration": "تهيئة الخادم",
     "serverUrl": "رابط الخادم",
-    "serverUrlHint": "The address of your self-hosted AliasVault instance",
+    "serverUrlHint": "عنوان نسخة AliasVault المستضافة ذاتيًا الخاصة بك",
     "serverVersion": "إصدار الخادم",
     "sessionsAndLogs": "الجلسات والسجلات",
     "sessionsAndLogsDescription": "اعرف أين سجّلت الدخول وراجع محاولات تسجيل الدخول الأخيرة.",
@@ -1596,8 +1596,8 @@
     "useDefault": "استخدام الافتراضي",
     "validation": {
       "apiUrlInvalid": "يرجى إدخال رابط API صحيح",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "يرجى إدخال رابط خادم صالح",
+      "serverUrlRequired": "رابط الخادم مطلوب"
     },
     "vaultUnlock": "طريقة فتح قفل الخزنة",
     "vaultUnlockSettings": {
