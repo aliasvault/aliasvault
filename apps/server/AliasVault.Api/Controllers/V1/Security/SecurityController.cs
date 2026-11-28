@@ -99,7 +99,7 @@ public class SecurityController(IAliasServerDbContextFactory dbContextFactory, U
         await using var context = await dbContextFactory.CreateDbContextAsync();
 
         var authLogs = await context.AuthLogs
-            .Where(x => x.Username == user.UserName)
+            .Where(x => x.UserId == user.Id)
             .Where(x => x.Timestamp >= user.CreatedAt)
             .Where(x => x.EventType != AuthEventType.TokenRefresh)
             .OrderByDescending(x => x.Timestamp)

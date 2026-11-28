@@ -87,28 +87,28 @@
     {
         await using var dbContext = await DbContextFactory.CreateDbContextAsync();
 
-        // Get all active users for the period
+        // Active users for the period, counted per account (admin logins carry no user id).
         var activeUsers = await dbContext.AuthLogs
-            .Where(l => l.Timestamp >= since && l.IsSuccess && l.Username != "admin")
-            .Select(l => l.Username)
+            .Where(l => l.Timestamp >= since && l.IsSuccess && l.UserId != null)
+            .Select(l => l.UserId)
             .Distinct()
-            .ToListAsync();
+            .CountAsync();
 
-        // Get returning users (those who have activity at least 24h after registration
+        // Returning users: activity at least 24h after registration.
         var returningUsers = await dbContext.AuthLogs
-            .Where(l => l.Timestamp >= since && l.IsSuccess && l.Username != "admin")
+            .Where(l => l.Timestamp >= since && l.IsSuccess && l.UserId != null)
             .Join(
                 dbContext.AliasVaultUsers,
-                log => log.Username,
-                user => user.UserName,
+                log => log.UserId,
+                user => user.Id,
                 (log, user) => new { log, user }
             )
             .Where(x => x.log.Timestamp >= x.user.CreatedAt.AddHours(24))
-            .Select(x => x.log.Username)
+            .Select(x => x.log.UserId)
             .Distinct()
-            .ToListAsync();
+            .CountAsync();
 
-        return (activeUsers.Count, returningUsers.Count);
+        return (activeUsers, returningUsers);
     }
 
     private sealed class UserStatistics
