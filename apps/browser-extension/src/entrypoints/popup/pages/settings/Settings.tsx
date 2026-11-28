@@ -164,7 +164,7 @@ const Settings: React.FC = () => {
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden divide-y divide-gray-200 dark:divide-gray-700">
             <div className="p-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-3 min-w-0">
                   <div className="flex-shrink-0">
                     <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
                       <span className="text-primary-600 dark:text-primary-400 text-lg font-medium">
@@ -172,10 +172,21 @@ const Settings: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <div>
-                    <p className="text font-medium text-gray-900 dark:text-white">
-                      {app.username}
-                    </p>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1 min-w-0">
+                      <p className="text font-medium text-gray-900 dark:text-white truncate">
+                        {app.username}
+                      </p>
+                      <button
+                        id="change-username-button"
+                        type="button"
+                        onClick={() => navigate('/settings/security/change-username')}
+                        title={t('settings.securitySettings.changeUsername.title')}
+                        className="flex-shrink-0 p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
+                      >
+                        <Icon name="pencil" className="w-4 h-4" aria-label={t('settings.securitySettings.changeUsername.title')} />
+                      </button>
+                    </div>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       {t('common.loggedIn')}
                     </p>
