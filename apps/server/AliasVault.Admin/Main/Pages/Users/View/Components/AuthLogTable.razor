@@ -2,7 +2,7 @@
 @using AliasVault.Shared.Models.Enums
 
 <div class="mb-4 mt-3">
-    <LinkButton Color="primary" Href="@($"logging/auth?search={Uri.EscapeDataString(Username)}")" Text="View all auth logs for this user" />
+    <LinkButton Color="primary" Href="@($"logging/auth?search={Uri.EscapeDataString("user:" + UserId)}")" Text="View all auth logs for this user" />
 </div>
 
 @if (AuthLogList.Any())
@@ -45,10 +45,10 @@ else
 
 @code {
     /// <summary>
-    /// Gets or sets the username for linking to full auth logs.
+    /// Gets or sets the user id for linking to full auth logs.
     /// </summary>
     [Parameter]
-    public string Username { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets the list of auth logs to display (should be limited to recent logs).

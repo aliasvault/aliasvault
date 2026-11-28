@@ -66,8 +66,10 @@ else
                     <SortableTableColumn>@log.Timestamp.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
                     <SortableTableColumn>
                         @{
-                            var userInfo = UserLookup.GetValueOrDefault(log.Username)
-                                           ?? new UserDisplay { UserName = log.Username };
+                            var account = log.UserId is null ? null : UserLookup.GetValueOrDefault(log.UserId);
+                            var userInfo = account is null
+                                ? new UserDisplay { UserName = log.Username }
+                                : new UserDisplay { UserId = account.UserId, UserName = log.Username, Blocked = account.Blocked };
                         }
                         <UserNameDisplay User="@userInfo" />
                     </SortableTableColumn>
@@ -248,6 +250,12 @@ else
                         query = query.Where(x => EF.Functions.Like((x.Client ?? string.Empty).ToLower(), "%" + clientSearchTerm.ToLower() + "%"));
                     }
                 }
+                else if (SearchTerm.StartsWith("user:", StringComparison.OrdinalIgnoreCase))
+                {
+                    // "user:<id>" lists the logs of one account, including those under its previous usernames.
+                    var userId = SearchTerm.Substring(5).Trim();
+                    query = query.Where(x => x.UserId == userId);
+                }
                 else
                 {
                     var searchTerm = SearchTerm.Trim().ToLower();
@@ -278,9 +286,9 @@ else
                     return;
                 }
 
-                // Group by username and take the latest entry for each username
+                // Latest entry per account (rows of unknown usernames per username)
                 var uniqueLogs = allLogs
-                    .GroupBy(x => x.Username)
+                    .GroupBy(x => x.UserId ?? "name:" + x.Username)
                     .Select(g => g.OrderByDescending(x => x.Timestamp).First())
                     .ToList();
 
@@ -305,18 +313,11 @@ else
                 }
             }
 
-            // Create user lookup dictionary for the current page
-            var usernames = LogList.Select(x => x.Username).Distinct().Where(x => !string.IsNullOrEmpty(x)).ToList();
-            var users = await dbContext.AliasVaultUsers
-                .Where(u => u.UserName != null && usernames.Contains(u.UserName))
-                .Select(u => new { u.UserName, u.Id, u.Blocked })
-                .ToListAsync(cancellationToken);
-
-            UserLookup = users
-                .Where(u => u.UserName != null)
-                .ToDictionary(
-                    u => u.UserName!,
-                    u => new UserDisplay { UserId = u.Id, UserName = u.UserName, Blocked = u.Blocked });
+            // Look up the accounts of the rows on this page by user id, so rows under a previous username still link to the account.
+            var userIds = LogList.Where(x => x.UserId != null).Select(x => x.UserId!).Distinct().ToList();
+            UserLookup = await dbContext.AliasVaultUsers
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => new UserDisplay { UserId = u.Id, UserName = u.UserName, Blocked = u.Blocked }, cancellationToken);
 
             IsLoading = false;
             IsInitialized = true;
