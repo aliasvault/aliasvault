@@ -36,9 +36,10 @@ export type TestUser = {
 
 /**
  * Register an account via the API, skipping the setup wizard. The first login writes its empty vault.
+ * @param apiUrl - the API root URL
+ * @param username - the username to register, a random one by default
  */
-export async function createTestUser(apiUrl: string): Promise<TestUser> {
-  const username = generateTestUsername();
+export async function createTestUser(apiUrl: string, username = generateTestUsername()): Promise<TestUser> {
   const baseUrl = WebApiService.versionedBaseUrl(apiUrl);
   const api = {
     /**
