@@ -1,0 +1,61 @@
+@using AliasVault.Admin.Main.Components.Tables
+
+@if (UsernameChanges.Count == 0)
+{
+    <p class="text-sm text-gray-500 dark:text-gray-400">
+        No username changes found.
+    </p>
+}
+else
+{
+    <SortableTable Columns="@_usernameChangeTableColumns" SortColumn="@SortColumn" SortDirection="@SortDirection" OnSortChanged="HandleSortChanged">
+        @foreach (var change in SortedUsernameChanges)
+        {
+            <SortableTableRow>
+                <SortableTableColumn IsPrimary="true">@change.ChangedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                <SortableTableColumn>@change.OldUsername</SortableTableColumn>
+                <SortableTableColumn>@change.NewUsername</SortableTableColumn>
+                <SortableTableColumn>@(change.ChangedByAdmin ? "Admin" : "User")</SortableTableColumn>
+            </SortableTableRow>
+        }
+    </SortableTable>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the username changes of the user.
+    /// </summary>
+    [Parameter]
+    public List<UserNameChangeHistory> UsernameChanges { get; set; } = [];
+
+    private string SortColumn { get; set; } = "ChangedAt";
+    private SortDirection SortDirection { get; set; } = SortDirection.Descending;
+
+    private readonly List<TableColumn> _usernameChangeTableColumns = [
+        new TableColumn { Title = "Changed at (UTC)", PropertyName = "ChangedAt" },
+        new TableColumn { Title = "Old username", PropertyName = "OldUsername" },
+        new TableColumn { Title = "New username", PropertyName = "NewUsername" },
+        new TableColumn { Title = "Changed by", PropertyName = "ChangedByAdmin" },
+    ];
+
+    private IEnumerable<UserNameChangeHistory> SortedUsernameChanges => SortList(UsernameChanges, SortColumn, SortDirection);
+
+    private void HandleSortChanged((string column, SortDirection direction) sort)
+    {
+        SortColumn = sort.column;
+        SortDirection = sort.direction;
+        StateHasChanged();
+    }
+
+    private static IEnumerable<UserNameChangeHistory> SortList(List<UserNameChangeHistory> changes, string sortColumn, SortDirection sortDirection)
+    {
+        return sortColumn switch
+        {
+            "ChangedAt" => SortableTable.SortListByProperty(changes, c => c.ChangedAt, sortDirection),
+            "OldUsername" => SortableTable.SortListByProperty(changes, c => c.OldUsername, sortDirection),
+            "NewUsername" => SortableTable.SortListByProperty(changes, c => c.NewUsername, sortDirection),
+            "ChangedByAdmin" => SortableTable.SortListByProperty(changes, c => c.ChangedByAdmin, sortDirection),
+            _ => changes
+        };
+    }
+}
