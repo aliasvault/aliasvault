@@ -181,7 +181,7 @@ const ChangeUsernameSettings: React.FC = () => {
                 <input id="acknowledge-username-change" type="checkbox" className="mt-0.5" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} />
                 <span>{t('common.understandAllOfTheAbove')}</span>
               </label>
-              <FormInput id="change-username-password" type="password" label={t('auth.masterPassword')} value={password} onChange={setPassword} autoComplete="current-password" />
+              <FormInput id="change-username-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
               <Button type="submit" disabled={!canChange}>{t('settings.securitySettings.changeUsername.title')}</Button>
             </form>
           )}

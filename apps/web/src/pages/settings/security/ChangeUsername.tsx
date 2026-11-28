@@ -11,21 +11,19 @@ import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import Button from '@/components/shared/Button';
 import Card from '@/components/shared/Card';
 import FormLabel from '@/components/shared/FormLabel';
+import Icon from '@/components/shared/Icon';
 import InputTextField from '@/components/shared/InputTextField';
-import StepProgress from '@/components/shared/StepProgress';
 import { useAuth } from '@/context/AuthContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
-type Step = 1 | 2 | 3;
-
-const STEP_COUNT = 3;
+type Step = 'choose' | 'confirm';
 
 /**
- * The change username page, a wizard: choose a username the server accepts, review and acknowledge what changes,
- * then confirm with the master password, which the server checks over SRP.
+ * The change username page: choose a username the server accepts, then confirm the change with the master password,
+ * which the server checks over SRP.
  */
 const ChangeUsername: React.FC = () => {
   const { t } = useTranslation();
@@ -37,7 +35,7 @@ const ChangeUsername: React.FC = () => {
 
   usePageTitle(t('settings.securitySettings.changeUsername.title'));
 
-  const [step, setStep] = useState<Step>(1);
+  const [step, setStep] = useState<Step>('choose');
   const [newUsername, setNewUsername] = useState('');
   const [check, setCheck] = useState<UsernameCheck>({ status: 'idle' });
   const [acknowledged, setAcknowledged] = useState(false);
@@ -49,6 +47,7 @@ const ChangeUsername: React.FC = () => {
 
   const checkedUsername = check.status === 'available' ? check.username : '';
   const canContinue = check.status === 'available';
+  const canChange = acknowledged && password.length > 0;
 
   /**
    * Keep the typed username and check it once typing pauses.
@@ -59,32 +58,32 @@ const ChangeUsername: React.FC = () => {
   };
 
   /**
-   * Step 3 back to the review, forgetting the typed password.
+   * Move on to the confirmation once the server accepted the typed username.
    */
-  const backToReview = (): void => {
-    setPassword('');
-    setStep(2);
-  };
-
-  /**
-   * Step 1: move on to the review once the server accepted the typed username.
-   */
-  const continueToReview = (e: React.FormEvent): void => {
+  const continueToConfirm = (e: React.FormEvent): void => {
     e.preventDefault();
     if (!canContinue) {
       return;
     }
 
     setAcknowledged(false);
-    setStep(2);
+    setStep('confirm');
   };
 
   /**
-   * Step 3: prove the master password and change the username.
+   * Back to the username field, keeping the typed username but not the password.
+   */
+  const editUsername = (): void => {
+    setPassword('');
+    setStep('choose');
+  };
+
+  /**
+   * Prove the master password and change the username.
    */
   const changeUsername = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (password.length === 0) {
+    if (!canChange) {
       return;
     }
 
@@ -104,23 +103,13 @@ const ChangeUsername: React.FC = () => {
     }
   };
 
-  const summary = (
-    <p id="usernameChangeSummary" className="flex flex-wrap items-center gap-2 break-all text-lg">
-      <span className="text-gray-500 dark:text-gray-400">{currentUsername}</span>
-      <span aria-hidden="true" className="text-gray-400">&rarr;</span>
-      <span className="font-semibold text-gray-900 dark:text-white">{checkedUsername}</span>
-    </p>
-  );
-
   return (
     <>
       <SettingsPageHeader icon="changeUsername" title={t('settings.securitySettings.changeUsername.title')} description={t('settings.securitySettings.changeUsername.description')} />
 
       <Card>
-        <StepProgress step={step} total={STEP_COUNT} label={t('common.stepOf', { current: step, total: STEP_COUNT })} />
-
-        {step === 1 && (
-          <form onSubmit={continueToReview} className="space-y-4">
+        {step === 'choose' && (
+          <form onSubmit={continueToConfirm} className="space-y-4">
             <div>
               <p className="block mb-1 text-sm font-medium text-gray-900 dark:text-white">{t('settings.securitySettings.changeUsername.currentUsername')}</p>
               <p id="currentUsername" className="text-gray-900 dark:text-white break-all">{currentUsername}</p>
@@ -132,16 +121,20 @@ const ChangeUsername: React.FC = () => {
               {check.status === 'available' && <p id="newUsernameStatus" className="mt-2 text-sm text-green-600 dark:text-green-400">{t('apiErrors.USERNAME_AVAILABLE')}</p>}
               {check.status === 'unavailable' && <p id="newUsernameStatus" className="mt-2 text-sm text-red-600 dark:text-red-400">{apiErrorMessage(check.error, t, t('common.errors.unknownErrorTryAgain'))}</p>}
             </div>
-            <div className="flex space-x-3">
-              <Button type="submit" isDisabled={!canContinue}>{t('common.continue')}</Button>
-              <Button type="button" color="secondary" onClick={() => navigate('/settings')}>{t('common.cancel')}</Button>
-            </div>
+            <Button type="submit" isDisabled={!canContinue}>{t('common.continue')}</Button>
           </form>
         )}
 
-        {step === 2 && (
-          <div className="space-y-4">
-            {summary}
+        {step === 'confirm' && (
+          <form onSubmit={changeUsername} className="space-y-4">
+            <div id="usernameChangeSummary" className="flex flex-wrap items-center justify-center gap-2 break-all rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-lg dark:border-gray-600 dark:bg-gray-700/50">
+              <span className="text-gray-500 dark:text-gray-400">{currentUsername}</span>
+              <span aria-hidden="true" className="text-gray-400">&rarr;</span>
+              <span className="font-semibold text-gray-900 dark:text-white">{checkedUsername}</span>
+              <button id="editNewUsername" type="button" onClick={editUsername} aria-label={t('common.edit')} title={t('common.edit')} className="p-1 rounded-md text-gray-500 hover:text-primary-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-primary-400 dark:hover:bg-gray-600">
+                <Icon name="pencil" className="w-4 h-4" />
+              </button>
+            </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">
               <p className="mb-2">{t('common.beforeYouContinue')}</p>
               <ul className="list-disc list-inside space-y-2">
@@ -154,25 +147,11 @@ const ChangeUsername: React.FC = () => {
               <input id="acknowledgeUsernameChange" type="checkbox" className="mt-0.5 h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" checked={acknowledged} onChange={e => setAcknowledged(e.target.checked)} />
               <span>{t('common.understandAllOfTheAbove')}</span>
             </label>
-            <div className="flex space-x-3">
-              <Button type="button" isDisabled={!acknowledged} onClick={() => setStep(3)}>{t('common.continue')}</Button>
-              <Button type="button" color="secondary" onClick={() => setStep(1)}>{t('common.back')}</Button>
-            </div>
-          </div>
-        )}
-
-        {step === 3 && (
-          <form onSubmit={changeUsername} className="space-y-4">
-            {summary}
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.securitySettings.changeUsername.confirmDescription')}</p>
             <div>
-              <FormLabel htmlFor="password">{t('auth.masterPassword')}</FormLabel>
-              <PasswordInputField id="password" value={password} onValueChange={setPassword} placeholder={t('auth.setup.passwordStep.masterPasswordPlaceholder')} autoFocus />
+              <FormLabel htmlFor="password">{t('auth.passwordPlaceholder')}</FormLabel>
+              <PasswordInputField id="password" value={password} onValueChange={setPassword} />
             </div>
-            <div className="flex space-x-3">
-              <Button type="submit" isDisabled={password.length === 0}>{t('settings.securitySettings.changeUsername.title')}</Button>
-              <Button type="button" color="secondary" onClick={backToReview}>{t('common.back')}</Button>
-            </div>
+            <Button type="submit" isDisabled={!canChange}>{t('settings.securitySettings.changeUsername.title')}</Button>
           </form>
         )}
       </Card>

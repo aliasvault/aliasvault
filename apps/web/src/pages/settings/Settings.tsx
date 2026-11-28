@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import SettingsIcon, { type SettingsIconName } from '@/components/settings/SettingsIcon';
-import Icon from '@/components/shared/Icon';
 import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import { useAccountReminders } from '@/context/AccountReminderContext';
@@ -90,8 +89,9 @@ const Settings: React.FC = () => {
       { to: '/settings/security/clipboard', label: t('settings.clipboardClear'), description: t('settings.clipboardClearDescription'), icon: 'clipboard' },
     ],
   };
-  const dangerZone: SettingsGroup = {
+  const account: SettingsGroup = {
     rows: [
+      { to: '/settings/security/change-username', label: t('settings.securitySettings.changeUsername.title'), description: t('settings.securitySettings.changeUsername.description'), icon: 'changeUsername' },
       { to: '/settings/security/delete-account', label: t('settings.securitySettings.deleteAccount.deleteAccount'), description: t('settings.securitySettings.deleteAccountSection.description'), icon: 'deleteAccount', danger: true },
     ],
   };
@@ -132,12 +132,7 @@ const Settings: React.FC = () => {
                 <span className="text-primary-600 dark:text-primary-400 text-lg font-medium">{username?.[0]?.toUpperCase() ?? '?'}</span>
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1 min-w-0">
-                  <p className="font-medium text-gray-900 dark:text-white truncate">{username}</p>
-                  <Link id="changeUsernameLink" to="/settings/security/change-username" title={t('settings.securitySettings.changeUsername.title')} aria-label={t('settings.securitySettings.changeUsername.title')} className="flex-shrink-0 p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700">
-                    <Icon name="pencil" className="w-4 h-4" />
-                  </Link>
-                </div>
+                <p className="font-medium text-gray-900 dark:text-white truncate">{username}</p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.loggedIn')}</p>
               </div>
             </div>
@@ -153,7 +148,7 @@ const Settings: React.FC = () => {
             <div className="space-y-4 md:col-start-2 md:row-start-1 md:row-span-2">
               {preferences.map((group) => <Group key={group.title} group={group} />)}
             </div>
-            <Group group={dangerZone} className="md:col-start-1 md:row-start-2" />
+            <Group group={account} className="md:col-start-1 md:row-start-2" />
           </div>
         </div>
       </PageContent>
