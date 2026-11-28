@@ -8,7 +8,6 @@
 namespace AliasVault.Auth;
 
 using System.Collections.Frozen;
-using System.Net.Mail;
 using AliasServerDb;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -35,7 +34,7 @@ public static class UsernameValidator
     private static readonly FrozenSet<string> ReservedUsernames = new[] { "admin" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// The characters ASP.NET Identity accepts in a username by default.
+    /// The characters a username may contain: those ASP.NET Identity accepts by default (letters, digits and - . _ @ +).
     /// </summary>
     private static readonly string AllowedCharacters = new UserOptions().AllowedUserNameCharacters;
 
@@ -72,19 +71,7 @@ public static class UsernameValidator
             return ApiErrorCode.USERNAME_INVALID_CHARACTERS;
         }
 
-        if (username.Contains('@'))
-        {
-            try
-            {
-                return new MailAddress(username).Address == username ? null : ApiErrorCode.USERNAME_INVALID_EMAIL;
-            }
-            catch (FormatException)
-            {
-                return ApiErrorCode.USERNAME_INVALID_EMAIL;
-            }
-        }
-
-        return username.All(char.IsLetterOrDigit) ? null : ApiErrorCode.USERNAME_INVALID_CHARACTERS;
+        return char.IsLetterOrDigit(username[0]) && char.IsLetterOrDigit(username[^1]) ? null : ApiErrorCode.USERNAME_INVALID_START_OR_END;
     }
 
     /// <summary>
