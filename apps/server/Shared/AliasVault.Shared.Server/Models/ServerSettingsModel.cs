@@ -107,4 +107,9 @@ public class ServerSettingsModel
     /// Gets or sets the maximum number of logins a single IP address may start within one minute. Set to 0 to disable.
     /// </summary>
     public int MaxLoginAttemptsPerIpPerMinute { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets how many times a user may change their own username within 7 days. Set to 0 to disable self-service username changes.
+    /// </summary>
+    public int MaxUsernameChangesPerWeek { get; set; } = 2;
 }

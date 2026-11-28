@@ -242,7 +242,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
         var ipStats = await context.AuthLogs
             .Where(al => al.IpAddress != null && al.IpAddress != IpAddressUtility.AnonymizedIp && al.IsSuccess)
             .GroupBy(al => al.IpAddress)
-            .Select(g => new { IpAddress = g.Key, UniqueUsernames = g.Select(al => al.Username).Distinct().Count(), LastActivity = g.Max(al => al.Timestamp) })
+            .Select(g => new { IpAddress = g.Key, UniqueUsernames = g.Select(al => al.UserId ?? al.Username).Distinct().Count(), LastActivity = g.Max(al => al.Timestamp) })
             .OrderByDescending(ip => ip.UniqueUsernames)
             .Take(10)
             .ToListAsync();
