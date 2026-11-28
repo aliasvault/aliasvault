@@ -374,4 +374,9 @@ public enum ApiErrorCode
     /// The account has changed its username too often within the last 7 days.
     /// </summary>
     USERNAME_CHANGE_LIMIT_REACHED,
+
+    /// <summary>
+    /// Username does not start and end with a letter or digit.
+    /// </summary>
+    USERNAME_INVALID_START_OR_END,
 }

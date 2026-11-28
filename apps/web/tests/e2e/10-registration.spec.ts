@@ -45,7 +45,7 @@ test.describe('10. Registration', () => {
     await app.openStart();
     await page.getByRole('link', { name: 'Create new vault' }).click();
     await page.locator('#username').fill(`${credentials.username}é`);
-    await expect(page.getByText('Username is invalid, can only contain letters or digits.')).toBeVisible();
+    await expect(page.getByText('Username contains invalid characters. Only these characters are allowed: a-z 0-9 . _ - + @')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
 });
