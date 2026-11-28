@@ -92,12 +92,12 @@ case "$AV_BASE_PORT" in (*[!0-9]*|"") die "AV_BASE_PORT must be a positive integ
 BLOCK_BASE=$(( AV_BASE_PORT + AV_INSTANCE * AV_PORT_STRIDE ))
 # Dev only serves HTTP, so each web app reserves a single port.
 API_HTTP=$((    BLOCK_BASE + 0 ))
+WEB_PORT=$((    BLOCK_BASE + 1 ))
 ADMIN_HTTP=$((  BLOCK_BASE + 2 ))
 EXT_PORT=$((    BLOCK_BASE + 3 ))
 EXPO_PORT=$((   BLOCK_BASE + 4 ))
-WEB_PORT=$((    BLOCK_BASE + 5 ))
 # DB sits at the last offset so its port always ends in 9 (e.g. 5109) — easy to
-# remember. Offsets 1 and 6..8 are left free as spare slots inside the block.
+# remember. Offsets 5..8 are left free as spare slots inside the block.
 DB_PORT=$((     BLOCK_BASE + 9 ))
 
 # One dev DB container per instance, with the published port in the project
