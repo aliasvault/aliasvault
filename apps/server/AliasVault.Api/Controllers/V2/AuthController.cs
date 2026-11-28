@@ -761,6 +761,130 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     }
 
     /// <summary>
+    /// Start the username change flow.
+    /// </summary>
+    /// <param name="usernameChangeService">UsernameChangeService instance.</param>
+    /// <returns>IActionResult.</returns>
+    [HttpGet("change-username/initiate")]
+    [Authorize]
+    public async Task<IActionResult> InitiateUsernameChange([FromServices] UsernameChangeService usernameChangeService)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        var settings = await settingsService.GetAllSettingsAsync();
+        var refusal = await usernameChangeService.CheckUserMayChangeAsync(user.Id, settings.MaxUsernameChangesPerWeek);
+        if (refusal is not null)
+        {
+            return UsernameChangeError(refusal.Value);
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var credentials = await AuthHelper.GetUserLatestVaultEncryptionSettingsAsync(context, user);
+        var serverEphemeral = AuthHelper.CreateSrpEphemeral(cache, user, SrpPurpose.UsernameChange, credentials);
+
+        return Ok(new PasswordChangeInitiateResponse(credentials.Salt, serverEphemeral, credentials.EncryptionType, credentials.EncryptionSettings, AuthHelper.GetSrpIdentity(user)));
+    }
+
+    /// <summary>
+    /// Check if requested new username is available. Enumeration limited by global account lookup rate.
+    /// </summary>
+    /// <param name="model">The requested username.</param>
+    /// <param name="usernameChangeService">UsernameChangeService instance.</param>
+    /// <param name="accountLookupRateLimit">Limits how many accounts a user may look up, shared with the fingerprint lookup.</param>
+    /// <returns>The normalized username, or the reason it cannot be used.</returns>
+    [HttpPost("change-username/validate")]
+    [Authorize]
+    public async Task<IActionResult> ValidateUsernameChange([FromBody] ChangeUsernameValidateRequest model, [FromServices] UsernameChangeService usernameChangeService, [FromServices] AccountLookupRateLimitService accountLookupRateLimit)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        var settings = await settingsService.GetAllSettingsAsync();
+        var refusal = await usernameChangeService.CheckUserMayChangeAsync(user.Id, settings.MaxUsernameChangesPerWeek);
+        if (refusal is not null)
+        {
+            return UsernameChangeError(refusal.Value);
+        }
+
+        var newUsername = UsernameHelper.NormalizeUsername(model.NewUsername);
+        var formatError = UsernameValidator.ValidateFormat(newUsername);
+        if (formatError is not null)
+        {
+            return ApiError.Result(formatError.Value, 400);
+        }
+
+        if (!accountLookupRateLimit.TryConsume(user.Id))
+        {
+            return ApiError.Result(ApiErrorCode.RATE_LIMIT_EXCEEDED, 429);
+        }
+
+        var unavailable = await usernameChangeService.CheckAvailableAsync(user.Id, newUsername);
+        if (unavailable is not null)
+        {
+            return ApiError.Result(unavailable.Value, 400);
+        }
+
+        return Ok(new ChangeUsernameResponse { Username = newUsername });
+    }
+
+    /// <summary>
+    /// Change the username of the current account.
+    /// </summary>
+    /// <param name="model">Username change request model.</param>
+    /// <param name="usernameChangeService">UsernameChangeService instance.</param>
+    /// <param name="accountLookupRateLimit">Limits how many accounts a user may look up, shared with the username check and the fingerprint lookup.</param>
+    /// <returns>IActionResult.</returns>
+    [HttpPost("change-username")]
+    [Authorize]
+    public async Task<IActionResult> ChangeUsername([FromBody] ChangeUsernameRequest model, [FromServices] UsernameChangeService usernameChangeService, [FromServices] AccountLookupRateLimitService accountLookupRateLimit)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        // Format errors first, so a typo does not spend the SRP exchange.
+        var formatError = UsernameValidator.ValidateFormat(UsernameHelper.NormalizeUsername(model.NewUsername));
+        if (formatError is not null)
+        {
+            return ApiError.Result(formatError.Value, 400);
+        }
+
+        // Count username enumeration attempt.
+        if (!accountLookupRateLimit.TryConsume(user.Id))
+        {
+            return ApiError.Result(ApiErrorCode.RATE_LIMIT_EXCEEDED, 429);
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var srpResult = await AuthHelper.ValidateStepUpAsync(cache, context, userManager, user, SrpPurpose.UsernameChange, model.ClientPublicEphemeral, model.ClientSessionProof);
+        if (srpResult.Session is null)
+        {
+            await authLoggingService.LogAuthEventFailAsync(user.UserName!, AuthEventType.UsernameChange, srpResult.FailureReason);
+            return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
+        }
+
+        var settings = await settingsService.GetAllSettingsAsync();
+        var currentRefreshTokenId = Guid.TryParse(User.FindFirstValue(TokenService.RefreshTokenIdClaim), out var tokenId) ? tokenId : Guid.Empty;
+        var result = await usernameChangeService.ChangeByUserAsync(user.Id, model.NewUsername, settings.MaxUsernameChangesPerWeek, currentRefreshTokenId);
+        if (result.Error is not null)
+        {
+            return UsernameChangeError(result.Error.Value);
+        }
+
+        await authLoggingService.LogAuthEventSuccessAsync(result.NewUsername, AuthEventType.UsernameChange);
+        return Ok(new ChangeUsernameResponse { Username = result.NewUsername });
+    }
+
+    /// <summary>
     /// Validate username endpoint used to check if a username is available.
     /// </summary>
     /// <param name="model">ValidateUsernameRequest model.</param>
@@ -1201,6 +1325,13 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
 
         return Ok();
     }
+
+    /// <summary>
+    /// The error result for a refused username change; the weekly limit answers 429.
+    /// </summary>
+    /// <param name="error">The reason the change was refused.</param>
+    /// <returns>The error result.</returns>
+    private static ObjectResult UsernameChangeError(ApiErrorCode error) => ApiError.Result(error, error == ApiErrorCode.USERNAME_CHANGE_LIMIT_REACHED ? 429 : 400);
 
     /// <summary>
     /// The error for a mobile login request that does not exist or no longer awaits approval.
