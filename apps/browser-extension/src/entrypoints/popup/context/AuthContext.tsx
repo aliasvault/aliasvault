@@ -13,6 +13,7 @@ type AuthContextType = {
   username: string | null;
   initializeAuth: () => Promise<boolean>;
   setAuthTokens: (username: string, accessToken: string, refreshToken: string) => Promise<void>;
+  updateUsername: (username: string) => Promise<void>;
   clearAuthUserInitiated: (errorMessage?: string) => Promise<void>;
   clearAuthForced: (errorMessage?: string) => Promise<void>;
   globalMessage: string | null;
@@ -63,6 +64,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await LocalPreferencesService.setVaultLockedDismissUntil(0);
     await LocalPreferencesService.setPasskeyLockedDismissUntil(0);
 
+    setUsername(username);
+  }, []);
+
+  /**
+   * Store the username after a username change; the session tokens stay the same.
+   */
+  const updateUsername = useCallback(async (username: string) : Promise<void> => {
+    await storage.setItem(StorageKeys.USERNAME, username);
     setUsername(username);
   }, []);
 
@@ -119,11 +128,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     username,
     initializeAuth,
     setAuthTokens,
+    updateUsername,
     clearAuthUserInitiated,
     clearAuthForced,
     globalMessage,
     clearGlobalMessage,
-  }), [isInitialized, username, initializeAuth, globalMessage, setAuthTokens, clearAuthUserInitiated, clearAuthForced, clearGlobalMessage]);
+  }), [isInitialized, username, initializeAuth, globalMessage, setAuthTokens, updateUsername, clearAuthUserInitiated, clearAuthForced, clearGlobalMessage]);
 
   return (
     <AuthContext.Provider value={contextValue}>

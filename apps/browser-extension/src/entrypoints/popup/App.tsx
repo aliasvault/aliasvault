@@ -45,6 +45,7 @@ import PasswordGeneratorSettings from '@/entrypoints/popup/pages/settings/Passwo
 import ActiveSessionsSettings from '@/entrypoints/popup/pages/settings/security/ActiveSessionsSettings';
 import AuthLogsSettings from '@/entrypoints/popup/pages/settings/security/AuthLogsSettings';
 import ChangePasswordSettings from '@/entrypoints/popup/pages/settings/security/ChangePasswordSettings';
+import ChangeUsernameSettings from '@/entrypoints/popup/pages/settings/security/ChangeUsernameSettings';
 import DeleteAccountSettings from '@/entrypoints/popup/pages/settings/security/DeleteAccountSettings';
 import SecuritySettings from '@/entrypoints/popup/pages/settings/security/SecuritySettings';
 import Settings from '@/entrypoints/popup/pages/settings/Settings';
@@ -221,6 +222,7 @@ const App: React.FC = () => {
     { path: '/settings/unlock-method', element: <VaultUnlockSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security', element: <SecuritySettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security/change-password', element: <ChangePasswordSettings />, showBackButton: true, title: t('common.settings') },
+    { path: '/settings/security/change-username', element: <ChangeUsernameSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security/active-sessions', element: <ActiveSessionsSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security/auth-logs', element: <AuthLogsSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security/delete-account', element: <DeleteAccountSettings />, showBackButton: true, title: t('common.settings') },
