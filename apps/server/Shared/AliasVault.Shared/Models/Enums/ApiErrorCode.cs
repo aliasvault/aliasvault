@@ -364,4 +364,14 @@ public enum ApiErrorCode
     /// The caller has not certified the inviter's current signing key with their account fingerprint.
     /// </summary>
     INVITER_NOT_VERIFIED,
+
+    /// <summary>
+    /// The server administrator has disabled username changes by users.
+    /// </summary>
+    USERNAME_CHANGE_DISABLED,
+
+    /// <summary>
+    /// The account has changed its username too often within the last 7 days.
+    /// </summary>
+    USERNAME_CHANGE_LIMIT_REACHED,
 }

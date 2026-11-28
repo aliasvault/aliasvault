@@ -38,10 +38,14 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
         var config = scope.ServiceProvider.GetRequiredService<SharedConfig>();
         var ipAddress = IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config.IpLoggingEnabled);
 
+        var normalizedUsername = username.ToUpperInvariant();
+        var user = await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUsername);
+
         var authAttempt = new AuthLog
         {
             Timestamp = DateTime.UtcNow,
             Username = Truncate(username, AuthLog.UsernameMaxLength)!,
+            UserId = user?.Id,
             EventType = eventType,
             IsSuccess = true,
             FailureReason = null,
@@ -58,7 +62,6 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
         dbContext.AuthLogs.Add(authAttempt);
 
         // Update user's last activity date.
-        var user = await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.UserName == username);
         if (user != null)
         {
             user.LastActivityDate = DateTime.UtcNow;
@@ -84,10 +87,15 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
         var config = httpContext?.RequestServices.GetService<SharedConfig>();
         var ipAddress = IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config?.IpLoggingEnabled == true);
 
+        // Attempts against an existing account belong to that account's log; an unknown username keeps no user id.
+        var normalizedUsername = username.ToUpperInvariant();
+        var userId = await dbContext.AliasVaultUsers.Where(u => u.NormalizedUserName == normalizedUsername).Select(u => u.Id).FirstOrDefaultAsync();
+
         var authAttempt = new AuthLog
         {
             Timestamp = DateTime.UtcNow,
             Username = Truncate(username, AuthLog.UsernameMaxLength)!,
+            UserId = userId,
             EventType = eventType,
             IsSuccess = false,
             FailureReason = failureReason,

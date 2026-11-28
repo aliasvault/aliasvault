@@ -93,6 +93,7 @@ builder.Services.AddAliasVaultDataProtection("AliasVault.Api");
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TimeValidationJwtBearerEvents>();
 builder.Services.AddScoped<AuthLoggingService>();
+builder.Services.AddScoped<UsernameChangeService>();
 builder.Services.AddScoped<ServerSettingsService>();
 builder.Services.AddSingleton<KeyedAsyncLock>();
 builder.Services.AddScoped<RegistrationRateLimitService>();
