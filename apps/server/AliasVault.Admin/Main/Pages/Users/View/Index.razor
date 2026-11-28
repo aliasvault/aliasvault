@@ -49,15 +49,6 @@ else
                                     </button>
                                 }
                             </div>
-                            @if (UsernameHistoryList.Count > 0)
-                            {
-                                <ul class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                                    @foreach (var change in UsernameHistoryList)
-                                    {
-                                        <li>@change.OldUsername &rarr; @change.NewUsername (@change.ChangedAt.ToString("yyyy-MM-dd HH:mm") UTC, @(change.ChangedByAdmin ? "by admin" : "by user"))</li>
-                                    }
-                                </ul>
-                            }
                         </div>
 
                         @if (IsEditingUsername)
@@ -306,6 +297,18 @@ else
                     </div>
                 </div>
             </div>
+
+            <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <div class="items-center">
+                    <div>
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Username changes (@UsernameChanges.Count)</h3>
+                        <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">
+                            Only changes made by the user count towards the weekly limit.
+                        </p>
+                        <UsernameChangeTable UsernameChanges="@UsernameChanges" />
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 }
@@ -327,7 +330,7 @@ else
     private bool HasManifestAccessKeys { get; set; }
     private bool TakesPartInSharing { get; set; }
     private List<AuthLog> AuthLogList { get; set; } = [];
-    private List<UsernameHistory> UsernameHistoryList { get; set; } = [];
+    private List<UserNameChangeHistory> UsernameChanges { get; set; } = [];
     private UserUsageStatistics? UserUsageStats { get; set; }
     private bool IsEditingEmailLimits { get; set; }
     private int EditMaxEmails { get; set; }
@@ -426,7 +429,7 @@ else
             .Take(5)
             .ToListAsync();
 
-        UsernameHistoryList = await dbContext.UsernameHistory
+        UsernameChanges = await dbContext.UserNameChangeHistory
             .Where(x => x.UserId == User.Id)
             .OrderByDescending(x => x.ChangedAt)
             .ToListAsync();

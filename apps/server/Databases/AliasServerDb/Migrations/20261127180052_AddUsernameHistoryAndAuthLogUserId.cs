@@ -28,7 +28,7 @@ namespace AliasServerDb.Migrations
                   AND a.""FailureReason"" IS DISTINCT FROM 1;");
 
             migrationBuilder.CreateTable(
-                name: "UsernameHistory",
+                name: "UserNameChangeHistory",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
@@ -40,7 +40,7 @@ namespace AliasServerDb.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_UsernameHistory", x => x.Id);
+                    table.PrimaryKey("PK_UserNameChangeHistory", x => x.Id);
                 });
 
             migrationBuilder.CreateIndex(
@@ -49,13 +49,13 @@ namespace AliasServerDb.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UsernameHistory_OldUsername",
-                table: "UsernameHistory",
+                name: "IX_UserNameChangeHistory_OldUsername",
+                table: "UserNameChangeHistory",
                 column: "OldUsername");
 
             migrationBuilder.CreateIndex(
-                name: "IX_UsernameHistory_UserId_ChangedAt",
-                table: "UsernameHistory",
+                name: "IX_UserNameChangeHistory_UserId_ChangedAt",
+                table: "UserNameChangeHistory",
                 columns: new[] { "UserId", "ChangedAt" });
 
             migrationBuilder.Sql(@"ANALYZE ""AuthLogs"";");
@@ -65,7 +65,7 @@ namespace AliasServerDb.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "UsernameHistory");
+                name: "UserNameChangeHistory");
 
             migrationBuilder.DropIndex(
                 name: "IX_AuthLogs_UserId",

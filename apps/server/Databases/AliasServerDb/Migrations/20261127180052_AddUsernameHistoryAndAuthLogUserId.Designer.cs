@@ -1094,6 +1094,42 @@ namespace AliasServerDb.Migrations
                     b.ToTable("UserKeyCertifications");
                 });
 
+            modelBuilder.Entity("AliasServerDb.UserNameChangeHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ChangedByAdmin")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("NewUsername")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("OldUsername")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "OldUsername" }, "IX_UserNameChangeHistory_OldUsername");
+
+                    b.HasIndex(new[] { "UserId", "ChangedAt" }, "IX_UserNameChangeHistory_UserId_ChangedAt");
+
+                    b.ToTable("UserNameChangeHistory");
+                });
+
             modelBuilder.Entity("AliasServerDb.UserSigningKey", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1264,42 +1300,6 @@ namespace AliasServerDb.Migrations
                         .HasDatabaseName("IX_UserUnlockMethodsHistory_UserId_Type_ArchivedAt");
 
                     b.ToTable("UserUnlockMethodsHistory", (string)null);
-                });
-
-            modelBuilder.Entity("AliasServerDb.UsernameHistory", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("ChangedByAdmin")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("NewUsername")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("OldUsername")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex(new[] { "OldUsername" }, "IX_UsernameHistory_OldUsername");
-
-                    b.HasIndex(new[] { "UserId", "ChangedAt" }, "IX_UsernameHistory_UserId_ChangedAt");
-
-                    b.ToTable("UsernameHistory");
                 });
 
             modelBuilder.Entity("AliasServerDb.VaultBlobObject", b =>

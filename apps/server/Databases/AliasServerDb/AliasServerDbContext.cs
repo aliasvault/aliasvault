@@ -208,9 +208,9 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
     public DbSet<UserUnlockMethodsHistory> UserUnlockMethodsHistory { get; set; }
 
     /// <summary>
-    /// Gets or sets the UsernameHistory DbSet.
+    /// Gets or sets the UserNameChangeHistory DbSet.
     /// </summary>
-    public DbSet<UsernameHistory> UsernameHistory { get; set; }
+    public DbSet<UserNameChangeHistory> UserNameChangeHistory { get; set; }
 
     /// <summary>
     /// Gets or sets the UserGrantKeys DbSet.

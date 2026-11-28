@@ -37,7 +37,7 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
 
         await using var context = await dbContextFactory.CreateDbContextAsync();
         var since = DateTime.UtcNow - LimitWindow;
-        var recentChanges = await context.UsernameHistory.CountAsync(h => h.UserId == userId && !h.ChangedByAdmin && h.ChangedAt >= since);
+        var recentChanges = await context.UserNameChangeHistory.CountAsync(h => h.UserId == userId && !h.ChangedByAdmin && h.ChangedAt >= since);
         return recentChanges >= maxChangesPerWeek ? ApiErrorCode.USERNAME_CHANGE_LIMIT_REACHED : null;
     }
 
@@ -128,7 +128,7 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
                 if (!byAdmin)
                 {
                     var since = now - LimitWindow;
-                    var recentChanges = await writeContext.UsernameHistory.CountAsync(h => h.UserId == userId && !h.ChangedByAdmin && h.ChangedAt >= since);
+                    var recentChanges = await writeContext.UserNameChangeHistory.CountAsync(h => h.UserId == userId && !h.ChangedByAdmin && h.ChangedAt >= since);
                     if (recentChanges >= maxChangesPerWeek)
                     {
                         return UsernameChangeResult.Failed(ApiErrorCode.USERNAME_CHANGE_LIMIT_REACHED);
@@ -162,7 +162,7 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
                     personalGroup.UpdatedAt = now;
                 }
 
-                writeContext.UsernameHistory.Add(new UsernameHistory
+                writeContext.UserNameChangeHistory.Add(new UserNameChangeHistory
                 {
                     Id = Guid.NewGuid(),
                     UserId = userId,
