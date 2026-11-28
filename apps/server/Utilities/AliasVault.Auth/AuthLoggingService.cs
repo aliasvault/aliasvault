@@ -27,7 +27,8 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
     /// </summary>
     /// <param name="username">Username of login attempt.</param>
     /// <param name="eventType">The type of auth event.</param>
-    public async Task LogAuthEventSuccessAsync(string username, AuthEventType eventType)
+    /// <param name="userId">The account the event belongs to; looked up by username when null.</param>
+    public async Task LogAuthEventSuccessAsync(string username, AuthEventType eventType, string? userId = null)
     {
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AliasServerDbContext>();
@@ -39,7 +40,9 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
         var ipAddress = IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config.IpLoggingEnabled);
 
         var normalizedUsername = username.ToUpperInvariant();
-        var user = await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUsername);
+        var user = userId is null
+            ? await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUsername)
+            : await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.Id == userId);
 
         var authAttempt = new AuthLog
         {

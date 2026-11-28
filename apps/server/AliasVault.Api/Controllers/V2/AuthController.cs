@@ -880,7 +880,8 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return UsernameChangeError(result.Error.Value);
         }
 
-        await authLoggingService.LogAuthEventSuccessAsync(result.NewUsername, AuthEventType.UsernameChange);
+        // Logged under the old username on purpose, so that account name auth log sequence ends with the name change for better auditability.
+        await authLoggingService.LogAuthEventSuccessAsync(result.OldUsername, AuthEventType.UsernameChange, user.Id);
         return Ok(new ChangeUsernameResponse { Username = result.NewUsername });
     }
 
