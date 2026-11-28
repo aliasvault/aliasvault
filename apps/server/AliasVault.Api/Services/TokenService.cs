@@ -171,61 +171,16 @@ public class TokenService(IAliasServerDbContextFactory dbContextFactory, UserMan
     /// <returns>Whether the username is valid, and the error code (or USERNAME_AVAILABLE) to answer with.</returns>
     public async Task<(bool IsValid, ApiErrorCode ApiErrorCode)> ValidateUsernameAsync(string username)
     {
-        const int minimumUsernameLength = 3;
-        const int maximumUsernameLength = 40;
-        const string adminUsername = "admin";
-
-        if (string.IsNullOrWhiteSpace(username))
+        var formatError = UsernameValidator.ValidateFormat(username);
+        if (formatError is not null)
         {
-            return (false, ApiErrorCode.USERNAME_EMPTY_OR_WHITESPACE);
+            return (false, formatError.Value);
         }
 
-        if (username.Length < minimumUsernameLength)
-        {
-            return (false, ApiErrorCode.USERNAME_TOO_SHORT);
-        }
-
-        if (username.Length > maximumUsernameLength)
-        {
-            return (false, ApiErrorCode.USERNAME_TOO_LONG);
-        }
-
-        // Disallow admin username to prevent conflicts with the default admin user
-        if (string.Equals(username, adminUsername, StringComparison.OrdinalIgnoreCase))
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        if (await UsernameValidator.IsTakenAsync(context, username))
         {
             return (false, ApiErrorCode.USERNAME_ALREADY_IN_USE);
-        }
-
-        // Check if username is not taken already
-        var existingUser = await userManager.FindByNameAsync(username);
-        if (existingUser != null)
-        {
-            return (false, ApiErrorCode.USERNAME_ALREADY_IN_USE);
-        }
-
-        if (!username.All(userManager.Options.User.AllowedUserNameCharacters.Contains))
-        {
-            return (false, ApiErrorCode.USERNAME_INVALID_CHARACTERS);
-        }
-
-        // Check if it's a valid email address
-        if (username.Contains('@'))
-        {
-            try
-            {
-                var addr = new System.Net.Mail.MailAddress(username);
-                return (addr.Address == username, ApiErrorCode.USERNAME_INVALID_EMAIL);
-            }
-            catch
-            {
-                return (false, ApiErrorCode.USERNAME_INVALID_EMAIL);
-            }
-        }
-
-        // If it's not an email, check if it only contains letters and digits
-        if (!username.All(char.IsLetterOrDigit))
-        {
-            return (false, ApiErrorCode.USERNAME_INVALID_CHARACTERS);
         }
 
         return (true, ApiErrorCode.USERNAME_AVAILABLE);
