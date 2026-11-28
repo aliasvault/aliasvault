@@ -3,6 +3,13 @@ import { englishTranslations, getTranslation, type TranslationKey } from '@alias
 import { apiErrorCodeOf } from './ApiRequestError';
 
 /**
+ * Static values the API error messages fill in.
+ */
+const API_ERROR_MESSAGE_VALUES = {
+  allowedUsernameCharacters: 'a-z 0-9 . _ - + @',
+};
+
+/**
  * The translation key of the API error code a failed request carries, or null when it carries none this client has words for.
  * @param error - the thrown error
  */
@@ -18,7 +25,7 @@ export function apiErrorKey(error: unknown): TranslationKey | null {
  * @param t - the renderer's translation function
  * @param fallback - the message when no known code is present
  */
-export function apiErrorMessage(error: unknown, t: (key: string) => string, fallback: string): string {
+export function apiErrorMessage(error: unknown, t: (key: string, values: Record<string, string>) => string, fallback: string): string {
   const key = apiErrorKey(error);
-  return key ? t(key) : fallback;
+  return key ? t(key, API_ERROR_MESSAGE_VALUES) : fallback;
 }

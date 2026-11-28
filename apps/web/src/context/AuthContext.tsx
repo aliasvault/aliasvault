@@ -24,6 +24,7 @@ type AuthContextType = {
   username: string | null;
   initializeAuth: () => Promise<boolean>;
   setAuthTokens: (username: string, accessToken: string, refreshToken: string) => Promise<void>;
+  updateUsername: (username: string) => Promise<void>;
   logout: (options?: LogoutOptions) => Promise<void>;
   globalMessage: string | null;
   clearGlobalMessage: () => void;
@@ -75,6 +76,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ]);
     setUsername(newUsername);
     setIsLoggedIn(true);
+  }, []);
+
+  /**
+   * Store the username after a username change; the session tokens stay the same.
+   */
+  const updateUsername = useCallback(async (newUsername: string): Promise<void> => {
+    await getPlatform().storage.set(StorageKeys.USERNAME, newUsername);
+    setUsername(newUsername);
   }, []);
 
   /**
@@ -161,10 +170,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     username,
     initializeAuth,
     setAuthTokens,
+    updateUsername,
     logout,
     globalMessage,
     clearGlobalMessage,
-  }), [isInitialized, isLoggedIn, username, initializeAuth, setAuthTokens, logout, globalMessage, clearGlobalMessage]);
+  }), [isInitialized, isLoggedIn, username, initializeAuth, setAuthTokens, updateUsername, logout, globalMessage, clearGlobalMessage]);
 
   return (
     <AuthContext.Provider value={contextValue}>
