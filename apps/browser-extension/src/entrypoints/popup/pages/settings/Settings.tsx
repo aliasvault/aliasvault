@@ -173,20 +173,9 @@ const Settings: React.FC = () => {
                     </div>
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1 min-w-0">
-                      <p className="text font-medium text-gray-900 dark:text-white truncate">
-                        {app.username}
-                      </p>
-                      <button
-                        id="change-username-button"
-                        type="button"
-                        onClick={() => navigate('/settings/security/change-username')}
-                        title={t('settings.securitySettings.changeUsername.title')}
-                        className="flex-shrink-0 p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-gray-700"
-                      >
-                        <Icon name="pencil" className="w-4 h-4" aria-label={t('settings.securitySettings.changeUsername.title')} />
-                      </button>
-                    </div>
+                    <p className="text font-medium text-gray-900 dark:text-white truncate">
+                      {app.username}
+                    </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
                       {t('common.loggedIn')}
                     </p>

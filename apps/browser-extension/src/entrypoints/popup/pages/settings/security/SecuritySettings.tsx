@@ -8,7 +8,7 @@ import { SettingsGroup, SettingsRow } from '@/entrypoints/popup/components/Setti
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 
 /**
- * Account security page: server-side account actions, with account deletion kept apart at the bottom.
+ * Account security page: server-side account actions, with the username change and account deletion kept apart at the bottom.
  */
 const SecuritySettings: React.FC = () => {
   const { t } = useTranslation();
@@ -53,6 +53,14 @@ const SecuritySettings: React.FC = () => {
       </SettingsGroup>
 
       <SettingsGroup>
+        <SettingsRow
+          id="change-username-button"
+          label={t('settings.securitySettings.changeUsername.title')}
+          onClick={() => navigate('/settings/security/change-username')}
+          disabled={dbContext.isOffline}
+          disabledReason={offlineReason}
+          icon="user"
+        />
         <SettingsRow
           id="delete-account-button"
           label={t('settings.securitySettings.deleteAccount.deleteAccount')}
