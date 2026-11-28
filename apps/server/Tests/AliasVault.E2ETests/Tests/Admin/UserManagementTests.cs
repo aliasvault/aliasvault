@@ -154,7 +154,7 @@ public class UserManagementTests : AdminPlaywrightTest
         // Verify the form appeared
         var pageContent = await Page.TextContentAsync("body");
         Assert.That(pageContent, Does.Contain("Change Username"), "Username change form should appear after clicking edit button");
-        Assert.That(pageContent, Does.Contain("Changing a username is permanent"), "Warning message should be visible");
+        Assert.That(pageContent, Does.Contain("All their sessions end"), "Warning message should be visible");
 
         // Fill in the new username
         var usernameInput = Page.Locator("input[placeholder='Enter new username']");
