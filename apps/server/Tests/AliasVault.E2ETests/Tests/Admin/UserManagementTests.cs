@@ -200,6 +200,14 @@ public class UserManagementTests : AdminPlaywrightTest
             Assert.That(logEntry.Message, Does.Contain(_newUserEmail), "Log message should contain new username");
         });
 
+        // The user list finds the user by the previous username too, and says why.
+        await NavigateUsingBlazorRouter("users");
+        await WaitForUrlAsync("users", "Users");
+        await Page.Locator("input#search").FillAsync(originalUsername);
+        var matchedRow = Page.Locator("tr", new() { HasText = "Previously: " + originalUsername });
+        await matchedRow.WaitForAsync();
+        Assert.That(await matchedRow.TextContentAsync(), Does.Contain(_newUserEmail), "Searching a previous username should find the renamed user");
+
         // Update our test variables for cleanup
         _testUserEmail = _newUserEmail;
     }
