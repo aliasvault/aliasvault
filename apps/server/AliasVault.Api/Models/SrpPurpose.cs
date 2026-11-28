@@ -61,4 +61,9 @@ public enum SrpPurpose
     /// Raising the key derivation settings of the password to the current defaults, which happens automatically during login (if applicable).
     /// </summary>
     KeyDerivationUpgrade,
+
+    /// <summary>
+    /// Username change.
+    /// </summary>
+    UsernameChange,
 }

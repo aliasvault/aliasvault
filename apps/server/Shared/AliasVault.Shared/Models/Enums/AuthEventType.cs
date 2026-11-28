@@ -68,6 +68,11 @@ public enum AuthEventType
     KeyDerivationUpgrade = 25,
 
     /// <summary>
+    /// Represents a change of the account's username, confirmed with the master password.
+    /// </summary>
+    UsernameChange = 26,
+
+    /// <summary>
     /// Represents a user registration event.
     /// </summary>
     Register = 30,
