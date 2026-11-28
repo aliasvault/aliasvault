@@ -56,6 +56,10 @@ else
                     <SortableTableColumn IsPrimary="true">@user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
                     <SortableTableColumn>
                         <UserNameDisplay User="@user.User" AsLink="false" />
+                        @if (user.MatchedPreviousUsernames.Count > 0)
+                        {
+                            <div class="text-xs text-gray-500 dark:text-gray-400">Previously: @string.Join(", ", user.MatchedPreviousUsernames)</div>
+                        }
                     </SortableTableColumn>
                     <SortableTableColumn>@RelativeTimeFormatter.Format(user.LastActivityDate)</SortableTableColumn>
                     <SortableTableColumn>@user.CredentialCount</SortableTableColumn>
@@ -174,7 +178,7 @@ else
             await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
             var query = dbContext.AliasVaultUsers.WithVaultStorage(dbContext);
 
-            query = ApplySearchFilter(query);
+            query = ApplySearchFilter(query, dbContext);
             query = ApplyUserFilter(query, inactivityCutoffDate);
             query = ApplySort(query, dbContext);
 
@@ -201,6 +205,19 @@ else
                 return;
             }
 
+            var previousUsernames = new Dictionary<string, List<string>>();
+            var searchPattern = SearchPattern();
+            if (searchPattern is not null)
+            {
+                var pageUserIds = users.Select(u => u.Id).ToList();
+                previousUsernames = (await dbContext.UserNameChangeHistory
+                    .Where(h => pageUserIds.Contains(h.UserId) && EF.Functions.Like(h.OldUsername, searchPattern))
+                    .Select(h => new { h.UserId, h.OldUsername })
+                    .ToListAsync(cancellationToken))
+                    .GroupBy(h => h.UserId)
+                    .ToDictionary(g => g.Key, g => g.Select(h => h.OldUsername).Distinct().ToList());
+            }
+
             UserList = users.Select(user =>
             {
                 var lastActivity = user.LastActivityDate ?? user.CreatedAt;
@@ -222,6 +239,7 @@ else
                     CredentialCount = user.CredentialCount,
                     EmailClaimCount = user.EmailClaimCount,
                     VaultStorageInKb = user.VaultStorageKb,
+                    MatchedPreviousUsernames = previousUsernames.GetValueOrDefault(user.Id) ?? [],
                 };
             }).ToList();
 
@@ -236,11 +254,21 @@ else
     }
 
     /// <summary>
+    /// The LIKE pattern of the search term, or null without a search term.
+    /// </summary>
+    /// <returns>The pattern.</returns>
+    private string? SearchPattern() => string.IsNullOrWhiteSpace(SearchTerm) ? null : "%" + SearchTerm.Trim().ToLower() + "%";
+
+    /// <summary>
     /// Apply search filter to the query.
     /// </summary>
-    private IQueryable<UserWithVaultStorage> ApplySearchFilter(IQueryable<UserWithVaultStorage> query)
+    /// <param name="query">The user query.</param>
+    /// <param name="dbContext">The context the query runs on, used to match previous usernames.</param>
+    /// <returns>The filtered query.</returns>
+    private IQueryable<UserWithVaultStorage> ApplySearchFilter(IQueryable<UserWithVaultStorage> query, AliasServerDbContext dbContext)
     {
-        if (SearchTerm.Length > 0)
+        var searchPattern = SearchPattern();
+        if (searchPattern is not null)
         {
             // Reset page number back to 1 if the search term has changed.
             if (SearchTerm != _lastSearchTerm && CurrentPage != 1)
@@ -249,8 +277,8 @@ else
             }
             _lastSearchTerm = SearchTerm;
 
-            var searchTerm = SearchTerm.Trim().ToLower();
-            query = query.Where(x => EF.Functions.Like(x.User.UserName!.ToLower(), "%" + searchTerm + "%"));
+            // Previous usernames match too, so a user can be found under a name they no longer have.
+            query = query.Where(x => EF.Functions.Like(x.User.UserName!.ToLower(), searchPattern) || dbContext.UserNameChangeHistory.Any(h => h.UserId == x.User.Id && EF.Functions.Like(h.OldUsername, searchPattern)));
         }
 
         return query;

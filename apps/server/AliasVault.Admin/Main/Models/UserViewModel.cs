@@ -46,4 +46,9 @@ public class UserViewModel
     /// Gets or sets the last activity date of the user.
     /// </summary>
     public DateTime? LastActivityDate { get; set; }
+
+    /// <summary>
+    /// Gets or sets the previous usernames of the user that match the search term.
+    /// </summary>
+    public List<string> MatchedPreviousUsernames { get; set; } = [];
 }
