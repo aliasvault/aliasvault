@@ -11,6 +11,7 @@
 @inherits MainBase
 @inject StatisticsService StatisticsService
 @inject ServerSettingsService SettingsService
+@inject UsernameChangeService UsernameChangeService
 @inject ILogger<Index> Logger
 
 <LayoutPageTitle>User</LayoutPageTitle>
@@ -48,6 +49,15 @@ else
                                     </button>
                                 }
                             </div>
+                            @if (UsernameHistoryList.Count > 0)
+                            {
+                                <ul class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                    @foreach (var change in UsernameHistoryList)
+                                    {
+                                        <li>@change.OldUsername &rarr; @change.NewUsername (@change.ChangedAt.ToString("yyyy-MM-dd HH:mm") UTC, @(change.ChangedByAdmin ? "by admin" : "by user"))</li>
+                                    }
+                                </ul>
+                            }
                         </div>
 
                         @if (IsEditingUsername)
@@ -59,7 +69,7 @@ else
                                         <h4 class="text-lg font-semibold text-gray-900 dark:text-white">Change Username</h4>
                                     </div>
                                     <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
-                                        Changing a username is permanent and may affect the user's ability to log in.
+                                        The user logs in with the new username from now on. All their sessions end, so every device has to log in again. The old username becomes available to anyone right away.
                                     </p>
                                 </div>
                                 <div class="space-y-3">
@@ -280,7 +290,7 @@ else
                         <p class="text-sm text-gray-500 dark:text-gray-400">
                             Shows the last 5 authentication attempts for this user. Click "View all auth logs" to see complete history.
                         </p>
-                        <AuthLogTable Username="@(User.UserName ?? string.Empty)" AuthLogList="@AuthLogList" />
+                        <AuthLogTable UserId="@User.Id" AuthLogList="@AuthLogList" />
                     </div>
                 </div>
             </div>
@@ -317,6 +327,7 @@ else
     private bool HasManifestAccessKeys { get; set; }
     private bool TakesPartInSharing { get; set; }
     private List<AuthLog> AuthLogList { get; set; } = [];
+    private List<UsernameHistory> UsernameHistoryList { get; set; } = [];
     private UserUsageStatistics? UserUsageStats { get; set; }
     private bool IsEditingEmailLimits { get; set; }
     private int EditMaxEmails { get; set; }
@@ -408,11 +419,16 @@ else
             .OrderByDescending(x => x.ArchivedAt)
             .ToListAsync();
 
-        // Load recent auth logs for this user (last 3 records).
+        // Load recent auth logs for this user (last 5 records), including those under previous usernames.
         AuthLogList = await dbContext.AuthLogs
-            .Where(x => x.Username == User.UserName)
+            .Where(x => x.UserId == User.Id)
             .OrderByDescending(x => x.Timestamp)
             .Take(5)
+            .ToListAsync();
+
+        UsernameHistoryList = await dbContext.UsernameHistory
+            .Where(x => x.UserId == User.Id)
+            .OrderByDescending(x => x.ChangedAt)
             .ToListAsync();
 
         // Load user usage statistics
@@ -832,76 +848,47 @@ Do you want to proceed with the revert?"))
     }
 
     /// <summary>
-    /// Changes the username for the user with validation.
+    /// Changes the username with the same rules as registration; ends all sessions of the user.
     /// </summary>
     private async Task ChangeUsername()
     {
-        // Normalize to lowercase and trim to match how usernames are stored at registration.
-        NewUsername = UsernameHelper.NormalizeUsername(NewUsername);
-
-        if (string.IsNullOrWhiteSpace(NewUsername))
-        {
-            UsernameValidationError = "Username cannot be empty.";
-            return;
-        }
-
-        if (NewUsername.Length < 3)
-        {
-            UsernameValidationError = "Username must be at least 3 characters long.";
-            return;
-        }
-
-        if (NewUsername.Length > 256)
-        {
-            UsernameValidationError = "Username cannot be longer than 256 characters.";
-            return;
-        }
-
-        if (NewUsername == User!.UserName)
+        if (UsernameHelper.NormalizeUsername(NewUsername) == User!.UserName)
         {
             UsernameValidationError = "New username must be different from current username.";
             return;
         }
 
-        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
-
-        // Check if username already exists
-        var existingUser = await dbContext.AliasVaultUsers.FirstOrDefaultAsync(x => x.UserName == NewUsername);
-        if (existingUser != null)
+        var result = await UsernameChangeService.ChangeByAdminAsync(Id, NewUsername);
+        if (result.Error is not null)
         {
-            UsernameValidationError = "This username is already in use by another user.";
+            UsernameValidationError = DescribeUsernameError(result.Error.Value);
             return;
         }
 
-        // Reload user to ensure we have the latest data
-        User = await dbContext.AliasVaultUsers.FindAsync(Id);
-        if (User != null)
-        {
-            var oldUsername = User.UserName;
-            User.UserName = NewUsername;
-            User.NormalizedUserName = NewUsername.ToUpperInvariant();
-            User.Email = NewUsername;
-            User.NormalizedEmail = NewUsername.ToUpperInvariant();
-            User.UpdatedAt = DateTime.UtcNow;
+        Logger.LogInformation("Changed username for user {OldUsername} ({UserId}) to {NewUsername}; revoked {Sessions} session(s).", result.OldUsername, Id, result.NewUsername, result.RevokedSessions);
 
-            try
-            {
-                await dbContext.SaveChangesAsync();
-
-                // Add log entry for username change
-                Logger.LogInformation("Changed username for user {OldUsername} ({UserId}) to {NewUsername}.", oldUsername, User.Id, NewUsername);
-
-                IsEditingUsername = false;
-                UsernameValidationError = string.Empty;
-                await RefreshData();
-                GlobalNotificationService.AddSuccessMessage($"Username changed from '{oldUsername}' to '{NewUsername}' successfully.", true);
-            }
-            catch (Exception ex)
-            {
-                UsernameValidationError = $"Error updating username: {ex.Message}";
-            }
-        }
+        IsEditingUsername = false;
+        UsernameValidationError = string.Empty;
+        await RefreshData();
+        GlobalNotificationService.AddSuccessMessage($"Username changed from '{result.OldUsername}' to '{result.NewUsername}' successfully. Revoked {result.RevokedSessions} session(s).", true);
     }
+
+    /// <summary>
+    /// The admin message for a refused username change.
+    /// </summary>
+    /// <param name="error">The reason the change was refused.</param>
+    /// <returns>The message.</returns>
+    private static string DescribeUsernameError(ApiErrorCode error) => error switch
+    {
+        ApiErrorCode.USERNAME_EMPTY_OR_WHITESPACE => "Username cannot be empty.",
+        ApiErrorCode.USERNAME_TOO_SHORT => $"Username must be at least {UsernameValidator.MinimumLength} characters long.",
+        ApiErrorCode.USERNAME_TOO_LONG => $"Username cannot be longer than {UsernameValidator.MaximumLength} characters.",
+        ApiErrorCode.USERNAME_INVALID_CHARACTERS => "Username can only contain letters and digits, or be an email address.",
+        ApiErrorCode.USERNAME_INVALID_EMAIL => "Username is not a valid email address.",
+        ApiErrorCode.USERNAME_ALREADY_IN_USE => "This username is already in use by another user.",
+        ApiErrorCode.USER_NOT_FOUND => "User no longer exists.",
+        _ => $"Username could not be changed ({error}).",
+    };
 
     /// <summary>
     /// Handle count changes from child components to trigger re-render.
