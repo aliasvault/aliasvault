@@ -58,6 +58,11 @@ export enum AuthEventType {
   KeyDerivationUpgrade = 'key-derivation-upgrade',
 
   /**
+   * Represents a change of the account's username, confirmed with the master password.
+   */
+  UsernameChange = 'username-change',
+
+  /**
    * Represents a user registration event.
    */
   Register = 'register',
