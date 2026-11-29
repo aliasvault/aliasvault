@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "An unknown error occurred. Please try again.",
     "USERNAME_ALREADY_IN_USE": "Username is already in use.",
     "USERNAME_AVAILABLE": "Username is available.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Username cannot be empty or whitespace.",
-    "USERNAME_INVALID_CHARACTERS": "Username is invalid, can only contain letters or digits.",
-    "USERNAME_INVALID_EMAIL": "Invalid email address.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Username does not match the current user.",
     "USERNAME_REQUIRED": "Username is required.",
     "USERNAME_TOO_LONG": "Username too long: cannot be longer than 40 characters.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Two-factor authentication",
     "unavailable": "Unavailable",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Undo",
     "updateApp": "Update app",
     "use": "Use",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Password must be at least {{minLength}} characters long.",
         "passwordsDoNotMatch": "New passwords do not match",
         "userNotAuthenticated": "User not authenticated"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Account deleted successfully",
