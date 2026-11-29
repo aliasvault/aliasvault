@@ -38,8 +38,8 @@
       "customProxyHeadersDescription": "Добавьте HTTP-заголовки для запросов к серверу AliasVault. Это нужно, если доступ к вашему серверу защищен через прокси (например, Cloudflare Access), требующий проверки заголовков.",
       "headerName": "Название заголовка",
       "headerNamePlaceholder": "X-Custom-Заголовок",
-      "headerNameInvalid": "Not a valid HTTP header name.",
-      "headerNameReserved": "AliasVault already sends this HTTP header.",
+      "headerNameInvalid": "Неверное имя заголовка.",
+      "headerNameReserved": "AliasVault уже использует этот HTTP-заголовок.",
       "headerValue": "Значение заголовка",
       "selfHosted": "Собственный хостинг",
       "version": "Версия: {{version}}"
@@ -91,8 +91,8 @@
       "enterPassword": "Пожалуйста, введите пароль",
       "httpError": "Ошибка HTTP: {{status}}",
       "networkError": "Не удалось выполнить сетевой запрос. Пожалуйста, проверьте подключение к Интернету и повторите попытку.",
-      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
-      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
+      "selfHostedServerUnreachable": "Не удалось подключиться к вашему серверу AliasVault по адресу {{apiUrl}}. Проверьте правильность адреса, доступность сервера и действительность его SSL-сертификата.",
+      "serverCertificateNotTrusted": "Не удалось установить защищенное соединение с сервером AliasVault: его SSL-сертификат неверный или не доверяется устройством. Если сервер использует самоподписанный сертификат, сначала установите его и добавьте в доверенные."
     },
     "forgotPassword": {
       "contactAdministrator": "Если вы недавно сменили пароль и испытываете трудности со входом с новым паролем, обратите внимание, что администратор сервера может восстановить более раннюю резервную копию вашего хранилища, чтобы помочь вам. В этом случае, пожалуйста, свяжитесь с администратором сервера.",
@@ -207,7 +207,7 @@
   },
   "common": {
     "add": "Добавить",
-    "added": "Added",
+    "added": "Добавлено",
     "alias": "Псевдоним",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
@@ -277,15 +277,15 @@
     },
     "expand": "Развернуть",
     "generate": "Сгенерировать",
-    "goToVault": "Go to vault",
+    "goToVault": "Перейти в хранилище",
     "help": "Помощь",
     "hide": "Скрыть",
     "hideDetails": "Скрыть подробности",
     "hidePassword": "Скрыть пароль",
     "highRiskAction": "Действие с высоким риском.",
     "home": "Главная",
-    "lastChanged": "Changed: {{time}}",
-    "lastUsed": "Used: {{time}}",
+    "lastChanged": "Изменено: {{time}}",
+    "lastUsed": "Использовано: {{time}}",
     "loadMore": "Загрузить ещё",
     "loading": "Загрузка...",
     "loadingAttachments": "Загрузка вложений...",
@@ -331,26 +331,26 @@
     "selectItemMessage": "Выберите запись для просмотра деталей",
     "selection": {
       "count": "{{count}} выбрано",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
-      "selectAll": "Select all"
+      "disable": "Отменить выбор",
+      "enable": "Выбрать несколько",
+      "selectAll": "Выбрать все"
     },
     "serviceName": "Название сервиса",
     "settings": "Настройки",
-    "share": "Share",
+    "share": "Поделиться",
     "show": "Показать",
     "showDetails": "Показать подробности",
-    "showList": "Show list",
+    "showList": "Показать список",
     "showPassword": "Показать пароль",
     "success": "Успешно",
     "suggestions": {
-      "title": "Suggestions"
+      "title": "Предложения"
     },
     "syncVaultData": "Синхронизировать хранилище",
     "syncingChanges": "Синхронизация изменений...",
     "timeAgo": {
-      "days_one": "{{count}} day ago",
-      "days_other": "{{count}} days ago",
+      "days_one": "{{count}} день назад",
+      "days_other": "{{count}} дней назад",
       "hours_one": "{{count}} hr ago",
       "hours_other": "{{count}} hrs ago",
       "justNow": "just now",
