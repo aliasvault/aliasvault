@@ -17,6 +17,7 @@ type AuthContextType = {
   username: string | null;
   isOffline: boolean;
   setAuthTokens: (username: string, accessToken: string, refreshToken: string) => Promise<void>;
+  updateUsername: (username: string) => Promise<void>;
   initializeAuth: () => Promise<{ isLoggedIn: boolean; enabledAuthMethods: AuthMethod[] }>;
   login: () => Promise<void>;
   /**
@@ -67,6 +68,14 @@ export const AuthProvider: React.FC<{
     await NativeVaultManager.setAuthTokens(accessToken, refreshToken);
 
     // Update React state
+    setUsername(username);
+  }, []);
+
+  /**
+   * Store a changed username for the current session, in native storage and React state.
+   */
+  const updateUsername = useCallback(async (username: string): Promise<void> => {
+    await NativeVaultManager.setUsername(username);
     setUsername(username);
   }, []);
 
@@ -304,6 +313,7 @@ export const AuthProvider: React.FC<{
     shouldShowAutofillReminder,
     isOffline,
     setAuthTokens,
+    updateUsername,
     initializeAuth,
     login,
     clearAuthUserInitiated,
@@ -322,6 +332,7 @@ export const AuthProvider: React.FC<{
     shouldShowAutofillReminder,
     isOffline,
     setAuthTokens,
+    updateUsername,
     initializeAuth,
     login,
     clearAuthUserInitiated,

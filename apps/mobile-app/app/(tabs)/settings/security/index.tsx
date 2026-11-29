@@ -102,6 +102,22 @@ export default function SecuritySettingsScreen() : React.ReactNode {
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </View>
           </TouchableOpacity>
+        </View>
+
+        <View style={styles.section}>
+          <TouchableOpacity
+            testID="change-username-link"
+            style={styles.settingItem}
+            onPress={() => router.push('/settings/security/change-username')}
+          >
+            <View style={styles.settingItemIcon}>
+              <Ionicons name="person" size={20} color={colors.text} />
+            </View>
+            <View style={styles.settingItemContent}>
+              <ThemedText style={styles.settingItemText}>{t('settings.securitySettings.changeUsername.title')}</ThemedText>
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+            </View>
+          </TouchableOpacity>
           <View style={styles.separator} />
 
           <TouchableOpacity
@@ -109,10 +125,10 @@ export default function SecuritySettingsScreen() : React.ReactNode {
             onPress={() => router.push('/settings/security/delete-account')}
           >
             <View style={styles.settingItemIcon}>
-              <Ionicons name="trash" size={20} color={colors.primary} />
+              <Ionicons name="trash" size={20} color={colors.destructive} />
             </View>
             <View style={styles.settingItemContent}>
-              <ThemedText style={[styles.settingItemText, { color: colors.primary }]}>{t('settings.securitySettings.deleteAccount.deleteAccount')}</ThemedText>
+              <ThemedText style={[styles.settingItemText, { color: colors.destructive }]}>{t('settings.securitySettings.deleteAccount.deleteAccount')}</ThemedText>
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </View>
           </TouchableOpacity>

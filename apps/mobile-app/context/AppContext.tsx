@@ -16,6 +16,7 @@ type AppContextType = {
   logout: (errorMessage?: string) => Promise<void>;
   initializeAuth: () => Promise<{ isLoggedIn: boolean; enabledAuthMethods: AuthMethod[] }>;
   setAuthTokens: (username: string, accessToken: string, refreshToken: string) => Promise<void>;
+  updateUsername: (username: string) => Promise<void>;
   login: () => Promise<void>;
   // Auth methods from AuthContext
   setAuthMethods: (methods: AuthMethod[]) => Promise<void>;
@@ -101,6 +102,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     logout,
     initializeAuth: auth.initializeAuth,
     setAuthTokens: auth.setAuthTokens,
+    updateUsername: auth.updateUsername,
     login: auth.login,
     // Pass through other auth methods
     setAuthMethods: auth.setAuthMethods,
@@ -118,6 +120,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     auth.shouldShowAutofillReminder,
     auth.initializeAuth,
     auth.setAuthTokens,
+    auth.updateUsername,
     auth.login,
     auth.setAuthMethods,
     auth.getAutoLockTimeout,
