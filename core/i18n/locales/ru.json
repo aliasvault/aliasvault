@@ -900,7 +900,7 @@
     "selection": {
       "move": "Переместить",
       "moveTitle_one": "Переместить {{count}} запись?",
-      "moveTitle_other": "Move {{count}} items?",
+      "moveTitle_other": "Переместить {{count}} записей?",
       "moveIntoShared": "Все, у кого есть доступ к общей папке, смогут просматривать, изменять и удалять перемещённые записи.",
       "moveOutOfShared": "Перемещённые записи покинут общую папку, поэтому другие участники больше не смогут их видеть.",
       "deleteTitle_one": "Удалить {{count}} запись?",
@@ -921,13 +921,13 @@
     "sort": {
       "dateCreated": "Дата создания",
       "groups": {
-        "last30Days": "Last 30 days",
-        "last7Days": "Last 7 days",
-        "older": "Older",
-        "today": "Today"
+        "last30Days": "Последние 30 дней",
+        "last7Days": "Последние 7 дней",
+        "older": "Раньше",
+        "today": "Сегодня"
       },
-      "lastModified": "Last modified",
-      "lastUsed": "Last used",
+      "lastModified": "Дата изменения",
+      "lastUsed": "По использованию",
       "name": "Имя",
       "title": "Сортировка"
     },
@@ -939,7 +939,7 @@
       "itemCreated": "Запись успешно создана",
       "itemDeleted": "Запись успешно удалена",
       "itemUpdated": "Запись успешно обновлена",
-      "itemsMerged": "Items merged successfully",
+      "itemsMerged": "Записи объединены",
       "passwordCopied": "Пароль скопирован в буфер обмена",
       "totpCodeCopied": "2FA-код скопирован в буфер обмена",
       "urlCopied": "URL скопирован в буфер обмена",
@@ -1027,14 +1027,14 @@
     "attemptsWarning": "Неверный пароль. Вы выйдете из системы, если ошибетесь еще {{count}} раз.",
     "authRequired": "Требуется аутентификация",
     "authRequiredMessage": "Пожалуйста, включите разблокировку с помощью биометрии или PIN-кода в основном приложении AliasVault, чтобы использовать автозаполнение.",
-    "autofillConfirmFillTitle": "Fill in {{app}}?",
+    "autofillConfirmFillTitle": "Подставить в {{app}}?",
     "autofillFailedToRetrieve": "Не удалось извлечь, открыть приложение",
     "autofillNoMatchFound": "Совпадений не найдено",
     "autofillOpenApp": "Открыть приложение",
     "autofillServiceDescription": "Автозаполнение AliasVault",
-    "autofillTrustApp": "Trust {{app}}",
-    "autofillTrustAppMessage": "This app is asking for your {{domain}} login. Once trusted, it can request passwords and passkeys for any website until you remove it in the Autofill settings.",
-    "autofillTrustAppTitle": "Trust this app?",
+    "autofillTrustApp": "Доверять {{app}}",
+    "autofillTrustAppMessage": "Приложение запрашивает вход для {{domain}}. Доверенные приложения могут запрашивать пароли и ключи доступа любых сайтов, пока вы не уберёте их в настройках автозаполнения.",
+    "autofillTrustAppTitle": "Доверять этому приложению?",
     "autofillVaultLocked": "Хранилище заблокировано",
     "biometricStoreKeySubtitle": "Пройдите аутентификацию, чтобы надежно сохранить свой ключ шифрования в хранилище ключей Android. Это обеспечивает безопасный доступ к вашему хранилищу.",
     "biometricStoreKeyTitle": "Храните ключ шифрования",
@@ -1079,8 +1079,8 @@
     "passkeyAddToExisting": "Или добавьте ключ к существующей записи",
     "passkeyAddToExistingLabel": "Или добавьте ключ доступа к существующей записи:",
     "passkeyAuthenticating": "Аутентификация...",
-    "passkeyBlockedMessage": "AliasVault could not verify that {{app}} may use passkeys for {{domain}}, so the request was blocked. If you think this is a mistake, contact the developer of the app.",
-    "passkeyBlockedTitle": "Blocked by AliasVault",
+    "passkeyBlockedMessage": "AliasVault не смог проверить право {{app}} использовать ключи доступа для {{domain}} и заблокировал запрос. Если это ошибка, свяжитесь с разработчиком приложения.",
+    "passkeyBlockedTitle": "Заблокировано AliasVault",
     "passkeyCheckingConnection": "Проверка соединения...",
     "passkeyCreating": "Создание ключа доступа﻿...",
     "passkeyCreationFailed": "Не удалось создать ключ доступа",
@@ -1169,12 +1169,12 @@
   },
   "settings": {
     "about": {
-      "contactSupport": "Contact support",
-      "documentation": "Documentation",
-      "privacyPolicy": "Privacy policy",
-      "reportIssue": "Report an issue",
-      "sourceCode": "Source code",
-      "title": "About",
+      "contactSupport": "Связаться с поддержкой",
+      "documentation": "Документация",
+      "privacyPolicy": "Политика конфиденциальности",
+      "reportIssue": "Сообщить об ошибке",
+      "sourceCode": "Исходный код",
+      "title": "О приложении",
       "website": "Сайт"
     },
     "accountSecurity": "Безопасность аккаунта",
@@ -1188,8 +1188,8 @@
       "showSearchTextDescription": "Включите текст, который AliasVault получает от Android и использует для поиска подходящих учетных данных",
       "step1": "1. Откройте настройки Android с помощью кнопки ниже и измените \"предпочтительный сервис автозаполнения\" на \"Alias Vault\".",
       "step2": "2. Для некоторых приложений, например Google Chrome, может потребоваться ручная настройка в настройках, чтобы разрешить сторонним приложениям автозаполнение. Однако большинство приложений должны работать с автозаполнением по умолчанию.",
-      "trustedApps": "Trusted apps",
-      "trustedAppsDescription": "Apps you allowed to request passwords and passkeys from your vault although AliasVault could not verify them automatically. Remove an app to be asked again."
+      "trustedApps": "Доверенные приложения",
+      "trustedAppsDescription": "Приложения, которым вы разрешили запрашивать пароли и ключи доступа без автоматической проверки AliasVault. Удалите приложение из списка, чтобы запрос появлялся снова."
     },
     "apiUrlHint": "URL-адрес конечной точки API (обычно URL-адрес клиента + /api)﻿",
     "appVersion": "Версия приложения",
@@ -1239,8 +1239,8 @@
     "batteryOptimizationDisabled": "Включена фоновая очистка буфера обмена",
     "batteryOptimizationHelpDescription": "Оптимизация заряда батареи в Android предотвращает надежную очистку буфера обмена, когда приложение работает в фоновом режиме. Отключение оптимизации заряда батареи для AliasVault обеспечивает точную очистку буфера обмена в фоновом режиме и автоматически предоставляет необходимые разрешения для оповещения.",
     "batteryOptimizationHelpTitle": "Включить очистку фонового буфера обмена",
-    "blockScreenshots": "Block Screenshots",
-    "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "blockScreenshots": "Запретить снимки экрана",
+    "blockScreenshotsDescription": "Запрещает снимки экрана и запись экрана приложения.",
     "clearAllDisabledSites": "Очистить список исключений",
     "clipboardClear": "Очистить буфер обмена",
     "clipboardClear10Seconds": "Очистка через 10 секунд",
@@ -1264,12 +1264,12 @@
     "credentialAutofill": "Автозаполнение данных",
     "credentialAutofillDescription": "Показывать окно автозаполнения при обнаружении полей логина и пароля",
     "credentialExchange": {
-      "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
-      "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
-      "importTitle": "Import from another app",
-      "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
-      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+      "description": "Переносите пароли, ключи доступа и коды 2FA напрямую из AliasVault в другой менеджер паролей на этом устройстве.",
+      "exportTitle": "Перенести в другое приложение",
+      "importInstructionsIos": "Откройте приложение с вашими данными (например, «Пароли» на iOS), выберите «Экспортировать данные в другое приложение» и укажите AliasVault. Приложение откроется, и вы сможете проверить записи перед сохранением.",
+      "importTitle": "Перенести из другого приложения",
+      "summaryCustomFields": "Записей из категорий, которых нет в AliasVault, сохранено как дополнительные поля: {{count}}.",
+      "summaryUnsupported": "Данных, которые нельзя сохранить в AliasVault, пропущено: {{count}}."
     },
     "customApiUrl": "URL-адрес API",
     "dark": "Темная",
@@ -1278,7 +1278,7 @@
     "disabledSitesDescription": "Сайты, на которых не будет появляться автозаполнение.",
     "exportConfirmTitle": "Экспортировать хранилище",
     "exportSectionTitle": "Экспорт",
-    "exportToFileTitle": "Export to file",
+    "exportToFileTitle": "Экспорт в файл",
     "exportWarning": "Предупреждение: Экспорт хранилища в незашифрованный файл приведёт к тому, что все ваши пароли и конфиденциальная информация будут доступны в открытом виде. Делайте это только на доверенных устройствах и убедитесь, что вы:\n\n• Храните экспортированный файл в безопасном месте\n• Удаляете файл, когда он больше не нужен\n• Никогда не передаёте файл другим людям\n\nВы уверены, что хотите продолжить экспорт?",
     "general": {
       "aliasGenerationAgeRangeDescription": "Установите диапазон возраста по умолчанию для создания новых личностей. Это влияет на дату рождения, назначаемую сгенерированной личности.",
@@ -1306,10 +1306,10 @@
       "autofill": "Автозаполнение",
       "general": "Основные",
       "generators": "Генераторы",
-      "screenPrivacy": "Screen privacy"
+      "screenPrivacy": "Защита экрана"
     },
-    "hideAppContents": "Hide App Contents",
-    "hideAppContentsDescription": "Hides the app contents in the app switcher.",
+    "hideAppContents": "Скрывать содержимое приложения",
+    "hideAppContentsDescription": "Скрывает содержимое при переключении приложений.",
     "identityGenerator": "Генератор личности",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Установите диапазон возраста для генерации новых личностей.",
@@ -1324,9 +1324,9 @@
       "languageDescription": "Установите язык, который будет использоваться при создании новых личностей."
     },
     "importExport": "Импорт / экспорт",
-    "importFromFileTitle": "Import from file",
+    "importFromFileTitle": "Импорт из файла",
     "importSectionTitle": "Импорт",
-    "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
+    "importWebNote": "Чтобы импортировать пароли из файла, воспользуйтесь веб-версией AliasVault.",
     "iosAutofillSettings": {
       "headerText": "Вы можете настроить AliasVault для нативного автозаполнения паролей и ключей доступа в iOS. Следуйте инструкциям ниже, чтобы включить эту функцию.",
       "openIosSettings": "Открыть настройки iOS",
@@ -1538,7 +1538,7 @@
     "selectLanguage": "Выбрать язык",
     "serverConfiguration": "Конфигурация сервера",
     "serverUrl": "URL-адрес сервера",
-    "serverUrlHint": "The address of your self-hosted AliasVault instance",
+    "serverUrlHint": "Адрес вашего личного сервера AliasVault",
     "serverVersion": "Версия сервера",
     "sessionsAndLogs": "Сессии и логи",
     "sessionsAndLogsDescription": "Просматривайте активные сеансы и недавние попытки входа.",
@@ -1577,8 +1577,8 @@
     "theme": "Тема",
     "totpAutofill": "Автозаполнение кодов 2FA",
     "totpAutofillDescription": "Показывать окно автозаполнения при обнаружении полей для кодов 2FA",
-    "twoColumnLayout": "Two-column layout",
-    "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
+    "twoColumnLayout": "Отображение в две колонки",
+    "twoColumnLayoutDescription": "Показывает список и выбранную запись рядом в горизонтальном режиме.",
     "unlockMethod": {
       "confirmPin": "Подтвердите ПИН-код﻿",
       "confirmPinDescription": "Повторите ПИН-код для подтверждения",
@@ -1596,8 +1596,8 @@
     "useDefault": "Использовать по умолчанию",
     "validation": {
       "apiUrlInvalid": "Пожалуйста, введите корректный URL-адрес API",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Введите корректный адрес сервера",
+      "serverUrlRequired": "Укажите адрес сервера"
     },
     "vaultUnlock": "Способ разблокировки хранилища",
     "vaultUnlockSettings": {
