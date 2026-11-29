@@ -1,5 +1,6 @@
 {
   "apiErrors.USERNAME_AVAILABLE": "Message shown when username is available",
+  "apiErrors.USERNAME_INVALID_CHARACTERS": "{{allowedUsernameCharacters}} is the list of allowed characters, such as \"a-z 0-9 . _ - + @\". Keep it as-is at the end of the sentence.",
   "apiErrors.USERNAME_REQUIRED": "Error message when username is empty",
   "app.loginSettings.headerNameReserved": "Error under a custom HTTP header name the user typed: the app already sends a header with that name itself, so the user has to choose another name.",
   "app.status.unlockingVault": "Loading message while unlocking vault",
