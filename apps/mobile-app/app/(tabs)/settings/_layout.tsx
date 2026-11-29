@@ -170,6 +170,13 @@ export default function SettingsLayout(): React.ReactNode {
             }}
           />
           <Stack.Screen
+            name="security/change-username"
+            options={{
+              title: t('settings.securitySettings.changeUsername.title'),
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
             name="security/active-sessions"
             options={{
               title: t('settings.securitySettings.activeSessionsTitle'),
