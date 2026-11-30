@@ -92,6 +92,7 @@
       "credentialsRequired": "Benutzername und Passwort sind erforderlich",
       "enterPassword": "Bitte gib Dein Passwort ein",
       "httpError": "HTTP-Fehler: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Netzwerkanfrage fehlgeschlagen. Bitte überprüfe Deine Internetverbindung und versuche es erneut.",
       "selfHostedServerUnreachable": "Der AliasVault-Server konnte unter {{apiUrl}} nicht erreicht werden. Bitte überprüfe, ob die Server-URL korrekt ist, ob der Server erreichbar ist und ob das SSL-Zertifikat gültig ist.",
       "serverCertificateNotTrusted": "Es konnte keine sichere Verbindung zum AliasVault-Server aufgebaut werden: Das SSL-Zertifikat ist ungültig oder wird von diesem Gerät nicht vertrauenswürdig eingestuft. Wenn Dein Server ein selbst signiertes Zertifikat verwendet, installiere es auf diesem Gerät und etabliere die Vertrauensstellung."
