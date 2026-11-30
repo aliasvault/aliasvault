@@ -227,6 +227,7 @@
     "copiedShort": "Kopioitu!",
     "copyToClipboard": "Kopioi leikepöydälle",
     "create": "Luo",
+    "createAsNewItem": "Create as new item",
     "credentials": "Tunnistetiedot",
     "customFields": "Räätälöidyt kentät",
     "delete": "Poista",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Avaa AliasVault päivittääksesi",
     "savePrompt": {
       "neverForThisSite": "Never for this site",
-      "title": "Save to AliasVault?"
+      "title": "Save to AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault on lukittu.",
     "vaultUpgradeRequired": "Holvin päivitys vaaditaan."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Tämä todennusavain poistetaan, kun tallennat tämän käyttäjätiedon.",
       "removeField": "Poista kenttä",
       "savingVaultMessage": "Tallennetaan holvia...",
-      "serviceNamePlaceholder": "Esim. Facebook"
+      "serviceNamePlaceholder": "Esim. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Field {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scan QR Code",
     "secretKey": "Sala-avain",
     "secretKeyPlaceholder": "Syötä sala-avain (manuaalinen syöttö)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Jos sivusto tarjoaa tai vaatii tilillesi 2FA, kopioi sala-avain tai QR-koodi URI ja liitä se alle.",
     "viewer": {
       "noTotpCodesMessage": "Kaksivaiheisia todennuskoodeja ei saatavilla"
