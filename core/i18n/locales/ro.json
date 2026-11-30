@@ -92,6 +92,7 @@
       "credentialsRequired": "Numele de utilizator și parola sunt obligatorii",
       "enterPassword": "Introdu parola",
       "httpError": "Eroare HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Cererea de rețea a eșuat. Verifică conexiunea la internet și încearcă din nou.",
       "selfHostedServerUnreachable": "Nu s-a putut realiza conexiunea la serverul AliasVault de la adresa {{apiUrl}}. Verificați dacă adresa serverului este corectă, dacă serverul este accesibil și dacă certificatul SSL este valid.",
       "serverCertificateNotTrusted": "Nu s-a putut stabili o conexiune securizată cu serverul AliasVault: certificatul SSL este invalid sau nu este de încredere pentru acest dispozitiv. Dacă serverul utilizează un certificat autosemnat, instalați și marcați acel certificat ca fiind de încredere pe acest dispozitiv înainte de a continua."
