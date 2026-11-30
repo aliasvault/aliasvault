@@ -12,6 +12,7 @@ public enum AppError: Error {
     case serverUnavailable(statusCode: Int)
     case networkError(underlyingError: Error)
     case tlsError(underlyingError: Error)
+    case httpsRequired(underlyingError: Error)
     case serverError(message: String)
 
     // Version/compatibility errors
@@ -103,6 +104,8 @@ public enum AppError: Error {
             return "E-003"
         case .tlsError:
             return "E-006"
+        case .httpsRequired:
+            return "E-007"
         case .serverError:
             return "E-506"
         case .clientVersionNotSupported:
@@ -211,6 +214,8 @@ public enum AppError: Error {
             return "Network error: \(error.localizedDescription)"
         case .tlsError(let error):
             return "TLS error: \(error.localizedDescription)"
+        case .httpsRequired(let error):
+            return "HTTPS required: \(error.localizedDescription)"
         case .serverError(let message):
             return "Server error: \(message)"
         case .clientVersionNotSupported:

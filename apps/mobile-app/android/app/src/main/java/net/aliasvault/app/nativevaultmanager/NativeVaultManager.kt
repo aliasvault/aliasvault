@@ -1273,8 +1273,12 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error executing WebAPI request", e)
-            // Detect a TLS failure and give it its own error code, so the UI can show a specific message.
-            val code = if (WebApiService.isTlsFailure(e)) AppError.TlsError(e).code else "ERR_WEB_API_REQUEST"
+            // Give a refused http:// request and a TLS failure their own error code, so the UI can show a specific message.
+            val code = when {
+                webApiService.isCleartextBlocked() -> AppError.HttpsRequired(e).code
+                WebApiService.isTlsFailure(e) -> AppError.TlsError(e).code
+                else -> "ERR_WEB_API_REQUEST"
+            }
             promise.reject(code, "Failed to execute WebAPI request: ${e.message}", e)
         }
     }
