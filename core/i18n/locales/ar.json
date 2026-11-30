@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "حدث خطأ غير معروف. يرجى المحاولة مرة أخرى.",
     "USERNAME_ALREADY_IN_USE": "اسم المستخدم مستخدم بالفعل.",
     "USERNAME_AVAILABLE": "اسم المستخدم متاح.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "لا يمكن أن يكون اسم المستخدم فارغًا أو مسافات فقط.",
-    "USERNAME_INVALID_CHARACTERS": "اسم المستخدم غير صحيح، ويجب أن يحتوي على أحرف أو أرقام فقط.",
-    "USERNAME_INVALID_EMAIL": "عنوان البريد الإلكتروني غير صحيح.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "اسم المستخدم لا يطابق المستخدم الحالي.",
     "USERNAME_REQUIRED": "اسم المستخدم مطلوب.",
     "USERNAME_TOO_LONG": "اسم المستخدم طويل جدًا: يجب ألا يزيد عن 40 حرفًا.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "المصادقة الثنائية",
     "unavailable": "غير متاح",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "تراجع",
     "updateApp": "تحديث التطبيق",
     "use": "استخدام",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "يجب أن تكون كلمة المرور {{minLength}} أحرف على الأقل.",
         "passwordsDoNotMatch": "كلمتا المرور الجديدتان غير متطابقتين",
         "userNotAuthenticated": "المستخدم غير مصادق عليه"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "تم حذف الحساب بنجاح",
