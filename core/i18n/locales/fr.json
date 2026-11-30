@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Une erreur inconnue s'est produite. Merci de réessayer.",
     "USERNAME_ALREADY_IN_USE": "Nom d'utilisateur déjà utilisé.",
     "USERNAME_AVAILABLE": "Ce nom d'utilisateur est disponible.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Le nom d'utilisateur ne peut pas être vide ou contenir un espace.",
-    "USERNAME_INVALID_CHARACTERS": "Le nom d'utilisateur n'est pas valide, il ne peut contenir que des lettres ou des chiffres.",
-    "USERNAME_INVALID_EMAIL": "Adresse e-mail invalide.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Le nom d'utilisateur ne correspond pas à l'utilisateur actuel.",
     "USERNAME_REQUIRED": "Nom d’utilisateur requis.",
     "USERNAME_TOO_LONG": "Le nom d'utilisateur est trop long : il ne peut pas contenir plus de 40 caractères.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Authentification à double facteur",
     "unavailable": "Indisponible",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Annuler",
     "updateApp": "Mettre à jour l'app",
     "use": "Utiliser",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Le mot de passe doit comporter au moins {{minLength}} caractères.",
         "passwordsDoNotMatch": "Les nouveaux mots de passe ne correspondent pas",
         "userNotAuthenticated": "Utilisateur non authentifié"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Votre compte a été supprimé avec succès",
