@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Сталася невідома помилка. Будь ласка, спробуйте ще раз.",
     "USERNAME_ALREADY_IN_USE": "Ім'я користувача вже використовується.",
     "USERNAME_AVAILABLE": "Ім'я користувача доступне.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Ім’я користувача не може бути порожнім або містити пробіли.",
-    "USERNAME_INVALID_CHARACTERS": "Ім'я користувача недійсне, може містити лише літери або цифри.",
-    "USERNAME_INVALID_EMAIL": "Недійсна адреса електронної пошти.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Ім'я користувача не відповідає поточному користувачеві.",
     "USERNAME_REQUIRED": "Ім'я користувача обов'язкове.",
     "USERNAME_TOO_LONG": "Ім'я користувача занадто довге: не може бути довшим за 40 символів.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Двофакторна автентифікація",
     "unavailable": "Unavailable",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Скасувати",
     "updateApp": "Update app",
     "use": "Використовувати",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Password must be at least {{minLength}} characters long.",
         "passwordsDoNotMatch": "Нові паролі не збігаються",
         "userNotAuthenticated": "Користувача не автентифіковано"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Обліковий запис успішно видалено",
