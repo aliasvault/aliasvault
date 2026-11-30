@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
-import ConfirmModal from '@/components/shared/ConfirmModal';
+import ConfirmModal, { type ConfirmVariant } from '@/components/shared/ConfirmModal';
 
 /**
  * What a confirmation asks.
@@ -10,10 +10,11 @@ type ConfirmRequest = {
   message: string;
   confirmText: string;
   cancelText: string;
+  variant?: ConfirmVariant;
 };
 
 type ConfirmModalContextType = {
-  showConfirmation: (title: string, message: string, confirmText: string, cancelText: string) => Promise<boolean>;
+  showConfirmation: (title: string, message: string, confirmText: string, cancelText: string, variant?: ConfirmVariant) => Promise<boolean>;
 }
 
 const ConfirmModalContext = createContext<ConfirmModalContextType | undefined>(undefined);
@@ -28,10 +29,10 @@ export const ConfirmModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
   /**
    * Show the confirm dialog and resolve with the user's answer.
    */
-  const showConfirmation = useCallback((title: string, message: string, confirmText: string, cancelText: string): Promise<boolean> => {
+  const showConfirmation = useCallback((title: string, message: string, confirmText: string, cancelText: string, variant?: ConfirmVariant): Promise<boolean> => {
     return new Promise<boolean>((resolve) => {
       resolver.current = resolve;
-      setRequest({ title, message, confirmText, cancelText });
+      setRequest({ title, message, confirmText, cancelText, variant });
     });
   }, []);
 
@@ -50,7 +51,7 @@ export const ConfirmModalProvider: React.FC<{ children: React.ReactNode }> = ({ 
     <ConfirmModalContext.Provider value={value}>
       {children}
       {request && (
-        <ConfirmModal title={request.title} message={request.message} confirmText={request.confirmText} cancelText={request.cancelText} onClose={close} />
+        <ConfirmModal title={request.title} message={request.message} confirmText={request.confirmText} cancelText={request.cancelText} variant={request.variant} onClose={close} />
       )}
     </ConfirmModalContext.Provider>
   );

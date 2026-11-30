@@ -1,4 +1,4 @@
-import { FieldKey, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { FieldKey, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
 
 import { getFolderPath } from '../../items/FolderUtils';
 import { mergeItems, planMerge, type MergeAttachment, type MergeChoices, type MergePasskey, type MergeResult, type MergeSide, type MergeTotpCode } from '../../items/ItemMerge';
@@ -19,6 +19,7 @@ import {
   AttachmentQueries,
   ItemMergeQueries
 } from '../queries/ItemQueries';
+import { PasskeyQueries } from '../queries/PasskeyQueries';
 
 import type { DbOp } from '../DbOp';
 import type { Folder, FolderRef } from './FolderRepository';
@@ -639,8 +640,14 @@ export class ItemRepository extends BaseRepository {
       // 4. Update field values
       await this.run(this.updateFieldValues(item, manifestId, currentDateTime));
 
-      // 5. Handle TOTP codes
+      // 5. Handle TOTP codes; a change to a type that cannot hold 2FA codes or passkeys removes them.
       await this.run(this.handleTotpCodes(ref.Id, manifestId, totpCodes, originalTotpCodeIds, currentDateTime));
+      if (itemTypeChanged && !itemTypeSupportsTotp(item.ItemType)) {
+        await this.run(this.execute(TotpCodeQueries.SOFT_DELETE_BY_ITEM, [currentDateTime, ref.Id, manifestId]));
+      }
+      if (itemTypeChanged && !itemTypeSupportsPasskeys(item.ItemType)) {
+        await this.run(this.execute(PasskeyQueries.SOFT_DELETE_BY_ITEM, [currentDateTime, ref.Id, manifestId]));
+      }
 
       // 6. Handle attachments
       await this.run(this.handleAttachments(ref.Id, manifestId, attachments, originalAttachmentIds, currentDateTime));

@@ -1,4 +1,4 @@
-import { FieldCategories, FieldTypes, ItemTypes } from '@aliasvault/models/vault';
+import { FieldCategories, FieldTypes, ItemTypes, itemTypeSupportsPasskeys, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 import { groupFieldsByCategory } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -130,7 +130,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
 
   // Group fields by category for organized display (excluding URLs)
   const groupedFields = groupFieldsByCategory(itemWithoutUrls);
-  const showPasskeys = (item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias) && !!item.HasPasskey;
+  const showPasskeys = itemTypeSupportsPasskeys(item.ItemType) && !!item.HasPasskey;
 
   return (
     <div className="space-y-4">
@@ -190,8 +190,8 @@ const ItemDetails: React.FC = (): React.ReactElement => {
         return email ? <EmailPreview email={email} manifestId={item.ManifestId} /> : null;
       })()}
 
-      {/* TOTP codes - only for Login and Alias types, shown at top */}
-      {(item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias) && (
+      {/* TOTP codes, shown at top */}
+      {itemTypeSupportsTotp(item.ItemType) && (
         <TotpBlock itemId={item.Id} manifestId={item.ManifestId} />
       )}
 

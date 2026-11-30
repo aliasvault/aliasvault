@@ -564,6 +564,15 @@ export class TotpCodeQueries {
     SET IsDeleted = 1,
         UpdatedAt = ?
     WHERE Id = ? AND ManifestId = ?`;
+
+  /**
+   * Soft delete all TOTP codes of an item.
+   */
+  public static readonly SOFT_DELETE_BY_ITEM = `
+    UPDATE TotpCodes
+    SET IsDeleted = 1,
+        UpdatedAt = ?
+    WHERE ItemId = ? AND ManifestId = ? AND IsDeleted = 0`;
 }
 
 /**

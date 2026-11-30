@@ -307,6 +307,8 @@
   "items.addEdit.removeField": "Tooltip for removing a field",
   "items.addEdit.savingVaultMessage": "Loading message when saving vault",
   "items.addEdit.serviceNamePlaceholder": "Placeholder text for service name input",
+  "items.addEdit.typeChangeRemovesFields": "Confirmation shown on save after the user changed the type of an existing item, for example from Login to Note. {{fields}} is a comma-separated list of what gets removed, such as \"Username, Password, Passkeys\".",
+  "items.addEdit.typeChangeRemovesFieldsTitle": "Title of the confirmation shown on save when changing the item type deletes field values from the item.",
   "items.addFieldMenu.defaultFieldLabel": "Default label for custom field, {0} is the field number",
   "items.attachmentUnavailable": "Tooltip on an attachment whose file data could not be loaded",
   "items.delete.deleteItemDescription": "Confirmation message shown in the delete-item modal. Placeholder {0} is the trash retention period in days.",

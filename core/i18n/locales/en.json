@@ -643,7 +643,9 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "Remove field",
       "savingVaultMessage": "Saving vault...",
-      "serviceNamePlaceholder": "E.g. Facebook"
+      "serviceNamePlaceholder": "E.g. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Field {{number}}"

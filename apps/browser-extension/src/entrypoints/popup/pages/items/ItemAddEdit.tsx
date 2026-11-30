@@ -3,9 +3,9 @@ import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
-import { switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
+import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { FieldCategories, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType } from '@aliasvault/models/vault';
+import { FieldCategories, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +111,9 @@ const ItemAddEdit: React.FC = () => {
   const [localLoading, setLocalLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
   const [item, setItem] = useState<Item | null>(null);
+  const storedItemRef = useRef<Item | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [typeSwitchStash, setTypeSwitchStash] = useState<Record<string, FormFieldValue>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
@@ -412,6 +414,7 @@ const ItemAddEdit: React.FC = () => {
         }
 
         setItem(result);
+        storedItemRef.current = result;
 
         // Load folders
         const allFolders = sqliteClient.folders.getAll();
@@ -619,12 +622,7 @@ const ItemAddEdit: React.FC = () => {
     return aliasField ? isFieldShownByDefault(aliasField, item.ItemType) : false;
   }, [item, applicableSystemFields]);
 
-  /**
-   * Check if login fields exist for the current item type (determines 2FA support).
-   */
-  const hasLoginFields = useMemo(() => {
-    return applicableSystemFields.some(f => f.FieldKey === 'login.username' || f.FieldKey === 'login.password');
-  }, [applicableSystemFields]);
+  const supportsTotp = item ? itemTypeSupportsTotp(item.ItemType) : false;
 
   /**
    * Auto-generate alias when alias fields are shown by default in create mode, or after an existing item was switched to the alias type.
@@ -726,9 +724,9 @@ const ItemAddEdit: React.FC = () => {
   }, [isEditMode, sourceTabIdParam, sourceFrameIdParam, fillBackElementIdentifier]);
 
   /**
-   * Handle form submission.
+   * Save the item.
    */
-  const handleSave = useCallback(async () => {
+  const saveItem = useCallback(async () => {
     if (!item || isSaving) {
       return;
     }
@@ -866,6 +864,18 @@ const ItemAddEdit: React.FC = () => {
       setIsSaving(false);
     }
   }, [item, manifestId, isSaving, fieldValues, applicableSystemFields, customFields, dbContext, isEditMode, executeVaultMutationAsync, navigate, location.state, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource, webApi, clearPersistedValues, fillBackAndCloseWindow]);
+
+  /**
+   * Handle form submission: asks first when the changed item type removes stored fields.
+   */
+  const handleSave = useCallback((): void => {
+    const removed = item ? getRemovedByTypeChange(storedItemRef.current, item.ItemType) : [];
+    if (removed.length > 0) {
+      setRemovedOnSave(removed);
+      return;
+    }
+    void saveItem();
+  }, [item, saveItem]);
 
   /**
    * Handle delete action.
@@ -1031,8 +1041,7 @@ const ItemAddEdit: React.FC = () => {
    */
   const optionalSections = useMemo((): OptionalSection[] => {
     const sections: OptionalSection[] = [];
-    // 2FA - only for types with login fields
-    if (hasLoginFields) {
+    if (supportsTotp) {
       sections.push({
         key: '2fa',
         isVisible: show2FA,
@@ -1046,7 +1055,7 @@ const ItemAddEdit: React.FC = () => {
       onAdd: handleAddAttachments
     });
     return sections;
-  }, [hasLoginFields, show2FA, showAttachments, handleAdd2FA, handleAddAttachments]);
+  }, [supportsTotp, show2FA, showAttachments, handleAdd2FA, handleAddAttachments]);
 
   /**
    * Handle removing an optional system field (e.g., email for Login type).
@@ -1256,7 +1265,7 @@ const ItemAddEdit: React.FC = () => {
    */
   const handleFormSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    void handleSave();
+    handleSave();
   }, [handleSave]);
 
   /**
@@ -1473,8 +1482,8 @@ const ItemAddEdit: React.FC = () => {
         </FormSection>
       )}
 
-      {/* 2FA TOTP Section - only for types with login fields */}
-      {show2FA && hasLoginFields && (
+      {/* 2FA TOTP Section */}
+      {show2FA && supportsTotp && (
         <TotpEditor
           totpCodes={totpCodes}
           onTotpCodesChange={setTotpCodes}
@@ -1521,6 +1530,21 @@ const ItemAddEdit: React.FC = () => {
           variant="danger"
         />
       )}
+
+      {/* Item type change confirmation */}
+      <Modal
+        isOpen={removedOnSave.length > 0}
+        onClose={() => setRemovedOnSave([])}
+        title={t('items.addEdit.typeChangeRemovesFieldsTitle')}
+        message={t('items.addEdit.typeChangeRemovesFields', { fields: removedOnSave.map(key => t(key)).join(', ') })}
+        confirmText={t('common.confirm')}
+        cancelText={t('common.cancel')}
+        onConfirm={() => {
+          setRemovedOnSave([]);
+          void saveItem();
+        }}
+        variant="danger"
+      />
     </form>
   );
 };
