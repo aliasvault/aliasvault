@@ -227,6 +227,7 @@
     "copiedShort": "Copié !",
     "copyToClipboard": "Copier dans le presse-papiers",
     "create": "Créer",
+    "createAsNewItem": "Créer un nouvel élément",
     "credentials": "Identifiants",
     "customFields": "Champs Personnalisés",
     "delete": "Supprimer",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Ouvrez AliasVault pour améliorer",
     "savePrompt": {
       "neverForThisSite": "Jamais pour ce site",
-      "title": "Enregistrer dans AliasVault ?"
+      "title": "Enregistrer dans AliasVault ?",
+      "updateTitle": "Mettre à jour le mot de passe dans AliasVault?"
     },
     "vaultLocked": "AliasVault est verrouillé.",
     "vaultUpgradeRequired": "Mise à niveau du coffre-fort requise."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Cette clé d'accès sera supprimée lorsque vous enregistrerez cet élément.",
       "removeField": "Supprimer le champ",
       "savingVaultMessage": "Sauvegarde du coffre-fort...",
-      "serviceNamePlaceholder": "Ex. Facebook"
+      "serviceNamePlaceholder": "Ex. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Champ {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scanner le QR code",
     "secretKey": "Clé secrète",
     "secretKeyPlaceholder": "Entrez la clé secrète (entrée manuelle)",
+    "setup": {
+      "addToExisting": "Ajouter à un élément existant",
+      "confirmMessage": "Ajouter le code 2FA à \"{{item}}\"?",
+      "intro": "Choisissez l'élément auquel ce code 2FA appartient, ou créez un nouvel élément pour lui."
+    },
     "totpInstructions": "Si le site web offre ou exige l'authentification à deux facteur pour votre compte, copiez la clé secrète ou l'URI du QR code et collez-le ci-dessous.",
     "viewer": {
       "noTotpCodesMessage": "Aucun code d'authentification à deux facteurs disponible"
