@@ -111,6 +111,13 @@
         <data android:scheme="exp+aliasvault"/>
         <data android:scheme="net.aliasvault.app"/>
       </intent-filter>
+      <!-- 2FA setup links, from a QR code read by the camera or a link in another app -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="otpauth" android:host="totp"/>
+      </intent-filter>
     </activity>
     <receiver android:name=".nativevaultmanager.ClipboardClearReceiver" android:exported="false" />
   </application>
