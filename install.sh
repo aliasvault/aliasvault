@@ -2807,13 +2807,13 @@ handle_install_version() {
     if [ "$VERBOSE" = true ]; then
         printf "${CYAN}ℹ Starting Docker containers...${NC} "
         printf "\b${NC}\n"
-        if ! docker compose up -d --force-recreate; then
+        if ! eval "$(get_docker_compose_command) up -d --force-recreate"; then
             log_error "Failed to start Docker containers"
             exit 1
         fi
     else
         (
-            docker compose up -d --force-recreate > /tmp/docker_start.log 2>&1 &
+            eval "$(get_docker_compose_command) up -d --force-recreate" > /tmp/docker_start.log 2>&1 &
             START_PID=$!
             show_spinner $START_PID "Starting Docker containers "
             wait $START_PID
