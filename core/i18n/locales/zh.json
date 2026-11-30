@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "发生未知错误，请重试。",
     "USERNAME_ALREADY_IN_USE": "用户名已被使用。",
     "USERNAME_AVAILABLE": "用户名可用。",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "用户名不能为空或仅含空格。",
-    "USERNAME_INVALID_CHARACTERS": "用户名无效，仅可包含字母或数字。",
-    "USERNAME_INVALID_EMAIL": "邮箱地址无效。",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "用户名与当前用户不匹配。",
     "USERNAME_REQUIRED": "用户名为必填项。",
     "USERNAME_TOO_LONG": "用户名过长：不能超过 40 个字符。",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "双因素验证",
     "unavailable": "不可用",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "撤销",
     "updateApp": "更新应用",
     "use": "使用",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "密码必须至少包含 {{minLength}} 个字符。",
         "passwordsDoNotMatch": "新密码不匹配",
         "userNotAuthenticated": "用户未经认证"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "账户已成功删除",
