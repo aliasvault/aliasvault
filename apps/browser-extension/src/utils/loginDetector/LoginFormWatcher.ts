@@ -1,5 +1,8 @@
-/** How often the page is checked for the login form. */
-const POLL_INTERVAL_MS = 200;
+/** The shortest time between two checks while the page keeps changing. */
+const MIN_CHECK_INTERVAL_MS = 200;
+
+/** How often the page is checked without a reported change, for changes inside a shadow root, which the observer does not see. */
+const FALLBACK_CHECK_MS = 1000;
 
 /** How long the login form must stay away before the login counts as succeeded, to sit out a re-render; a form that comes back later withdraws the prompt. */
 const GONE_STABLE_MS = 400;
@@ -28,9 +31,14 @@ export type LoginFormWatcherCallbacks = {
 /**
  * Decides whether a submitted login succeeded by watching whether the login form leaves the page.
  * This needs no URL change and no network access, so it works on single-page logins.
+ *
+ * Looking for the form walks the whole page, so it runs shortly after the page changes rather than on a fast timer.
  */
 export class LoginFormWatcher {
-  private timer: ReturnType<typeof setInterval> | null = null;
+  private observer: MutationObserver | null = null;
+  private fallbackTimer: ReturnType<typeof setInterval> | null = null;
+  private checkTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastCheckAt = 0;
   private startedAt = 0;
   private goneSince: number | null = null;
   private goneReportedAt: number | null = null;
@@ -38,10 +46,11 @@ export class LoginFormWatcher {
 
   /**
    * Creates a new LoginFormWatcher instance.
+   * @param root - The document whose changes trigger a check.
    * @param isLoginFormPresent - Whether the page shows a login form right now.
    * @param callbacks - What to do on each outcome.
    */
-  public constructor(private readonly isLoginFormPresent: () => boolean, private readonly callbacks: LoginFormWatcherCallbacks) {}
+  public constructor(private readonly root: Node, private readonly isLoginFormPresent: () => boolean, private readonly callbacks: LoginFormWatcherCallbacks) {}
 
   /**
    * Start watching after a submission, replacing any earlier watch.
@@ -52,24 +61,49 @@ export class LoginFormWatcher {
     this.goneSince = null;
     this.goneReportedAt = null;
     this.stillPresentReported = false;
-    this.timer = setInterval(() => this.poll(), POLL_INTERVAL_MS);
+
+    this.observer = new MutationObserver(() => this.scheduleCheck(0));
+    this.observer.observe(this.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+    this.fallbackTimer = setInterval(() => this.check(), FALLBACK_CHECK_MS);
   }
 
   /**
    * Stop watching.
    */
   public stop(): void {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+    this.observer?.disconnect();
+    this.observer = null;
+    if (this.fallbackTimer) {
+      clearInterval(this.fallbackTimer);
+      this.fallbackTimer = null;
     }
+    if (this.checkTimer) {
+      clearTimeout(this.checkTimer);
+      this.checkTimer = null;
+    }
+  }
+
+  /**
+   * Check the page after `delayMs`.
+   */
+  private scheduleCheck(delayMs: number): void {
+    if (this.checkTimer !== null) {
+      return;
+    }
+
+    const wait = Math.max(delayMs, this.lastCheckAt + MIN_CHECK_INTERVAL_MS - Date.now(), 0);
+    this.checkTimer = setTimeout(() => {
+      this.checkTimer = null;
+      this.check();
+    }, wait);
   }
 
   /**
    * Check the page once and report what changed.
    */
-  private poll(): void {
+  private check(): void {
     const now = Date.now();
+    this.lastCheckAt = now;
     const present = this.isLoginFormPresent();
 
     if (this.goneReportedAt !== null) {
@@ -95,6 +129,7 @@ export class LoginFormWatcher {
         this.callbacks.onGone();
         return;
       }
+      this.scheduleCheck(this.goneSince + GONE_STABLE_MS - now);
     }
 
     if (now - this.startedAt >= WATCH_MS) {

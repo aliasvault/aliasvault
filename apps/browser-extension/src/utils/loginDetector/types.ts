@@ -35,6 +35,7 @@ export type PendingLoginPrompt = {
   username: string;
   name: string;
   domain: string;
+  logo: string | null;
   dismissAt: number;
   dismissAfterMs: number;
 };

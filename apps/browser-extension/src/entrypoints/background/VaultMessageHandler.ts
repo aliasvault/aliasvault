@@ -20,7 +20,8 @@ import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type Sha
 import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
-import { FieldKey, ItemTypes, createSystemField, getFieldValue, getFieldValues, itemToCredential, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
+import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
+import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, itemToCredential, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
 import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillConfirmHandler';
 import { clearAllSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
@@ -949,7 +950,15 @@ async function syncIsOnHold(): Promise<boolean> {
 /**
  * How a captured login relates to the vault: already stored, a new login, or a new password for a stored login.
  */
-export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new' } | { kind: 'update'; item: ItemRef; itemName: string };
+export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string | null } | { kind: 'update'; item: ItemRef; itemName: string; logo: string | null };
+
+/**
+ * An item's logo as an image source, as the item view draws it: a built-in logo the user picked, else its own logo.
+ */
+function itemLogoSrc(item: Item): string | null {
+  const builtin = item.LogoInfo?.Kind === LogoKinds.Builtin ? getBuiltinLogoSvg(item.LogoInfo.Source) : null;
+  return builtin ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(builtin)}` : SqliteClient.imgSrcFromBytes(item.Logo);
+}
 
 /**
  * Whether one of an item's URLs is on `domain` (same host or same root domain).
@@ -973,36 +982,47 @@ async function itemIsOnDomain(item: Item, domain: string, rootDomain: string): P
  * Compare a captured login with the vault items on its domain and the item that filled it.
  * @param login - The domain, username and password that were captured, and the vault item that filled the username.
  */
-export async function classifyCapturedLogin(login: { domain: string; username: string; password: string; filledItem: ItemRef | null }): Promise<CapturedLoginMatch> {
+export async function classifyCapturedLogin(login: { url: string; domain: string; username: string; password: string; filledItem: ItemRef | null }): Promise<CapturedLoginMatch> {
   const sqliteClient = await createVaultSqliteClient();
   const domain = login.domain.toLowerCase();
   const username = login.username.toLowerCase();
   const rootDomain = await extractRootDomain(domain);
-  /**
-   * Whether `item` is the one that filled the login.
-   */
-  const isFilledItem = (item: Item): boolean => login.filledItem !== null && isSameItem(item, login.filledItem);
 
-  const candidates: Item[] = [];
+  const onDomain: Item[] = [];
+  let filledItem: Item | null = null;
   for (const item of sqliteClient.items.getAll()) {
-    if (isFilledItem(item) || await itemIsOnDomain(item, domain, rootDomain)) {
-      candidates.push(item);
+    if (login.filledItem && isSameItem(item, login.filledItem)) {
+      filledItem = item;
+    }
+    if (await itemIsOnDomain(item, domain, rootDomain)) {
+      onDomain.push(item);
     }
   }
 
+  // The item that filled the login already holds it, also when that item is saved for another site.
+  if (filledItem && getFieldValue(filledItem, FieldKey.LoginPassword) === login.password) {
+    return { kind: 'none' };
+  }
+
   const sameUser = username
-    ? candidates.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
-    : (candidates.length === 1 ? candidates : []);
+    ? onDomain.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
+    : (onDomain.length === 1 ? onDomain : []);
 
   if (sameUser.some(item => getFieldValue(item, FieldKey.LoginPassword) === login.password)) {
     return { kind: 'none' };
   }
 
-  const target = sameUser.find(isFilledItem) ?? sameUser[0];
+  const target = sameUser.find(item => filledItem !== null && isSameItem(item, filledItem)) ?? sameUser[0];
   if (target) {
-    return { kind: 'update', item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '' };
+    return { kind: 'update', item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '', logo: itemLogoSrc(target) };
   }
-  return username ? { kind: 'new' } : { kind: 'none' };
+  if (!username) {
+    return { kind: 'none' };
+  }
+
+  // A new item gets the logo the vault already holds for the domain, when there is one; else saving fetches it.
+  const storedLogo = await FaviconService.getStoredFavicon(await FaviconService.resolveTarget(login.url), sqliteClient.logos);
+  return { kind: 'new', logo: SqliteClient.imgSrcFromBytes(storedLogo ?? undefined) };
 }
 
 /**

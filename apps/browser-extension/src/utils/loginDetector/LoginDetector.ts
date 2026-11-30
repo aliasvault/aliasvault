@@ -26,7 +26,7 @@ export class LoginDetector {
   private readonly callbacks: Set<LoginCaptureCallback> = new Set();
   private isInitialized = false;
 
-  /** Watches for the filled password field leaving the page. */
+  /** Watches for the filled password field leaving the page, from the first typed password on. */
   private mutationObserver: MutationObserver | null = null;
 
   /** The password field the user typed in last, and the username that went with it. */
@@ -55,11 +55,6 @@ export class LoginDetector {
     this.document.addEventListener('click', this.handleClick, true);
     this.document.addEventListener('keydown', this.handleKeydown, true);
     this.document.addEventListener('input', this.handleInput, true);
-
-    if (this.document.body) {
-      this.mutationObserver = new MutationObserver(() => this.handleMutations());
-      this.mutationObserver.observe(this.document.body, { childList: true, subtree: true });
-    }
 
     this.isInitialized = true;
   }
@@ -145,6 +140,11 @@ export class LoginDetector {
       this.typedPasswordField = target;
       this.typedUsername = this.findUsername(this.inputsIn(form), target, form);
     }
+
+    if (!this.mutationObserver && this.document.body) {
+      this.mutationObserver = new MutationObserver(() => this.handleMutations());
+      this.mutationObserver.observe(this.document.body, { childList: true, subtree: true });
+    }
   };
 
   /**
@@ -157,6 +157,8 @@ export class LoginDetector {
     }
 
     this.typedPasswordField = null;
+    this.mutationObserver?.disconnect();
+    this.mutationObserver = null;
     if (field.value) {
       this.emitLogin(this.buildCapturedLogin(this.typedUsername, field.value));
     }
@@ -166,7 +168,8 @@ export class LoginDetector {
    * Capture the login in a form, or the one outside any form when the page has no form element.
    */
   private captureFrom(form: HTMLFormElement | null): void {
-    if (form && !this.isSaveAllowed(form)) {
+    // Outside a form only a login with a password counts, so the page-wide search waits for a typed or filled password.
+    if (form ? !this.isSaveAllowed(form) : !this.typedPasswordField) {
       return;
     }
 
