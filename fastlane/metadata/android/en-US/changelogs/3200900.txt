@@ -1,0 +1,5 @@
+- Add 2FA codes by scanning a QR code with the camera app
+- Merge duplicate items into one
+- Sort items by last used or last modified
+- Download emails
+- Improved autofill compatibility

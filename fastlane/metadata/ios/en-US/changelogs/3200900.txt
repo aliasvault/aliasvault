@@ -1,0 +1,5 @@
+- Import and export passwords and passkeys with other apps via Credential Exchange
+- Merge duplicate items into one
+- Add 2FA codes by scanning a QR code with the camera app
+- Sort items by last used or last modified
+- Download emails

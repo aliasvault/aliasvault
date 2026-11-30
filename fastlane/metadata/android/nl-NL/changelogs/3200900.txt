@@ -1,0 +1,5 @@
+- Je kunt nu 2FA codes toevoegen door een QR-code te scannen met de camera-app
+- Dubbele items kunnen nu worden samengevoegd tot één item
+- Items sorteren op laatst gebruikt of laatst gewijzigd
+- E-mails downloaden
+- Verbeterde autofill compatibiliteit

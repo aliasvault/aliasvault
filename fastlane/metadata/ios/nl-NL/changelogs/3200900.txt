@@ -1,0 +1,5 @@
+- Wachtwoorden en passkeys importeren en exporteren met andere apps via Credential Exchange
+- Dubbele items kunnen nu worden samengevoegd tot één item
+- Je kunt nu 2FA codes toevoegen door een QR-code te scannen met de camera-app
+- Items sorteren op laatst gebruikt of laatst gewijzigd
+- E-mails downloaden
