@@ -13,6 +13,7 @@ Thanks for your interest in contributing to the AliasVault project! There are pl
    - [4.3 Supported versions](#43-supported-versions)
 5. [AI tooling and accountability](#5-ai-tooling-and-accountability)
 6. [License and Contributions](#6-license-and-contributions)
+7. [Community guidelines](#7-community-guidelines)
 
 ---
 
@@ -127,3 +128,13 @@ AliasVault is licensed under the GNU Affero General Public License v3.0 (AGPLv3)
 
 > By opening a pull request, you agree to these terms. Your contributions will be published under the AGPLv3 license.
 
+## 7. Community guidelines
+
+We love hearing from the community, and want to keep issues useful for everyone who follows them. Please keep the following in mind, in addition to the [Code of Conduct](CODE_OF_CONDUCT.md):
+
+- **Show support with a reaction.** If an issue matters to you, add a 👍 reaction to its first post. This helps us see which requests are most wanted, without sending a notification to everyone subscribed to the issue.
+- **Comment to add something new.** Comments are most helpful when they add information, such as a use case, details about your setup or steps to reproduce a bug.
+- **Keep each request in one place.** The same request posted on several issues makes them harder to follow. If no issue covers your idea yet, feel free to open a new [feature request](https://github.com/aliasvault/aliasvault/issues/new?template=feature_request.yml).
+- **Subscribe to follow progress.** Work on an issue shows up on it as linked commits and pull requests, so subscribing is the best way to stay up to date.
+
+To keep discussions readable, comments that don't add new information may be hidden.

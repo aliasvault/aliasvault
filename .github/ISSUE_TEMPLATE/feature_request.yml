@@ -13,6 +13,7 @@ body:
         **Before submitting:**
         - Search [existing feature requests](https://github.com/aliasvault/aliasvault/issues?q=is%3Aissue%20label%3A"⚡%EF%B8%8F%20enhancement"%20state%3Aopen) to avoid duplicates
         - Check the [v1.0 roadmap](https://github.com/aliasvault/aliasvault/issues/731)
+        - Already requested? Give the existing issue a 👍 (see [community guidelines](https://github.com/aliasvault/aliasvault/blob/main/CONTRIBUTING.md#7-community-guidelines))
 
   - type: checkboxes
     id: prerequisites

@@ -14,6 +14,7 @@ body:
         - Search [existing issues](https://github.com/aliasvault/aliasvault/issues) to avoid duplicates
         - Make sure you're using a supported version
         - Test with the latest release if possible
+        - Already reported? Give the existing issue a 👍 (see [community guidelines](https://github.com/aliasvault/aliasvault/blob/main/CONTRIBUTING.md#7-community-guidelines))
 
   - type: checkboxes
     id: prerequisites
