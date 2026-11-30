@@ -644,8 +644,8 @@
       "removeField": "Usuń pole",
       "savingVaultMessage": "Zapisywanie sejfu...",
       "serviceNamePlaceholder": "np. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Zmiana typu elementu usunie następujące elementy z tego przedmiotu: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Pola zostaną usunięte"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Pole {{number}}"
@@ -1614,7 +1614,7 @@
     "validation": {
       "apiUrlInvalid": "Wprowadź poprawny adres URL API",
       "serverUrlInvalid": "Wprowadź prawidłowy adres URL serwera",
-      "serverUrlRequired": "Adres URL serwera jest wymagany"
+      "serverUrlRequired": "Wymagany jest Adres URL serwera"
     },
     "vaultUnlock": "Blokada sejfu",
     "vaultUnlockSettings": {
