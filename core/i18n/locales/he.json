@@ -227,6 +227,7 @@
     "copiedShort": "הועתק!",
     "copyToClipboard": "העתקה ללוח הגזירים",
     "create": "יצירה",
+    "createAsNewItem": "Create as new item",
     "credentials": "פרטי גישה",
     "customFields": "שדות מותאמים אישית",
     "delete": "מחיקה",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "יש לפתוח את AliasVault כדי לשדרג",
     "savePrompt": {
       "neverForThisSite": "אף פעם לא עבור האתר הזה",
-      "title": "לשמור ל־AliasVault?"
+      "title": "לשמור ל־AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault נעול.",
     "vaultUpgradeRequired": "יש לשדרג את הכספת."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "הסרת שדה",
       "savingVaultMessage": "הכספת נשמרת…",
-      "serviceNamePlaceholder": "למשל: פייסבוק"
+      "serviceNamePlaceholder": "למשל: פייסבוק",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "שדה {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "סריקת קוד QR",
     "secretKey": "מפתח סודי",
     "secretKeyPlaceholder": "נא למלא מפתח סודי (מילוי ידני)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "אם האתר מציע אימות דו־שלבי לחשבון שלך, יש להעתיק את הקוד הסודי או את הכתובת המלאה של קוד ה־QR ולהדביק אותה להלן.",
     "viewer": {
       "noTotpCodesMessage": "אין קודים זמינים של מאמת אימות דו־שלבי"
