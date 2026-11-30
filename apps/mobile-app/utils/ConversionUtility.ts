@@ -11,6 +11,8 @@ const EMAIL_SANITIZER_CONFIG: sanitizeHtml.IOptions = {
   // Disable style parsing as it requires PostCSS which doesn't work in React Native
   // See: https://github.com/apostrophecms/sanitize-html/issues/547
   parseStyleAttributes: false,
+  // Drop the content of these tags, not just the tag; the defaults plus title, which would otherwise show the subject above the bodyas unstyled text.
+  nonTextTags: ['script', 'style', 'textarea', 'option', 'xmp', 'title'],
   allowedTags: EMAIL_ALLOWED_TAGS,
   allowedAttributes: {
     '*': ['style', 'class', 'id'],
