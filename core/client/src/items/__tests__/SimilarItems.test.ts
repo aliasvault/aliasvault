@@ -1,7 +1,7 @@
 import { ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { suggestMergeCandidates, type UrlDomain } from '../MergeSuggestions';
+import { findSimilarItems, type UrlDomain } from '../SimilarItems';
 
 import { systemField } from './testFields';
 
@@ -38,16 +38,16 @@ function domainOf(url: string): UrlDomain | null {
 
 /**
  * The ids of the suggested candidates, best match first.
- * @param base - The item to merge
- * @param candidates - The items it can be merged with
+ * @param base - The item to find similar ones for
+ * @param candidates - The items to pick from
  * @param limit - The most suggestions to return
  * @returns The ids
  */
 function suggest(base: Item, candidates: Item[], limit?: number): string[] {
-  return suggestMergeCandidates(base, candidates, domainOf, limit).map(entry => entry.Id);
+  return findSimilarItems(base, candidates, domainOf, limit).map(entry => entry.Id);
 }
 
-describe('suggestMergeCandidates', () => {
+describe('findSimilarItems', () => {
   describe('account', () => {
     it('suggests the same account and an item without one, never another account', () => {
       const totp = item('totp', { 'login.username': 'bob@example.com' }, 'GitHub');

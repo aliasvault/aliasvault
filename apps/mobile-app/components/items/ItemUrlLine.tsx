@@ -1,4 +1,4 @@
-import { urlsOf } from '@aliasvault/client/items/MergeSuggestions';
+import { urlsOf } from '@aliasvault/client/items/SimilarItems';
 import React from 'react';
 import { Text, type StyleProp, type TextStyle } from 'react-native';
 

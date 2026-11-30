@@ -39,9 +39,9 @@ function identitiesOf(item: Item): string[] {
 }
 
 /**
- * What the merge suggestions compare of an item.
+ * What is compared of an item to find similar ones.
  */
-type MergeProfile = {
+type SimilarityProfile = {
   domains: UrlDomain[];
   siteLabels: Set<string>;
   name: string;
@@ -51,12 +51,12 @@ type MergeProfile = {
 };
 
 /**
- * The merge profile of an item.
+ * The similarity profile of an item.
  * @param item - The item
  * @param domainOf - The host and registrable domain of a URL, or null when it has none
  * @returns The profile
  */
-function mergeProfileOf(item: Item, domainOf: (url: string) => UrlDomain | null): MergeProfile {
+function similarityProfileOf(item: Item, domainOf: (url: string) => UrlDomain | null): SimilarityProfile {
   const domains = urlsOf(item).map(domainOf).filter((domain): domain is UrlDomain => domain !== null);
   const name = (item.Name ?? '').toLowerCase();
   return {
@@ -86,7 +86,7 @@ function sameSite(a: UrlDomain, b: UrlDomain): boolean {
  * @param b - The other profile
  * @returns The site score
  */
-function siteScore(a: MergeProfile, b: MergeProfile): number {
+function siteScore(a: SimilarityProfile, b: SimilarityProfile): number {
   const pairs = a.domains.flatMap(x => b.domains.map(y => [x, y] as const));
   if (pairs.some(([x, y]) => sameSite(x, y))) {
     return 3;
@@ -122,7 +122,7 @@ function sameIdentity(a: string, b: string): boolean {
  * @param b - The other profile
  * @returns The identity score
  */
-function identityScore(a: MergeProfile, b: MergeProfile): number {
+function identityScore(a: SimilarityProfile, b: SimilarityProfile): number {
   if (a.identities.length === 0 || b.identities.length === 0) {
     return 1;
   }
@@ -130,19 +130,20 @@ function identityScore(a: MergeProfile, b: MergeProfile): number {
 }
 
 /**
- * The items `item` is most likely to be merged with, best match first.
- * @param item - The item to merge
- * @param candidates - The items it can be merged with
+ * The candidates most likely to be the same account on the same site as `item`, best match first. Used to suggest
+ * the item to merge with, and the item a new 2FA code belongs to.
+ * @param item - The item to find similar ones for; it need not be stored
+ * @param candidates - The items to pick from
  * @param domainOf - The host and registrable domain of a URL, or null when it has none
  * @param limit - The most suggestions to return
  * @returns The suggestions, without the item itself
  */
-export function suggestMergeCandidates(item: Item, candidates: Item[], domainOf: (url: string) => UrlDomain | null, limit = 5): Item[] {
-  const profile = mergeProfileOf(item, domainOf);
+export function findSimilarItems<T extends Item>(item: Item, candidates: T[], domainOf: (url: string) => UrlDomain | null, limit = 5): T[] {
+  const profile = similarityProfileOf(item, domainOf);
   return candidates
-    .filter(candidate => candidate !== item)
+    .filter(candidate => (candidate as Item) !== item)
     .map(candidate => {
-      const other = mergeProfileOf(candidate, domainOf);
+      const other = similarityProfileOf(candidate, domainOf);
       const site = siteScore(profile, other);
       const identity = identityScore(profile, other);
       if (site === 0 || identity === 0) {

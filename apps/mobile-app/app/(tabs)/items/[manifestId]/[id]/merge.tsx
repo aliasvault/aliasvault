@@ -1,7 +1,7 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { mergeBlocker } from '@aliasvault/client/items/ItemMerge';
-import { suggestMergeCandidates } from '@aliasvault/client/items/MergeSuggestions';
+import { findSimilarItems } from '@aliasvault/client/items/SimilarItems';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -69,7 +69,7 @@ export default function ItemMergeScreen(): React.ReactNode {
   }, [allItems, item]);
   const resolvable = useMemo(() => (item ? [item, ...candidates] : []), [item, candidates]);
   const urlDomains = useUrlDomains(resolvable);
-  const suggested = useMemo(() => (item && urlDomains ? suggestMergeCandidates(item, candidates, url => urlDomains.get(url) ?? null) : null), [item, candidates, urlDomains]);
+  const suggested = useMemo(() => (item && urlDomains ? findSimilarItems(item, candidates, url => urlDomains.get(url) ?? null) : null), [item, candidates, urlDomains]);
   const results = useMemo(() => (search ? applySearchFilter(candidates, search) : []), [candidates, search]);
 
   const pair = useMemo((): [ItemRef, ItemRef] | null => (otherId && otherManifestId ? [{ Id: id, ManifestId: manifestId }, { Id: otherId, ManifestId: otherManifestId }] : null), [id, manifestId, otherId, otherManifestId]);

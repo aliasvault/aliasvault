@@ -1,4 +1,4 @@
-import { urlsOf, type UrlDomain } from '@aliasvault/client/items/MergeSuggestions';
+import { urlsOf, type UrlDomain } from '@aliasvault/client/items/SimilarItems';
 import { extractDomain, extractRootDomain } from '@aliasvault/client/rust/RustCore';
 import { useEffect, useState } from 'react';
 
