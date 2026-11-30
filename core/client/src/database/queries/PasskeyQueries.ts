@@ -101,4 +101,13 @@ export class PasskeyQueries {
     SET IsDeleted = 1,
         UpdatedAt = ?
     WHERE Id = ? AND ManifestId = ?`;
+
+  /**
+   * Soft delete all passkeys of an item.
+   */
+  public static readonly SOFT_DELETE_BY_ITEM = `
+    UPDATE Passkeys
+    SET IsDeleted = 1,
+        UpdatedAt = ?
+    WHERE ItemId = ? AND ManifestId = ? AND IsDeleted = 0`;
 }

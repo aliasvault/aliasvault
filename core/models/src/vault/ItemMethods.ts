@@ -16,6 +16,20 @@ export function isItemType(value: string | null | undefined): value is ItemType 
 }
 
 /**
+ * Whether items of a type can hold 2FA codes.
+ */
+export function itemTypeSupportsTotp(itemType: ItemType): boolean {
+  return itemType === ItemTypes.Login || itemType === ItemTypes.Alias;
+}
+
+/**
+ * Whether items of a type can hold passkeys.
+ */
+export function itemTypeSupportsPasskeys(itemType: ItemType): boolean {
+  return itemType === ItemTypes.Login || itemType === ItemTypes.Alias;
+}
+
+/**
  * Get a single field value by FieldKey
  */
 export function getFieldValue(item: Item, fieldKey: string): string | undefined {

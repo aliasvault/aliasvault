@@ -2,10 +2,10 @@ import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/Ite
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
-import { switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
+import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { IdentityHelperUtils } from '@aliasvault/models/identity';
-import { ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes } from '@aliasvault/models/vault';
+import { ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -102,8 +102,10 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
+  const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
   const [pendingNavigationRepeat, setPendingNavigationRepeat] = useState<(() => void) | null>(null);
   const [item, setItem] = useState<DisplayItem | null>(null);
+  const storedItemRef = useRef<Pick<Item, 'ItemType' | 'Fields' | 'HasTotp' | 'HasPasskey'> | null>(null);
   const [personalManifestId, setPersonalManifestId] = useState<string | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
@@ -240,12 +242,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     return aliasField ? isFieldShownByDefault(aliasField, item.ItemType) : false;
   }, [item, applicableSystemFields]);
 
-  /**
-   * Check if login fields exist for the current item type (determines 2FA support).
-   */
-  const hasLoginFields = useMemo(() => {
-    return applicableSystemFields.some(f => f.FieldKey === 'login.username' || f.FieldKey === 'login.password');
-  }, [applicableSystemFields]);
+  const supportsTotp = item ? itemTypeSupportsTotp(item.ItemType) : false;
 
   /**
    * Handle field value change.
@@ -426,6 +423,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       const existingItem = editRef ? await dbContext.sqliteClient!.items.getById(editRef) : null;
       if (existingItem) {
         setItem(existingItem);
+        storedItemRef.current = existingItem;
 
         // Initialize field values from existing fields
         const initialValues: Record<string, string | string[]> = {};
@@ -742,8 +740,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
    */
   const optionalSections = useMemo((): OptionalSection[] => {
     const sections: OptionalSection[] = [];
-    // 2FA - only for types with login fields
-    if (hasLoginFields) {
+    if (supportsTotp) {
       // eslint-disable-next-line react-hooks/refs -- handle2FAAdd accesses totpShowAddFormRef only inside a setTimeout callback (event handler context), not during render
       sections.push({
         key: '2fa',
@@ -758,13 +755,13 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       onAdd: handleAttachmentsAdd,
     });
     return sections;
-  }, [hasLoginFields, show2FA, showAttachments, handle2FAAdd, handleAttachmentsAdd]);
+  }, [supportsTotp, show2FA, showAttachments, handle2FAAdd, handleAttachmentsAdd]);
 
   /**
-   * Submit the form.
+   * Save the item.
    * Non-blocking for local saves. Only shows loading indicator when fetching favicon.
    */
-  const onSubmit = useCallback(async (): Promise<void> => {
+  const saveItem = useCallback(async (): Promise<void> => {
     if (isSaveDisabled || !item) {
       return;
     }
@@ -896,6 +893,18 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, [isEditMode, editRef, itemUrl, router, executeVaultMutation, dbContext.sqliteClient, webApi, isSaveDisabled, item, fieldValues, applicableSystemFields, customFields, t, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource]);
 
   /**
+   * Submit the form: asks first when the changed item type removes stored fields.
+   */
+  const onSubmit = useCallback((): void => {
+    const removed = item ? getRemovedByTypeChange(storedItemRef.current, item.ItemType) : [];
+    if (removed.length > 0) {
+      setRemovedOnSave(removed);
+      return;
+    }
+    void saveItem();
+  }, [item, saveItem]);
+
+  /**
    * Handle the delete button press.
    */
   const handleDelete = (): void => {
@@ -959,52 +968,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       router.back();
     }
   }, [router, pendingNavigationRepeat]);
-
-  /**
-   * Hide delete confirmation dialog.
-   */
-  const hideDeleteConfirm = useCallback((): void => {
-    setShowDeleteConfirm(false);
-  }, []);
-
-  /**
-   * Hide discard confirmation dialog.
-   */
-  const hideDiscardConfirm = useCallback((): void => {
-    setShowDiscardConfirm(false);
-  }, []);
-
-  /**
-   * Buttons for delete confirmation dialog.
-   */
-  const deleteConfirmButtons = useMemo(() => [
-    {
-      text: t('common.cancel'),
-      style: 'cancel' as const,
-      onPress: hideDeleteConfirm,
-    },
-    {
-      text: t('common.delete'),
-      style: 'destructive' as const,
-      onPress: confirmDelete,
-    },
-  ], [t, hideDeleteConfirm, confirmDelete]);
-
-  /**
-   * Buttons for discard confirmation dialog.
-   */
-  const discardConfirmButtons = useMemo(() => [
-    {
-      text: t('common.cancel'),
-      style: 'cancel' as const,
-      onPress: hideDiscardConfirm,
-    },
-    {
-      text: t('items.unsavedChanges.discard'),
-      style: 'destructive' as const,
-      onPress: confirmDiscard,
-    },
-  ], [t, hideDiscardConfirm, confirmDiscard]);
 
   /**
    * Get category title for display.
@@ -1567,8 +1530,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
               </FormSection>
             )}
 
-            {/* 2FA TOTP Section - only for types with login fields */}
-            {show2FA && hasLoginFields && (
+            {/* 2FA TOTP Section */}
+            {show2FA && supportsTotp && (
               <FormSection
                 title={t('common.twoFactorAuthentication')}
                 actions={
@@ -1630,16 +1593,33 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         isVisible={showDeleteConfirm}
         title={t('items.deleteItem')}
         message={t('items.deleteConfirm')}
-        buttons={deleteConfirmButtons}
-        onClose={hideDeleteConfirm}
+        buttons={[
+          { text: t('common.cancel'), style: 'cancel', onPress: () => setShowDeleteConfirm(false) },
+          { text: t('common.delete'), style: 'destructive', onPress: confirmDelete },
+        ]}
+        onClose={() => setShowDeleteConfirm(false)}
       />
 
       <ConfirmDialog
         isVisible={showDiscardConfirm}
         title={t('items.unsavedChanges.title')}
         message={t('items.unsavedChanges.message')}
-        buttons={discardConfirmButtons}
-        onClose={hideDiscardConfirm}
+        buttons={[
+          { text: t('common.cancel'), style: 'cancel', onPress: () => setShowDiscardConfirm(false) },
+          { text: t('items.unsavedChanges.discard'), style: 'destructive', onPress: confirmDiscard },
+        ]}
+        onClose={() => setShowDiscardConfirm(false)}
+      />
+
+      <ConfirmDialog
+        isVisible={removedOnSave.length > 0}
+        title={t('items.addEdit.typeChangeRemovesFieldsTitle')}
+        message={t('items.addEdit.typeChangeRemovesFields', { fields: removedOnSave.map(key => t(key)).join(', ') })}
+        buttons={[
+          { text: t('common.cancel'), style: 'cancel', onPress: () => setRemovedOnSave([]) },
+          { text: t('common.confirm'), style: 'destructive', onPress: () => { setRemovedOnSave([]); void saveItem(); } },
+        ]}
+        onClose={() => setRemovedOnSave([])}
       />
     </>
   );

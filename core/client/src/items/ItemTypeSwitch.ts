@@ -1,6 +1,7 @@
-import { fieldAppliesToType, getSystemField } from '@aliasvault/models/vault';
+import { fieldAppliesToType, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 
-import type { ItemType } from '@aliasvault/models/vault';
+import type { TranslationKey } from '@aliasvault/i18n';
+import type { Item, ItemType } from '@aliasvault/models/vault';
 
 /**
  * A field value on an item form: one string, or a list for multi-value fields.
@@ -70,4 +71,27 @@ export function switchItemTypeFields<T>(values: Record<string, T>, stash: Record
  */
 export function switchItemTypeFieldValues(values: Record<string, FormFieldValue>, stash: Record<string, FormFieldValue>, newType: ItemType): ItemTypeSwitchResult<FormFieldValue> {
   return switchItemTypeFields(values, stash, newType, hasFormFieldValue);
+}
+
+/**
+ * Translation keys naming what saving a stored item as another type removes; empty when the type is unchanged.
+ * @param stored - The item as stored, or null when it is new
+ * @param newType - The type the item is saved as
+ */
+export function getRemovedByTypeChange(stored: Pick<Item, 'ItemType' | 'Fields' | 'HasTotp' | 'HasPasskey'> | null, newType: ItemType): TranslationKey[] {
+  if (!stored || stored.ItemType === newType) {
+    return [];
+  }
+  // Every system field has a label under fieldLabels, which the tests check.
+  const removed = stored.Fields.filter(field => {
+    const definition = getSystemField(field.FieldKey);
+    return definition !== undefined && !fieldAppliesToType(definition, newType) && hasFormFieldValue(field.Value);
+  }).map(field => `fieldLabels.${field.FieldKey}` as TranslationKey);
+  if (stored.HasTotp && !itemTypeSupportsTotp(newType)) {
+    removed.push('common.twoFactorAuthentication');
+  }
+  if (stored.HasPasskey && !itemTypeSupportsPasskeys(newType)) {
+    removed.push('common.passkeys');
+  }
+  return removed;
 }

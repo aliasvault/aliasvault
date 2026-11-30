@@ -11,7 +11,7 @@ type AddFieldMenuProps = {
   visibleFieldKeys: Set<string>;
   show2FA: boolean;
   showAttachments: boolean;
-  hasLoginFields: boolean;
+  supportsTotp: boolean;
   customFieldCount: number;
   onAddSystemField: (fieldKey: string) => void;
   onAddCustomField: (label: string, fieldType: string) => void;
@@ -37,7 +37,7 @@ const FieldIcon: React.FC<{ category: string }> = ({ category }) => {
 /**
  * The "+" menu that adds optional fields and sections to the item form.
  */
-const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visibleFieldKeys, show2FA, showAttachments, hasLoginFields, customFieldCount, onAddSystemField, onAddCustomField, onAdd2FA, onAddAttachments }) => {
+const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visibleFieldKeys, show2FA, showAttachments, supportsTotp, customFieldCount, onAddSystemField, onAddCustomField, onAdd2FA, onAddAttachments }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [showCustomFieldModal, setShowCustomFieldModal] = useState(false);
@@ -60,7 +60,7 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visib
               }} />
             ))}
 
-            {!show2FA && hasLoginFields && (
+            {!show2FA && supportsTotp && (
               <MenuItem size="md" icon={<Icon name="lock-closed" className="w-5 h-5" />} label={t('common.twoFactorAuthentication')} onClick={() => {
                 onAdd2FA();
                 setIsOpen(false);

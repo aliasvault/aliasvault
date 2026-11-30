@@ -1,5 +1,5 @@
-import { switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
-import { fieldAppliesToType, FieldKey, getFieldConfigForType, getOptionalFieldsForItemType, getSystemField, getSystemFieldsForItemType, type Item, type ItemLogo, type ItemType, ItemTypes } from '@aliasvault/models/vault';
+import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
+import { fieldAppliesToType, FieldKey, getFieldConfigForType, getOptionalFieldsForItemType, getSystemField, getSystemFieldsForItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -29,6 +29,7 @@ import PageHeader from '@/components/shared/PageHeader';
 import SectionTitle from '@/components/shared/SectionTitle';
 import StickyActionBar from '@/components/shared/StickyActionBar';
 import TotpCodes from '@/components/totp/TotpCodes';
+import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
@@ -79,6 +80,7 @@ const ItemAddEditForm: React.FC = () => {
   const dbContext = useDb();
   const notifications = useNotifications();
   const { showLoading, hideLoading } = useLoading();
+  const { showConfirmation } = useConfirmModal();
   const { saveItem } = useSaveItem();
   const webApi = useWebApi();
   const editMode = id !== undefined;
@@ -102,6 +104,7 @@ const ItemAddEditForm: React.FC = () => {
   const originalAttachmentIds = useRef<string[]>([]);
   const lastGenerated = useRef<GeneratedAliasData | null>(null);
   const typeSwitchStash = useRef<Record<string, FieldEdit>>({});
+  const storedItem = useRef<Item | null>(null);
   const [storedLogo, setStoredLogo] = useState<ItemLogo | undefined>(undefined);
   const [logoBytes, setLogoBytes] = useState<Item['Logo']>(undefined);
   const [emailDomains, setEmailDomains] = useState<VaultMetadata>(EMPTY_EMAIL_DOMAINS);
@@ -212,6 +215,7 @@ const ItemAddEditForm: React.FC = () => {
         const totpCodes = client.items.getTotpCodesForItem(ref);
         const attachments = client.items.getAttachmentsForItem(ref);
         const passkeys = client.passkeys.getByItemId(ref);
+        storedItem.current = item;
         setStoredLogo(item.LogoInfo);
         setLogoBytes(item.Logo);
         let loaded = itemEditFromItem(item, totpCodes, attachments, passkeys);
@@ -272,6 +276,7 @@ const ItemAddEditForm: React.FC = () => {
   }, [dbContext.sqliteClient, editMode, manifestId, id, location.search]);
 
   const hasLoginFields = edit.ItemType === ItemTypes.Login || edit.ItemType === ItemTypes.Alias;
+  const supportsTotp = itemTypeSupportsTotp(edit.ItemType);
   const urlKey = getFieldValues(edit, FieldKey.LoginUrl).join('\n');
   const logoUrls = useMemo(() => urlKey.split('\n'), [urlKey]);
 
@@ -396,6 +401,10 @@ const ItemAddEditForm: React.FC = () => {
       return;
     }
     setNameError('');
+    const removed = getRemovedByTypeChange(storedItem.current, edit.ItemType).map(key => t(key));
+    if (removed.length > 0 && !await showConfirmation(t('items.addEdit.typeChangeRemovesFieldsTitle'), t('items.addEdit.typeChangeRemovesFields', { fields: removed.join(', ') }),t('common.confirm'), t('common.cancel'), 'danger')) {
+      return;
+    }
     setIsSaving(true);
     showLoading(t('items.addEdit.savingVaultMessage'));
     const startedAt = Date.now();
@@ -434,7 +443,7 @@ const ItemAddEditForm: React.FC = () => {
       visibleFieldKeys={visibleFieldKeys}
       show2FA={show2FA}
       showAttachments={showAttachments}
-      hasLoginFields={hasLoginFields}
+      supportsTotp={supportsTotp}
       customFieldCount={customFields.length}
       onAddSystemField={addOptionalField}
       onAddCustomField={(label, fieldType) => update(current => addCustomField(current, label, fieldType))}
@@ -542,7 +551,7 @@ const ItemAddEditForm: React.FC = () => {
                   </div>
                 </Card>
 
-                {show2FA && hasLoginFields && (
+                {show2FA && supportsTotp && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-1">
                     <TotpCodes
                       totpCodes={edit.TotpCodes}
