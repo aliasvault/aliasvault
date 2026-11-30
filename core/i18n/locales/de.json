@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es erneut.",
     "USERNAME_ALREADY_IN_USE": "Dieser Benutzername ist bereits vergeben.",
     "USERNAME_AVAILABLE": "Der Benutzername ist verfügbar.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Das Ändern Deines Benutzernamens ist auf diesem Server deaktiviert.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Du hast Deinen Benutzernamen in der letzten Zeit zu oft geändert. Bitte versuche es später erneut.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Der Benutzername darf nicht leer sein.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Der Benutzername enthält ungültige Zeichen. Nur diese Zeichen sind erlaubt: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Der Benutzername muss mit Buchstaben oder Ziffern beginnen und enden.",
     "USERNAME_MISMATCH": "Der Benutzername stimmt nicht mit dem aktuellen Benutzer überein.",
     "USERNAME_REQUIRED": "Der Benutzername ist erforderlich.",
     "USERNAME_TOO_LONG": "Der Benutzername ist zu lang. Er darf höchstens 40 Zeichen lang sein.",
@@ -227,7 +227,7 @@
     "copiedShort": "Kopiert!",
     "copyToClipboard": "In die Zwischenablage kopieren",
     "create": "Erstellen",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Neues Element erstellen",
     "credentials": "Zugangsdaten",
     "customFields": "Benutzerdefinierte Felder",
     "delete": "Löschen",
@@ -367,7 +367,7 @@
     },
     "twoFactorAuthentication": "Zwei-Faktor-Authentifizierung",
     "unavailable": "Nicht verfügbar",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Ich verstehe all das",
     "undo": "Rückgängig machen",
     "updateApp": "App aktualisieren",
     "use": "Verwenden",
@@ -396,7 +396,7 @@
     "savePrompt": {
       "neverForThisSite": "Niemals für diese Webseite",
       "title": "In AliasVault speichern?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Passwort in AliasVault ändern?"
     },
     "vaultLocked": "AliasVault ist gesperrt.",
     "vaultUpgradeRequired": "Aktualisierung des Tresors erforderlich."
@@ -644,8 +644,8 @@
       "removeField": "Feld entfernen",
       "savingVaultMessage": "Tresor wird gespeichert...",
       "serviceNamePlaceholder": "z. B. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Das Ändern des Elementtyps entfernt folgendes von diesem Element: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Felder werden entfernt"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Feld {{number}}"
@@ -1462,14 +1462,14 @@
         "userNotAuthenticated": "Benutzer nicht authentifiziert"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Aktueller Benutzername",
+        "description": "Ändern Deinen Benutzernamen mit dem Du Dich anmeldest.",
+        "newUsername": "Neuer Benutzername",
+        "newUsernameLogin": "Von nun an melde Dich mit Deinem neuen Benutzernamen auf jedem Gerät an.",
+        "oldUsernameFreed": "Dein alter Benutzername wird sofort verfügbar sein, sodass jeder ihn registrieren kann.",
+        "otherDevicesSignedOut": "Alle Deine anderen Geräte sind nun abgemeldet und müssen sich erneut mit Deinem neuen Benutzernamen anmelden.",
+        "title": "Benutzername ändern",
+        "usernameChanged": "Dein Benutzername wurde in {{username}} geändert."
       },
       "deleteAccount": {
         "accountDeleted": "Konto wurde erfolgreich gelöscht.",
@@ -1693,9 +1693,9 @@
     "secretKey": "Secret-Key",
     "secretKeyPlaceholder": "Secret-Key manuell eintragen",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Zu einem existierenden Element hinzufügen",
+      "confirmMessage": "2FA-Code zu \"{{item}} \"hinzufügen?",
+      "intro": "Wähle das Element aus, zu dem dieser 2FA-Code gehört, oder erstelle ein neues Element dafür."
     },
     "totpInstructions": "Falls die Website für Dein Konto 2FA bereitstellt oder benötigt, kopiere den Secret-Key oder die QR-Code-URI und füge sie nachfolgend ein.",
     "viewer": {
