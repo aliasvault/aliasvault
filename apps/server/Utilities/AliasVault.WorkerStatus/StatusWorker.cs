@@ -14,6 +14,9 @@ using Microsoft.Extensions.Logging;
 /// <summary>
 /// Periodically writes a heartbeat record for the service to the database for tracking status in the admin UI.
 /// </summary>
+/// <param name="logger">Logger instance.</param>
+/// <param name="createDbContext">Creates a database context for each status write.</param>
+/// <param name="globalServiceStatus">Status registry of the services in this process.</param>
 public class StatusWorker(ILogger<StatusWorker> logger, Func<IWorkerStatusDbContext> createDbContext, GlobalServiceStatus globalServiceStatus) : BackgroundService
 {
     /// <summary>

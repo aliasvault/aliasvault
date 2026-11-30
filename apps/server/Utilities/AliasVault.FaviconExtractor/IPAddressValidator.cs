@@ -172,7 +172,7 @@ internal static class IPAddressValidator
             return true;
         }
 
-        int mask = 0xFF << (8 - remainingBits) & 0xFF;
+        int mask = (0xFF << (8 - remainingBits)) & 0xFF;
         return (address[fullBytes] & mask) == (network[fullBytes] & mask);
     }
 }

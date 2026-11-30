@@ -12,6 +12,7 @@ using Microsoft.JSInterop;
 /// <summary>
 /// Service for invoking JavaScript functions from C#.
 /// </summary>
+/// <param name="js">The JS runtime.</param>
 public class JsInvokeService(IJSRuntime js)
 {
     /// <summary>

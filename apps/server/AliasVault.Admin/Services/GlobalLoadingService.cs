@@ -24,7 +24,11 @@ public class GlobalLoadingService
     /// </summary>
     public bool IsLoading
     {
-        get => _isLoading;
+        get
+        {
+            return _isLoading;
+        }
+
         set
         {
             if (_isLoading != value)

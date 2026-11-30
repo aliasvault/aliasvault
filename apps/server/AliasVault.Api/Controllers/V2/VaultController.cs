@@ -392,9 +392,11 @@ public class VaultController(
         // The routing set is built from the manifests the client read, so it is stale when any of them moved on since.
         List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
         var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
-        var routingCurrentRevisions = routingBaseIds.Count == 0 ? new Dictionary<Guid, long>() : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
-            .Where(x => routingBaseIds.Contains(x.ManifestId))
-            .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
+        var routingCurrentRevisions = routingBaseIds.Count == 0
+            ? new Dictionary<Guid, long>()
+            : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
+                .Where(x => routingBaseIds.Contains(x.ManifestId))
+                .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
         var routingStale = routingBaseRevisions.Where(r => routingCurrentRevisions.TryGetValue(r.ManifestId, out var current) && current > r.Revision).Select(r => r.ManifestId).Distinct().ToList();
 
         if (manifestStale || bucketStale || routingStale.Count > 0)

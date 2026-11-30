@@ -15,6 +15,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 /// the current time provided by the injected TimeProvider. This is used to be able to
 /// test the token expiration logic in unit tests.
 /// </summary>
+/// <param name="timeProvider">Provides the current time.</param>
 public class TimeValidationJwtBearerEvents(TimeProvider timeProvider) : JwtBearerEvents
 {
     /// <summary>

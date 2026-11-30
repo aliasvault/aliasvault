@@ -99,8 +99,10 @@ public class VaultController(ILogger<VaultController> logger, IAliasServerDbCont
         var hiddenPrivateEmailDomainList = config.HiddenPrivateEmailDomains;
 
         // Hardcoded list of public (SpamOK) email domains that are available to the client.
-        var publicEmailDomainList = new List<string>(["spamok.com", "solarflarecorp.com", "spamok.nl", "3060.nl",
-            "landmail.nl", "asdasd.nl", "spamok.de", "spamok.com.ua", "spamok.es", "spamok.fr"]);
+        var publicEmailDomainList = new List<string>([
+            "spamok.com", "solarflarecorp.com", "spamok.nl", "3060.nl", "landmail.nl",
+            "asdasd.nl", "spamok.de", "spamok.com.ua", "spamok.es", "spamok.fr",
+        ]);
 
         return Ok(new Shared.Models.WebApi.V1.Vault.VaultGetResponse
         {

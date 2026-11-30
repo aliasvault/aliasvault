@@ -139,6 +139,32 @@ public abstract class MainBase : OwningComponentBase
     private async Task SetDefaultApexChartOptionsAsync()
     {
         var darkMode = await JsInvokeService.RetryInvokeWithResultAsync<bool>("isDarkMode", TimeSpan.Zero, 5);
+        List<string> darkColors =
+        [
+            "#FFB84D", // Bright gold
+            "#8B6CB9", // Darker Purple
+            "#68A890", // Darker Sea Green
+            "#CD5C5C", // Darker Coral
+            "#4F94CD", // Darker Sky Blue
+            "#BA55D3", // Darker Plum
+            "#CDC673", // Darker Khaki
+            "#6B8E23", // Darker Sage Green
+            "#CD853F", // Darker Burlywood
+            "#7B68EE", // Darker Slate Blue
+        ];
+        List<string> lightColors =
+        [
+            "#FFB366", // Light Orange
+            "#B19CD9", // Light Purple
+            "#98D8C1", // Light Sea Green
+            "#F08080", // Light Coral
+            "#87CEEB", // Sky Blue
+            "#DDA0DD", // Plum
+            "#F0E68C", // Khaki
+            "#9CB071", // Sage Green
+            "#DEB887", // Burlywood
+            "#A7A1E8", // Light Slate Blue
+        ];
         var options = new ApexChartBaseOptions
             {
                 Chart = new Chart
@@ -147,32 +173,7 @@ public abstract class MainBase : OwningComponentBase
                 },
                 Fill = new Fill
                 {
-                    Colors = darkMode ?
-                    [
-                        "#FFB84D", // Bright gold
-                        "#8B6CB9", // Darker Purple
-                        "#68A890", // Darker Sea Green
-                        "#CD5C5C", // Darker Coral
-                        "#4F94CD", // Darker Sky Blue
-                        "#BA55D3", // Darker Plum
-                        "#CDC673", // Darker Khaki
-                        "#6B8E23", // Darker Sage Green
-                        "#CD853F", // Darker Burlywood
-                        "#7B68EE", // Darker Slate Blue
-                    ]
-                    :
-                    [
-                        "#FFB366", // Light Orange
-                        "#B19CD9", // Light Purple
-                        "#98D8C1", // Light Sea Green
-                        "#F08080", // Light Coral
-                        "#87CEEB", // Sky Blue
-                        "#DDA0DD", // Plum
-                        "#F0E68C", // Khaki
-                        "#9CB071", // Sage Green
-                        "#DEB887", // Burlywood
-                        "#A7A1E8", // Light Slate Blue
-                    ],
+                    Colors = darkMode ? darkColors : lightColors,
                 },
             };
 

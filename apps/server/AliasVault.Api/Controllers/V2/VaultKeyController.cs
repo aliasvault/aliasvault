@@ -58,11 +58,13 @@ public class VaultKeyController(IAliasServerDbContextFactory dbContextFactory, U
 
         // Get the encrypted VEK of the newest key generation and the account keypair.
         var personalManifestId = await GroupHelper.GetPersonalManifestIdAsync(context, user.PersonalGroupId);
-        var accessKey = personalManifestId is null ? null : await context.VaultManifestAccessKeys
-            .Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.AccountKey && x.VaultManifestId == personalManifestId.Value)
-            .OrderByDescending(x => x.KeyVersion)
-            .Select(x => new { x.EncryptedVek, x.KeyVersion })
-            .FirstOrDefaultAsync();
+        var accessKey = personalManifestId is null
+            ? null
+            : await context.VaultManifestAccessKeys
+                .Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.AccountKey && x.VaultManifestId == personalManifestId.Value)
+                .OrderByDescending(x => x.KeyVersion)
+                .Select(x => new { x.EncryptedVek, x.KeyVersion })
+                .FirstOrDefaultAsync();
         var accountKeypair = await context.UserGrantKeys
             .Where(x => x.UserId == user.Id && x.IsPrimary)
             .Select(x => new { x.PublicKey, x.EncryptedPrivateKey })

@@ -15,6 +15,9 @@ using Microsoft.Extensions.Logging;
 /// registry and restarts it with exponential backoff when it faults.
 /// </summary>
 /// <typeparam name="T">The HostedService to wrap.</typeparam>
+/// <param name="logger">Logger instance.</param>
+/// <param name="globalServiceStatus">Status registry the inner service reports to.</param>
+/// <param name="innerService">The hosted service to run.</param>
 public class StatusHostedService<T>(ILogger<StatusHostedService<T>> logger, GlobalServiceStatus globalServiceStatus, T innerService) : BackgroundService
     where T : IHostedService
 {

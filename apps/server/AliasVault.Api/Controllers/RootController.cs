@@ -14,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 /// <summary>
 /// Root controller that contains health check endpoints.
 /// </summary>
+/// <param name="dbContextFactory">Database context factory.</param>
 [ApiController]
 [Route("/")]
 public class RootController(IAliasServerDbContextFactory dbContextFactory) : ControllerBase

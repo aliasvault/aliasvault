@@ -95,9 +95,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
         // The caller's own certifications of the members' current signing keys; the caller's client verifies each one itself.
         var currentSigningKeys = publicKeys.Where(k => k.Value.SigningPublicKey != null).Select(k => k.Value.SigningPublicKey).ToList();
-        var certifications = administeredGroupIds.Count > 0 ? await context.UserKeyCertifications
-            .Where(c => c.CertifierUserId == me.Id && allMemberIds.Contains(c.SubjectUserId) && currentSigningKeys.Contains(c.SubjectSigningPublicKey))
-            .ToDictionaryAsync(c => c.SubjectUserId, c => c.Signature) : [];
+        var certifications = administeredGroupIds.Count > 0
+            ? await context.UserKeyCertifications
+                .Where(c => c.CertifierUserId == me.Id && allMemberIds.Contains(c.SubjectUserId) && currentSigningKeys.Contains(c.SubjectSigningPublicKey))
+                .ToDictionaryAsync(c => c.SubjectUserId, c => c.Signature)
+            : [];
 
         // Open offers are only shown to the admins who may withdraw them.
         var openInvitations = administeredGroupIds.Count > 0 ? await GetOpenInvitationsByManifestAsync(context, [.. administeredGroupIds], InvitationCutoff()) : [];
@@ -110,29 +112,33 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             {
                 GroupId = membership.GroupId,
                 Role = KebabCaseEnumConverter.ToToken(membership.Role),
-                Manifests = [.. manifests
-                    .Where(m => m.OwnerGroupId == membership.GroupId)
-                    .Select(m => new { Manifest = m, Holders = grantHolders.GetValueOrDefault(m.ManifestId) ?? [] })
-                    .Where(m => canAdminister || m.Holders.Contains(me.Id))
-                    .OrderBy(m => m.Manifest.CreatedAt)
-                    .Select(m => new SharedManifestInfo
+                Manifests = [
+                    .. manifests
+                        .Where(m => m.OwnerGroupId == membership.GroupId)
+                        .Select(m => new { Manifest = m, Holders = grantHolders.GetValueOrDefault(m.ManifestId) ?? [] })
+                        .Where(m => canAdminister || m.Holders.Contains(me.Id))
+                        .OrderBy(m => m.Manifest.CreatedAt)
+                        .Select(m => new SharedManifestInfo
+                        {
+                            ManifestId = m.Manifest.ManifestId,
+                            KeyVersion = m.Manifest.KeyVersion,
+                            MemberUserIds = [.. m.Holders],
+                            PendingInvitations = canAdminister ? openInvitations.GetValueOrDefault(m.Manifest.ManifestId) ?? [] : [],
+                        }),
+                ],
+                Members = [
+                    .. allMembers.Where(m => m.GroupId == membership.GroupId).Select(m => new GroupMemberInfo
                     {
-                        ManifestId = m.Manifest.ManifestId,
-                        KeyVersion = m.Manifest.KeyVersion,
-                        MemberUserIds = [.. m.Holders],
-                        PendingInvitations = canAdminister ? openInvitations.GetValueOrDefault(m.Manifest.ManifestId) ?? [] : [],
-                    })],
-                Members = [.. allMembers.Where(m => m.GroupId == membership.GroupId).Select(m => new GroupMemberInfo
-                {
-                    UserId = m.UserId,
-                    Username = usernames.GetValueOrDefault(m.UserId, string.Empty),
-                    Role = KebabCaseEnumConverter.ToToken(m.Role),
-                    AccountPublicKeyId = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeyId : null,
-                    AccountPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKey : null,
-                    AccountPublicKeySignature = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeySignature : null,
-                    SigningPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.SigningPublicKey : null,
-                    KeyCertification = canAdminister ? certifications.GetValueOrDefault(m.UserId) : null,
-                })],
+                        UserId = m.UserId,
+                        Username = usernames.GetValueOrDefault(m.UserId, string.Empty),
+                        Role = KebabCaseEnumConverter.ToToken(m.Role),
+                        AccountPublicKeyId = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeyId : null,
+                        AccountPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKey : null,
+                        AccountPublicKeySignature = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeySignature : null,
+                        SigningPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.SigningPublicKey : null,
+                        KeyCertification = canAdminister ? certifications.GetValueOrDefault(m.UserId) : null,
+                    }),
+                ],
             });
         }
 
@@ -185,11 +191,13 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
         // An unknown fingerprint, and a fingerprint shared by two keys, both answer the same, so the endpoint reveals nothing without a full fingerprint.
         var fingerprint = Signing.NormalizeFingerprint(model.Code);
-        var matches = fingerprint.Length != Signing.FingerprintDigits ? [] : await context.UserSigningKeys
-            .Where(k => k.IsPrimary && k.Fingerprint == fingerprint)
-            .Select(k => new { k.UserId, k.PublicKey, Username = k.User.UserName ?? string.Empty })
-            .Take(2)
-            .ToListAsync();
+        var matches = fingerprint.Length != Signing.FingerprintDigits
+            ? []
+            : await context.UserSigningKeys
+                .Where(k => k.IsPrimary && k.Fingerprint == fingerprint)
+                .Select(k => new { k.UserId, k.PublicKey, Username = k.User.UserName ?? string.Empty })
+                .Take(2)
+                .ToListAsync();
 
         if (matches.Count != 1 || matches[0].UserId == me.Id)
         {
@@ -1018,19 +1026,21 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             .ToListAsync();
         var publicKeys = await GrantHelper.GetPrimaryKeysAsync(context, certifications.Select(c => c.SubjectUserId));
 
-        return [.. certifications
-            .OrderBy(c => c.Username, StringComparer.OrdinalIgnoreCase)
-            .Select(c => new GroupMemberInfo
-            {
-                UserId = c.SubjectUserId,
-                Username = c.Username,
-                Role = KebabCaseEnumConverter.ToToken(GroupRole.Member),
-                AccountPublicKeyId = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKeyId,
-                AccountPublicKey = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKey,
-                AccountPublicKeySignature = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKeySignature,
-                SigningPublicKey = publicKeys.GetValueOrDefault(c.SubjectUserId)?.SigningPublicKey,
-                KeyCertification = c.Signature,
-            })];
+        return [
+            .. certifications
+                .OrderBy(c => c.Username, StringComparer.OrdinalIgnoreCase)
+                .Select(c => new GroupMemberInfo
+                {
+                    UserId = c.SubjectUserId,
+                    Username = c.Username,
+                    Role = KebabCaseEnumConverter.ToToken(GroupRole.Member),
+                    AccountPublicKeyId = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKeyId,
+                    AccountPublicKey = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKey,
+                    AccountPublicKeySignature = publicKeys.GetValueOrDefault(c.SubjectUserId)?.PublicKeySignature,
+                    SigningPublicKey = publicKeys.GetValueOrDefault(c.SubjectUserId)?.SigningPublicKey,
+                    KeyCertification = c.Signature,
+                }),
+        ];
     }
 
     /// <summary>
@@ -1081,24 +1091,26 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             .ToListAsync()).ToHashSet();
 
         // An offer whose manifest is gone is not something the recipient can act on, so it is left out rather than shown.
-        return [.. invitations.Where(i => existingManifestIds.Contains(i.ManifestId)).Select(i => new ReceivedManifestInvitation
-        {
-            Id = i.Id,
-            GroupId = i.GroupId,
-            ManifestId = i.ManifestId,
-            InviterUsername = i.InviterUsername,
-            InviterUserId = i.InviterUserId,
-            CreatedAt = i.CreatedAt,
-            KeyVersion = i.VaultKeyVersion,
-            EncryptedVek = i.EncryptedVek,
-            GrantSignature = i.GrantSignature,
-            EncryptedName = i.EncryptedName,
-            EncryptedNameSignature = i.EncryptedNameSignature,
-            SignerPublicKey = i.GrantSignerPublicKey,
-            RecipientAccountPublicKey = i.RecipientAccountPublicKey,
-            Algorithm = VaultKeyAlgorithms.ToToken(i.Algorithm),
-            InviterCertification = certifications.GetValueOrDefault((i.InviterUserId, i.GrantSignerPublicKey ?? string.Empty)),
-        })];
+        return [
+            .. invitations.Where(i => existingManifestIds.Contains(i.ManifestId)).Select(i => new ReceivedManifestInvitation
+            {
+                Id = i.Id,
+                GroupId = i.GroupId,
+                ManifestId = i.ManifestId,
+                InviterUsername = i.InviterUsername,
+                InviterUserId = i.InviterUserId,
+                CreatedAt = i.CreatedAt,
+                KeyVersion = i.VaultKeyVersion,
+                EncryptedVek = i.EncryptedVek,
+                GrantSignature = i.GrantSignature,
+                EncryptedName = i.EncryptedName,
+                EncryptedNameSignature = i.EncryptedNameSignature,
+                SignerPublicKey = i.GrantSignerPublicKey,
+                RecipientAccountPublicKey = i.RecipientAccountPublicKey,
+                Algorithm = VaultKeyAlgorithms.ToToken(i.Algorithm),
+                InviterCertification = certifications.GetValueOrDefault((i.InviterUserId, i.GrantSignerPublicKey ?? string.Empty)),
+            }),
+        ];
     }
 
     /// <summary>
