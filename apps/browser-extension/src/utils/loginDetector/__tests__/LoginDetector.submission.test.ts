@@ -109,7 +109,7 @@ describe('LoginDetector form submission', () => {
   });
 
   describe('empty fields', () => {
-    it('should not capture when password field is empty', () => {
+    it('should capture the username step of a multi-step login', () => {
       const { document, window } = createTestEnvironment(`
         <html><body>
           <form>
@@ -132,10 +132,11 @@ describe('LoginDetector form submission', () => {
 
       vi.runAllTimers();
 
-      expect(callback).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback.mock.calls[0][0]).toMatchObject({ username: 'testuser', password: '', submitted: true });
     });
 
-    it('should not capture when username field is empty', () => {
+    it('should capture the password step of a multi-step login', () => {
       const { document, window } = createTestEnvironment(`
         <html><body>
           <form>
@@ -158,14 +159,14 @@ describe('LoginDetector form submission', () => {
 
       vi.runAllTimers();
 
-      expect(callback).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback.mock.calls[0][0]).toMatchObject({ username: '', password: 'testpass' });
     });
 
-    it('should not capture when form has no password field', () => {
+    it('should not capture a form without login fields', () => {
       const { document, window } = createTestEnvironment(`
         <html><body>
           <form>
-            <input type="text" id="username" value="testuser">
             <input type="text" id="search" value="query">
             <button type="submit">Search</button>
           </form>

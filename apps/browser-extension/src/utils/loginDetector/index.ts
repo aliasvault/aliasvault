@@ -4,13 +4,5 @@
  */
 
 export { LoginDetector } from './LoginDetector';
-export type {
-  CapturedLogin,
-  LoginSubmissionEvent,
-  SavePromptConfig,
-  SavePromptOptions,
-  SitePreference,
-  LoginSaveSettings,
-  LoginCaptureCallback,
-  SavePromptPersistedState,
-} from './types';
+export { LoginFormWatcher } from './LoginFormWatcher';
+export type { CapturedLogin, LoginCaptureCallback, PendingLoginPrompt, PendingLoginPromptResponse, SavePromptOptions } from './types';

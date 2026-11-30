@@ -1350,37 +1350,48 @@ body {
   height: 16px;
 }
 
-/* Save Prompt Banner Styles */
+/* Save Prompt Card Styles (top-right corner) */
 .av-save-prompt {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 16px;
+  right: 16px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
   z-index: 2147483647;
-  transform: translateY(-100%);
-  transition: transform 0.2s ease-out;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 .av-save-prompt--visible {
+  opacity: 1;
   transform: translateY(0);
 }
 
 .av-save-prompt__content {
   position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  border: 1px solid #374151;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.av-save-prompt__header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-  border-bottom: 1px solid #374151;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  gap: 10px;
 }
 
 .av-save-prompt__icon {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1392,45 +1403,55 @@ body {
 }
 
 .av-save-prompt__title {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   color: #f8f9fa;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
+/* One box with a row for the item name and a row for the username and password, sharing the same inner padding. */
 .av-save-prompt__fields {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.av-save-prompt__fields:focus-within {
+  border-color: #d68338;
+  box-shadow: 0 0 0 2px rgba(214, 131, 56, 0.2);
+}
+
+.av-save-prompt__credentials {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex: 1;
   min-width: 0;
+  padding: 8px 12px;
+  border-top: 1px solid #4b5563;
 }
 
 .av-save-prompt__service-input {
-  width: 140px;
-  padding: 5px 10px;
-  border: 1px solid #4b5563;
-  border-radius: 4px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
   background: #374151;
   color: #f8f9fa;
   font-size: 13px;
   font-family: inherit;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   box-sizing: border-box;
-  flex-shrink: 0;
-}
-
-.av-save-prompt__service-input:focus {
-  border-color: #d68338;
-  box-shadow: 0 0 0 2px rgba(214, 131, 56, 0.2);
 }
 
 .av-save-prompt__username {
+  flex: 1;
+  min-width: 0;
   color: #9ca3af;
   font-size: 13px;
-  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1446,8 +1467,8 @@ body {
 .av-save-prompt__actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  flex-shrink: 0;
 }
 
 .av-save-prompt__btn {
@@ -1492,7 +1513,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  flex-shrink: 0;
+  padding: 6px;
   background: transparent;
   color: #6b7280;
 }
@@ -1507,55 +1529,59 @@ body {
   height: 16px;
 }
 
-/* Save Prompt Countdown Bar */
+.av-save-prompt__item-name {
+  padding: 8px 12px;
+  color: #f3f4f6;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.av-save-prompt__error {
+  color: #fca5a5;
+  font-size: 12px;
+}
+
+.av-save-prompt__error:empty {
+  display: none;
+}
+
 .av-save-prompt__countdown {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
   background: rgba(75, 85, 99, 0.5);
 }
 
 .av-save-prompt__countdown-bar {
   height: 100%;
-  width: 100%;
   background: #d68338;
+  transform-origin: left;
+  transform: scaleX(var(--av-countdown-from, 1));
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
 }
 
-/* Responsive Save Prompt - Medium screens */
-@media (max-width: 700px) {
-  .av-save-prompt__content {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 10px 12px;
+/* The countdown starts once the prompt is shown; removing the prompt cancels it without an animationend. */
+.av-save-prompt--visible .av-save-prompt__countdown-bar {
+  animation-name: av-save-prompt-countdown;
+}
+
+.av-save-prompt:hover .av-save-prompt__countdown-bar,
+.av-save-prompt:focus-within .av-save-prompt__countdown-bar {
+  animation-play-state: paused;
+}
+
+@keyframes av-save-prompt-countdown {
+  from {
+    transform: scaleX(var(--av-countdown-from, 1));
   }
 
-  .av-save-prompt__icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .av-save-prompt__title {
-    white-space: normal;
-  }
-
-  .av-save-prompt__fields {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .av-save-prompt__service-input {
-    width: 100%;
-  }
-
-  .av-save-prompt__actions {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .av-save-prompt__btn {
-    padding: 6px 10px;
-    font-size: 12px;
-  }
-
-  .av-save-prompt__btn--dismiss {
-    padding: 6px;
+  to {
+    transform: scaleX(0);
   }
 }

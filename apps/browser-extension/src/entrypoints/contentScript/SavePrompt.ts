@@ -1,264 +1,75 @@
 /**
- * Save prompt UI component for offering to save detected login credentials.
- * Displays a non-intrusive banner at the top of the page when credentials are detected.
+ * Save prompt card in the top-right corner of the page, offering to save a captured login or update a stored password.
+ * It stays until the user answers: the background decides on every page load whether it is shown again.
  */
 
 import { uiIconSvg } from '@aliasvault/models/icons';
 
 import { getLogoMarkSvg } from '@/utils/constants/logo';
-import { logFailure } from '@/utils/Diagnostics';
-import type { CapturedLogin, SavePromptOptions, SavePromptPersistedState } from '@/utils/loginDetector';
-import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
+import type { PendingLoginPrompt, SavePromptOptions } from '@/utils/loginDetector';
 
 import { t } from '@/i18n/StandaloneI18n';
 
 /** Reference to the current save prompt element */
 let currentPrompt: HTMLElement | null = null;
 
-/** Auto-dismiss timer */
-let autoDismissTimer: number | null = null;
-
-/** Reference to the countdown bar element */
-let countdownBar: HTMLElement | null = null;
-
-/** Track if auto-dismiss is paused (user is interacting) */
-let isAutoDismissPaused = false;
-
-/** Remaining time when paused */
-let remainingTimeMs = 0;
-
-/** Timestamp when countdown started/resumed */
-let countdownStartTime = 0;
-
-/** Current auto-dismiss duration */
-let currentAutoDismissMs = 0;
-
-/** Initial auto-dismiss duration (for resetting) */
-let initialAutoDismissMs = 0;
-
-/** Current login data - can be updated while prompt is visible */
-let currentLogin: CapturedLogin | null = null;
-
-/** Current callbacks - stored so we can use them with updated login */
-let currentOnSave: ((login: CapturedLogin, serviceName: string) => void) | null = null;
+/** What the current prompt shows, to skip redrawing the same prompt. */
+let currentKey: string | null = null;
 
 /**
- * Create and show the save prompt banner.
+ * Identify a prompt by what it shows.
+ */
+function promptKey(prompt: PendingLoginPrompt): string {
+  return [prompt.kind, prompt.domain, prompt.username, prompt.name].join('\n');
+}
+
+/**
+ * Create and show the save prompt card, replacing one that shows another login.
  * @param container - The shadow DOM container to append the prompt to.
- * @param options - Configuration options for the prompt.
+ * @param options - The login to show and what to do with the user's answer.
  */
 export async function showSavePrompt(container: HTMLElement, options: SavePromptOptions): Promise<void> {
-  // Remove any existing prompt first
-  removeSavePrompt();
+  const key = promptKey(options.prompt);
+  if (currentPrompt && currentKey === key) {
+    return;
+  }
 
-  const { login, onSave, onNeverSave, autoDismissMs = 10000 } = options;
+  // The countdown ran out on an earlier page.
+  if (!(options.prompt.dismissAt > Date.now())) {
+    options.onDismiss();
+    return;
+  }
 
-  // Store current login and callback so they can be updated
-  currentLogin = login;
-  currentOnSave = onSave;
+  currentPrompt?.remove();
+  currentKey = key;
 
-  // Create prompt element
   const prompt = document.createElement('div');
   prompt.className = 'av-save-prompt';
-  prompt.innerHTML = await createPromptHTML(login);
-
-  // Add to container
-  container.appendChild(prompt);
   currentPrompt = prompt;
+  prompt.innerHTML = await createPromptHTML(options.prompt);
 
-  // Trigger slide-in animation
-  requestAnimationFrame(() => {
-    prompt.classList.add('av-save-prompt--visible');
-  });
-
-  // Set up auto-dismiss with countdown bar
-  if (autoDismissMs > 0) {
-    // Initialize countdown state
-    initialAutoDismissMs = autoDismissMs;
-    currentAutoDismissMs = autoDismissMs;
-    remainingTimeMs = autoDismissMs;
-    countdownStartTime = Date.now();
-    isAutoDismissPaused = false;
-
-    // Create and start countdown bar animation
-    countdownBar = prompt.querySelector('.av-save-prompt__countdown-bar') as HTMLElement;
-    startCountdownAnimation(autoDismissMs);
-
-    autoDismissTimer = window.setTimeout(() => removeSavePrompt(), autoDismissMs);
-
-    // Set up hover/focus listeners to pause countdown
-    setupPauseListeners(prompt);
-  }
-
-  // Set up event listeners
-  setupEventListeners(prompt, login, onSave, onNeverSave);
-
-  /*
-   * Persist state immediately so it survives navigation.
-   */
-  await persistSavePromptState();
-
-  /*
-   * Set up beforeunload listener to update state before navigation.
-   * This ensures the prompt reappears after POST redirects with correct remaining time.
-   */
-  window.addEventListener('beforeunload', handleBeforeUnload);
-  window.addEventListener('pagehide', handleBeforeUnload);
-}
-
-/**
- * Start the countdown bar animation.
- */
-function startCountdownAnimation(durationMs: number): void {
-  if (countdownBar) {
-    requestAnimationFrame(() => {
-      if (countdownBar) {
-        countdownBar.style.transition = `width ${durationMs}ms linear`;
-        countdownBar.style.width = '0%';
-      }
-    });
-  }
-}
-
-/**
- * Pause the countdown (when user hovers or focuses on the prompt).
- */
-function pauseCountdown(): void {
-  if (isAutoDismissPaused || !autoDismissTimer) {
+  // Another prompt, or a removal, came in while the texts loaded.
+  if (currentPrompt !== prompt) {
     return;
   }
 
-  isAutoDismissPaused = true;
-
-  // Calculate remaining time
-  const elapsed = Date.now() - countdownStartTime;
-  remainingTimeMs = Math.max(0, currentAutoDismissMs - elapsed);
-
-  // Clear the timer
-  clearTimeout(autoDismissTimer);
-  autoDismissTimer = null;
-
-  // Pause the CSS animation by getting current width and freezing it
-  if (countdownBar) {
-    const computedStyle = window.getComputedStyle(countdownBar);
-    const currentWidth = computedStyle.width;
-    countdownBar.style.transition = 'none';
-    countdownBar.style.width = currentWidth;
-  }
-}
-
-/**
- * Resume the countdown (when user stops hovering/focusing).
- */
-function resumeCountdown(): void {
-  if (!isAutoDismissPaused || remainingTimeMs <= 0) {
-    return;
-  }
-
-  isAutoDismissPaused = false;
-  countdownStartTime = Date.now();
-  currentAutoDismissMs = remainingTimeMs;
-
-  // Resume the CSS animation
-  startCountdownAnimation(remainingTimeMs);
-
-  // Set new timer for remaining time
-  autoDismissTimer = window.setTimeout(() => removeSavePrompt(), remainingTimeMs);
-}
-
-/**
- * Reset the countdown timer to the initial duration.
- * Called when new credentials are detected to give user time to review.
- */
-function resetCountdown(): void {
-  if (initialAutoDismissMs <= 0) {
-    return;
-  }
-
-  // Clear existing timer
-  if (autoDismissTimer) {
-    clearTimeout(autoDismissTimer);
-    autoDismissTimer = null;
-  }
-
-  // Reset countdown state
-  currentAutoDismissMs = initialAutoDismissMs;
-  remainingTimeMs = initialAutoDismissMs;
-  countdownStartTime = Date.now();
-  isAutoDismissPaused = false;
-
-  // Reset and restart countdown bar animation
-  if (countdownBar) {
-    countdownBar.style.transition = 'none';
-    countdownBar.style.width = '100%';
-    // Force reflow to restart animation
-    void countdownBar.offsetWidth;
-    startCountdownAnimation(initialAutoDismissMs);
-  }
-
-  // Set new timer
-  autoDismissTimer = window.setTimeout(() => removeSavePrompt(), initialAutoDismissMs);
-}
-
-/**
- * Set up listeners to pause/resume countdown on hover and focus.
- */
-function setupPauseListeners(prompt: HTMLElement): void {
-  prompt.addEventListener('mouseenter', pauseCountdown);
-  prompt.addEventListener('mouseleave', resumeCountdown);
-  prompt.addEventListener('focusin', pauseCountdown);
-  prompt.addEventListener('focusout', (e: FocusEvent) => {
-    // Only resume if focus moved outside the prompt
-    if (!prompt.contains(e.relatedTarget as Node)) {
-      resumeCountdown();
-    }
-  });
+  container.appendChild(prompt);
+  requestAnimationFrame(() => prompt.classList.add('av-save-prompt--visible'));
+  setupEventListeners(prompt, options);
 }
 
 /**
  * Remove the current save prompt.
- * @param clearPersisted - Whether to also clear the persisted state (default: true).
- *                         Set to false when restoring from persisted state.
  */
-export function removeSavePrompt(clearPersisted: boolean = true): void {
-  if (autoDismissTimer) {
-    clearTimeout(autoDismissTimer);
-    autoDismissTimer = null;
-  }
+export function removeSavePrompt(): void {
+  const prompt = currentPrompt;
+  currentPrompt = null;
+  currentKey = null;
 
-  // Reset countdown state
-  isAutoDismissPaused = false;
-  remainingTimeMs = 0;
-  countdownStartTime = 0;
-  currentAutoDismissMs = 0;
-  initialAutoDismissMs = 0;
-
-  // Reset login state
-  currentLogin = null;
-  currentOnSave = null;
-
-  // Clear persisted state if user took an action
-  if (clearPersisted) {
-    void clearPersistedSavePromptState();
-  }
-
-  // Remove navigation listeners
-  window.removeEventListener('beforeunload', handleBeforeUnload);
-  window.removeEventListener('pagehide', handleBeforeUnload);
-
-  // Stop countdown bar animation
-  if (countdownBar) {
-    countdownBar.style.transition = 'none';
-    countdownBar = null;
-  }
-
-  if (currentPrompt) {
-    currentPrompt.classList.remove('av-save-prompt--visible');
-    // Wait for animation to complete before removing
-    setTimeout(() => {
-      currentPrompt?.remove();
-      currentPrompt = null;
-    }, 200);
+  if (prompt) {
+    prompt.classList.remove('av-save-prompt--visible');
+    // Wait for the slide-out animation before removing
+    setTimeout(() => prompt.remove(), 200);
   }
 }
 
@@ -270,274 +81,111 @@ export function isSavePromptVisible(): boolean {
 }
 
 /**
- * Restore a save prompt from persisted state.
- * Used to continue showing the prompt after a page navigation.
- * @param container - The shadow DOM container to append the prompt to.
- * @param state - The persisted state to restore from.
- * @param onSave - Callback when user clicks "Save".
- * @param onNeverSave - Callback when user clicks "Never for this site".
- */
-export async function restoreSavePromptFromState(
-  container: HTMLElement,
-  state: SavePromptPersistedState,
-  onSave: (login: CapturedLogin, serviceName: string) => void,
-  onNeverSave: (domain: string) => void
-): Promise<void> {
-  // Clear the persisted state now that we're restoring
-  await clearPersistedSavePromptState();
-
-  // Remove any existing prompt first (without clearing persisted state again)
-  removeSavePrompt(false);
-
-  const { login, remainingTimeMs: restoredRemainingTime, initialAutoDismissMs: restoredInitialMs } = state;
-
-  // Store current login and callback so they can be updated
-  currentLogin = login;
-  currentOnSave = onSave;
-
-  // Create prompt element
-  const prompt = document.createElement('div');
-  prompt.className = 'av-save-prompt';
-  prompt.innerHTML = await createPromptHTML(login);
-
-  // Add to container
-  container.appendChild(prompt);
-  currentPrompt = prompt;
-
-  // Trigger slide-in animation
-  requestAnimationFrame(() => {
-    prompt.classList.add('av-save-prompt--visible');
-  });
-
-  // Set up auto-dismiss with the remaining time from persisted state
-  if (restoredRemainingTime > 0) {
-    // Initialize countdown state with remaining time
-    initialAutoDismissMs = restoredInitialMs;
-    currentAutoDismissMs = restoredRemainingTime;
-    remainingTimeMs = restoredRemainingTime;
-    countdownStartTime = Date.now();
-    isAutoDismissPaused = false;
-
-    // Create countdown bar and start with adjusted width
-    countdownBar = prompt.querySelector('.av-save-prompt__countdown-bar') as HTMLElement;
-
-    // Calculate what percentage of time is remaining
-    const percentRemaining = (restoredRemainingTime / restoredInitialMs) * 100;
-
-    if (countdownBar) {
-      // Set initial width to reflect remaining time (no transition yet)
-      countdownBar.style.transition = 'none';
-      countdownBar.style.width = `${percentRemaining}%`;
-
-      /*
-       * Use double requestAnimationFrame to ensure the initial width is rendered
-       * before starting the transition. Single rAF can batch with the width set.
-       */
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          if (countdownBar) {
-            countdownBar.style.transition = `width ${restoredRemainingTime}ms linear`;
-            countdownBar.style.width = '0%';
-          }
-        });
-      });
-    }
-
-    autoDismissTimer = window.setTimeout(() => removeSavePrompt(), restoredRemainingTime);
-
-    // Set up hover/focus listeners to pause countdown
-    setupPauseListeners(prompt);
-  }
-
-  // Set up event listeners
-  setupEventListeners(prompt, login, onSave, onNeverSave);
-
-  /*
-   * Set up beforeunload listener to update state before navigation.
-   * This ensures the prompt reappears after subsequent POST redirects with correct remaining time.
-   */
-  window.addEventListener('beforeunload', handleBeforeUnload);
-  window.addEventListener('pagehide', handleBeforeUnload);
-}
-
-/**
- * Update the currently visible save prompt with new login credentials.
- * This allows subsequent login attempts to update the credentials that will be saved.
- * @param login - The new captured login credentials.
- */
-export function updateSavePromptLogin(login: CapturedLogin): void {
-  if (!currentPrompt) {
-    return;
-  }
-
-  // Update the stored login
-  currentLogin = login;
-
-  // Update the UI to reflect the new credentials
-  const usernameSpan = currentPrompt.querySelector('.av-save-prompt__username');
-  const passwordSpan = currentPrompt.querySelector('.av-save-prompt__password');
-  const serviceInput = currentPrompt.querySelector('.av-save-prompt__service-input') as HTMLInputElement;
-
-  if (usernameSpan) {
-    usernameSpan.textContent = login.username;
-  }
-
-  if (passwordSpan) {
-    // Create masked password display
-    const maskedPassword = '•'.repeat(Math.min(login.password.length, 12));
-    passwordSpan.textContent = maskedPassword;
-  }
-
-  // Update service name input if it still has the default value
-  if (serviceInput && serviceInput.dataset.domain === login.domain) {
-    // Only update if user hasn't modified the input
-    const currentValue = serviceInput.value;
-    const previousSuggestedName = serviceInput.defaultValue;
-    if (currentValue === previousSuggestedName) {
-      serviceInput.value = login.suggestedName;
-      serviceInput.defaultValue = login.suggestedName;
-    }
-  }
-
-  // Reset the auto-dismiss timer to give user time to review new credentials
-  resetCountdown();
-}
-
-/**
- * Button configuration for the prompt template.
- */
-interface IPromptButton {
-  className: string;
-  label: string;
-}
-
-/**
- * Configuration for creating a prompt using the generic template.
- */
-interface IPromptTemplateConfig {
-  title: string;
-  content: string;
-  buttons: IPromptButton[];
-}
-
-/**
- * Create the HTML for a prompt using the generic template.
- * @param config - The prompt configuration with title, content, and buttons.
- * @returns The HTML string for the prompt.
- */
-async function createPromptFromTemplate(config: IPromptTemplateConfig): Promise<string> {
-  const dismissText = await t('common.dismiss');
-  const dismissButton = `
-    <button class="av-save-prompt__btn av-save-prompt__btn--dismiss" aria-label="${dismissText}">
-      ${uiIconSvg('x', { width: '16', height: '16' })}
-    </button>
-  `;
-
-  const buttonsHtml = config.buttons
-    .map(btn => `<button class="av-save-prompt__btn ${btn.className}">${btn.label}</button>`)
-    .join('\n');
-
-  return `
-    <div class="av-save-prompt__countdown">
-      <div class="av-save-prompt__countdown-bar"></div>
-    </div>
-    <div class="av-save-prompt__content">
-      <div class="av-save-prompt__icon">
-        ${getLogoMarkSvg(24, 24)}
-      </div>
-      <div class="av-save-prompt__title">${config.title}</div>
-      ${config.content}
-      <div class="av-save-prompt__actions">
-        ${buttonsHtml}
-        ${dismissButton}
-      </div>
-    </div>
-  `;
-}
-
-/**
  * Create the HTML for the save prompt.
  */
-async function createPromptHTML(login: CapturedLogin): Promise<string> {
-  const escapedUsername = escapeHtml(login.username);
-  const escapedSuggestedName = escapeHtml(login.suggestedName);
-  const escapedDomain = escapeHtml(login.domain);
-  const maskedPassword = '•'.repeat(12); // Static 12 characters for password display
+async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
+  const isUpdate = prompt.kind === 'update';
+  const [title, saveText, neverText, dismissText] = await Promise.all([
+    t(isUpdate ? 'content.savePrompt.updateTitle' : 'content.savePrompt.title'),
+    t('common.save'),
+    t('content.savePrompt.neverForThisSite'),
+    t('common.dismiss'),
+  ]);
 
-  const titleText = await t('content.savePrompt.title');
-  const saveText = await t('common.save');
-  const neverText = await t('content.savePrompt.neverForThisSite');
+  const name = isUpdate
+    ? `<span class="av-save-prompt__item-name">${escapeHtml(prompt.name)}</span>`
+    : `<input type="text" class="av-save-prompt__service-input" value="${escapeHtml(prompt.name)}" />`;
 
-  const content = `
-    <div class="av-save-prompt__fields">
-      <input type="text" class="av-save-prompt__service-input" value="${escapedSuggestedName}" data-domain="${escapedDomain}" placeholder="Service name" />
-      <span class="av-save-prompt__username">${escapedUsername}</span>
-      <span class="av-save-prompt__password">${maskedPassword}</span>
+  return `
+    <div class="av-save-prompt__content">
+      <div class="av-save-prompt__header">
+        <div class="av-save-prompt__icon">
+          ${getLogoMarkSvg(24, 24)}
+        </div>
+        <div class="av-save-prompt__title">${escapeHtml(title)}</div>
+        <button class="av-save-prompt__btn av-save-prompt__btn--dismiss" aria-label="${escapeHtml(dismissText)}">
+          ${uiIconSvg('x', { width: '16', height: '16' })}
+        </button>
+      </div>
+      <div class="av-save-prompt__fields">
+        ${name}
+        <div class="av-save-prompt__credentials">
+          <span class="av-save-prompt__username">${escapeHtml(prompt.username)}</span>
+          <span class="av-save-prompt__password">${'•'.repeat(12)}</span>
+        </div>
+      </div>
+      <span class="av-save-prompt__error" role="alert"></span>
+      <div class="av-save-prompt__actions">
+        <button class="av-save-prompt__btn av-save-prompt__btn--never">${escapeHtml(neverText)}</button>
+        <button class="av-save-prompt__btn av-save-prompt__btn--save">${escapeHtml(saveText)}</button>
+      </div>
+      <div class="av-save-prompt__countdown">
+        <div class="av-save-prompt__countdown-bar"></div>
+      </div>
     </div>
   `;
-
-  return createPromptFromTemplate({
-    title: titleText,
-    content,
-    buttons: [
-      { className: 'av-save-prompt__btn--save', label: saveText },
-      { className: 'av-save-prompt__btn--never', label: neverText },
-    ],
-  });
 }
 
 /**
  * Set up event listeners for the prompt buttons.
  */
-function setupEventListeners(
-  prompt: HTMLElement,
-  login: CapturedLogin,
-  onSave: (login: CapturedLogin, serviceName: string) => void,
-  onNeverSave: (domain: string) => void
-): void {
-  const saveBtn = prompt.querySelector('.av-save-prompt__btn--save');
-  const neverBtn = prompt.querySelector('.av-save-prompt__btn--never');
-  const dismissBtn = prompt.querySelector('.av-save-prompt__btn--dismiss');
-  const serviceInput = prompt.querySelector('.av-save-prompt__service-input') as HTMLInputElement;
+function setupEventListeners(prompt: HTMLElement, options: SavePromptOptions): void {
+  const saveBtn = prompt.querySelector<HTMLButtonElement>('.av-save-prompt__btn--save');
+  const serviceInput = prompt.querySelector<HTMLInputElement>('.av-save-prompt__service-input');
+  const errorText = prompt.querySelector<HTMLElement>('.av-save-prompt__error');
 
-  saveBtn?.addEventListener('click', () => {
-    // Use currentLogin to get the latest credentials (may have been updated)
-    const loginToSave = currentLogin || login;
-    const saveCallback = currentOnSave || onSave;
-    const serviceName = serviceInput?.value || loginToSave.suggestedName;
-    removeSavePrompt();
-    saveCallback(loginToSave, serviceName);
-  });
-
-  neverBtn?.addEventListener('click', () => {
-    // Use currentLogin to get the latest domain
-    const loginToUse = currentLogin || login;
-    removeSavePrompt();
-    onNeverSave(loginToUse.domain);
-  });
-
-  dismissBtn?.addEventListener('click', () => removeSavePrompt());
-
-  // Handle Enter key in service name input
-  serviceInput?.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      // Use currentLogin to get the latest credentials
-      const loginToSave = currentLogin || login;
-      const saveCallback = currentOnSave || onSave;
-      const serviceName = serviceInput.value || loginToSave.suggestedName;
-      removeSavePrompt();
-      saveCallback(loginToSave, serviceName);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      removeSavePrompt();
+  /**
+   * Save the login, and keep the prompt open with the error when that fails.
+   */
+  const save = async (): Promise<void> => {
+    if (!saveBtn || saveBtn.disabled) {
+      return;
     }
+
+    saveBtn.disabled = true;
+    const error = await options.onSave(serviceInput?.value || options.prompt.name);
+    if (error === null) {
+      removeSavePrompt();
+      return;
+    }
+
+    saveBtn.disabled = false;
+    if (errorText) {
+      errorText.textContent = error;
+    }
+  };
+
+  /**
+   * Close the prompt for good.
+   */
+  const dismiss = (): void => {
+    removeSavePrompt();
+    options.onDismiss();
+  };
+
+  // The bar runs for the time left and pauses while the prompt is hovered or focused (see style.css).
+  const countdown = prompt.querySelector<HTMLElement>('.av-save-prompt__countdown-bar');
+  if (countdown) {
+    const remainingMs = Math.max(0, options.prompt.dismissAt - Date.now());
+    countdown.style.setProperty('--av-countdown-from', String(Math.min(1, remainingMs / options.prompt.dismissAfterMs)));
+    countdown.style.animationDuration = `${remainingMs}ms`;
+    countdown.addEventListener('animationend', dismiss);
+  }
+
+  saveBtn?.addEventListener('click', () => void save());
+  prompt.querySelector('.av-save-prompt__btn--dismiss')?.addEventListener('click', dismiss);
+  prompt.querySelector('.av-save-prompt__btn--never')?.addEventListener('click', () => {
+    removeSavePrompt();
+    options.onNeverSave();
   });
 
-  // Handle Escape key anywhere in the prompt
   prompt.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
-      removeSavePrompt();
+      e.preventDefault();
+      dismiss();
+    } else if (e.key === 'Enter' && e.target === serviceInput) {
+      e.preventDefault();
+      void save();
     }
   });
 }
@@ -547,100 +195,4 @@ function setupEventListeners(
  */
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-/**
- * Calculate the current remaining time for the countdown.
- * @returns The remaining time in milliseconds, or 0 if expired.
- */
-function calculateRemainingTime(): number {
-  if (!countdownStartTime || currentAutoDismissMs <= 0) {
-    return 0;
-  }
-
-  if (isAutoDismissPaused) {
-    return remainingTimeMs;
-  }
-
-  const elapsed = Date.now() - countdownStartTime;
-  return Math.max(0, currentAutoDismissMs - elapsed);
-}
-
-/**
- * Persist the current save prompt state to the background script.
- * The background script stores this in memory, which survives content script navigation.
- */
-async function persistSavePromptState(): Promise<void> {
-  if (!currentLogin) {
-    return;
-  }
-
-  // Calculate current remaining time
-  const timeRemaining = calculateRemainingTime();
-
-  // Don't persist if time has expired
-  if (timeRemaining <= 0) {
-    return;
-  }
-
-  const state: SavePromptPersistedState = {
-    login: currentLogin,
-    remainingTimeMs: timeRemaining,
-    initialAutoDismissMs,
-    savedAt: Date.now(),
-    domain: currentLogin.domain,
-  };
-
-  try {
-    await sendMessage('STORE_SAVE_PROMPT_STATE', state);
-  } catch (error) {
-    logFailure('[AliasVault] Error persisting save prompt state', error);
-  }
-}
-
-/**
- * Update persisted state before page navigation.
- * This ensures the prompt can be restored with the correct remaining time after POST redirects.
- */
-function handleBeforeUnload(): void {
-  // Re-persist with updated remaining time
-  void persistSavePromptState();
-}
-
-/**
- * Get persisted save prompt state from the background script.
- * @returns The persisted state if valid, null otherwise.
- */
-export async function getPersistedSavePromptState(): Promise<SavePromptPersistedState | null> {
-  try {
-    const response = await sendMessage('GET_SAVE_PROMPT_STATE', { currentDomain: window.location.hostname });
-
-    if (!response.success || !response.state) {
-      return null;
-    }
-
-    const state = response.state;
-
-    // The background script already adjusts the remaining time, but check if expired
-    if (state.remainingTimeMs <= 0) {
-      await clearPersistedSavePromptState();
-      return null;
-    }
-
-    return state;
-  } catch (error) {
-    logFailure('[AliasVault] Error reading persisted save prompt state', error);
-    return null;
-  }
-}
-
-/**
- * Clear persisted save prompt state from the background script.
- */
-export async function clearPersistedSavePromptState(): Promise<void> {
-  try {
-    await sendMessage('CLEAR_SAVE_PROMPT_STATE');
-  } catch (error) {
-    logFailure('[AliasVault] Error clearing persisted save prompt state', error);
-  }
 }

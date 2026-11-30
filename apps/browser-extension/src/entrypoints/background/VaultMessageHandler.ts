@@ -23,7 +23,7 @@ import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { FieldKey, ItemTypes, createSystemField, getFieldValue, getFieldValues, itemToCredential, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
 import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillConfirmHandler';
-import { clearAllSavePromptState, isRelatedDomain } from '@/entrypoints/background/SavePromptStateHandler';
+import { clearAllSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
 
 import { AUTH_STORAGE_KEYS, dirtyScopeStorageKey, SESSION_STORAGE_KEYS, StorageKeys, vaultDataStorageKeys, VAULT_LOCK_STORAGE_KEYS } from '@/utils/constants/storageKeys';
@@ -34,7 +34,6 @@ import { sendMessage, type TotpCodePreview, type VaultBlobStoreOptions } from '@
 import { RecentlySelectedItemService } from '@/utils/RecentlySelectedItemService';
 import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
 import type { BoolResponse as messageBoolResponse } from '@/utils/types/messaging/BoolResponse';
-import type { DuplicateCheckResponse } from '@/utils/types/messaging/DuplicateCheckResponse';
 import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { AutofillItemSummary, ItemsResponse as messageItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 import type { PasswordSettingsResponse as messagePasswordSettingsResponse } from '@/utils/types/messaging/PasswordSettingsResponse';
@@ -316,24 +315,6 @@ function toAutofillSummary(item: Item): AutofillItemSummary {
  */
 function hasFillableLoginField(item: Item): boolean {
   return [FieldKey.LoginUsername, FieldKey.LoginEmail, FieldKey.LoginPassword].some((key) => (getFieldValue(item, key) ?? '').trim() !== '');
-}
-
-/**
- * Whether `url` is an http(s) URL on the sender's page (same host or same root domain).
- */
-async function isUrlOnSenderPage(url: string, sender: AutofillSender): Promise<boolean> {
-  if (!sender.pageUrl) {
-    return false;
-  }
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return false;
-    }
-    return await isRelatedDomain(parsed.hostname.toLowerCase(), new URL(sender.pageUrl).hostname.toLowerCase());
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -966,119 +947,65 @@ async function syncIsOnHold(): Promise<boolean> {
 }
 
 /**
- * Check if a login credential already exists in the vault.
- * Used by the save prompt to avoid offering to save duplicates.
- *
- * @param message - The domain and username to check.
- * @returns Whether a duplicate exists and the matching item info if found.
+ * How a captured login relates to the vault: already stored, a new login, or a new password for a stored login.
  */
-export async function handleCheckLoginDuplicate(
-  message: { domain: string; username: string },
-  sender: AutofillSender
-): Promise<DuplicateCheckResponse> {
-  if (!sender.pageUrl || !await isRelatedDomain(message.domain.toLowerCase(), new URL(sender.pageUrl).hostname.toLowerCase())) {
-    return { success: false, isDuplicate: false };
-  }
+export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new' } | { kind: 'update'; item: ItemRef; itemName: string };
 
-  const encryptionKey = await handleGetEncryptionKey();
-
-  if (!encryptionKey) {
-    return { success: false, isDuplicate: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
-  }
-
-  try {
-    const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll();
-
-    // Find items with matching domain and username
-    const normalizedDomain = message.domain.toLowerCase();
-    const normalizedUsername = message.username.toLowerCase();
-    const currentRootDomain = await extractRootDomain(normalizedDomain);
-
-    for (const item of allItems) {
-      // Check LoginUrl field for domain match (supports multi-value URLs)
-      const urlField = item.Fields?.find((f: { FieldKey: string }) => f.FieldKey === FieldKey.LoginUrl);
-      const urlValue = urlField?.Value;
-      if (!urlValue) {
-        continue;
-      }
-
-      // Normalize URL value to array for consistent handling
-      const urls = Array.isArray(urlValue) ? urlValue : [urlValue];
-
-      // Check if any URL matches the domain
-      let domainsMatch = false;
-      for (const singleUrl of urls) {
-        if (typeof singleUrl !== 'string') {
-          continue;
-        }
-
-        // Extract domain from URL
-        let itemDomain: string;
-        try {
-          const url = new URL(singleUrl.startsWith('http') ? singleUrl : `https://${singleUrl}`);
-          itemDomain = url.hostname.toLowerCase();
-        } catch {
-          // If URL parsing fails, try direct comparison
-          itemDomain = singleUrl.toLowerCase();
-        }
-
-        // Same host, or the same root domain per the Public Suffix List
-        if (itemDomain === normalizedDomain || await extractRootDomain(itemDomain) === currentRootDomain) {
-          domainsMatch = true;
-          break;
-        }
-      }
-
-      if (!domainsMatch) {
-        continue;
-      }
-
-      // Check LoginUsername or LoginEmail field for username match
-      const usernameField = item.Fields?.find((f: { FieldKey: string }) => f.FieldKey === FieldKey.LoginUsername);
-      const emailField = item.Fields?.find((f: { FieldKey: string }) => f.FieldKey === FieldKey.LoginEmail);
-
-      const usernameValue = usernameField?.Value;
-      const emailValue = emailField?.Value;
-
-      const itemUsername = (typeof usernameValue === 'string' ? usernameValue : '').toLowerCase();
-      const itemEmail = (typeof emailValue === 'string' ? emailValue : '').toLowerCase();
-
-      if (itemUsername === normalizedUsername || itemEmail === normalizedUsername) {
-        return { success: true, isDuplicate: true };
-      }
+/**
+ * Whether one of an item's URLs is on `domain` (same host or same root domain).
+ */
+async function itemIsOnDomain(item: Item, domain: string, rootDomain: string): Promise<boolean> {
+  for (const url of getFieldValues(item, FieldKey.LoginUrl)) {
+    let itemDomain: string;
+    try {
+      itemDomain = new URL(url.startsWith('http') ? url : `https://${url}`).hostname.toLowerCase();
+    } catch {
+      itemDomain = url.toLowerCase();
     }
-
-    return { success: true, isDuplicate: false };
-  } catch (error) {
-    logFailure('Error checking for duplicate login', error);
-    return { success: false, isDuplicate: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
+    if (itemDomain === domain || await extractRootDomain(itemDomain) === rootDomain) {
+      return true;
+    }
   }
+  return false;
 }
 
 /**
- * Save a captured login credential to the vault.
- * Creates a new Login item with the provided credentials.
- *
- * @param message - The login details to save.
- * @returns Success status and the new item ID if created.
+ * Compare a captured login with the vault. Without a username, only a domain with exactly one login can be matched.
+ * @param login - The domain, username and password that were captured.
  */
-export async function handleSaveLoginCredential(
-  message: {
-    serviceName: string;
-    username: string;
-    password: string;
-    url: string;
-    domain: string;
-  },
-  sender: AutofillSender
-): Promise<SaveLoginResponse> {
-  if (!await isUrlOnSenderPage(message.url, sender)) {
-    return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_CREATE_FAILED) };
+export async function classifyCapturedLogin(login: { domain: string; username: string; password: string }): Promise<CapturedLoginMatch> {
+  const sqliteClient = await createVaultSqliteClient();
+  const domain = login.domain.toLowerCase();
+  const username = login.username.toLowerCase();
+  const rootDomain = await extractRootDomain(domain);
+
+  const onDomain: Item[] = [];
+  for (const item of sqliteClient.items.getAll()) {
+    if (await itemIsOnDomain(item, domain, rootDomain)) {
+      onDomain.push(item);
+    }
   }
 
-  const encryptionKey = await handleGetEncryptionKey();
+  const sameUser = username
+    ? onDomain.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
+    : (onDomain.length === 1 ? onDomain : []);
 
+  if (sameUser.some(item => getFieldValue(item, FieldKey.LoginPassword) === login.password)) {
+    return { kind: 'none' };
+  }
+  if (sameUser.length > 0) {
+    return { kind: 'update', item: { Id: sameUser[0].Id, ManifestId: sameUser[0].ManifestId }, itemName: sameUser[0].Name ?? '' };
+  }
+  return username ? { kind: 'new' } : { kind: 'none' };
+}
+
+/**
+ * Save a captured login to the vault as a new Login item.
+ * @param login - The login details to save.
+ * @returns Success status and the new item ID if created.
+ */
+export async function saveCapturedLogin(login: { serviceName: string; username: string; password: string; url: string; domain: string }): Promise<SaveLoginResponse> {
+  const encryptionKey = await handleGetEncryptionKey();
   if (!encryptionKey) {
     return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
   }
@@ -1087,41 +1014,28 @@ export async function handleSaveLoginCredential(
     const sqliteClient = await createVaultSqliteClient();
     const currentDateTime = new Date().toISOString();
 
-    // Build fields for the new item
+    // Only the origin is stored: the path and query of a login page say nothing about the service.
+    const url = ServiceDetectionUtility.sanitizeUrl(login.url);
     const fields = [];
-
-    // Add URL field
-    if (message.url) {
-      fields.push(createSystemField(FieldKey.LoginUrl, { value: message.url }));
+    if (url) {
+      fields.push(createSystemField(FieldKey.LoginUrl, { value: url }));
     }
-
-    // Add username field
-    if (message.username) {
-      // Check if username looks like an email
-      if (message.username.includes('@')) {
-        fields.push(createSystemField(FieldKey.LoginEmail, { value: message.username }));
-      } else {
-        fields.push(createSystemField(FieldKey.LoginUsername, { value: message.username }));
-      }
+    if (login.username) {
+      fields.push(createSystemField(login.username.includes('@') ? FieldKey.LoginEmail : FieldKey.LoginUsername, { value: login.username }));
     }
-
-    // Add password field
-    if (message.password) {
-      fields.push(createSystemField(FieldKey.LoginPassword, { value: message.password }));
-    }
+    fields.push(createSystemField(FieldKey.LoginPassword, { value: login.password }));
 
     // The logo comes from the server's favicon extraction.
     const newItem = await FaviconService.fetchAndAttachFavicon({
       Id: '', // Will be generated
       ManifestId: manifestForItemIn(null, sqliteClient.getPersonalManifestId()),
-      Name: message.serviceName || message.domain,
+      Name: login.serviceName || login.domain,
       ItemType: ItemTypes.Login,
       Fields: fields,
       CreatedAt: currentDateTime,
       UpdatedAt: currentDateTime
-    }, message.url, sqliteClient.logos, new WebApiService());
+    }, login.url, sqliteClient.logos, new WebApiService());
 
-    // Add the item to the vault
     const created = await sqliteClient.items.create(newItem, [], []);
 
     // Persist locally and sync in the background (doesn't block when server is offline).
@@ -1131,6 +1045,45 @@ export async function handleSaveLoginCredential(
   } catch (error) {
     logFailure('Failed to save login credential', error);
     return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_CREATE_FAILED) };
+  }
+}
+
+/**
+ * Replace the password of an existing item with a captured one.
+ * @param itemRef - The item to update.
+ * @param password - The new password.
+ */
+export async function updateItemPassword(itemRef: ItemRef, password: string): Promise<SaveLoginResponse> {
+  const encryptionKey = await handleGetEncryptionKey();
+  if (!encryptionKey) {
+    return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
+  }
+
+  try {
+    // Read the item again: the vault may have changed while the prompt was open.
+    const sqliteClient = await createVaultSqliteClient();
+    const item = sqliteClient.items.getById({ Id: itemRef.Id, ManifestId: itemRef.ManifestId });
+    if (!item) {
+      return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_UPDATE_FAILED) };
+    }
+
+    const passwordField = item.Fields?.find(f => f.FieldKey === FieldKey.LoginPassword);
+    if (passwordField) {
+      passwordField.Value = password;
+    } else {
+      item.Fields = [...(item.Fields ?? []), createSystemField(FieldKey.LoginPassword, { value: password })];
+    }
+
+    item.UpdatedAt = new Date().toISOString();
+    await sqliteClient.items.update({ Id: item.Id, ManifestId: item.ManifestId }, item, [], [], [], []);
+
+    // Persist locally and sync in the background (doesn't block when server is offline).
+    await persistLocalVaultMutation(sqliteClient, encryptionKey);
+
+    return { success: true, itemId: item.Id, manifestId: item.ManifestId };
+  } catch (error) {
+    logFailure('Failed to update the password of an item', error);
+    return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_UPDATE_FAILED) };
   }
 }
 
@@ -1173,31 +1126,6 @@ async function addPageUrlToItem(itemRef: ItemRef, pageUrl: string): Promise<void
     await persistLocalVaultMutation(sqliteClient, encryptionKey);
   } catch (error) {
     logFailure('Failed to add the page URL to the item', error);
-  }
-}
-
-/**
- * Get the login save feature settings.
- * Returns whether the feature is enabled and auto-dismiss timeout.
- */
-export async function handleGetLoginSaveSettings(): Promise<{
-  success: boolean;
-  enabled: boolean;
-  autoDismissSeconds: number;
-  error?: string;
-}> {
-  try {
-    const enabled = await LocalPreferencesService.getLoginSaveEnabled();
-    const autoDismissSeconds = await LocalPreferencesService.getLoginSaveAutoDismissSeconds();
-
-    return {
-      success: true,
-      enabled,
-      autoDismissSeconds
-    };
-  } catch (error) {
-    logFailure('Error getting login save settings', error);
-    return { success: false, enabled: false, autoDismissSeconds: 15, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.STORAGE_READ_FAILED) };
   }
 }
 

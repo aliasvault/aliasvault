@@ -3,6 +3,7 @@
  * restrictContentScriptStorage), so they read and change these preferences through the background.
  */
 
+import { isRelatedDomain } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleCheckAuthStatus } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -97,12 +98,17 @@ export async function handleDismissVaultLockedPopup(): Promise<void> {
 }
 
 /**
- * Whether save prompts are turned off for a domain.
+ * Whether save prompts are turned off for a domain (same host or same root domain as a blocked one).
  * @param domain - The login's domain.
  */
 export async function handleIsLoginSaveBlocked(domain: string): Promise<boolean> {
   try {
-    return (await LocalPreferencesService.getLoginSaveBlockedDomains()).includes(domain);
+    for (const blocked of await LocalPreferencesService.getLoginSaveBlockedDomains()) {
+      if (await isRelatedDomain(blocked, domain)) {
+        return true;
+      }
+    }
+    return false;
   } catch {
     return false;
   }

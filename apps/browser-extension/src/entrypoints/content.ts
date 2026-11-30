@@ -5,9 +5,9 @@
 import { setPlatform } from '@aliasvault/client/platform';
 
 import { CONDITIONAL_PASSKEYS_UPDATED_EVENT, hasPendingConditionalRequest, refreshConditionalPasskeyOptions } from '@/entrypoints/contentScript/ConditionalPasskey';
-import { fillItem, injectIcon, isFilledFromVault, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
+import { fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
+import { initializeLoginCapture } from '@/entrypoints/contentScript/LoginCapture';
 import { consumeUnlockResume, getLastAutofillInput, openAutofillPopup, openTotpPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
-import { showSavePrompt, isSavePromptVisible, updateSavePromptLogin, getPersistedSavePromptState, restoreSavePromptFromState } from '@/entrypoints/contentScript/SavePrompt';
 import contentStyles from '@/entrypoints/contentScript/style.css?inline';
 import { initializeWebAuthnInterceptor } from '@/entrypoints/contentScript/WebAuthnInterceptor';
 
@@ -16,8 +16,6 @@ import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, ty
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
 import { FormDetector } from '@/utils/formDetector/FormDetector';
-import { LoginDetector } from '@/utils/loginDetector';
-import type { CapturedLogin } from '@/utils/loginDetector';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 
@@ -27,9 +25,6 @@ import { extensionPlatform } from '@/platform/ExtensionPlatform';
 import { defineContentScript, createShadowRootUi } from '#imports';
 
 setPlatform(extensionPlatform);
-
-/** Global login detector instance */
-let loginDetector: LoginDetector | null = null;
 
 /**
  * Content-side runtime for each popup type: how to open the popup and whether
@@ -57,68 +52,6 @@ const POPUP_RUNTIME: Record<PopupType, {
     matchMessage: 'GET_ITEMS_WITH_TOTP',
   },
 };
-
-/**
- * Handle save login request from the save prompt.
- * Sends the captured credentials to the background script to save to the vault.
- * @param login - The captured login credentials.
- * @param serviceName - The user-specified service name.
- */
-async function handleSaveLogin(login: CapturedLogin, serviceName: string): Promise<void> {
-  try {
-    const response = await sendMessage('SAVE_LOGIN_CREDENTIAL', {
-      serviceName,
-      username: login.username,
-      password: login.password,
-      url: login.url,
-      domain: login.domain,
-    });
-
-    if (!response.success) {
-      logFailure('[AliasVault] Failed to save login', response.error);
-    }
-  } catch (error) {
-    logFailure('[AliasVault] Error saving login', error);
-  }
-}
-
-/**
- * Handle "never save for this domain" request from the save prompt.
- * @param domain - The domain to block from future save prompts.
- */
-async function handleNeverSaveForDomain(domain: string): Promise<void> {
-  try {
-    await sendMessage('BLOCK_LOGIN_SAVE_FOR_DOMAIN', { domain });
-  } catch (error) {
-    logFailure('[AliasVault] Error saving blocked domain', error);
-  }
-}
-
-/**
- * Check if the login save feature is enabled.
- * @returns Whether the feature is enabled.
- */
-async function isLoginSaveEnabled(): Promise<boolean> {
-  try {
-    const response = await sendMessage('GET_LOGIN_SAVE_SETTINGS');
-    return response.success && response.enabled;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Check if the domain is blocked from save prompts.
- * @param domain - The domain to check.
- * @returns Whether the domain is blocked.
- */
-async function isDomainBlocked(domain: string): Promise<boolean> {
-  try {
-    return await sendMessage('IS_LOGIN_SAVE_BLOCKED', { domain });
-  } catch {
-    return false;
-  }
-}
 
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
@@ -148,228 +81,34 @@ function adoptShadowRootStyles(shadow: ShadowRoot): void {
 }
 
 /**
- * Check if the login already exists in the vault.
- * @param domain - The domain of the login.
- * @param username - The username of the login.
- * @returns Whether a duplicate exists.
- */
-async function isLoginDuplicate(domain: string, username: string): Promise<boolean> {
-  try {
-    const response = await sendMessage('CHECK_LOGIN_DUPLICATE', {
-      domain,
-      username,
-    });
-    return response.success && response.isDuplicate;
-  } catch {
-    return false;
-  }
-}
-
-/** Track if we've already restored the save prompt early */
-let earlyRestoreCompleted = false;
-
-/**
- * Check for and restore a persisted save prompt immediately on page load.
- * Creates a temporary shadow root UI if the body is available.
+ * Create the shadow root the save prompt is drawn in, separate from the autofill UI so it can show before that is ready.
  * @param ctx - The content script context.
  */
-async function checkAndRestoreSavePromptEarly(ctx: Parameters<typeof createShadowRootUi>[0]): Promise<void> {
-  try {
-    // First check if there's even state to restore (fast check)
-    const persistedState = await getPersistedSavePromptState();
-    if (!persistedState) {
-      return;
-    }
-
-    // Wait for body to be available (poll quickly)
-    let attempts = 0;
-    while (!document.body && attempts < 50) {
-      await new Promise(resolve => setTimeout(resolve, 10));
-      attempts++;
-    }
-
-    if (!document.body || ctx.isInvalid) {
-      return;
-    }
-
-    // Check if the feature is still enabled
-    if (!await isLoginSaveEnabled()) {
-      return;
-    }
-
-    // Check if vault is still unlocked
-    try {
-      const authStatus = await sendMessage('CHECK_AUTH_STATUS');
-      if (!authStatus.isLoggedIn || authStatus.isVaultLocked) {
-        return;
-      }
-      if (authStatus.requiresLegacySqliteBlobMigration || authStatus.requiresManifestMigration) {
-        return;
-      }
-    } catch {
-      return;
-    }
-
-    // Check if the domain is now blocked
-    if (await isDomainBlocked(persistedState.domain)) {
-      return;
-    }
-
-    // Create a shadow root UI specifically for the save prompt
-    const ui = await createShadowRootUi(ctx, {
+async function createSavePromptContainer(ctx: Parameters<typeof createShadowRootUi>[0]): Promise<HTMLElement> {
+  return new Promise<HTMLElement>((resolve, reject) => {
+    createShadowRootUi(ctx, {
       name: 'aliasvault-save-prompt',
       position: 'inline',
       anchor: 'body',
       mode: SHADOW_ROOT_MODE,
       css: contentStyles,
       /**
-       * Mount handler for early save prompt restore.
+       * Hand out the container once it is mounted.
        */
       onMount(container) {
         /**
-         * Stop keyboard event propagation to prevent host page shortcuts from triggering
-         * when typing in save prompt input fields.
+         * Keep keys typed in the prompt from triggering shortcuts of the host page.
          */
-        const handleKeyboardEvent = (e: KeyboardEvent): void => {
-          const target = e.target as HTMLElement;
-          if (target && container.contains(target)) {
-            e.stopPropagation();
-          }
-        };
-
-        container.addEventListener('keydown', handleKeyboardEvent, true);
-        container.addEventListener('keyup', handleKeyboardEvent, true);
-        container.addEventListener('keypress', handleKeyboardEvent, true);
-
-        void restoreSavePromptFromState(container, persistedState, handleSaveLogin, handleNeverSaveForDomain);
-        earlyRestoreCompleted = true;
+        const stopPropagation = (e: KeyboardEvent): void => e.stopPropagation();
+        container.addEventListener('keydown', stopPropagation);
+        container.addEventListener('keyup', stopPropagation);
+        container.addEventListener('keypress', stopPropagation);
+        resolve(container);
       },
-    });
-
-    adoptShadowRootStyles(ui.shadow);
-    ui.mount();
-  } catch (error) {
-    logFailure('[AliasVault] Error in early save prompt restore', error);
-  }
-}
-
-/**
- * Check for and restore a persisted save prompt from a previous page navigation.
- * This handles traditional form submissions that cause page redirects.
- * @param container - The shadow DOM container to append the prompt to.
- */
-async function checkAndRestorePersistedSavePrompt(container: HTMLElement): Promise<void> {
-  // Skip if we already restored early
-  if (earlyRestoreCompleted) {
-    return;
-  }
-  try {
-    const persistedState = await getPersistedSavePromptState();
-
-    if (!persistedState) {
-      return;
-    }
-
-    // Check if the feature is still enabled
-    if (!await isLoginSaveEnabled()) {
-      return;
-    }
-
-    // Check if vault is still unlocked
-    try {
-      const authStatus = await sendMessage('CHECK_AUTH_STATUS');
-      if (!authStatus.isLoggedIn || authStatus.isVaultLocked) {
-        return;
-      }
-      if (authStatus.requiresLegacySqliteBlobMigration || authStatus.requiresManifestMigration) {
-        return;
-      }
-    } catch {
-      return;
-    }
-
-    // Check if the domain is now blocked
-    if (await isDomainBlocked(persistedState.domain)) {
-      return;
-    }
-
-    await restoreSavePromptFromState(container, persistedState, handleSaveLogin, handleNeverSaveForDomain);
-  } catch (error) {
-    logFailure('[AliasVault] Error restoring persisted save prompt', error);
-  }
-}
-
-/**
- * Initialize the login detector to capture form submissions.
- * When a login is detected that's not in the vault, we can offer to save it.
- */
-function initializeLoginDetector(container: HTMLElement): void {
-  // Clean up any existing detector
-  if (loginDetector) {
-    loginDetector.destroy();
-  }
-
-  loginDetector = new LoginDetector(document);
-  loginDetector.initialize();
-
-  loginDetector.onLoginCapture(async (login: CapturedLogin) => {
-    // A login filled from the vault is already saved, even when its URL list does not include this website.
-    if (isFilledFromVault(login.username)) {
-      return;
-    }
-
-    // Check if the feature is enabled
-    if (!await isLoginSaveEnabled()) {
-      return;
-    }
-
-    // Check if vault is locked
-    try {
-      const authStatus = await sendMessage('CHECK_AUTH_STATUS');
-      if (!authStatus.isLoggedIn || authStatus.isVaultLocked) {
-        return;
-      }
-      if (authStatus.requiresLegacySqliteBlobMigration || authStatus.requiresManifestMigration) {
-        return;
-      }
-    } catch {
-      return;
-    }
-
-    // Check if a save prompt is already visible - if so, update it with new credentials
-    if (isSavePromptVisible()) {
-      updateSavePromptLogin(login);
-      return;
-    }
-
-    // Check if the domain is blocked
-    if (await isDomainBlocked(login.domain)) {
-      return;
-    }
-
-    // Check if the login already exists in the vault (exact URL + username match)
-    if (await isLoginDuplicate(login.domain, login.username)) {
-      return;
-    }
-
-    // Get auto-dismiss settings
-    let autoDismissMs = 15000;
-    try {
-      const settings = await sendMessage('GET_LOGIN_SAVE_SETTINGS');
-      if (settings.success) {
-        autoDismissMs = settings.autoDismissSeconds * 1000;
-      }
-    } catch {
-      // Use default
-    }
-
-    // Show save prompt to offer saving the credentials
-    showSavePrompt(container, {
-      login,
-      onSave: handleSaveLogin,
-      onNeverSave: handleNeverSaveForDomain,
-      autoDismissMs,
-    });
+    }).then((ui) => {
+      adoptShadowRootStyles(ui.shadow);
+      ui.mount();
+    }).catch(reject);
   });
 }
 
@@ -391,11 +130,18 @@ export default defineContentScript({
     // Initialize WebAuthn interceptor for passkey support
     await initializeWebAuthnInterceptor(ctx);
 
-    /*
-     * Check for persisted save prompt state immediately (before the 750ms delay).
-     * This ensures the save prompt reappears quickly after page navigation.
-     */
-    void checkAndRestoreSavePromptEarly(ctx);
+    // Capture logins for the save prompt.
+    let promptContainer: Promise<HTMLElement> | null = null;
+    void initializeLoginCapture({
+      /**
+       * Whether the extension context is gone.
+       */
+      isInvalid: () => ctx.isInvalid,
+      /**
+       * The save prompt container, created on first use.
+       */
+      getPromptContainer: () => promptContainer ??= createSavePromptContainer(ctx),
+    });
 
     // Wait for 750ms to give the host page time to load and to increase the chance that the body is available and ready.
     await new Promise(resolve => setTimeout(resolve, 750));
@@ -555,12 +301,6 @@ export default defineContentScript({
 
           removeExistingPopup(container);
         });
-
-        // Initialize login detector to capture form submissions
-        initializeLoginDetector(container);
-
-        // Check for persisted save prompt state from previous page navigation
-        void checkAndRestorePersistedSavePrompt(container);
 
         // Listen for messages from the background script
         onMessage('OPEN_AUTOFILL_POPUP', async ({ data }) => {
