@@ -4,6 +4,7 @@
   "apiErrors.USERNAME_REQUIRED": "Error message when username is empty",
   "app.loginSettings.headerNameReserved": "Error under a custom HTTP header name the user typed: the app already sends a header with that name itself, so the user has to choose another name.",
   "app.status.unlockingVault": "Loading message while unlocking vault",
+  "auth.errors.httpsRequired": "Shown in the mobile app when the server URL starts with http://, which the app refuses. Keep https:// and http:// as-is.",
   "auth.errors.selfHostedServerUnreachable": "Shown when a self-hosted server cannot be reached. {{apiUrl}} is the API address the app tried to reach.",
   "auth.forgotPassword.contactAdministrator": "Instructions to contact server administrator when no support email is available",
   "auth.forgotPassword.contactSupportWithEmail": "Instructions to contact support when support email is available. {0} is placeholder for email address",

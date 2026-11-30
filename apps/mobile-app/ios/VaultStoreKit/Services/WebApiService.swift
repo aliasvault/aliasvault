@@ -66,6 +66,11 @@ public class WebApiService {
         return [.secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate, .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid].contains(urlError.code)
     }
 
+    /// Whether App Transport Security refused a plain http:// request (release builds).
+    public static func isCleartextBlocked(_ error: Error) -> Bool {
+        return (error as? URLError)?.code == .appTransportSecurityRequiresSecureConnection
+    }
+
     /**
      * Set the API URL
      */

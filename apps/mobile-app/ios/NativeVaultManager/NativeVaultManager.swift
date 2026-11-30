@@ -815,8 +815,15 @@ public class NativeVaultManager: NSObject {
                     resolve(responseJson)
                 }
             } catch {
-                // Detect a TLS failure and give it its own error code, so the UI can show a specific message.
-                let code = WebApiService.isTlsFailure(error) ? AppError.tlsError(underlyingError: error).code : "WEB_API_ERROR"
+                // Give a refused http:// request and a TLS failure their own error code, so the UI can show a specific message.
+                let code: String
+                if WebApiService.isCleartextBlocked(error) {
+                    code = AppError.httpsRequired(underlyingError: error).code
+                } else if WebApiService.isTlsFailure(error) {
+                    code = AppError.tlsError(underlyingError: error).code
+                } else {
+                    code = "WEB_API_ERROR"
+                }
                 await MainActor.run {
                     reject(code, "Failed to execute WebAPI request: \(error.localizedDescription)", error)
                 }

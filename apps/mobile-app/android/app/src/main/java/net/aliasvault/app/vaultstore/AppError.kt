@@ -64,6 +64,14 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
     ) : AppError("TLS error: ${underlyingError.message}", underlyingError)
 
     /**
+     * Error indicating the network security policy refused a plain http:// request (release builds).
+     */
+    class HttpsRequired(
+        /** The underlying error. */
+        val underlyingError: Throwable,
+    ) : AppError("HTTPS required: ${underlyingError.message}", underlyingError)
+
+    /**
      * Error indicating the server answered a request with an unexpected HTTP failure.
      */
     class ServerError(
@@ -445,6 +453,7 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
             is ServerUnavailable -> "E-505"
             is NetworkError -> "E-003"
             is TlsError -> "E-006"
+            is HttpsRequired -> "E-007"
             is ServerError -> "E-506"
             is ClientVersionNotSupported -> "E-904"
             is ServerVersionNotSupported -> "E-905"

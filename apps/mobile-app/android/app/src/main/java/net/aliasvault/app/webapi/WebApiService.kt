@@ -2,6 +2,7 @@ package net.aliasvault.app.webapi
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.security.NetworkSecurityPolicy
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -112,6 +113,14 @@ class WebApiService(private val context: Context) {
      */
     fun getApiUrl(): String {
         return sharedPreferences.getString(API_URL_KEY, DEFAULT_API_URL) ?: DEFAULT_API_URL
+    }
+
+    /**
+     * Whether the network security policy refuses plain http:// to the API URL (release builds).
+     */
+    fun isCleartextBlocked(): Boolean {
+        val url = runCatching { URL(getApiUrl()) }.getOrNull() ?: return false
+        return url.protocol == "http" && !NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(url.host)
     }
 
     /**
