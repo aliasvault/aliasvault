@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
+import { SelectCheckbox } from '@/entrypoints/popup/components/SelectionBar';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
+import StepProgress from '@/entrypoints/popup/components/StepProgress';
 
 /**
  * `text` with `value` in bold.
@@ -153,15 +155,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
 
   return (
     <ModalWrapper isOpen={isOpen} onClose={close} title={sharingText.invitePeople} showCloseButton={canClose} footer={footer}>
-      {/* Progress through the three steps. */}
-      <div className="mb-4">
-        <div className="flex gap-2" aria-hidden="true">
-          {Array.from({ length: STEP_COUNT }, (_, index) => (
-            <div key={index} className={`h-1.5 flex-1 rounded-full ${index < step ? 'bg-primary-500' : 'bg-gray-200 dark:bg-gray-700'}`} />
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{sharingText.wizardStep(step, STEP_COUNT)}</p>
-      </div>
+      <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
       {isBusy && <InlineSpinner text={step === 2 && sharesFolder ? sharingText.wizardCreating : t('common.loading')} />}
@@ -195,9 +189,9 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
                           setSelected(isSelected ? null : person);
                           setCode('');
                         }}
-                        className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50 ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
+                        className={`flex w-full items-center gap-1 rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50 ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
-                        <Icon name={isSelected ? 'check-circle' : 'users'} className={`h-5 w-5 shrink-0 ${isSelected ? 'text-primary-500' : 'text-gray-400'}`} />
+                        <SelectCheckbox isSelected={isSelected} />
                         <span className="truncate">{person.username}</span>
                       </button>
                     </li>

@@ -1,7 +1,6 @@
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
@@ -25,20 +24,19 @@ interface ISharedFolderInvitationModalProps {
 
 /**
  * An invitation to a shared folder: accept or decline it. Accepting from an inviter this account has not verified yet
- * first asks for their account fingerprint.
+ * needs their account fingerprint, which is asked for right away.
  */
 export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
-  const { t } = useTranslation();
   const colors = useColors();
   const webApi = useWebApi();
-  const [askFingerprint, setAskCode] = useState(false);
+  const [askFingerprint, setAskFingerprint] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the dialog for each invitation
-    setAskCode(false);
+    setAskFingerprint(false);
     setCode('');
     setError(null);
   }, [invitation?.id]);
@@ -80,6 +78,10 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       flex: 1,
       paddingVertical: 12,
     },
+    modalButtonDestructive: {
+      backgroundColor: colors.destructive,
+      borderWidth: 0,
+    },
     modalButtonPrimary: {
       backgroundColor: colors.tint,
       borderWidth: 0,
@@ -89,40 +91,29 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       fontSize: 16,
       fontWeight: '600',
     },
-    modalButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '500',
-    },
-    mutedText: {
-      color: colors.textMuted,
-      fontSize: 14,
-      marginTop: 8,
-    },
   });
 
   if (!invitation) {
     return null;
   }
 
+  // Also asked when accepting shows the engine holds no certification of an inviter the invitation marks as verified.
+  const needsFingerprint = askFingerprint || !isInviterVerified(invitation);
+
   /**
-   * Accept, with the inviter's account fingerprint when it was asked for; an engine that holds no certification of the inviter asks for it.
+   * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (!askFingerprint && !isInviterVerified(invitation)) {
-      setAskCode(true);
-      return;
-    }
-    if (askFingerprint && code.trim().length === 0) {
+    if (needsFingerprint && code.trim().length === 0) {
       return;
     }
 
     setBusy(true);
     setError(null);
     try {
-      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, accountFingerprint: askFingerprint ? code.trim() : undefined }));
+      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined }));
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
-        setAskCode(true);
+        setAskFingerprint(true);
       }
       unwrapSharingResult(result, sharingText.errors.invitationGone);
       await onDone(true);
@@ -149,25 +140,20 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     }
   };
 
-  const canAccept = !busy && !(askFingerprint && code.trim().length === 0);
+  const canAccept = !busy && !(needsFingerprint && code.trim().length === 0);
 
   return (
     <ModalWrapper
       isOpen
       onClose={onClose}
       isSubmitting={busy}
-      title={askFingerprint ? sharingText.inviterFingerprintTitle(invitation.inviterUsername) : sharingText.sharedWithYou(invitation.inviterUsername, folderName)}
+      title={sharingText.sharedWithYou(invitation.inviterUsername, folderName)}
       keyboardAvoiding
+      showCloseButton
       showHeaderBorder={false}
       showFooterBorder={false}
     >
-      {!askFingerprint && (
-        <>
-          <Text style={styles.bodyText}>{sharingText.sharedWithYouHint}</Text>
-          <Text style={styles.mutedText}>{sharingText.invitedBy(invitation.inviterUsername)}</Text>
-        </>
-      )}
-      {askFingerprint && (
+      {needsFingerprint ? (
         <>
           <Text style={styles.bodyText}>{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</Text>
           <TextInput
@@ -178,16 +164,17 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
             placeholderTextColor={colors.textMuted}
             keyboardType="number-pad"
             autoCorrect={false}
-            autoFocus
             editable={!busy}
             onSubmitEditing={() => void accept()}
           />
         </>
+      ) : (
+        <Text style={styles.bodyText}>{sharingText.sharedWithYouHint}</Text>
       )}
       {error && <Text style={styles.errorText}>{error}</Text>}
       <View style={styles.buttonRow}>
-        <TouchableOpacity style={[styles.modalButton, busy && styles.disabled]} disabled={busy} onPress={() => (askFingerprint ? setAskCode(false) : void decline())}>
-          <Text style={styles.modalButtonText}>{askFingerprint ? t('common.back') : sharingText.decline}</Text>
+        <TouchableOpacity style={[styles.modalButton, styles.modalButtonDestructive, busy && styles.disabled]} disabled={busy} onPress={() => void decline()}>
+          <Text style={styles.modalButtonPrimaryText}>{sharingText.decline}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.modalButton, styles.modalButtonPrimary, !canAccept && styles.disabled]} disabled={!canAccept} onPress={() => void accept()}>
           {busy ? <ActivityIndicator color={colors.white} size="small" /> : <Text style={styles.modalButtonPrimaryText}>{sharingText.accept}</Text>}

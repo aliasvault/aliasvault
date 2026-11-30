@@ -7,7 +7,9 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
+import { StepProgress } from '@/components/ui/StepProgress';
 
 /** The account an account fingerprint belongs to. */
 export type AccountLookupResult = { username: string };
@@ -183,7 +185,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       borderRadius: 8,
       borderWidth: 1,
       flexDirection: 'row',
-      gap: 10,
       marginTop: 8,
       paddingHorizontal: 12,
       paddingVertical: 10,
@@ -211,21 +212,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       color: colors.white,
       fontSize: 16,
       fontWeight: '600',
-    },
-    progressBar: {
-      borderRadius: 999,
-      flex: 1,
-      height: 6,
-    },
-    progressRow: {
-      flexDirection: 'row',
-      gap: 8,
-    },
-    progressText: {
-      color: colors.textMuted,
-      fontSize: 12,
-      marginBottom: 16,
-      marginTop: 8,
     },
     secondaryButton: {
       alignItems: 'center',
@@ -291,13 +277,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
 
   return (
     <ModalWrapper isOpen={isOpen} onClose={close} isSubmitting={isBusy || !canClose} title={sharingText.invitePeople} keyboardAvoiding showHeaderBorder={false} showFooterBorder={false}>
-      {/* Progress through the three steps. */}
-      <View style={styles.progressRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {Array.from({ length: STEP_COUNT }, (_, index) => (
-          <View key={index} style={[styles.progressBar, { backgroundColor: index < step ? colors.primary : colors.accentBorder }]} />
-        ))}
-      </View>
-      <Text style={styles.progressText}>{sharingText.wizardStep(step, STEP_COUNT)}</Text>
+      <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
       {isBusy && (
@@ -327,7 +307,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
                       setCode('');
                     }}
                   >
-                    <Ionicons name={isSelected ? 'checkmark-circle' : 'people-outline'} size={20} color={isSelected ? colors.primary : colors.textMuted} />
+                    <SelectCheckbox isSelected={isSelected} />
                     <View style={styles.personText}>
                       <Text style={styles.personName} numberOfLines={1}>{person.username}</Text>
                       {person.problem && <Text style={styles.personProblem}>{person.problem}</Text>}

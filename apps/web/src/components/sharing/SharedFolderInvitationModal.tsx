@@ -22,18 +22,18 @@ type SharedFolderInvitationModalProps = {
 
 /**
  * An invitation to a shared folder: accept or decline it. Accepting from an inviter this account has not verified yet
- * first asks for their account fingerprint.
+ * needs their account fingerprint, which is asked for right away.
  */
 const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const [askFingerprint, setAskCode] = useState(false);
+  const [askFingerprint, setAskFingerprint] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setAskCode(false);
+    setAskFingerprint(false);
     setCode('');
     setError(null);
   }, [invitation?.id]);
@@ -42,24 +42,23 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     return null;
   }
 
+  // Also asked when accepting shows the engine holds no certification of an inviter the invitation marks as verified.
+  const needsFingerprint = askFingerprint || !isInviterVerified(invitation);
+
   /**
-   * Accept, with the inviter's account fingerprint when it was asked for; an engine that holds no certification of the inviter asks for it.
+   * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (!askFingerprint && !isInviterVerified(invitation)) {
-      setAskCode(true);
-      return;
-    }
-    if (askFingerprint && code.trim().length === 0) {
+    if (needsFingerprint && code.trim().length === 0) {
       return;
     }
 
     setBusy(true);
     setError(null);
     try {
-      const result = await vaultStore.acceptSharedManifestInvitation(invitation.id, askFingerprint ? code.trim() : undefined);
+      const result = await vaultStore.acceptSharedManifestInvitation(invitation.id, needsFingerprint ? code.trim() : undefined);
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
-        setAskCode(true);
+        setAskFingerprint(true);
       }
       unwrapSharingResult(result, sharingText.errors.invitationGone, t);
       await onDone(true);
@@ -88,32 +87,28 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
 
   const footer = (
     <>
-      <Button id="accept-invitation" isDisabled={busy || (askFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{sharingText.accept}</Button>
-      {!askFingerprint && <Button color="secondary" isDisabled={busy} onClick={() => void decline()}>{sharingText.decline}</Button>}
-      {askFingerprint && <Button color="secondary" isDisabled={busy} onClick={() => setAskCode(false)}>{t('common.back')}</Button>}
+      <Button id="accept-invitation" isDisabled={busy || (needsFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{sharingText.accept}</Button>
+      <Button id="decline-invitation" color="danger" isDisabled={busy} onClick={() => void decline()}>{sharingText.decline}</Button>
     </>
   );
 
   return (
     <FormModal
       isOpen
-      title={askFingerprint ? sharingText.inviterFingerprintTitle(invitation.inviterUsername) : sharingText.sharedWithYou(invitation.inviterUsername, folderName)}
+      title={sharingText.sharedWithYou(invitation.inviterUsername, folderName)}
       footerContent={footer}
+      showCloseButton
       onClose={onClose}
       onConfirm={() => void accept()}
     >
       <div className="space-y-3">
-        {!askFingerprint && (
-          <>
-            <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{sharingText.invitedBy(invitation.inviterUsername)}</p>
-          </>
-        )}
-        {askFingerprint && (
+        {needsFingerprint ? (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</p>
             <InputTextField id="inviter-fingerprint" value={code} onValueChange={setCode} placeholder={sharingText.fingerprintPlaceholder} autoFocus />
           </>
+        ) : (
+          <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>
         )}
         {error && <AlertMessageError message={error} hasTopMargin={false} />}
       </div>

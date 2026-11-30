@@ -98,8 +98,9 @@ test.describe('70. Sharing', () => {
       }).toPass({ timeout: 30000 });
       await member.page.locator('[data-invitation]').click();
       await expect(member.page.getByText(`${ownerUser.username} shared “${folderName}” with you`)).toBeVisible();
-      await member.page.locator('#accept-invitation').click();
-      await expect(member.page.getByText(`Confirm the invitation from ${ownerUser.username}`)).toBeVisible();
+      // The inviter is not verified yet, so the fingerprint is asked for right away.
+      await expect(member.page.locator('#inviter-fingerprint')).toBeVisible();
+      await expect(member.page.locator('#accept-invitation')).toBeDisabled();
       const wrongCode = `${ownerFingerprint.slice(0, -1)}${ownerFingerprint.endsWith('0') ? '1' : '0'}`;
       await member.page.locator('#inviter-fingerprint').fill(wrongCode);
       await member.page.locator('#accept-invitation').click();
@@ -150,10 +151,10 @@ test.describe('70. Sharing', () => {
         await expect(member.page.locator('[data-invitation]')).toBeVisible({ timeout: 2000 });
       }).toPass({ timeout: 30000 });
       await member.page.locator('[data-invitation]').click();
-      await expect(member.page.getByText(`Invited by ${ownerUser.username}`)).toBeVisible();
+      await expect(member.page.getByText('Accept to add this folder to your vault.')).toBeVisible();
+      await expect(member.page.locator('#inviter-fingerprint')).toHaveCount(0);
       await member.page.locator('#accept-invitation').click();
       await expect(member.page).toHaveURL(/\/items\/folder\//);
-      await expect(member.page.locator('#inviter-fingerprint')).toHaveCount(0);
       await member.pause();
     });
 

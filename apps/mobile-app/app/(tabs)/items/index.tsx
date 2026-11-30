@@ -579,7 +579,7 @@ export function ItemsScreen(): React.ReactNode {
     },
     invitationPill: {
       alignItems: 'center',
-      backgroundColor: colors.primary + '10',
+      backgroundColor: colors.accentBackground,
       borderColor: colors.primary,
       borderRadius: 20,
       borderStyle: 'dashed',
@@ -590,11 +590,17 @@ export function ItemsScreen(): React.ReactNode {
       paddingVertical: 8,
     },
     invitationPillLabel: {
-      color: colors.primary,
+      backgroundColor: colors.primary,
+      borderRadius: 999,
+      color: colors.primarySurfaceText,
       fontSize: 12,
+      fontWeight: '500',
+      overflow: 'hidden',
+      paddingHorizontal: 6,
+      paddingVertical: 1,
     },
     invitationPillName: {
-      color: colors.textMuted,
+      color: colors.text,
       fontSize: 14,
       maxWidth: 120,
     },
@@ -716,7 +722,7 @@ export function ItemsScreen(): React.ReactNode {
             {/* Invitations to shared folders wait in the folder list until they are answered. */}
             {shared.invitations.map(invitation => (
               <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>
-                <MaterialIcons name="mail-outline" size={16} color={colors.primary} />
+                <MaterialIcons name="mail-outline" size={16} color={colors.text} />
                 <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</Text>
                 <Text style={styles.invitationPillLabel}>{sharingText.invitationPending}</Text>
               </TouchableOpacity>

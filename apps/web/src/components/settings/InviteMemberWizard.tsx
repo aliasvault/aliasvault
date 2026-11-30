@@ -9,6 +9,8 @@ import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import InlineSpinner from '@/components/shared/InlineSpinner';
 import InputTextField from '@/components/shared/InputTextField';
+import { CheckboxBox } from '@/components/shared/SelectCheckbox';
+import StepProgress from '@/components/shared/StepProgress';
 
 /**
  * `text` with `value` in bold.
@@ -173,15 +175,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
 
   return (
     <FormModal isOpen={isOpen} title={sharingText.invitePeople} maxWidth="xl" closeOnOverlayClick={false} closeOnEscape={canClose} footerContent={footer} onClose={close} onConfirm={confirm}>
-      {/* Progress through the three steps. */}
-      <div className="mb-5">
-        <div className="flex gap-2" aria-hidden="true">
-          {Array.from({ length: STEP_COUNT }, (_, index) => (
-            <div key={index} className={`h-1.5 flex-1 rounded-full ${index < step ? 'bg-primary-500' : 'bg-gray-200 dark:bg-gray-700'}`} />
-          ))}
-        </div>
-        <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{sharingText.wizardStep(step, STEP_COUNT)}</p>
-      </div>
+      <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} className="mb-5" />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
       {isBusy && <InlineSpinner text={step === 2 && sharesFolder ? sharingText.wizardCreating : t('common.loading')} />}
@@ -208,7 +202,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
                         }}
                         className={`flex w-full items-center gap-3 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors disabled:opacity-50 ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
-                        <Icon name={isSelected ? 'check-circle' : 'users'} className={`h-5 w-5 shrink-0 ${isSelected ? 'text-primary-500' : 'text-gray-400'}`} />
+                        <CheckboxBox isSelected={isSelected} />
                         <span className="truncate">{person.username}</span>
                       </button>
                     </li>
@@ -253,7 +247,12 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
           <div className="space-y-3 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
             <h5 className="text-sm font-semibold text-gray-900 dark:text-white">{sharingText.inviteWizardNextStep}</h5>
             <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(sharingText.inviteWizardShareHint(account.username), account.username)}</p>
-            {ownFingerprint && <AccountFingerprint code={ownFingerprint} />}
+            {ownFingerprint && (
+              <div>
+                <p className="mb-1.5 text-sm font-medium text-gray-900 dark:text-white">{sharingText.yourFingerprint}</p>
+                <AccountFingerprint code={ownFingerprint} />
+              </div>
+            )}
             <p className="text-xs text-gray-500 dark:text-gray-400">{sharingText.inviteWizardShareNotSecret}</p>
           </div>
         </div>

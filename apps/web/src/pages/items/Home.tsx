@@ -649,11 +649,11 @@ const ItemsHome: React.FC = () => {
                   key={invitation.id}
                   data-invitation={invitation.id}
                   onClick={() => setOpenInvitationId(invitation.id)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-400 bg-primary-50/50 text-gray-500 hover:bg-primary-50 dark:border-primary-600 dark:bg-primary-900/10 dark:text-gray-400 dark:hover:bg-primary-900/20 transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
                 >
-                  <Icon name="mail" className="w-4 h-4 text-primary-500" />
+                  <Icon name="mail" className="w-4 h-4" />
                   <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
-                  <span className="text-xs text-primary-600 dark:text-primary-400">{sharingText.invitationPending}</span>
+                  <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
                 </button>
               ))}
               {canCreateSubfolder && (

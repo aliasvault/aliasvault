@@ -43,7 +43,7 @@ const FolderSharing: React.FC = () => {
         {ownFingerprint && (
           <div className="mx-4 mb-4">
             <h2 className="mb-2 text-sm font-medium text-gray-900 dark:text-white">{sharingText.yourFingerprint}</h2>
-            <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} variant="bar" className="max-w-md" />
+            <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} className="max-w-md" />
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{sharingText.yourFingerprintSettingsHint}</p>
           </div>
         )}

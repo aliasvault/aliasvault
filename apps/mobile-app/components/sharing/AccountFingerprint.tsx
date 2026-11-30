@@ -142,7 +142,6 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
   if (variant === 'bar') {
     return (
       <View style={styles.bar}>
-        <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
         <TouchableOpacity style={styles.barCode} onPress={() => void copy()} activeOpacity={0.7} accessibilityRole="button" accessibilityHint={t('common.copyToClipboard')}>
           <ThemedText style={styles.pillCode} numberOfLines={1} adjustsFontSizeToFit>{code}</ThemedText>
         </TouchableOpacity>
@@ -159,7 +158,6 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
   return (
     <View>
       <TouchableOpacity style={[styles.pill, isSmall && styles.smallPill]} onPress={() => void copy()} activeOpacity={0.7} accessibilityRole="button" accessibilityHint={t('common.copyToClipboard')}>
-        <Ionicons name="shield-checkmark-outline" size={isSmall ? 15 : 18} color={colors.primary} />
         <ThemedText style={[styles.pillLabel, isSmall && styles.smallLabel]}>{sharingText.yourFingerprint}</ThemedText>
         <ThemedText style={[styles.pillCode, isSmall && styles.smallCode]}>{code}</ThemedText>
         {isSmall && <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={14} color={colors.primary} />}
