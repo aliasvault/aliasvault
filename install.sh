@@ -2075,12 +2075,12 @@ handle_uninstall() {
 
     printf "${CYAN}> Stopping and removing Docker containers...${NC}\n"
     if [ "$VERBOSE" = true ]; then
-        docker compose -f docker-compose.yml down -v || {
+        eval "$(get_docker_compose_command) down -v --remove-orphans" || {
             printf "${RED}> Failed to stop and remove Docker containers${NC}\n"
             exit 1
         }
     else
-        docker compose -f docker-compose.yml down -v > /dev/null 2>&1 || {
+        eval "$(get_docker_compose_command) down -v --remove-orphans" > /dev/null 2>&1 || {
             printf "${RED}> Failed to stop and remove Docker containers${NC}\n"
             exit 1
         }
@@ -2092,12 +2092,12 @@ handle_uninstall() {
 
     printf "${CYAN}> Removing Docker images...${NC}\n"
     if [ "$VERBOSE" = true ]; then
-        docker compose -f docker-compose.yml down --rmi all || {
+        eval "$(get_docker_compose_command) down --rmi all" || {
             printf "${RED}> Failed to remove Docker images${NC}\n"
             exit 1
         }
     else
-        docker compose -f docker-compose.yml down --rmi all > /dev/null 2>&1 || {
+        eval "$(get_docker_compose_command) down --rmi all" > /dev/null 2>&1 || {
             printf "${RED}> Failed to remove Docker images${NC}\n"
             exit 1
         }
@@ -2431,9 +2431,6 @@ configure_letsencrypt() {
 generate_self_signed_cert() {
     printf "${CYAN}> Generating new self-signed certificate...${NC}\n"
 
-    # Disable Let's Encrypt
-    update_env_var "LETSENCRYPT_ENABLED" "false"
-
     # Get current hostname from .env
     HOSTNAME_VALUE=$(grep "^HOSTNAME=" "$ENV_FILE" | cut -d '=' -f2)
 
@@ -2444,9 +2441,12 @@ generate_self_signed_cert() {
         printf "  ${GREEN}Alternative Names:${NC} localhost, 127.0.0.1\n\n"
     fi
 
-    # Stop existing containers
+    # Stop existing containers while Let's Encrypt is still enabled, so the certbot container is stopped too
     printf "${CYAN}> Stopping existing containers...${NC}\n"
-    docker compose down
+    eval "$(get_docker_compose_command) down"
+
+    # Disable Let's Encrypt
+    update_env_var "LETSENCRYPT_ENABLED" "false"
 
     # Remove existing certificates and hostname marker
     rm -f ./certificates/ssl/cert.pem ./certificates/ssl/key.pem ./certificates/ssl/.hostname_marker
@@ -2456,7 +2456,7 @@ generate_self_signed_cert() {
 
     # Start containers (which will generate new self-signed cert with hostname)
     printf "${CYAN}> Restarting services...${NC}\n"
-    docker compose up -d
+    eval "$(get_docker_compose_command) up -d"
 
     # Print success message
     printf "\n"
@@ -2472,7 +2472,7 @@ handle_start() {
 
 handle_stop() {
     printf "${CYAN}> Stopping AliasVault containers...${NC}\n"
-    if ! docker compose ps --quiet 2>/dev/null | grep -q .; then
+    if ! eval "$(get_docker_compose_command) ps --quiet" 2>/dev/null | grep -q .; then
         printf "${YELLOW}> No containers are currently running.${NC}\n"
         exit 0
     fi
@@ -2946,17 +2946,17 @@ handle_db_export() {
         DB_TYPE="production (external)"
     else
         # Production database export logic
-        if ! docker compose ps --quiet 2>/dev/null | grep -q .; then
+        if ! eval "$(get_docker_compose_command) ps --quiet" 2>/dev/null | grep -q .; then
             printf "${RED}Error: AliasVault containers are not running. Start them first with: ./install.sh start${NC}\n" >&2
             exit 1
         fi
 
-        if ! docker compose ps postgres | grep -q "healthy"; then
+        if ! eval "$(get_docker_compose_command) ps postgres" | grep -q "healthy"; then
             printf "${RED}Error: PostgreSQL container is not healthy. Please check the logs with: docker compose logs postgres${NC}\n" >&2
             exit 1
         fi
 
-        DOCKER_CMD="docker compose exec -T postgres"
+        DOCKER_CMD="$(get_docker_compose_command) exec -T postgres"
         DB_TYPE="production"
     fi
 
@@ -3057,7 +3057,7 @@ handle_db_import() {
             exit 1
         fi
     else
-        if ! docker compose ps postgres | grep -q "healthy"; then
+        if ! eval "$(get_docker_compose_command) ps postgres" | grep -q "healthy"; then
             printf "${RED}Error: PostgreSQL container is not healthy.${NC}\n"
             exit 1
         fi
@@ -3092,9 +3092,9 @@ handle_db_import() {
     if [ "$DEV_DB" != true ]; then
         printf "${CYAN}> Stopping dependent services...${NC}\n"
         if [ "$VERBOSE" = true ]; then
-            docker compose stop api admin task-runner smtp
+            eval "$(get_docker_compose_command) stop api admin task-runner smtp"
         else
-            docker compose stop api admin task-runner smtp > /dev/null 2>&1
+            eval "$(get_docker_compose_command) stop api admin task-runner smtp" > /dev/null 2>&1
         fi
     fi
 
@@ -3108,7 +3108,7 @@ handle_db_import() {
     if [ "$DEV_DB" = true ]; then
         DOCKER_CMD="$DEV_COMPOSE exec -T postgres-dev"
     elif ! postgres_is_external; then
-        DOCKER_CMD="docker compose exec -T postgres"
+        DOCKER_CMD="$(get_docker_compose_command) exec -T postgres"
     fi
 
     # Peek only the first bytes of the stream for format detection.
@@ -3195,9 +3195,9 @@ handle_db_import() {
         if [ "$DEV_DB" != true ]; then
             printf "${CYAN}> Starting services...${NC}\n"
             if [ "$VERBOSE" = true ]; then
-                docker compose restart api admin task-runner smtp reverse-proxy
+                eval "$(get_docker_compose_command) restart api admin task-runner smtp reverse-proxy"
             else
-                docker compose restart api admin task-runner smtp reverse-proxy > /dev/null 2>&1
+                eval "$(get_docker_compose_command) restart api admin task-runner smtp reverse-proxy" > /dev/null 2>&1
             fi
         fi
     else
