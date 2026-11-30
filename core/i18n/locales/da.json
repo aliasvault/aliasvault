@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Der opstod en ukendt fejl. Prøv venligst igen.",
     "USERNAME_ALREADY_IN_USE": "Brugernavnet er allerede i brug.",
     "USERNAME_AVAILABLE": "Brugernavnet er ledigt.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Ændring af dit brugernavn er deaktiveret på denne server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Du har ændret dit brugernavn for meget for nylig. Prøv igen senere.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Brugernavn kan ikke være tomt eller bestå af mellemrum.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Brugernavn indeholder ugyldige tegn. Kun disse tegn er tilladte: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Brugernavnet skal starte og slutte med et bogstav eller tal.",
     "USERNAME_MISMATCH": "Brugernavnet matcher ikke den nuværende bruger.",
     "USERNAME_REQUIRED": "Brugernavn er påkrævet.",
     "USERNAME_TOO_LONG": "Brugernavn er for langt: kan ikke være længere end 40 tegn.",
@@ -40,8 +40,8 @@
       "customProxyHeadersDescription": "Tilføj HTTP-headere, der sendes med alle anmodninger til din AliasVault-server. Kan bruges til selvhostede opsætninger bag en omvendt proxy, der kontrollerer brugerdefinerede overskrifter (f.eks Pangolin, Cloudflare Access).",
       "headerName": "Header navn",
       "headerNamePlaceholder": "X-Custom-Header",
-      "headerNameInvalid": "Not a valid HTTP header name.",
-      "headerNameReserved": "AliasVault already sends this HTTP header.",
+      "headerNameInvalid": "Ikke et gyldigt HTTP-header navn.",
+      "headerNameReserved": "AliasVault sender allerede denne HTTP-header.",
       "headerValue": "Header værdi",
       "selfHosted": "Selvhostet",
       "version": "Version: {{version}}"
@@ -93,8 +93,8 @@
       "enterPassword": "Indtast venligst din adgangskode",
       "httpError": "HTTP-fejl: {{status}}",
       "networkError": "Netværksanmodning mislykkedes. Tjek venligst din internetforbindelse og prøv igen.",
-      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
-      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
+      "selfHostedServerUnreachable": "Kunne ikke nå din AliasVault-server på {{apiUrl}}. Kontroller, at serverens URL er korrekt, at serveren er tilgængelig, og at dens SSL-certifikat er gyldigt.",
+      "serverCertificateNotTrusted": "Kunne ikke oprette en sikker forbindelse til AliasVault-serveren: dens SSL-certifikat er ugyldigt eller ikke betroet af denne enhed. Hvis din server bruger et selvsigneret certifikat, skal du først installere og stole på certifikatet på denne enhed."
     },
     "forgotPassword": {
       "contactAdministrator": "Hvis du for nylig har ændret din adgangskode og oplever problemer med at logge ind med din nye adgangskode, skal du være opmærksom på, at serveradministratoren muligvis kan gendanne en tidligere backup af din boks (vault) for at hjælpe dig. Hvis dette er tilfældet, bedes du kontakte serveradministratoren.",
@@ -209,7 +209,7 @@
   },
   "common": {
     "add": "Tilføj",
-    "added": "Added",
+    "added": "Tilføjet",
     "alias": "Alias",
     "attachmentDownloadFailed": "Kunne ikke downloade vedhæftet fil",
     "attachments": "Vedhæftede filer",
@@ -227,7 +227,7 @@
     "copiedShort": "Kopieret!",
     "copyToClipboard": "Kopier til udklipsholder",
     "create": "Opret",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Opret som nyt emne",
     "credentials": "Logonoplysninger",
     "customFields": "Brugerdefinerede felter",
     "delete": "Slet",
@@ -280,7 +280,7 @@
     },
     "expand": "Udvid",
     "generate": "Generer",
-    "goToVault": "Go to vault",
+    "goToVault": "Gå til boks",
     "help": "Hjælp",
     "hide": "Skjul",
     "hideDetails": "Skjul detaljer",
@@ -367,7 +367,7 @@
     },
     "twoFactorAuthentication": "To-faktor-godkendelse",
     "unavailable": "Utilgængelig",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Jeg forstår alt det ovenstående",
     "undo": "Fortryd",
     "updateApp": "Opdater app",
     "use": "Brug",
@@ -396,7 +396,7 @@
     "savePrompt": {
       "neverForThisSite": "Aldrig for dette websted",
       "title": "Gem i AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Opdater adgangskode i AliasVault?"
     },
     "vaultLocked": "AliasVault er låst.",
     "vaultUpgradeRequired": "Opgradering af boks påkrævet."
@@ -510,7 +510,7 @@
     "recommendedLabel": "Anbefalet",
     "serviceCard": {
       "attachmentsDetected": "{{count}} vedhæftning(er), {{size}}",
-      "confirmImportQuestion": "Are you sure you want to continue? Note: the import process can take a short while.",
+      "confirmImportQuestion": "Er du sikker på, at du vil fortsætte? Bemærk: Importprocessen kan tage et kort stykke tid.",
       "decryptAndContinueButton": "Dekrypter og fortsæt",
       "decryptingFile": "Dekrypterer fil...",
       "decryptionErrorGeneric": "Kunne ikke dekryptere filen. Kontroller, at filen ikke er beskadiget, og prøv igen.",
@@ -518,7 +518,7 @@
       "decryptionPasswordLabel": "Dekryptering Kode",
       "duplicateCredentialsWarning": "{{count}} duplikerede loginoplysninger blev fundet og vil ikke blive importeret.",
       "encryptedFilePasswordPrompt": "Denne fil er krypteret. Angiv den adgangskode, du brugte, da du oprettede eksporten.",
-      "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
+      "existingItemsUpdateInfo": "{{count}} eksisterende emne(r) vil blive opdateret med nye data.",
       "extractFaviconsLabel": "Udpak favicons for tjenester med URL'er",
       "extractingFavicons": "Udpakker favicons... {{current}} / {{total}}",
       "faviconExtractionNote": "Bemærk: Favicon-udpakning er aktiveret. Denne proces kan tage flere minutter afhængigt af antallet af loginoplysninger med URL'er. Venligst hold siden åben.",
