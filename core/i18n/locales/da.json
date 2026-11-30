@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Der opstod en ukendt fejl. Prøv venligst igen.",
     "USERNAME_ALREADY_IN_USE": "Brugernavnet er allerede i brug.",
     "USERNAME_AVAILABLE": "Brugernavnet er ledigt.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Brugernavn kan ikke være tomt eller bestå af mellemrum.",
-    "USERNAME_INVALID_CHARACTERS": "Brugernavnet er ugyldigt, det må kun indeholde bogstaver eller tal.",
-    "USERNAME_INVALID_EMAIL": "Ugyldig e-mailadresse.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Brugernavnet matcher ikke den nuværende bruger.",
     "USERNAME_REQUIRED": "Brugernavn er påkrævet.",
     "USERNAME_TOO_LONG": "Brugernavn er for langt: kan ikke være længere end 40 tegn.",
@@ -34,20 +36,15 @@
     "appName": "AliasVault",
     "loginSettings": {
       "advancedSettings": "Avancerede indstillinger",
-      "customApiUrl": "Brugerdefineret API-URL",
-      "customApiUrlPlaceholder": "https://min-aliasvault-instans.dk/api",
       "customProxyHeaders": "Tilpassede proxy headers",
       "customProxyHeadersDescription": "Tilføj HTTP-headere, der sendes med alle anmodninger til din AliasVault-server. Kan bruges til selvhostede opsætninger bag en omvendt proxy, der kontrollerer brugerdefinerede overskrifter (f.eks Pangolin, Cloudflare Access).",
       "headerName": "Header navn",
       "headerNamePlaceholder": "X-Custom-Header",
+      "headerNameInvalid": "Not a valid HTTP header name.",
+      "headerNameReserved": "AliasVault already sends this HTTP header.",
       "headerValue": "Header værdi",
       "selfHosted": "Selvhostet",
-      "title": "API-forbindelse",
       "version": "Version: {{version}}"
-    },
-    "navigation": {
-      "login": "Log på",
-      "loginSettings": "Login-indstillinger"
     },
     "notFound": {
       "goHome": "Gå tilbage til starten",
@@ -96,8 +93,8 @@
       "enterPassword": "Indtast venligst din adgangskode",
       "httpError": "HTTP-fejl: {{status}}",
       "networkError": "Netværksanmodning mislykkedes. Tjek venligst din internetforbindelse og prøv igen.",
-      "networkErrorSelfHosted": "Netværksanmodning mislykkedes. Tjek din netværksforbindelse og serverens tilgængelighed. For selvhostede instanser skal du sikre dig, at du har installeret et gyldigt SSL-certifikat. Selvsignerede certifikater understøttes ikke på mobile enheder af sikkerhedsmæssige årsager.",
-      "serverErrorSelfHosted": "Kunne ikke få forbindelse til API'en. For selvhostede instanser skal du kontrollere, at API-endpointet er tilgængeligt ved at besøge det i en browser: det bør vise 'OK'."
+      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
+      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
     },
     "forgotPassword": {
       "contactAdministrator": "Hvis du for nylig har ændret din adgangskode og oplever problemer med at logge ind med din nye adgangskode, skal du være opmærksom på, at serveradministratoren muligvis kan gendanne en tidligere backup af din boks (vault) for at hjælpe dig. Hvis dette er tilfældet, bedes du kontakte serveradministratoren.",
@@ -113,7 +110,6 @@
     "loginForm": {
       "authenticatorCodeLabel": "Authenticator-kode",
       "dontHaveAuthenticatorText": "Har du ikke adgang til din authenticator-enhed?",
-      "loginErrorMessage": "Der opstod en fejl under behandlingen af login-anmodningen. Prøv igen (senere).",
       "loginRequestErrorMessage": "Der opstod en fejl under behandlingen af login-anmodningen.",
       "loginWithAuthenticatorLink": "Log ind med en authenticator-kode i stedet.",
       "loginWithRecoveryCodeLink": "Log ind med en gendannelseskode i stedet.",
@@ -231,12 +227,14 @@
     "copiedShort": "Kopieret!",
     "copyToClipboard": "Kopier til udklipsholder",
     "create": "Opret",
+    "createAsNewItem": "Create as new item",
     "credentials": "Logonoplysninger",
     "customFields": "Brugerdefinerede felter",
     "delete": "Slet",
     "deleteItemConfirmDescription": "Er du sikker på, at du vil slette dette element?",
     "disabled": "Deaktiveret",
     "dismiss": "Afvis",
+    "download": "Download",
     "duplicate": "Dupliker",
     "duplicateErrorMessage": "Kunne ikke duplikere emnet.",
     "duplicateSuccessMessage": "Element duplikeret med succes.",
@@ -263,7 +261,6 @@
       "mobileLoginRequestDeclined": "Login-anmodningen blev afvist på din mobilenhed.",
       "mobileLoginRequestExpired": "Anmodning om mobil-logon udløb. Genindlæs siden og prøv igen.",
       "passwordChanged": "Din adgangskode er blevet ændret, siden du sidst loggede ind. Log venligst ind igen af sikkerhedsmæssige årsager.",
-      "serverError": "Kunne ikke få forbindelse til AliasVault-serveren. Prøv igen senere eller kontakt support, hvis problemet fortsætter.",
       "serverNotAvailable": "AliasVault-serveren er ikke tilgængelig. Prøv venligst igen senere eller kontakt support, hvis problemet fortsætter.",
       "serverOutdated": "AliasVault-serveren skal opdateres for at arbejde med denne version af AliasVault. Prøv venligst igen senere. Hvis du bruger en selvhostede server, kontakt venligst din serveradministrator.",
       "sessionExpired": "Din session er udløbet. Log venligst ind igen.",
@@ -283,6 +280,7 @@
     },
     "expand": "Udvid",
     "generate": "Generer",
+    "goToVault": "Go to vault",
     "help": "Hjælp",
     "hide": "Skjul",
     "hideDetails": "Skjul detaljer",
@@ -369,6 +367,7 @@
     },
     "twoFactorAuthentication": "To-faktor-godkendelse",
     "unavailable": "Utilgængelig",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Fortryd",
     "updateApp": "Opdater app",
     "use": "Brug",
@@ -396,7 +395,8 @@
     "openAliasVaultToUpgrade": "Åbn AliasVault for at opgradere",
     "savePrompt": {
       "neverForThisSite": "Aldrig for dette websted",
-      "title": "Gem i AliasVault?"
+      "title": "Gem i AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault er låst.",
     "vaultUpgradeRequired": "Opgradering af boks påkrævet."
@@ -547,6 +547,7 @@
       "uploadExportFileText": "Upload din {{service}} eksportfil:"
     },
     "services": {
+      "aegisInstructionsPart1": "In order to import your Aegis codes, you need to export them as an unencrypted JSON file. You can do this in Aegis by going to 'Settings' > 'Import & Export' > 'Export', selecting 'Aegis (.JSON)' and turning off encryption.",
       "aliasVaultDescription": "Importer fra AliasVault backup",
       "aliasVaultInstructionsPart1": "Importer din tidligere oprettede AliasVault backup.",
       "bitwardenDescription": "Importer adgangskoder fra din Bitwarden-boks",
@@ -562,6 +563,7 @@
       "edgeInstructionsPart1": "For at importere dine Microsoft Edge-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at gå til Menu > Indstillinger > Adgangskoder og autofyld > Microsoft Password Manager > ... > Eksportér adgangskoder.",
       "enpassDescription": "Importer adgangskoder fra Enpass",
       "enpassInstructionsPart1": "For at importere dine Enpass-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne Enpass, gå til 'Menu' > 'File' (Fil) > 'Export' (Eksportér) og vælge 'CSV file (.csv)'.",
+      "enteAuthInstructionsPart1": "In order to import your Ente Auth codes, you need to export them as plain text. You can do this in Ente Auth by going to 'Settings' > 'Data' > 'Export codes' and selecting 'Plain text'.",
       "firefoxDescription": "Importer adgangskoder fra din Firefox Password Manager",
       "firefoxInstructionsPart1": "For at importere dine Firefox-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne din Firefox-browser, gå til menuen > 'Adgangskoder'. Klik derefter på menuikonet i øverste højre hjørne og vælg 'Eksportér adgangskoder'.",
       "genericCsvDescription": "Importer loginoplysninger ved hjælp af et generisk CSV-skabelonformat",
@@ -581,6 +583,8 @@
       "nordPassInstructionsPart1": "For at importere dine NordPass-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne NordPass-appen eller webboksen, gå til 'Indstillinger' > 'Eksportér emner' og vælge CSV-formatet.",
       "onePasswordDescription": "Importer adgangskoder fra din 1Password-boks",
       "onePasswordInstructionsPart1": "For at importere din 1Password boks, skal du eksportere den. Du kan gøre dette ved at logge ind på din 1Password konto i 1Password 8 desktop app (Windows / MacOS / Linux), gå til menuen 'Fil' og vælge 'Eksport'.",
+      "otpAuthListDescription": "Import 2FA codes from a list of otpauth:// URLs",
+      "otpAuthListInstructionsPart1": "Upload a text file (.txt) with one otpauth:// URL per line. Many authenticator apps can export their codes in this format.",
       "protonPassDescription": "Importer adgangskoder fra Proton Pass",
       "protonPassInstructionsPart1": "For at importere din Proton Pass boks skal du eksportere den. Du kan gøre dette i Proton Pass browserudvidelsen ved at gå til 'Indstillinger' > 'Eksporter'.",
       "roboformDescription": "Importer adgangskoder fra RoboForm",
@@ -588,6 +592,9 @@
       "strongboxDescription": "Importer adgangskoder fra Strongbox",
       "strongboxInstructionsPart1": "For at importere din Strongbox-boks skal du eksportere den som en CSV-fil. Du kan gøre dette ved at gå til menuen 'File' (Fil) og vælge 'Export Database' (Eksportér database) til CSV.",
       "template": "skabelon",
+      "twoFactorAppDescription": "Import 2FA codes from {{service}}",
+      "twoFactorMergeHint": "Each code is imported as a separate item. To add a code to an existing login, right-click it and choose 'Merge'.",
+      "twoFasInstructionsPart1": "In order to import your 2FAS codes, you need to export them as a backup file without a password. You can do this in 2FAS by going to 'Settings' > '2FAS Backup' > 'Export to file'.",
       "uploadInstructions": "Når du har eksporteret filen, kan du uploade den nedenfor."
     }
   },
@@ -636,7 +643,9 @@
       "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer dette element.",
       "removeField": "Fjern felt",
       "savingVaultMessage": "Gemmer boks...",
-      "serviceNamePlaceholder": "F.eks. Facebook"
+      "serviceNamePlaceholder": "F.eks. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Felt {{number}}"
@@ -1160,8 +1169,7 @@
     "passkeyMarkedForDeletion": "Passkey markeret til sletning",
     "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer denne logonoplysning.",
     "settings": {
-      "passkeyProvider": "Passkey-udbyder",
-      "passkeyProviderOn": "Passkey-udbyder på "
+      "passkeyProvider": "Passkey-udbyder"
     },
     "site": "Websted",
     "useBrowserPasskey": "Brug browser-passkey"
@@ -1177,7 +1185,6 @@
       "website": "Websted"
     },
     "accountSecurity": "Konto Sikkerhed",
-    "activeOnAllSites": "Aktiv på alle websteder (medmindre deaktiveret nedenfor)",
     "advancedOptions": "Avancerede indstillinger",
     "androidAutofillSettings": {
       "buttonTip": "Hvis knappen herover ikke virker, kan den være blokeret pga. sikkerhedsindstillinger. Du kan manuelt gå til Android-indstillinger → Generel styring → Adgangskoder og autofyld.",
@@ -1224,9 +1231,6 @@
     "autoLockTimeoutDescription": "Lås automatisk boksen efter en periode med inaktivitet",
     "autoLockTimeoutHelp": "Boksen vil kun låse efter den angivne periode med inaktivitet (ingen brug af autofyld eller åbning af udvidelsen). Boksen vil altid låse, når browseren lukkes, uanset denne indstilling.",
     "autofill": "Autofyld & Passkeys",
-    "autofillDisabledDescription": "Autofyld-forslag er deaktiveret globalt",
-    "autofillEnabled": "Aktiver autofyld",
-    "autofillEnabledDescription": "Autofyld-forslag vil blive vist i login-formularer",
     "autofillMatching": "Autofyld-matching",
     "autofillMatchingDefault": "URL + underdomæne + navn wildcard",
     "autofillMatchingMode": "Matching-tilstand for autofyld",
@@ -1234,7 +1238,6 @@
     "autofillMatchingUrlExact": "Kun eksakt URL-domæne",
     "autofillMatchingUrlSubdomain": "URL + underdomæne",
     "autofillSettings": "Indstillinger for autofyld",
-    "autofillSettingsDescription": "Aktiver eller deaktiver autofyld-popup på websider",
     "autofillSetup": {
       "alreadyConfigured": "Jeg har allerede konfigureret det",
       "howToEnable": "Sådan aktiverer du Autofyld & Passkeys:"
@@ -1246,7 +1249,6 @@
     "blockScreenshots": "Bloker Skærmfotos",
     "blockScreenshotsDescription": "Blokerer skærmbilleder og skærmoptagelser af appen.",
     "clearAllDisabledSites": "Ryd alle deaktiverede websteder",
-    "clientUrlHint": "Web-interfacets URL for din selv-hostede instans",
     "clipboardClear": "Ryd udklipsholder",
     "clipboardClear10Seconds": "Ryd efter 10 sekunder",
     "clipboardClear15Seconds": "Ryd efter 15 sekunder",
@@ -1268,17 +1270,22 @@
     "copyTotpOnFillDescription": "Når du automatisk udfylder legitimationsoplysninger med 2FA, kopieres dens TOTP-kode automatisk til klippebordet, så du kan indsætte den i det næste felt.",
     "credentialAutofill": "Loginoplysninger autofyld",
     "credentialAutofillDescription": "Vis popup for automatisk udfyldning når brugernavn/adgangskodefelter detekteres",
+    "credentialExchange": {
+      "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportTitle": "Export to another app",
+      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importTitle": "Import from another app",
+      "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
+      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+    },
     "customApiUrl": "API-URL",
-    "customClientUrl": "Klient-URL",
     "dark": "Mørk",
     "disableBatteryOptimization": "Deaktiver batterioptimering",
-    "disabledForThisSite": "Deaktiveret for dette websted",
-    "disabledOnAllSites": "Deaktiveret på alle websteder",
     "disabledSites": "Deaktiverede websteder",
     "disabledSitesDescription": "Websteder hvor popup-vinduet for autofyld ikke vises.",
-    "enabledForThisSite": "Aktiveret for dette websted",
     "exportConfirmTitle": "Eksporter boks",
     "exportSectionTitle": "Eksport",
+    "exportToFileTitle": "Export to file",
     "exportWarning": "Advarsel: Eksport af din boks til en ukrypteret fil vil blotlægge alle dine adgangskoder og følsomme oplysninger i klartekst. Gør kun dette på betroede enheder og sørg for at:\n\n• Opbevar den eksporterede fil på et sikkert sted\n• Slet filen, når du ikke længere har brug for den\n• Del aldrig den eksporterede fil med andre\n\nEr du sikker på, at du vil fortsætte med eksporten?",
     "general": {
       "aliasGenerationAgeRangeDescription": "Indstil standardaldersgruppen for generering af nye identiteter. Dette påvirker den fødselsdato, der tildeles den genererede identitet.",
@@ -1324,9 +1331,9 @@
       "languageDescription": "Indstil det sprog, der skal bruges ved generering af nye identiteter."
     },
     "importExport": "Import / Eksport",
-    "importSectionDescription": "Importer dine adgangskoder fra andre adgangskodeadministratorer eller fra en tidligere AliasVault-eksport.",
+    "importFromFileTitle": "Import from file",
     "importSectionTitle": "Importer",
-    "importWebNote": "For at importere loginoplysninger fra eksisterende adgangskodeadministratorer skal du logge ind på web-appen. Importfunktionen er i øjeblikket kun tilgængelig i webversionen.",
+    "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
     "iosAutofillSettings": {
       "headerText": "Du kan konfigurere AliasVault til at levere indbygget autofyld af adgangskoder og passkeys i iOS. Følg instruktionerne herunder for at aktivere det.",
       "openIosSettings": "Åbn iOS-indstillinger",
@@ -1352,7 +1359,6 @@
     "openSettings": "Åbn indstillinger",
     "openWebApp": "Åbn web-app",
     "passkeySettings": "Indstillinger for passkey",
-    "passkeysEnabled": "Aktiver Passkeys",
     "passwordConfirm": {
       "exportDescription": "Af sikkerhedshensyn skal du indtaste din hovedadgangskode for at bekræfte denne eksport."
     },
@@ -1455,6 +1461,16 @@
         "passwordsDoNotMatch": "De nye adgangskoder er ikke ens",
         "userNotAuthenticated": "Bruger ikke autentificeret"
       },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
+      },
       "deleteAccount": {
         "accountDeleted": "Konto slettet korrekt",
         "confirmUsernameLabel": "Bekræft dit brugernavn",
@@ -1538,8 +1554,8 @@
     },
     "selectLanguage": "Vælg sprog",
     "serverConfiguration": "Serverkonfiguration",
-    "serverConfigurationDescription": "Konfigurer AliasVault server-URL for selv-hostede instanser",
     "serverUrl": "Server-URL",
+    "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessioner Og Log filer",
     "sessionsAndLogsDescription": "Se hvor du er logget ind og se seneste loginforsøg.",
@@ -1597,9 +1613,8 @@
     "useDefault": "Brug standard",
     "validation": {
       "apiUrlInvalid": "Indtast venligst en gyldig API-URL",
-      "apiUrlRequired": "API-URL er påkrævet",
-      "clientUrlInvalid": "Indtast venligst en gyldig klient-URL",
-      "clientUrlRequired": "Klient-URL er påkrævet"
+      "serverUrlInvalid": "Please enter a valid server URL",
+      "serverUrlRequired": "Server URL is required"
     },
     "vaultUnlock": "Metode til oplåsning af boks",
     "vaultUnlockSettings": {
@@ -1677,6 +1692,11 @@
     "scanQrCode": "Scan QR Kode",
     "secretKey": "Hemmelig nøgle (Secret Key)",
     "secretKeyPlaceholder": "Indtast hemmelig nøgle (manuel indtastning)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Hvis webstedet tilbyder eller kræver 2FA for din konto, skal du kopiere den hemmelige nøgle eller QR-kode-URI og indsætte den nedenfor.",
     "viewer": {
       "noTotpCodesMessage": "Ingen tofaktorautentificeringskoder tilgængelige"

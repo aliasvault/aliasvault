@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Tapahtui tuntematon virhe. Yritä uudelleen.",
     "USERNAME_ALREADY_IN_USE": "Käyttäjänimi on jo käytössä.",
     "USERNAME_AVAILABLE": "Käyttäjänimi on saatavilla.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Käyttäjänimi ei voi olla tyhjä eikä siinä voi olla välilyöntejä.",
-    "USERNAME_INVALID_CHARACTERS": "Käyttäjänimi on virheellinen - siinä voi olla kirjaimia ja numeroita.",
-    "USERNAME_INVALID_EMAIL": "Virheellinen sähköpostiosoite. ",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Käyttäjänimi ei vastaa nykyistä käyttäjää.",
     "USERNAME_REQUIRED": "Käyttäjänimi vaaditaan.",
     "USERNAME_TOO_LONG": "Käyttäjänimi liian pitkä: ei saa olla yli 40 merkkiä pidempi.",
@@ -34,20 +36,15 @@
     "appName": "AliasVault",
     "loginSettings": {
       "advancedSettings": "Advanced settings",
-      "customApiUrl": "Mukautettu API URL-osoite",
-      "customApiUrlPlaceholder": "https://my-aliasvault-instance.com/api",
       "customProxyHeaders": "Custom proxy headers",
       "customProxyHeadersDescription": "Add HTTP headers that will be sent with every request to your AliasVault server. Can be used for self-hosted setups behind a reverse proxy that checks for custom headers (e.g. Pangolin, Cloudflare Access).",
       "headerName": "Header name",
       "headerNamePlaceholder": "X-Custom-Header",
+      "headerNameInvalid": "Not a valid HTTP header name.",
+      "headerNameReserved": "AliasVault already sends this HTTP header.",
       "headerValue": "Header value",
       "selfHosted": "Itseylläpidetty (Self-hosted)",
-      "title": "API-yhteys",
       "version": "Versio {{version}}"
-    },
-    "navigation": {
-      "login": "Kirjaudu sisään",
-      "loginSettings": "Sisäänkirjautumisen asetukset"
     },
     "notFound": {
       "goHome": "Siirry takaisin alkuun",
@@ -96,8 +93,8 @@
       "enterPassword": "Syötä salasanasi",
       "httpError": "HTTP-virhe: {{status}}",
       "networkError": "Verkkopyyntö epäonnistui. Tarkista internet-yhteytesi ja yritä uudelleen.",
-      "networkErrorSelfHosted": "Verkkopyyntö epäonnistui. Tarkista verkkoyhteytesi ja palvelimen saatavuus. Varmista, että itseisännöidyissä instansseissa on asennettuna voimassa oleva SSL-varmenne. Itseallekirjoitettuja varmenteita ei tueta mobiililaitteilla turvallisuussyistä.",
-      "serverErrorSelfHosted": "API-rajapintaan ei saatu yhteyttä. Itseisännöityjen instanssien osalta varmista, että API-päätepiste on tavoitettavissa siirtymällä siihen selaimessa: sen pitäisi näyttää teksti 'Kaikki hyvin'."
+      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
+      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
     },
     "forgotPassword": {
       "contactAdministrator": "Jos olet äskettäin vaihtanut salasanasi ja sinulla on vaikeuksia kirjautua sisään uudella salasanallasi, otathan huomioon, että palvelimen ylläpitäjä voi ehkä palauttaa holvisi aiemman varmuuskopion auttaaksesi sinua. Jos näin on, ota yhteyttä palvelimen ylläpitäjään.",
@@ -113,7 +110,6 @@
     "loginForm": {
       "authenticatorCodeLabel": "Todennuskoodi",
       "dontHaveAuthenticatorText": "Eikö sinulla ole pääsyä todennuslaitteeseesi?",
-      "loginErrorMessage": "Sisäänkirjautumispyynnön käsittelyn aikana tapahtui virhe. Yritä myöhemmin uudelleen.",
       "loginRequestErrorMessage": "Sisäänkirjautumispyynnön käsittelyn aikana tapahtui virhe.",
       "loginWithAuthenticatorLink": "Kirjaudu sisään sen sijaan todennuskoodilla.",
       "loginWithRecoveryCodeLink": "Kirjaudu sisään käyttämällä sen sijaan palautuskoodia.",
@@ -231,12 +227,14 @@
     "copiedShort": "Kopioitu!",
     "copyToClipboard": "Kopioi leikepöydälle",
     "create": "Luo",
+    "createAsNewItem": "Create as new item",
     "credentials": "Tunnistetiedot",
     "customFields": "Räätälöidyt kentät",
     "delete": "Poista",
     "deleteItemConfirmDescription": "Haluatko varmasti poistaa tämän kohteen?",
     "disabled": "Pois käytöstä",
     "dismiss": "Dismiss",
+    "download": "Lataa",
     "duplicate": "Duplicate",
     "duplicateErrorMessage": "Failed to duplicate item.",
     "duplicateSuccessMessage": "Item duplicated successfully.",
@@ -263,7 +261,6 @@
       "mobileLoginRequestDeclined": "The login request was declined on your mobile device.",
       "mobileLoginRequestExpired": "Mobiilikirjautumispyyntö aikakatkaistiin. Lataa sivu uudelleen ja yritä uudelleen.",
       "passwordChanged": "Salasanasi on muuttunut viimeisimmän sisäänkirjautumisesi jälkeen. Kirjaudu sisään uudelleen turvallisuussyistä.",
-      "serverError": "AliasVault-palvelimeen ei saatu yhteyttä. Yritä myöhemmin uudelleen tai ota yhteyttä tukeen, jos ongelma jatkuu.",
       "serverNotAvailable": "AliasVault-palvelin ei ole käytettävissä. Yritä myöhemmin uudelleen tai ota yhteyttä tukeen, jos ongelma jatkuu.",
       "serverOutdated": "The AliasVault server needs to be updated to work with this version of AliasVault. Please try again later. If you use a self-hosted server, please contact your server administrator.",
       "sessionExpired": "Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.",
@@ -283,6 +280,7 @@
     },
     "expand": "Expand",
     "generate": "Generate",
+    "goToVault": "Go to vault",
     "help": "Help",
     "hide": "Hide",
     "hideDetails": "Piilota tiedot",
@@ -369,6 +367,7 @@
     },
     "twoFactorAuthentication": "Kaksivaiheinen todennus",
     "unavailable": "Unavailable",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Kumoa",
     "updateApp": "Update app",
     "use": "Käytä",
@@ -396,7 +395,8 @@
     "openAliasVaultToUpgrade": "Avaa AliasVault päivittääksesi",
     "savePrompt": {
       "neverForThisSite": "Never for this site",
-      "title": "Save to AliasVault?"
+      "title": "Save to AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault on lukittu.",
     "vaultUpgradeRequired": "Holvin päivitys vaaditaan."
@@ -547,6 +547,7 @@
       "uploadExportFileText": "Lataa {{service}} vientitiedostosi ulospäin:"
     },
     "services": {
+      "aegisInstructionsPart1": "In order to import your Aegis codes, you need to export them as an unencrypted JSON file. You can do this in Aegis by going to 'Settings' > 'Import & Export' > 'Export', selecting 'Aegis (.JSON)' and turning off encryption.",
       "aliasVaultDescription": "Import from AliasVault backup",
       "aliasVaultInstructionsPart1": "Import your previously created AliasVault backup.",
       "bitwardenDescription": "Tuo salasanat Bitwarden-holvistasi",
@@ -562,6 +563,7 @@
       "edgeInstructionsPart1": "In order to import your Microsoft Edge passwords, you need to export them as a CSV file. You can do this by going to Menu > Settings > Password and autofill > Microsoft Password Manager > ... > Export passwords.",
       "enpassDescription": "Import passwords from Enpass",
       "enpassInstructionsPart1": "In order to import your Enpass passwords, you need to export them as a CSV file. You can do this by opening Enpass, going to 'Menu' > 'File' > 'Export' and selecting 'CSV file (.csv)'.",
+      "enteAuthInstructionsPart1": "In order to import your Ente Auth codes, you need to export them as plain text. You can do this in Ente Auth by going to 'Settings' > 'Data' > 'Export codes' and selecting 'Plain text'.",
       "firefoxDescription": "Tuo salasanoja Firefox Password Managerista",
       "firefoxInstructionsPart1": "Tuodakseni Firefoxin salasanat, sinun täytyy tallentaa ne CSV-tiedostoksi. Voit tehdä send avaamalla Firefox-selaimen, menemällä valikkoon > \"Salasanat\". Klikkaa sitten valikon kuvaketta oikeasta yläkulmasta ja valitse \"Vie salasanat\"..",
       "genericCsvDescription": "Tuo käyttäjätunnukset käyttäen mallin CSV-muotoa",
@@ -581,6 +583,8 @@
       "nordPassInstructionsPart1": "In order to import your NordPass passwords, you need to export them as a CSV file. You can do this by opening the NordPass app or web vault, going to 'Settings' > 'Export Items', and selecting the CSV format.",
       "onePasswordDescription": "Tuo salasanat 1Password-holvistasi",
       "onePasswordInstructionsPart1": "In order to import your 1Password vault, you need to export it. You can do this by logging into your 1Password account in the 1Password 8 desktop app (Windows / MacOS / Linux), going to the 'File' menu and selecting 'Export'.",
+      "otpAuthListDescription": "Import 2FA codes from a list of otpauth:// URLs",
+      "otpAuthListInstructionsPart1": "Upload a text file (.txt) with one otpauth:// URL per line. Many authenticator apps can export their codes in this format.",
       "protonPassDescription": "Tuo salasanat Proton Passista",
       "protonPassInstructionsPart1": "In order to import your Proton Pass vault, you need to export it. You can do this in the Proton Pass browser extension by going to 'Settings' > 'Export'.",
       "roboformDescription": "Import passwords from RoboForm",
@@ -588,6 +592,9 @@
       "strongboxDescription": "Tuo salasanat Strongboxista",
       "strongboxInstructionsPart1": "Tuodaksesi StrongBox holvisi, sinun pitää tallentaa se CSV-tiedostona. Voit tehdä sen menemällä valikkoon > \"File\" ja valitsemalla \"Export Database (to CSV\".",
       "template": "template",
+      "twoFactorAppDescription": "Import 2FA codes from {{service}}",
+      "twoFactorMergeHint": "Each code is imported as a separate item. To add a code to an existing login, right-click it and choose 'Merge'.",
+      "twoFasInstructionsPart1": "In order to import your 2FAS codes, you need to export them as a backup file without a password. You can do this in 2FAS by going to 'Settings' > '2FAS Backup' > 'Export to file'.",
       "uploadInstructions": "Kun olet vienyt tiedoston, voit ladata sen ulospäin alta."
     }
   },
@@ -636,7 +643,9 @@
       "passkeyWillBeDeleted": "Tämä todennusavain poistetaan, kun tallennat tämän käyttäjätiedon.",
       "removeField": "Poista kenttä",
       "savingVaultMessage": "Tallennetaan holvia...",
-      "serviceNamePlaceholder": "Esim. Facebook"
+      "serviceNamePlaceholder": "Esim. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Field {{number}}"
@@ -1160,8 +1169,7 @@
     "passkeyMarkedForDeletion": "Todennusavain merkitty poistettavaksi",
     "passkeyWillBeDeleted": "Tämä todennusavain poistetaan, kun tallennat tämän käyttäjätiedon.",
     "settings": {
-      "passkeyProvider": "Todennusavaimen toimittaja",
-      "passkeyProviderOn": "Todennusavaimen toimittaja käytössä "
+      "passkeyProvider": "Todennusavaimen toimittaja"
     },
     "site": "Sivusto",
     "useBrowserPasskey": "Käytä selaimen sala-avainta"
@@ -1177,7 +1185,6 @@
       "website": "Verkkosivusto"
     },
     "accountSecurity": "Account Security",
-    "activeOnAllSites": "Aktiivisena kaikilla sivustoilla (ellei sitä ole poistettu käytöstä alla)",
     "advancedOptions": "Lisäasetukset",
     "androidAutofillSettings": {
       "buttonTip": "Jos yllä oleva painike ei toimi, se saattaa olla estetty turvallisuusasetusten vuoksi. Voit manuaalisesti mennä kohtaan Android-asetukset → Yleinen hallinta → Salasanat ja automaattinen täyttö.",
@@ -1224,9 +1231,6 @@
     "autoLockTimeoutDescription": "Lukitse holvi automaattisesti käyttämättömyysjakson jälkeen",
     "autoLockTimeoutHelp": "Holvi lukittuu vasta määritetyn käyttämättömyysjakson jälkeen (ei automaattista täyttöä tai laajennusten ponnahdusikkunoita ole avattu). Holvi lukittuu aina, kun selain suljetaan, tästä asetuksesta riippumatta.",
     "autofill": "Automaattitäyttö & Todennusavaimet",
-    "autofillDisabledDescription": "Automaattitäyttöehdotukset on poistettu käytöstä kaikkialla",
-    "autofillEnabled": "Ota automaattinen täyttö käyttöön",
-    "autofillEnabledDescription": "Automaattisen täytön ehdotukset näkyvät kirjautumislomakkeissa",
     "autofillMatching": "Automaattisen täytön täsmäytys",
     "autofillMatchingDefault": "URL + aliverkkotunnus + nimi jokerimerkki",
     "autofillMatchingMode": "Automaattisen täytön täsmäytystila",
@@ -1234,7 +1238,6 @@
     "autofillMatchingUrlExact": "Tarkka URL-verkkotunnus vain",
     "autofillMatchingUrlSubdomain": "URL + aliverkkotunnus",
     "autofillSettings": "Automaatisen täytön asetukset",
-    "autofillSettingsDescription": "Ota käyttöön tai poista käytöstä automaattisen täytön ponnahdusikkuna verkkosivuilta",
     "autofillSetup": {
       "alreadyConfigured": "Olen jo määrittänyt sen",
       "howToEnable": "Kuinka otetana käyttään Automaattitäyttö ja Todennusvaimet"
@@ -1246,7 +1249,6 @@
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
     "clearAllDisabledSites": "Clear all disabled sites",
-    "clientUrlHint": "Web-käyttöliittymän URL-osoite itse isännöidyssä instanssissa",
     "clipboardClear": "Tyhjennä leikepöytä",
     "clipboardClear10Seconds": "Tyhjennä 10 sekunnin jälkeen",
     "clipboardClear15Seconds": "Tyhjennä 15 sekunnin jälkeen",
@@ -1268,17 +1270,22 @@
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
     "credentialAutofill": "Credential autofill",
     "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
+    "credentialExchange": {
+      "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportTitle": "Export to another app",
+      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importTitle": "Import from another app",
+      "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
+      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+    },
     "customApiUrl": "API-URL-osoite",
-    "customClientUrl": "Asiakas-URL-osoite",
     "dark": "Tumma",
     "disableBatteryOptimization": "Poista akun optimointi käytöstä",
-    "disabledForThisSite": "Poistettu käytöstä tällä sivustolla",
-    "disabledOnAllSites": "Pois käytöstä kaikilla sivustoilla",
     "disabledSites": "Disabled sites",
     "disabledSitesDescription": "Sites where the autofill popup will not appear.",
-    "enabledForThisSite": "Otettu käyttöön tällä sivustolla",
     "exportConfirmTitle": "Vie holvi",
     "exportSectionTitle": "Vie",
+    "exportToFileTitle": "Export to file",
     "exportWarning": "Varoitus: Holvisi vienti salaamattomaan tiedostoon paljastaa kaikki salasanasi ja arkaluonteiset tiedot pelkässä tekstissä. Tee tämä vain luotettavilla tietokoneilla ja varmista, että:\n\n• Tallenna viety tiedosto turvalliseen paikkaan\n• Poista tiedosto, kun et enää tarvitse sitä\n• Älä koskaan jaa vietyä tiedostoa muiden kanssa\n\nOletko varma, että haluat jatkaa vientiä?",
     "general": {
       "aliasGenerationAgeRangeDescription": "Aseta oletusikähaarukka uusien henkilöllisyyksien luomiseen. Tämä vaikuttaa luotuun henkilöllisyyteen asetettavaan syntymäpäivään.",
@@ -1324,9 +1331,9 @@
       "languageDescription": "Aseta kieli, jota käytetään luotaessa uusia henkilöllisyyksiä."
     },
     "importExport": "Tuonti / Vienti",
-    "importSectionDescription": "Tuo salasanasi muista salasanojen hallinnoijista tai aiemmasta AliasVault-viennistä.",
+    "importFromFileTitle": "Import from file",
     "importSectionTitle": "Tuo",
-    "importWebNote": "Jos haluat tuoda käyttäjätunnuksia olemassa olevista salasanojen hallinnasta, ole hyvä ja kirjaudu web-sovellukseen. Tuo ominaisuus on tällä hetkellä saatavilla vain web-versiossa.",
+    "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
     "iosAutofillSettings": {
       "headerText": "Voit määrittää AliasVaultin tarjoamaan natiivin salasanan automaattinen täyttö -toiminnon iOS-käyttöjärjestelmässä. Ota se käyttöön noudattamalla alla olevia ohjeita.",
       "openIosSettings": "Avaa iOS-asetukset",
@@ -1352,7 +1359,6 @@
     "openSettings": "Avaa asetukset",
     "openWebApp": "Avaa verkkosovellus",
     "passkeySettings": "Todennusavainten asetukset",
-    "passkeysEnabled": "Enable Passkeys",
     "passwordConfirm": {
       "exportDescription": "For security reasons, please enter your master password to confirm this export."
     },
@@ -1455,6 +1461,16 @@
         "passwordsDoNotMatch": "Uudet salasanat eivät täsmää",
         "userNotAuthenticated": "Käyttäjää ei ole todennettu"
       },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
+      },
       "deleteAccount": {
         "accountDeleted": "Tili poistettu onnistuneesti.",
         "confirmUsernameLabel": "Vahvista käyttäjänimesi",
@@ -1538,8 +1554,8 @@
     },
     "selectLanguage": "Valitse kieli",
     "serverConfiguration": "Palvelimen asetukset",
-    "serverConfigurationDescription": "Määritä AliasVault-palvelimen URL-osoite itse isännöityille instanssille",
     "serverUrl": "Palvelimen URL-osoite",
+    "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
@@ -1597,9 +1613,8 @@
     "useDefault": "Käytä oletusta",
     "validation": {
       "apiUrlInvalid": "Syötä kelvollinen API-URL-osoite",
-      "apiUrlRequired": "API-URL-osoite vaaditaan",
-      "clientUrlInvalid": "Syötä kelvollinen asiakas-URL-osoite",
-      "clientUrlRequired": "Asiakkaan URL-osoite vaaditaan"
+      "serverUrlInvalid": "Please enter a valid server URL",
+      "serverUrlRequired": "Server URL is required"
     },
     "vaultUnlock": "Holvin lukituksen avausmenetelmä",
     "vaultUnlockSettings": {
@@ -1677,6 +1692,11 @@
     "scanQrCode": "Scan QR Code",
     "secretKey": "Sala-avain",
     "secretKeyPlaceholder": "Syötä sala-avain (manuaalinen syöttö)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Jos sivusto tarjoaa tai vaatii tilillesi 2FA, kopioi sala-avain tai QR-koodi URI ja liitä se alle.",
     "viewer": {
       "noTotpCodesMessage": "Kaksivaiheisia todennuskoodeja ei saatavilla"
