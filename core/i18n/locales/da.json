@@ -227,6 +227,7 @@
     "copiedShort": "Kopieret!",
     "copyToClipboard": "Kopier til udklipsholder",
     "create": "Opret",
+    "createAsNewItem": "Create as new item",
     "credentials": "Logonoplysninger",
     "customFields": "Brugerdefinerede felter",
     "delete": "Slet",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Åbn AliasVault for at opgradere",
     "savePrompt": {
       "neverForThisSite": "Aldrig for dette websted",
-      "title": "Gem i AliasVault?"
+      "title": "Gem i AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault er låst.",
     "vaultUpgradeRequired": "Opgradering af boks påkrævet."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer dette element.",
       "removeField": "Fjern felt",
       "savingVaultMessage": "Gemmer boks...",
-      "serviceNamePlaceholder": "F.eks. Facebook"
+      "serviceNamePlaceholder": "F.eks. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Felt {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scan QR Kode",
     "secretKey": "Hemmelig nøgle (Secret Key)",
     "secretKeyPlaceholder": "Indtast hemmelig nøgle (manuel indtastning)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Hvis webstedet tilbyder eller kræver 2FA for din konto, skal du kopiere den hemmelige nøgle eller QR-kode-URI og indsætte den nedenfor.",
     "viewer": {
       "noTotpCodesMessage": "Ingen tofaktorautentificeringskoder tilgængelige"
