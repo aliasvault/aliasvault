@@ -227,6 +227,7 @@
     "copiedShort": "Gekopieerd!",
     "copyToClipboard": "Naar klembord kopiëren",
     "create": "Aanmaken",
+    "createAsNewItem": "Create as new item",
     "credentials": "Credentials",
     "customFields": "Extra velden",
     "delete": "Verwijderen",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Open AliasVault om te upgraden",
     "savePrompt": {
       "neverForThisSite": "Nooit voor deze site",
-      "title": "Opslaan in AliasVault?"
+      "title": "Opslaan in AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault is vergrendeld.",
     "vaultUpgradeRequired": "Update is vereist."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Deze passkey zal worden verwijderd wanneer je dit item opslaat.",
       "removeField": "Verwijder veld",
       "savingVaultMessage": "Vault opslaan...",
-      "serviceNamePlaceholder": "Bijv. Facebook"
+      "serviceNamePlaceholder": "Bijv. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Veld {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scan QR code",
     "secretKey": "Secret key",
     "secretKeyPlaceholder": "Voer geheime sleutel in (handmatige invoer)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Als de website 2FA voor je account aanbiedt of vereist, kopieer dan de secret key of QR-code URI en plak deze hieronder.",
     "viewer": {
       "noTotpCodesMessage": "Geen tweestapsverificatie codes beschikbaar"
