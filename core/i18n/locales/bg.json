@@ -227,6 +227,7 @@
     "copiedShort": "Копирано!",
     "copyToClipboard": "Copy to clipboard",
     "create": "Създаване",
+    "createAsNewItem": "Create as new item",
     "credentials": "Credentials",
     "customFields": "Custom Fields",
     "delete": "Изтриване",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Open AliasVault to upgrade",
     "savePrompt": {
       "neverForThisSite": "Never for this site",
-      "title": "Save to AliasVault?"
+      "title": "Save to AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault is locked.",
     "vaultUpgradeRequired": "Vault upgrade required."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "Remove field",
       "savingVaultMessage": "Saving vault...",
-      "serviceNamePlaceholder": "E.g. Facebook"
+      "serviceNamePlaceholder": "E.g. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Field {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scan QR Code",
     "secretKey": "Secret Key",
     "secretKeyPlaceholder": "Enter secret key (manual entry)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "If the website offers or requires 2FA for your account, copy the secret key or QR code URI and paste it below.",
     "viewer": {
       "noTotpCodesMessage": "No two-factor authenticator codes available"
