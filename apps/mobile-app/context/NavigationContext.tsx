@@ -36,6 +36,9 @@ type NavigationContextType = {
   markBootHandled: () => void;
 }
 
+/** How long the items tab gets to mount before a page is pushed onto it after an unlock. */
+const ITEMS_TAB_MOUNT_DELAY_MS = 400;
+
 const NavigationContext = createContext<NavigationContextType | undefined>(undefined);
 
 /**
@@ -91,13 +94,17 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                            !normalizedPath.endsWith('/(tabs)/settings');
 
     if (isItemRoute) {
-      // Navigate to items tab first, then push detail page
+      /*
+       * Navigate to the items tab first, then push the detail page once the items list is on screen.
+       * Pushed right away after a cold start, the page would be the only one in a stack that is still mounting,
+       * so it gets no back button and a modal screen shows as a full page.
+       */
       router.replace('/(tabs)/items');
       setTimeout(() => {
         const queryParams = new URLSearchParams(params as Record<string, string>).toString();
         const targetUrl = queryParams ? `${normalizedPath}?${queryParams}` : normalizedPath;
         router.push(targetUrl as Href);
-      }, 0);
+      }, ITEMS_TAB_MOUNT_DELAY_MS);
     } else if (isSettingsRoute) {
       // Navigate to settings tab first, then push detail page
       router.replace('/(tabs)/settings');

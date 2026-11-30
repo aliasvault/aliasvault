@@ -133,8 +133,8 @@ export function useTotpSetup(code: OtpAuthUri | null): TotpSetup {
   }, [code, dbContext.sqliteClient, executeVaultMutation, isSaving, router, t, totpCode]);
 
   const confirmAddTo = useCallback((item: DisplayItem): void => {
-    showConfirm(t('totp.addCode'), t('totp.setup.confirmMessage', { code: totpCode?.Name ?? '', item: item.Name || t('items.untitled') }), t('common.confirm'), () => save(item));
-  }, [save, showConfirm, t, totpCode]);
+    showConfirm(t('totp.addCode'), t('totp.setup.confirmMessage', { item: item.Name || t('items.untitled') }), t('common.confirm'), () => save(item));
+  }, [save, showConfirm, t]);
 
   const createAsNewItem = useCallback((): void => void save(null), [save]);
 

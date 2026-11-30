@@ -1,10 +1,14 @@
 import { MobileLoginProtocol } from '@aliasvault/client/auth/MobileLoginProtocol';
 
 import { MobileLoginScanHandoff } from '@/utils/MobileLoginScanHandoff';
+import { TotpSetupHandoff } from '@/utils/TotpSetupHandoff';
 
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 declare const __DEV__: boolean;
+
+/** TOTP 2FA add page as linked from deeplink native iOS/Android camera. */
+const TOTP_SETUP_PATH = '/(tabs)/items/totp-setup';
 
 export type ResolvedTarget = {
   path: string;
@@ -46,6 +50,10 @@ export async function resolveOpenAction(
       // Another app wants to export credentials to AliasVault (via credential exchange protocol).
       return { path: '/(tabs)/settings/credential-exchange-import' };
 
+    case 'totp-setup':
+      // A 2FA setup link (otpauth://) from the system camera or another app.
+      return { path: TOTP_SETUP_PATH };
+
     case '__debug__':
       if (!__DEV__) {
         return null;
@@ -73,6 +81,7 @@ export function openActionRequiresVaultUnlock(actionSegments: string[]): boolean
  * Parse a deep-link URL and resolve into a post-unlock navigation target.
  *
  * - `aliasvault://open/<action>/...` → `resolveOpenAction`
+ * - `otpauth://...` (2FA setup link) → the 2FA setup screen
  * - any other path (e.g. `aliasvault://items/<manifestId>/<id>`) → that route directly
  *
  * Used by the root layout's cold-boot interceptor. The caller is responsible
@@ -82,6 +91,10 @@ export function openActionRequiresVaultUnlock(actionSegments: string[]): boolean
 export async function resolveDeepLink(url: string | null): Promise<ResolvedTarget | null> {
   if (!url) {
     return null;
+  }
+
+  if (TotpSetupHandoff.isSetupLink(url)) {
+    return TotpSetupHandoff.set(url) ? { path: TOTP_SETUP_PATH } : null;
   }
 
   let rawPath = '';
