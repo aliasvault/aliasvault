@@ -227,6 +227,7 @@
     "copiedShort": "Skopiowano!",
     "copyToClipboard": "Skopiuj do schowka",
     "create": "Utwórz",
+    "createAsNewItem": "Create as new item",
     "credentials": "Dane logowania",
     "customFields": "Pola niestandardowe",
     "delete": "Usuń",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Otwórz AliasVault, aby dokonać aktualizacji",
     "savePrompt": {
       "neverForThisSite": "Nigdy dla tej strony",
-      "title": "Zapisać w AliasVault?"
+      "title": "Zapisać w AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault jest zablokowany.",
     "vaultUpgradeRequired": "Wymagana aktualizacja sejfu."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Ten klucz dostępu zostanie usunięty po zapisaniu tych danych logowania.",
       "removeField": "Usuń pole",
       "savingVaultMessage": "Zapisywanie sejfu...",
-      "serviceNamePlaceholder": "np. Facebook"
+      "serviceNamePlaceholder": "np. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Pole {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Skanuj kod QR",
     "secretKey": "Tajny klucz",
     "secretKeyPlaceholder": "Wpisz tajny klucz (ręczny wpis)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Jeśli strona internetowa oferuje lub wymaga weryfikacji 2FA dla Twojego konta, skopiuj tajny klucz lub adres URL kodu QR i wklej go poniżej.",
     "viewer": {
       "noTotpCodesMessage": "Brak dostępnych kodów uwierzytelniania dwuskładnikowego"
