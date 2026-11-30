@@ -1,4 +1,4 @@
-import { parseOtpAuthUri, type OtpAuthUri } from '@aliasvault/client/items/OtpAuthUri';
+import { OTPAUTH_URI_PREFIX, parseOtpAuthUri, resolveTotpEntry, type OtpAuthUri } from '@aliasvault/client/items/OtpAuthUri';
 
 /** A link that arrived and waits for the setup screen to open. */
 let pendingSetup: OtpAuthUri | null = null;
@@ -14,14 +14,14 @@ export const TotpSetupHandoff = {
    * Whether a URL is a 2FA setup link, valid or not.
    */
   isSetupLink(url: string): boolean {
-    return url.trim().toLowerCase().startsWith('otpauth://');
+    return url.trim().toLowerCase().startsWith(OTPAUTH_URI_PREFIX);
   },
 
   /**
-   * Store the code of a setup link for the setup screen. False when the link holds no usable TOTP code.
+   * Store the code of a setup link for the setup screen. False when the link holds no usable TOTP code or secret.
    */
   set(url: string): boolean {
-    pendingSetup = parseOtpAuthUri(url);
+    pendingSetup = resolveTotpEntry(url, '') ? parseOtpAuthUri(url) : null;
     return pendingSetup !== null;
   },
 
