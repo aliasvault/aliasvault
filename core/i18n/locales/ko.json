@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "알 수 없는 오류가 발생했습니다. 다시 시도하세요.",
     "USERNAME_ALREADY_IN_USE": "이미 사용 중인 사용자 이름입니다.",
     "USERNAME_AVAILABLE": "사용 가능한 사용자 이름입니다.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "사용자 이름은 비워 두거나 공백만으로 작성할 수 없습니다.",
-    "USERNAME_INVALID_CHARACTERS": "사용자 이름이 올바르지 않습니다. 영문자 또는 숫자만 포함할 수 있습니다.",
-    "USERNAME_INVALID_EMAIL": "유효하지 않은 이메일 주소입니다.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "사용자 이름이 현재 사용자와 일치하지 않습니다.",
     "USERNAME_REQUIRED": "사용자 이름을 입력해야 합니다.",
     "USERNAME_TOO_LONG": "사용자 이름이 너무 깁니다. 40자를 초과할 수 없습니다.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "2단계 인증",
     "unavailable": "Unavailable",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "실행 취소",
     "updateApp": "Update app",
     "use": "사용",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Password must be at least {{minLength}} characters long.",
         "passwordsDoNotMatch": "새 비밀번호가 일치하지 않습니다.",
         "userNotAuthenticated": "사용자가 인증되지 않았습니다."
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "계정이 성공적으로 삭제되었습니다.",
