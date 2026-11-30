@@ -9,6 +9,9 @@
  * 2. Clicking "Save" adds the credential to the vault
  * 3. Clicking dismiss (X) does not add the credential
  * 4. Clicking "Never for this site" blocks future prompts for that domain
+ * 5. A rejected login, where the form stays on the page, does not prompt
+ * 6. An unanswered prompt comes back on the next page of the same site
+ * 7. A changed password for a saved login offers to update it
  */
 import fs from 'fs';
 import path from 'path';
@@ -186,8 +189,15 @@ async function submitLoginForm(page: Page, username: string, password: string): 
   // Click the submit button - this triggers the LoginDetector's button click handler
   await page.click('button[type="submit"]');
 
-  // Wait a bit for the login detector's debounce (100ms) and processing
+  // The test page removes the form 500ms after the click; the prompt follows once the form has stayed away.
   await page.waitForTimeout(300);
+}
+
+/**
+ * Helper to read the title of the visible save prompt.
+ */
+async function getSavePromptTitle(page: Page): Promise<string> {
+  return page.evaluate(() => document.querySelector('aliasvault-save-prompt')?.shadowRoot?.querySelector('.av-save-prompt__title')?.textContent ?? '');
 }
 
 /**
@@ -432,6 +442,73 @@ test.describe.serial('61. Save Login Prompt', () => {
     // Clean up - dismiss the prompt
     await clickSavePromptButton(testPage, '.av-save-prompt__btn--dismiss');
 
+    await testPage.close();
+  });
+
+  test('61.6 should NOT show prompt when the login is rejected and the form stays', async () => {
+    const testPage = await client.context.newPage();
+    await setupTestPageRoute(testPage, 'rejected-login-domain.com');
+    await testPage.goto('https://rejected-login-domain.com/login');
+    await testPage.waitForLoadState('networkidle');
+
+    await submitLoginForm(testPage, 'rejected@example.com', 'wrong-password');
+
+    // Longer than the time a successful login takes to prompt.
+    await testPage.waitForTimeout(5000);
+    expect(await isSavePromptVisible(testPage)).toBe(false);
+
+    await testPage.close();
+  });
+
+  test('61.7 should show the unanswered prompt again on the next page of the site', async () => {
+    const testPage = await client.context.newPage();
+    await setupTestPageRoute(testPage, 'persist-prompt-domain.com');
+    await testPage.goto('https://persist-prompt-domain.com/login');
+    await testPage.waitForLoadState('networkidle');
+
+    await submitLoginForm(testPage, 'persist@example.com', 'PersistPassword123!');
+    await waitForSavePrompt(testPage);
+
+    // A full page load on the same site, without a login form.
+    await testPage.goto('https://persist-prompt-domain.com/home?signed-in');
+    await waitForSavePrompt(testPage);
+
+    // Dismissing ends it: the next page load shows nothing.
+    await clickSavePromptButton(testPage, '.av-save-prompt__btn--dismiss');
+    await testPage.goto('https://persist-prompt-domain.com/account?signed-in');
+    await testPage.waitForTimeout(3000);
+    expect(await isSavePromptVisible(testPage)).toBe(false);
+
+    await testPage.close();
+  });
+
+  test('61.8 should offer to update the password of a saved login', async () => {
+    const testPage = await client.context.newPage();
+    await setupTestPageRoute(testPage, 'update-password-domain.com');
+    await testPage.goto('https://update-password-domain.com/login');
+    await testPage.waitForLoadState('networkidle');
+
+    await submitLoginForm(testPage, 'update@example.com', 'FirstPassword123!');
+    await waitForSavePrompt(testPage);
+    const saveTitle = await getSavePromptTitle(testPage);
+    await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
+    await testPage.waitForTimeout(2000);
+
+    // The same login again does not prompt.
+    await testPage.goto('https://update-password-domain.com/login');
+    await testPage.waitForLoadState('networkidle');
+    await submitLoginForm(testPage, 'update@example.com', 'FirstPassword123!');
+    await testPage.waitForTimeout(5000);
+    expect(await isSavePromptVisible(testPage)).toBe(false);
+
+    // The same login with another password offers an update.
+    await testPage.goto('https://update-password-domain.com/login');
+    await testPage.waitForLoadState('networkidle');
+    await submitLoginForm(testPage, 'update@example.com', 'SecondPassword123!');
+    await waitForSavePrompt(testPage);
+    expect(await getSavePromptTitle(testPage)).not.toBe(saveTitle);
+
+    await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
     await testPage.close();
   });
 });

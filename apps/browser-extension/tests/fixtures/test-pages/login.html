@@ -108,6 +108,11 @@
     <div id="statusMessage" class="status-message"></div>
   </form>
 
+  <div class="login-form" id="signedIn" style="display: none;">
+    <h1>Welcome</h1>
+    <p>You are signed in.</p>
+  </div>
+
   <script>
     /**
      * Simulates a realistic AJAX-based login flow.
@@ -137,15 +142,32 @@
 
       // Simulate async login request (like a real AJAX call)
       setTimeout(function() {
-        // Simulate successful login
-        submitBtn.textContent = 'Signed In';
-        statusMessage.textContent = 'Login successful! Redirecting...';
-        statusMessage.className = 'status-message success';
+        // The password "wrong-password" simulates a rejected login: the form stays, with an error.
+        if (password === 'wrong-password') {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In';
+          statusMessage.textContent = 'Invalid username or password';
+          statusMessage.className = 'status-message error';
+          return;
+        }
 
-        // In a real app, this would redirect or update the UI
-        // For testing, we just show success state
+        // A successful login replaces the form with the signed-in view, without changing the URL.
+        showSignedIn();
       }, 500);
     });
+
+    /**
+     * Replace the login form with the signed-in view, like a single-page app does after login.
+     */
+    function showSignedIn() {
+      document.getElementById('loginForm').remove();
+      document.getElementById('signedIn').style.display = 'block';
+    }
+
+    // Opening the page with ?signed-in shows the signed-in view right away, like a page visited after login.
+    if (location.search.indexOf('signed-in') !== -1) {
+      showSignedIn();
+    }
   </script>
 </body>
 </html>
