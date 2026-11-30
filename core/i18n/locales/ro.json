@@ -227,6 +227,7 @@
     "copiedShort": "Copiat!",
     "copyToClipboard": "Copiază în clipboard",
     "create": "Creează",
+    "createAsNewItem": "Create as new item",
     "credentials": "Date de autentificare",
     "customFields": "Câmpuri personalizate",
     "delete": "Șterge",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Deschide AliasVault pentru actualizare",
     "savePrompt": {
       "neverForThisSite": "Niciodată pentru acest site",
-      "title": "Salvează în AliasVault?"
+      "title": "Salvează în AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault este blocat.",
     "vaultUpgradeRequired": "Este necesară actualizarea seifului."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Acest passkey va fi șters atunci când salvați acest element.",
       "removeField": "Elimină câmpul",
       "savingVaultMessage": "Se salvează seiful...",
-      "serviceNamePlaceholder": "Ex: Facebook"
+      "serviceNamePlaceholder": "Ex: Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Câmp {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scanează codul QR",
     "secretKey": "Cheie secretă",
     "secretKeyPlaceholder": "Introdu cheia secretă (introducere manuală)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Dacă site-ul web oferă sau solicită 2FA pentru contul tău, copiază cheia secretă sau QR codul URI și inserează-l mai jos.",
     "viewer": {
       "noTotpCodesMessage": "Nu sunt disponibile coduri de autentificare cu doi factori"
