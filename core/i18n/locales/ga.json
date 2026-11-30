@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Tharla earráid anaithnid. Déan iarracht arís.",
     "USERNAME_ALREADY_IN_USE": "Tá an t-ainm úsáideora in úsáid cheana féin.",
     "USERNAME_AVAILABLE": "Tá ainm úsáideora ar fáil.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Ní féidir ainm úsáideora a bheith folamh ná spás bán.",
-    "USERNAME_INVALID_CHARACTERS": "Tá ainm úsáideora neamhbhailí, ní féidir ach litreacha nó digití a bheith ann.",
-    "USERNAME_INVALID_EMAIL": "Seoladh ríomhphoist neamhbhailí.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Ní hionann ainm úsáideora an úsáideora reatha.",
     "USERNAME_REQUIRED": "Tá ainm úsáideora ag teastáil.",
     "USERNAME_TOO_LONG": "Ainm úsáideora rófhada: ní féidir leis a bheith níos faide ná 40 carachtar.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Fíordheimhniú dhá fhachtóir",
     "unavailable": "Gan a bheith ar fáil",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Cuir ar ceal",
     "updateApp": "Nuashonraigh an aip",
     "use": "Úsáid",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Caithfidh an focal faire a bheith ar a laghad {{minLength}} carachtar ar fad.",
         "passwordsDoNotMatch": "Ní hionann na pasfhocail nua",
         "userNotAuthenticated": "Níl an t-úsáideoir fíordheimhnithe"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Scriosadh an cuntas go rathúil",
