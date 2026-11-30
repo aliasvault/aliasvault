@@ -107,6 +107,22 @@ export default function ItemsLayout(): React.ReactNode {
             }}
           />
           <Stack.Screen
+            name="totp-setup"
+            options={{
+              title: t('totp.addCode'),
+              presentation: Platform.OS === 'ios' ? 'modal' : 'card',
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
+            name="totp-setup-search"
+            options={{
+              title: t('totp.addCode'),
+              presentation: Platform.OS === 'ios' ? 'modal' : 'card',
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
             name="autofill-url-added"
             options={{
               title: t('items.autofillUrlAdded.title'),
