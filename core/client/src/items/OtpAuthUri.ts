@@ -22,12 +22,18 @@ export type OtpAuthUri = {
   period: number;
 };
 
+/** The scheme prefix of every otpauth URI, as a QR code scanner or link handler filters on it. */
+export const OTPAUTH_URI_PREFIX = 'otpauth://';
+
+/** The prefix of the TOTP URIs the vault can store. */
+const TOTP_URI_PREFIX = `${OTPAUTH_URI_PREFIX}totp/`;
+
 /**
  * Whether the input is an `otpauth://totp/` URI rather than a bare secret (scheme compared case-insensitively).
  * @param input - The secret or URI
  */
 export function isOtpAuthUri(input: string): boolean {
-  return input.trim().toLowerCase().startsWith('otpauth://totp/');
+  return input.trim().toLowerCase().startsWith(TOTP_URI_PREFIX);
 }
 
 /**
@@ -38,12 +44,11 @@ export function isOtpAuthUri(input: string): boolean {
  */
 export function parseOtpAuthUri(uri: string): OtpAuthUri | null {
   const trimmed = uri.trim();
-  const prefix = 'otpauth://totp/';
   if (!isOtpAuthUri(trimmed)) {
     return null;
   }
 
-  const rest = trimmed.slice(prefix.length);
+  const rest = trimmed.slice(TOTP_URI_PREFIX.length);
   const queryIdx = rest.indexOf('?');
   const labelEncoded = queryIdx >= 0 ? rest.slice(0, queryIdx) : rest;
   const queryString = queryIdx >= 0 ? rest.slice(queryIdx + 1) : '';
@@ -104,7 +109,7 @@ export function buildOtpAuthUri(label: string, secretKey: string, issuer: string
   const digits = normalizeTotpDigits(parameters?.Digits);
   const period = normalizeTotpPeriod(parameters?.Period);
 
-  let uri = `otpauth://totp/${label}?secret=${secretKey}&issuer=${encodeURIComponent(issuer)}`;
+  let uri = `${TOTP_URI_PREFIX}${label}?secret=${secretKey}&issuer=${encodeURIComponent(issuer)}`;
   if (algorithm !== TOTP_DEFAULT_ALGORITHM) {
     uri += `&algorithm=${algorithm}`;
   }

@@ -1,9 +1,11 @@
 import { MobileLoginProtocol } from '@aliasvault/client/auth/MobileLoginProtocol';
+import { OTPAUTH_URI_PREFIX } from '@aliasvault/client/items/OtpAuthUri';
 import { router } from 'expo-router';
 import { useEffect, useCallback, useRef } from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 
 import { MobileLoginScanHandoff } from '@/utils/MobileLoginScanHandoff';
+import { TotpSetupHandoff } from '@/utils/TotpSetupHandoff';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useHeaderInset } from '@/hooks/useHeaderInset';
@@ -19,7 +21,7 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
  * Prefixes the native scanner accepts. Future actions get their own prefix here, e.g.
  * 'aliasvault://open/passkey-auth/' or 'aliasvault://open/share-credential/'.
  */
-const QR_CODE_PREFIXES = [MobileLoginProtocol.QR_PREFIX];
+const QR_CODE_PREFIXES = [MobileLoginProtocol.QR_PREFIX, OTPAUTH_URI_PREFIX];
 
 /**
  * General QR code scanner screen for AliasVault.
@@ -36,6 +38,18 @@ export default function QRScannerScreen() : React.ReactNode {
    * params.
    */
   const handleQRCodeScanned = useCallback((data: string) : void => {
+    // A 2FA setup code goes to the same screen a 2FA link from outside the app opens, on top of the items list.
+    if (TotpSetupHandoff.isSetupLink(data)) {
+      if (!TotpSetupHandoff.set(data)) {
+        showAlert(t('common.error'), t('totp.errors.scanFailed'), () => router.back());
+        return;
+      }
+      router.back();
+      router.navigate('/(tabs)/items');
+      setTimeout(() => router.push('/(tabs)/items/totp-setup'), 0);
+      return;
+    }
+
     const mobileLoginRequest = MobileLoginProtocol.parseQrPayload(data);
     if (!mobileLoginRequest) {
       showAlert(t('common.error'), t('common.errors.unknownErrorTryAgain'), () => router.back());

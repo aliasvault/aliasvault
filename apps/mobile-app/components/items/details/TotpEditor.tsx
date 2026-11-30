@@ -13,7 +13,7 @@ import { useDialog } from '@/context/DialogContext';
 import { useColors } from '@/hooks/useColorScheme';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 import type { TotpCode } from '@aliasvault/models/vault';
-import { buildOtpAuthUri, hasCustomTotpParameters, otpAuthDisplayName, parseOtpAuthUri, resolveTotpEntry, totpAdvancedValues, totpParametersFrom, type TotpAdvancedValues } from '@aliasvault/client/items/OtpAuthUri';
+import { OTPAUTH_URI_PREFIX, buildOtpAuthUri, hasCustomTotpParameters, otpAuthDisplayName, parseOtpAuthUri, resolveTotpEntry, totpAdvancedValues, totpParametersFrom, type TotpAdvancedValues } from '@aliasvault/client/items/OtpAuthUri';
 
 type TotpFormData = {
   name: string;
@@ -111,7 +111,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
 
     try {
       // Scan QR code with otpauth:// prefix filter
-      const scannedData = await NativeVaultManager.scanQRCode(['otpauth://'], t('totp.scanQrCode'));
+      const scannedData = await NativeVaultManager.scanQRCode([OTPAUTH_URI_PREFIX], t('totp.scanQrCode'));
 
       if (scannedData) {
         // Parse the otpauth:// URL
