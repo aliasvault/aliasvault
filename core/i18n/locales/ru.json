@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Произошла неизвестная ошибка. Пожалуйста, попробуйте снова.",
     "USERNAME_ALREADY_IN_USE": "Имя пользователя уже используется.",
     "USERNAME_AVAILABLE": "Имя пользователя доступно.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Имя пользователя не может быть пустым или содержать пробелы.",
-    "USERNAME_INVALID_CHARACTERS": "Имя пользователя неверно, может содержать только буквы или цифры.",
-    "USERNAME_INVALID_EMAIL": "Неверный адрес электронной почты.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Имя пользователя не совпадает с текущим пользователем.",
     "USERNAME_REQUIRED": "Требуется ввести имя пользователя.",
     "USERNAME_TOO_LONG": "Имя пользователя слишком длинное: не может превышать 40 символов.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Двухфакторная аутентификация",
     "unavailable": "Недоступно",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Отменить",
     "updateApp": "Обновить приложение",
     "use": "Использовать",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Пароль должен содержать от {{minLength}} символов.",
         "passwordsDoNotMatch": "Новые пароли не совпадают",
         "userNotAuthenticated": "Пользователь не авторизован"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Аккаунт успешно удален",
