@@ -39,8 +39,8 @@
     },
     "devDependencies": {
         "@types/node": "^22.13.10",
-        "@typescript-eslint/eslint-plugin": "^8.65.0",
-        "@typescript-eslint/parser": "^8.65.0",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
+        "@typescript-eslint/parser": "^8.74.0",
         "eslint": "^9.39.5",
         "eslint-import-resolver-typescript": "^4.4.3",
         "eslint-plugin-import": "^2.31.0",
@@ -48,10 +48,5 @@
         "globals": "^16.5.0",
         "typescript": "^5.6.3",
         "vitest": "^5.1.0"
-    },
-    "overrides": {
-        "@typescript-eslint/typescript-estree": {
-            "minimatch": "^11.0.4"
-        }
     }
 }

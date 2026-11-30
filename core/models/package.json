@@ -28,16 +28,11 @@
     ],
     "license": "AGPL-3.0",
     "devDependencies": {
-        "@typescript-eslint/eslint-plugin": "^8.21.0",
-        "@typescript-eslint/parser": "^8.21.0",
+        "@typescript-eslint/eslint-plugin": "^8.74.0",
+        "@typescript-eslint/parser": "^8.74.0",
         "eslint": "^9.19.0",
         "tsup": "^8.4.0",
         "typescript": "^5.3.3",
         "vitest": "^5.1.0"
-    },
-    "overrides": {
-        "@typescript-eslint/typescript-estree": {
-            "minimatch": "^11.0.4"
-        }
     }
 }

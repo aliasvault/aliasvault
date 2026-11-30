@@ -108,9 +108,6 @@
   },
   "overrides": {
     "react-dom": "19.3.0",
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.4"
-    },
     "glob": "^14.0.3",
     "@expo/fingerprint": {
       "minimatch": "^11.0.4"

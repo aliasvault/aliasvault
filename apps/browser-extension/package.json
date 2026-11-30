@@ -64,8 +64,8 @@
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "@types/yup": "^0.29.14",
-    "@typescript-eslint/eslint-plugin": "^8.65.0",
-    "@typescript-eslint/parser": "^8.65.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "@vitest/coverage-v8": "^5.1.0",
     "@webext-core/isolated-element": "^1.1.5",
     "@wxt-dev/module-react": "^1.2.2",
@@ -83,10 +83,5 @@
     "vite": "^8.0.0",
     "vite-plugin-static-copy": "^3.4.0",
     "wxt": "^0.21.3"
-  },
-  "overrides": {
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.4"
-    }
   }
 }
