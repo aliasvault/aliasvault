@@ -227,6 +227,7 @@
     "copiedShort": "Скопійовано!",
     "copyToClipboard": "Копіювати до буфера обміну",
     "create": "Створити",
+    "createAsNewItem": "Create as new item",
     "credentials": "Облікові дані",
     "customFields": "Custom Fields",
     "delete": "Видалити",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Відкрити AliasVault для покращення",
     "savePrompt": {
       "neverForThisSite": "Never for this site",
-      "title": "Save to AliasVault?"
+      "title": "Save to AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault заблоковано.",
     "vaultUpgradeRequired": "Потрібне оновлення сховища."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "Remove field",
       "savingVaultMessage": "Збереження сховища...",
-      "serviceNamePlaceholder": "Наприклад, Facebook"
+      "serviceNamePlaceholder": "Наприклад, Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Field {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scan QR Code",
     "secretKey": "Секретний ключ",
     "secretKeyPlaceholder": "Введіть секретний ключ (ручне введення)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Якщо вебсайт пропонує або вимагає двофакторну аутентифікацію для вашого облікового запису, скопіюйте секретний ключ або QR-код URI та вставте його нижче.",
     "viewer": {
       "noTotpCodesMessage": "Немає доступних кодів двофакторної автентифікації"
