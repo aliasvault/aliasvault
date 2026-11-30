@@ -1,6 +1,7 @@
 services:
   certbot:
     image: certbot/certbot
+    restart: always
     volumes:
       - ./certificates/letsencrypt:/etc/letsencrypt:rw
       - ./certificates/letsencrypt/www:/var/www/certbot:rw
