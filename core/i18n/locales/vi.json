@@ -92,6 +92,7 @@
       "credentialsRequired": "Username and password are required",
       "enterPassword": "Please enter your password",
       "httpError": "Lỗi HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Không thể thực hiện yêu cầu mạng. Vui lòng kiểm tra kết nối Internet của bạn và thử lại.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
