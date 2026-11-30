@@ -123,7 +123,6 @@ export function ItemFilterMenu({
     separator: {
       backgroundColor: colors.accentBorder,
       height: 1,
-      marginVertical: 4,
     },
     itemWithBadge: {
       alignItems: 'center',
