@@ -92,6 +92,7 @@
       "credentialsRequired": "사용자 이름과 비밀번호를 입력해야 합니다.",
       "enterPassword": "비밀번호를 입력하세요.",
       "httpError": "HTTP 오류: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "네트워크 요청에 실패했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
