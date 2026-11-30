@@ -17,7 +17,7 @@ export type TotpCodePreview = {
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
 import type { SharingActionResponse } from '@/entrypoints/background/VaultMessageHandler';
 
-import type { CapturedLogin, PendingLoginPrompt, PendingLoginPromptResponse } from '@/utils/loginDetector';
+import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginDetector';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
 import type { AutofillConfirmAnswer, AutofillConfirmation } from '@/utils/types/messaging/AutofillConfirmation';
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
@@ -123,7 +123,7 @@ export interface IExtensionMessageProtocol {
   SET_AUTO_LOCK_TIMEOUT(data: number): boolean;
   SET_CLIPBOARD_CLEAR_TIMEOUT(data: number): boolean;
   SHOW_SAVE_PROMPT(data: PendingLoginPrompt): void;
-  STAGE_LOGIN_CAPTURE(data: CapturedLogin): void;
+  STAGE_LOGIN_CAPTURE(data: StagedLogin): void;
   START_VAULT_SYNC(): BoolResponse;
   STORE_ENCRYPTED_VAULT(data: { transferId: string; index: number; chunk: string; commit?: VaultBlobStoreOptions }): { success: boolean; mutationSequence: number } | null;
   STORE_ACCOUNT_KEY(data: string): BoolResponse;

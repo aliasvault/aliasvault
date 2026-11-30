@@ -24,6 +24,8 @@ export type PendingLogin = {
   url: string;
   domain: string;
   suggestedName: string;
+  /** The vault item that filled the username, which may be saved for another site. */
+  filledItem: ItemRef | null;
   /** The host of the tab's top page at capture, which differs from `domain` for a login inside an iframe. */
   tabDomain: string;
   /** The frame the login was captured in. */

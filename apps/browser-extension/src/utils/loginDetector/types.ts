@@ -2,6 +2,8 @@
  * Types for login detection and credential saving functionality.
  */
 
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+
 /**
  * Login credentials captured from a page. Username or password may be empty for one step of a multi-step login.
  */
@@ -14,6 +16,11 @@ export type CapturedLogin = {
   suggestedName: string;
   submitted: boolean;
 };
+
+/**
+ * A captured login as the content script reports it, with the vault item that filled its username, if any.
+ */
+export type StagedLogin = CapturedLogin & { filledItem: ItemRef | null };
 
 /**
  * Callback type for login capture events.

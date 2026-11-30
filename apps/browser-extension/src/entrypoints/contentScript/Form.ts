@@ -27,14 +27,14 @@ let popupDebounceTime = 0;
  */
 const clickValidator = ClickValidator.getInstance();
 
-/** Usernames and emails (lowercase) filled from the vault into this page, so submitting one does not offer to save it as a new login. */
-const filledFromVault = new Set<string>();
+/** Items filled from the vault into this page, by their username or email (lowercase), so a submitted login is compared with its item. */
+const filledFromVault = new Map<string, ItemRef>();
 
 /**
- * Whether `username` was filled from the vault into this page.
+ * The vault item that filled `username` into this page, if any.
  */
-export function isFilledFromVault(username: string): boolean {
-  return filledFromVault.has(username.toLowerCase());
+export function getFilledVaultItem(username: string): ItemRef | null {
+  return filledFromVault.get(username.toLowerCase()) ?? null;
 }
 
 /**
@@ -121,7 +121,7 @@ export async function fillItem(item: ItemRef, input: HTMLInputElement, confirm =
     filled = true;
     for (const value of [response.credential.Username, response.credential.Alias?.Email]) {
       if (value) {
-        filledFromVault.add(value.toLowerCase());
+        filledFromVault.set(value.toLowerCase(), item);
       }
     }
     return response.credential;

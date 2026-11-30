@@ -970,31 +970,37 @@ async function itemIsOnDomain(item: Item, domain: string, rootDomain: string): P
 }
 
 /**
- * Compare a captured login with the vault. Without a username, only a domain with exactly one login can be matched.
- * @param login - The domain, username and password that were captured.
+ * Compare a captured login with the vault items on its domain and the item that filled it.
+ * @param login - The domain, username and password that were captured, and the vault item that filled the username.
  */
-export async function classifyCapturedLogin(login: { domain: string; username: string; password: string }): Promise<CapturedLoginMatch> {
+export async function classifyCapturedLogin(login: { domain: string; username: string; password: string; filledItem: ItemRef | null }): Promise<CapturedLoginMatch> {
   const sqliteClient = await createVaultSqliteClient();
   const domain = login.domain.toLowerCase();
   const username = login.username.toLowerCase();
   const rootDomain = await extractRootDomain(domain);
+  /**
+   * Whether `item` is the one that filled the login.
+   */
+  const isFilledItem = (item: Item): boolean => login.filledItem !== null && isSameItem(item, login.filledItem);
 
-  const onDomain: Item[] = [];
+  const candidates: Item[] = [];
   for (const item of sqliteClient.items.getAll()) {
-    if (await itemIsOnDomain(item, domain, rootDomain)) {
-      onDomain.push(item);
+    if (isFilledItem(item) || await itemIsOnDomain(item, domain, rootDomain)) {
+      candidates.push(item);
     }
   }
 
   const sameUser = username
-    ? onDomain.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
-    : (onDomain.length === 1 ? onDomain : []);
+    ? candidates.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
+    : (candidates.length === 1 ? candidates : []);
 
   if (sameUser.some(item => getFieldValue(item, FieldKey.LoginPassword) === login.password)) {
     return { kind: 'none' };
   }
-  if (sameUser.length > 0) {
-    return { kind: 'update', item: { Id: sameUser[0].Id, ManifestId: sameUser[0].ManifestId }, itemName: sameUser[0].Name ?? '' };
+
+  const target = sameUser.find(isFilledItem) ?? sameUser[0];
+  if (target) {
+    return { kind: 'update', item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '' };
   }
   return username ? { kind: 'new' } : { kind: 'none' };
 }

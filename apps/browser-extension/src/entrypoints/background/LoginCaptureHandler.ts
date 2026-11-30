@@ -11,7 +11,7 @@ import { classifyCapturedLogin, handleCheckAuthStatus, handleGetEncryptionKey, s
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
-import type { CapturedLogin, PendingLoginPromptResponse } from '@/utils/loginDetector';
+import type { PendingLoginPromptResponse, StagedLogin } from '@/utils/loginDetector';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
 
@@ -81,7 +81,7 @@ async function deliver(login: PendingLogin, sender: LoginCaptureSender, response
  * @param login - The captured login, or the same login with `submitted` false to withdraw the submission.
  * @param sender - The frame that captured it.
  */
-export function handleStageLoginCapture(login: CapturedLogin, sender: LoginCaptureSender): Promise<void> {
+export function handleStageLoginCapture(login: StagedLogin, sender: LoginCaptureSender): Promise<void> {
   return serialized(async () => {
     const domain = login.domain.toLowerCase();
     if (!sender.frameHost || !await isRelatedDomain(domain, sender.frameHost)) {
@@ -98,6 +98,7 @@ export function handleStageLoginCapture(login: CapturedLogin, sender: LoginCaptu
     const sameAccount = !prior || !login.username || !prior.username || prior.username === login.username;
     const username = login.username || prior?.username || '';
     const password = login.password || (sameAccount ? prior?.password ?? '' : '');
+    const filledItem = login.filledItem ?? (prior?.username === username ? prior.filledItem ?? null : null);
     const unchanged = prior !== null && prior.username === username && prior.password === password;
 
     if (!login.submitted) {
@@ -119,6 +120,7 @@ export function handleStageLoginCapture(login: CapturedLogin, sender: LoginCaptu
       url: login.url,
       domain,
       suggestedName: login.suggestedName,
+      filledItem,
       tabDomain: sender.tabHost ?? domain,
       frameId: sender.frameId,
       submittedAt: Date.now(),
