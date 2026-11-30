@@ -1,4 +1,4 @@
-import { urlsOf } from '@aliasvault/client/items/MergeSuggestions';
+import { urlsOf } from '@aliasvault/client/items/SimilarItems';
 import React from 'react';
 
 import type { Item } from '@aliasvault/models/vault';

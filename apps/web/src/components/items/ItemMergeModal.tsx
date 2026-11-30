@@ -2,7 +2,7 @@ import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { mergeBlocker } from '@aliasvault/client/items/ItemMerge';
-import { suggestMergeCandidates } from '@aliasvault/client/items/MergeSuggestions';
+import { findSimilarItems } from '@aliasvault/client/items/SimilarItems';
 import { getItemAccountLabel } from '@aliasvault/models/vault';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +69,7 @@ const ItemMergeModal: React.FC<ItemMergeModalProps> = ({ item: ref, onClose, onM
   const resolvable = useMemo(() => (item ? [item, ...candidates] : []), [item, candidates]);
   const urlDomains = useUrlDomains(resolvable);
 
-  const suggested = useMemo(() => (item && urlDomains ? suggestMergeCandidates(item, candidates, url => urlDomains.get(url) ?? null) : null), [item, candidates, urlDomains]);
+  const suggested = useMemo(() => (item && urlDomains ? findSimilarItems(item, candidates, url => urlDomains.get(url) ?? null) : null), [item, candidates, urlDomains]);
   const results = useMemo(() => (search ? applySearchFilter(candidates, search) : []), [candidates, search]);
   const pair = useMemo((): [ItemRef, ItemRef] | null => (item && other ? [item, other] : null), [item, other]);
 
