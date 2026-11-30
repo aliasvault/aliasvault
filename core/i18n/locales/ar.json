@@ -227,6 +227,7 @@
     "copiedShort": "تم النسخ!",
     "copyToClipboard": "نسخ إلى الحافظة",
     "create": "إنشاء",
+    "createAsNewItem": "Create as new item",
     "credentials": "بيانات الاعتماد",
     "customFields": "حقول مخصصة",
     "delete": "حذف",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "افتح AliasVault للترقية",
     "savePrompt": {
       "neverForThisSite": "أبدًا لهذا الموقع",
-      "title": "حفظ في AliasVault؟"
+      "title": "حفظ في AliasVault؟",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault مقفل.",
     "vaultUpgradeRequired": "ترقية الخزنة مطلوبة."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "سيتم حذف مفتاح المرور هذا عند حفظ هذا العنصر.",
       "removeField": "إزالة الحقل",
       "savingVaultMessage": "جارٍ حفظ الخزنة...",
-      "serviceNamePlaceholder": "مثال: Facebook"
+      "serviceNamePlaceholder": "مثال: Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "الحقل {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "مسح رمز QR",
     "secretKey": "المفتاح السري",
     "secretKeyPlaceholder": "أدخل المفتاح السري (إدخال يدوي)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "إذا كان الموقع يعرض 2FA لحسابك أو يتطلبها، انسخ المفتاح السري أو رابط رمز QR والصقه أدناه.",
     "viewer": {
       "noTotpCodesMessage": "لا توجد رموز مصادقة ثنائية متاحة"
