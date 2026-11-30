@@ -3,8 +3,6 @@ import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, type Sty
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { RobustPressable } from '@/components/ui/RobustPressable';
-
 type SearchFieldProps = {
   placeholder: string;
   value?: string;
@@ -70,12 +68,12 @@ export function SearchField({ placeholder, value = '', onChangeText, onPress, au
 
   if (onPress) {
     return (
-      <RobustPressable style={[styles.container, style]} onPress={onPress} testID={testID} accessibilityLabel={placeholder}>
+      <TouchableOpacity style={[styles.container, style]} onPress={onPress} activeOpacity={0.6} hitSlop={8} testID={testID} accessibilityRole="button" accessibilityLabel={placeholder}>
         {icon}
-        <View style={[styles.input, styles.placeholderOnly]}>
+        <View style={[styles.input, styles.placeholderOnly]} pointerEvents="none">
           <Text style={styles.placeholderText} numberOfLines={1}>{placeholder}</Text>
         </View>
-      </RobustPressable>
+      </TouchableOpacity>
     );
   }
 
