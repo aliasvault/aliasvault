@@ -130,7 +130,7 @@ AliasVault is licensed under the GNU Affero General Public License v3.0 (AGPLv3)
 
 ## 7. Community guidelines
 
-We love hearing from the community, and want to keep issues useful for everyone who follows them. Please keep the following in mind, in addition to the [Code of Conduct](CODE_OF_CONDUCT.md):
+We love hearing from the community, and want to keep our GitHub issues useful for everyone who follows them. When opening or commenting on GitHub issues, please keep the following in mind, in addition to the [Code of Conduct](CODE_OF_CONDUCT.md):
 
 - **Show support with a reaction.** If an issue matters to you, add a 👍 reaction to its first post. This helps us see which requests are most wanted, without sending a notification to everyone subscribed to the issue.
 - **Comment to add something new.** Comments are most helpful when they add information, such as a use case, details about your setup or steps to reproduce a bug.
