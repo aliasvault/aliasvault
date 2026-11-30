@@ -1376,7 +1376,7 @@ body {
   flex-direction: column;
   gap: 12px;
   padding: 16px 16px 14px;
-  background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+  background: #111827;
   border: 1px solid #374151;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
@@ -1410,58 +1410,94 @@ body {
   color: #f8f9fa;
 }
 
-/* One box with a row for the item name and a row for the username and password, sharing the same inner padding. */
+/* The fields in a section box, as the item edit view shows them. */
 .av-save-prompt__fields {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+}
+
+.av-save-prompt__label {
+  color: #d1d5db;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.av-save-prompt__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
+}
+
+.av-save-prompt__logo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
   border: 1px solid #4b5563;
   border-radius: 6px;
-  overflow: hidden;
+  background: #374151;
+  box-sizing: border-box;
+}
+
+.av-save-prompt__logo img,
+.av-save-prompt__logo svg {
+  width: 22px;
+  height: 22px;
+  border-radius: 17%;
+  object-fit: contain;
+}
+
+.av-save-prompt__service-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #374151;
+  color: #f8f9fa;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.av-save-prompt__fields:focus-within {
+.av-save-prompt__service-input:focus {
   border-color: #d68338;
   box-shadow: 0 0 0 2px rgba(214, 131, 56, 0.2);
 }
 
-.av-save-prompt__credentials {
+/* The account and site the login is saved for, as context rather than fields, like the details line of the autofill popup. */
+.av-save-prompt__meta {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 8px 12px;
-  border-top: 1px solid #4b5563;
-}
-
-.av-save-prompt__service-input {
-  width: 100%;
-  padding: 8px 12px;
-  border: none;
-  background: #374151;
-  color: #f8f9fa;
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.av-save-prompt__username {
-  flex: 1;
+  gap: 6px;
   min-width: 0;
   color: #9ca3af;
-  font-size: 13px;
+  font-size: 12px;
+}
+
+.av-save-prompt__meta-text {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.av-save-prompt__password {
-  color: #6b7280;
-  font-size: 13px;
-  font-family: monospace;
-  letter-spacing: 1px;
+/* A long host is cut at the start, so its registrable domain at the end stays readable. */
+.av-save-prompt__domain {
+  direction: rtl;
+  text-align: left;
 }
 
 .av-save-prompt__actions {
@@ -1514,26 +1550,28 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  margin: -6px -8px -6px 0;
   padding: 6px;
   background: transparent;
-  color: #6b7280;
+  color: #9ca3af;
 }
 
 .av-save-prompt__btn--dismiss:hover {
   background: #374151;
-  color: #9ca3af;
+  color: #e5e7eb;
 }
 
 .av-save-prompt__btn--dismiss svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .av-save-prompt__item-name {
-  padding: 8px 12px;
+  flex: 1;
+  min-width: 0;
   color: #f3f4f6;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

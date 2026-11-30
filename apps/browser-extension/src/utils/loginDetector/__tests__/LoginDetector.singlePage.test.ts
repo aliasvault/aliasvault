@@ -40,10 +40,28 @@ describe('LoginDetector single-page logins', () => {
     `);
     detector = page.detector;
 
+    page.document.getElementById('password')?.dispatchEvent(new page.window.Event('input', { bubbles: true }));
     page.document.getElementById('login')?.dispatchEvent(new page.window.Event('click', { bubbles: true }));
 
     expect(page.callback).toHaveBeenCalledTimes(1);
     expect(page.callback.mock.calls[0][0]).toMatchObject({ username: 'user@example.com', password: 'secret', submitted: true });
+  });
+
+  it('should not search the page on a click outside a form before a password is typed', () => {
+    const page = setup(`
+      <div>
+        <input type="email" id="email" name="email" value="user@example.com">
+        <input type="password" id="password" value="secret">
+        <div role="button" id="login">Log in</div>
+      </div>
+    `);
+    detector = page.detector;
+    const querySpy = vi.spyOn(page.document, 'querySelectorAll');
+
+    page.document.getElementById('login')?.dispatchEvent(new page.window.Event('click', { bubbles: true }));
+
+    expect(page.callback).not.toHaveBeenCalled();
+    expect(querySpy).not.toHaveBeenCalled();
   });
 
   it('should capture when Enter is pressed in an input', () => {

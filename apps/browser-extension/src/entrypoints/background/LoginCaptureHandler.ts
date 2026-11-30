@@ -156,6 +156,7 @@ async function commit(login: PendingLogin, tabId: number): Promise<PendingLogin 
       username: login.username,
       name: match.kind === 'update' ? match.itemName : login.suggestedName,
       domain: login.domain,
+      logo: match.logo,
       dismissAt: Date.now() + PROMPT_DISMISS_MS,
       dismissAfterMs: PROMPT_DISMISS_MS,
     },

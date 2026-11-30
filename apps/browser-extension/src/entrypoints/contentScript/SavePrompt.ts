@@ -3,12 +3,15 @@
  * It stays until the user answers: the background decides on every page load whether it is shown again.
  */
 
-import { uiIconSvg } from '@aliasvault/models/icons';
+import { ItemTypeIconSvgs, uiIconSvg } from '@aliasvault/models/icons';
 
 import { getLogoMarkSvg } from '@/utils/constants/logo';
 import type { PendingLoginPrompt, SavePromptOptions } from '@/utils/loginDetector';
+import { ClickValidator } from '@/utils/security/ClickValidator';
 
 import { t } from '@/i18n/StandaloneI18n';
+
+const clickValidator = ClickValidator.getInstance();
 
 /** Reference to the current save prompt element */
 let currentPrompt: HTMLElement | null = null;
@@ -85,16 +88,24 @@ export function isSavePromptVisible(): boolean {
  */
 async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
   const isUpdate = prompt.kind === 'update';
-  const [title, saveText, neverText, dismissText] = await Promise.all([
+  const [title, saveText, neverText, dismissText, nameLabel] = await Promise.all([
     t(isUpdate ? 'content.savePrompt.updateTitle' : 'content.savePrompt.title'),
     t('common.save'),
     t('content.savePrompt.neverForThisSite'),
     t('common.dismiss'),
+    t('items.itemName'),
   ]);
 
+  // Only the name can be changed here, so only the name is a labelled field; the account and site are shown as context.
   const name = isUpdate
     ? `<span class="av-save-prompt__item-name">${escapeHtml(prompt.name)}</span>`
-    : `<input type="text" class="av-save-prompt__service-input" value="${escapeHtml(prompt.name)}" />`;
+    : `<input type="text" id="av-save-prompt-name" class="av-save-prompt__service-input" value="${escapeHtml(prompt.name)}" />`;
+  const username = prompt.username
+    ? `<span class="av-save-prompt__meta-text">${escapeHtml(prompt.username)}</span><span aria-hidden="true">·</span>`
+    : '';
+
+  // Only a logo the vault already holds, which is the one saving attaches; a new domain gets its favicon from the server on save.
+  const logo = prompt.logo ? `<img src="${escapeHtml(prompt.logo)}" alt="">` : ItemTypeIconSvgs.placeholder;
 
   return `
     <div class="av-save-prompt__content">
@@ -104,14 +115,18 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
         </div>
         <div class="av-save-prompt__title">${escapeHtml(title)}</div>
         <button class="av-save-prompt__btn av-save-prompt__btn--dismiss" aria-label="${escapeHtml(dismissText)}">
-          ${uiIconSvg('x', { width: '16', height: '16' })}
+          ${uiIconSvg('x', { width: '20', height: '20' })}
         </button>
       </div>
       <div class="av-save-prompt__fields">
-        ${name}
-        <div class="av-save-prompt__credentials">
-          <span class="av-save-prompt__username">${escapeHtml(prompt.username)}</span>
-          <span class="av-save-prompt__password">${'•'.repeat(12)}</span>
+        ${isUpdate ? '' : `<label class="av-save-prompt__label" for="av-save-prompt-name">${escapeHtml(nameLabel)}</label>`}
+        <div class="av-save-prompt__name-row">
+          <div class="av-save-prompt__logo">${logo}</div>
+          ${name}
+        </div>
+        <div class="av-save-prompt__meta">
+          ${username}
+          <span class="av-save-prompt__meta-text av-save-prompt__domain"><bdi>${escapeHtml(prompt.domain)}</bdi></span>
         </div>
       </div>
       <span class="av-save-prompt__error" role="alert"></span>
@@ -130,6 +145,11 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
  * Set up event listeners for the prompt buttons.
  */
 function setupEventListeners(prompt: HTMLElement, options: SavePromptOptions): void {
+  const logo = prompt.querySelector<HTMLElement>('.av-save-prompt__logo');
+  logo?.querySelector('img')?.addEventListener('error', () => {
+    logo.innerHTML = ItemTypeIconSvgs.placeholder;
+  });
+
   const saveBtn = prompt.querySelector<HTMLButtonElement>('.av-save-prompt__btn--save');
   const serviceInput = prompt.querySelector<HTMLInputElement>('.av-save-prompt__service-input');
   const errorText = prompt.querySelector<HTMLElement>('.av-save-prompt__error');
@@ -172,12 +192,12 @@ function setupEventListeners(prompt: HTMLElement, options: SavePromptOptions): v
     countdown.addEventListener('animationend', dismiss);
   }
 
-  saveBtn?.addEventListener('click', () => void save());
-  prompt.querySelector('.av-save-prompt__btn--dismiss')?.addEventListener('click', dismiss);
-  prompt.querySelector('.av-save-prompt__btn--never')?.addEventListener('click', () => {
+  onVerifiedClick(saveBtn, () => void save());
+  onVerifiedClick(prompt.querySelector<HTMLElement>('.av-save-prompt__btn--never'), () => {
     removeSavePrompt();
     options.onNeverSave();
   });
+  prompt.querySelector('.av-save-prompt__btn--dismiss')?.addEventListener('click', dismiss);
 
   prompt.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -186,6 +206,24 @@ function setupEventListeners(prompt: HTMLElement, options: SavePromptOptions): v
     } else if (e.key === 'Enter' && e.target === serviceInput) {
       e.preventDefault();
       void save();
+    }
+  });
+}
+
+/**
+ * Run `action` on a click only when the button was visible and uncovered, as the autofill popup does.
+ */
+function onVerifiedClick(button: HTMLElement | null, action: () => void): void {
+  if (!button) {
+    return;
+  }
+
+  clickValidator.trackVisibility(button);
+  button.addEventListener('click', (e: MouseEvent) => {
+    if (clickValidator.verifyClick(e, button) === 'allowed') {
+      action();
+    } else {
+      console.warn('[AliasVault Security] Blocked a save prompt click that the page may have hidden');
     }
   });
 }

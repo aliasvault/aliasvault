@@ -76,8 +76,7 @@ async function waitForSavePrompt(page: Page, timeout: number = 10000): Promise<v
   const startTime = Date.now();
   while (Date.now() - startTime < timeout) {
     if (await isSavePromptVisible(page)) {
-      // Give it a moment to fully render
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(600);
       return;
     }
     await page.waitForTimeout(200);

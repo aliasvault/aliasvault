@@ -19,6 +19,9 @@ const PAGE_LOAD_TIMEOUT_MS = 4000;
 /** Extra time after loading for a page that renders its login form from script. */
 const PAGE_SETTLE_MS = 400;
 
+/** The longest wait for the document's body. */
+const BODY_WAIT_MAX_MS = 10000;
+
 /**
  * What the content script entry point provides.
  */
@@ -30,12 +33,14 @@ type LoginCaptureHost = {
 };
 
 /**
- * Wait until the document has a body.
+ * Wait until the document has a body. False for a document still without one once parsed (XML, SVG) or after BODY_WAIT_MAX_MS.
  */
-async function waitForBody(): Promise<void> {
-  while (!document.body) {
+async function waitForBody(): Promise<boolean> {
+  const deadline = Date.now() + BODY_WAIT_MAX_MS;
+  while (!document.body && document.readyState === 'loading' && Date.now() < deadline) {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
+  return document.body !== null;
 }
 
 /**
@@ -68,7 +73,8 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
     if (response.hide) {
       removeSavePrompt();
     }
-    if (!response.prompt) {
+    // The prompt is mounted on the body, which a restored prompt can arrive before.
+    if (!response.prompt || !await waitForBody()) {
       return;
     }
 
@@ -127,15 +133,14 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
     void sendMessage('GET_PENDING_LOGIN_PROMPT').then(apply).catch(error => logFailure('[AliasVault] Error restoring the save prompt', error));
   }
 
-  await waitForBody();
-  if (host.isInvalid()) {
+  if (!await waitForBody() || host.isInvalid()) {
     return;
   }
 
   const detector = new LoginDetector(document);
   let lastLogin: CapturedLogin | null = null;
 
-  const watcher = new LoginFormWatcher(() => detector.hasVisiblePasswordField(), {
+  const watcher = new LoginFormWatcher(document, () => detector.hasVisiblePasswordField(), {
     /**
      * The login form left the page, so the login succeeded.
      */
