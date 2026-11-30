@@ -56,7 +56,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
 
   /** Compose the className for a row, applying the active-state highlight. */
   const itemRowClass = (selected: boolean) : string =>
-    `w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
+    `w-full text-left px-4 py-2.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
       selected
         ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
         : 'text-gray-700 dark:text-gray-300'
@@ -98,8 +98,8 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
             className="fixed inset-0 z-10"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute left-0 top-full mt-1 w-72 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 z-20">
-            <div className="py-1">
+          <div className="absolute left-0 top-full mt-1 w-72 overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 z-20">
+            <div>
               <div className="relative">
                 <button
                   onClick={() => handleSelectFilter(ItemFilter.All)}
@@ -122,7 +122,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
                   </button>
                 )}
               </div>
-              <div className="border-t border-gray-200 dark:border-gray-700 my-1" />
+              <div className="border-t border-gray-200 dark:border-gray-700" />
               {ITEM_TYPE_OPTIONS.map((option) => {
                 const selected = isItemTypeFilter(activeFilter as ItemFilterType) && activeFilter === option.type;
                 return (
@@ -138,7 +138,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
                   </button>
                 );
               })}
-              <div className="border-t border-gray-200 dark:border-gray-700 my-1" />
+              <div className="border-t border-gray-200 dark:border-gray-700" />
               <button
                 onClick={() => handleSelectFilter(ItemFilter.Passkeys)}
                 className={itemRowClass(activeFilter === ItemFilter.Passkeys)}
@@ -157,7 +157,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
               >
                 {t('items.filters.totp')}
               </button>
-              <div className="border-t border-gray-200 dark:border-gray-700 my-1" />
+              <div className="border-t border-gray-200 dark:border-gray-700" />
               <button
                 onClick={handleSelectRecentlyDeleted}
                 className={`${itemRowClass(activeFilter === 'deleted')} flex items-center justify-between`}

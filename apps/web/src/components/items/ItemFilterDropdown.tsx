@@ -76,8 +76,8 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
       {titleActions}
 
       {isOpen && (
-        <div ref={menuRef} className="absolute left-0 top-full z-40 mt-2 w-56 origin-top-left rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-700">
-          <div className="py-1">
+        <div ref={menuRef} className="absolute left-0 top-full z-40 mt-2 w-56 origin-top-left overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-700">
+          <div>
             <div className={`flex items-center justify-between px-4 py-2 ${isActive(ItemFilter.All) ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}>
               <button onClick={() => pickFilter(ItemFilter.All)} className={`text-left text-sm hover:text-gray-900 dark:hover:text-white ${isActive(ItemFilter.All) ? 'text-primary-600 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`}>
                 {t('items.title')}
@@ -91,7 +91,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
                 </button>
               )}
             </div>
-            <div className="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+            <div className="border-t border-gray-200 dark:border-gray-600"></div>
 
             <button onClick={() => pickFilter(ItemFilter.Login)} className={rowClass(ItemFilter.Login, true)}>
               <Icon name="key" className={iconClass(ItemFilter.Login)} />
@@ -110,7 +110,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
               {t('itemTypes.secureNote')}
             </button>
 
-            <div className="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+            <div className="border-t border-gray-200 dark:border-gray-600"></div>
 
             <button onClick={() => pickFilter(ItemFilter.Passkeys)} className={rowClass(ItemFilter.Passkeys, false)}>
               {t('common.passkeys')}
@@ -122,7 +122,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
               {t('items.filters.totp')}
             </button>
 
-            <div className="border-t border-gray-200 dark:border-gray-600 my-1"></div>
+            <div className="border-t border-gray-200 dark:border-gray-600"></div>
 
             <button onClick={() => {
               setIsOpen(false); onSelectRecentlyDeleted(); 
