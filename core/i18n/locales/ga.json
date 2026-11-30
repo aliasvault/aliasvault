@@ -227,6 +227,7 @@
     "copiedShort": "Cóipeáilte!",
     "copyToClipboard": "Cóipeáil chuig an ghearrthaisce",
     "create": "Cruthaigh",
+    "createAsNewItem": "Create as new item",
     "credentials": "Dintiúir",
     "customFields": "Réimsí Saincheaptha",
     "delete": "Scrios",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Oscail AliasVault le huasghrádú",
     "savePrompt": {
       "neverForThisSite": "Choíche don suíomh seo",
-      "title": "Sábháil chuig AliasVault?"
+      "title": "Sábháil chuig AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "Tá AliasVault faoi ghlas.",
     "vaultUpgradeRequired": "Tá uasghrádú ar an cruinneachán ag teastáil."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Scriosfar an eochair phas seo nuair a shábhálfaidh tú an mhír seo.",
       "removeField": "Bain réimse",
       "savingVaultMessage": "Ag sábháil an cruinneachán...",
-      "serviceNamePlaceholder": "M.sh. Facebook"
+      "serviceNamePlaceholder": "M.sh. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Réimse {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Scanáil Cód QR",
     "secretKey": "Eochair Rúnda",
     "secretKeyPlaceholder": "Cuir isteach eochair rúnda (iontráil láimhe)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Má thairgeann an suíomh Gréasáin 2FA do do chuntas nó má éilíonn sé é, cóipeáil an eochair rúnda nó an cód QR URI agus greamaigh thíos é.",
     "viewer": {
       "noTotpCodesMessage": "Níl aon chóid fíordheimhnitheora dhá fhachtóir ar fáil"
