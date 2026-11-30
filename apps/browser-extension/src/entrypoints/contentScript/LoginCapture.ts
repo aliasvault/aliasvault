@@ -3,7 +3,7 @@
  * to the background, and shows the prompt the background decides on. Runs in every frame, the prompt only in the top frame.
  */
 
-import { isFilledFromVault } from '@/entrypoints/contentScript/Form';
+import { getFilledVaultItem } from '@/entrypoints/contentScript/Form';
 import { removeSavePrompt, showSavePrompt } from '@/entrypoints/contentScript/SavePrompt';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -109,11 +109,11 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
   };
 
   /**
-   * Hand a captured login to the background.
+   * Hand a captured login to the background, with the vault item that filled its username.
    */
   const stage = async (login: CapturedLogin): Promise<void> => {
     try {
-      await sendMessage('STAGE_LOGIN_CAPTURE', login);
+      await sendMessage('STAGE_LOGIN_CAPTURE', { ...login, filledItem: login.username ? getFilledVaultItem(login.username) : null });
     } catch (error) {
       logFailure('[AliasVault] Error storing a captured login', error);
     }
@@ -160,8 +160,7 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
   });
 
   detector.onLoginCapture((login) => {
-    // A login filled from the vault is already saved, even when its URL list does not include this website.
-    if (host.isInvalid() || isFilledFromVault(login.username)) {
+    if (host.isInvalid()) {
       return;
     }
 

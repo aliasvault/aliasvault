@@ -5,4 +5,4 @@
 
 export { LoginDetector } from './LoginDetector';
 export { LoginFormWatcher } from './LoginFormWatcher';
-export type { CapturedLogin, LoginCaptureCallback, PendingLoginPrompt, PendingLoginPromptResponse, SavePromptOptions } from './types';
+export type { CapturedLogin, LoginCaptureCallback, PendingLoginPrompt, PendingLoginPromptResponse, SavePromptOptions, StagedLogin } from './types';
