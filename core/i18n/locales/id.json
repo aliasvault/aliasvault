@@ -227,6 +227,7 @@
     "copiedShort": "Tersalin!",
     "copyToClipboard": "Salin ke papan klip",
     "create": "Buat",
+    "createAsNewItem": "Create as new item",
     "credentials": "Kredensial",
     "customFields": "Kolom khusus",
     "delete": "Hapus",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Buka AliasVault untuk memperbarui",
     "savePrompt": {
       "neverForThisSite": "Jangan pernah untuk situs ini",
-      "title": "Simpan ke AliasVault?"
+      "title": "Simpan ke AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault terkunci.",
     "vaultUpgradeRequired": "Pembaruan berkas diperlukan."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Kunci akses ini akan dihapus saat Anda menyimpan item ini.",
       "removeField": "Hapus kolom",
       "savingVaultMessage": "Menyimpan brankas...",
-      "serviceNamePlaceholder": "Misalnya, Facebook"
+      "serviceNamePlaceholder": "Misalnya, Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Kolom {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Pindai Kode QR",
     "secretKey": "Kunci rahasia",
     "secretKeyPlaceholder": "Masukkan kunci rahasia (pengisian manual)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Jika situs web tersebut menawarkan atau mewajibkan 2FA untuk akun Anda, salin kunci rahasia atau URI kode QR, lalu tempelkan di bawah ini.",
     "viewer": {
       "noTotpCodesMessage": "Kode Autentikasi dua langkah tidak tersedia"
