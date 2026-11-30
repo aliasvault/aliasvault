@@ -1,0 +1,6 @@
+- Merge duplicate items into one
+- Improved save password to vault prompt
+- Sort items by last used or last modified
+- Download emails as .eml files
+- Add custom HTTP headers option for self-hosted servers
+- Fix autofill styling in certain browsers
