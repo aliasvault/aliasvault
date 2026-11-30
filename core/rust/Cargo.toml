@@ -46,7 +46,7 @@ sha2 = "0.10"
 rand = { version = "0.10", features = ["std", "std_rng"] }
 num-bigint = "0.4"
 subtle = "2.5"
-getrandom = { version = "0.4", features = ["wasm_js"] }
+getrandom = { version = "0.4", features = ["wasm_js", "sys_rng"] }
 
 # Argon2 password hashing
 argon2 = { version = "0.5", features = ["zeroize"] }
@@ -62,10 +62,10 @@ sha1 = "0.10"
 
 # AES-256-GCM (vault blobs, key wrapping) and RSA-OAEP-SHA256 (manifest key grants)
 aes-gcm = "0.10"
-rsa = { version = "0.9", features = ["sha2"] }
+# PKCS#1 v1.5 (used by RS256 passkeys)
+rsa = { version = "0.10", features = ["pkcs1v15"] }
 # ECDSA P-256 (ES256 passkeys)
 p256 = { version = "0.14", default-features = false, features = ["alloc", "ecdsa", "getrandom", "pkcs8", "std"] }
-rand_core06 = { package = "rand_core", version = "0.6", features = ["getrandom"] }
 
 # Wipes key material from memory on drop
 zeroize = { version = "1.8", features = ["derive"] }
@@ -101,10 +101,8 @@ imagesize = { version = "0.15", optional = true }
 # Ed25519 account signing keys, and imported Ed25519 passkeys (PKCS#8)
 ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize", "pkcs8"] }
 
-# rsa 0.9 pulls rand 0.8 / getrandom 0.2, which only builds for wasm32-unknown-unknown with its "js" feature.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom02 = { package = "getrandom", version = "0.2", features = ["js"] }
-# rusqlite's wasm SQLite needs host functions (clock, sleep, entropy, localtime); this feature provides them via wasm-bindgen.
 sqlite-wasm-rs = { version = "0.6", features = ["wasm-bindgen"] }
 
 # Binary for generating Swift/Kotlin bindings

@@ -1,12 +1,13 @@
+use ed25519_dalek::pkcs8::EncodePrivateKey as _;
 use p256::ecdsa::signature::Verifier;
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::elliptic_curve::Generate;
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey};
 use p256::Sec1Point;
-use rsa::pkcs8::EncodePrivateKey as _;
 use serde_json::Value;
 
 use crate::common::encoding::{base64url_decode, hex_decode};
+use crate::common::rng::SysRng;
 use crate::crypto::jwk::{rsa_private_to_jwk, rsa_public_to_jwk};
 use crate::passkey::keys::{generate, private_key_jwk_to_pkcs8, sign};
 use crate::passkey::{ed25519_seed_to_jwk_pair, get_assertion, p256_scalar_to_jwk_pair, pkcs8_to_jwk_pair, ALG_ES256};
@@ -64,7 +65,7 @@ fn a_scalar_with_dropped_leading_zero_bytes_is_still_a_valid_key() {
 
 #[test]
 fn an_imported_rsa_key_is_stored_as_the_jwk_the_authenticator_writes() {
-    let key = rsa::RsaPrivateKey::new(&mut rand_core06::OsRng, 2048).unwrap();
+    let key = rsa::PrivateKey::new(&mut SysRng, 2048).unwrap();
     let pair = pkcs8_to_jwk_pair(key.to_pkcs8_der().unwrap().as_bytes()).unwrap();
     assert_eq!(pair.private_key_jwk, rsa_private_to_jwk(&key, None).unwrap());
     assert_eq!(pair.public_key_jwk, rsa_public_to_jwk(&key.to_public_key(), None).unwrap());
@@ -142,7 +143,7 @@ fn an_ed25519_key_needs_a_32_byte_seed_and_the_ed25519_curve() {
 
 #[test]
 fn stored_keys_round_trip_through_pkcs8() {
-    let rsa_key = rsa::RsaPrivateKey::new(&mut rand_core06::OsRng, 2048).unwrap();
+    let rsa_key = rsa::PrivateKey::new(&mut SysRng, 2048).unwrap();
     let stored = [generate(ALG_ES256).unwrap().private_key_jwk.clone(), rsa_private_to_jwk(&rsa_key, None).unwrap(), ed25519_seed_to_jwk_pair(&[9u8; 32]).unwrap().private_key_jwk.clone()];
     for private_key_jwk in stored {
         let der = private_key_jwk_to_pkcs8(&private_key_jwk).unwrap();

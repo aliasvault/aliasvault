@@ -3,6 +3,9 @@
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 
+/// The operating system's CSPRNG as a `rand_core` RNG, for the `rsa` crate's key generation, padding and blinding.
+pub(crate) use getrandom::SysRng;
+
 /// Fill a buffer from the operating system's CSPRNG.
 pub(crate) fn fill_random(dest: &mut [u8]) {
     getrandom::fill(dest).expect("the OS CSPRNG is unavailable");

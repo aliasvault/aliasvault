@@ -3,11 +3,6 @@
     "nuget": [],
     "cargo": [
         {
-            "id": "RUSTSEC-2023-0071",
-            "package": "rsa",
-            "reason": "No patched release exists. The Marvin timing attack needs an attacker who can observe many decryption timings, such as over a network. RSA decryption runs client-side only, and decrypt_blinded reduces (but does not remove) the leak. Recheck when rsa 0.10 is stable."
-        },
-        {
             "id": "RUSTSEC-2026-0374",
             "package": "basic-toml",
             "reason": "Unmaintained notice, no vulnerability. Bindings generation only, via uniffi_bindgen (askama templates); not compiled into the app libraries. Recheck on the next uniffi upgrade."

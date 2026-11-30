@@ -1,22 +1,21 @@
 //! Passkey key pairs: generation, conversion of keys imported from other providers, the JWK text they are stored as,
 //! their COSE public key, and signing.
 
+use ed25519_dalek::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _};
 use ed25519_dalek::Signer as _;
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
 use p256::elliptic_curve::Generate;
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey, EncodePublicKey};
-use rsa::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _, EncodePublicKey as _};
 use rsa::traits::PublicKeyParts;
-use rsa::{Pkcs1v15Sign, RsaPrivateKey};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 use super::cbor;
 use super::{ALG_ES256, ALG_RS256};
 use crate::common::encoding::{base64url_decode, base64url_encode};
 use crate::common::error::{VaultError, VaultResult};
+use crate::common::rng::SysRng;
 use crate::crypto::jwk::{rsa_private_from_jwk, rsa_private_to_jwk, rsa_public_to_jwk};
 
 const RSA_MODULUS_BITS: usize = 2048;
@@ -69,8 +68,7 @@ pub(super) fn sign(private_key_jwk: &str, data: &[u8]) -> VaultResult<Vec<u8>> {
     match jwk.kty.as_str() {
         "RSA" => {
             let key = rsa_private_from_jwk(private_key_jwk)?;
-            let digest = Sha256::digest(data);
-            key.sign(Pkcs1v15Sign::new::<Sha256>(), &digest).map_err(|e| VaultError::General(format!("RS256 signing failed: {e}")))
+            key.pkcs1v15_sign::<rsa::sha2::Sha256>(data).map_err(|e| VaultError::General(format!("RS256 signing failed: {e}")))
         }
         // A JWK without kty is an EC key, as the authenticators have always read it.
         "EC" | "" => {
@@ -97,7 +95,7 @@ pub fn pkcs8_to_jwk_pair(der: &[u8]) -> VaultResult<JwkPair> {
     if let Ok(key) = ed25519_dalek::SigningKey::from_pkcs8_der(der) {
         return ed25519_jwk_pair(&key);
     }
-    if let Ok(key) = RsaPrivateKey::from_pkcs8_der(der) {
+    if let Ok(key) = rsa::PrivateKey::from_pkcs8_der(der) {
         return Ok(JwkPair { public_key_jwk: rsa_public_to_jwk(&key.to_public_key(), None)?, private_key_jwk: rsa_private_to_jwk(&key, None)? });
     }
     Err(VaultError::General("The passkey key is not a PKCS#8 P-256, Ed25519 or RSA private key".to_string()))
@@ -154,8 +152,8 @@ fn generate_es256() -> VaultResult<GeneratedKey> {
 }
 
 fn generate_rs256() -> VaultResult<GeneratedKey> {
-    let key = RsaPrivateKey::new(&mut rand_core06::OsRng, RSA_MODULUS_BITS).map_err(|e| VaultError::General(format!("RSA key generation failed: {e}")))?;
-    let (n, e) = (key.n().to_bytes_be(), key.e().to_bytes_be());
+    let key = rsa::PrivateKey::new(&mut SysRng, RSA_MODULUS_BITS).map_err(|e| VaultError::General(format!("RSA key generation failed: {e}")))?;
+    let (n, e) = (key.n_bytes(), key.e_bytes());
 
     // COSE_Key RSA (RFC 8230): {1: 3 (kty RSA), 3: -257 (alg RS256), -1: n, -2: e}
     let cose_public_key = cbor::map(&[(cbor::int(1), cbor::int(3)), (cbor::int(3), cbor::int(ALG_RS256)), (cbor::int(-1), cbor::bytes(&n)), (cbor::int(-2), cbor::bytes(&e))]);

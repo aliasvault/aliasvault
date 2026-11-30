@@ -3,9 +3,8 @@ mod keys;
 use p256::ecdsa::signature::Verifier;
 use p256::ecdsa::{Signature, VerifyingKey};
 use p256::Sec1Point;
-use rsa::{BigUint, Pkcs1v15Sign, RsaPublicKey};
+use rsa::{BoxedUint, PublicKey as RsaPublicKey};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 
 use super::*;
 use crate::common::encoding::{base64url_decode, base64url_encode, hex_decode, hex_encode_lower};
@@ -76,12 +75,12 @@ fn rs256_registration_and_assertion_round_trip() {
     let cose = &created.authenticator_data[71..];
     assert_eq!(&cose[..9], &[0xa4, 0x01, 0x03, 0x03, 0x39, 0x01, 0x00, 0x20, 0x59]);
     assert_eq!(&cose[9..11], &(n.len() as u16).to_be_bytes());
+    assert_eq!(&cose[11 + n.len()..], &[0x21, 0x43, 0x01, 0x00, 0x01], "e is 65537 in its minimal three bytes");
 
     let assertion = get_assertion("example.com", &CLIENT_DATA_HASH, &created.private_key_jwk, true, None, None).unwrap();
-    let public = RsaPublicKey::new(BigUint::from_bytes_be(&n), BigUint::from_bytes_be(&e)).unwrap();
+    let public = RsaPublicKey::new(BoxedUint::from_be_slice_vartime(&n), BoxedUint::from_be_slice_vartime(&e)).unwrap();
     assert_eq!(<RsaPublicKey as rsa::pkcs8::DecodePublicKey>::from_public_key_der(&created.public_key_spki).unwrap(), public);
-    let digest = Sha256::digest(signed_bytes(&assertion.authenticator_data));
-    public.verify(Pkcs1v15Sign::new::<Sha256>(), &digest, &assertion.signature).unwrap();
+    public.pkcs1v15_verify::<rsa::sha2::Sha256>(&signed_bytes(&assertion.authenticator_data), &assertion.signature).unwrap();
 }
 
 #[test]
