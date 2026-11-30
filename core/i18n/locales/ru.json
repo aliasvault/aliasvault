@@ -227,6 +227,7 @@
     "copiedShort": "Скопировано!",
     "copyToClipboard": "Скопировать в буфер обмена",
     "create": "Создать",
+    "createAsNewItem": "Create as new item",
     "credentials": "Учетные записи",
     "customFields": "Пользовательские поля",
     "delete": "Удалить",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Откройте AliasVault для обновления",
     "savePrompt": {
       "neverForThisSite": "Никогда для этого сайта",
-      "title": "Сохранить в AliasVault?"
+      "title": "Сохранить в AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault заблокирован.",
     "vaultUpgradeRequired": "Требуется обновление хранилища."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Этот ключ доступа будет удален после сохранения записи.",
       "removeField": "Удалить поле",
       "savingVaultMessage": "Сохранение хранилища...",
-      "serviceNamePlaceholder": "Например, Facebook"
+      "serviceNamePlaceholder": "Например, Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Поле {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Отсканировать QR-код",
     "secretKey": "Секретный ключ",
     "secretKeyPlaceholder": "Введите секретный ключ (ввод вручную)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Если веб-сайт предлагает или требует 2FA для вашей учетной записи, скопируйте секретный ключ или URI QR-кода и вставьте его ниже.",
     "viewer": {
       "noTotpCodesMessage": "Двухфакторные коды аутентификации недоступны"
