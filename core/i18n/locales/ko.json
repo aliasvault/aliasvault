@@ -227,6 +227,7 @@
     "copiedShort": "복사되었습니다!",
     "copyToClipboard": "클립보드에 복사",
     "create": "생성",
+    "createAsNewItem": "Create as new item",
     "credentials": "로그인 정보",
     "customFields": "맞춤 필드",
     "delete": "삭제",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "업그레이드하려면 AliasVault 열기",
     "savePrompt": {
       "neverForThisSite": "이 사이트에서는 묻지 않음",
-      "title": "AliasVault에 저장하시겠습니까?"
+      "title": "AliasVault에 저장하시겠습니까?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault가 잠겨 있습니다.",
     "vaultUpgradeRequired": "보관함 업그레이드가 필요합니다."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "이 항목을 저장할 때 패스키가 삭제됩니다.",
       "removeField": "필드 제거",
       "savingVaultMessage": "보관함 저장 중...",
-      "serviceNamePlaceholder": "예: Facebook"
+      "serviceNamePlaceholder": "예: Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "필드 {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "QR 코드 스캔",
     "secretKey": "보안 비밀 키",
     "secretKeyPlaceholder": "보안 비밀 키 입력 (직접 입력)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "웹사이트에서 계정에 2단계 인증을 제공하거나 요구하는 경우, 보안 비밀 키 또는 QR 코드 URI를 복사하여 아래에 붙여넣으세요.",
     "viewer": {
       "noTotpCodesMessage": "사용 가능한 2단계 인증기 코드가 없습니다"
