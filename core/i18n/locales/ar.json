@@ -92,6 +92,7 @@
       "credentialsRequired": "اسم المستخدم وكلمة المرور مطلوبان",
       "enterPassword": "يرجى إدخال كلمة المرور",
       "httpError": "خطأ HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "تعذّر طلب الشبكة. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
       "selfHostedServerUnreachable": "تعذّر الوصول إلى خادم AliasVault الخاص بك على {{apiUrl}}. يرجى التحقق من أن رابط الخادم صحيح، وأن الخادم يمكن الوصول إليه، وأن شهادة SSL الخاصة به صالحة.",
       "serverCertificateNotTrusted": "تعذّر إنشاء اتصال آمن بخادم AliasVault: شهادة SSL الخاصة به غير صالحة أو غير موثوق بها على هذا الجهاز. إذا كان خادمك يستخدم شهادة موقعة ذاتيًا، فقم بتثبيت تلك الشهادة والوثوق بها على هذا الجهاز أولًا."
