@@ -6,7 +6,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, type ListRenderItem } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
 
 import type { DisplayItem } from '@/utils/DisplayItem';
 import { itemRoute } from '@/utils/ItemRoute';
@@ -18,6 +18,7 @@ import { ItemMergeForm } from '@/components/items/ItemMergeForm';
 import { ItemPickerRow } from '@/components/items/ItemPickerRow';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
+import { SearchField } from '@/components/ui/SearchField';
 import { useDb } from '@/context/DbContext';
 
 type MergeParams = { manifestId: string; id: string; otherManifestId?: string; otherId?: string };
@@ -118,35 +119,8 @@ export default function ItemMergeScreen(): React.ReactNode {
       paddingBottom: 32,
       paddingTop: 16,
     },
-    searchClearButton: {
-      padding: 4,
-      position: 'absolute',
-      right: 8,
-      top: 4,
-    },
-    searchClearText: {
-      color: colors.textMuted,
-      fontSize: 20,
-    },
     searchContainer: {
       marginBottom: 16,
-    },
-    searchIcon: {
-      left: 12,
-      position: 'absolute',
-      top: 11,
-      zIndex: 1,
-    },
-    searchInput: {
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      height: 40,
-      paddingLeft: 40,
-      paddingRight: Platform.OS === 'android' ? 40 : 12,
     },
     sectionTitle: {
       color: colors.textMuted,
@@ -215,25 +189,7 @@ export default function ItemMergeScreen(): React.ReactNode {
               </View>
               <Text style={styles.arrowLabel}>{t('items.merge.mergeWith')}</Text>
             </View>
-            <View style={styles.searchContainer}>
-              <MaterialIcons name="search" size={20} color={colors.textMuted} style={styles.searchIcon} />
-              <TextInput
-                style={styles.searchInput}
-                placeholder={t('items.searchPlaceholder')}
-                placeholderTextColor={colors.textMuted}
-                value={search}
-                autoCorrect={false}
-                autoCapitalize="none"
-                onChangeText={setSearch}
-                clearButtonMode={Platform.OS === 'ios' ? 'while-editing' : 'never'}
-                testID="merge-search"
-              />
-              {Platform.OS === 'android' && search.length > 0 && (
-                <TouchableOpacity style={styles.searchClearButton} onPress={() => setSearch('')} testID="merge-clear-search">
-                  <Text style={styles.searchClearText}>×</Text>
-                </TouchableOpacity>
-              )}
-            </View>
+            <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={search} onChangeText={setSearch} testID="merge-search" clearTestID="merge-clear-search" />
             {renderListHeading()}
           </>
         )}

@@ -11,7 +11,7 @@ import { Stack } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Platform, View, Text, TextInput, TouchableOpacity, RefreshControl, FlatList } from 'react-native';
+import { StyleSheet, Platform, View, Text, TouchableOpacity, RefreshControl, FlatList } from 'react-native';
 import { toast } from 'sonner-native';
 
 import type { DisplayItem } from '@/utils/DisplayItem';
@@ -55,6 +55,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { ScreenToolbar } from '@/components/ui/ScreenToolbar';
+import { SearchField } from '@/components/ui/SearchField';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
@@ -558,34 +559,7 @@ export default function FolderViewScreen(): React.ReactNode {
     },
     // Search styles
     searchContainer: {
-      position: 'relative',
-    },
-    searchIcon: {
-      left: 12,
-      position: 'absolute',
-      top: 11,
-      zIndex: 1,
-    },
-    searchInput: {
-      backgroundColor: colors.accentBackground,
-      borderRadius: 8,
-      color: colors.text,
-      fontSize: 16,
-      height: 40,
-      lineHeight: 20,
       marginBottom: 16,
-      paddingLeft: 40,
-      paddingRight: Platform.OS === 'android' ? 40 : 12,
-    },
-    clearButton: {
-      padding: 4,
-      position: 'absolute',
-      right: 8,
-      top: 4,
-    },
-    clearButtonText: {
-      color: colors.textMuted,
-      fontSize: 20,
     },
     // Header row styles
     headerRow: {
@@ -927,34 +901,7 @@ export default function FolderViewScreen(): React.ReactNode {
         )}
 
         {/* Search input */}
-        <ThemedView style={styles.searchContainer}>
-          <MaterialIcons
-            name="search"
-            size={20}
-            color={colors.textMuted}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('items.searchPlaceholder')}
-            placeholderTextColor={colors.textMuted}
-            value={searchQuery}
-            autoCorrect={false}
-            autoCapitalize="none"
-            multiline={false}
-            numberOfLines={1}
-            onChangeText={setSearchQuery}
-            clearButtonMode={Platform.OS === 'ios' ? 'while-editing' : 'never'}
-          />
-          {Platform.OS === 'android' && searchQuery.length > 0 && (
-            <TouchableOpacity
-              style={styles.clearButton}
-              onPress={() => setSearchQuery('')}
-            >
-              <ThemedText style={styles.clearButtonText}>×</ThemedText>
-            </TouchableOpacity>
-          )}
-        </ThemedView>
+        <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} />
       </ThemedView>
     );
   }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, hasRail, showFilterMenu, filteredItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);

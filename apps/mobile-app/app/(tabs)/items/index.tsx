@@ -8,7 +8,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from 'expo-router';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, Platform, Animated, TextInput, TouchableOpacity, View, RefreshControl, type FlatList } from 'react-native';
+import { StyleSheet, Text, Platform, Animated, TouchableOpacity, View, RefreshControl, type FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DisplayItem } from '@/utils/DisplayItem';
@@ -51,6 +51,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { AndroidHeader } from '@/components/ui/AndroidHeader';
 import { CollapsibleHeader, useCollapsibleHeaderHeight, useCollapsibleHeaderScroll } from '@/components/ui/CollapsibleHeader';
+import { SearchField } from '@/components/ui/SearchField';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { TAB_TITLE_TEXT_STYLE } from '@/components/ui/TitleContainer';
 import { TwoPaneRoot } from '@/components/ui/TwoPaneLayout';
@@ -599,35 +600,8 @@ export function ItemsScreen(): React.ReactNode {
     },
     // Search styles
     searchContainer: {
-      position: 'relative',
-      marginTop: 12,
-    },
-    searchIcon: {
-      left: 12,
-      position: 'absolute',
-      top: 11,
-      zIndex: 1,
-    },
-    searchInput: {
-      backgroundColor: colors.accentBackground,
-      borderRadius: 8,
-      color: colors.text,
-      fontSize: 16,
-      height: 40,
-      lineHeight: 20,
       marginBottom: 16,
-      paddingLeft: 40,
-      paddingRight: Platform.OS === 'android' ? 40 : 12,
-    },
-    clearButton: {
-      padding: 4,
-      position: 'absolute',
-      right: 8,
-      top: 4,
-    },
-    clearButtonText: {
-      color: colors.textMuted,
-      fontSize: 20,
+      marginTop: 12,
     },
     // Empty state styles
     emptyContainer: {
@@ -727,36 +701,7 @@ export function ItemsScreen(): React.ReactNode {
         )}
 
         {/* Search input */}
-        <ThemedView style={styles.searchContainer}>
-          <MaterialIcons
-            name="search"
-            size={20}
-            color={colors.textMuted}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('items.searchPlaceholder')}
-            placeholderTextColor={colors.textMuted}
-            value={searchQuery}
-            autoCorrect={false}
-            autoCapitalize="none"
-            multiline={false}
-            numberOfLines={1}
-            onChangeText={setSearchQuery}
-            clearButtonMode={Platform.OS === 'ios' ? 'while-editing' : 'never'}
-            testID="search-input"
-          />
-          {Platform.OS === 'android' && searchQuery.length > 0 && (
-            <TouchableOpacity
-              style={styles.clearButton}
-              onPress={() => setSearchQuery('')}
-              testID="clear-search-button"
-            >
-              <ThemedText style={styles.clearButtonText}>×</ThemedText>
-            </TouchableOpacity>
-          )}
-        </ThemedView>
+        <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} testID="search-input" clearTestID="clear-search-button" />
 
         {/* Folder pills (shown below search when not searching and showing folder items) */}
         {!searchQuery && showFolderItems && (

@@ -10,7 +10,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Platform, StyleSheet, TextInput, TouchableOpacity, View, type ListRenderItem } from 'react-native';
+import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { toast } from 'sonner-native';
 
 import type { DisplayItem } from '@/utils/DisplayItem';
@@ -24,6 +24,7 @@ import { ThemedSafeAreaView } from '@/components/themed/ThemedSafeAreaView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { SearchField } from '@/components/ui/SearchField';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 
@@ -262,36 +263,8 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
     listContent: {
       paddingBottom: 32,
     },
-    searchClearButton: {
-      padding: 4,
-      position: 'absolute',
-      right: 8,
-      top: 4,
-    },
-    searchClearText: {
-      color: colors.textMuted,
-      fontSize: 20,
-    },
     searchContainer: {
       marginTop: 12,
-      position: 'relative',
-    },
-    searchIcon: {
-      left: 12,
-      position: 'absolute',
-      top: 11,
-      zIndex: 1,
-    },
-    searchInput: {
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      height: 40,
-      paddingLeft: 40,
-      paddingRight: Platform.OS === 'android' ? 40 : 12,
     },
   });
 
@@ -333,34 +306,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
           {t('items.autofillLinkExisting.intro', { target: decodedAppInfo })}
         </ThemedText>
 
-        <View style={styles.searchContainer}>
-          <MaterialIcons
-            name="search"
-            size={20}
-            color={colors.textMuted}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={t('items.searchPlaceholder')}
-            placeholderTextColor={colors.textMuted}
-            value={searchQuery}
-            autoCorrect={false}
-            autoCapitalize="none"
-            onChangeText={setSearchQuery}
-            clearButtonMode={Platform.OS === 'ios' ? 'while-editing' : 'never'}
-            testID="autofill-link-search"
-          />
-          {Platform.OS === 'android' && searchQuery.length > 0 && (
-            <TouchableOpacity
-              style={styles.searchClearButton}
-              onPress={() => setSearchQuery('')}
-              testID="autofill-link-clear-search"
-            >
-              <ThemedText style={styles.searchClearText}>×</ThemedText>
-            </TouchableOpacity>
-          )}
-        </View>
+        <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} testID="autofill-link-search" clearTestID="autofill-link-clear-search" />
       </ThemedView>
 
       <FlatList
