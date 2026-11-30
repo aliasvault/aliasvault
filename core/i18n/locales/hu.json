@@ -227,6 +227,7 @@
     "copiedShort": "Másolva!",
     "copyToClipboard": "Másolás vágólapra",
     "create": "Létrehozás",
+    "createAsNewItem": "Create as new item",
     "credentials": "Bejegyzések",
     "customFields": "Egyedi mezők",
     "delete": "Törlés",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "A frissítéshez nyissa meg az AliasVault-ot",
     "savePrompt": {
       "neverForThisSite": "Ehhez az oldlhoz soha",
-      "title": "Mentés az AliasVault-ba?"
+      "title": "Mentés az AliasVault-ba?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "Az AliasVault le van zárva.",
     "vaultUpgradeRequired": "Széf frissítés szükséges."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Ez az azonosítókulcs törlésre kerül ha menti az elemet.",
       "removeField": "Mező eltávolítása",
       "savingVaultMessage": "Széf mentése...",
-      "serviceNamePlaceholder": "pl: Facebook"
+      "serviceNamePlaceholder": "pl: Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "{{number}}. mező"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "QR kód beolvasása",
     "secretKey": "Titkos kulcs",
     "secretKeyPlaceholder": "Titkos kulcs megadása (kézi)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Ha a weboldalhoz elérhető vagy szükséges kétfaktoros kód, másolja a titkos kulcsot vagy QR kód URI-t és illessze be lent.",
     "viewer": {
       "noTotpCodesMessage": "Nincs elérhető kétlépcsős kód"
