@@ -1,9 +1,7 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
-import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { mergeBlocker } from '@aliasvault/client/items/ItemMerge';
 import { suggestMergeCandidates } from '@aliasvault/client/items/MergeSuggestions';
-import { getItemAccountLabel } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -16,82 +14,13 @@ import { itemRoute } from '@/utils/ItemRoute';
 import { useColors } from '@/hooks/useColorScheme';
 import { useUrlDomains } from '@/hooks/useUrlDomains';
 
-import { ItemIcon } from '@/components/items/ItemIcon';
 import { ItemMergeForm } from '@/components/items/ItemMergeForm';
-import { ItemUrlLine } from '@/components/items/ItemUrlLine';
+import { ItemPickerRow } from '@/components/items/ItemPickerRow';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
-import { RobustPressable } from '@/components/ui/RobustPressable';
 import { useDb } from '@/context/DbContext';
 
 type MergeParams = { manifestId: string; id: string; otherManifestId?: string; otherId?: string };
-
-/**
- * An item row of the merge screen: icon, folder path and name, account label and first URL.
- */
-function MergeItemRow({ item, isBase = false, onPress }: { item: DisplayItem; isBase?: boolean; onPress?: (item: DisplayItem) => void }): React.ReactNode {
-  const { t } = useTranslation();
-  const colors = useColors();
-  const accountLabel = getItemAccountLabel(item);
-  const styles = StyleSheet.create({
-    folderPath: {
-      color: colors.textMuted,
-      fontSize: 14,
-      fontWeight: 'normal',
-    },
-    info: {
-      flex: 1,
-    },
-    logo: {
-      height: 32,
-      width: 32,
-    },
-    muted: {
-      color: colors.textMuted,
-      fontSize: 14,
-    },
-    name: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-      marginBottom: 2,
-    },
-    row: {
-      alignItems: 'center',
-      backgroundColor: isBase ? colors.selectedRowBackground : colors.accentBackground,
-      borderColor: isBase ? colors.primary : 'transparent',
-      borderRadius: 8,
-      borderWidth: 2,
-      flexDirection: 'row',
-      gap: 12,
-      marginBottom: 8,
-      padding: 10,
-    },
-  });
-
-  const content = (
-    <>
-      <ItemIcon item={item} style={styles.logo} />
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>
-          {item.FolderPath && item.FolderPath.length > 0 && <Text style={styles.folderPath}>{truncateFolderPath(item.FolderPath, 3).join(' > ')} &gt; </Text>}
-          {item.Name || t('items.untitled')}
-        </Text>
-        {accountLabel ? <Text style={styles.muted} numberOfLines={1}>{accountLabel}</Text> : null}
-        <ItemUrlLine item={item} />
-      </View>
-    </>
-  );
-
-  if (!onPress) {
-    return <View style={styles.row} testID="merge-base">{content}</View>;
-  }
-  return (
-    <RobustPressable style={styles.row} onPress={() => onPress(item)} testID={`merge-item-${item.Id}`} accessibilityLabel={item.Name ?? undefined}>
-      {content}
-    </RobustPressable>
-  );
-}
 
 /**
  * Merge an item with another one: search the other item, then choose what the merged item keeps.
@@ -229,7 +158,7 @@ export default function ItemMergeScreen(): React.ReactNode {
     },
   });
 
-  const renderItem: ListRenderItem<DisplayItem> = useCallback(({ item: candidate }) => <MergeItemRow item={candidate} onPress={pick} />, [pick]);
+  const renderItem: ListRenderItem<DisplayItem> = useCallback(({ item: candidate }) => <ItemPickerRow item={candidate} onPress={pick} testID={`merge-item-${candidate.Id}`} />, [pick]);
 
   if (isLoading || !item) {
     return (
@@ -279,7 +208,7 @@ export default function ItemMergeScreen(): React.ReactNode {
         keyboardDismissMode="on-drag"
         ListHeaderComponent={(
           <>
-            <MergeItemRow item={item} isBase />
+            <ItemPickerRow item={item} isBase testID="merge-base" />
             <View style={styles.arrowRow}>
               <View style={styles.arrow}>
                 <MaterialIcons name="arrow-downward" size={16} color={colors.primary} />
