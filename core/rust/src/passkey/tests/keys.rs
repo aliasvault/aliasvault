@@ -1,4 +1,3 @@
-use ed25519_dalek::pkcs8::EncodePrivateKey as _;
 use p256::ecdsa::signature::Verifier;
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
 use p256::elliptic_curve::Generate;

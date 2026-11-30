@@ -1,8 +1,6 @@
 //! Passkey key pairs: generation, conversion of keys imported from other providers, the JWK text they are stored as,
 //! their COSE public key, and signing.
 
-use ed25519_dalek::pkcs8::{DecodePrivateKey as _, EncodePrivateKey as _};
-use ed25519_dalek::Signer as _;
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
 use p256::elliptic_curve::Generate;

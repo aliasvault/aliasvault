@@ -99,7 +99,7 @@ usvg = { version = "0.49", default-features = false, features = ["writer"], opti
 imagesize = { version = "0.15", optional = true }
 
 # Ed25519 account signing keys, and imported Ed25519 passkeys (PKCS#8)
-ed25519-dalek = { version = "2", default-features = false, features = ["std", "zeroize", "pkcs8"] }
+ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize", "pkcs8"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom02 = { package = "getrandom", version = "0.2", features = ["js"] }
