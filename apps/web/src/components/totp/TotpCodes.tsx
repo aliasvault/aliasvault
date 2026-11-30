@@ -175,7 +175,7 @@ const TotpCodes: React.FC<TotpCodesProps> = ({ totpCodes, onTotpCodesChange, can
         </div>
 
         {isAddFormVisible && (
-          <div className="p-4 mb-4 bg-gray-50 border border-gray-200 rounded-lg dark:bg-gray-700 dark:border-gray-600 mt-4">
+          <div className="p-4 mb-4 border border-gray-200 rounded-lg dark:border-gray-600 mt-4">
             <div onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
@@ -261,7 +261,7 @@ const TotpCodes: React.FC<TotpCodesProps> = ({ totpCodes, onTotpCodesChange, can
                   <label className="text-sm font-medium text-gray-900 dark:text-white">{t('totp.secretKey')}</label>
                   <div className="flex items-center">
                     <TotpSettingsButton id="totp-edit-settings" isOpen={showEditAdvanced} onToggle={() => setShowEditAdvanced(v => !v)} />
-                    <button type="button" onClick={() => setShowQrCode(v => !v)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1" title={`${showQrCode ? t('common.hide') : t('common.show')} QR Code`}>
+                    <button type="button" onClick={() => setShowQrCode(v => !v)} className={`p-1 ${showQrCode ? 'text-primary-600 dark:text-primary-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`} title={t('common.qrCode')} aria-label={t('common.qrCode')} aria-pressed={showQrCode}>
                       <Icon name="qrcode" className="w-5 h-5" />
                     </button>
                   </div>
@@ -270,7 +270,9 @@ const TotpCodes: React.FC<TotpCodesProps> = ({ totpCodes, onTotpCodesChange, can
                 <TotpAdvancedFields idPrefix="totp-edit" values={editAdvanced} onChange={setEditAdvanced} isOpen={showEditAdvanced} onOpen={() => setShowEditAdvanced(true)} />
                 {showQrCode && qrCodeDataUrl && (
                   <div className="flex justify-center mt-3">
-                    <img src={qrCodeDataUrl} alt={t('common.qrCode')} className="w-64 h-64" />
+                    <div className="p-2 bg-white rounded-lg border border-gray-200 dark:border-gray-600">
+                      <img src={qrCodeDataUrl} alt={t('common.qrCode')} className="w-64 h-64" />
+                    </div>
                   </div>
                 )}
               </div>
