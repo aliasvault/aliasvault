@@ -92,6 +92,7 @@
       "credentialsRequired": "Требуется имя пользователя и пароль",
       "enterPassword": "Пожалуйста, введите пароль",
       "httpError": "Ошибка HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Не удалось выполнить сетевой запрос. Пожалуйста, проверьте подключение к Интернету и повторите попытку.",
       "selfHostedServerUnreachable": "Не удалось подключиться к вашему серверу AliasVault по адресу {{apiUrl}}. Проверьте правильность адреса, доступность сервера и действительность его SSL-сертификата.",
       "serverCertificateNotTrusted": "Не удалось установить защищенное соединение с сервером AliasVault: его SSL-сертификат неверный или не доверяется устройством. Если сервер использует самоподписанный сертификат, сначала установите его и добавьте в доверенные."
