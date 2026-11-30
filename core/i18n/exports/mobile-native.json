@@ -52,6 +52,14 @@
     },
     {
       "platform": "ios",
+      "path": "apps/mobile-app/ios/Autofill/{lang}.lproj/InfoPlist.strings",
+      "comment": "Info.plist strings of the Autofill extension",
+      "strings": {
+        "NSFaceIDUsageDescription": "native.NSFaceIDUsageDescription"
+      }
+    },
+    {
+      "platform": "ios",
       "path": "apps/mobile-app/ios/VaultUI/{lang}.lproj/Localizable.strings",
       "comment": "Strings of the VaultUI framework",
       "strings": {

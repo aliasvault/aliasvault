@@ -1,0 +1,2 @@
+/* Info.plist strings of the Autofill extension. Generated from core/i18n/locales by core/i18n/scripts/export-native.mjs. Do not edit, change core/i18n instead. */
+"NSFaceIDUsageDescription" = "AliasVault는 암호화 키를 안전하게 보관하기 위해 Face ID를 사용하며, 얼굴 인증을 통해 암호화된 데이터에 접근할 수 있도록 합니다.";

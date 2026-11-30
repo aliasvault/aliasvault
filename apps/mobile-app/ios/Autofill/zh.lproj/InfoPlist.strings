@@ -1,0 +1,2 @@
+/* Info.plist strings of the Autofill extension. Generated from core/i18n/locales by core/i18n/scripts/export-native.mjs. Do not edit, change core/i18n instead. */
+"NSFaceIDUsageDescription" = "AliasVault 使用面容 ID 安全存储您的加密密钥，让您能够通过面部认证访问您的加密数据。";
