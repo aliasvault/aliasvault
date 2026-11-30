@@ -644,8 +644,8 @@
       "removeField": "Supprimer le champ",
       "savingVaultMessage": "Sauvegarde du coffre-fort...",
       "serviceNamePlaceholder": "Ex. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Changer le type d'objet supprime ce qui suit de cet élément : {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Les champs seront supprimés"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Champ {{number}}"
