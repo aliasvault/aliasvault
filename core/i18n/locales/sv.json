@@ -227,6 +227,7 @@
     "copiedShort": "Kopierat!",
     "copyToClipboard": "Kopiera till urklipp",
     "create": "Skapa",
+    "createAsNewItem": "Create as new item",
     "credentials": "Inloggningsuppgifter",
     "customFields": "Anpassade fält",
     "delete": "Radera",
@@ -394,7 +395,8 @@
     "openAliasVaultToUpgrade": "Öppna AliasVault för att uppgradera",
     "savePrompt": {
       "neverForThisSite": "Aldrig för den här webbplatsen",
-      "title": "Spara till AliasVault?"
+      "title": "Spara till AliasVault?",
+      "updateTitle": "Update password in AliasVault?"
     },
     "vaultLocked": "AliasVault är låst.",
     "vaultUpgradeRequired": "Uppgradering av valvet krävs."
@@ -641,7 +643,9 @@
       "passkeyWillBeDeleted": "Detta passkey kommer raderas när du sparar detta objekt.",
       "removeField": "Ta bort fält",
       "savingVaultMessage": "Sparar valv...",
-      "serviceNamePlaceholder": "T.ex. Facebook"
+      "serviceNamePlaceholder": "T.ex. Facebook",
+      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Fält {{number}}"
@@ -1688,6 +1692,11 @@
     "scanQrCode": "Skanna QR-kod",
     "secretKey": "Hemlig nyckel",
     "secretKeyPlaceholder": "Ange hemlig nyckel (manuell inmatning)",
+    "setup": {
+      "addToExisting": "Add to an existing item",
+      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
+      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+    },
     "totpInstructions": "Om webbplatsen erbjuder eller kräver 2FA för ditt konto, kopiera den hemliga nyckeln eller QR-kod URI och klistra in den nedan.",
     "viewer": {
       "noTotpCodesMessage": "Inga tvåfaktorsautentiseringskoder tillgängliga"
