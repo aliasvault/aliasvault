@@ -813,8 +813,11 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
                         <TouchableOpacity
                           onPress={toggleQrCode}
                           style={{ padding: 4 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('common.qrCode')}
+                          accessibilityState={{ selected: showQrCode }}
                         >
-                          <Ionicons name="qr-code-outline" size={20} color={colors.textMuted} />
+                          <Ionicons name="qr-code-outline" size={20} color={showQrCode ? colors.primary : colors.textMuted} />
                         </TouchableOpacity>
                       </View>
                     </View>

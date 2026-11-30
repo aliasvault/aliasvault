@@ -489,8 +489,10 @@ const TotpEditor: React.FC<TotpEditorProps> = ({
                     <button
                       type="button"
                       onClick={toggleQrCode}
-                      className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1"
-                      title={showQrCode ? t('common.hide') + ' QR Code' : t('common.show') + ' QR Code'}
+                      className={`p-1 ${showQrCode ? 'text-primary-600 dark:text-primary-500' : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}`}
+                      title={t('common.qrCode')}
+                      aria-label={t('common.qrCode')}
+                      aria-pressed={showQrCode}
                     >
                       <Icon name="qrcode" className="w-5 h-5" />
                     </button>
