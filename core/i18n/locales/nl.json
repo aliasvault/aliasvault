@@ -92,6 +92,7 @@
       "credentialsRequired": "Gebruikersnaam en wachtwoord zijn vereist",
       "enterPassword": "Voer je wachtwoord in",
       "httpError": "HTTP fout: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Netwerkfout. Controleer de verbinding en probeer het opnieuw.",
       "selfHostedServerUnreachable": "Kan de AliasVault server niet bereiken op {{apiUrl}}. Controleer of de server-URL juist is, dat de server bereikbaar is en dat het SSL-certificaat geldig is.",
       "serverCertificateNotTrusted": "Kan geen beveiligde verbinding maken met de AliasVault-server: het SSL-certificaat is ongeldig of niet vertrouwd door dit apparaat. Als de server een zelfondertekend certificaat gebruikt, installeer en vertrouw dan eerst het certificaat op dit apparaat."
