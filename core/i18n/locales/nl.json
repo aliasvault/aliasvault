@@ -1,6 +1,6 @@
 {
   "apiErrors": {
-    "ACCOUNT_BLOCKED": "Je account is uitgeschakeld. Als je denkt dat dit een vergissing is, neem dan contact op met de ondersteuning.",
+    "ACCOUNT_BLOCKED": "Je account is uitgeschakeld. Als je denkt dat dit een vergissing is, neem dan contact op met support.",
     "ACCOUNT_LOCKED": "Account tijdelijk vergrendeld vanwege te veel mislukte pogingen. Probeer het later opnieuw.",
     "ACCOUNT_SUCCESSFULLY_DELETED": "Account succesvol verwijderd.",
     "ALIAS_LIMIT_REACHED": "Je hebt het limiet voor het aanmaken van nieuwe e-mailaliassen bereikt. Probeer het later opnieuw of neem contact op met support als je er meer nodig hebt.",
@@ -227,7 +227,7 @@
     "copiedShort": "Gekopieerd!",
     "copyToClipboard": "Naar klembord kopiëren",
     "create": "Aanmaken",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Als nieuw item aanmaken",
     "credentials": "Credentials",
     "customFields": "Extra velden",
     "delete": "Verwijderen",
@@ -396,7 +396,7 @@
     "savePrompt": {
       "neverForThisSite": "Nooit voor deze site",
       "title": "Opslaan in AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Wachtwoord in AliasVault bijwerken?"
     },
     "vaultLocked": "AliasVault is vergrendeld.",
     "vaultUpgradeRequired": "Update is vereist."
@@ -644,8 +644,8 @@
       "removeField": "Verwijder veld",
       "savingVaultMessage": "Vault opslaan...",
       "serviceNamePlaceholder": "Bijv. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Het wijzigen van het type item verwijdert het volgende van dit item: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Velden worden verwijderd"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Veld {{number}}"
@@ -1463,13 +1463,13 @@
       },
       "changeUsername": {
         "currentUsername": "Huidige gebruikersnaam",
-        "description": "Verander de gebruikersnaam waarmee je inlogt.",
+        "description": "De gebruikersnaam wijzigen waarmee je inlogt.",
         "newUsername": "Nieuwe gebruikersnaam",
-        "newUsernameLogin": "Vanaf nu log je in met je nieuwe gebruikersnaam op elk apparaat.",
-        "oldUsernameFreed": "Je oude gebruikersnaam wordt meteen beschikbaar, dus iedereen kan deze registreren.",
+        "newUsernameLogin": "Vanaf nu log je op elk apparaat in met je nieuwe gebruikersnaam.",
+        "oldUsernameFreed": "Je oude gebruikersnaam komt direct beschikbaar, dus iedereen kan deze registreren.",
         "otherDevicesSignedOut": "Al je andere apparaten zijn uitgelogd en moeten opnieuw inloggen met je nieuwe gebruikersnaam.",
         "title": "Gebruikersnaam wijzigen",
-        "usernameChanged": "Je gebruikersnaam is veranderd naar {{username}}."
+        "usernameChanged": "Je gebruikersnaam is gewijzigd in {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Account succesvol verwijderd",
@@ -1693,9 +1693,9 @@
     "secretKey": "Secret key",
     "secretKeyPlaceholder": "Voer geheime sleutel in (handmatige invoer)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Toevoegen aan een bestaand item",
+      "confirmMessage": "De 2FA-code toevoegen aan \"{{item}}\"?",
+      "intro": "Kies het item waartoe de 2FA-code behoort, of maak er een nieuw voor aan."
     },
     "totpInstructions": "Als de website 2FA voor je account aanbiedt of vereist, kopieer dan de secret key of QR-code URI en plak deze hieronder.",
     "viewer": {
