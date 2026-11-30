@@ -19,9 +19,11 @@
     "UNKNOWN_ERROR": "Ett okänt fel inträffade. Försök igen.",
     "USERNAME_ALREADY_IN_USE": "Användarnamnet används redan.",
     "USERNAME_AVAILABLE": "Användarnamnet är tillgängligt.",
+    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Användarnamnet kan inte vara tomt eller blanksteg.",
-    "USERNAME_INVALID_CHARACTERS": "Användarnamnet är ogiltigt, kan endast innehålla bokstäver eller siffror.",
-    "USERNAME_INVALID_EMAIL": "Ogiltig e-postadress.",
+    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
     "USERNAME_MISMATCH": "Användarnamnet stämmer inte överens med den nuvarande användaren.",
     "USERNAME_REQUIRED": "Ett användarnamn krävs.",
     "USERNAME_TOO_LONG": "Användarnamnet är för långt: får inte vara längre än 40 tecken.",
@@ -364,6 +366,7 @@
     },
     "twoFactorAuthentication": "Tvåfaktorsautentisering",
     "unavailable": "Ej tillgängligt",
+    "understandAllOfTheAbove": "I understand all of the above",
     "undo": "Ångra",
     "updateApp": "Uppdatera appen",
     "use": "Använd",
@@ -1453,6 +1456,16 @@
         "passwordTooShort": "Lösenordet måste vara minst {{minLength}} tecken långt.",
         "passwordsDoNotMatch": "Nya lösenord matchar inte",
         "userNotAuthenticated": "Användaren är inte autentiserad"
+      },
+      "changeUsername": {
+        "currentUsername": "Current Username",
+        "description": "Change the username you log in with.",
+        "newUsername": "New Username",
+        "newUsernameLogin": "From now on, you log in with your new username on every device.",
+        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
+        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
+        "title": "Change Username",
+        "usernameChanged": "Your username has been changed to {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Kontot har raderats",
