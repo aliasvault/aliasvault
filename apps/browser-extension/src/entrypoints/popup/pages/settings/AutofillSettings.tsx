@@ -163,14 +163,17 @@ const AutofillSettings: React.FC = () => {
   };
 
   /**
-   * Toggle login save feature.
+   * Toggle login save feature. Turning it off also clears the blocked sites, so turning it on again starts fresh.
    */
   const toggleLoginSave = async () : Promise<void> => {
     const newEnabled = !loginSaveSettings.isEnabled;
     await LocalPreferencesService.setLoginSaveEnabled(newEnabled);
+    if (!newEnabled) {
+      await LocalPreferencesService.setLoginSaveBlockedDomains([]);
+    }
     setLoginSaveSettings(prev => ({
-      ...prev,
-      isEnabled: newEnabled
+      isEnabled: newEnabled,
+      blockedDomains: newEnabled ? prev.blockedDomains : []
     }));
   };
 

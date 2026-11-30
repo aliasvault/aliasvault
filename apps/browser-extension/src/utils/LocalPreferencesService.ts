@@ -352,22 +352,6 @@ export const LocalPreferencesService = {
   },
 
   /**
-   * Get the auto-dismiss timeout for the login save prompt in seconds.
-   * @returns Timeout in seconds. Defaults to 15.
-   */
-  async getLoginSaveAutoDismissSeconds(): Promise<number> {
-    const value = await storage.getItem(StorageKeys.LOGIN_SAVE_AUTO_DISMISS_SECONDS) as number | null;
-    return value ?? 15;
-  },
-
-  /**
-   * Set the auto-dismiss timeout for the login save prompt in seconds.
-   */
-  async setLoginSaveAutoDismissSeconds(seconds: number): Promise<void> {
-    await storage.setItem(StorageKeys.LOGIN_SAVE_AUTO_DISMISS_SECONDS, seconds);
-  },
-
-  /**
    * Get the list of blocked domains for login save.
    * @returns Array of blocked domain URLs. Defaults to empty array.
    */

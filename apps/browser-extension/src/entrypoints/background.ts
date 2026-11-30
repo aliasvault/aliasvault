@@ -8,13 +8,14 @@ import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, 
 import { handleGetAutofillConfirmation, handleResolveAutofillConfirmation } from '@/entrypoints/background/AutofillConfirmHandler';
 import { handleResetAutoLockTimer, handlePopupHeartbeat, handleSetAutoLockTimeout, initializeAutoLockAlarm, handleAutoLockAlarm } from '@/entrypoints/background/AutolockTimeoutHandler';
 import { handleClipboardCopied, handleSetClipboardClearTimeout, handleGetClipboardCountdownState } from '@/entrypoints/background/ClipboardClearHandler';
-import { handleBlockLoginSaveForDomain, handleDisableAutofillForSite, handleDismissVaultLockedPopup, handleGetContentSettings, handleGetLanguage, handleIsLoginSaveBlocked, restrictContentScriptStorage } from '@/entrypoints/background/ContentSettingsHandler';
+import { handleDisableAutofillForSite, handleDismissVaultLockedPopup, handleGetContentSettings, handleGetLanguage, restrictContentScriptStorage } from '@/entrypoints/background/ContentSettingsHandler';
 import { setupContextMenus } from '@/entrypoints/background/ContextMenu';
+import { handleDismissPendingLogin, handleGetPendingLoginPrompt, handleReportLoginFormState, handleSavePendingLogin, handleStageLoginCapture, type LoginCaptureSender } from '@/entrypoints/background/LoginCaptureHandler';
 import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/PasskeyHandler';
 import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, handleToggleContextMenu } from '@/entrypoints/background/PopupMessageHandler';
-import { handleStoreSavePromptState, handleGetSavePromptState, handleClearSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
+import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
-import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetFilteredItems, handleGetSearchItems, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleGroupCreateVault, handleGroupInviteMember, handleGroupUpdateVault, handleGroupLookupAccountFingerprint, handleGroupInviteMemberByFingerprint, handleGroupAcceptManifestInvitation, handleEmailClaimTransfer, handleCheckLoginDuplicate, handleSaveLoginCredential, handleGetLoginSaveSettings, handleGetItemsWithTotp, handleSearchItemsWithTotp, handleGetTotpCodes, handleGenerateTotpCode, handleGetAutofillCredential, handleRecordItemUsage, type AutofillSender } from '@/entrypoints/background/VaultMessageHandler';
+import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetFilteredItems, handleGetSearchItems, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleGroupCreateVault, handleGroupInviteMember, handleGroupUpdateVault, handleGroupLookupAccountFingerprint, handleGroupInviteMemberByFingerprint, handleGroupAcceptManifestInvitation, handleEmailClaimTransfer, handleGetItemsWithTotp, handleSearchItemsWithTotp, handleGetTotpCodes, handleGenerateTotpCode, handleGetAutofillCredential, handleRecordItemUsage, type AutofillSender } from '@/entrypoints/background/VaultMessageHandler';
 import { getCurrentAutofillFrameUrl } from '@/entrypoints/contentScript/AutofillFrameUrl';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -163,6 +164,19 @@ function getSenderHostname(sender: { url?: string; frameId?: number; tab?: { id?
   } catch {
     return null;
   }
+}
+
+/**
+ * Tab, frame and hosts of a save prompt message, from the browser-supplied sender.
+ */
+function getLoginCaptureSender(sender: { url?: string; frameId?: number; tab?: { id?: number; url?: string } }): LoginCaptureSender {
+  let tabHost: string | null = null;
+  try {
+    tabHost = sender.tab?.url ? new URL(sender.tab.url).hostname.toLowerCase() || null : null;
+  } catch {
+    tabHost = null;
+  }
+  return { tabId: sender.tab?.id ?? -1, frameId: sender.frameId ?? 0, frameHost: getSenderHostname(sender)?.toLowerCase() ?? null, tabHost };
 }
 
 /**
@@ -335,12 +349,13 @@ export default defineBackground({
     onExtensionPageMessage('GET_PERSISTED_FORM_VALUES', () => handleGetPersistedFormValues());
     onExtensionPageMessage('CLEAR_PERSISTED_FORM_VALUES', () => handleClearPersistedFormValues());
 
-    // Remember login save messages
-    onMessage('CHECK_LOGIN_DUPLICATE', ({ data, sender }) => handleCheckLoginDuplicate(data, getAutofillSender(sender)));
-    onMessage('SAVE_LOGIN_CREDENTIAL', ({ data, sender }) => handleSaveLoginCredential(data, getAutofillSender(sender)));
-    onMessage('GET_LOGIN_SAVE_SETTINGS', () => handleGetLoginSaveSettings());
-    onMessage('IS_LOGIN_SAVE_BLOCKED', ({ data }) => handleIsLoginSaveBlocked(data.domain));
-    onMessage('BLOCK_LOGIN_SAVE_FOR_DOMAIN', ({ data }) => handleBlockLoginSaveForDomain(data.domain));
+    // Save prompt: logins captured on a page, held per tab until the user answers
+    onMessage('STAGE_LOGIN_CAPTURE', ({ data, sender }) => handleStageLoginCapture(data, getLoginCaptureSender(sender)));
+    onMessage('REPORT_LOGIN_FORM_STATE', ({ data, sender }) => handleReportLoginFormState(data, getLoginCaptureSender(sender)));
+    onMessage('GET_PENDING_LOGIN_PROMPT', ({ sender }) => handleGetPendingLoginPrompt(getLoginCaptureSender(sender)));
+    onMessage('SAVE_PENDING_LOGIN', ({ data, sender }) => handleSavePendingLogin(data, getLoginCaptureSender(sender)));
+    onMessage('DISMISS_PENDING_LOGIN', ({ data, sender }) => handleDismissPendingLogin(data, getLoginCaptureSender(sender)));
+    browser.tabs.onRemoved.addListener(tabId => void clearPendingLogin(tabId));
 
     // Local preferences for content scripts, which cannot read storage.local themselves
     onMessage('GET_CONTENT_SETTINGS', ({ sender }) => handleGetContentSettings(getSenderHostname(sender)));
@@ -361,11 +376,6 @@ export default defineBackground({
 
     // Record item usage (last used + counts) into the Stats data bucket; autofill from content scripts is recorded by the background
     onExtensionPageMessage('RECORD_ITEM_USAGE', ({ data }) => handleRecordItemUsage(data));
-
-    // Remember login save state (for surviving page navigation)
-    onMessage('STORE_SAVE_PROMPT_STATE', ({ data, sender }) => handleStoreSavePromptState({ tabId: sender.tab!.id!, state: data }));
-    onMessage('GET_SAVE_PROMPT_STATE', ({ data, sender }) => handleGetSavePromptState({ tabId: sender.tab!.id!, ...data }));
-    onMessage('CLEAR_SAVE_PROMPT_STATE', ({ sender }) => handleClearSavePromptState({ tabId: sender.tab!.id! }));
 
     // Two-factor authentication state persistence
     onExtensionPageMessage('GET_TWO_FACTOR_STATE', () => handleGetTwoFactorPrompt());

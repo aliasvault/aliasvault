@@ -1,0 +1,181 @@
+/**
+ * Content script side of the save prompt: reports submitted logins and whether the login form is still on the page
+ * to the background, and shows the prompt the background decides on. Runs in every frame, the prompt only in the top frame.
+ */
+
+import { isFilledFromVault } from '@/entrypoints/contentScript/Form';
+import { removeSavePrompt, showSavePrompt } from '@/entrypoints/contentScript/SavePrompt';
+
+import { logFailure } from '@/utils/Diagnostics';
+import { LoginDetector, LoginFormWatcher } from '@/utils/loginDetector';
+import type { CapturedLogin, PendingLoginPromptResponse } from '@/utils/loginDetector';
+import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
+
+import { t } from '@/i18n/StandaloneI18n';
+
+/** How long a page gets to finish loading before its login form is looked for. */
+const PAGE_LOAD_TIMEOUT_MS = 4000;
+
+/** Extra time after loading for a page that renders its login form from script. */
+const PAGE_SETTLE_MS = 400;
+
+/**
+ * What the content script entry point provides.
+ */
+type LoginCaptureHost = {
+  /** Whether the extension was reloaded or removed, after which nothing may run. */
+  isInvalid: () => boolean;
+  /** Creates, once, the element the prompt is drawn in. */
+  getPromptContainer: () => Promise<HTMLElement>;
+};
+
+/**
+ * Wait until the document has a body.
+ */
+async function waitForBody(): Promise<void> {
+  while (!document.body) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+}
+
+/**
+ * Wait until the page has loaded and had a moment to render, or the timeout passes.
+ */
+async function waitForPageSettled(): Promise<void> {
+  if (document.readyState !== 'complete') {
+    await new Promise<void>(resolve => {
+      window.addEventListener('load', () => resolve(), { once: true });
+      setTimeout(resolve, PAGE_LOAD_TIMEOUT_MS);
+    });
+  }
+  await new Promise(resolve => setTimeout(resolve, PAGE_SETTLE_MS));
+}
+
+/**
+ * Start capturing logins in this frame and, in the top frame, showing the save prompt.
+ * @param host - Access to the content script context and the prompt container.
+ */
+export async function initializeLoginCapture(host: LoginCaptureHost): Promise<void> {
+  const isTopFrame = window.top === window;
+
+  /**
+   * Show or remove the prompt as the background answered.
+   */
+  const apply = async (response: PendingLoginPromptResponse): Promise<void> => {
+    if (!isTopFrame || host.isInvalid()) {
+      return;
+    }
+    if (response.hide) {
+      removeSavePrompt();
+    }
+    if (!response.prompt) {
+      return;
+    }
+
+    await showSavePrompt(await host.getPromptContainer(), {
+      prompt: response.prompt,
+      /**
+       * Save the pending login and return the error to show, if any.
+       */
+      onSave: async (serviceName) => {
+        try {
+          const result = await sendMessage('SAVE_PENDING_LOGIN', { serviceName });
+          return result.success ? null : result.error ?? await t('common.errors.unknownErrorTryAgain');
+        } catch (error) {
+          logFailure('[AliasVault] Error saving login', error);
+          return t('common.errors.unknownErrorTryAgain');
+        }
+      },
+      /**
+       * Turn the prompt off for this site.
+       */
+      onNeverSave: () => void sendMessage('DISMISS_PENDING_LOGIN', { never: true }).catch(error => logFailure('[AliasVault] Error blocking the save prompt for a site', error)),
+      /**
+       * Drop the pending login.
+       */
+      onDismiss: () => void sendMessage('DISMISS_PENDING_LOGIN', { never: false }).catch(error => logFailure('[AliasVault] Error dismissing the save prompt', error)),
+    });
+  };
+
+  /**
+   * Tell the background whether this frame shows a login form.
+   */
+  const report = async (loginFormPresent: boolean): Promise<void> => {
+    try {
+      await apply(await sendMessage('REPORT_LOGIN_FORM_STATE', { loginFormPresent, documentLoadedAt: performance.timeOrigin }));
+    } catch (error) {
+      logFailure('[AliasVault] Error reporting the login form state', error);
+    }
+  };
+
+  /**
+   * Hand a captured login to the background.
+   */
+  const stage = async (login: CapturedLogin): Promise<void> => {
+    try {
+      await sendMessage('STAGE_LOGIN_CAPTURE', login);
+    } catch (error) {
+      logFailure('[AliasVault] Error storing a captured login', error);
+    }
+  };
+
+  if (isTopFrame) {
+    onMessage('SHOW_SAVE_PROMPT', ({ data }) => void apply({ prompt: data }));
+    onMessage('HIDE_SAVE_PROMPT', () => removeSavePrompt());
+
+    // A prompt the user has not answered yet comes back on every page load, before the page has settled.
+    void sendMessage('GET_PENDING_LOGIN_PROMPT').then(apply).catch(error => logFailure('[AliasVault] Error restoring the save prompt', error));
+  }
+
+  await waitForBody();
+  if (host.isInvalid()) {
+    return;
+  }
+
+  const detector = new LoginDetector(document);
+  let lastLogin: CapturedLogin | null = null;
+
+  const watcher = new LoginFormWatcher(() => detector.hasVisiblePasswordField(), {
+    /**
+     * The login form left the page, so the login succeeded.
+     */
+    onGone: (): void => {
+      if (lastLogin) {
+        // Sent again because the submission is withdrawn when the form stays for a while first.
+        void stage(lastLogin).then(() => report(false));
+      }
+    },
+    /**
+     * The login form is still there, so the login does not count as submitted.
+     */
+    onStillPresent: (): void => {
+      if (lastLogin) {
+        void stage({ ...lastLogin, submitted: false });
+      }
+    },
+    /**
+     * The login form came back, so it was only hidden while the login was checked.
+     */
+    onReappeared: (): void => void report(true),
+  });
+
+  detector.onLoginCapture((login) => {
+    // A login filled from the vault is already saved, even when its URL list does not include this website.
+    if (host.isInvalid() || isFilledFromVault(login.username)) {
+      return;
+    }
+
+    // Sent right away, before a form submission unloads the page.
+    void stage(login);
+    if (login.password) {
+      lastLogin = login;
+      watcher.start();
+    }
+  });
+  detector.initialize();
+
+  await waitForPageSettled();
+  if (!host.isInvalid()) {
+    await report(detector.hasVisiblePasswordField());
+  }
+}

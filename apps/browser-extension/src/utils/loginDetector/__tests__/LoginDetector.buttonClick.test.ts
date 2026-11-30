@@ -111,14 +111,13 @@ describe('LoginDetector button click capture', () => {
       expect(callback.mock.calls[0][0].password).toBe('secret123');
     });
 
-    it('should not capture when button type is "button" (non-submit)', () => {
+    it('should capture when a button of type "button" is clicked (script-driven login)', () => {
       const { document, window } = createTestEnvironment(`
         <html><body>
           <form id="login-form">
             <input type="text" id="username" name="username" value="testuser">
             <input type="password" id="password" name="password" value="testpass">
-            <button type="button" id="cancel-btn">Cancel</button>
-            <button type="submit" id="submit-btn">Login</button>
+            <button type="button" id="login-btn">Login</button>
           </form>
         </body></html>
       `);
@@ -130,14 +129,13 @@ describe('LoginDetector button click capture', () => {
       const callback = vi.fn();
       detector.onLoginCapture(callback);
 
-      // Click the cancel button (type="button")
-      const cancelButton = document.getElementById('cancel-btn');
-      cancelButton?.dispatchEvent(new window.Event('click', { bubbles: true }));
+      const loginButton = document.getElementById('login-btn');
+      loginButton?.dispatchEvent(new window.Event('click', { bubbles: true }));
 
       vi.runAllTimers();
 
-      // Should not have captured from cancel button
-      expect(callback).not.toHaveBeenCalled();
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback.mock.calls[0][0]).toMatchObject({ username: 'testuser', password: 'testpass' });
     });
   });
 

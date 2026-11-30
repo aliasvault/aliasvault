@@ -33,6 +33,8 @@ export const StorageKeys = {
   LAST_TAB_URL: 'session:lastTabUrl',
   /** The item that was most recently autofilled, used to prioritize it in the list. */
   RECENTLY_SELECTED_ITEM: 'session:aliasvault_recently_selected_item',
+  /** Logins captured on a page that wait for the save prompt, keyed by tab id. */
+  PENDING_LOGIN_CAPTURES: 'session:pendingLoginCaptures',
 
   /*
    * -- App preferences --
@@ -83,8 +85,6 @@ export const StorageKeys = {
   LAST_USED_UNLOCK_METHOD: 'local:aliasvault_last_used_unlock_method',
   /** Whether the save-login prompt is enabled. */
   LOGIN_SAVE_ENABLED: 'local:loginSaveEnabled',
-  /** Seconds after which the save-login prompt dismisses itself. */
-  LOGIN_SAVE_AUTO_DISMISS_SECONDS: 'local:loginSaveAutoDismissSeconds',
   /** Domains for which the save-login prompt is suppressed. */
   LOGIN_SAVE_BLOCKED_DOMAINS: 'local:loginSaveBlockedDomains',
   /** URL to redirect to after a passkey flow completes. */
@@ -127,6 +127,7 @@ export const VAULT_LOCK_STORAGE_KEYS: readonly StorageKey[] = [
   ...CORE_VAULT_LOCK_STORAGE_KEYS,
   StorageKeys.PERSISTED_FORM_VALUES,
   StorageKeys.RECENTLY_SELECTED_ITEM,
+  StorageKeys.PENDING_LOGIN_CAPTURES,
 ];
 
 /** Session keys cleared on logout. */
@@ -158,7 +159,6 @@ export const LOCAL_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.SHOW_FOLDERS,
   StorageKeys.LAST_USED_UNLOCK_METHOD,
   StorageKeys.LOGIN_SAVE_ENABLED,
-  StorageKeys.LOGIN_SAVE_AUTO_DISMISS_SECONDS,
   StorageKeys.LOGIN_SAVE_BLOCKED_DOMAINS,
   StorageKeys.PENDING_REDIRECT_URL,
   StorageKeys.SKIP_FORM_RESTORE,

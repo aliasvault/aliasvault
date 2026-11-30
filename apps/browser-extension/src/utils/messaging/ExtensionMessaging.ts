@@ -17,13 +17,12 @@ export type TotpCodePreview = {
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
 import type { SharingActionResponse } from '@/entrypoints/background/VaultMessageHandler';
 
-import type { SavePromptPersistedState } from '@/utils/loginDetector';
+import type { CapturedLogin, PendingLoginPrompt, PendingLoginPromptResponse } from '@/utils/loginDetector';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
 import type { AutofillConfirmAnswer, AutofillConfirmation } from '@/utils/types/messaging/AutofillConfirmation';
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
-import type { DuplicateCheckResponse } from '@/utils/types/messaging/DuplicateCheckResponse';
 import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
@@ -65,11 +64,8 @@ export interface IExtensionMessageProtocol {
   AUTH_UNLOCK_PASSWORD(data: { password: string }): BackgroundAuthResult;
   AUTH_UNLOCK_PIN(data: { pin: string }): BackgroundAuthResult;
   AUTOFILL_CREATED_ITEM(data: { item: ItemRef; elementIdentifier?: string }): BoolResponse;
-  BLOCK_LOGIN_SAVE_FOR_DOMAIN(data: { domain: string }): void;
   CHECK_AUTH_STATUS(): { isLoggedIn: boolean; isVaultLocked: boolean; requiresLegacySqliteBlobMigration: boolean; requiresManifestMigration: boolean; error?: string };
-  CHECK_LOGIN_DUPLICATE(data: { domain: string; username: string }): DuplicateCheckResponse;
   CLEAR_PERSISTED_FORM_VALUES(): void;
-  CLEAR_SAVE_PROMPT_STATE(): { success: boolean };
   CLEAR_SESSION(): BoolResponse;
   CLEAR_TWO_FACTOR_STATE(): void;
   CLEAR_VAULT_DATA(): BoolResponse;
@@ -77,6 +73,7 @@ export interface IExtensionMessageProtocol {
   CLIPBOARD_COPIED(): void;
   CLIPBOARD_COUNTDOWN(data: { remaining: number; total: number; id: number }): void;
   DISABLE_AUTOFILL_FOR_SITE(data: { temporary: boolean }): void;
+  DISMISS_PENDING_LOGIN(data: { never: boolean }): void;
   DISMISS_VAULT_LOCKED_POPUP(): void;
   DISMISS_PASSKEY_LOCKED_POPUP(): void;
   FULL_VAULT_SYNC(data: FullVaultSyncRequest): FullVaultSyncResult;
@@ -90,11 +87,10 @@ export interface IExtensionMessageProtocol {
   GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean }): ItemsResponse;
   GET_ITEMS_WITH_TOTP(data: { pageTitle: string; matchingMode?: string }): ItemsResponse;
   GET_LANGUAGE(): string;
-  GET_LOGIN_SAVE_SETTINGS(): { success: boolean; enabled: boolean; autoDismissSeconds: number; error?: string };
   GET_MATCHING_PASSKEYS(data: { rpId: string; allowCredentialIds?: string[] }): MatchingPasskeysResponse;
+  GET_PENDING_LOGIN_PROMPT(): PendingLoginPromptResponse;
   GET_PERSISTED_FORM_VALUES(): any | null;
   GET_REQUEST_DATA(data: any): PendingPasskeyRequest | null;
-  GET_SAVE_PROMPT_STATE(data: { currentDomain: string }): { success: boolean; state: SavePromptPersistedState | null };
   GET_SEARCH_ITEMS(data: { searchTerm: string }): ItemsResponse;
   GET_SYNC_STATE(): VaultSyncState;
   GET_TOTP_CODES(data: { items: ItemRef[] }): { success: boolean; codes?: Record<string, TotpCodePreview>; error?: string };
@@ -108,7 +104,7 @@ export interface IExtensionMessageProtocol {
   GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string }): SharingActionResponse;
   GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; accountFingerprint?: string }): SharingActionResponse;
   EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharingActionResponse;
-  IS_LOGIN_SAVE_BLOCKED(data: { domain: string }): boolean;
+  HIDE_SAVE_PROMPT(): void;
   LOCK_VAULT(): BoolResponse;
   MIGRATE_VAULT_MANIFEST(): VaultManifestMigrationResult;
   OPEN_AUTOFILL_POPUP(data: { elementIdentifier: string; popupType?: string }): BoolResponse;
@@ -119,17 +115,19 @@ export interface IExtensionMessageProtocol {
   PERSIST_FORM_VALUES(data: any): void;
   POPUP_HEARTBEAT(): void;
   RECORD_ITEM_USAGE(data: { itemId: string; manifestId: string; action: ItemUsageAction }): { success: boolean };
+  REPORT_LOGIN_FORM_STATE(data: { loginFormPresent: boolean; documentLoadedAt: number }): PendingLoginPromptResponse;
   RESET_AUTO_LOCK_TIMER(): void;
   RESOLVE_AUTOFILL_CONFIRMATION(data: { requestId: string; answer: AutofillConfirmAnswer }): BoolResponse;
-  SAVE_LOGIN_CREDENTIAL(data: { serviceName: string; username: string; password: string; url: string; domain: string }): SaveLoginResponse;
+  SAVE_PENDING_LOGIN(data: { serviceName: string }): SaveLoginResponse;
   SEARCH_ITEMS_WITH_TOTP(data: { searchTerm: string }): ItemsResponse;
   SET_AUTO_LOCK_TIMEOUT(data: number): boolean;
   SET_CLIPBOARD_CLEAR_TIMEOUT(data: number): boolean;
+  SHOW_SAVE_PROMPT(data: PendingLoginPrompt): void;
+  STAGE_LOGIN_CAPTURE(data: CapturedLogin): void;
   START_VAULT_SYNC(): BoolResponse;
   STORE_ENCRYPTED_VAULT(data: { transferId: string; index: number; chunk: string; commit?: VaultBlobStoreOptions }): { success: boolean; mutationSequence: number } | null;
   STORE_ACCOUNT_KEY(data: string): BoolResponse;
   STORE_UNLOCK_KEY_DERIVATION_PARAMS(data: UnlockKeyDerivationParams): BoolResponse;
-  STORE_SAVE_PROMPT_STATE(data: SavePromptPersistedState): { success: boolean };
   TOGGLE_CONTEXT_MENU(data: any): BoolResponse;
   VAULT_STORED(data: { sourceId?: string }): void;
   VAULT_SYNC_PHASE(data: { phase: VaultSyncPhase }): void;
