@@ -31,6 +31,7 @@ function buildHref(target: ResolvedTarget): Href {
  *
  * Supported actions:
  * - mobile-unlock/[requestId]?pk=[hash] - Opens the mobile login confirmation.
+ * - totp-setup - Opens the 2FA setup screen for an `otpauth://` link (see `+native-intent`).
  * - __debug__/set-offline/[true|false] - (DEV only) Toggle offline mode for E2E testing
  * - __debug__/set-api-url/[encoded-url] - (DEV only) Set API URL for E2E testing
  *
@@ -107,6 +108,16 @@ export default function ActionHandler() : React.ReactNode {
         } catch {
           // Error checking vault status, fall through and try navigating anyway.
         }
+      }
+
+      /*
+       * A screen inside the items tab goes on top of the items list, so it has something to go back to
+       * and a modal screen is presented as a card.
+       */
+      if (target.path.startsWith('/(tabs)/items/')) {
+        router.replace('/(tabs)/items');
+        setTimeout(() => router.push(buildHref(target)), 0);
+        return;
       }
 
       router.replace(buildHref(target));
