@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Ocorreu um erro. Por favor, tente novamente.",
     "USERNAME_ALREADY_IN_USE": "O nome de usuário já está em uso.",
     "USERNAME_AVAILABLE": "O nome de usuário está disponível.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Alterar o nome de usuário está desativado neste servidor.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Você alterou seu nome de usuário muitas vezes recentemente. Por favor, tente novamente mais tarde.",
     "USERNAME_EMPTY_OR_WHITESPACE": "O nome de usuário não pode estar vazio ou em branco.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "O nome de usuário contém caracteres inválidos. Apenas os seguintes caracteres são permitidos:{{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "O nome de usuário deve começar e terminar com uma letra ou dígito.",
     "USERNAME_MISMATCH": "O nome de usuário não corresponde ao usuário atual.",
     "USERNAME_REQUIRED": "O nome de usuário é obrigatório.",
     "USERNAME_TOO_LONG": "Nome de usuário muito longo: não pode conter mais de 40 caracteres.",
@@ -40,8 +40,8 @@
       "customProxyHeadersDescription": "Adicionar cabeçalhos HTTP que serão enviados com cada requisição para seu servidor AliasVault. Pode ser utilizado para configurações auto-hospedadas atrás de proxys reversos que verificam cabeçalhos (por exemplo, Pangolin, Cloudflare Access).",
       "headerName": "Nome do cabeçalho",
       "headerNamePlaceholder": "X-Cabeçalho-Personalizado",
-      "headerNameInvalid": "Not a valid HTTP header name.",
-      "headerNameReserved": "AliasVault already sends this HTTP header.",
+      "headerNameInvalid": "Não é um nome de cabeçalho HTTP válido.",
+      "headerNameReserved": "AliasVault já envia este cabeçalho HTTP.",
       "headerValue": "Valor do cabeçalho",
       "selfHosted": "Auto-hospedado",
       "version": "Versão: {{version}}"
@@ -92,9 +92,9 @@
       "credentialsRequired": "Usuário e senha são obrigatórios",
       "enterPassword": "Por favor digite sua senha",
       "httpError": "Erro HTTP: {{status}}",
-      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
+      "httpsRequired": "O endereço do servidor deve começar com https://. Conexões não seguras com http:// não são permitidas.",
       "networkError": "Conexão falhou. Por favor verifique sua conexão com a internet e tente novamente.",
-      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
+      "selfHostedServerUnreachable": "Não foi possível acessar seu servidor AliasVault em {{apiUrl}}. Verifique se o endereço do servidor está correto, se o servidor está acessível e se o certificado SSL é válido.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
     },
     "forgotPassword": {
@@ -167,7 +167,7 @@
       "usernameStep": {
         "assistantAvatarAlt": "Assistente AliasVault",
         "enterUsernameInstructions": "Por favor, insira o nome de usuário que você deseja utilizar. Pode ser o seu endereço de e-mail ou qualquer outro nome exclusivo que preferir.",
-        "rememberUsernameNote": "Lembre-se: Isto será utilizado quando você fizer login mais tarde, então tenha certeza que é algo que você se lembrará!",
+        "rememberUsernameNote": "Lembre-se: é com esse nome de usuário que você fará login futuramente. Portanto, escolha um que seja fácil de lembrar!",
         "serverCommunicationError": "Ocorreu um erro durante a comunicação com o servidor do AliasVault.",
         "usernamePlaceholder": "Digite seu nome de usuário ou e-mail",
         "validatingUsernameMessage": "Validando nome de usuário...",
@@ -228,7 +228,7 @@
     "copiedShort": "Copiado!",
     "copyToClipboard": "Copiar para a área de transferência",
     "create": "Criar",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Criar como novo item",
     "credentials": "Credenciais",
     "customFields": "Campos Personalizados",
     "delete": "Excluir",
@@ -397,7 +397,7 @@
     "savePrompt": {
       "neverForThisSite": "Nunca para este site",
       "title": "Salvar no AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Atualizar senha no AliasVault?"
     },
     "vaultLocked": "AliasVault está bloqueado.",
     "vaultUpgradeRequired": "Atualização de cofre necessária."
@@ -645,8 +645,8 @@
       "removeField": "Remover campo",
       "savingVaultMessage": "Salvando cofre...",
       "serviceNamePlaceholder": "Ex.: Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Alterar o tipo do item removerá deste item os seguintes campos: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Os campos serão removidos"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Campo {{number}}"
@@ -843,7 +843,7 @@
     "noMatchingItemsWithFilter": "Nenhum item com o filtro {{filter}} corresponde a \"{{search}}\"",
     "numberOfItemMatchesFound": "{{count}} itens encontrados",
     "passphraseLanguage": "Idioma da frase secreta",
-    "passwordLength": "Tamanho da Senha",
+    "passwordLength": "Tamanho da senha",
     "passwordSettings": "Configurações de senha",
     "passwordSettingsPopup": {
       "avoidAmbiguousCharsLabel": "Evitar caracteres ambíguos (1, l, I, 0, O, etc.)",
@@ -900,7 +900,7 @@
     "saveItem": "Salvar Item",
     "search": {
       "noResultsFoundMessage": "Nenhum resultado encontrado",
-      "searchEntireVault": "Search entire vault",
+      "searchEntireVault": "Pesquisar em todo o cofre",
       "searchHelpText": "Digite um termo para pesquisar; pode ser o nome do serviço, a descrição ou o endereço de e-mail.",
       "searchTooShortMessage": "Por favor, digite mais caracteres",
       "searchingForMessage": "Pesquisando por \"{{search}}\"",
@@ -1152,14 +1152,14 @@
       "thisTimeOnly": "Apenas desta vez"
     },
     "create": {
-      "attachPasskey": "Adicionar Passkey",
-      "attachingToCredential": "Adicionando passkey em: {{serviceName}}",
-      "confirmReplace": "Confirmar Alterações",
-      "createFor": "Criar nova passkey para",
-      "createNewPasskey": "Criar Nova Passkey",
-      "replacingPasskey": "Alternado passkey: {{displayName}}",
-      "selectExistingLogin": "Adicionar à login existente:",
-      "selectExistingLoginDescription": "Adicionar este passkey em uma credencial de login para este site.",
+      "attachPasskey": "Adicionar chave de acesso",
+      "attachingToCredential": "Adicionando chave de acesso a: {{serviceName}}",
+      "confirmReplace": "Confirmar alterações",
+      "createFor": "Criar nova chave de acesso para",
+      "createNewPasskey": "Criar nova chave de acesso",
+      "replacingPasskey": "Substituindo chave de acesso: {{displayName}}",
+      "selectExistingLogin": "Adicionar ao login existente:",
+      "selectExistingLoginDescription": "Adicione esta chave de acesso a uma credencial de acesso já cadastrada neste site.",
       "selectPasskeyToReplace": "Selecione uma passkey para alterar:",
       "title": "Criar Passkey",
       "titleLabel": "Título",
@@ -1169,12 +1169,12 @@
     "helpText": "Passkeys são criadas no website quando solicitado. Elas não podem ser editadas manualmente. Para remover esta passkey, você pode excluí-la desta credencial. Para trocar esta passkey ou gerar uma nova, visite o website e siga as instruções.",
     "passkey": "Passkey",
     "passkeyMarkedForDeletion": "Passkey marcada para ser excluída",
-    "passkeyWillBeDeleted": "Esta passkey será excluída quando você salvar esta credencial.",
+    "passkeyWillBeDeleted": "Esta chave de acesso será excluída quando você salvar esta credencial.",
     "settings": {
-      "passkeyProvider": "Provedor de Passkey"
+      "passkeyProvider": "Provedor de chaves de acesso"
     },
     "site": "Site",
-    "useBrowserPasskey": "Utilizar Passkey do Navegador"
+    "useBrowserPasskey": "Usar chave de acesso do navegador"
   },
   "settings": {
     "about": {
@@ -1189,14 +1189,14 @@
     "accountSecurity": "Segurança da conta",
     "advancedOptions": "Opções avançadas",
     "androidAutofillSettings": {
-      "buttonTip": "Se o botão acima não funcionar pode estar bloqueado pelas configurações de segurança. Você pode ir manualmente às Configurações do Android → Configurações Gerais → Senhas e autopreenchimento.",
+      "buttonTip": "O botão acima não funciona. Ele pode estar bloqueado devido às configurações de segurança. Você pode acessar manualmente: Configurações do Android → Configurações gerais → Senhas e preenchimento automático.\n",
       "docsLink": "View more Android specific information here.",
-      "headerText": "Você pode configurar o AliasVault para prover a funcionalidade de autopreenchimento de senhas e passkeys no Android. Siga as instruções abaixo para habilitar.",
-      "openAutofillSettings": "Abrir Configurações de Autopreenchimento",
+      "headerText": "Você pode configurar o AliasVault para oferecer preenchimento automático nativo de senhas e chaves de acesso no Android. Siga as instruções abaixo para ativar esse recurso.",
+      "openAutofillSettings": "Abrir configurações de preenchimento automático",
       "showSearchText": "Mostrar busca por texto",
       "showSearchTextDescription": "Incluir texto do Android usado para buscar credenciais de acesso",
-      "step1": "1. Abra as Configurações do Android através do botão abaixo, e troque o \"serviço de autopreenchimento preferido\" para \"AliasVault\"",
-      "step2": "2. Alguns aplicativos, ex. Google Chrome, podem solicitar configurações manuais nas suas configurações para habilitar autopreenchimento de aplicativos terceiros. Porém, a maioria dos aplicativos deve funcionar com autopreenchimento por padrão.",
+      "step1": "1. Acesse as configurações do Android pelo botão abaixo e altere o serviço de preenchimento automático para \"AliasVault\"",
+      "step2": "2. Alguns aplicativos, como o Google Chrome, podem exigir uma configuração manual nas próprias configurações para permitir o uso de aplicativos de preenchimento automático de terceiros. No entanto, a maioria dos aplicativos deve funcionar com o preenchimento automático por padrão.",
       "trustedApps": "Trusted apps",
       "trustedAppsDescription": "Aplicativos aos quais você permitiu solicitar senhas e chaves de acesso do seu cofre, embora o AliasVault não tenha conseguido verificá-los automaticamente. Remova um aplicativo para que a confirmação seja solicitada novamente."
     },
@@ -1232,7 +1232,7 @@
     },
     "autoLockTimeoutDescription": "Bloquear o cofre automaticamente após período de inatividade",
     "autoLockTimeoutHelp": "O cofre será bloqueado apenas após o período de inatividade especificado (nenhuma utilização de preenchimento automático ou pop-up da extensão abertos). O cofre sempre será bloqueado quando o navegador for fechado, independentemente desta configuração.",
-    "autofill": "Autopreenchimento & Passkeys",
+    "autofill": "Preenchimento automático e chaves de acesso",
     "autofillMatching": "Correspondência de Preenchimento Automático",
     "autofillMatchingDefault": "Wildcard URL + subdomínio + nome",
     "autofillMatchingMode": "Modo de correspondência de preenchimento automático",
@@ -1242,7 +1242,7 @@
     "autofillSettings": "Configurações de Preenchimento Automático",
     "autofillSetup": {
       "alreadyConfigured": "Já configurei",
-      "howToEnable": "Como habilitar Autopreenchimento & Passkeys:"
+      "howToEnable": "Como ativar o preenchimento automático e as chaves de acesso:"
     },
     "batteryOptimizationActive": "A otimização de bateria está bloqueando as tarefas em segundo plano",
     "batteryOptimizationDisabled": "Limpeza da área de transferência em segundo plano ativada",
@@ -1284,7 +1284,7 @@
     "dark": "Escuro",
     "disableBatteryOptimization": "Desabilitar otimização de bateria",
     "disabledSites": "Sites desabilitados",
-    "disabledSitesDescription": "Sites onde o popup de autopreenchimento não vão aparecer.",
+    "disabledSitesDescription": "Sites em que o aviso de preenchimento automático não será exibido.",
     "exportConfirmTitle": "Exportar cofre",
     "exportSectionTitle": "Exportar",
     "exportToFileTitle": "Export to file",
@@ -1337,12 +1337,12 @@
     "importSectionTitle": "Importar",
     "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
     "iosAutofillSettings": {
-      "headerText": "Você pode configurar o AliasVault para prover autopreenchimento nativo de senhas e passkeys no iOS. Siga as instruções abaixo para habilitar.",
+      "headerText": "Você pode configurar o AliasVault para oferecer preenchimento automático nativo de senhas e chaves de acesso no iOS. Siga as instruções abaixo para ativar esse recurso.",
       "openIosSettings": "Abrir Configurações do iOS",
-      "passkeyNotice": "Passkeys são criadas através do iOS. Para armazená-las no AliasVault, confirme que o autopreenchimento está habilitado abaixo.",
+      "passkeyNotice": "As chaves de acesso são criadas pelo iOS. Para armazená-las no AliasVault, certifique-se de que o preenchimento automático abaixo esteja ativado.",
       "step1": "1. Abra as Configurações do iOS através do botão abaixo",
       "step2": "2. Vá até \"Geral\"",
-      "step3": "3. Clique \"Autopreenchimento & Senhas\"",
+      "step3": "3. Toque em \"Preenchimento Automático\"",
       "step4": "4. Habilite \"AliasVault\"",
       "step5": "5. Desabilite outros provedores de senha (ex. \"iCloud Passwords\") para evitar conflitos"
     },
@@ -1360,7 +1360,7 @@
     },
     "openSettings": "Abrir Configurações",
     "openWebApp": "Abrir aplicativo web",
-    "passkeySettings": "Configurações de Passkey",
+    "passkeySettings": "Configurações de chaves de acesso",
     "passwordConfirm": {
       "exportDescription": "Por questões de segurança, por favor, digite sua senha mestra para confirmar esta exportação."
     },
@@ -1464,14 +1464,14 @@
         "userNotAuthenticated": "Usuário não autenticado"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Nome de usuário atual",
+        "description": "Altere o nome de usuário utilizado para entrar na sua conta.",
+        "newUsername": "Novo nome de usuário",
+        "newUsernameLogin": "A partir de agora, você fará login com seu novo nome de usuário em todos os dispositivos.",
+        "oldUsernameFreed": "Seu nome de usuário antigo ficará disponível imediatamente, permitindo que qualquer pessoa o registre.",
+        "otherDevicesSignedOut": "Todos os seus outros dispositivos serão desconectados e precisarão entrar novamente com seu novo nome de usuário.",
+        "title": "Alterar nome de usuário",
+        "usernameChanged": "Seu nome de usuário foi alterado para {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Conta excluída com sucesso",
@@ -1530,16 +1530,16 @@
         "riskSignOut": "Let your other devices finish syncing, then sign out from them. Unsynced changes on devices that stay signed in are lost."
       },
       "passkeyUnlock": {
-        "disableButton": "Desabilitar Desbloqueio com Passkey",
+        "disableButton": "Desativar desbloqueio por chave de acesso",
         "disabledDescription": "Por padrão, recarregar a página ou a aba do AliasVault exige que você digite sua senha mestra novamente. Com uma chave de acesso (passkey), você pode desbloquear seu cofre instantaneamente. Quando ativada, sua senha mestra é criptografada localmente usando a extensão PRF da chave de acesso. Observação: a chave de acesso funcionará apenas no dispositivo e no navegador atuais em que você a ativar.",
-        "enableButton": "Habilitar Desbloqueio com Passkey",
-        "enableErrorMessage": "Ocorreu um erro ao tentar habilitar o Desbloqueio Rápido do Cofre. Por favor, tente novamente (mais tarde).",
+        "enableButton": "Ativar desbloqueio com chave de acesso",
+        "enableErrorMessage": "Ocorreu um erro ao tentar ativar o desbloqueio rápido do cofre. Tente novamente mais tarde.",
         "enabledDescription": "Sua senha mestra é criptografada com a PRF da chave de acesso e armazenada localmente. Quando você recarrega a página ou a aba do AliasVault, pode desbloquear seu cofre com sua chave de acesso. Se desejar desativar o desbloqueio por chave de acesso, você pode fazer isso com o botão abaixo. Sua senha mestra ainda funcionará para desbloquear o cofre.",
-        "experimentalWarning": "Esta função é suportada pela extensão de navegador e aplicativo iOS do AliasVault. Suporte para Android será adicionado em breve. Se você tiver qualquer problema, você pode desabilitar esta função a qualquer momento.",
-        "successDisabledMessage": "Desbloqueio por Passkey foi desabilitado com sucesso.",
-        "successEnabledMessage": "Desbloqueio com passkey foi habilitado com sucesso. Na próxima vez que seu cofre for bloqueado, você poderá desbloqueá-lo com a passkey criada.",
-        "title": "Desbloqueio com Passkey",
-        "webAuthnNotSupportedError": "Seu navegador atual não tem suporte ao WebAthn com extensão PRF. Por favor, tente novamente em um navegador diferente."
+        "experimentalWarning": "No momento, este recurso é compatível com a extensão de navegador do AliasVault e o aplicativo para iOS. O suporte ao Android chegará em breve. Se encontrar algum problema, basta desativar o recurso.",
+        "successDisabledMessage": "Desbloqueio por chave de acesso foi desativado com sucesso.",
+        "successEnabledMessage": "O desbloqueio por chave de acesso foi ativado com sucesso. Quando seu cofre for bloqueado novamente, você poderá desbloqueá-lo usando a chave de acesso criada.",
+        "title": "Desbloqueio por chave de acesso",
+        "webAuthnNotSupportedError": "Seu navegador atual não oferece suporte à extensão PRF do WebAuthn. Tente novamente usando outro navegador."
       },
       "recentAuthLogs": "Registro de autenticações recentes",
       "recoveryCodes": {
@@ -1695,9 +1695,9 @@
     "secretKey": "Chave secreta",
     "secretKeyPlaceholder": "Digite a chave secreta (manualmente)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Adicionar a um item existente",
+      "confirmMessage": "Adicionar o código 2FA para \"{{item}}\"?",
+      "intro": "Escolha o item ao qual este código de autenticação de dois fatores pertence ou crie um novo item para ele."
     },
     "totpInstructions": "Se o site oferecer ou exigir 2FA para sua conta, copie a chave secreta ou o URI do código QR e cole abaixo.",
     "viewer": {
