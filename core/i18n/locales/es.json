@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Se ha producido un error desconocido. Por favor, inténtalo de nuevo.",
     "USERNAME_ALREADY_IN_USE": "El nombre de usuario ya está en uso.",
     "USERNAME_AVAILABLE": "El nombre de usuario está disponible.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "En este servidor no es posible cambiar el nombre de usuario.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Últimamente has cambiado tu nombre de usuario con demasiada frecuencia. Inténtalo de nuevo más tarde.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Nombre de usuario no puede estar vacío o en blanco.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "El nombre de usuario contiene caracteres no válidos. Solo se permiten estos caracteres: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "El nombre de usuario debe empezar y terminar con una letra o un número.",
     "USERNAME_MISMATCH": "El nombre de usuario no coincide con el usuario actual.",
     "USERNAME_REQUIRED": "Se requiere un nombre de usuario.",
     "USERNAME_TOO_LONG": "Nombre de usuario demasiado largo: no puede tener más de 40 caracteres.",
@@ -40,8 +40,8 @@
       "customProxyHeadersDescription": "Añade cabeceras HTTP que se enviarán con cada petición a tu servidor AliasVault. Puede utilizarse para configuraciones autoalojadas detrás de un proxy inverso, que comprueba cabeceras personalizadas (ej., Pangolin, Cloudflare Access).",
       "headerName": "Nombre del encabezado",
       "headerNamePlaceholder": "X-Encabezado-Personalizado",
-      "headerNameInvalid": "Not a valid HTTP header name.",
-      "headerNameReserved": "AliasVault already sends this HTTP header.",
+      "headerNameInvalid": "Nombre de encabezado HTTP no válido.",
+      "headerNameReserved": "AliasVault ya envía este encabezado HTTP.",
       "headerValue": "Valor de cabecera",
       "selfHosted": "Autoalojado",
       "version": "Versión: {{version}}"
@@ -92,10 +92,10 @@
       "credentialsRequired": "Se requiere nombre de usuario y contraseña",
       "enterPassword": "Por favor, introduce tu contraseña",
       "httpError": "Error HTTP: {{status}}",
-      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
+      "httpsRequired": "La URL del servidor debe comenzar por https://. No se admiten conexiones http:// no seguras.",
       "networkError": "Falló la solicitud de red. Comprueba tu conexión a internet e inténtalo de nuevo.",
-      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
-      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
+      "selfHostedServerUnreachable": "No se ha podido acceder a tu servidor AliasVault en {{apiUrl}}. Comprueba que la URL del servidor sea correcta, que se pueda acceder al servidor y que su certificado SSL sea válido.",
+      "serverCertificateNotTrusted": "No se ha podido establecer una conexión segura con el servidor AliasVault: su certificado SSL no es válido o este dispositivo no confía en él. Si tu servidor utiliza un certificado autofirmado, instala primero ese certificado en este dispositivo y configúralo como de confianza."
     },
     "forgotPassword": {
       "contactAdministrator": "Si has cambiado recientemente tu contraseña y tienes dificultades para iniciar sesión con tu nueva contraseña, ten en cuenta que el administrador del servidor puede recuperar una copia de seguridad anterior de tu bóveda para ayudarte. Si éste es el caso, ponte en contacto con el administrador del servidor.",
@@ -228,7 +228,7 @@
     "copiedShort": "¡Copiado!",
     "copyToClipboard": "Copiar al portapapeles",
     "create": "Crear",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Crear como nuevo elemento",
     "credentials": "Credenciales",
     "customFields": "Campos personalizados",
     "delete": "Eliminar",
@@ -281,7 +281,7 @@
     },
     "expand": "Expandir",
     "generate": "Generar",
-    "goToVault": "Go to vault",
+    "goToVault": "Ir a la bóveda",
     "help": "Ayuda",
     "hide": "Esconder",
     "hideDetails": "Ocultar detalles",
@@ -368,7 +368,7 @@
     },
     "twoFactorAuthentication": "Autenticación de doble factor",
     "unavailable": "No disponible",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Entiendo todo lo anterior",
     "undo": "Deshacer",
     "updateApp": "Actualizar la aplicación",
     "use": "Usar",
@@ -397,7 +397,7 @@
     "savePrompt": {
       "neverForThisSite": "Nunca para este sitio",
       "title": "¿Guardar en AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "¿Actualizar la contraseña en AliasVault?"
     },
     "vaultLocked": "AliasVault está bloqueada.",
     "vaultUpgradeRequired": "Actualización de bóveda requerida."
@@ -645,8 +645,8 @@
       "removeField": "Eliminar campo",
       "savingVaultMessage": "Guardando bóveda...",
       "serviceNamePlaceholder": "Ej.: Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Al cambiar el tipo de elemento, se eliminan los siguientes elementos de este elemento: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Se eliminarán los campos"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Campo {{number}}"
@@ -900,7 +900,7 @@
     "saveItem": "Guardar elemento",
     "search": {
       "noResultsFoundMessage": "No hay resultados",
-      "searchEntireVault": "Search entire vault",
+      "searchEntireVault": "Buscar en toda la bóveda",
       "searchHelpText": "Escriba un término para buscar, puede ser el nombre del servicio, la descripción o la dirección de correo electrónico.",
       "searchTooShortMessage": "Por favor escribe más caracteres",
       "searchingForMessage": "Buscando \"{{search}}\"",
@@ -1273,12 +1273,12 @@
     "credentialAutofill": "Autorrelleno de credenciales",
     "credentialAutofillDescription": "Mostrar ventana emergente de autorrelleno cuando se detectan campos de nombre de usuario/contraseña",
     "credentialExchange": {
-      "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
-      "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
-      "importTitle": "Import from another app",
-      "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
-      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+      "description": "Transfiere tus contraseñas, claves de acceso y códigos de 2FA directamente desde AliasVault a otro gestor de contraseñas en este dispositivo.",
+      "exportTitle": "Exportar a otra aplicación",
+      "importInstructionsIos": "Abre la aplicación desde la que quieras importar, por ejemplo Contraseñas de iOS, selecciona \"Exportar datos a otra aplicación\" y elige AliasVault. Se abrirá AliasVault para que puedas revisar los elementos antes de guardarlos.",
+      "importTitle": "Importar desde otra aplicación",
+      "summaryCustomFields": "Se ha(n) guardado {{count}} elemento(s) de un tipo que AliasVault no tiene como campos personalizados.",
+      "summaryUnsupported": "Se ha(n) omitido {{count}} credencial(es) que no se puede(n) almacenar en AliasVault."
     },
     "customApiUrl": "API URL",
     "dark": "Oscuro",
@@ -1287,7 +1287,7 @@
     "disabledSitesDescription": "Sitios donde el popup de autorrelleno no aparecerá.",
     "exportConfirmTitle": "Exportar bóveda",
     "exportSectionTitle": "Exportar",
-    "exportToFileTitle": "Export to file",
+    "exportToFileTitle": "Exportar a un archivo",
     "exportWarning": "Advertencia: Exportando tu bóveda a un archivo no cifrado expondrás todas tus contraseñas e información sensible en texto plano. Solo haz esto en dispositivos de confianza y asegúrate de:\n\n• Almacenar el archivo exportado en una ubicación segura\n• Eliminar el archivo cuando ya no lo necesites\n• Nunca compartir el archivo exportado con otros\n\n¿Realmente deseass continuar con la exportación?",
     "general": {
       "aliasGenerationAgeRangeDescription": "Establecer el rango de edad por defecto para generar nuevas identidades. Esto afecta a la fecha de nacimiento asignada a la identidad generada.",
@@ -1333,9 +1333,9 @@
       "languageDescription": "Establecer el idioma que se utilizará al generar nuevas identidades."
     },
     "importExport": "Importar / Exportar",
-    "importFromFileTitle": "Import from file",
+    "importFromFileTitle": "Importar desde un archivo",
     "importSectionTitle": "Importar",
-    "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
+    "importWebNote": "Para importar contraseñas desde un archivo, utiliza la aplicación web AliasVault.",
     "iosAutofillSettings": {
       "headerText": "Puedes configurar AliasVault para que proporcione la funcionalidad nativa de contraseña y de autocompletado de contraseñas en iOS. Sigue las instrucciones de abajo para habilitarla.",
       "openIosSettings": "Abrir ajustes de iOS",
@@ -1464,14 +1464,14 @@
         "userNotAuthenticated": "El usuario no está autenticado"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Nombre de usuario actual",
+        "description": "Cambia el nombre de usuario con el que inicias sesión.",
+        "newUsername": "Nuevo nombre de usuario",
+        "newUsernameLogin": "A partir de ahora, tendrás que iniciar sesión con tu nuevo nombre de usuario en todos los dispositivos.",
+        "oldUsernameFreed": "Tu antiguo nombre de usuario queda disponible de inmediato, por lo que cualquiera puede registrarlo.",
+        "otherDevicesSignedOut": "Se ha cerrado la sesión en todos tus demás dispositivos y tendrás que volver a iniciar sesión con tu nuevo nombre de usuario.",
+        "title": "Cambiar nombre de usuario",
+        "usernameChanged": "Tu nombre de usuario se ha cambiado a {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Cuenta eliminada con éxito",
@@ -1557,7 +1557,7 @@
     "selectLanguage": "Seleccionar idioma",
     "serverConfiguration": "Configuración del servidor",
     "serverUrl": "URL del servidor",
-    "serverUrlHint": "The address of your self-hosted AliasVault instance",
+    "serverUrlHint": "La dirección de tu instancia de AliasVault autohospedada",
     "serverVersion": "Versión del servidor",
     "sessionsAndLogs": "Sesiones y registros",
     "sessionsAndLogsDescription": "Comprueba en qué dispositivos has iniciado sesión y revisa los intentos de inicio de sesión recientes.",
@@ -1615,8 +1615,8 @@
     "useDefault": "Uso por defecto",
     "validation": {
       "apiUrlInvalid": "Por favor, Introduce una URL de API válida",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Introduce una URL de servidor válida",
+      "serverUrlRequired": "Es obligatorio introducir la URL del servidor"
     },
     "vaultUnlock": "Método de desbloqueo de la bóveda",
     "vaultUnlockSettings": {
@@ -1695,9 +1695,9 @@
     "secretKey": "Clave secreta",
     "secretKeyPlaceholder": "Introducir clave secreta (entrada manual)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Añadir a un elemento existente",
+      "confirmMessage": "¿Añadir el código de 2FA a \"{{item}}\"?",
+      "intro": "Elige el elemento al que pertenece este código de 2FA o crea uno nuevo para él."
     },
     "totpInstructions": "Si el sitio web ofrece o requiere 2FA para tu cuenta, copie la clave secreta o el código QR URI y péguelo a continuación.",
     "viewer": {
