@@ -335,11 +335,15 @@ export function ItemsScreen(): React.ReactNode {
     const itemUsedSub = emitter.addListener('itemUsed', async () => {
       await loadItems();
     });
+    const searchVaultSub = emitter.addListener('searchVault', (query: string) => {
+      setSearchQuery(query);
+    });
 
     return (): void => {
       tabPressSub.remove();
       itemChangedSub.remove();
       itemUsedSub.remove();
+      searchVaultSub.remove();
     };
   }, [loadItems, navigation]);
 
