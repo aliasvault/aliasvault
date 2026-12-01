@@ -178,7 +178,7 @@ const SearchWidget: React.FC = () => {
     <div className="relative" id="searchWidgetContainer" ref={containerRef}>
       <div className="flex items-center w-full h-9 bg-white border rounded-lg focus-within:ring-2 focus-within:ring-primary-500 dark:bg-gray-800 dark:border-gray-600">
         {openFolder && searchScope && (
-          <span id="searchWidgetScope" title={t('items.search.onlyThisFolder')} className="ml-1.5 flex items-center gap-1 shrink-0 max-w-[10rem] pl-2 pr-1 py-0.5 rounded-md text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300">
+          <span id="searchWidgetScope" className="ml-1.5 flex items-center gap-1 shrink-0 max-w-[10rem] pl-2 pr-1 py-0.5 rounded-md text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300">
             <Icon name="folder" className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{openFolder.name}</span>
             <button type="button" aria-label={t('common.remove')} title={t('common.remove')} onClick={removeSearchScope} className="shrink-0 p-0.5 rounded hover:bg-primary-200 dark:hover:bg-primary-900/60 focus:outline-none focus:ring-2 focus:ring-primary-500">

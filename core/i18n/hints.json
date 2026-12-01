@@ -370,6 +370,7 @@
   "items.quickCreate.typeCard": "Credit card item type label (short)",
   "items.quickCreate.typeLogin": "Login item type label",
   "items.search.noResultsFoundMessage": "Message when no search results are found",
+  "items.search.searchEntireVault": "Link below 'No results found' when the search is limited to the open folder; searches all items instead",
   "items.search.searchHelpText": "Help text explaining what can be searched",
   "items.search.searchTooShortMessage": "Message when search term is too short",
   "items.search.searchingForMessage": "Message showing current search term",
