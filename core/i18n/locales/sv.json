@@ -900,6 +900,7 @@
     "saveItem": "Spara objekt",
     "search": {
       "noResultsFoundMessage": "Inga resultat hittades",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Ange en term att söka efter, detta kan vara tjänstens namn, beskrivning eller e-postadress.",
       "searchTooShortMessage": "Ange fler tecken",
       "searchingForMessage": "Söker efter \"{{search}}\"",
