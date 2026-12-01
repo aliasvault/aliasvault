@@ -1,0 +1,97 @@
+/**
+ * Category 63: Autofill Popup (Requires API + Authentication)
+ *
+ * These tests verify the autofill popup opens and fills on login pages that are built differently from the plain
+ * form in login.html. Each page in tests/fixtures/test-pages models a real-world page structure that once broke
+ * autofill; add a page and a test here for every new one.
+ *
+ * Test scenarios:
+ * 1. Login form inside a modal dialog (top layer)
+ * 2. Input components that stop focusin from bubbling to the document
+ */
+import type { Page } from '@playwright/test';
+
+import { test, expect, TestClient, openTestPage, waitForAutofillPopupCredentials } from '../fixtures';
+
+const PAGE_URL = 'https://example.com/login';
+const CREDENTIAL_NAME = 'Example Site Login';
+const CREDENTIAL_USERNAME = 'user@example.com';
+const CREDENTIAL_PASSWORD = 'ExamplePass123!';
+
+/**
+ * Pick the test credential in the open autofill popup.
+ */
+async function pickCredential(page: Page): Promise<void> {
+  // The popup only accepts a pick once it has been visible for a while (clickjacking guard); a faster one asks for confirmation.
+  await page.waitForTimeout(1000);
+  await page.locator('aliasvault-ui .av-credential-item', { hasText: CREDENTIAL_NAME }).click();
+}
+
+test.describe.serial('63. Autofill Popup', () => {
+  let client: TestClient;
+
+  test.afterAll(async () => {
+    await client?.cleanup();
+  });
+
+  test('63.1 should login and create a credential for the test domain', async ({ testUser, apiUrl }) => {
+    client = await TestClient.create();
+    await client.login(apiUrl, testUser.username, testUser.password);
+
+    await client.goToVault().then((c) => c.createCredentialWithUrl(CREDENTIAL_NAME, CREDENTIAL_USERNAME, CREDENTIAL_PASSWORD, PAGE_URL));
+    await client.goToVault().then((c) => c.waitForVaultReady());
+    await client.verifyCredentialExists(CREDENTIAL_NAME);
+  });
+
+  test('63.2 should show and fill from the popup above a modal dialog', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL, 'login-dialog.html');
+    const usernameInput = testPage.locator('input#identifier');
+
+    await usernameInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(CREDENTIAL_NAME);
+
+    // The popup must be the topmost element at its own position, not hidden behind the dialog.
+    const popupOnTop = await testPage.evaluate(() => {
+      const ui = document.querySelector('aliasvault-ui');
+      const popup = ui?.shadowRoot?.querySelector('#aliasvault-credential-popup');
+      if (!ui || !popup) {
+        return false;
+      }
+      const rect = popup.getBoundingClientRect();
+      return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2) === ui;
+    });
+    expect(popupOnTop).toBe(true);
+
+    // A real click must reach the popup (the page outside a modal dialog is inert) and fill the field.
+    await pickCredential(testPage);
+    await expect(usernameInput).toHaveValue(CREDENTIAL_USERNAME);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.2-modal-dialog.png' });
+    await testPage.close();
+  });
+
+  test('63.3 should show and fill from the popup when the input component stops focusin from bubbling', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL, 'login-components.html');
+    const usernameInput = testPage.locator('x-text-field.username input');
+    const passwordInput = testPage.locator('x-text-field.password input');
+
+    // Record whether focusin reaches a bubbling document listener, to prove the page keeps it from doing so.
+    await testPage.evaluate(() => {
+      document.documentElement.dataset.focusinReachedDocument = 'false';
+      document.addEventListener('focusin', () => {
+        document.documentElement.dataset.focusinReachedDocument = 'true';
+      });
+    });
+
+    await usernameInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(CREDENTIAL_NAME);
+    expect(await testPage.evaluate(() => document.documentElement.dataset.focusinReachedDocument)).toBe('false');
+
+    await pickCredential(testPage);
+    await expect(usernameInput).toHaveValue(CREDENTIAL_USERNAME);
+    await expect(passwordInput).toHaveValue(CREDENTIAL_PASSWORD);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.3-focusin-stop-propagation.png' });
+    await testPage.close();
+  });
+});

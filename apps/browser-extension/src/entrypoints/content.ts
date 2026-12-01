@@ -17,7 +17,7 @@ import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
 import { FormDetector } from '@/utils/formDetector/FormDetector';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
-import { getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
+import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 
 import { t } from '@/i18n/StandaloneI18n';
 import { extensionPlatform } from '@/platform/ExtensionPlatform';
@@ -87,7 +87,7 @@ function adoptShadowRootStyles(shadow: ShadowRoot): void {
 async function createSavePromptContainer(ctx: Parameters<typeof createShadowRootUi>[0]): Promise<HTMLElement> {
   return new Promise<HTMLElement>((resolve, reject) => {
     createShadowRootUi(ctx, {
-      name: 'aliasvault-save-prompt',
+      name: ExtensionUiHosts.savePrompt,
       position: 'inline',
       anchor: 'body',
       mode: SHADOW_ROOT_MODE,
@@ -148,7 +148,7 @@ export default defineContentScript({
 
     // Create a shadow root UI for isolation (use 'open' mode in E2E tests for testability)
     const ui = await createShadowRootUi(ctx, {
-      name: 'aliasvault-ui',
+      name: ExtensionUiHosts.ui,
       position: 'inline',
       anchor: 'body',
       mode: SHADOW_ROOT_MODE,
@@ -261,8 +261,10 @@ export default defineContentScript({
           }
         };
 
-        // Listen for input field focus in the main document
-        document.addEventListener('focusin', handleFocusIn);
+        /*
+         * Listen for input field focus in the main document.
+         */
+        document.addEventListener('focusin', handleFocusIn, true);
 
         /*
          * A conditional passkey request can arrive after the page initially loaded (e.g. an

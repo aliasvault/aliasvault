@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { FormDetector } from '../FormDetector';
+import { DetectedFieldType } from '../types/FormFields';
 
 import { FormField, testField, testBirthdateFormat, createTestDom } from './TestUtils';
 
@@ -217,6 +218,62 @@ describe('FormDetector Dutch tests', () => {
       expect(detectedFields?.passwordField).toBeTruthy();
       expect(detectedFields?.emailField).toBeFalsy();
       expect(detectedFields?.passwordConfirmField).toBeFalsy();
+    });
+  });
+
+  describe('Dutch login form 2 detection (component inputs without form, id or name)', () => {
+    const htmlFile = 'nl-login-form2.html';
+
+    /**
+     * Get the username and password inputs of the test form.
+     */
+    const getInputs = (doc: Document): { usernameInput: HTMLInputElement, passwordInput: HTMLInputElement } => ({
+      usernameInput: doc.querySelector('co-input-text:not(.password) input') as HTMLInputElement,
+      passwordInput: doc.querySelector('co-input-text.password input') as HTMLInputElement,
+    });
+
+    it('should detect a login form from either input', () => {
+      const doc = createTestDom(htmlFile).window.document;
+      const { usernameInput, passwordInput } = getInputs(doc);
+
+      expect(new FormDetector(doc, usernameInput).containsLoginForm()).toBe(true);
+      expect(new FormDetector(doc, passwordInput).containsLoginForm()).toBe(true);
+    });
+
+    it('should classify the inputs as username and password by their sibling labels', () => {
+      const doc = createTestDom(htmlFile).window.document;
+      const { usernameInput, passwordInput } = getInputs(doc);
+
+      expect(new FormDetector(doc, usernameInput).getDetectedFieldType()).toBe(DetectedFieldType.Username);
+      expect(new FormDetector(doc, passwordInput).getDetectedFieldType()).toBe(DetectedFieldType.Password);
+    });
+
+    it('should detect both fields for filling', () => {
+      const doc = createTestDom(htmlFile).window.document;
+      const { usernameInput, passwordInput } = getInputs(doc);
+
+      const detectedFields = new FormDetector(doc, usernameInput).getForm();
+
+      // The label "E-mailadres of gebruikersnaam" takes either value, so email or username detection both fill it.
+      expect(detectedFields?.usernameField ?? detectedFields?.emailField).toBe(usernameInput);
+      expect(detectedFields?.passwordField).toBe(passwordInput);
+      expect(detectedFields?.totpField).toBeNull();
+    });
+
+    it('should not detect the open autofill popup of the extension as a field', () => {
+      const doc = createTestDom(htmlFile).window.document;
+      const { usernameInput, passwordInput } = getInputs(doc);
+
+      // E2E builds render the popup in an open shadow root, with a search input of its own.
+      const popupHost = doc.createElement('aliasvault-ui');
+      popupHost.attachShadow({ mode: 'open' }).innerHTML = '<input type="text" id="aliasvault-search-input" placeholder="Search vault...">';
+      doc.body.appendChild(popupHost);
+
+      const detectedFields = new FormDetector(doc, usernameInput).getForm();
+
+      expect(detectedFields?.usernameField ?? detectedFields?.emailField).toBe(usernameInput);
+      expect(detectedFields?.usernameField).not.toBe(popupHost);
+      expect(detectedFields?.passwordField).toBe(passwordInput);
     });
   });
 });

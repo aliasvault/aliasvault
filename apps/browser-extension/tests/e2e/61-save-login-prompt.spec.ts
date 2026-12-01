@@ -13,138 +13,37 @@
  * 6. An unanswered prompt comes back on the next page of the same site
  * 7. A changed password for a saved login offers to update it
  */
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import type { Locator, Page } from '@playwright/test';
 
-import type { Page } from '@playwright/test';
-
-import { test, expect, TestClient } from '../fixtures';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { test, expect, TestClient, openTestPage, gotoTestPage, isAutofillPopupOpen } from '../fixtures';
 
 /**
- * Path to the test login page HTML fixture
+ * Get an element in the save prompt (open shadow DOM in E2E test mode).
  */
-const TEST_PAGE_PATH = path.join(__dirname, '..', 'fixtures', 'test-pages', 'login.html');
-const TEST_PAGE_HTML = fs.readFileSync(TEST_PAGE_PATH, 'utf-8');
-
-/**
- * Helper to setup route interception to serve our test login page for a given domain.
- */
-async function setupTestPageRoute(page: Page, domain: string): Promise<void> {
-  await page.route(`https://${domain}/**`, (route) => {
-    route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: TEST_PAGE_HTML,
-    });
-  });
+function savePrompt(page: Page, selector: string): Locator {
+  return page.locator(`aliasvault-save-prompt ${selector}`);
 }
 
 /**
- * Helper to check if the save prompt is visible in the shadow DOM.
+ * Helper to check if the save prompt is visible.
  */
 async function isSavePromptVisible(page: Page): Promise<boolean> {
-  return page.evaluate(() => {
-    // Check both possible shadow root containers
-    const savePromptUI = document.querySelector('aliasvault-save-prompt');
-    if (savePromptUI && savePromptUI.shadowRoot) {
-      const prompt = savePromptUI.shadowRoot.querySelector('.av-save-prompt--visible');
-      if (prompt) {
-        return true;
-      }
-    }
-
-    const mainUI = document.querySelector('aliasvault-ui');
-    if (mainUI && mainUI.shadowRoot) {
-      const prompt = mainUI.shadowRoot.querySelector('.av-save-prompt--visible');
-      if (prompt) {
-        return true;
-      }
-    }
-
-    return false;
-  });
+  return await savePrompt(page, '.av-save-prompt--visible').count() > 0;
 }
 
 /**
  * Helper to wait for save prompt to appear.
  */
 async function waitForSavePrompt(page: Page, timeout: number = 10000): Promise<void> {
-  const startTime = Date.now();
-  while (Date.now() - startTime < timeout) {
-    if (await isSavePromptVisible(page)) {
-      await page.waitForTimeout(600);
-      return;
-    }
-    await page.waitForTimeout(200);
-  }
-
-  throw new Error(`Save prompt did not appear within ${timeout}ms`);
+  await savePrompt(page, '.av-save-prompt--visible').waitFor({ state: 'attached', timeout });
+  await page.waitForTimeout(600);
 }
 
 /**
  * Helper to click a button in the save prompt.
  */
 async function clickSavePromptButton(page: Page, buttonClass: string): Promise<void> {
-  await page.evaluate((btnClass) => {
-    // Check both possible shadow root containers
-    const containers = [
-      document.querySelector('aliasvault-save-prompt'),
-      document.querySelector('aliasvault-ui'),
-    ];
-
-    for (const container of containers) {
-      if (container && container.shadowRoot) {
-        const button = container.shadowRoot.querySelector(btnClass) as HTMLButtonElement;
-        if (button) {
-          button.click();
-          return;
-        }
-      }
-    }
-    throw new Error(`Button ${btnClass} not found in save prompt`);
-  }, buttonClass);
-}
-
-/**
- * Helper to fill the service name input in the save prompt.
- */
-async function fillServiceName(page: Page, serviceName: string): Promise<void> {
-  await page.evaluate((name) => {
-    const containers = [
-      document.querySelector('aliasvault-save-prompt'),
-      document.querySelector('aliasvault-ui'),
-    ];
-
-    for (const container of containers) {
-      if (container && container.shadowRoot) {
-        const input = container.shadowRoot.querySelector('.av-save-prompt__service-input') as HTMLInputElement;
-        if (input) {
-          // Clear and set value, then dispatch events to ensure React/JS picks up the change
-          input.focus();
-          input.value = name;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
-          input.dispatchEvent(new Event('change', { bubbles: true }));
-          return;
-        }
-      }
-    }
-    throw new Error('Service name input not found in save prompt');
-  }, serviceName);
-}
-
-/**
- * Helper to check if the autofill credential popup is open.
- * Requires E2E test mode (open shadow DOM); reports false when the shadow root is closed.
- */
-async function isAutofillPopupOpen(page: Page): Promise<boolean> {
-  return page.evaluate(() => {
-    const ui = document.querySelector('aliasvault-ui');
-    return ui?.shadowRoot?.querySelector('#aliasvault-credential-popup') != null;
-  });
+  await savePrompt(page, buttonClass).evaluate((button: HTMLElement) => button.click());
 }
 
 /**
@@ -173,12 +72,8 @@ async function dismissAutofillPopup(page: Page, timeout: number = 10000): Promis
 
 /**
  * Helper to submit the login form on the test page.
- * Waits for the content script to initialize before filling and submitting.
  */
 async function submitLoginForm(page: Page, username: string, password: string): Promise<void> {
-  // Wait for the content script to initialize (it has a 750ms delay + some buffer)
-  await page.waitForTimeout(1000);
-
   await page.fill('input#username', username);
   await page.fill('input#password', password);
 
@@ -190,13 +85,6 @@ async function submitLoginForm(page: Page, username: string, password: string): 
 
   // The test page removes the form 500ms after the click; the prompt follows once the form has stayed away.
   await page.waitForTimeout(300);
-}
-
-/**
- * Helper to read the title of the visible save prompt.
- */
-async function getSavePromptTitle(page: Page): Promise<string> {
-  return page.evaluate(() => document.querySelector('aliasvault-save-prompt')?.shadowRoot?.querySelector('.av-save-prompt__title')?.textContent ?? '');
 }
 
 /**
@@ -256,10 +144,7 @@ test.describe.serial('61. Save Login Prompt', () => {
     await clearBlockedDomains(client);
 
     // Create a test page on a domain
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'save-test-domain.com');
-    await testPage.goto('https://save-test-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://save-test-domain.com/login');
 
     // Submit the login form
     await submitLoginForm(testPage, 'testuser@example.com', 'TestPassword123!');
@@ -281,10 +166,7 @@ test.describe.serial('61. Save Login Prompt', () => {
 
   test('61.2 should save credential to vault when clicking Save', async () => {
     // Create a test page on a new domain
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'save-credential-test.com');
-    await testPage.goto('https://save-credential-test.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://save-credential-test.com/login');
 
     // Submit the login form
     const testUsername = 'savetest@example.com';
@@ -302,7 +184,7 @@ test.describe.serial('61. Save Login Prompt', () => {
 
     // Fill in a custom service name
     const serviceName = 'Save Credential Test Site';
-    await fillServiceName(testPage, serviceName);
+    await savePrompt(testPage, '.av-save-prompt__service-input').fill(serviceName);
 
     await testPage.screenshot({ path: 'tests/screenshots/61.2-before-save.png' });
 
@@ -333,10 +215,7 @@ test.describe.serial('61. Save Login Prompt', () => {
     const initialItemCount = await client.popup.locator('ul#items-list > li').count();
 
     // Create a test page on a new domain
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'dismiss-test-domain.com');
-    await testPage.goto('https://dismiss-test-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://dismiss-test-domain.com/login');
 
     // Submit the login form
     await submitLoginForm(testPage, 'dismisstest@example.com', 'DismissTestPass123!');
@@ -369,10 +248,7 @@ test.describe.serial('61. Save Login Prompt', () => {
   test('61.4 should block future prompts when clicking Never for this site', async () => {
     // Create a test page on a specific domain
     const blockedDomain = 'never-save-domain.com';
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, blockedDomain);
-    await testPage.goto(`https://${blockedDomain}/login`);
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, `https://${blockedDomain}/login`);
 
     // Submit the login form
     await submitLoginForm(testPage, 'neveruser@example.com', 'NeverSavePass123!');
@@ -400,8 +276,7 @@ test.describe.serial('61. Save Login Prompt', () => {
 
     // Now try submitting the form again on the same domain
     // First, refresh the page to get a clean state
-    await testPage.goto(`https://${blockedDomain}/login`);
-    await testPage.waitForLoadState('networkidle');
+    await gotoTestPage(testPage, `https://${blockedDomain}/login`);
 
     // Submit the form again with different credentials
     await submitLoginForm(testPage, 'anotheruser@example.com', 'AnotherPass123!');
@@ -421,10 +296,7 @@ test.describe.serial('61. Save Login Prompt', () => {
   test('61.5 should show prompt on new domain even after blocking another', async () => {
     // Verify that blocking one domain doesn't affect other domains
     const newDomain = 'new-unblocked-domain.com';
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, newDomain);
-    await testPage.goto(`https://${newDomain}/login`);
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, `https://${newDomain}/login`);
 
     // Submit the login form
     await submitLoginForm(testPage, 'newuser@example.com', 'NewDomainPass123!');
@@ -445,10 +317,7 @@ test.describe.serial('61. Save Login Prompt', () => {
   });
 
   test('61.6 should NOT show prompt when the login is rejected and the form stays', async () => {
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'rejected-login-domain.com');
-    await testPage.goto('https://rejected-login-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://rejected-login-domain.com/login');
 
     await submitLoginForm(testPage, 'rejected@example.com', 'wrong-password');
 
@@ -460,10 +329,7 @@ test.describe.serial('61. Save Login Prompt', () => {
   });
 
   test('61.7 should show the unanswered prompt again on the next page of the site', async () => {
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'persist-prompt-domain.com');
-    await testPage.goto('https://persist-prompt-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://persist-prompt-domain.com/login');
 
     await submitLoginForm(testPage, 'persist@example.com', 'PersistPassword123!');
     await waitForSavePrompt(testPage);
@@ -482,30 +348,25 @@ test.describe.serial('61. Save Login Prompt', () => {
   });
 
   test('61.8 should offer to update the password of a saved login', async () => {
-    const testPage = await client.context.newPage();
-    await setupTestPageRoute(testPage, 'update-password-domain.com');
-    await testPage.goto('https://update-password-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    const testPage = await openTestPage(client.context, 'https://update-password-domain.com/login');
 
     await submitLoginForm(testPage, 'update@example.com', 'FirstPassword123!');
     await waitForSavePrompt(testPage);
-    const saveTitle = await getSavePromptTitle(testPage);
+    const saveTitle = await savePrompt(testPage, '.av-save-prompt__title').textContent();
     await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
     await testPage.waitForTimeout(2000);
 
     // The same login again does not prompt.
-    await testPage.goto('https://update-password-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    await gotoTestPage(testPage, 'https://update-password-domain.com/login');
     await submitLoginForm(testPage, 'update@example.com', 'FirstPassword123!');
     await testPage.waitForTimeout(5000);
     expect(await isSavePromptVisible(testPage)).toBe(false);
 
     // The same login with another password offers an update.
-    await testPage.goto('https://update-password-domain.com/login');
-    await testPage.waitForLoadState('networkidle');
+    await gotoTestPage(testPage, 'https://update-password-domain.com/login');
     await submitLoginForm(testPage, 'update@example.com', 'SecondPassword123!');
     await waitForSavePrompt(testPage);
-    expect(await getSavePromptTitle(testPage)).not.toBe(saveTitle);
+    expect(await savePrompt(testPage, '.av-save-prompt__title').textContent()).not.toBe(saveTitle);
 
     await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
     await testPage.close();

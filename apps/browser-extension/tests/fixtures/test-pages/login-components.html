@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Component Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      padding-top: 4rem;
+      background-color: #f0f0f0;
+    }
+    x-login {
+      display: block;
+      width: 300px;
+      padding: 2rem;
+      background: white;
+      border-radius: 8px;
+    }
+    x-text-field {
+      display: block;
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    input {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;
+      box-sizing: border-box;
+    }
+    x-button {
+      display: block;
+      padding: 0.75rem;
+      text-align: center;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Login component modelled on a real portal: no <form>, inputs without id, name or autocomplete,
+    labels without "for", a custom element as submit button, and inputs that stop focusin from bubbling.
+  -->
+  <x-login>
+    <h1>Log in</h1>
+    <x-text-field class="username">
+      <div class="input-wrapper"><label>Email address or username</label><input type="text" required></div>
+    </x-text-field>
+    <x-text-field class="password">
+      <div class="input-wrapper"><label>Password</label><input type="password" required></div>
+    </x-text-field>
+    <x-button class="login-submit-button" tabindex="0"><span class="label">Log in</span></x-button>
+  </x-login>
+
+  <script>
+    // The component handles focus itself and keeps the event from reaching the document.
+    document.querySelectorAll('x-text-field input').forEach(function(input) {
+      input.addEventListener('focusin', function(event) {
+        event.stopPropagation();
+        input.closest('x-text-field').classList.add('focused');
+      });
+    });
+  </script>
+</body>
+</html>

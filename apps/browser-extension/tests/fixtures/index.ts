@@ -9,6 +9,7 @@
  * - waits.ts: Smart waiting helpers (condition-based waits)
  * - helpers.ts: Utility functions for direct page access
  * - selectors.ts: CSS selectors and field constants
+ * - contentScript.ts: Test pages and the content script UI on them
  */
 
 // Core fixtures
@@ -46,3 +47,6 @@ export {
 
 // Field selectors and constants
 export { FieldKey, FieldSelectors, ButtonSelectors } from './selectors';
+
+// Test pages and the content script UI on them
+export { openTestPage, gotoTestPage, isAutofillPopupOpen, waitForAutofillPopupCredentials } from './contentScript';

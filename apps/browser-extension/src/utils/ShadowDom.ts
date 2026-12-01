@@ -12,6 +12,16 @@ import { devLog } from '@/utils/devLogger/DevLogger';
 const MAX_SHADOW_ROOTS = 2000;
 
 /**
+ * Tag names of the shadow hosts the content script renders its own UI in.
+ */
+export const ExtensionUiHosts = {
+  ui: 'aliasvault-ui',
+  savePrompt: 'aliasvault-save-prompt',
+} as const;
+
+const EXTENSION_UI_HOST_TAGS = new Set<string>(Object.values(ExtensionUiHosts));
+
+/**
  * Get the shadow root a node lives in, or null when it is in the normal DOM.
  * @param node - The node to resolve the root for.
  * @returns The containing ShadowRoot, or null when the node is not inside a shadow root.
@@ -165,7 +175,8 @@ export function collectShadowRoots(root: Document | ShadowRoot | Element): Shado
     const current = queue.shift()!;
 
     for (const element of Array.from(current.querySelectorAll<HTMLElement>('*'))) {
-      const shadowRoot = element.shadowRoot;
+      // The extension's own UI is open in E2E builds, and its inputs are never page fields.
+      const shadowRoot = EXTENSION_UI_HOST_TAGS.has(element.localName) ? null : element.shadowRoot;
       if (shadowRoot && !seen.has(shadowRoot)) {
         seen.add(shadowRoot);
         shadowRoots.push(shadowRoot);
