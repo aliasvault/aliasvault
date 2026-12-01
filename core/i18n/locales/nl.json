@@ -900,6 +900,7 @@
     "saveItem": "Item opslaan",
     "search": {
       "noResultsFoundMessage": "Geen resultaten gevonden",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Typ een zoekterm, dit kan de servicenaam, beschrijving of e-mailadres zijn.",
       "searchTooShortMessage": "Typ meer tekens",
       "searchingForMessage": "Zoeken naar \"{{search}}\"",
