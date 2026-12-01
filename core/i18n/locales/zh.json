@@ -900,6 +900,7 @@
     "saveItem": "保存项目",
     "search": {
       "noResultsFoundMessage": "未找到结果",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "输入要搜索的条目，可以是服务名称、描述或邮箱地址。",
       "searchTooShortMessage": "请输入更多字符",
       "searchingForMessage": "正在搜索“{{search}}”",
