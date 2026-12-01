@@ -1,4 +1,4 @@
-import { FieldTypes, ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes, ItemTypes } from '@aliasvault/models/vault';
 
 import type { Item, ItemField, ItemType } from '@aliasvault/models/vault';
 
@@ -85,7 +85,7 @@ const isSecretField = (field: ItemField): boolean => field.IsHidden || field.Fie
 const WORD_CHAR = /[\p{L}\p{N}\p{M}]/u;
 
 /**
- * Scripts written without spaces between words (Han, kana, Thai, Lao, Myanmar, Khmer), where word starts cannot be detected.
+ * Scripts written without spaces between words.
  */
 const NO_SPACE_SCRIPT_CHAR = /[\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF66-\uFF9F\u{20000}-\u{3FFFF}]/u;
 
@@ -138,32 +138,84 @@ export function matchesSearchWord(text: string, word: string): boolean {
 }
 
 /**
- * Apply the free-text search filter to a list of items.
- * Splits the term into words and keeps items where every word starts a word in the name,
- * a field value or a field label (see `matchesSearchWord`). Secret field values are never searched, so typing part
- * of a password cannot reveal which items hold it. Shared with the current-site suggestion
- * so the suggested match count always equals what the search field itself returns.
+ * How much a search word counts towards an item's relevance, by where it matches.
+ */
+const SearchWeight = {
+  NameExact: 100,
+  NamePrefix: 80,
+  Name: 60,
+  Url: 40,
+  Identity: 20,
+  Other: 10,
+} as const;
+
+/**
+ * The search weight of a field's value: URL, then username and email, then the rest.
+ */
+function fieldSearchWeight(field: ItemField): number {
+  if (field.FieldKey === FieldKey.LoginUrl || field.FieldType === FieldTypes.URL) {
+    return SearchWeight.Url;
+  }
+  if (field.FieldKey === FieldKey.LoginUsername || field.FieldKey === FieldKey.LoginEmail || field.FieldType === FieldTypes.Email) {
+    return SearchWeight.Identity;
+  }
+  return SearchWeight.Other;
+}
+
+/**
+ * The relevance of an item for the search words, or 0 when a word matches nothing.
+ */
+function searchScore(item: Pick<Item, 'Name' | 'Fields'>, term: string, searchWords: string[]): number {
+  const name = item.Name?.toLowerCase() ?? '';
+  const weightedTexts: [string, number][] = [];
+  item.Fields?.forEach(field => {
+    if (!isSecretField(field)) {
+      const value = Array.isArray(field.Value) ? field.Value.join(' ') : (field.Value ?? '');
+      weightedTexts.push([value.toLowerCase(), fieldSearchWeight(field)]);
+    }
+    // A system field's label is its key (login.email), so only a custom field's label is text the user wrote.
+    if (field.IsCustomField && field.Label) {
+      weightedTexts.push([field.Label.toLowerCase(), SearchWeight.Other]);
+    }
+  });
+
+  let score = name === term ? SearchWeight.NameExact : 0;
+  for (const word of searchWords) {
+    let best = 0;
+    if (matchesSearchWord(name, word)) {
+      best = !word.includes('*') && name.startsWith(word) ? SearchWeight.NamePrefix : SearchWeight.Name;
+    }
+    for (const [text, weight] of weightedTexts) {
+      if (weight > best && matchesSearchWord(text, word)) {
+        best = weight;
+      }
+    }
+    if (best === 0) {
+      return 0;
+    }
+    score += best;
+  }
+  return score;
+}
+
+/**
+ * Apply the free-text search to a list of items, best matches first.
+ * Other platform implementations: ItemSearchMatcher.swift (iOS autofill).
  */
 export function applySearchFilter<T extends Pick<Item, 'Name' | 'Fields'>>(items: T[], searchTerm: string): T[] {
-  const searchWords = searchTerm.toLowerCase().trim().split(/\s+/).filter(word => word.length > 0);
+  const term = searchTerm.toLowerCase().trim();
+  const searchWords = term.split(/\s+/).filter(word => word.length > 0);
 
   if (searchWords.length === 0) {
     return items;
   }
 
-  return items.filter((item) => {
-    const searchableFields: string[] = [
-      item.Name?.toLowerCase() ?? '',
-    ];
-
-    item.Fields?.forEach(field => {
-      if (!isSecretField(field)) {
-        const value = Array.isArray(field.Value) ? field.Value.join(' ') : (field.Value ?? '');
-        searchableFields.push(value.toLowerCase());
-      }
-      searchableFields.push(field.Label?.toLowerCase() ?? '');
-    });
-
-    return searchWords.every(word => searchableFields.some(field => matchesSearchWord(field, word)));
+  const matches: { item: T; score: number; index: number }[] = [];
+  items.forEach((item, index) => {
+    const score = searchScore(item, term, searchWords);
+    if (score > 0) {
+      matches.push({ item, score, index });
+    }
   });
+  return matches.sort((a, b) => b.score - a.score || a.index - b.index).map(match => match.item);
 }
