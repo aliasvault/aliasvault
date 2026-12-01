@@ -61,6 +61,7 @@ import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 import type { FolderWithCount } from '@/components/folders/FolderPill';
 import type { ItemSummary } from '@aliasvault/client/database/mappers/ItemMapper';
@@ -539,6 +540,15 @@ export default function FolderViewScreen(): React.ReactNode {
   }, [router, navigate, filterType]);
 
   /**
+   * Go back to the item list and run the same search on the whole vault.
+   */
+  const searchEntireVault = useCallback(async (): Promise<void> => {
+    await LocalPreferencesService.setLastSearchQuery(searchQuery);
+    emitter.emit('searchVault', searchQuery);
+    router.dismissTo('/(tabs)/items');
+  }, [searchQuery, router]);
+
+  /**
    * Create a new subfolder.
    */
   const handleCreateSubfolder = useCallback(async (name: string) => {
@@ -669,6 +679,21 @@ export default function FolderViewScreen(): React.ReactNode {
       opacity: 0.6,
       textAlign: 'center',
       paddingHorizontal: 32,
+    },
+    searchEntireVaultContainer: {
+      alignItems: 'center',
+      marginTop: 16,
+    },
+    searchEntireVaultButton: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    searchEntireVaultButtonText: {
+      color: colors.primary,
+      fontSize: 14,
     },
     // Subfolder pills styles
     folderPillsContainer: {
@@ -920,20 +945,37 @@ export default function FolderViewScreen(): React.ReactNode {
       return null;
     }
 
-    return (
-      <View>
-        {searchQuery.length > 0 ? (
-          <Text style={styles.emptyText}>
-            {t('items.noMatchingItems')}
-          </Text>
-        ) : (
+    if (!isSearching) {
+      return (
+        <View>
           <Text style={styles.emptyHint}>
             {t('items.folders.emptyFolderHint')}
           </Text>
-        )}
+        </View>
+      );
+    }
+
+    return (
+      <View>
+        <Text style={styles.emptyText}>
+          {filterType !== ItemFilter.All ? t('items.noMatchingItemsWithFilter', { filter: getFilterTitle(), search: searchQuery }) : t('items.noMatchingItemsSearch', { search: searchQuery })}
+        </Text>
+        {renderSearchEntireVaultButton()}
       </View>
     );
   };
+
+  /**
+   * Search entire vault button (instead of current scoped folder).
+   */
+  const renderSearchEntireVaultButton = (): React.ReactNode => (
+    <View style={styles.searchEntireVaultContainer}>
+      <TouchableOpacity style={styles.searchEntireVaultButton} onPress={() => void searchEntireVault()} testID="search-entire-vault-button">
+        <MaterialIcons name="search" size={16} color={colors.primary} />
+        <Text style={styles.searchEntireVaultButtonText}>{t('items.search.searchEntireVault')}</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
   return (
     <ThemedContainer style={styles.container}>
@@ -1032,6 +1074,7 @@ export default function FolderViewScreen(): React.ReactNode {
           )
         }
         ListEmptyComponent={renderEmptyComponent() as React.ReactElement}
+        ListFooterComponent={isSearching && !isLoadingItems && sortedItems.length > 0 ? renderSearchEntireVaultButton() as React.ReactElement : undefined}
       />
 
       {/* FAB with item type menu; the selection bar takes its place while selecting */}

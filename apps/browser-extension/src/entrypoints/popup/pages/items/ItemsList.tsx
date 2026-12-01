@@ -876,6 +876,13 @@ const ItemsList: React.FC = () => {
   }, []);
 
   /**
+   * Leave the folder and run the same search on the whole vault.
+   */
+  const searchEntireVault = useCallback((): void => {
+    navigate(`/items?search=${encodeURIComponent(searchTerm)}`);
+  }, [navigate, searchTerm]);
+
+  /**
    * Go up one folder (ArrowLeft).
    */
   const handleGoBack = useCallback((): void => {
@@ -1252,29 +1259,50 @@ const ItemsList: React.FC = () => {
             </div>
           )}
 
+          {/* No search results in this folder and its subfolders */}
+          {currentFolderId && sortedItems.length === 0 && searchTerm && (
+            <p className="text-gray-500 dark:text-gray-400">
+              {filterType !== ItemFilter.All ? t('items.noMatchingItemsWithFilter', { filter: getFilterTitle(), search: searchTerm }) : t('items.noMatchingItemsSearch', { search: searchTerm })}
+            </p>
+          )}
+
           {/* Clear filter/search pills at bottom of list when filtering or searching */}
           {(filterType !== ItemFilter.All || searchTerm) && (
-            <div className="flex flex-wrap justify-center gap-2 mt-4 pt-4">
-              {searchTerm && (
-                <button
-                  onClick={() => setSearchTerm('')}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
-                >
-                  <Icon name="x" className="w-4 h-4" />
-                  {t('items.clearSearch')}
-                </button>
-              )}
-              {filterType !== ItemFilter.All && (
-                <button
-                  onClick={() => {
-                    setItemFilterType(ItemFilter.All);
-                    localStorage.removeItem(FILTER_STORAGE_KEY);
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-300 rounded-lg transition-colors"
-                >
-                  <Icon name="x" className="w-4 h-4" />
-                  {t('items.clearFilter')}
-                </button>
+            <div className="mt-4 pt-4">
+              <div className="flex flex-wrap justify-center gap-2">
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                    {t('items.clearSearch')}
+                  </button>
+                )}
+                {filterType !== ItemFilter.All && (
+                  <button
+                    onClick={() => {
+                      setItemFilterType(ItemFilter.All);
+                      localStorage.removeItem(FILTER_STORAGE_KEY);
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-300 rounded-lg transition-colors"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                    {t('items.clearFilter')}
+                  </button>
+                )}
+              </div>
+              {currentFolderId && searchTerm && (
+                <div className="flex justify-center mt-2">
+                  <button
+                    id="search-entire-vault"
+                    onClick={searchEntireVault}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline"
+                  >
+                    <Icon name="search" className="w-4 h-4" />
+                    {t('items.search.searchEntireVault')}
+                  </button>
+                </div>
               )}
             </div>
           )}
