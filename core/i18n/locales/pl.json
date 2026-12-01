@@ -841,7 +841,7 @@
     "noMatchingItems": "Żaden element nie pasuje do wybranego filtra.",
     "noMatchingItemsSearch": "Nie znaleziono żadnych elementów pasujących do „{{search}}”",
     "noMatchingItemsWithFilter": "Brak elementów {{filter}} pasujących do „{{search}}”",
-    "numberOfItemMatchesFound": "{{count}} znalezionych przedmiotów",
+    "numberOfItemMatchesFound": "{{count}} znalezionych elementów",
     "passphraseLanguage": "Język hasła",
     "passwordLength": "Długość hasła",
     "passwordSettings": "Ustawienia hasła",
@@ -1389,7 +1389,7 @@
       "pageTitle": "Zresetuj sejf",
       "resetVaultConfirmButton": "Resetuj mój sejf",
       "resetVaultConfirmUsernameLabel": "Aby kontynuować, wpisz swoją nazwę użytkownika w celu potwierdzenia",
-      "resetVaultContinueButton": "Kontynuuj resetowanie sejfu",
+      "resetVaultContinueButton": "Continue with vault reset",
       "resetVaultDeletionIrreversibleNote": "Usunięcie jest nieodwracalne i nie można go cofnąć",
       "resetVaultEmailAliasesKeptNote": "Twoje aliasy e-mailowe zostaną zachowane i będą mogły być ponownie użyte po zresetowaniu sejfu",
       "resetVaultEnterPasswordLabel": "Wprowadź hasło, aby potwierdzić",
@@ -1407,7 +1407,7 @@
         "description": "Ta opcja pozwala całkowicie opróżnić sejf, zachowując jednocześnie konto i aliasy e-mail. Użyj jej, jeśli chcesz zacząć od nowa po zaimportowaniu danych z innego menedżera haseł lub jeśli chcesz wyczyścić wszystkie istniejące dane uwierzytelniające, aby zacząć od nowa."
       }
     },
-    "rightClickContextMenu": "Aktywacja menu kontekstowego",
+    "rightClickContextMenu": "Menu kontekstowe w prawym przycisku",
     "security": "Bezpieczeństwo",
     "securitySettings": {
       "activeSessions": {
@@ -1430,15 +1430,15 @@
       "authLogs": {
         "client": "Klient",
         "deviceColumn": "Urządzenie",
-        "eventTypeColumn": "Rodzaj wydarzenia",
-        "failed": "Nie powiodło się",
+        "eventTypeColumn": "Rodzaj zdarzenia",
+        "failed": "Niepowodzenie",
         "failedToLoad": "Nie udało się załadować dzienników uwierzytelniania",
         "headerText": "Poniżej znajduje się przegląd ostatnich prób logowania do Twojego konta.",
         "ipAddress": "Adres IP",
         "noLogs": "Nie znaleziono żadnych dzienników uwierzytelniania",
         "noLogsMessage": "Nie znaleziono żadnych dzienników uwierzytelniania.",
         "success": "Gotowe",
-        "time": "Czas",
+        "time": "Time",
         "timestampColumn": "Znacznik czasu"
       },
       "changeMasterPassword": "Zmień hasło główne",
