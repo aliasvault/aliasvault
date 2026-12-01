@@ -900,6 +900,7 @@
     "saveItem": "שמירת פריט",
     "search": {
       "noResultsFoundMessage": "לא נמצאו תוצאות",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "נא להקליד מונח לחיפוש, זה יכול להיות שם שירות, תיאור או כתובת דוא״ל.",
       "searchTooShortMessage": "נא להקליד תווים נוספים",
       "searchingForMessage": "מתבצע חיפוש אחר „{{search}}”",
