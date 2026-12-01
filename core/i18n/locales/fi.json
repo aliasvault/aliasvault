@@ -900,6 +900,7 @@
     "saveItem": "Tallenna tieto",
     "search": {
       "noResultsFoundMessage": "Tuloksia ei löytynyt",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Kirjoita haettava termi; tämä voi olla palvelun nimi, kuvaus tai sähköpostiosoite.",
       "searchTooShortMessage": "Syötäthän lisää merkkejä",
       "searchingForMessage": "Etsitään \"{{search}}\"",
