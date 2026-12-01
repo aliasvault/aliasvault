@@ -92,7 +92,7 @@
       "credentialsRequired": "用户名和密码是必填项",
       "enterPassword": "请输入您的密码",
       "httpError": "HTTP 错误：{{status}}",
-      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
+      "httpsRequired": "服务器 URL 必须以 https:// 开头。不支持不安全的 http:// 连接。",
       "networkError": "网络请求失败，请检查您的互联网连接并重试。",
       "selfHostedServerUnreachable": "无法连接到位于 {{apiUrl}} 的 AliasVault 服务器。请检查服务器 URL 是否正确、服务器是否可达以及其 SSL 证书是否有效。",
       "serverCertificateNotTrusted": "无法与 AliasVault 服务器建立安全连接：其 SSL 证书无效或不受此设备信任。如果您的服务器使用自签名证书，请先在此设备上安装并信任该证书。"
