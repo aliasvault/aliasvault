@@ -1,4 +1,4 @@
-import { FieldTypes } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
 import { applySearchFilter, matchesSearchWord } from '../ItemFilters';
@@ -97,5 +97,59 @@ describe('applySearchFilter', () => {
 
   it('is case-insensitive', () => {
     expect(applySearchFilter(items, 'DATA').map(i => i.Name)).toEqual(['Databank']);
+  });
+
+  it('does not match system field labels', () => {
+    const login = item('Shop', { ...field('shopper', FieldTypes.Text), FieldKey: FieldKey.LoginEmail, Label: FieldKey.LoginEmail });
+    expect(applySearchFilter([login], 'email')).toHaveLength(0);
+    expect(applySearchFilter([login], 'login')).toHaveLength(0);
+  });
+
+  it('matches custom field labels', () => {
+    const custom = item('Shop', { ...field('42'), FieldKey: 'f3b1', Label: 'Customer number', IsCustomField: true });
+    expect(applySearchFilter([custom], 'customer')).toHaveLength(1);
+  });
+});
+
+describe('applySearchFilter ranking', () => {
+  /**
+   * Build a login email field.
+   */
+  const email =(value: string): ItemField => ({ ...field(value, FieldTypes.Email), FieldKey: FieldKey.LoginEmail });
+  /**
+   * Build a login URL field.
+   */
+  const url = (value: string): ItemField => ({ ...field(value, FieldTypes.URL), FieldKey: FieldKey.LoginUrl });
+
+  it('puts the item named after the term above items that only use it in their email', () => {
+    const others = Array.from({ length: 50 }, (_, i) => item(`Shop ${i}`, email('me@gmail.com')));
+    const results = applySearchFilter([...others, item('Gmail', email('me@gmail.com'))], 'gmail');
+    expect(results).toHaveLength(51);
+    expect(results[0].Name).toBe('Gmail');
+  });
+
+  it('ranks an exact name, then a name prefix, a name word, a URL, an email and other fields', () => {
+    const results = applySearchFilter([
+      item('Notes', field('bank details')),
+      item('Shop', email('bank@example.com')),
+      item('Portal', url('https://bank.example.com')),
+      item('My Bank'),
+      item('Bank Account'),
+      item('Bank'),
+    ], 'bank');
+    expect(results.map(i => i.Name)).toEqual(['Bank', 'Bank Account', 'My Bank', 'Portal', 'Shop', 'Notes']);
+  });
+
+  it('counts every word, so more words in the name rank higher', () => {
+    const results = applySearchFilter([
+      item('Bank', email('work@example.com')),
+      item('Bank Work'),
+    ], 'bank work');
+    expect(results.map(i => i.Name)).toEqual(['Bank Work', 'Bank']);
+  });
+
+  it('keeps the input order for equal matches', () => {
+    const results = applySearchFilter([item('Shop C', email('a@gmail.com')), item('Shop A', email('b@gmail.com')), item('Shop B', email('c@gmail.com'))], 'gmail');
+    expect(results.map(i => i.Name)).toEqual(['Shop C', 'Shop A', 'Shop B']);
   });
 });
