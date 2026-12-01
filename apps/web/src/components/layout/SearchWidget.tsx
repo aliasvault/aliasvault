@@ -1,10 +1,11 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
-import { getFolderPath, truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
+import { getFolderPath, getItemsInFolderTree, truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
+import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { FieldKey, type Item } from '@aliasvault/models/vault';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { matchPath, useLocation, useNavigate } from 'react-router-dom';
 
 import ItemIcon from '@/components/items/ItemIcon';
 import { getFieldValue } from '@/components/items/ItemListEntry';
@@ -13,6 +14,8 @@ import { useDb } from '@/context/DbContext';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 import { itemRoute } from '@/utils/ItemRoute';
+
+import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
 const SEARCH_DEBOUNCE_MS = 100;
 const MAX_RESULTS = 10;
@@ -56,7 +59,18 @@ const SearchWidget: React.FC = () => {
   useKeyboardShortcut('gf', focusSearchField);
 
   /**
-   * Reset the field on navigation.
+   * The folder whose item list is open, which the search is limited to unless the user removes the filter.
+   */
+  const openFolder = useMemo((): { ref: FolderRef; name: string } | null => {
+    const match = matchPath('/items/folder/:manifestId/:folderId', location.pathname);
+    const ref = match?.params.manifestId && match.params.folderId ? { Id: match.params.folderId, ManifestId: match.params.manifestId } : null;
+    const folder = ref ? dbContext.sqliteClient?.folders.getAll().find(f => f.Id === ref.Id && f.ManifestId === ref.ManifestId) : undefined;
+    return ref && folder ? { ref, name: folder.Name } : null;
+  }, [location.pathname, dbContext.sqliteClient]);
+  const [searchWholeVault, setSearchWholeVault] = useState(false);
+
+  /**
+   * Reset the field and the scope on navigation.
    */
   useEffect(() => {
     setSearchTerm('');
@@ -64,12 +78,13 @@ const SearchWidget: React.FC = () => {
     setSelectedIndex(-1);
     setShowPopup(false);
     setIsLoading(false);
+    setSearchWholeVault(false);
   }, [location.pathname]);
 
   /**
-   * Run the search after the debounce.
+   * Run the search, in the given folder and its subfolders or (null) in the whole vault.
    */
-  const performSearch = useCallback((term: string): void => {
+  const performSearch = useCallback((term: string, scope: FolderRef | null): void => {
     const sqliteClient = dbContext.sqliteClient;
     if (!sqliteClient || term.length < 2) {
       setResults([]);
@@ -79,11 +94,27 @@ const SearchWidget: React.FC = () => {
     }
 
     const allFolders = sqliteClient.folders.getAll();
-    const matches = applySearchFilter(sqliteClient.items.getAll(), term).slice(0, MAX_RESULTS);
+    const allItems = sqliteClient.items.getAll();
+    const scopedItems = scope ? getItemsInFolderTree(scope, allItems, allFolders) : allItems;
+    const matches = applySearchFilter(sortItems(scopedItems, sqliteClient.settings.getCredentialsSortOrder()), term).slice(0, MAX_RESULTS);
     setResults(matches.map(item => ({ item, folderPath: item.FolderId ? getFolderPath({ Id: item.FolderId, ManifestId: item.ManifestId }, allFolders) : [] })));
     setSelectedIndex(matches.length > 0 ? 0 : -1);
     setIsLoading(false);
   }, [dbContext.sqliteClient]);
+
+  const searchScope = openFolder && !searchWholeVault ? openFolder.ref : null;
+
+  /**
+   * Remove the folder scope and search the whole vault.
+   */
+  const removeSearchScope = (): void => {
+    setSearchWholeVault(true);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    performSearch(searchTerm, null);
+    inputRef.current?.focus();
+  };
 
   /**
    * Handle typing: debounce the search.
@@ -100,7 +131,7 @@ const SearchWidget: React.FC = () => {
       return;
     }
     setIsLoading(true);
-    timerRef.current = setTimeout(() => performSearch(value), SEARCH_DEBOUNCE_MS);
+    timerRef.current = setTimeout(() => performSearch(value, searchScope), SEARCH_DEBOUNCE_MS);
   };
 
   /**
@@ -127,6 +158,12 @@ const SearchWidget: React.FC = () => {
           selectResult(results[selectedIndex].item);
         }
         break;
+      case 'Backspace':
+        // Not on key repeat, so holding Backspace to clear the term stops at the empty field.
+        if (searchTerm === '' && searchScope && !e.repeat) {
+          removeSearchScope();
+        }
+        break;
     }
   };
 
@@ -139,18 +176,29 @@ const SearchWidget: React.FC = () => {
 
   return (
     <div className="relative" id="searchWidgetContainer" ref={containerRef}>
-      <input
-        ref={inputRef}
-        id="searchWidget"
-        type="text"
-        placeholder={t('items.searchPlaceholder')}
-        autoComplete="off"
-        className="w-full h-9 px-4 text-sm text-gray-700 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:focus:ring-primary-500"
-        value={searchTerm}
-        onChange={(e) => onSearchTermChanged(e.target.value)}
-        onFocus={() => setShowPopup(true)}
-        onClick={() => setShowPopup(true)}
-        onKeyDown={handleKeyDown} />
+      <div className="flex items-center w-full h-9 bg-white border rounded-lg focus-within:ring-2 focus-within:ring-primary-500 dark:bg-gray-800 dark:border-gray-600">
+        {openFolder && searchScope && (
+          <span id="searchWidgetScope" title={t('items.search.onlyThisFolder')} className="ml-1.5 flex items-center gap-1 shrink-0 max-w-[10rem] pl-2 pr-1 py-0.5 rounded-md text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300">
+            <Icon name="folder" className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{openFolder.name}</span>
+            <button type="button" aria-label={t('common.remove')} title={t('common.remove')} onClick={removeSearchScope} className="shrink-0 p-0.5 rounded hover:bg-primary-200 dark:hover:bg-primary-900/60 focus:outline-none focus:ring-2 focus:ring-primary-500">
+              <Icon name="x" className="w-3 h-3" />
+            </button>
+          </span>
+        )}
+        <input
+          ref={inputRef}
+          id="searchWidget"
+          type="text"
+          placeholder={t('items.searchPlaceholder')}
+          autoComplete="off"
+          className={`w-full min-w-0 h-full ${searchScope ? 'px-2' : 'px-4'} text-sm text-gray-700 bg-transparent rounded-lg focus:outline-none dark:text-gray-300`}
+          value={searchTerm}
+          onChange={(e) => onSearchTermChanged(e.target.value)}
+          onFocus={() => setShowPopup(true)}
+          onClick={() => setShowPopup(true)}
+          onKeyDown={handleKeyDown} />
+      </div>
 
       {showPopup && (
         <>
@@ -201,9 +249,14 @@ const SearchWidget: React.FC = () => {
               </div>
             ) : (
               <div className={popupClass}>
-                <div className="px-4 py-2 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700">
+                <div className="px-4 py-2">
                   {t('items.search.noResultsFoundMessage')}
                 </div>
+                {searchScope && (
+                  <button type="button" id="searchWidgetSearchEverywhere" onClick={removeSearchScope} className="w-full text-left px-4 py-2 rounded-b-md text-primary-600 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 dark:text-primary-400 dark:hover:bg-gray-700 dark:focus:bg-gray-700">
+                    {t('items.search.searchEntireVault')}
+                  </button>
+                )}
               </div>
             )
           )}

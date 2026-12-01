@@ -320,6 +320,18 @@ export function getDescendantFolderIds(ref: FolderRef, allFolders: Folder[]): st
 }
 
 /**
+ * Get the items in a folder and all its subfolders.
+ * @param ref - The folder
+ * @param allItems - All items in the vault
+ * @param allFolders - All folders in the vault
+ * @returns The items in the folder tree, which share the folder's manifest
+ */
+export function getItemsInFolderTree<T extends { FolderId?: string | null; ManifestId?: string | null }>(ref: FolderRef, allItems: T[], allFolders: Folder[]): T[] {
+  const folderIds = new Set([ref.Id, ...getDescendantFolderIds(ref, allFolders)]);
+  return allItems.filter(item => item.ManifestId === ref.ManifestId && !!item.FolderId && folderIds.has(item.FolderId));
+}
+
+/**
  * Get total count of items in a folder and all its subfolders.
  * @param ref - The folder to count items for
  * @param allItems - All items in the vault
@@ -331,10 +343,5 @@ export function getRecursiveItemCount(
   allItems: Array<{ FolderId?: string | null; ManifestId?: string | null }>,
   allFolders: Folder[]
 ): number {
-  // Get all descendant folder IDs
-  const descendantIds = getDescendantFolderIds(ref, allFolders);
-  const allFolderIds = [ref.Id, ...descendantIds];
-
-  // Count items in current folder and all descendants, which share the folder's manifest
-  return allItems.filter(item => item.ManifestId === ref.ManifestId && item.FolderId && allFolderIds.includes(item.FolderId)).length;
+  return getItemsInFolderTree(ref, allItems, allFolders).length;
 }
