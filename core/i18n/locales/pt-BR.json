@@ -900,6 +900,7 @@
     "saveItem": "Salvar Item",
     "search": {
       "noResultsFoundMessage": "Nenhum resultado encontrado",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Digite um termo para pesquisar; pode ser o nome do serviço, a descrição ou o endereço de e-mail.",
       "searchTooShortMessage": "Por favor, digite mais caracteres",
       "searchingForMessage": "Pesquisando por \"{{search}}\"",
