@@ -900,6 +900,7 @@
     "saveItem": "Gem element",
     "search": {
       "noResultsFoundMessage": "Ingen resultater fundet",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Indtast et søgeord; dette kan være tjenestenavn, beskrivelse eller e-mailadresse.",
       "searchTooShortMessage": "Indtast venligst flere tegn",
       "searchingForMessage": "Søger efter \"{{search}}\"",
