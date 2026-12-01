@@ -900,6 +900,7 @@
     "saveItem": "Elem mentése",
     "search": {
       "noResultsFoundMessage": "Nincs találat",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Próbáljon egy szóra keresni. Ez lehet a szolgáltatás neve, leírása, Type a term to search for, this can be the service name, description or email address.",
       "searchTooShortMessage": "Nem elégséges karakterszám",
       "searchingForMessage": "\"{{search}}\" keresése",
