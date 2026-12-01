@@ -900,6 +900,7 @@
     "saveItem": "Сохранить элемент",
     "search": {
       "noResultsFoundMessage": "Ничего не найдено",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Введите запрос для поиска. Это может быть название сервиса, описание или адрес электронной почты.",
       "searchTooShortMessage": "Пожалуйста, введите больше символов",
       "searchingForMessage": "Поиск \"{{search}}\"",
