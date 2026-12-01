@@ -228,7 +228,7 @@
     "copiedShort": "已复制！",
     "copyToClipboard": "复制到剪贴板",
     "create": "创建",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "创建为新项目",
     "credentials": "凭据",
     "customFields": "自定义字段",
     "delete": "删除",
@@ -397,7 +397,7 @@
     "savePrompt": {
       "neverForThisSite": "此网站不再显示",
       "title": "保存到 AliasVault？",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "更新 AliasVault 中的密码？"
     },
     "vaultLocked": "AliasVault 已锁定。",
     "vaultUpgradeRequired": "需要升级密码库。"
@@ -645,8 +645,8 @@
       "removeField": "移除字段",
       "savingVaultMessage": "正在保存密码库…",
       "serviceNamePlaceholder": "例如 Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "更改项目类型会从该项目中移除以下内容：{{fields}}",
+      "typeChangeRemovesFieldsTitle": "字段将被移除"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "字段 {{number}}"
@@ -1694,9 +1694,9 @@
     "secretKey": "密钥",
     "secretKeyPlaceholder": "输入密钥（手动输入）",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "添加到现有项目",
+      "confirmMessage": "将双因素验证码添加到“{{item}}”？",
+      "intro": "选择此双因素验证码所属的项目，或为其创建一个新项目。"
     },
     "totpInstructions": "如果网站为您的账户提供或要求双因素验证（2FA），请复制密钥或二维码 URI 并将其粘贴到下方。",
     "viewer": {
