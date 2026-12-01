@@ -92,7 +92,7 @@
       "credentialsRequired": "Tá ainm úsáideora agus pasfhocal ag teastáil",
       "enterPassword": "Cuir isteach do phasfhocal le do thoil",
       "httpError": "Earráid HTTP: {{status}}",
-      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
+      "httpsRequired": "Caithfidh URL an fhreastalaí tosú le https://. Ní thacaítear le naisc neamhshláana http://.",
       "networkError": "Theip ar an iarratas líonra. Seiceáil do nasc idirlín agus déan iarracht eile.",
       "selfHostedServerUnreachable": "Níorbh fhéidir teagmháil a dhéanamh le do fhreastalaí AliasVault ag {{apiUrl}}. Deimhnigh, le do thoil, go bhfuil URL an fhreastalaí ceart, go bhfuil an freastalaí inrochtana, agus go bhfuil a theastas SSL bailí.",
       "serverCertificateNotTrusted": "Níorbh fhéidir nasc slán a bhunú le freastalaí AliasVault: tá a dheimhniú SSL neamhbhailí nó níl muinín ag an ngléas seo as. Má úsáideann do fhreastalaí deimhniú atá sínithe ag an bhfreastalaí féin, suiteáil an deimhniú sin ar an ngléas seo ar dtús agus tabhair muinín dó."
@@ -228,7 +228,7 @@
     "copiedShort": "Cóipeáilte!",
     "copyToClipboard": "Cóipeáil chuig an ghearrthaisce",
     "create": "Cruthaigh",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Cruthaigh mar mhír nua",
     "credentials": "Dintiúir",
     "customFields": "Réimsí Saincheaptha",
     "delete": "Scrios",
@@ -397,7 +397,7 @@
     "savePrompt": {
       "neverForThisSite": "Choíche don suíomh seo",
       "title": "Sábháil chuig AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Nuashonraigh an focal faire in AliasVault?"
     },
     "vaultLocked": "Tá AliasVault faoi ghlas.",
     "vaultUpgradeRequired": "Tá uasghrádú ar an cruinneachán ag teastáil."
@@ -645,8 +645,8 @@
       "removeField": "Bain réimse",
       "savingVaultMessage": "Ag sábháil an cruinneachán...",
       "serviceNamePlaceholder": "M.sh. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Má athraítear an cineál míre, baintear na nithe seo a leanas den mhír seo: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Bainfear réimsí amach"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Réimse {{number}}"
@@ -1694,9 +1694,9 @@
     "secretKey": "Eochair Rúnda",
     "secretKeyPlaceholder": "Cuir isteach eochair rúnda (iontráil láimhe)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Cuir le mír atá ann cheana",
+      "confirmMessage": "Cuir an cód 2FA le \"{{item}}\"?",
+      "intro": "Roghnaigh an mhír a bhaineann leis an gcód 2FA seo, nó cruthaigh mír nua dó."
     },
     "totpInstructions": "Má thairgeann an suíomh Gréasáin 2FA do do chuntas nó má éilíonn sé é, cóipeáil an eochair rúnda nó an cód QR URI agus greamaigh thíos é.",
     "viewer": {
