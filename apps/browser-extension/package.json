@@ -51,7 +51,7 @@
     "react-dom": "^19.0.0",
     "react-hook-form": "^7.57.0",
     "react-i18next": "^17.0.8",
-    "react-router-dom": "^7.18.1",
+    "react-router-dom": "^7.18.7",
     "vitest": "^5.1.0",
     "yup": "^1.6.1"
   },
