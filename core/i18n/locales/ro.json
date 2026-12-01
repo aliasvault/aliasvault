@@ -900,6 +900,7 @@
     "saveItem": "Salvează elementul",
     "search": {
       "noResultsFoundMessage": "Nu au fost găsite rezultate",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Introdu un termen de căutare, acesta poate fi numele serviciului, descrierea sau adresa de e-mail.",
       "searchTooShortMessage": "Introdu mai multe caractere în câmpul tău",
       "searchingForMessage": "Se caută „{{search}}”",
