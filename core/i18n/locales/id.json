@@ -900,6 +900,7 @@
     "saveItem": "Simpan Item",
     "search": {
       "noResultsFoundMessage": "Tidak ada yang ditemukan",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Ketik istilah yang ingin Anda cari; bisa berupa nama layanan, deskripsi, atau alamat email.",
       "searchTooShortMessage": "Silakan ketik lebih banyak karakter",
       "searchingForMessage": "Mencari “{{search}}”",
