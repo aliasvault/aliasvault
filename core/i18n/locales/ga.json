@@ -900,6 +900,7 @@
     "saveItem": "Sábháil Mír",
     "search": {
       "noResultsFoundMessage": "Níor aimsíodh aon torthaí",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Clóscríobh téarma le cuardach, d'fhéadfadh ainm na seirbhíse, cur síos nó seoladh ríomhphoist a bheith i gceist leis seo.",
       "searchTooShortMessage": "Clóscríobh níos mó carachtair le do thoil",
       "searchingForMessage": "Ag cuardach \"{{search}}\"",
