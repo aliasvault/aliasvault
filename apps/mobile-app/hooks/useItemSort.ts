@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
 
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
-import { recencyGroupStarts, sortItems, type RecencyGroup } from '@aliasvault/client/items/ItemSort';
+import { recencyGroupStarts, type RecencyGroup } from '@aliasvault/client/items/ItemSort';
 import type { Item } from '@aliasvault/models/vault';
 
 /**
@@ -58,23 +58,13 @@ export function useItemSort(initialSortOrder: CredentialSortOrder = CredentialSo
 }
 
 /**
- * Hook to create memoized sorted items from filtered items.
- *
- * @param filteredItems - The items to sort
- * @param sortOrder - The sort order to apply
- * @returns Memoized sorted items array
- */
-export function useSortedItems<T extends Item>(filteredItems: T[], sortOrder: CredentialSortOrder): T[] {
-  return useMemo(() => sortItems(filteredItems, sortOrder), [filteredItems, sortOrder]);
-}
-
-/**
  * Hook for the date group header above each sorted item that starts one, when sorted on last use.
  *
  * @param sortedItems - The sorted items
  * @param sortOrder - The sort order they are in
+ * @param isSearching - Whether a search is active; search results are ordered by relevance, so they get no groups
  * @returns Per item, the group it starts or null, or null when the order has no groups
  */
-export function useRecencyGroupStarts(sortedItems: Item[], sortOrder: CredentialSortOrder): (RecencyGroup | null)[] | null {
-  return useMemo(() => recencyGroupStarts(sortedItems, sortOrder, item => item), [sortedItems, sortOrder]);
+export function useRecencyGroupStarts(sortedItems: Item[], sortOrder: CredentialSortOrder, isSearching: boolean): (RecencyGroup | null)[] | null {
+  return useMemo(() => (isSearching ? null : recencyGroupStarts(sortedItems, sortOrder, item => item)), [sortedItems, sortOrder, isSearching]);
 }

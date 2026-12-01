@@ -3,19 +3,31 @@ import VaultModels
 
 /// Free-text search matcher for autofill credentials.
 ///
-/// Uses the same word-start matching as the item search of the apps (core/client/src/items/ItemFilters.ts, applySearchFilter),
-/// over the login fields an autofill credential carries; that search also matches the other non-secret fields of an item.
+/// Uses the same word-start matching and ranking as the item search of the apps, over the login fields an autofill credential carries;
+/// that search also matches the other non-secret fields of an item.
+/// Other platform implementations: ItemFilters.ts applySearchFilter (core/client).
 public class ItemSearchMatcher {
 
-    /// Filter credentials for free-text search: every search word must match (see `matchesSearchWord`) the service name,
-    /// username, email, a URL, the notes or the passkey rpId.
+    /// How much a search word counts towards a credential's relevance, by where it matches.
+    private enum SearchWeight {
+        static let nameExact = 100
+        static let namePrefix = 80
+        static let name = 60
+        static let url = 40
+        static let identity = 20
+        static let other = 10
+    }
+
+    /// Filter credentials for free-text search, best matches first: every search word must match (see `matchesSearchWord`)
+    /// the service name, username, email, a URL, the notes or the passkey rpId. Equal matches keep the input order.
     ///
     /// - Parameters:
     ///   - credentials: List of credentials to filter
     ///   - searchText: Free-text search query
-    /// - Returns: Filtered list of credentials matching all search words
+    /// - Returns: Credentials matching all search words, best match first
     public static func filterCredentials(_ credentials: [AutofillCredential], searchText: String) -> [AutofillCredential] {
-        let searchWords = searchText.lowercased()
+        let term = searchText.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let searchWords = term
             .components(separatedBy: .whitespacesAndNewlines)
             .filter { !$0.isEmpty }
 
@@ -23,18 +35,40 @@ public class ItemSearchMatcher {
             return credentials
         }
 
-        return credentials.filter { credential in
-            var searchableFields = [credential.serviceName, credential.username, credential.email, credential.notes]
-                .compactMap { $0?.lowercased() }
-            searchableFields.append(contentsOf: credential.serviceUrls.map { $0.lowercased() })
-            if let passkey = credential.passkey {
-                searchableFields.append(passkey.rpId.lowercased())
-            }
+        return credentials.enumerated()
+            .map { (index: $0.offset, credential: $0.element, score: searchScore($0.element, term: term, searchWords: searchWords)) }
+            .filter { $0.score > 0 }
+            .sorted { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+            .map { $0.credential }
+    }
 
-            return searchWords.allSatisfy { word in
-                searchableFields.contains { matchesSearchWord($0, word) }
-            }
+    /// The relevance of a credential for the search words, or 0 when a word matches nothing.
+    private static func searchScore(_ credential: AutofillCredential, term: String, searchWords: [String]) -> Int {
+        let name = credential.serviceName?.lowercased() ?? ""
+        var weightedTexts: [(text: String, weight: Int)] = credential.serviceUrls.map { ($0.lowercased(), SearchWeight.url) }
+        if let passkey = credential.passkey {
+            weightedTexts.append((passkey.rpId.lowercased(), SearchWeight.url))
         }
+        weightedTexts += [credential.username, credential.email].compactMap { $0 }.map { ($0.lowercased(), SearchWeight.identity) }
+        if let notes = credential.notes {
+            weightedTexts.append((notes.lowercased(), SearchWeight.other))
+        }
+
+        var score = name == term ? SearchWeight.nameExact : 0
+        for word in searchWords {
+            var best = 0
+            if matchesSearchWord(name, word) {
+                best = !word.contains("*") && name.hasPrefix(word) ? SearchWeight.namePrefix : SearchWeight.name
+            }
+            for (text, weight) in weightedTexts where weight > best && matchesSearchWord(text, word) {
+                best = weight
+            }
+            if best == 0 {
+                return 0
+            }
+            score += best
+        }
+        return score
     }
 
     /// Whether a search word matches `text`: at the start of a word, so "bank" matches "My Bank" and "bank.com" but not "Databank".
@@ -85,7 +119,7 @@ public class ItemSearchMatcher {
         character.isLetter || character.isNumber
     }
 
-    /// Whether a character belongs to a script written without spaces between words (Han, kana, Thai, Lao, Myanmar, Khmer).
+    /// Whether a character belongs to a script written without spaces between words.
     private static func isNoSpaceScript(_ character: Character) -> Bool {
         switch character.unicodeScalars.first?.value ?? 0 {
         case 0x0E00...0x0EFF, 0x1000...0x109F, 0x1780...0x17FF, 0x3040...0x30FF, 0x3400...0x4DBF,

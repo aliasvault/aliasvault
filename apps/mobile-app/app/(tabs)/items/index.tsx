@@ -3,6 +3,7 @@ import { CredentialSortOrder } from '@aliasvault/client/database/repositories/Se
 import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from 'expo-router';
@@ -19,7 +20,7 @@ import { itemRoute } from '@/utils/ItemRoute';
 
 import { useAppReviewPrompt } from '@/hooks/useAppReviewPrompt';
 import { useColors } from '@/hooks/useColorScheme';
-import { useRecencyGroupStarts, useSortedItems } from '@/hooks/useItemSort';
+import { useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
@@ -243,27 +244,28 @@ export function ItemsScreen(): React.ReactNode {
     return itemsList.length > 0 && itemsList.every((item: DisplayItem) => item.FolderId !== null);
   }, [itemsList]);
 
+  const isSearching = searchQuery !== '';
+
   /**
-   * Filter items by folder, type, and search query.
+   * Items filtered by folder and type, in the sort order, before the search.
    */
-  const filteredItems = useMemo(() => {
+  const viewItems = useMemo(() => {
     /*
      * When showing folders (checkbox ON): only show root items (exclude items in folders)
      * When not showing folders (checkbox OFF): show all items flat
      */
-    const folderScoped = !searchQuery && showFolderItems
+    const folderScoped = !isSearching && showFolderItems
       ? itemsList.filter(item => !item.FolderId)
       : itemsList;
 
-    const typeFiltered = applyTypeFilter(folderScoped, filterType);
-    return applySearchFilter(typeFiltered, searchQuery);
-  }, [itemsList, searchQuery, filterType, showFolderItems]);
+    return sortItems(applyTypeFilter(folderScoped, filterType), sortOrder);
+  }, [itemsList, isSearching, filterType, showFolderItems, sortOrder]);
 
   /**
-   * Sort the filtered items based on the current sort order.
+   * The listed items: the view items, or while searching the matches by relevance (equal matches in the sort order).
    */
-  const sortedItems = useSortedItems(filteredItems, sortOrder);
-  const groupStarts = useRecencyGroupStarts(sortedItems, sortOrder);
+  const sortedItems = useMemo(() => applySearchFilter(viewItems, searchQuery), [viewItems, searchQuery]);
+  const groupStarts = useRecencyGroupStarts(sortedItems, sortOrder, isSearching);
 
   const selection = useListSelection(sortedItems, toSelectedItem, selectedItemKey);
   const { exit: exitSelection, toggle: toggleSelected, enter: enterSelection } = selection;
@@ -382,7 +384,7 @@ export function ItemsScreen(): React.ReactNode {
           return (
             <AndroidHeader
               title={getFilterTitle()}
-              subtitle={`(${filteredItems.length})`}
+              subtitle={`(${sortedItems.length})`}
               onTitlePress={() => setShowFilterMenu(prev => !prev)}
               isDropdownOpen={showFilterMenu}
             />
@@ -407,7 +409,7 @@ export function ItemsScreen(): React.ReactNode {
         return null;
       },
     });
-  }, [setScreenOptions, t, getFilterTitle, filteredItems.length, showFilterMenu, colors.text]);
+  }, [setScreenOptions, t, getFilterTitle, sortedItems.length, showFilterMenu, colors.text]);
 
   /**
    * Delete an item (move to trash).
@@ -683,7 +685,7 @@ export function ItemsScreen(): React.ReactNode {
                 {getFilterTitle()}
               </ThemedText>
               <ThemedText style={styles.filterCount}>
-                ({filteredItems.length})
+                ({sortedItems.length})
               </ThemedText>
               <MaterialIcons
                 name={showFilterMenu ? "keyboard-arrow-up" : "keyboard-arrow-down"}
@@ -811,7 +813,7 @@ export function ItemsScreen(): React.ReactNode {
    */
   const renderListFooter = (): React.ReactNode => {
     // Don't show footer if loading, no items, or no active filter/search
-    if (isLoadingItems || filteredItems.length === 0 || (filterType === ItemFilter.All && !searchQuery)) {
+    if (isLoadingItems || sortedItems.length === 0 || (filterType === ItemFilter.All && !searchQuery)) {
       return null;
     }
 

@@ -1,8 +1,8 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
-import { canHaveSubfolders, compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
-import { ITEM_SORT_FIELDS, nextSortOrder, sortOrderParts } from '@aliasvault/client/items/ItemSort';
+import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
@@ -23,7 +23,7 @@ import { runSharingOperation, sharingFailureMessage } from '@/utils/SharingError
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useHeaderInset } from '@/hooks/useHeaderInset';
-import { useItemSort, useRecencyGroupStarts, useSortedItems } from '@/hooks/useItemSort';
+import { useItemSort, useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
@@ -106,6 +106,7 @@ export default function FolderViewScreen(): React.ReactNode {
   const flatListRef = useRef<FlatList<DisplayItem | null>>(null);
 
   const { cached, save: saveLoaded } = useLayoutChangeCache<{ items: DisplayItem[]; summaries: ItemSummary[]; folders: Folder[]; folder: Folder | null; sortOrder: CredentialSortOrder }>(`folder/${manifestId}/${folderId}`);
+  // The items of this folder and its subfolders.
   const [itemsList, setItemsList] = useState<DisplayItem[]>(cached?.items ?? []);
   const [itemSummaries, setItemSummaries] = useState<ItemSummary[]>(cached?.summaries ?? []);
   const [folder, setFolder] = useState<Folder | null>(cached?.folder ?? null);
@@ -160,19 +161,21 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [filterType, t]);
 
-  /**
-   * Filter items by search query and type (within this folder only).
-   */
-  const filteredItems = useMemo(() => {
-    const typeFiltered = applyTypeFilter(itemsList, filterType);
-    return applySearchFilter(typeFiltered, searchQuery);
-  }, [itemsList, searchQuery, filterType]);
+  const isSearching = searchQuery !== '';
 
   /**
-   * Sort the filtered items based on the current sort order.
+   * Items filtered by type, in the sort order, before the search: this folder's own items, or while searching those of its subfolders too.
    */
-  const sortedItems = useSortedItems(filteredItems, sortOrder);
-  const groupStarts = useRecencyGroupStarts(sortedItems, sortOrder);
+  const viewItems = useMemo(() => {
+    const folderScoped = isSearching ? itemsList : itemsList.filter(item => isItemInFolder(item, folderRef));
+    return sortItems(applyTypeFilter(folderScoped, filterType), sortOrder);
+  }, [itemsList, isSearching, folderRef, filterType, sortOrder]);
+
+  /**
+   * The listed items: the view items, or while searching the matches by relevance (equal matches in the sort order).
+   */
+  const sortedItems = useMemo(() => applySearchFilter(viewItems, searchQuery), [viewItems, searchQuery]);
+  const groupStarts = useRecencyGroupStarts(sortedItems, sortOrder, isSearching);
   const sortParts = sortOrderParts(sortOrder);
   const sortArrowSymbol = sortParts.direction === 'asc' ? 'arrow.up' : 'arrow.down';
 
@@ -237,12 +240,15 @@ export default function FolderViewScreen(): React.ReactNode {
    */
   const loadItems = useCallback(async (): Promise<void> => {
     try {
-      const [folderItems, summaries, folders, savedSortOrder] = await Promise.all([
+      const [directItems, summaries, folders, savedSortOrder] = await Promise.all([
         dbContext.sqliteClient!.items.getByFolder(folderRef),
         dbContext.sqliteClient!.items.getAllSummaries(),
         dbContext.sqliteClient!.folders.getAll(),
         dbContext.sqliteClient!.settings.getCredentialsSortOrder()
       ]);
+      // The items of the subfolders too, so a search also finds them.
+      const subfolderItems = await Promise.all(getDescendantFolderIds(folderRef, folders).map(id => dbContext.sqliteClient!.items.getByFolder({ Id: id, ManifestId: folderRef.ManifestId })));
+      const folderItems = [...directItems, ...subfolderItems.flat()];
       setItemsList(folderItems);
       setItemSummaries(summaries);
 
@@ -863,7 +869,7 @@ export default function FolderViewScreen(): React.ReactNode {
 
         {/* Header row with filter dropdown and sort button; on the Duo rail only the active filter and count */}
         {hasRail ? (
-          <ThemedText style={styles.railFilterSummary}>{getFilterTitle()} ({filteredItems.length})</ThemedText>
+          <ThemedText style={styles.railFilterSummary}>{getFilterTitle()} ({sortedItems.length})</ThemedText>
         ) : (
           <View style={styles.headerRow}>
             {/* Filter button */}
@@ -875,7 +881,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 {getFilterTitle()}
               </ThemedText>
               <ThemedText style={styles.filterCount}>
-                ({filteredItems.length})
+                ({sortedItems.length})
               </ThemedText>
               <MaterialIcons
                 name={showFilterMenu ? "keyboard-arrow-up" : "keyboard-arrow-down"}
@@ -904,7 +910,7 @@ export default function FolderViewScreen(): React.ReactNode {
         <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} />
       </ThemedView>
     );
-  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, hasRail, showFilterMenu, filteredItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
+  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, hasRail, showFilterMenu, sortedItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
 
   /**
    * Render empty state.
@@ -1015,6 +1021,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 item={itm}
                 onItemDelete={onItemDelete}
                 onItemDuplicate={onItemDuplicate}
+                showFolderPath={isSearching}
                 isHighlighted={scopedKey(itm.ManifestId, itm.Id) === highlightedItemKey}
                 selectionMode={selection.isActive}
                 isSelected={selection.isSelected(itm)}

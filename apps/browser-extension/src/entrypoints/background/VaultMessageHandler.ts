@@ -454,7 +454,7 @@ async function extractRootDomainFromUrl(url: string): Promise<string> {
 
 /**
  * Filter items by search term for the in-page autofill popup, with the same matching as the popup and web app search
- * (core/client applySearchFilter). An empty term matches nothing, and results are sorted by name.
+ * (core/client applySearchFilter).
  *
  * @param items - The items to filter
  * @param searchTerm - The search term to use
@@ -464,7 +464,7 @@ function filterItemsBySearchTerm(items: Item[], searchTerm: string): Item[] {
   if (!searchTerm || searchTerm.trim() === '') {
     return [];
   }
-  return applySearchFilter(items, searchTerm).sort((a: Item, b: Item) => (a.Name ?? '').localeCompare(b.Name ?? ''));
+  return applySearchFilter([...items].sort((a: Item, b: Item) => (a.Name ?? '').localeCompare(b.Name ?? '')), searchTerm);
 }
 
 /**

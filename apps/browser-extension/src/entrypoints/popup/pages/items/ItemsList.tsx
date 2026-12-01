@@ -1,7 +1,7 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
-import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
@@ -711,26 +711,23 @@ const ItemsList: React.FC = () => {
     return result;
   }, [listSearchTerm, dbContext?.sqliteClient, currentFolderRef, items, filterType, folderRefreshKey]);
 
+  const isSearching = listSearchTerm !== '';
+
   /**
-   * Filter items based on current view (folder, search, filter type)
+   * The items of the current view (folder, filter type) in the sort order, before the search.
    */
-  const filteredItems = useMemo((): Item[] => {
+  const viewItems = useMemo((): Item[] => {
     // Filter by current folder (if in folder view)
     let folderScoped: Item[];
     if (currentFolderRef !== null) {
-      if (listSearchTerm) {
+      if (isSearching) {
         // When searching inside a folder, include items in subfolders too
-        const allFolders = dbContext?.sqliteClient?.folders.getAll() || [];
-        const childFolderIds = getDescendantFolderIds(currentFolderRef, allFolders);
-        const allFolderIds = [currentFolderRef.Id, ...childFolderIds];
-        folderScoped = items.filter((item: Item) =>
-          item.ManifestId === currentFolderRef.ManifestId && item.FolderId !== null && item.FolderId !== undefined && allFolderIds.includes(item.FolderId)
-        );
+        folderScoped = getItemsInFolderTree(currentFolderRef, items, dbContext?.sqliteClient?.folders.getAll() || []);
       } else {
         // When not searching, only show direct items (not items in subfolders)
         folderScoped = items.filter((item: Item) => isItemInFolder(item, currentFolderRef));
       }
-    } else if (!listSearchTerm && showFolders) {
+    } else if (!isSearching && showFolders) {
       /*
        * When showing folders (checkbox ON): only show root items (exclude items in folders)
        * When not showing folders (checkbox OFF): show all items flat
@@ -740,21 +737,19 @@ const ItemsList: React.FC = () => {
       folderScoped = items;
     }
 
-    const typeFiltered = applyTypeFilter(folderScoped, filterType);
-
-    return applySearchFilter(typeFiltered, listSearchTerm);
-  }, [items, currentFolderRef, listSearchTerm, showFolders, filterType, dbContext?.sqliteClient]);
+    return sortItems(applyTypeFilter(folderScoped, filterType), sortOrder);
+  }, [items, currentFolderRef, isSearching, showFolders, filterType, sortOrder, dbContext?.sqliteClient]);
 
   /**
-   * Sort the filtered items based on the current sort order.
+   * The listed items: the view items, or while searching the matches by relevance (equal matches in the sort order).
    */
-  const sortedItems = useMemo(() => sortItems(filteredItems, sortOrder), [filteredItems, sortOrder]);
+  const sortedItems = useMemo(() => applySearchFilter(viewItems, listSearchTerm), [viewItems, listSearchTerm]);
   const sortParts = sortOrderParts(sortOrder);
 
   /**
-   * The date group header above each item that starts one, when sorted on last use.
+   * The date group header above each item that starts one, when sorted on last use (none while searching).
    */
-  const groupStarts = useMemo(() => recencyGroupStarts(sortedItems, sortOrder, item => item), [sortedItems, sortOrder]);
+  const groupStarts = useMemo(() => (isSearching ? null : recencyGroupStarts(sortedItems, sortOrder, item => item)), [sortedItems, sortOrder, isSearching]);
 
   /**
    * Start again at the first batch whenever the list itself changes (search, filter, folder or sort order).
@@ -815,12 +810,12 @@ const ItemsList: React.FC = () => {
    */
   const totalItemCountInFolderTree = useMemo(() => {
     if (!currentFolderRef || !dbContext?.sqliteClient) {
-      return filteredItems.length;
+      return sortedItems.length;
     }
 
     const allFolders = dbContext.sqliteClient.folders.getAll();
     return getRecursiveItemCount(currentFolderRef, items, allFolders);
-  }, [currentFolderRef, items, dbContext?.sqliteClient, filteredItems.length]);
+  }, [currentFolderRef, items, dbContext?.sqliteClient, sortedItems.length]);
 
   /**
    * Check if the current folder can have subfolders (not at max depth).
@@ -988,7 +983,7 @@ const ItemsList: React.FC = () => {
         <div className="min-w-0 flex-1 flex items-center gap-2">
           <ItemFilterDropdown
             title={getFilterTitle()}
-            count={filteredItems.length}
+            count={sortedItems.length}
             titleFolder={filterType === ItemFilter.All && currentFolder && currentFolderName ? { isShared: isSharedFolder(currentFolder, dbContext.sqliteClient?.getPersonalManifestId()) } : undefined}
             activeFilter={filterType}
             recentlyDeletedCount={recentlyDeletedCount}
@@ -1096,7 +1091,7 @@ const ItemsList: React.FC = () => {
             </p>
           </div>
         </>
-      ) : filteredItems.length === 0 && folders.length === 0 && !hasItemsInFoldersOnly && !currentFolderId ? (
+      ) : sortedItems.length === 0 && folders.length === 0 && !hasItemsInFoldersOnly && !currentFolderId ? (
         <div className="text-gray-500 dark:text-gray-400 space-y-3 mb-10">
           {/* Show filter/search-specific messages only when actively filtering or searching */}
           {(filterType !== ItemFilter.All || searchTerm) && (
@@ -1142,7 +1137,7 @@ const ItemsList: React.FC = () => {
             </>
           )}
         </div>
-      ) : hasItemsInFoldersOnly && filteredItems.length === 0 && !currentFolderId && !searchTerm ? (
+      ) : hasItemsInFoldersOnly && sortedItems.length === 0 && !currentFolderId && !searchTerm ? (
         /* Show message when all items are in folders and we're at root level */
         <>
           {/* Folders as inline pills - only render wrapper if there are folders OR if we can create subfolders */}
