@@ -875,7 +875,7 @@
       "namePlaceholderNote": "Ej: Detalles del pasaporte",
       "newAliasButtonText": "+ Nuevo",
       "typeCard": "Tarjeta",
-      "typeLogin": "Iniciar sesión"
+      "typeLogin": "Inicio de sesión"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Todos los elementos eliminados permanentemente",
@@ -1212,7 +1212,7 @@
       "mobileAppsDescription": "La aplicación móvil AliasVault te permite acceder a tus alias e identidades donde sea, ver y administrar los correos recibidos y generar nuevos alias en cualquier momento. Sus datos están totalmente protegidos con autenticación biométrica del dispositivo.",
       "mobileAppsTitle": "Aplicaciones Móviles",
       "pageDescription": "Instala las extensiones del navegador y las aplicaciones móviles para acceder a tu bóveda desde todos tus dispositivos y rellena automáticamente las credenciales en los sitios web.",
-      "pageTitle": "Extensiones y Aplicaciones"
+      "pageTitle": "Extensiones y aplicaciones"
     },
     "autoCopyTotpOnAutofill": "Auto-copiar 2FA al portapapeles",
     "autoCopyTotpOnAutofillDescription": "Copiar automáticamente el primer código 2FA al portapapeles después de rellenar automáticamente las credenciales",
@@ -1364,7 +1364,7 @@
     "passwordConfirm": {
       "exportDescription": "Por razones de seguridad, por favor ingrese tu contraseña maestra para confirmar esta exportación."
     },
-    "passwordGenerator": "Generador de contraseña",
+    "passwordGenerator": "Generador de contraseñas",
     "passwordGeneratorSettings": {
       "configureButton": "Configurar",
       "description": "Configurar la configuración predeterminada del generador de contraseñas para elementos recién creados, incluyendo la longitud de contraseña, conjuntos de caracteres y lenguaje de contraseñas.",
