@@ -130,7 +130,7 @@
     "masterPassword": "Hoofdwachtwoord",
     "maxAttemptsReached": "Te veel mislukte ontgrendel pogingen. Je bent uitgelogd om veiligheidsredenen.",
     "mobileUnlock": {
-      "scanQrCodeDescription": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je kluis te ontgrendelen."
+      "scanQrCodeDescription": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je vault te ontgrendelen."
     },
     "mobileUnlockVerificationCode": "Wanneer de app erom vraagt, voer dit nummer in.",
     "noAccountYet": "Nog geen account?",
@@ -145,7 +145,7 @@
       "usernameOrEmailLabel": "Je gebruikersnaam of e-mail"
     },
     "rememberMe": "Onthoud mij",
-    "scanQrCode": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je kluis te ontgrendelen.",
+    "scanQrCode": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je vault te ontgrendelen.",
     "setup": {
       "createAccountButton": "Account aanmaken",
       "creatingStepTitle": "Vault aanmaken",
@@ -168,7 +168,7 @@
         "assistantAvatarAlt": "AliasVault Assistent",
         "enterUsernameInstructions": "Voer een gebruikersnaam in die je wilt gebruiken. Dit kan je e-mailadres zijn of een andere unieke naam.",
         "rememberUsernameNote": "Onthoud: Dit is wat je later gebruikt om in te loggen, dus zorg ervoor dat het iets is wat je zult herinneren!",
-        "serverCommunicationError": "Er is een fout opgetreden tijdens de communicatie met de AliasVault-server.",
+        "serverCommunicationError": "Er is een fout opgetreden in de communicatie met de AliasVault-server.",
         "usernamePlaceholder": "Voer je gewenste gebruikersnaam of e-mail in",
         "validatingUsernameMessage": "Gebruikersnaam valideren...",
         "welcomeMessage": "Welkom! Laten we beginnen met het kiezen van een gebruikersnaam voor je account."
@@ -263,9 +263,9 @@
       "mobileLoginRequestExpired": "De QR-code is verlopen. Herlaad de pagina en probeer opnieuw.",
       "passwordChanged": "Je wachtwoord is veranderd sinds de laatste keer dat je bent ingelogd. Log opnieuw in.",
       "serverNotAvailable": "De AliasVault server is niet beschikbaar. Probeer het later opnieuw of neem contact op met de ondersteuning als het probleem aanhoudt.",
-      "serverOutdated": "De AliasVault server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.",
+      "serverOutdated": "De AliasVault-server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.",
       "sessionExpired": "Je sessie is verlopen. Log opnieuw in.",
-      "syncConflictMaxRetries": "Kan de vault niet synchroniseren na meerdere pogingen. Probeer het later opnieuw.",
+      "syncConflictMaxRetries": "Meerdere pogingen om de vault te synchroniseren zijn mislukt. Probeer het later opnieuw.",
       "unexpectedErrorContactSupport": "Er is een onverwachte fout opgetreden. Probeer het opnieuw of neem contact op met support als het probleem aanhoudt.",
       "unknownError": "Er is een onbekende fout opgetreden.",
       "unknownErrorTryAgain": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
