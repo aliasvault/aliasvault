@@ -62,9 +62,9 @@
     "vaultError": {
       "copyErrorDetails": "Foutdetails kopiëren",
       "description": "Er is een fout opgetreden tijdens het laden van de vault. Als dit probleem aanhoudt, neem dan contact op met support.",
-      "hideDetails": "Verberg foutdetails",
-      "showDetails": "Toon foutdetails",
-      "title": "Vault fout"
+      "hideDetails": "Foutdetails verbergen",
+      "showDetails": "Foutdetails weergeven",
+      "title": "Vault-fout"
     }
   },
   "attachmentUploader": {
@@ -80,7 +80,7 @@
     "authCode": "Authenticatiecode",
     "authCodeNote": "Opmerking: als je geen toegang hebt tot je authenticator, kunt je je 2FA resetten door met een herstelcode in te loggen via de website.",
     "biometricPrompt": "Wil je {{biometric}} gebruiken om je vault te ontgrendelen?",
-    "browseVault": "Bekijk vault inhoud",
+    "browseVault": "Vault-inhoud bladeren",
     "confirmLogout": "Weet je zeker dat je wilt uitloggen? Je moet opnieuw inloggen met je hoofdwachtwoord om toegang te krijgen tot je vault.",
     "connectingTo": "Verbinden met",
     "createNewVault": "Nieuwe vault aanmaken",
@@ -900,7 +900,7 @@
     "saveItem": "Item opslaan",
     "search": {
       "noResultsFoundMessage": "Geen resultaten gevonden",
-      "searchEntireVault": "Search entire vault",
+      "searchEntireVault": "Gehele vault doorzoeken",
       "searchHelpText": "Typ een zoekterm, dit kan de servicenaam, beschrijving of e-mailadres zijn.",
       "searchTooShortMessage": "Typ meer tekens",
       "searchingForMessage": "Zoeken naar \"{{search}}\"",
