@@ -2,7 +2,7 @@ import type { Item, ItemField, ItemType, FieldType } from './Item';
 import { FieldTypes, ItemTypes } from './Item';
 import type { Credential } from './Credential';
 import { FieldKey } from './FieldKey';
-import { FieldCategories, getSystemField } from './SystemFieldRegistry';
+import { FieldCategories, SystemFieldRegistry, fieldAppliesToType, getSystemField } from './SystemFieldRegistry';
 
 /**
  * Helper functions for working with Item model
@@ -27,6 +27,13 @@ export function itemTypeSupportsTotp(itemType: ItemType): boolean {
  */
 export function itemTypeSupportsPasskeys(itemType: ItemType): boolean {
   return itemType === ItemTypes.Login || itemType === ItemTypes.Alias;
+}
+
+/**
+ * Whether items of a type have a website URL field, and so can show the website's favicon.
+ */
+export function itemTypeHasWebsiteUrl(itemType: ItemType): boolean {
+  return fieldAppliesToType(SystemFieldRegistry[FieldKey.LoginUrl], itemType);
 }
 
 /**

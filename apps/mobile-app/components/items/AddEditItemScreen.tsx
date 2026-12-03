@@ -1,11 +1,13 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
+import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { IdentityHelperUtils } from '@aliasvault/models/identity';
-import { ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeSupportsTotp } from '@aliasvault/models/vault';
+import { ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -421,6 +423,10 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const loadExistingItem = useCallback(async (): Promise<void> => {
     try {
       const existingItem = editRef ? await dbContext.sqliteClient!.items.getById(editRef) : null;
+      if (existingItem && isUnknownItemType(existingItem.ItemType)) {
+        router.back();
+        return;
+      }
       if (existingItem) {
         setItem(existingItem);
         storedItemRef.current = existingItem;
@@ -484,7 +490,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       console.error('Error loading item:', err);
       toast.error(t('common.error'), { description: t('common.errors.unknownErrorTryAgain') });
     }
-  }, [editRef, dbContext.sqliteClient, t]);
+  }, [editRef, dbContext.sqliteClient, router, t]);
 
   /**
    * On mount, load an existing item if we're in edit mode, or initialize new item.
@@ -560,8 +566,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
 
         setItem(newItem);
 
-        // Set URL in field values if provided
-        if (decodedItemUrl) {
+        // Set URL in field values if provided and the type has a URL field
+        if (decodedItemUrl && itemTypeHasWebsiteUrl(effectiveType)) {
           setFieldValues(prev => ({
             ...prev,
             'login.url': decodedItemUrl
@@ -980,8 +986,10 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         return t('common.alias');
       case FieldCategories.Card:
         return t('items.cardInformation');
-      default:
-        return category;
+      default: {
+        const identitySection = IDENTITY_SECTIONS.find(section => section.category === category);
+        return identitySection ? t(identitySection.titleKey) : category;
+      }
     }
   }, [t]);
 
@@ -1057,6 +1065,21 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         );
 
       case FieldTypes.Email: {
+        // An identity's email is a plain address, without the alias domain chooser
+        if (item?.ItemType === ItemTypes.Identity) {
+          return (
+            <FormField
+              value={stringValue}
+              onChangeText={(val) => handleFieldChange(fieldKey, val)}
+              label={label}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              onRemove={onRemove}
+              testID={testID}
+            />
+          );
+        }
         // Default to email mode (free text) for Login items, alias mode (domain chooser) for Alias items
         const defaultEmailMode = item?.ItemType === ItemTypes.Login;
         return (
@@ -1111,8 +1134,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             value={stringValue}
             onChangeText={(val) => handleFieldChange(fieldKey, val)}
             label={label}
-            placeholder={fieldKey === 'alias.birthdate' ? t('items.birthDatePlaceholder') : undefined}
-            keyboardType={fieldType === FieldTypes.Phone || fieldType === FieldTypes.Number ? 'numeric' : 'default'}
+            placeholder={fieldType === FieldTypes.Date ? t('items.birthDatePlaceholder') : undefined}
+            keyboardType={fieldType === FieldTypes.Phone ? 'phone-pad' : fieldType === FieldTypes.Number ? 'numeric' : 'default'}
             onRemove={onRemove}
             testID={testID}
           />
@@ -1336,7 +1359,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                 <View key={field.FieldKey}>
                   {renderFieldInput(
                     field.FieldKey,
-                    t(`fieldLabels.${field.FieldKey}`, { defaultValue: t('items.serviceUrl') }),
+                    t(getFieldLabelKey(field.FieldKey), { defaultValue: t('items.serviceUrl') }),
                     field.FieldType,
                     field.IsHidden,
                     field.IsMultiValue
@@ -1478,7 +1501,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                       <View key={field.FieldKey}>
                         {renderFieldInput(
                           field.FieldKey,
-                          t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey }),
+                          t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
                           field.FieldType,
                           field.IsHidden,
                           field.IsMultiValue,
