@@ -57,6 +57,7 @@ const SVG_CATALOGS = [
 const UI_TS_OUTPUT = path.join(ICONS_DIR, 'UiIcons.ts');
 const UI_CSHARP_OUTPUT = path.join(REPO_ROOT, 'apps/server/AliasVault.Admin/Main/Components/Icons/UiIcons.cs');
 const ANDROID_DRAWABLE_DIR = path.join(REPO_ROOT, 'apps/mobile-app/android/app/src/main/res/drawable');
+const IOS_ASSET_CATALOG_DIR = path.join(REPO_ROOT, 'apps/mobile-app/ios/AliasVault/Images.xcassets');
 
 /**
  * Load one catalog in the order of sources.json, failing when a source file and its provenance entry don't line up.
@@ -431,6 +432,23 @@ ${paths}
 }
 
 /**
+ * Generate an iOS asset catalog image set for a UI icon: a vector template image at menu icon size, which native menus
+ * tint like an SF Symbol. Its name is `ui-<name>`.
+ */
+function generateIosImageSet(name, icon) {
+  if (icon.attrs.stroke !== 'currentColor') {
+    throw new Error(`ui/${name}.svg: an iOS image needs a stroked icon`);
+  }
+  const svg = serializeIconSvg({ ...icon, attrs: { ...icon.attrs, width: '20', height: '20', stroke: '#000000' } }, { xmlns: true });
+  const contents = {
+    images: [{ filename: `ui-${name}.svg`, idiom: 'universal' }],
+    info: { author: 'xcode', version: 1 },
+    properties: { 'preserves-vector-representation': true, 'template-rendering-intent': 'template' },
+  };
+  return { svg: `<!-- ${GENERATED_HEADER} ${REGENERATE_HINT} -->\n${svg}\n`, contents: `${JSON.stringify(contents, null, 2)}\n` };
+}
+
+/**
  * Main execution.
  */
 function main() {
@@ -441,6 +459,12 @@ function main() {
   emit(UI_CSHARP_OUTPUT, generateUiCSharp(uiIcons));
   for (const name of Object.keys(uiIcons).filter((key) => sources.ui[key].androidDrawable)) {
     emit(path.join(ANDROID_DRAWABLE_DIR, `ic_ui_${name.replace(/-/g, '_')}.xml`), generateAndroidDrawable(name, uiIcons[name]));
+  }
+  for (const name of Object.keys(uiIcons).filter((key) => sources.ui[key].iosImage)) {
+    const { svg, contents } = generateIosImageSet(name, uiIcons[name]);
+    const dir = path.join(IOS_ASSET_CATALOG_DIR, `ui-${name}.imageset`);
+    emit(path.join(dir, `ui-${name}.svg`), svg);
+    emit(path.join(dir, 'Contents.json'), contents);
   }
 
   for (const catalog of SVG_CATALOGS) {
