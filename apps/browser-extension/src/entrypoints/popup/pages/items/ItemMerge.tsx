@@ -2,8 +2,8 @@ import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { mergeBlocker } from '@aliasvault/client/items/ItemMerge';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import { findSimilarItems } from '@aliasvault/client/items/SimilarItems';
-import { getItemAccountLabel } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -30,7 +30,7 @@ const PAGE_SIZE = 50;
  */
 const BaseItemCard: React.FC<{ item: Item }> = ({ item }) => {
   const { t } = useTranslation();
-  const subtitle = getItemAccountLabel(item);
+  const subtitle = getItemSubtitle(item);
   return (
     <div id="merge-base" className="p-2 flex items-center gap-2 rounded border border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-500/10">
       <ItemIcon item={item} className="w-8 h-8 flex-shrink-0" />

@@ -1,5 +1,6 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import { extractDomain, filterItems, AutofillMatchingMode } from '@aliasvault/client/rust/RustCore';
 import { base64UrlToBytes, bytesToBase64Url } from '@aliasvault/client/utilities/Base64';
 import { FieldKey, ItemTypes, getFieldValue, createSystemField } from '@aliasvault/models/vault';
@@ -220,13 +221,6 @@ const PasskeyCreate: React.FC = () => {
     setSelectedPasskeyToReplace(null);
     setSelectedItemToAttach(null);
     setShowCreateForm(true);
-  };
-
-  /**
-   * Get the account identifier to show for an item: username, or email when no username is set.
-   */
-  const getItemAccountLabel = (item: Item): string => {
-    return getFieldValue(item, FieldKey.LoginUsername) || getFieldValue(item, FieldKey.LoginEmail) || '';
   };
 
   /**
@@ -720,9 +714,9 @@ const PasskeyCreate: React.FC = () => {
                           <div className="font-medium text-gray-900 dark:text-white text-sm truncate">
                             {item.Name}
                           </div>
-                          {getItemAccountLabel(item) && (
+                          {getItemSubtitle(item) && (
                             <div className="text-xs text-gray-600 dark:text-gray-400 truncate">
-                              {getItemAccountLabel(item)}
+                              {getItemSubtitle(item)}
                             </div>
                           )}
                         </div>

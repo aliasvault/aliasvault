@@ -22,8 +22,9 @@ import { copyToClipboardWithExpiration } from '@/utils/ClipboardUtility';
 import type { DisplayItem } from '@/utils/DisplayItem';
 import { itemEditRoute, itemMergeRoute, itemRoute } from '@/utils/ItemRoute';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import { generateTotpCode } from '@aliasvault/client/items/TotpUtility';
-import { getFieldValue, getItemAccountLabel, FieldKey } from '@aliasvault/models/vault';
+import { getFieldValue, FieldKey } from '@aliasvault/models/vault';
 
 type ItemCardProps = {
   item: DisplayItem;
@@ -352,7 +353,7 @@ function ItemCardComponent({ item, onItemDelete, onItemDuplicate, showFolderPath
             )}
           </View>
           <Text style={styles.itemText} numberOfLines={1}>
-            {getItemAccountLabel(item)}
+            {getItemSubtitle(item)}
           </Text>
         </View>
         {/* On Android a long-press selects, so the item menu sits behind a button on the row; this keeps its space free. */}

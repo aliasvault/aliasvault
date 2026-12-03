@@ -1,14 +1,8 @@
 import SqliteClient from '@aliasvault/client/database/SqliteClient';
+import { canShowFavicon, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getBuiltinLogoSvg, ItemTypeIconSvgs } from '@aliasvault/models/icons';
-import {
-  FieldKey,
-  LogoKinds,
-  ItemTypes,
-  type Item,
-} from '@aliasvault/models/vault';
+import { LogoKinds, type Item } from '@aliasvault/models/vault';
 import React from 'react';
-
-import type { ItemTypeIconKey } from '@aliasvault/models/icons';
 
 /**
  * Corner rounding for raster logos, proportional to the icon size so every size looks the same.
@@ -32,49 +26,7 @@ const SvgIcon: React.FC<{ svg: string; className?: string }> = ({ svg, className
 );
 
 /**
- * Detect credit card brand from card number using BIN prefixes.
- */
-const detectCardBrand = (cardNumber: string | undefined): ItemTypeIconKey => {
-  if (!cardNumber) {
-    return 'credit-card';
-  }
-
-  const cleaned = cardNumber.replace(/[\s-]/g, '');
-  if (!/^\d{4,}/.test(cleaned)) {
-    return 'credit-card';
-  }
-
-  if (/^4/.test(cleaned)) {
-    return 'visa';
-  }
-  if (/^5[1-5]/.test(cleaned) || /^2[2-7]/.test(cleaned)) {
-    return 'mastercard';
-  }
-  if (/^3[47]/.test(cleaned)) {
-    return 'amex';
-  }
-  if (/^6(?:011|22|4[4-9]|5)/.test(cleaned)) {
-    return 'discover';
-  }
-
-  return 'credit-card';
-};
-
-/**
- * Get the appropriate SVG icon for a credit card brand.
- */
-const getCardIconSvg = (cardNumber: string | undefined): string => {
-  return ItemTypeIconSvgs[detectCardBrand(cardNumber)];
-};
-
-/**
- * ItemIcon component - displays contextually appropriate icons based on item type
- *
- * An icon the user picked (built-in or uploaded) wins for any item type.
- * Otherwise:
- * For Login/Alias: Uses the Logo field if available, falls back to placeholder
- * For CreditCard: Shows card brand icons (Visa, Mastercard, Amex, Discover) based on card number
- * For Note: Shows a document/note icon
+ * The icon of an item: a logo the user picked, its website's favicon, or its type icon.
  */
 const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
   /*
@@ -95,30 +47,8 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
     }
   }
 
-  // For Note type, always show note icon
-  if (item.ItemType === ItemTypes.Note) {
-    return <SvgIcon svg={ItemTypeIconSvgs.note} className={className} />;
-  }
-
-  if (item.ItemType === ItemTypes.Identity) {
-    return <SvgIcon svg={ItemTypeIconSvgs.identity} className={className} />;
-  }
-
-  // For CreditCard type, detect card brand and show appropriate icon
-  if (item.ItemType === ItemTypes.CreditCard) {
-    const cardNumberField = item.Fields?.find(f => f.FieldKey === FieldKey.CardNumber);
-    const cardNumber = cardNumberField?.Value
-      ? (Array.isArray(cardNumberField.Value) ? cardNumberField.Value[0] : cardNumberField.Value)
-      : undefined;
-
-    return <SvgIcon svg={getCardIconSvg(cardNumber)} className={className} />;
-  }
-
-  /*
-   * For Login/Alias types, use Logo if available, otherwise the type's icon.
-   */
-  const fallbackSvg = item.ItemType === ItemTypes.Alias ? ItemTypeIconSvgs.alias : ItemTypeIconSvgs.placeholder;
-  const logoSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
+  const fallbackSvg = ItemTypeIconSvgs[getItemTypeIcon(item)];
+  const logoSrc = canShowFavicon(item) && item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
 
   if (logoSrc) {
     return (
@@ -146,6 +76,3 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
 };
 
 export default ItemIcon;
-
-// Export the SvgIcon component and icon utilities for direct use if needed
-export { SvgIcon, getCardIconSvg };

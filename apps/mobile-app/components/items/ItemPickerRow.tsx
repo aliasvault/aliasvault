@@ -1,5 +1,5 @@
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
-import { getItemAccountLabel } from '@aliasvault/models/vault';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -26,7 +26,7 @@ type ItemPickerRowProps = {
 export function ItemPickerRow({ item, isBase = false, onPress, testID }: ItemPickerRowProps): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
-  const accountLabel = getItemAccountLabel(item);
+  const accountLabel = getItemSubtitle(item);
   const styles = StyleSheet.create({
     folderPath: {
       color: colors.textMuted,

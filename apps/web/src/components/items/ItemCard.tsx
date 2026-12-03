@@ -1,4 +1,4 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -20,20 +20,6 @@ type ItemCardProps = {
 };
 
 /**
- * The secondary line of a card.
- * @param entry - the entry
- */
-const getDisplayText = (entry: ItemListEntry): string => {
-  if (entry.itemType === ItemTypes.CreditCard) {
-    return entry.cardNumber && entry.cardNumber.length >= 4 ? '•••• ' + entry.cardNumber.slice(-4) : '';
-  }
-  if (entry.itemType === ItemTypes.Note) {
-    return '';
-  }
-  return entry.username ?? entry.email ?? '';
-};
-
-/**
  * Item card in the grid view.
  */
 const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect }) => {
@@ -41,6 +27,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
   const serviceName = entry.service && entry.service.length > 0 ? entry.service : t('items.untitled');
+  const subtitle = getItemSubtitle(entry.item);
   const colorClass = isSelected
     ? 'bg-primary-50 border-primary-500 hover:bg-primary-100 dark:bg-primary-900/20 dark:border-primary-500 dark:hover:bg-primary-900/30'
     : 'bg-white border-gray-200 hover:bg-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700';
@@ -86,7 +73,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
               <Icon name="paper-clip" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" aria-label={t('items.hasAttachments')} />
             )}
           </div>
-          <div className="text-gray-600 dark:text-gray-400 break-words w-full text-sm truncate" title={getDisplayText(entry)}>{getDisplayText(entry)}</div>
+          <div className="text-gray-600 dark:text-gray-400 break-words w-full text-sm truncate" title={subtitle}>{subtitle}</div>
         </div>
       </div>
     </div>

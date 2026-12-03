@@ -1,5 +1,5 @@
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
-import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
+import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -667,7 +667,7 @@ const ItemAddEditForm: React.FC = () => {
                           onFetchFromWebsite={() => void fetchLogoFromWebsite()}
                         />
                         <div className="flex-1 min-w-0">
-                          <FormInput id="service-name" value={edit.ServiceName} placeholder={edit.ItemType === ItemTypes.Identity ? t('items.quickCreate.namePlaceholderIdentity') : t('items.addEdit.serviceNamePlaceholder')} onValueChange={(next) => {
+                          <FormInput id="service-name" value={edit.ServiceName} placeholder={t(getItemTypeInfo(edit.ItemType)?.namePlaceholderKey ?? 'items.addEdit.serviceNamePlaceholder')} onValueChange={(next) => {
                             setNameError('');
                             update(current => ({ ...current, ServiceName: next }));
                           }} />

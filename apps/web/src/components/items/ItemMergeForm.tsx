@@ -1,8 +1,8 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict, type MergeSide } from '@aliasvault/client/items/ItemMerge';
-import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
+import { getItemSubtitle, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { toRelativeDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
-import { getItemAccountLabel, type ItemType, getFieldLabelKey } from '@aliasvault/models/vault';
+import { type ItemType, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -161,7 +161,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
                 <ItemIcon item={side.item} sizeClass="w-8 h-8" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-gray-900 dark:text-white">{side.item.Name || t('items.untitled')}</span>
-                  <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{getItemAccountLabel(side.item)}</span>
+                  <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{getItemSubtitle(side.item)}</span>
                   <ItemUrlLine item={side.item} className="text-xs" />
                   <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
                     {t('common.lastChanged', { time: relativeTime(side.lastChangedAt) })} · {t('common.lastUsed', { time: side.lastUsedAt ? relativeTime(side.lastUsedAt) : t('common.never') })}

@@ -2,8 +2,8 @@ import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { mergeBlocker } from '@aliasvault/client/items/ItemMerge';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import { findSimilarItems } from '@aliasvault/client/items/SimilarItems';
-import { getItemAccountLabel } from '@aliasvault/models/vault';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,7 +30,7 @@ type ItemMergeModalProps = {
  */
 const ItemSummary: React.FC<{ item: Item }> = ({ item }) => {
   const { t } = useTranslation();
-  const subtitle = getItemAccountLabel(item);
+  const subtitle = getItemSubtitle(item);
   return (
     <>
       <ItemIcon item={item} sizeClass="w-9 h-9" />
