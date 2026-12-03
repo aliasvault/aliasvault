@@ -6,6 +6,7 @@ import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@ali
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
@@ -46,9 +47,11 @@ import { FolderBreadcrumb } from '@/components/folders/FolderBreadcrumb';
 import { FolderModal } from '@/components/folders/FolderModal';
 import { FolderPill } from '@/components/folders/FolderPill';
 import { AddItemFab } from '@/components/items/AddItemFab';
+import { IdentityEmptyState } from '@/components/items/IdentityEmptyState';
 import { ItemCard } from '@/components/items/ItemCard';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
+import { ITEM_TYPE_OPTIONS, itemTypeIosImage } from '@/components/items/ItemTypeOptions';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -57,6 +60,7 @@ import { RobustPressable } from '@/components/ui/RobustPressable';
 import { ScreenToolbar } from '@/components/ui/ScreenToolbar';
 import { SearchField } from '@/components/ui/SearchField';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
@@ -67,27 +71,6 @@ import type { FolderWithCount } from '@/components/folders/FolderPill';
 import type { ItemSummary } from '@aliasvault/client/database/mappers/ItemMapper';
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
-import type { ItemType } from '@aliasvault/models/vault';
-
-/**
- * Item type filter option configuration.
- */
-type ItemTypeOption = {
-  type: ItemFilterType;
-  titleKey: string;
-  iconName: keyof typeof MaterialIcons.glyphMap;
-  sfSymbol: Extract<React.ComponentProps<typeof Stack.Toolbar.MenuAction>['icon'], string>;
-};
-
-/**
- * Available item type filter options with icons.
- */
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = [
-  { type: ItemFilter.Login, titleKey: 'itemTypes.login.title', iconName: 'key', sfSymbol: 'key' },
-  { type: ItemFilter.Alias, titleKey: 'itemTypes.alias.title', iconName: 'person', sfSymbol: 'person' },
-  { type: ItemFilter.CreditCard, titleKey: 'itemTypes.creditCard.title', iconName: 'credit-card', sfSymbol: 'creditcard' },
-  { type: ItemFilter.Note, titleKey: 'itemTypes.note.title', iconName: 'description', sfSymbol: 'doc.text' },
-];
 
 /**
  * Folder view screen - displays items within a specific folder.
@@ -680,6 +663,9 @@ export default function FolderViewScreen(): React.ReactNode {
       textAlign: 'center',
       paddingHorizontal: 32,
     },
+    identityEmptyState: {
+      marginTop: 24,
+    },
     searchEntireVaultContainer: {
       alignItems: 'center',
       marginTop: 16,
@@ -783,8 +769,8 @@ export default function FolderViewScreen(): React.ReactNode {
                 setShowFilterMenu(false);
               }}
             >
-              <MaterialIcons
-                name={option.iconName}
+              <UiIcon
+                name={option.icon}
                 size={18}
                 color={filterType === option.type ? colors.primary : colors.textMuted}
                 style={styles.filterMenuItemIcon}
@@ -945,6 +931,14 @@ export default function FolderViewScreen(): React.ReactNode {
       return null;
     }
 
+    if (!isSearching && filterType === ItemFilter.Identity) {
+      return (
+        <View style={styles.identityEmptyState}>
+          <IdentityEmptyState onCreate={() => handleAddItem(ItemTypes.Identity)} />
+        </View>
+      );
+    }
+
     if (!isSearching) {
       return (
         <View>
@@ -988,7 +982,7 @@ export default function FolderViewScreen(): React.ReactNode {
               </Stack.Toolbar.Menu>
               <Stack.Toolbar.Menu inline>
                 {ITEM_TYPE_OPTIONS.map((option) => (
-                  <Stack.Toolbar.MenuAction key={option.type} icon={option.sfSymbol} isOn={filterType === option.type} onPress={() => setFilterType(option.type)}>{t(option.titleKey)}</Stack.Toolbar.MenuAction>
+                  <Stack.Toolbar.MenuAction key={option.type} icon={itemTypeIosImage(option)} iconRenderingMode="template" isOn={filterType === option.type} onPress={() => setFilterType(option.type)}>{t(option.titleKey)}</Stack.Toolbar.MenuAction>
                 ))}
               </Stack.Toolbar.Menu>
               <Stack.Toolbar.Menu inline>

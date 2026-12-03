@@ -4,48 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { View, StyleSheet, Modal, TouchableWithoutFeedback, TouchableOpacity } from 'react-native';
 
 import type { ItemType } from '@aliasvault/models/vault';
-import { ItemTypes } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
-
-/**
- * Item type option configuration.
- */
-type ItemTypeOption = {
-  type: ItemType;
-  titleKey: string;
-  icon: keyof typeof MaterialIcons.glyphMap;
-};
-
-/**
- * Available item type options with icons.
- */
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = [
-  {
-    type: ItemTypes.Login,
-    titleKey: 'itemTypes.login.title',
-    icon: 'vpn-key',
-  },
-  {
-    type: ItemTypes.Alias,
-    titleKey: 'itemTypes.alias.title',
-    icon: 'person',
-  },
-  {
-    type: ItemTypes.CreditCard,
-    titleKey: 'itemTypes.creditCard.title',
-    icon: 'credit-card',
-  },
-  {
-    type: ItemTypes.Note,
-    titleKey: 'itemTypes.note.title',
-    icon: 'description',
-  },
-];
+import { UiIcon } from '@/components/ui/UiIcon';
 
 type ItemTypeSelectorProps = {
   selectedType: ItemType;
@@ -54,7 +20,6 @@ type ItemTypeSelectorProps = {
 
 /**
  * Item type selector component with dropdown menu.
- * Allows selecting between Login, Alias, CreditCard, and Note types.
  */
 export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   selectedType,
@@ -152,7 +117,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
       >
         <View style={styles.valueContainer}>
           {selectedTypeOption && (
-            <MaterialIcons
+            <UiIcon
               name={selectedTypeOption.icon}
               size={20}
               color={colors.primary}
@@ -202,7 +167,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
                     }}
                     activeOpacity={0.7}
                   >
-                    <MaterialIcons
+                    <UiIcon
                       name={option.icon}
                       size={24}
                       color={selectedType === option.type ? colors.primary : colors.textMuted}
@@ -235,5 +200,3 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   );
 };
 
-export { ITEM_TYPE_OPTIONS };
-export type { ItemTypeOption };

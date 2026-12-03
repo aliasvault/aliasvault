@@ -17,8 +17,10 @@ import { normalizeSvgLogo } from '@/platform/NativeRustCore';
 import { builtinLogoComponents, type BuiltinLogoComponentKey } from './BuiltinLogoComponents';
 import {
   itemTypeIconComponents,
+  AliasIcon,
   PlaceholderIcon,
   NoteIcon,
+  IdentityIcon,
   type ItemTypeIconComponentKey,
 } from './ItemTypeIconComponents';
 
@@ -125,11 +127,12 @@ const getCardIconComponent = (cardNumber: string | undefined) => {
 };
 
 /**
- * Item icon component: a logo the user picked wins, then a type icon for notes and cards, then the item's logo.
+ * Item icon component, either a logo the user picked, fetched favicon or default (fallback) icon.
  */
 export function ItemIcon({ item, style }: ItemIconProps) : React.ReactNode {
   const width = Number(style?.width ?? styles.logo.width);
   const height = Number(style?.height ?? styles.logo.height);
+  const FallbackIcon = item.ItemType === ItemTypes.Alias ? AliasIcon : PlaceholderIcon;
 
   // A built-in icon carries no bytes: every platform draws it from the shared catalog.
   if (item.LogoInfo?.Kind === LogoKinds.Builtin) {
@@ -143,9 +146,9 @@ export function ItemIcon({ item, style }: ItemIconProps) : React.ReactNode {
     }
   }
 
-  // An uploaded image is shown like any other logo; a custom row without bytes falls through to the placeholder.
+  // An uploaded image is shown like any other logo; a custom row without bytes falls through to the type's icon.
   if (item.LogoInfo?.Kind === LogoKinds.Custom && item.LogoDataUri) {
-    return <LogoImage dataUri={item.LogoDataUri} style={style} />;
+    return <LogoImage dataUri={item.LogoDataUri} style={style} FallbackIcon={FallbackIcon} />;
   }
 
   // For Note type, always show note icon
@@ -153,6 +156,14 @@ export function ItemIcon({ item, style }: ItemIconProps) : React.ReactNode {
     return (
       <View style={[styles.iconContainer, style]}>
         <NoteIcon width={width} height={height} />
+      </View>
+    );
+  }
+
+  if (item.ItemType === ItemTypes.Identity) {
+    return (
+      <View style={[styles.iconContainer, style]}>
+        <IdentityIcon width={width} height={height} />
       </View>
     );
   }
@@ -173,22 +184,22 @@ export function ItemIcon({ item, style }: ItemIconProps) : React.ReactNode {
     );
   }
 
-  // For Login/Alias types, use the logo if available, otherwise placeholder
+  // For Login/Alias types, use the logo if available, otherwise the type's icon
   if (item.LogoDataUri) {
-    return <LogoImage dataUri={item.LogoDataUri} style={style} />;
+    return <LogoImage dataUri={item.LogoDataUri} style={style} FallbackIcon={FallbackIcon} />;
   }
 
   return (
     <View style={[styles.iconContainer, style]}>
-      <PlaceholderIcon width={width} height={height} />
+      <FallbackIcon width={width} height={height} />
     </View>
   );
 }
 
 /**
- * Render a logo from its data URI.
+ * Render a logo from its data URI, or `FallbackIcon` when the SVG cannot be drawn.
  */
-function LogoImage({ dataUri, style }: { dataUri: string; style?: ImageStyle }): React.ReactNode {
+function LogoImage({ dataUri, style, FallbackIcon }: { dataUri: string; style?: ImageStyle; FallbackIcon: typeof PlaceholderIcon }): React.ReactNode {
   const svgWidth = Number(style?.width ?? styles.logo.width);
   const svgHeight = Number(style?.height ?? styles.logo.height);
   const isSvg = dataUri.startsWith(SVG_DATA_URI_PREFIX);
@@ -202,11 +213,11 @@ function LogoImage({ dataUri, style }: { dataUri: string; style?: ImageStyle }):
 
   const placeholder = (
     <View style={[styles.iconContainer, style]}>
-      <PlaceholderIcon width={svgWidth} height={svgHeight} />
+      <FallbackIcon width={svgWidth} height={svgHeight} />
     </View>
   );
 
-  // An SVG that cannot be drawn shows the placeholder; while it is normalized the space stays empty.
+  // An SVG that cannot be drawn shows the type's icon; while it is normalized the space stays empty.
   if (svg === null) {
     return placeholder;
   }
