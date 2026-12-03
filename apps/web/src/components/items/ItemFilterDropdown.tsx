@@ -1,8 +1,10 @@
 import { ItemFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FolderIcon from '@/components/folders/FolderIcon';
+import ItemTypeIcon from '@/components/items/ItemTypeIcon';
 import Icon from '@/components/shared/Icon';
 import { useClickOutside } from '@/hooks/useClickOutside';
 
@@ -53,7 +55,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
    * The classes of a type/feature filter row.
    */
   const rowClass = (filter: ItemFilterType, withIcon: boolean): string =>
-    `w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 ${withIcon ? 'flex items-center gap-2' : ''} ${isActive(filter) ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`;
+    `w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 ${withIcon ? 'flex items-center gap-2' : ''} ${isActive(filter) ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`;
 
   /**
    * The classes of a filter row icon.
@@ -93,22 +95,12 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
             </div>
             <div className="border-t border-gray-200 dark:border-gray-600"></div>
 
-            <button onClick={() => pickFilter(ItemFilter.Login)} className={rowClass(ItemFilter.Login, true)}>
-              <Icon name="key" className={iconClass(ItemFilter.Login)} />
-              {t('itemTypes.login.title')}
-            </button>
-            <button onClick={() => pickFilter(ItemFilter.Alias)} className={rowClass(ItemFilter.Alias, true)}>
-              <Icon name="user" className={iconClass(ItemFilter.Alias)} />
-              {t('itemTypes.alias.title')}
-            </button>
-            <button onClick={() => pickFilter(ItemFilter.CreditCard)} className={rowClass(ItemFilter.CreditCard, true)}>
-              <Icon name="credit-card" className={iconClass(ItemFilter.CreditCard)} />
-              {t('itemTypes.creditCard.title')}
-            </button>
-            <button onClick={() => pickFilter(ItemFilter.Note)} className={rowClass(ItemFilter.Note, true)}>
-              <Icon name="document-text" className={iconClass(ItemFilter.Note)} />
-              {t('itemTypes.secureNote')}
-            </button>
+            {ITEM_TYPES.map(({ type, titleKey }) => (
+              <button key={type} onClick={() => pickFilter(type)} className={rowClass(type, true)}>
+                <ItemTypeIcon itemType={type} className={iconClass(type)} />
+                {t(titleKey)}
+              </button>
+            ))}
 
             <div className="border-t border-gray-200 dark:border-gray-600"></div>
 
@@ -126,7 +118,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
 
             <button onClick={() => {
               setIsOpen(false); onSelectRecentlyDeleted(); 
-            }} className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center justify-between ${isRecentlyDeletedActive ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`}>
+            }} className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 flex items-center justify-between ${isRecentlyDeletedActive ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`}>
               <span>{t('items.recentlyDeleted.title')}</span>
               {recentlyDeletedCount > 0 && (
                 <span className={isRecentlyDeletedActive ? 'text-primary-500 dark:text-primary-400' : 'text-gray-400 dark:text-gray-500'}>{recentlyDeletedCount}</span>

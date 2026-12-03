@@ -1,8 +1,10 @@
+import { PRIMARY_ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import ItemTypeIcon from '@/components/items/ItemTypeIcon';
 import FormLabel from '@/components/shared/FormLabel';
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
@@ -13,34 +15,24 @@ import { useWebApi } from '@/context/WebApiContext';
 import { useSaveItem } from '@/hooks/useSaveItem';
 import { createNewItemEdit, type ItemEdit, SERVICE_URL_PLACEHOLDER, setFieldValue } from '@/models/ItemEdit';
 import { generateIdentity } from '@/utils/IdentityGenerator';
-import { itemRoute } from '@/utils/ItemRoute';
-
-import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { UiIconName } from '@aliasvault/models/icons';
-
-/** The icon of each item type in the type selector. */
-const TYPE_ICONS: Record<ItemType, UiIconName> = {
-  [ItemTypes.Login]: 'key',
-  [ItemTypes.Alias]: 'user',
-  [ItemTypes.CreditCard]: 'credit-card',
-  [ItemTypes.Note]: 'document-text',
-};
-
-const ALL_TYPES: ItemType[] = [ItemTypes.Login, ItemTypes.Alias, ItemTypes.CreditCard, ItemTypes.Note];
+import { createItemRoute, folderFromPath, itemRoute } from '@/utils/ItemRoute';
 
 type QuickCreateDialogProps = {
   /** The type selected when the dialog opens. */
   initialType: ItemType;
   onClose: () => void;
+  /** Open the list of all item types. */
+  onMore: () => void;
   /** `modal` centers it over the page; `popover` anchors it below its trigger (the parent is `relative`). */
   variant?: 'modal' | 'popover';
 };
 
 /**
  * Quick create form, as a modal or a popover: an alias is created in place with a random identity, the other types
- * continue on the create page with the entered values. New items land in the folder the user is looking at.
+ * continue on the create page with the entered values, and "More" opens the list of all types. New items land in the
+ * folder the user is looking at.
  */
-const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onClose, variant = 'modal' }) => {
+const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onClose, onMore, variant = 'modal' }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,6 +47,7 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   const [serviceUrl, setServiceUrl] = useState('');
   const [nameError, setNameError] = useState('');
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const folder = folderFromPath(location.pathname);
 
   useEffect(() => {
     const timer = setTimeout(() => nameInputRef.current?.focus(), 50);
@@ -76,14 +69,6 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   }, [onClose]);
 
   /**
-   * The folder the user is looking at, if any.
-   */
-  const getCurrentFolderFromUrl = (): FolderRef | null => {
-    const match = /^\/items\/folder\/([^/]+)\/([^/]+)/.exec(location.pathname);
-    return match ? { ManifestId: decodeURIComponent(match[1]), Id: decodeURIComponent(match[2]) } : null;
-  };
-
-  /**
    * Create an alias right away with a random identity.
    */
   const createAlias = async (): Promise<void> => {
@@ -93,7 +78,7 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
     setIsCreating(true);
     showLoading(t('items.quickCreate.creatingNewAliasMessage'));
     try {
-      let edit: ItemEdit = { ...createNewItemEdit(getCurrentFolderFromUrl(), dbContext.sqliteClient?.getPersonalManifestId() ?? null), ItemType: ItemTypes.Alias, ServiceName: serviceName.trim() };
+      let edit: ItemEdit = { ...createNewItemEdit(folder, dbContext.sqliteClient?.getPersonalManifestId() ?? null), ItemType: ItemTypes.Alias, ServiceName: serviceName.trim() };
       if (serviceUrl.trim()) {
         edit = setFieldValue(edit, 'login.url', serviceUrl.trim());
       }
@@ -133,19 +118,16 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
       void createAlias();
       return;
     }
-    const params = new URLSearchParams();
-    params.set('type', itemType);
-    params.set('name', serviceName.trim());
-    if (serviceUrl.trim()) {
-      params.set('url', serviceUrl.trim());
-    }
-    const folder = getCurrentFolderFromUrl();
-    if (folder) {
-      params.set('folderId', folder.Id);
-      params.set('folderManifestId', folder.ManifestId);
-    }
     onClose();
-    navigate(`/items/create?${params.toString()}`);
+    navigate(createItemRoute(itemType, folder, { name: serviceName.trim(), url: serviceUrl.trim() }));
+  };
+
+  /**
+   * Close this dialog and open the list of all item types.
+   */
+  const openAllTypes = (): void => {
+    onClose();
+    onMore();
   };
 
   /**
@@ -154,7 +136,6 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   const getPopupTitle = (): string => {
     switch (itemType) {
       case ItemTypes.Alias: return t('items.quickCreate.createNewAliasTitle');
-      case ItemTypes.CreditCard: return t('items.quickCreate.createNewCreditCardTitle');
       case ItemTypes.Note: return t('items.quickCreate.createNewNoteTitle');
       default: return t('items.quickCreate.createNewLoginTitle');
     }
@@ -166,39 +147,30 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   const getNamePlaceholder = (): string => {
     switch (itemType) {
       case ItemTypes.Alias: return t('items.addEdit.serviceNamePlaceholder');
-      case ItemTypes.CreditCard: return t('items.quickCreate.namePlaceholderCard');
       case ItemTypes.Note: return t('items.quickCreate.namePlaceholderNote');
       default: return t('items.addEdit.serviceNamePlaceholder');
     }
   };
 
   /**
-   * The display name of an item type.
+   * The classes of a type tab.
    */
-  const getTypeDisplayName = (type: ItemType): string => {
-    switch (type) {
-      case ItemTypes.Alias: return t('common.alias');
-      case ItemTypes.CreditCard: return t('items.quickCreate.typeCard');
-      case ItemTypes.Note: return t('itemTypes.note.title');
-      default: return t('items.quickCreate.typeLogin');
-    }
-  };
+  const typeTabClass = (selected: boolean): string => `flex-1 px-2 py-2 text-xs font-medium rounded-md transition-colors flex flex-col items-center gap-1 ${selected ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/30 dark:text-primary-300 border border-primary-300 dark:border-primary-700' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 border border-transparent'}`;
 
   const form = (
     <>
       <div className="mb-4">
         <div className="flex gap-1">
-          {ALL_TYPES.map(type => (
-            <button
-              key={type}
-              type="button"
-              id={`quickIdentityType_${type}`}
-              onClick={() => setItemType(type)}
-              className={`flex-1 px-2 py-2 text-xs font-medium rounded-md transition-colors flex flex-col items-center gap-1 ${itemType === type ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300 border border-primary-300 dark:border-primary-700' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 border border-transparent'}`}>
-              <Icon name={TYPE_ICONS[type]} className="w-4 h-4" />
-              <span>{getTypeDisplayName(type)}</span>
+          {PRIMARY_ITEM_TYPES.map(({ type, titleKey }) => (
+            <button key={type} type="button" id={`quickIdentityType_${type}`} onClick={() => setItemType(type)} className={typeTabClass(itemType === type)}>
+              <ItemTypeIcon itemType={type} className="w-4 h-4" />
+              <span>{t(titleKey)}</span>
             </button>
           ))}
+          <button type="button" id="quickIdentityType_more" onClick={openAllTypes} className="flex-1 px-2 py-2 text-xs font-medium rounded-md transition-colors flex flex-col items-center gap-1 border border-dashed border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700/50 dark:hover:text-gray-200">
+            <Icon name="dots-horizontal" className="w-4 h-4" />
+            <span>{t('common.more')}</span>
+          </button>
         </div>
       </div>
 
