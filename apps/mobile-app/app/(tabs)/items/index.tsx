@@ -5,6 +5,7 @@ import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@alia
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from 'expo-router';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -42,10 +43,12 @@ import { SELECTION_BAR_SPACE } from '@/components/common/SelectionBar';
 import { FolderModal } from '@/components/folders/FolderModal';
 import { FolderPill, type FolderWithCount } from '@/components/folders/FolderPill';
 import { AddItemFab } from '@/components/items/AddItemFab';
+import { IdentityEmptyState } from '@/components/items/IdentityEmptyState';
 import { ItemCard } from '@/components/items/ItemCard';
 import { ItemFilterMenu } from '@/components/items/ItemFilterMenu';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
+import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -61,23 +64,6 @@ import { useDb } from '@/context/DbContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { ItemType } from '@aliasvault/models/vault';
-
-/**
- * Item type filter option configuration.
- */
-type ItemTypeOption = {
-  type: ItemFilterType;
-  titleKey: string;
-  iconName: keyof typeof MaterialIcons.glyphMap;
-};
-
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = [
-  { type: ItemFilter.Login, titleKey: 'itemTypes.login.title', iconName: 'key' },
-  { type: ItemFilter.Alias, titleKey: 'itemTypes.alias.title', iconName: 'person' },
-  { type: ItemFilter.CreditCard, titleKey: 'itemTypes.creditCard.title', iconName: 'credit-card' },
-  { type: ItemFilter.Note, titleKey: 'itemTypes.note.title', iconName: 'description' },
-];
 
 /**
  * Items screen - main vault items list.
@@ -782,7 +768,11 @@ export function ItemsScreen(): React.ReactNode {
 
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>{getMessage()}</Text>
+        {filterType === ItemFilter.Identity && !searchQuery ? (
+          <IdentityEmptyState onCreate={() => handleAddItem(ItemTypes.Identity)} />
+        ) : (
+          <Text style={styles.emptyText}>{getMessage()}</Text>
+        )}
 
         {/* Clear search/filter buttons */}
         {showClearButtons && (

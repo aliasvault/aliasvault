@@ -29,9 +29,14 @@ object ItemType {
     const val NOTE = "Note"
 
     /**
+     * Identity item type.
+     */
+    const val IDENTITY = "Identity"
+
+    /**
      * All available item types.
      */
-    val all = listOf(LOGIN, ALIAS, CREDIT_CARD, NOTE)
+    val all = listOf(LOGIN, ALIAS, CREDIT_CARD, NOTE, IDENTITY)
 
     /**
      * Checks if a string value is a valid item type.

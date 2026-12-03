@@ -6,31 +6,32 @@ import React from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export const PlaceholderIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
-  <Svg width={width} height={height} viewBox="0 0 32 32" fill="none">
-    <Circle cx="10" cy="10" r="6.5" fill="none" stroke="#f49541" strokeWidth="2.5" />
-    <Circle cx="10" cy="10" r="2.5" fill="none" stroke="#f49541" strokeWidth="2" />
-    <Path d="M15 15L27 27" stroke="#f49541" strokeWidth="2.5" strokeLinecap="round" />
-    <Path d="M19 19L23 15" stroke="#f49541" strokeWidth="2.5" strokeLinecap="round" />
-    <Path d="M24 24L28 20" stroke="#f49541" strokeWidth="2.5" strokeLinecap="round" />
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" stroke="#f49541" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+export const AliasIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke="#f49541" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
 export const NoteIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
-  <Svg width={width} height={height} viewBox="0 0 32 32" fill="none">
-    <Path d="M8 4C6.9 4 6 4.9 6 6V26C6 27.1 6.9 28 8 28H24C25.1 28 26 27.1 26 26V11L19 4H8Z" fill="#f49541" />
-    <Path d="M19 4V11H26L19 4Z" fill="#d68338" />
-    <Rect x="10" y="14" width="12" height="1.5" rx="0.75" fill="#ffe096" />
-    <Rect x="10" y="18" width="10" height="1.5" rx="0.75" fill="#ffe096" />
-    <Rect x="10" y="22" width="8" height="1.5" rx="0.75" fill="#ffe096" />
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke="#f49541" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+export const IdentityIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" stroke="#ec4899" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
 export const CreditCardIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
-  <Svg width={width} height={height} viewBox="0 0 32 32" fill="none">
-    <Rect x="2" y="6" width="28" height="20" rx="3" fill="#f49541" />
-    <Rect x="2" y="11" width="28" height="4" fill="#d68338" />
-    <Rect x="5" y="18" width="8" height="2" rx="1" fill="#ffe096" />
-    <Rect x="5" y="22" width="5" height="1.5" rx="0.75" fill="#fbcb74" />
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke="#8b5cf6" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
 );
 
@@ -70,7 +71,9 @@ export const DiscoverIcon = ({ width = 32, height = 32 }: { width?: number; heig
  */
 export const itemTypeIconComponents = {
   'placeholder': PlaceholderIcon,
+  'alias': AliasIcon,
   'note': NoteIcon,
+  'identity': IdentityIcon,
   'credit-card': CreditCardIcon,
   'visa': VisaIcon,
   'mastercard': MastercardIcon,

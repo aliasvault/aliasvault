@@ -112,7 +112,7 @@ object ItemTypeIcon {
                 val brand = CardBrand.detect(cardNumber)
                 getCardSvg(brand)
             }
-            ItemType.LOGIN, ItemType.ALIAS -> ItemTypeIcons.PLACEHOLDER
+            ItemType.ALIAS -> ItemTypeIcons.ALIAS
             else -> ItemTypeIcons.PLACEHOLDER
         }
 

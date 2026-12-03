@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, BackHandler, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 
+import type { UiIconName } from '@aliasvault/models/icons';
 import type { ItemType } from '@aliasvault/models/vault';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
@@ -11,9 +12,11 @@ import { useColorScheme, useColors } from '@/hooks/useColorScheme';
 import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
 import { useToastVisible } from '@/hooks/useToastVisible';
 
-import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeSelector';
+import { PRIMARY_ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
+import { ItemTypePickerModal } from '@/components/items/ItemTypePickerModal';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 const FAB_SIZE = 56;
 const MENU_GAP = 12;
@@ -21,13 +24,24 @@ const MENU_GAP = 12;
 /** How far the button moves up while a toast shows: a one-line toast (54pt) plus a gap, as both sit 16pt above the tab bar. */
 const TOAST_LIFT = 66;
 
+/**
+ * A row of the menu: an item type, or the "More" entry.
+ */
+type MenuRow = {
+  key: string;
+  label: string;
+  icon: UiIconName;
+  testID: string;
+  onPress: () => void;
+};
+
 type AddItemFabProps = {
   onSelectType: (type: ItemType) => void;
   testID?: string;
 };
 
 /**
- * Floating action button that pops out the list of item types that can be created.
+ * Floating action button that pops out the common item types, and "More" for the list of all types.
  */
 export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) => {
   const { t } = useTranslation();
@@ -51,11 +65,14 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
   }, [isToastVisible, toastOffset]);
 
   const [isMounted, setIsMounted] = useState(false);
+  const [showAllTypes, setShowAllTypes] = useState(false);
+  /** The type picked in the list of all types, opened once that list has closed; iOS drops a screen presented while a modal is still closing. */
+  const pickedTypeRef = useRef<ItemType | null>(null);
   const [backdropOffset, setBackdropOffset] = useState<{ left: number; top: number } | null>(null);
   const rootRef = useRef<ViewInstance>(null);
   const isOpenRef = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
-  const rowProgress = useRef(ITEM_TYPE_OPTIONS.map(() => new Animated.Value(0))).current;
+  const rowProgress = useRef(Array.from({ length: PRIMARY_ITEM_TYPE_OPTIONS.length + 1 }, () => new Animated.Value(0))).current;
 
   /**
    * Measure where this component sits in the window so the backdrop can cover the
@@ -147,6 +164,36 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     close();
     onSelectType(type);
   }, [close, onSelectType]);
+
+  /**
+   * Close the menu and open the list of all item types.
+   */
+  const openAllTypes = useCallback((): void => {
+    close();
+    setShowAllTypes(true);
+  }, [close]);
+
+  /**
+   * Open the type picked in the list of all types, once.
+   */
+  const openPickedType = useCallback((): void => {
+    const type = pickedTypeRef.current;
+    pickedTypeRef.current = null;
+    if (type) {
+      onSelectType(type);
+    }
+  }, [onSelectType]);
+
+  /**
+   * Close the list of all types and open the picked type; iOS waits for the list to finish closing.
+   */
+  const pickType = useCallback((type: ItemType): void => {
+    pickedTypeRef.current = type;
+    setShowAllTypes(false);
+    if (Platform.OS !== 'ios') {
+      openPickedType();
+    }
+  }, [openPickedType]);
 
   /**
    * Toggle the menu open or closed.
@@ -272,12 +319,21 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     outputRange: ['0deg', '45deg'],
   });
 
+  const rows: MenuRow[] = PRIMARY_ITEM_TYPE_OPTIONS.map(option => ({
+    key: option.type,
+    label: t(option.titleKey),
+    icon: option.icon,
+    testID: `add-item-type-${option.type}`,
+    onPress: () => handleSelect(option.type),
+  }));
+  rows.push({ key: 'more', label: t('common.more'), icon: 'dots-horizontal', testID: 'add-item-type-more', onPress: openAllTypes });
+
   /**
-   * Render the Android FAB menu: one pill per item type, staggered out of the button.
+   * Render the Android FAB menu: one pill per row, staggered out of the button.
    */
-  const renderPills = (): React.ReactNode => ITEM_TYPE_OPTIONS.map((option, index) => (
+  const renderPills = (): React.ReactNode => rows.map((row, index) => (
     <Animated.View
-      key={option.type}
+      key={row.key}
       style={[
         styles.pillRow,
         {
@@ -301,12 +357,12 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     >
       <RobustPressable
         style={styles.pill}
-        onPress={() => handleSelect(option.type)}
+        onPress={row.onPress}
         hitSlop={0}
-        testID={`add-item-type-${option.type}`}
+        testID={row.testID}
       >
-        <MaterialIcons name={option.icon} size={20} color={colors.primary} />
-        <ThemedText style={styles.pillText}>{t(option.titleKey)}</ThemedText>
+        <UiIcon name={row.icon} size={20} color={colors.primary} />
+        <ThemedText style={styles.pillText}>{row.label}</ThemedText>
       </RobustPressable>
     </Animated.View>
   ));
@@ -344,17 +400,17 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
       ]}
     >
       <View style={styles.card}>
-        {ITEM_TYPE_OPTIONS.map((option, index) => (
-          <View key={option.type}>
+        {rows.map((row, index) => (
+          <View key={row.key}>
             {index > 0 && <View style={styles.cardSeparator} />}
             <RobustPressable
               style={styles.cardRow}
-              onPress={() => handleSelect(option.type)}
+              onPress={row.onPress}
               hitSlop={0}
-              testID={`add-item-type-${option.type}`}
+              testID={row.testID}
             >
-              <ThemedText style={styles.cardRowText}>{t(option.titleKey)}</ThemedText>
-              <MaterialIcons name={option.icon} size={20} color={colors.primary} />
+              <ThemedText style={styles.cardRowText}>{row.label}</ThemedText>
+              <UiIcon name={row.icon} size={20} color={colors.primary} />
             </RobustPressable>
           </View>
         ))}
@@ -404,6 +460,8 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
           </Animated.View>
         </RobustPressable>
       </Animated.View>
+
+      <ItemTypePickerModal isOpen={showAllTypes} onClose={() => setShowAllTypes(false)} onSelect={pickType} onDismiss={openPickedType} />
     </View>
   );
 };

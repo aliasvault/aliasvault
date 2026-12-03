@@ -7,27 +7,16 @@ import { ItemFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFi
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 /**
  * Active selection — `'deleted'` means the Recently Deleted page is current
  * and no item filter is highlighted.
  */
 export type ItemFilterSelection = ItemFilterType | 'deleted';
-
-type ItemTypeOption = {
-  type: ItemFilterType;
-  titleKey: string;
-  iconName: keyof typeof MaterialIcons.glyphMap;
-};
-
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = [
-  { type: ItemFilter.Login, titleKey: 'itemTypes.login.title', iconName: 'key' },
-  { type: ItemFilter.Alias, titleKey: 'itemTypes.alias.title', iconName: 'person' },
-  { type: ItemFilter.CreditCard, titleKey: 'itemTypes.creditCard.title', iconName: 'credit-card' },
-  { type: ItemFilter.Note, titleKey: 'itemTypes.note.title', iconName: 'description' },
-];
 
 interface ItemFilterMenuProps {
   visible: boolean;
@@ -210,8 +199,8 @@ export function ItemFilterMenu({
             style={[styles.item, styles.itemWithIcon, isActive(option.type) && styles.itemActive]}
             onPress={() => handlePickFilter(option.type)}
           >
-            <MaterialIcons
-              name={option.iconName}
+            <UiIcon
+              name={option.icon}
               size={18}
               color={isActive(option.type) ? colors.primary : colors.textMuted}
               style={styles.icon}
