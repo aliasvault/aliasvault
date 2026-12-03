@@ -171,6 +171,10 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/home"
     },
+    "identification": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/identification",
+    },
     "information-circle": {
       "source": "heroicons@1.0.6",
       "icon": "outline/information-circle"
@@ -341,14 +345,27 @@
   },
   "item": {
     "placeholder": {
-      "source": "custom",
-      "note": "Shown for login and alias items without a logo."
+      "source": "heroicons@1.0.6",
+      "icon": "outline/key",
+      "note": "Shown for login items without a logo, and where the item type is unknown."
+    },
+    "alias": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/user",
+      "note": "Shown for alias items without a logo."
     },
     "note": {
-      "source": "custom"
+      "source": "heroicons@1.0.6",
+      "icon": "outline/document-text"
+    },
+    "identity": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/identification"
     },
     "credit-card": {
-      "source": "custom"
+      "source": "heroicons@1.0.6",
+      "icon": "outline/credit-card",
+      "note": "Shown for credit cards whose brand is not recognised."
     },
     "visa": {
       "source": "custom"

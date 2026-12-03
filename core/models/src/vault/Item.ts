@@ -4,8 +4,9 @@
 export const ItemTypes = {
   Login: 'Login',
   Alias: 'Alias',
-  CreditCard: 'CreditCard',
   Note: 'Note',
+  CreditCard: 'CreditCard',
+  Identity: 'Identity',
 } as const;
 
 /**

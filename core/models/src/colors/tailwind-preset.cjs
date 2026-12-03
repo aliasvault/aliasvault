@@ -21,6 +21,13 @@ module.exports = {
           '800': '#9a5d26',
           '900': '#7b4a1e',
         },
+        'item-type': {
+          'login': '#f49541',
+          'alias': '#f49541',
+          'note': '#f49541',
+          'credit-card': '#8b5cf6',
+          'identity': '#ec4899',
+        },
       },
     },
   },

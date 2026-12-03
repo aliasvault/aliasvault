@@ -21,6 +21,17 @@ export const PrimaryColors = {
 } as const;
 
 /**
+ * The color of each item type in the list of item types to create, as used by the Tailwind `item-type-*` classes.
+ */
+export const ItemTypeColors = {
+  login: '#f49541',
+  alias: '#f49541',
+  note: '#f49541',
+  creditCard: '#8b5cf6',
+  identity: '#ec4899',
+} as const;
+
+/**
  * The semantic theme colors of the mobile apps, per color scheme.
  */
 export const ThemeColors = {
