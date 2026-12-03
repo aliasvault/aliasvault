@@ -77,13 +77,11 @@ export type AvuxPasskey = {
 export type AvuxItem = {
   id: string;
   name: string | null;
-  /** Login, Alias, CreditCard or Note. */
   itemType: string;
   createdAt: string;
   updatedAt: string;
   folderId: string | null;
   logoId: string | null;
-  /** When the item was archived, null when it is not. */
   archivedAt: string | null;
   fieldValues: AvuxFieldValue[];
   fieldHistories: AvuxFieldHistory[];

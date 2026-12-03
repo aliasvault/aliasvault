@@ -47,7 +47,7 @@ export function itemTypeTitleKey(type: string): TranslationKey | null {
 }
 
 /**
- * Whether an item has a type this build does not know (written by a newer client). Such an item is shown read-only and never written.
+ * Whether an item has a type this build does not know (written by a newer client).
  */
 export function isUnknownItemType(type: string): boolean {
   return !isItemType(type);
