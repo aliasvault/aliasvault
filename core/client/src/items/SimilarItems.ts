@@ -1,4 +1,4 @@
-import { FieldKey } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 
 import type { Item } from '@aliasvault/models/vault';
 
@@ -140,8 +140,10 @@ function identityScore(a: SimilarityProfile, b: SimilarityProfile): number {
  */
 export function findSimilarItems<T extends Item>(item: Item, candidates: T[], domainOf: (url: string) => UrlDomain | null, limit = 5): T[] {
   const profile = similarityProfileOf(item, domainOf);
+  const isIdentity = item.ItemType === ItemTypes.Identity;
   return candidates
-    .filter(candidate => (candidate as Item) !== item)
+    // An identity is only ever similar to another identity.
+    .filter(candidate => (candidate as Item) !== item && (candidate.ItemType === ItemTypes.Identity) === isIdentity)
     .map(candidate => {
       const other = similarityProfileOf(candidate, domainOf);
       const site = siteScore(profile, other);

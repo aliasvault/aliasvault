@@ -210,4 +210,55 @@ test.describe('20. Items', () => {
       await expect(page.getByText('https://one.example')).toHaveCount(0);
     });
   });
+
+  test('20.7 should create an identity from the list of all item types', async ({ app }) => {
+    const { page } = app;
+
+    // An empty vault shows the welcome card instead of the filter's empty state.
+    await app.createItem('Login next to identity');
+
+    await test.step('the identities filter explains the type and opens the identity create page', async () => {
+      await app.openVault();
+      await page.locator('h1', { hasText: 'Vault' }).click();
+      await page.getByRole('button', { name: 'Identity', exact: true }).click();
+      await expect(page.getByText("Your (or someone else's) name, address and contact details.")).toBeVisible();
+      await page.getByRole('button', { name: 'Add new item' }).click();
+      await expect(page.locator('#identity-first-name')).toBeVisible();
+    });
+
+    await test.step('"More" in quick create opens the list of all types', async () => {
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#quickIdentityType_more').click();
+      await expect(page.locator('#itemTypePicker')).toBeVisible();
+      await expect(page.locator('#select-item-type-CreditCard')).toContainText('Card number, expiry date and security code');
+      await page.locator('#select-item-type-Identity').click();
+      await expect(page.locator('#identity-first-name')).toBeVisible();
+      await page.locator('#service-name').fill('Me');
+    });
+
+    await test.step('fill in the default identity fields and save', async () => {
+      await page.locator('#identity-first-name').fill('Jane');
+      await page.locator('#identity-last-name').fill('Doe');
+      await page.locator('#identity-address-line1').fill('Main Street 1');
+      await page.locator('#identity-postal-code').fill('1234 AB');
+      await page.locator('#identity-city').fill('Amsterdam');
+      await expect(page.locator('#identity-national-id')).toHaveCount(0);
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item created successfully')).toBeVisible();
+      await app.expectItemView('Me');
+    });
+
+    await test.step('the item page shows the filled sections only', async () => {
+      await expect(page.getByRole('heading', { name: 'Personal' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Address' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Documents' })).toHaveCount(0);
+      await expect(page.locator('#copy-identity-address')).toBeVisible();
+      await expect(page.locator('#identity-city')).toHaveValue('Amsterdam');
+    });
+
+    await test.step('the list shows the full name under the identity', async () => {
+      await app.openVault();
+      await expect(page.locator('.credential-card', { hasText: 'Me' }).getByText('Jane Doe')).toBeVisible();
+    });
+  });
 });

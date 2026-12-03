@@ -18,8 +18,11 @@ public struct ItemType {
     /// Note item type.
     public static let note = "Note"
 
+    /// Identity item type.
+    public static let identity = "Identity"
+
     /// All available item types.
-    public static let all = [login, alias, creditCard, note]
+    public static let all = [login, alias, creditCard, note, identity]
 
     /// Checks if a string value is a valid item type.
     public static func isValid(_ value: String?) -> Bool {
