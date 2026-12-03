@@ -7,7 +7,7 @@ import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { IdentityHelperUtils } from '@aliasvault/models/identity';
-import { ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -15,6 +15,7 @@ import { usePreventRemove } from 'expo-router/react-navigation';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, Keyboard, Platform, ScrollView, KeyboardAvoidingView, TouchableOpacity } from 'react-native';
+import ContextMenu from 'react-native-context-menu-view';
 import { toast } from 'sonner-native';
 
 import { logoToDataUri, type DisplayItem } from '@/utils/DisplayItem';
@@ -141,13 +142,13 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, [item]);
 
   /**
-   * Optional system fields for the current item type.
+   * Optional system fields that the + menu offers for the current item type.
    */
   const optionalSystemFields = useMemo(() => {
     if (!item) {
       return [];
     }
-    return getOptionalFieldsForItemType(item.ItemType);
+    return getMenuOptionalFields(item.ItemType);
   }, [item]);
 
   /**
@@ -1235,7 +1236,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       flexDirection: 'row',
       gap: 8,
     },
-    addEmailBadge: {
+    addFieldBadge: {
       alignItems: 'center',
       borderColor: colors.accentBorder,
       borderRadius: 12,
@@ -1246,7 +1247,15 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    addEmailBadgeText: {
+    addFieldBadgeIconOnly: {
+      borderRadius: 8,
+      height: 28,
+      justifyContent: 'center',
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+      width: 28,
+    },
+    addFieldBadgeText: {
       color: colors.textMuted,
       fontSize: 12,
       fontWeight: '500',
@@ -1437,11 +1446,10 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
               const categoryFields = groupedSystemFields[category];
               const visibleFields = categoryFields.filter(field => shouldShowField(field));
 
-              // Find email field for potential "+ Email" button (only for Login category)
-              const emailField = category === FieldCategories.Login
-                ? categoryFields.find(f => f.FieldKey === 'login.email')
-                : null;
-              const showEmailAddButton = emailField && !shouldShowField(emailField);
+              // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
+              const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
+              const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
+              const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
 
               // Sort login fields: email first, then username, then password
               const sortedVisibleFields = category === FieldCategories.Login
@@ -1458,7 +1466,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                 : visibleFields;
 
               // Don't render category section if no visible fields and no add button
-              if (sortedVisibleFields.length === 0 && !showEmailAddButton) {
+              if (sortedVisibleFields.length === 0 && addableFields.length === 0) {
                 return null;
               }
 
@@ -1471,25 +1479,36 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                         <ThemedText style={styles.sectionTitle}>
                           {getCategoryTitle(category)}
                         </ThemedText>
-                        {showEmailAddButton && (
+                        {highlightedFields.map(field => (
                           <RobustPressable
-                            onPress={() => handleAddOptionalField('login.email')}
-                            style={styles.addEmailBadge}
-                            testID="add-email-button"
+                            key={field.FieldKey}
+                            onPress={() => handleAddOptionalField(field.FieldKey)}
+                            style={styles.addFieldBadge}
+                            testID={`add-field-${field.FieldKey}`}
                           >
                             <MaterialIcons name="add" size={14} color={colors.textMuted} />
-                            <ThemedText style={styles.addEmailBadgeText}>
-                              {t('common.email')}
+                            <ThemedText style={styles.addFieldBadgeText}>
+                              {t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })}
                             </ThemedText>
+                          </RobustPressable>
+                        ))}
+                      </View>
+                      <View style={styles.sectionTitleWithBadge}>
+                        {/* Section "+" menu with the optional fields that are not highlighted */}
+                        {menuFields.length > 0 && (
+                          <ContextMenu dropdownMenuMode actions={menuFields.map(field => ({ title: t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }) }))} onPress={(event) => handleAddOptionalField(menuFields[event.nativeEvent.index].FieldKey)}>
+                            <View style={[styles.addFieldBadge, styles.addFieldBadgeIconOnly]} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.addField')} testID={`add-field-menu-${category}`}>
+                              <MaterialIcons name="add" size={18} color={colors.textMuted} />
+                            </View>
+                          </ContextMenu>
+                        )}
+                        {/* Section action: Regenerate button for Alias category */}
+                        {category === FieldCategories.Alias && aliasFieldsShownByDefault && (
+                          <RobustPressable onPress={generateRandomAlias} style={{ padding: 4 }}>
+                            <MaterialIcons name="refresh" size={20} color={colors.textMuted} />
                           </RobustPressable>
                         )}
                       </View>
-                      {/* Section action: Regenerate button for Alias category */}
-                      {category === FieldCategories.Alias && aliasFieldsShownByDefault && (
-                        <RobustPressable onPress={generateRandomAlias} style={{ padding: 4 }}>
-                          <MaterialIcons name="refresh" size={20} color={colors.textMuted} />
-                        </RobustPressable>
-                      )}
                     </View>
                   }
                 >

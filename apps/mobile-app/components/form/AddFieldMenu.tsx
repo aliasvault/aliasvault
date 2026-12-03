@@ -5,12 +5,13 @@ import {
   View,
   StyleSheet,
   Modal,
+  ScrollView,
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
 
 import type { FieldType, SystemFieldDefinition } from '@aliasvault/models/vault';
-import { FieldCategories } from '@aliasvault/models/vault';
+import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -142,6 +143,8 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       borderColor: colors.accentBorder,
       borderRadius: 12,
       borderWidth: 1,
+      maxHeight: '80%',
+      overflow: 'hidden',
     },
     menuOption: {
       alignItems: 'center',
@@ -202,7 +205,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       if (!visibleFieldKeys.has(field.FieldKey)) {
         options.push({
           key: field.FieldKey,
-          label: t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey }),
+          label: t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
           icon: getFieldIcon(field.Category),
           action: (): void => handleAddSystemField(field.FieldKey),
         });
@@ -248,41 +251,43 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
           <View style={styles.modalOverlay}>
             <TouchableWithoutFeedback>
               <View style={styles.menuContainer}>
-                {menuOptions.map((option, index) => (
+                <ScrollView bounces={false}>
+                  {menuOptions.map((option, index) => (
+                    <TouchableOpacity
+                      key={option.key}
+                      style={[
+                        styles.menuOption,
+                        index === menuOptions.length - 1 && menuOptions.length > 0 && { borderBottomWidth: 1 },
+                      ]}
+                      onPress={option.action}
+                      activeOpacity={0.7}
+                    >
+                      <MaterialIcons
+                        name={option.icon}
+                        size={24}
+                        color={colors.textMuted}
+                        style={styles.menuOptionIcon}
+                      />
+                      <ThemedText style={styles.menuOptionText}>{option.label}</ThemedText>
+                    </TouchableOpacity>
+                  ))}
+                  {/* Custom field option - always available */}
                   <TouchableOpacity
-                    key={option.key}
-                    style={[
-                      styles.menuOption,
-                      index === menuOptions.length - 1 && menuOptions.length > 0 && { borderBottomWidth: 1 },
-                    ]}
-                    onPress={option.action}
+                    style={[styles.menuOption, { borderBottomWidth: 0 }]}
+                    onPress={handleOpenCustomFieldModal}
                     activeOpacity={0.7}
                   >
                     <MaterialIcons
-                      name={option.icon}
+                      name="add-circle-outline"
                       size={24}
                       color={colors.textMuted}
                       style={styles.menuOptionIcon}
                     />
-                    <ThemedText style={styles.menuOptionText}>{option.label}</ThemedText>
+                    <ThemedText style={styles.menuOptionText}>
+                      {t('itemTypes.addCustomField')}
+                    </ThemedText>
                   </TouchableOpacity>
-                ))}
-                {/* Custom field option - always available */}
-                <TouchableOpacity
-                  style={[styles.menuOption, { borderBottomWidth: 0 }]}
-                  onPress={handleOpenCustomFieldModal}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons
-                    name="add-circle-outline"
-                    size={24}
-                    color={colors.textMuted}
-                    style={styles.menuOptionIcon}
-                  />
-                  <ThemedText style={styles.menuOptionText}>
-                    {t('itemTypes.addCustomField')}
-                  </ThemedText>
-                </TouchableOpacity>
+                </ScrollView>
               </View>
             </TouchableWithoutFeedback>
           </View>
