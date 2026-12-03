@@ -1,5 +1,5 @@
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
-import { FieldTypes } from '@aliasvault/models/vault';
+import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -98,7 +98,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
   /* Get translated label for this field. System fields use fieldLabels.* translations, custom fields use their stored label */
   const label = field.IsCustomField
     ? (field.Label || field.FieldKey)
-    : t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey });
+    : t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey });
 
   // Check if this field has history enabled
   const hasHistoryEnabled = field.EnableHistory === true;

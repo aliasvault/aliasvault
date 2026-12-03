@@ -1,4 +1,4 @@
-import { fieldAppliesToType, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp } from '@aliasvault/models/vault';
+import { fieldAppliesToType, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { Item, ItemType } from '@aliasvault/models/vault';
@@ -86,7 +86,7 @@ export function getRemovedByTypeChange(stored: Pick<Item, 'ItemType' | 'Fields' 
   const removed = stored.Fields.filter(field => {
     const definition = getSystemField(field.FieldKey);
     return definition !== undefined && !fieldAppliesToType(definition, newType) && hasFormFieldValue(field.Value);
-  }).map(field => `fieldLabels.${field.FieldKey}` as TranslationKey);
+  }).map(field => getFieldLabelKey(field.FieldKey) as TranslationKey);
   if (stored.HasTotp && !itemTypeSupportsTotp(newType)) {
     removed.push('common.twoFactorAuthentication');
   }

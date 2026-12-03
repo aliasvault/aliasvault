@@ -134,12 +134,12 @@ const IdentityGeneratorSettings: React.FC = () => {
       {/* Gender Section */}
       <section>
         <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
-          {t('fieldLabels.alias.gender')}
+          {t('fieldLabels.gender')}
         </h3>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="p-4">
             <p className="font-medium text-gray-900 dark:text-white mb-2">
-              {t('fieldLabels.alias.gender')}
+              {t('fieldLabels.gender')}
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.genderDescription')}

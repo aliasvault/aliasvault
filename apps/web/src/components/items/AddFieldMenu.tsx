@@ -1,4 +1,4 @@
-import { FieldCategories, type SystemFieldDefinition } from '@aliasvault/models/vault';
+import { FieldCategories, type SystemFieldDefinition, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -54,7 +54,7 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visib
           <div className="fixed inset-0 z-40 bg-black bg-opacity-50" onClick={() => setIsOpen(false)}></div>
           <div className="absolute bottom-full left-0 right-0 mb-1 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
             {optionalSystemFields.filter(f => !visibleFieldKeys.has(f.FieldKey)).map(field => (
-              <MenuItem key={field.FieldKey} size="md" icon={<FieldIcon category={field.Category} />} label={t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey })} onClick={() => {
+              <MenuItem key={field.FieldKey} size="md" icon={<FieldIcon category={field.Category} />} label={t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })} onClick={() => {
                 onAddSystemField(field.FieldKey);
                 setIsOpen(false);
               }} />

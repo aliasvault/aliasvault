@@ -19,14 +19,14 @@ object ItemType {
     const val ALIAS = "Alias"
 
     /**
-     * CreditCard item type.
-     */
-    const val CREDIT_CARD = "CreditCard"
-
-    /**
      * Note item type.
      */
     const val NOTE = "Note"
+
+    /**
+     * CreditCard item type.
+     */
+    const val CREDIT_CARD = "CreditCard"
 
     /**
      * Identity item type.
@@ -36,7 +36,7 @@ object ItemType {
     /**
      * All available item types.
      */
-    val all = listOf(LOGIN, ALIAS, CREDIT_CARD, NOTE, IDENTITY)
+    val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY)
 
     /**
      * Checks if a string value is a valid item type.

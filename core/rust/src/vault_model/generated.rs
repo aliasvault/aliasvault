@@ -100,12 +100,24 @@ pub static SYSTEM_FIELDS: &[SystemField] = &[
     SystemField { key: "card.expiry_year", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 40 },
     SystemField { key: "card.cvv", field_type: "Hidden", is_hidden: true, is_multi_value: false, enable_history: false, default_display_order: 50 },
     SystemField { key: "card.pin", field_type: "Hidden", is_hidden: true, is_multi_value: false, enable_history: false, default_display_order: 60 },
+    SystemField { key: "identity.first_name", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 10 },
+    SystemField { key: "identity.last_name", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 20 },
+    SystemField { key: "identity.birthdate", field_type: "Date", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 25 },
+    SystemField { key: "identity.gender", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 30 },
+    SystemField { key: "identity.email", field_type: "Email", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 40 },
+    SystemField { key: "identity.phone", field_type: "Phone", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 45 },
+    SystemField { key: "identity.address_line1", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 50 },
+    SystemField { key: "identity.address_line2", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 55 },
+    SystemField { key: "identity.postal_code", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 60 },
+    SystemField { key: "identity.city", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 65 },
+    SystemField { key: "identity.state", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 70 },
+    SystemField { key: "identity.country", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 75 },
     SystemField { key: "notes.content", field_type: "TextArea", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 100 },
 ];
 
 /// System field keys whose field holds one value. A key in neither list is a field this build does
 /// not know (a newer writer's), whose rows the codec leaves as it found them.
-pub static SINGLE_VALUE_FIELD_KEYS: &[&str] = &["login.email", "login.username", "login.password", "alias.first_name", "alias.last_name", "alias.gender", "alias.birthdate", "card.cardholder_name", "card.number", "card.expiry_month", "card.expiry_year", "card.cvv", "card.pin", "notes.content"];
+pub static SINGLE_VALUE_FIELD_KEYS: &[&str] = &["login.email", "login.username", "login.password", "alias.first_name", "alias.last_name", "alias.gender", "alias.birthdate", "card.cardholder_name", "card.number", "card.expiry_month", "card.expiry_year", "card.cvv", "card.pin", "identity.first_name", "identity.last_name", "identity.birthdate", "identity.gender", "identity.email", "identity.phone", "identity.address_line1", "identity.address_line2", "identity.postal_code", "identity.city", "identity.state", "identity.country", "notes.content"];
 
 /// The per-manifest delivery-keypair table. Every manifest carries its own asymmetric keypair(s),
 /// stamped with that manifest's id (`ManifestId`).

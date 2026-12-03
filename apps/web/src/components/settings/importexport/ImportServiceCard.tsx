@@ -7,6 +7,7 @@ import { ImportException, ImportStage } from '@aliasvault/client/transfer/import
 import { detectAndRemoveDuplicates, type ImportEnrichment } from '@aliasvault/client/transfer/import/writers/ImportDuplicateDetection';
 import { VaultImportWriter } from '@aliasvault/client/transfer/import/writers/VaultImportWriter';
 import { yieldToPaint } from '@aliasvault/client/utilities/YieldToPaint';
+import { getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -739,7 +740,7 @@ const ImportServiceCard: React.FC<ImportServiceCardProps> = ({ serviceName, desc
   const describeAdditions = ({ additions }: ImportEnrichment): string => {
     const kinds = new Set<string>();
     for (const fieldValue of additions.FieldValues) {
-      kinds.add(fieldValue.FieldKey ? t(`fieldLabels.${fieldValue.FieldKey}`, { defaultValue: fieldValue.FieldKey }) : t('common.customFields'));
+      kinds.add(fieldValue.FieldKey ? t(getFieldLabelKey(fieldValue.FieldKey), { defaultValue: fieldValue.FieldKey }) : t('common.customFields'));
     }
     if (additions.Passkeys.length > 0) {
       kinds.add(t('common.passkeys'));

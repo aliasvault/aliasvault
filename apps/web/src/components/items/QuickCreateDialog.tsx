@@ -192,7 +192,7 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
         </div>
         {itemType === ItemTypes.Alias && (
           <div className="mb-4">
-            <FormLabel htmlFor="serviceUrl">{t('fieldLabels.login.url')}</FormLabel>
+            <FormLabel htmlFor="serviceUrl">{t('fieldLabels.websiteUrl')}</FormLabel>
             <input
               id="serviceUrl"
               type="text"

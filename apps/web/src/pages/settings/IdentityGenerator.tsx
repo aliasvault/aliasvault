@@ -108,7 +108,7 @@ const IdentityGeneratorSettings: React.FC = () => {
           </div>
 
           <div>
-            <FormLabel htmlFor="defaultIdentityGender">{t('fieldLabels.alias.gender')}</FormLabel>
+            <FormLabel htmlFor="defaultIdentityGender">{t('fieldLabels.gender')}</FormLabel>
             <Select id="defaultIdentityGender" value={identityGender} onChange={(e) => {
               setIdentityGender(e.target.value);
               void updateSetting('DefaultIdentityGender', e.target.value);

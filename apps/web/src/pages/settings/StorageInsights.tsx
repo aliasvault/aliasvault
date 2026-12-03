@@ -192,7 +192,7 @@ const StorageInsights: React.FC = () => {
     { title: t('settings.storageInsights.columnCreated') },
   ];
   const logoColumns: TableColumn[] = [
-    { title: t('fieldLabels.login.url') },
+    { title: t('fieldLabels.websiteUrl') },
     { title: t('settings.storageInsights.columnSize') },
     { title: t('settings.storageInsights.columnItemCount') },
   ];

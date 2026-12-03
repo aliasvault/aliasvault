@@ -1,5 +1,5 @@
 import { englishTranslations, getTranslation } from '@aliasvault/i18n';
-import { ItemTypes, SystemFieldRegistry } from '@aliasvault/models/vault';
+import { ItemTypes, SystemFieldRegistry, getFieldLabelKey } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
 import { getRemovedByTypeChange } from '../ItemTypeSwitch';
@@ -21,7 +21,7 @@ const LOGIN = {
 
 describe('getRemovedByTypeChange', () => {
   it('returns the filled-in fields, 2FA codes and passkeys the new type cannot hold', () => {
-    expect(getRemovedByTypeChange(LOGIN, ItemTypes.Note)).toEqual(['fieldLabels.login.url', 'fieldLabels.login.username', 'common.twoFactorAuthentication', 'common.passkeys']);
+    expect(getRemovedByTypeChange(LOGIN, ItemTypes.Note)).toEqual(['fieldLabels.websiteUrl', 'fieldLabels.username', 'common.twoFactorAuthentication', 'common.passkeys']);
   });
 
   it('returns nothing when the type is unchanged or the item is new', () => {
@@ -34,7 +34,7 @@ describe('getRemovedByTypeChange', () => {
   });
 
   it('only lists 2FA codes and passkeys the item has', () => {
-    expect(getRemovedByTypeChange({ ...LOGIN, HasTotp: false, HasPasskey: false }, ItemTypes.Note)).toEqual(['fieldLabels.login.url', 'fieldLabels.login.username']);
+    expect(getRemovedByTypeChange({ ...LOGIN, HasTotp: false, HasPasskey: false }, ItemTypes.Note)).toEqual(['fieldLabels.websiteUrl', 'fieldLabels.username']);
   });
 
   it('ignores multi-value fields with only empty values', () => {
@@ -43,7 +43,7 @@ describe('getRemovedByTypeChange', () => {
   });
 
   it('has an English label for every system field', () => {
-    const missing = Object.keys(SystemFieldRegistry).filter(key => getTranslation(englishTranslations, `fieldLabels.${key}`) === undefined);
+    const missing = Object.keys(SystemFieldRegistry).filter(key => getTranslation(englishTranslations, getFieldLabelKey(key)) === undefined);
     expect(missing).toEqual([]);
   });
 });

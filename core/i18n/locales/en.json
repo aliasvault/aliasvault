@@ -299,6 +299,7 @@
     "lockVault": "Lock vault",
     "loggedIn": "Logged in",
     "logout": "Logout",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Never",
     "next": "Next",
@@ -339,7 +340,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Service Name",
     "settings": "Settings",
     "share": "Share",
     "show": "Show",
@@ -456,29 +456,28 @@
     "toColumn": "To"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Birth Date",
-      "first_name": "First Name",
-      "gender": "Gender",
-      "last_name": "Last Name"
-    },
-    "card": {
-      "cardholder_name": "Cardholder Name",
-      "cvv": "CVV",
-      "expiry_month": "Expiry Month",
-      "expiry_year": "Expiry Year",
-      "number": "Card Number",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "url": "Website URL",
-      "username": "Username"
-    },
-    "notes": {
-      "content": "Notes"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "Email",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "notes": "Notes",
+    "password": "Password",
+    "phone": "Phone",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Username",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Export encrypted vault (.avex)",
@@ -603,9 +602,11 @@
     "addCustomField": "Add Custom Field",
     "addField": "Add Field",
     "alias": {
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "description": "Card number, expiry date and security code.",
       "title": "Credit Card"
     },
     "deleteCustomField": "Delete custom field",
@@ -625,13 +626,23 @@
       "textArea": "Text Area",
       "url": "URL"
     },
+    "identity": {
+      "description": "Your (or someone else's) name, address and contact details.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "description": "A username and password for a website or app.",
       "title": "Login"
     },
     "note": {
+      "description": "Private text, such as recovery codes or a PIN.",
       "title": "Note"
     },
-    "secureNote": "Secure Note",
     "typeLabel": "Item Type"
   },
   "items": {
@@ -867,15 +878,12 @@
     "quickCreate": {
       "createItemErrorMessage": "Error creating a new item. Please try again (later) or log-out and in again.",
       "createNewAliasTitle": "Create New Alias",
-      "createNewCreditCardTitle": "Create New Card",
       "createNewLoginTitle": "Create New Login",
       "createNewNoteTitle": "Create New Note",
       "creatingNewAliasMessage": "Creating new alias...",
-      "namePlaceholderCard": "E.g. Mastercard",
+      "namePlaceholderIdentity": "E.g. Me, Partner",
       "namePlaceholderNote": "E.g. Passport Details",
-      "newAliasButtonText": "+ New",
-      "typeCard": "Card",
-      "typeLogin": "Login"
+      "newAliasButtonText": "+ New"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "All items permanently deleted",

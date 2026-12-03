@@ -1,5 +1,5 @@
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
-import { FieldTypes } from '@aliasvault/models/vault';
+import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -36,7 +36,7 @@ export function useFieldLabel(field: DisplayField): string {
       return field.Label.length > 0 ? field.Label : formatFieldName(field.FieldKey);
     }
     if (field.FieldKey.length > 0) {
-      const key = `fieldLabels.${field.FieldKey}`;
+      const key = getFieldLabelKey(field.FieldKey);
       const localized = t(key, { defaultValue: '' });
       if (localized.length > 0) {
         return localized;

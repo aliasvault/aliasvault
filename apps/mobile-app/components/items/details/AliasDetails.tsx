@@ -41,21 +41,21 @@ export const AliasDetails: React.FC<AliasDetailsProps> = ({ item }) : React.Reac
       {firstName && (
         <FormInputCopyToClipboard
           item={item}
-          label={t('fieldLabels.alias.first_name')}
+          label={t('fieldLabels.firstName')}
           value={firstName}
         />
       )}
       {lastName && (
         <FormInputCopyToClipboard
           item={item}
-          label={t('fieldLabels.alias.last_name')}
+          label={t('fieldLabels.lastName')}
           value={lastName}
         />
       )}
       {IdentityHelperUtils.isValidBirthDate(birthDate) && (
         <FormInputCopyToClipboard
           item={item}
-          label={t('fieldLabels.alias.birthdate')}
+          label={t('fieldLabels.birthDate')}
           value={IdentityHelperUtils.normalizeBirthDate(birthDate!)}
         />
       )}
