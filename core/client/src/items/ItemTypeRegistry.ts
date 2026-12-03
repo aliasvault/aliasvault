@@ -1,11 +1,16 @@
-import { ItemTypes, isItemType } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, getFieldValue, isItemType, itemTypeHasWebsiteUrl } from '@aliasvault/models/vault';
 
 import type { TranslationKey } from '@aliasvault/i18n';
-import type { UiIconName } from '@aliasvault/models/icons';
-import type { ItemType } from '@aliasvault/models/vault';
+import type { ItemTypeIconKey, UiIconName } from '@aliasvault/models/icons';
+import type { Item, ItemType } from '@aliasvault/models/vault';
 
 /**
- * An item type as the apps list it.
+ * The parts of an item that its type reads to show it.
+ */
+type ShownItem = Pick<Item, 'ItemType' | 'Fields'>;
+
+/**
+ * An item type as the apps list and show it.
  */
 export type ItemTypeInfo = {
   type: ItemType;
@@ -16,18 +21,87 @@ export type ItemTypeInfo = {
   descriptionKey: TranslationKey;
   /** Whether the "+" menu in apps should list the type directly; the others only show in the list of all types behind "More". */
   primary: boolean;
+  /** Translation key of the placeholder of the item's name. */
+  namePlaceholderKey: TranslationKey;
+  /** The second line of an item in lists and pickers. */
+  subtitle: (item: ShownItem) => string;
+  /** The icon of an item that shows no logo. */
+  typeIcon: (item: ShownItem) => ItemTypeIconKey;
+};
+
+/**
+ * The trimmed value of a field, or an empty string.
+ */
+const fieldText = (item: ShownItem, fieldKey: string): string => getFieldValue(item, fieldKey)?.trim() ?? '';
+
+/**
+ * The username, or the email when there is no username.
+ */
+const accountName = (item: ShownItem): string => fieldText(item, FieldKey.LoginUsername) || fieldText(item, FieldKey.LoginEmail);
+
+/**
+ * An identity's first and last name.
+ */
+const fullName = (item: ShownItem): string => [fieldText(item, FieldKey.IdentityFirstName), fieldText(item, FieldKey.IdentityLastName)].filter(Boolean).join(' ');
+
+/**
+ * The last four digits of the card number behind a mask.
+ */
+const maskedCardNumber = (item: ShownItem): string => {
+  const cardNumber = fieldText(item, FieldKey.CardNumber);
+  return cardNumber.length >= 4 ? `•••• ${cardNumber.slice(-4)}` : '';
+};
+
+/**
+ * No second line, for a type whose name says it all.
+ */
+const noSubtitle = (): string => '';
+
+/**
+ * A type icon that is the same for every item of the type.
+ */
+function fixedIcon(key: ItemTypeIconKey): (item: ShownItem) => ItemTypeIconKey {
+  return () => key;
+}
+
+/**
+ * The brand icon of a card, from the BIN prefix of its number.
+ */
+const cardBrandIcon = (item: ShownItem): ItemTypeIconKey => {
+  const cardNumber = fieldText(item, FieldKey.CardNumber).replace(/[\s-]/g, '');
+  if (!/^\d{4,}/.test(cardNumber)) {
+    return 'credit-card';
+  }
+  if (/^4/.test(cardNumber)) {
+    return 'visa';
+  }
+  if (/^5[1-5]/.test(cardNumber) || /^2[2-7]/.test(cardNumber)) {
+    return 'mastercard';
+  }
+  if (/^3[47]/.test(cardNumber)) {
+    return 'amex';
+  }
+  if (/^6(?:011|22|4[4-9]|5)/.test(cardNumber)) {
+    return 'discover';
+  }
+  return 'credit-card';
+};
+
+/**
+ * Every item type, in the order of the list of all types.
+ */
+const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
+  [ItemTypes.Login]: { type: ItemTypes.Login, icon: 'key', titleKey: 'itemTypes.login.title', descriptionKey: 'itemTypes.login.description', primary: true, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: accountName, typeIcon: fixedIcon('placeholder') },
+  [ItemTypes.Alias]: { type: ItemTypes.Alias, icon: 'user', titleKey: 'itemTypes.alias.title', descriptionKey: 'itemTypes.alias.description', primary: true, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: accountName, typeIcon: fixedIcon('alias') },
+  [ItemTypes.CreditCard]: { type: ItemTypes.CreditCard, icon: 'credit-card', titleKey: 'itemTypes.creditCard.title', descriptionKey: 'itemTypes.creditCard.description', primary: false, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: maskedCardNumber, typeIcon: cardBrandIcon },
+  [ItemTypes.Note]: { type: ItemTypes.Note, icon: 'document-text', titleKey: 'itemTypes.note.title', descriptionKey: 'itemTypes.note.description', primary: true, namePlaceholderKey: 'items.quickCreate.namePlaceholderNote', subtitle: noSubtitle, typeIcon: fixedIcon('note') },
+  [ItemTypes.Identity]: { type: ItemTypes.Identity, icon: 'identification', titleKey: 'itemTypes.identity.title', descriptionKey: 'itemTypes.identity.description', primary: false, namePlaceholderKey: 'items.quickCreate.namePlaceholderIdentity', subtitle: fullName, typeIcon: fixedIcon('identity') },
 };
 
 /**
  * All item types, in the order of the list of all types.
  */
-export const ITEM_TYPES: readonly ItemTypeInfo[] = [
-  { type: ItemTypes.Login, icon: 'key', titleKey: 'itemTypes.login.title', descriptionKey: 'itemTypes.login.description', primary: true },
-  { type: ItemTypes.Alias, icon: 'user', titleKey: 'itemTypes.alias.title', descriptionKey: 'itemTypes.alias.description', primary: true },
-  { type: ItemTypes.CreditCard, icon: 'credit-card', titleKey: 'itemTypes.creditCard.title', descriptionKey: 'itemTypes.creditCard.description', primary: false },
-  { type: ItemTypes.Note, icon: 'document-text', titleKey: 'itemTypes.note.title', descriptionKey: 'itemTypes.note.description', primary: true },
-  { type: ItemTypes.Identity, icon: 'identification', titleKey: 'itemTypes.identity.title', descriptionKey: 'itemTypes.identity.description', primary: false },
-];
+export const ITEM_TYPES: readonly ItemTypeInfo[] = Object.values(ITEM_TYPE_INFO);
 
 /**
  * The item types the "+" menu lists directly.
@@ -40,10 +114,17 @@ export const PRIMARY_ITEM_TYPES: readonly ItemTypeInfo[] = ITEM_TYPES.filter(inf
 export const SECONDARY_ITEM_TYPES: readonly ItemTypeInfo[] = ITEM_TYPES.filter(info => !info.primary);
 
 /**
+ * The registry entry of an item type, or undefined for a type this build does not know.
+ */
+export function getItemTypeInfo(type: string): ItemTypeInfo | undefined {
+  return isItemType(type) ? ITEM_TYPE_INFO[type] : undefined;
+}
+
+/**
  * The translation key of an item type's name, or null for a type this build does not know.
  */
 export function itemTypeTitleKey(type: string): TranslationKey | null {
-  return ITEM_TYPES.find(info => info.type === type)?.titleKey ?? null;
+  return getItemTypeInfo(type)?.titleKey ?? null;
 }
 
 /**
@@ -51,4 +132,25 @@ export function itemTypeTitleKey(type: string): TranslationKey | null {
  */
 export function isUnknownItemType(type: string): boolean {
   return !isItemType(type);
+}
+
+/**
+ * The second line of an item in lists and pickers; empty for a type this build does not know.
+ */
+export function getItemSubtitle(item: ShownItem): string {
+  return getItemTypeInfo(item.ItemType)?.subtitle(item) ?? '';
+}
+
+/**
+ * The icon of an item that shows no logo; the placeholder for a type this build does not know.
+ */
+export function getItemTypeIcon(item: ShownItem): ItemTypeIconKey {
+  return getItemTypeInfo(item.ItemType)?.typeIcon(item) ?? 'placeholder';
+}
+
+/**
+ * Whether an item shows its website's favicon when it has one; other items show their type icon unless the user picked a logo.
+ */
+export function canShowFavicon(item: Pick<Item, 'ItemType'>): boolean {
+  return !isItemType(item.ItemType) || itemTypeHasWebsiteUrl(item.ItemType);
 }

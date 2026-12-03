@@ -1,6 +1,6 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
-import { getItemAccountLabel } from '@aliasvault/models/vault';
+import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -175,7 +175,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
               <Icon name="pin-material" className="w-3.5 h-3.5 flex-shrink-0 text-gray-500 dark:text-gray-400" aria-label={t('items.hasTotp')} />
             )}
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{getItemAccountLabel(item)}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400 truncate">{getItemSubtitle(item)}</p>
           {showUrl && <ItemUrlLine item={item} className="text-xs" />}
         </div>
       </button>

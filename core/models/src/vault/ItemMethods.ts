@@ -39,22 +39,12 @@ export function itemTypeHasWebsiteUrl(itemType: ItemType): boolean {
 /**
  * Get a single field value by FieldKey
  */
-export function getFieldValue(item: Item, fieldKey: string): string | undefined {
+export function getFieldValue(item: Pick<Item, 'Fields'>, fieldKey: string): string | undefined {
   const field = item.Fields.find(f => f.FieldKey === fieldKey);
   if (!field) {
     return undefined;
   }
   return Array.isArray(field.Value) ? field.Value[0] : field.Value;
-}
-
-/**
- * The second line of an item in a list: an identity's full name, else the username, or the email when it has no username.
- */
-export function getItemAccountLabel(item: Item): string {
-  if (item.ItemType === ItemTypes.Identity) {
-    return [FieldKey.IdentityFirstName, FieldKey.IdentityLastName].map(key => getFieldValue(item, key)?.trim()).filter(Boolean).join(' ');
-  }
-  return getFieldValue(item, FieldKey.LoginUsername)?.trim() || getFieldValue(item, FieldKey.LoginEmail)?.trim() || '';
 }
 
 /**
