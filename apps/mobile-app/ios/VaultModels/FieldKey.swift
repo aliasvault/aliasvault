@@ -51,4 +51,40 @@ public struct FieldKey {
 
     /// Type: TextArea
     public static let notesContent = "notes.content"
+
+    /// Type: Text
+    public static let identityFirstName = "identity.first_name"
+
+    /// Type: Text
+    public static let identityLastName = "identity.last_name"
+
+    /// Type: Date
+    public static let identityBirthdate = "identity.birthdate"
+
+    /// Type: Text
+    public static let identityGender = "identity.gender"
+
+    /// Type: Email
+    public static let identityEmail = "identity.email"
+
+    /// Type: Phone
+    public static let identityPhone = "identity.phone"
+
+    /// Type: Text
+    public static let identityAddressLine1 = "identity.address_line1"
+
+    /// Type: Text
+    public static let identityAddressLine2 = "identity.address_line2"
+
+    /// Type: Text
+    public static let identityPostalCode = "identity.postal_code"
+
+    /// Type: Text
+    public static let identityCity = "identity.city"
+
+    /// Type: Text
+    public static let identityState = "identity.state"
+
+    /// Type: Text
+    public static let identityCountry = "identity.country"
 }
