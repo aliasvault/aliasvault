@@ -21,10 +21,9 @@ import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 import { FolderBreadcrumb } from '@/components/folders/FolderBreadcrumb';
 import { AliasDetails } from '@/components/items/details/AliasDetails';
 import { AttachmentSection } from '@/components/items/details/AttachmentSection';
-import { CardDetails } from '@/components/items/details/CardDetails';
 import { CustomFieldsSection } from '@/components/items/details/CustomFieldsSection';
 import { EmailPreview } from '@/components/items/details/EmailPreview';
-import { LoginFields } from '@/components/items/details/LoginFields';
+import { FieldSectionDetails } from '@/components/items/details/FieldSectionDetails';
 import { NotesSection } from '@/components/items/details/NotesSection';
 import { TotpSection } from '@/components/items/details/TotpSection';
 import { ItemIcon } from '@/components/items/ItemIcon';
@@ -325,8 +324,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
         </ThemedView>
         <EmailPreview email={email} manifestId={item.ManifestId} />
         <TotpSection item={item} />
-        <LoginFields item={item} />
-        <CardDetails item={item} />
+        <FieldSectionDetails item={item} />
         <AliasDetails item={item} />
         <NotesSection item={item} />
         <CustomFieldsSection item={item} />

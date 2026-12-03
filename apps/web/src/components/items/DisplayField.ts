@@ -85,22 +85,22 @@ const PINNED_HALF_WIDTH_PAIRS: [string, string][] = [
 ];
 
 /**
+ * Whether a field sits at half width next to its pair, because both fields of the pair are shown.
+ */
+export function isPinnedHalfWidth(fieldKey: string, shownKeys: Set<string>): boolean {
+  return PINNED_HALF_WIDTH_PAIRS.some(([a, b]) => (fieldKey === a || fieldKey === b) && shownKeys.has(a) && shownKeys.has(b));
+}
+
+/**
  * Which fields of a section span the full width.
  */
 function getFullWidthFields(fields: DisplayField[]): Set<string> {
   const fullWidth = new Set<string>();
   const keys = new Set(fields.map(f => f.FieldKey));
-  const pinnedHalf = new Set<string>();
-  for (const [a, b] of PINNED_HALF_WIDTH_PAIRS) {
-    if (keys.has(a) && keys.has(b)) {
-      pinnedHalf.add(a);
-      pinnedHalf.add(b);
-    }
-  }
 
   const candidates: DisplayField[] = [];
   for (const field of fields) {
-    if (pinnedHalf.has(field.FieldKey)) {
+    if (isPinnedHalfWidth(field.FieldKey, keys)) {
       continue;
     }
     if (ALWAYS_FULL_WIDTH_TYPES.includes(field.FieldType) || ALWAYS_FULL_WIDTH_KEYS.includes(field.FieldKey)) {

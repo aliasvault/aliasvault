@@ -17,6 +17,7 @@ import MultiValueFormRow from '@/components/forms/MultiValueFormRow';
 import RemovableSection from '@/components/forms/RemovableSection';
 import AddFieldButton from '@/components/items/AddFieldButton';
 import AddFieldMenu from '@/components/items/AddFieldMenu';
+import { isPinnedHalfWidth } from '@/components/items/DisplayField';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import FolderSelector from '@/components/items/FolderSelector';
 import ItemLogoPicker from '@/components/items/ItemLogoPicker';
@@ -495,14 +496,21 @@ const ItemAddEditForm: React.FC = () => {
     <EditPasswordFormRow id={inputId} label={label} value={getFieldValue(edit, fieldKey)} onChange={value => update(current => setFieldValue(current, fieldKey, value))} showPassword={false} showGenerateButtons={false} />
   );
 
+  /** Inputs of the login fields, with their generators and the email domain picker. */
+  const loginInputs: Record<string, React.ReactNode> = { [FieldKey.LoginEmail]: emailField, [FieldKey.LoginUsername]: usernameField, [FieldKey.LoginPassword]: passwordField };
+
   /**
    * A system field with an input for its type, with a remove button when it is optional.
    */
-  const sectionField = (definition: SystemFieldDefinition): React.ReactNode => {
+  const sectionField = (definition: SystemFieldDefinition, halfWidth: boolean): React.ReactNode => {
+    const loginInput = loginInputs[definition.FieldKey];
+    if (loginInput) {
+      return <div key={definition.FieldKey} className="col-span-6">{loginInput}</div>;
+    }
     const inputId = definition.FieldKey.replace(/[._]/g, '-');
     const label = t(getFieldLabelKey(definition.FieldKey));
     return (
-      <div key={definition.FieldKey} className="col-span-6 relative">
+      <div key={definition.FieldKey} className={`${halfWidth ? 'col-span-6 sm:col-span-3' : 'col-span-6'} relative`}>
         {definition.FieldType === FieldTypes.Hidden ? secretField(definition.FieldKey, inputId, label) : textField(definition.FieldKey, inputId, label, definition.FieldType === FieldTypes.Date ? t('items.birthDatePlaceholder') : '')}
         {canRemoveField(definition.FieldKey) && (
           <button type="button" onClick={() => removeOptionalField(definition.FieldKey)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
@@ -541,12 +549,9 @@ const ItemAddEditForm: React.FC = () => {
     );
   };
 
-  const loginSectionBody = (
+  const passkeyBlock = passkey && (
     <>
-      {shouldShowField(FieldKey.LoginEmail) && <div className="col-span-6">{emailField}</div>}
-      <div className="col-span-6">{usernameField}</div>
-      <div className="col-span-6">{passwordField}</div>
-      {passkey && (!passkeyMarkedForDeletion ? (
+      {!passkeyMarkedForDeletion ? (
         <div className="col-span-6">
           <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
             <div className="flex items-start gap-3">
@@ -588,61 +593,28 @@ const ItemAddEditForm: React.FC = () => {
             </div>
           </div>
         </div>
-      ))}
-    </>
-  );
-
-  const aliasSectionBody = (
-    <>
-      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasFirstName, 'first-name', t('fieldLabels.firstName'))}</div>
-      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasLastName, 'last-name', t('fieldLabels.lastName'))}</div>
-      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasGender, 'gender', t('fieldLabels.gender'))}</div>
-      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasBirthdate, 'birthdate', t('fieldLabels.birthDate'))}</div>
-    </>
-  );
-
-  const cardSectionBody = (
-    <>
-      <div className="col-span-6">{textField(FieldKey.CardCardholderName, 'cardholder-name', t('fieldLabels.cardholderName'))}</div>
-      <div className="col-span-6">{secretField(FieldKey.CardNumber, 'card-number', t('fieldLabels.cardNumber'))}</div>
-      <div className="col-span-3">{textField(FieldKey.CardExpiryMonth, 'expiry-month', t('fieldLabels.expiryMonth'), 'MM')}</div>
-      <div className="col-span-3">{textField(FieldKey.CardExpiryYear, 'expiry-year', t('fieldLabels.expiryYear'), 'YYYY')}</div>
-      <div className="col-span-6 sm:col-span-3">{secretField(FieldKey.CardCvv, 'cvv', t('fieldLabels.cvv'))}</div>
-      {shouldShowField(FieldKey.CardPin) && (
-        <div className="col-span-6 sm:col-span-3 relative">
-          {secretField(FieldKey.CardPin, 'pin', t('fieldLabels.pin'))}
-          {canRemoveField(FieldKey.CardPin) && (
-            <button type="button" onClick={() => removeOptionalField(FieldKey.CardPin)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
-              <Icon name="x" className="w-4 h-4" />
-            </button>
-          )}
-        </div>
       )}
     </>
   );
 
   /**
-   * A field section of the item type: login, alias and card are laid out by hand, other sections show one input per field on the form.
+   * A field section of the item type, with one input per field on the form; login also shows the passkey.
    */
   const renderSection = (section: ItemTypeSection): React.ReactNode => {
-    switch (section.category) {
-      case FieldCategories.Login:
-        return <Section key={section.category} className="overflow-visible" title={sectionTitle(section)}>{loginSectionBody}</Section>;
-      case FieldCategories.Alias:
-        return (
-          <Section key={section.category} title={sectionTitle(section, (
-            <button type="button" id="generate-random-alias" onClick={() => void onGenerateRandomAlias()} className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors focus:outline-none" title={t('common.generate')}>
-              <Icon name="refresh" className="w-4 h-4" />
-            </button>
-          ))}>
-            {aliasSectionBody}
-          </Section>
-        );
-      case FieldCategories.Card:
-        return <Section key={section.category} title={sectionTitle(section)}>{cardSectionBody}</Section>;
-      default:
-        return <Section key={section.category} title={sectionTitle(section)}>{section.fields.filter(definition => shouldShowField(definition.FieldKey)).map(sectionField)}</Section>;
-    }
+    const isLogin = section.category === FieldCategories.Login;
+    const regenerateAliasButton = section.category === FieldCategories.Alias ? (
+      <button type="button" id="generate-random-alias" onClick={() => void onGenerateRandomAlias()} className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors focus:outline-none" title={t('common.generate')}>
+        <Icon name="refresh" className="w-4 h-4" />
+      </button>
+    ) : undefined;
+    const shown = section.fields.filter(definition => shouldShowField(definition.FieldKey));
+    const shownKeys = new Set(shown.map(definition => definition.FieldKey));
+    return (
+      <Section key={section.category} className={isLogin ? 'overflow-visible' : ''} title={sectionTitle(section, regenerateAliasButton)}>
+        {shown.map(definition => sectionField(definition, isPinnedHalfWidth(definition.FieldKey, shownKeys)))}
+        {isLogin && passkeyBlock}
+      </Section>
+    );
   };
 
   const itemSections = getItemTypeSections(edit.ItemType);

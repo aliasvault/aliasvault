@@ -67,15 +67,15 @@ test.describe('20. Items', () => {
       await page.getByRole('link', { name: 'Edit item' }).click();
       await expect(page).toHaveURL(/\/edit$/);
       await switchType('Alias');
-      await page.locator('#first-name').fill('Jane');
-      await page.locator('#last-name').fill('Switcher');
+      await page.locator('#alias-first-name').fill('Jane');
+      await page.locator('#alias-last-name').fill('Switcher');
       await page.locator('#username').fill('jswitch');
     });
 
     await test.step('switching to login drops the alias fields only', async () => {
       await app.pause();
       await switchType('Login');
-      await expect(page.locator('#first-name')).toHaveCount(0);
+      await expect(page.locator('#alias-first-name')).toHaveCount(0);
       await expect(page.locator('#username')).toHaveValue('jswitch');
     });
 
@@ -89,8 +89,8 @@ test.describe('20. Items', () => {
       await app.pause();
       await switchType('Alias');
       await app.pause();
-      await expect(page.locator('#first-name')).toHaveValue('Jane');
-      await expect(page.locator('#last-name')).toHaveValue('Switcher');
+      await expect(page.locator('#alias-first-name')).toHaveValue('Jane');
+      await expect(page.locator('#alias-last-name')).toHaveValue('Switcher');
       await expect(page.locator('#username')).toHaveValue('jswitch');
     });
 
@@ -98,7 +98,7 @@ test.describe('20. Items', () => {
       await app.saveItemButton().click();
       await expect(page.getByText('Item updated successfully')).toBeVisible();
       await page.getByRole('link', { name: 'Edit item' }).click();
-      await expect(page.locator('#first-name')).toHaveValue('Jane');
+      await expect(page.locator('#alias-first-name')).toHaveValue('Jane');
       await expect(page.locator('#username')).toHaveValue('jswitch');
     });
   });

@@ -1,3 +1,4 @@
+import { FIELD_SECTIONS, type FieldSection } from '@aliasvault/client/items/FieldSections';
 import { isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { FieldCategories, FieldKey, ItemTypes, TRASH_RETENTION_DEFAULT_DAYS, getFieldValue, type Attachment, type Item, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -46,6 +47,9 @@ const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ titl
     {children}
   </Card>
 );
+
+/** Sections in the narrow column next to the notes instead of the wide one. */
+const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
 
 /**
  * The fields of a section in the six column grid.
@@ -164,14 +168,77 @@ const ItemView: React.FC = () => {
   }
 
   const isLoginLike = item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias;
-  const loginFields = groupedFields[FieldCategories.Login];
   const aliasFields = groupedFields[FieldCategories.Alias];
-  const cardFields = groupedFields[FieldCategories.Card];
   const notesFields = groupedFields[FieldCategories.Notes];
   const customFields = groupedFields[FieldCategories.Custom];
   const firstName = aliasFields.find(f => f.FieldKey === FieldKey.AliasFirstName)?.Value ?? '';
   const lastName = aliasFields.find(f => f.FieldKey === FieldKey.AliasLastName)?.Value ?? '';
   const passkey = passkeys[0];
+
+  /**
+   * A field section with values: login and alias are laid out by hand, other sections show their fields in the grid.
+   */
+  const renderSection = (section: FieldSection): React.ReactNode => {
+    const fields = groupedFields[section.category];
+    switch (section.category) {
+      case FieldCategories.Login:
+        return (fields.length > 0 || passkey) && (
+          <Card key={section.category} variant="section">
+            <SectionTitle className="mb-2">{t(section.titleKey)}</SectionTitle>
+            <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+              <span>{domains.isAliasVaultSupportedDomain(emailAddress) ? t('items.view.generatedItemDescription') : t('items.view.storedItemDescription')}</span>
+            </p>
+
+            <FieldGrid fields={fields} item={item} fullWidth={f => shouldBeFullWidth(f, fields)} />
+
+            {passkey && (
+              <div className="mt-6 p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                <div className="flex items-start gap-3">
+                  <Icon name="key" className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <div className="mb-1">
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white">{t('passkeys.passkey')}</span>
+                    </div>
+                    <div className="space-y-1 mb-2">
+                      {passkey.RpId.trim().length > 0 && (
+                        <div>
+                          <span className="text-sm text-gray-500 dark:text-gray-400">{t('passkeys.site')}: </span>
+                          <span className="text-sm text-gray-900 dark:text-white">{passkey.RpId}</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{t('items.view.passkeyHelpText')}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Card>
+        );
+      case FieldCategories.Alias:
+        return fields.length > 0 && (
+          <Section key={section.category} title={t(section.titleKey)}>
+            <form action="#">
+              <div className="grid grid-cols-6 gap-6">
+                {firstName.trim().length > 0 && lastName.trim().length > 0 && (
+                  <div className="col-span-6">
+                    <CopyPasteFormRow id="alias-full-name" label={t('items.fullName')} value={`${firstName} ${lastName}`} item={item} />
+                  </div>
+                )}
+                {fields.map((field, index) => (
+                  <FieldBlock key={`${field.FieldKey}-${index}`} field={field} item={item} fullWidth={shouldBeFullWidth(field, fields)} />
+                ))}
+              </div>
+            </form>
+          </Section>
+        );
+      default:
+        return fields.length > 0 && (
+          <Section key={section.category} title={t(section.titleKey)}>
+            <FieldGrid fields={fields} item={item} fullWidth={(f): boolean => SIDE_COLUMN_SECTIONS.includes(section.category) || shouldBeFullWidth(f, fields)} />
+          </Section>
+        );
+    }
+  };
 
   return (
     <>
@@ -220,6 +287,8 @@ const ItemView: React.FC = () => {
 
             {totpCodes.length > 0 && <TotpViewer totpCodes={totpCodes} item={item} />}
 
+            {FIELD_SECTIONS.filter(section => SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
+
             {item.ItemType !== ItemTypes.Note && notesFields.length > 0 && (
               <Section title={t('common.notes')}>
                 <FieldGrid fields={notesFields} item={item} hideLabel withForm={false} />
@@ -230,61 +299,7 @@ const ItemView: React.FC = () => {
           </div>
 
           <div className="col-span-1 md:col-span-2 lg:col-span-2">
-            {isLoginLike && (loginFields.length > 0 || passkey) && (
-              <Card variant="section">
-                <SectionTitle className="mb-2">{t('items.view.loginDetailsSection')}</SectionTitle>
-                <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                  <span>{domains.isAliasVaultSupportedDomain(emailAddress) ? t('items.view.generatedItemDescription') : t('items.view.storedItemDescription')}</span>
-                </p>
-
-                <FieldGrid fields={loginFields} item={item} fullWidth={f => shouldBeFullWidth(f, loginFields)} />
-
-                {passkey && (
-                  <div className="mt-6 p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                    <div className="flex items-start gap-3">
-                      <Icon name="key" className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
-                        <div className="mb-1">
-                          <span className="text-sm font-semibold text-gray-900 dark:text-white">{t('passkeys.passkey')}</span>
-                        </div>
-                        <div className="space-y-1 mb-2">
-                          {passkey.RpId.trim().length > 0 && (
-                            <div>
-                              <span className="text-sm text-gray-500 dark:text-gray-400">{t('passkeys.site')}: </span>
-                              <span className="text-sm text-gray-900 dark:text-white">{passkey.RpId}</span>
-                            </div>
-                          )}
-                        </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{t('items.view.passkeyHelpText')}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </Card>
-            )}
-
-            {item.ItemType === ItemTypes.Alias && aliasFields.length > 0 && (
-              <Section title={t('common.alias')}>
-                <form action="#">
-                  <div className="grid grid-cols-6 gap-6">
-                    {firstName.trim().length > 0 && lastName.trim().length > 0 && (
-                      <div className="col-span-6">
-                        <CopyPasteFormRow id="alias-full-name" label={t('items.fullName')} value={`${firstName} ${lastName}`} item={item} />
-                      </div>
-                    )}
-                    {aliasFields.map((field, index) => (
-                      <FieldBlock key={`${field.FieldKey}-${index}`} field={field} item={item} fullWidth={shouldBeFullWidth(field, aliasFields)} />
-                    ))}
-                  </div>
-                </form>
-              </Section>
-            )}
-
-            {item.ItemType === ItemTypes.CreditCard && cardFields.length > 0 && (
-              <Section title={t('items.view.cardSection')}>
-                <FieldGrid fields={cardFields} item={item} fullWidth={f => shouldBeFullWidth(f, cardFields)} />
-              </Section>
-            )}
+            {FIELD_SECTIONS.filter(section => !SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
 
             {item.ItemType === ItemTypes.Note && notesFields.length > 0 && (
               <Section title={t('common.notes')}>
