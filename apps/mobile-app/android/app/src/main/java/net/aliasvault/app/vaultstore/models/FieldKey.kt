@@ -83,4 +83,64 @@ object FieldKey {
      * Type: TextArea.
      */
     const val NOTES_CONTENT = "notes.content"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_FIRST_NAME = "identity.first_name"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_LAST_NAME = "identity.last_name"
+
+    /**
+     * Type: Date.
+     */
+    const val IDENTITY_BIRTHDATE = "identity.birthdate"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_GENDER = "identity.gender"
+
+    /**
+     * Type: Email.
+     */
+    const val IDENTITY_EMAIL = "identity.email"
+
+    /**
+     * Type: Phone.
+     */
+    const val IDENTITY_PHONE = "identity.phone"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_ADDRESS_LINE1 = "identity.address_line1"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_ADDRESS_LINE2 = "identity.address_line2"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_POSTAL_CODE = "identity.postal_code"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_CITY = "identity.city"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_STATE = "identity.state"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_COUNTRY = "identity.country"
 }

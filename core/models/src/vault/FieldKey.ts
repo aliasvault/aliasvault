@@ -108,6 +108,78 @@ export const FieldKey = {
    * Type: TextArea
    */
   NotesContent: 'notes.content',
+
+  /**
+   * Identity first name field
+   * Type: Text
+   */
+  IdentityFirstName: 'identity.first_name',
+
+  /**
+   * Identity last name field
+   * Type: Text
+   */
+  IdentityLastName: 'identity.last_name',
+
+  /**
+   * Identity birth date field (yyyy-MM-dd)
+   * Type: Date
+   */
+  IdentityBirthdate: 'identity.birthdate',
+
+  /**
+   * Identity gender field
+   * Type: Text
+   */
+  IdentityGender: 'identity.gender',
+
+  /**
+   * Identity email field (a plain value, never an email alias)
+   * Type: Email
+   */
+  IdentityEmail: 'identity.email',
+
+  /**
+   * Identity phone number field
+   * Type: Phone
+   */
+  IdentityPhone: 'identity.phone',
+
+  /**
+   * Identity address line 1 field (street and house number)
+   * Type: Text
+   */
+  IdentityAddressLine1: 'identity.address_line1',
+
+  /**
+   * Identity address line 2 field
+   * Type: Text
+   */
+  IdentityAddressLine2: 'identity.address_line2',
+
+  /**
+   * Identity postal code field
+   * Type: Text
+   */
+  IdentityPostalCode: 'identity.postal_code',
+
+  /**
+   * Identity city field
+   * Type: Text
+   */
+  IdentityCity: 'identity.city',
+
+  /**
+   * Identity state, province or region field
+   * Type: Text
+   */
+  IdentityState: 'identity.state',
+
+  /**
+   * Identity country field (free text)
+   * Type: Text
+   */
+  IdentityCountry: 'identity.country',
 } as const;
 
 /**
