@@ -16,7 +16,7 @@ const Steps: React.FC<{ steps: readonly string[] }> = ({ steps }) => (
   <ol className="space-y-3">
     {steps.map((step, index) => (
       <li key={step} className="flex items-start gap-3">
-        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 text-xs font-semibold flex items-center justify-center">{index + 1}</span>
+        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-900 dark:text-primary-300 text-xs font-semibold flex items-center justify-center">{index + 1}</span>
         <span className="text-sm text-gray-700 dark:text-gray-300 pt-0.5">{step}</span>
       </li>
     ))}

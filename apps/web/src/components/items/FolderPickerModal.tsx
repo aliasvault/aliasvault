@@ -83,7 +83,7 @@ const FolderPickerModal: React.FC<FolderPickerModalProps> = ({ selected, onSelec
    * Classes of a folder row.
    */
   const rowClass = (key: string | null): string => selectedKey === key
-    ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+    ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-300'
     : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700';
 
   /**
