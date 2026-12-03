@@ -1,5 +1,7 @@
+import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
+import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
-import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getOptionalFieldsForItemType, getSystemField, getSystemFieldsForItemType, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition, type FieldCategory } from '@aliasvault/models/vault';
+import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition, type FieldCategory } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -22,6 +24,7 @@ import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
 import Card from '@/components/shared/Card';
+import ContextMenu, { MenuItem } from '@/components/shared/ContextMenu';
 import FormLabel from '@/components/shared/FormLabel';
 import Icon from '@/components/shared/Icon';
 import PageContent from '@/components/shared/PageContent';
@@ -49,6 +52,9 @@ import { itemRoute } from '@/utils/ItemRoute';
 import { type VaultMetadata, vaultStore } from '@/vault/VaultStore';
 
 const MIN_SAVE_INDICATOR_MS = 250;
+
+/** Classes of the dashed "+" buttons in a section title that add an optional field, without their size and shape. */
+const ADD_FIELD_PILL_CLASS = 'inline-flex items-center transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500';
 
 /**
  * A card section on the form.
@@ -439,11 +445,10 @@ const ItemAddEditForm: React.FC = () => {
 
   const customFields = getCustomFields(edit);
   const passkey = editMode ? edit.Passkeys[0] : undefined;
-  const optionalSystemFields = getOptionalFieldsForItemType(edit.ItemType);
 
   const addFieldMenu = (
     <AddFieldMenu
-      optionalSystemFields={optionalSystemFields}
+      optionalSystemFields={getMenuOptionalFields(edit.ItemType)}
       visibleFieldKeys={visibleFieldKeys}
       show2FA={show2FA}
       showAttachments={showAttachments}
@@ -489,6 +494,60 @@ const ItemAddEditForm: React.FC = () => {
   const secretField = (fieldKey: string, inputId: string, label: string): React.ReactNode => (
     <EditPasswordFormRow id={inputId} label={label} value={getFieldValue(edit, fieldKey)} onChange={value => update(current => setFieldValue(current, fieldKey, value))} showPassword={false} showGenerateButtons={false} />
   );
+
+  /**
+   * An identity field, masked when the field is hidden, with a remove button when it is optional.
+   */
+  const identityField = (definition: SystemFieldDefinition): React.ReactNode => {
+    const inputId = definition.FieldKey.replace(/[._]/g, '-');
+    const label = t(getFieldLabelKey(definition.FieldKey));
+    return (
+      <div key={definition.FieldKey} className="col-span-6 relative">
+        {definition.FieldType === FieldTypes.Hidden ? secretField(definition.FieldKey, inputId, label) : textField(definition.FieldKey, inputId, label, definition.FieldType === FieldTypes.Date ? t('items.birthDatePlaceholder') : '')}
+        {canRemoveField(definition.FieldKey) && (
+          <button type="button" onClick={() => removeOptionalField(definition.FieldKey)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
+            <Icon name="x" className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * The fields of an identity section that are shown on the form.
+   */
+  const identitySectionFields = (category: FieldCategory): SystemFieldDefinition[] => getSystemFieldsForItemType(ItemTypes.Identity).filter(definition => definition.Category === category && shouldShowField(definition.FieldKey));
+  const contactFields = edit.ItemType === ItemTypes.Identity ? identitySectionFields(FieldCategories.Contact) : [];
+
+  /**
+   * A section title with a "+ label" button for each highlighted optional field that is not on the form, and a "+" menu with the other ones.
+   */
+  const sectionTitle = (title: string, category: FieldCategory): React.ReactNode => {
+    const addable = getSectionOptionalFields(edit.ItemType, category).filter(definition => !shouldShowField(definition.FieldKey));
+    const inMenu = addable.filter(definition => !isFieldHighlighted(definition, edit.ItemType));
+    return (
+      <>
+        <span>{title}</span>
+        {addable.filter(definition => isFieldHighlighted(definition, edit.ItemType)).map(definition => (
+          <button key={definition.FieldKey} type="button" onClick={() => addOptionalField(definition.FieldKey)} className={`${ADD_FIELD_PILL_CLASS} gap-1 px-2 py-0.5 text-xs rounded-full`}>
+            <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
+            <span>{t(getFieldLabelKey(definition.FieldKey))}</span>
+          </button>
+        ))}
+        {inMenu.length > 0 && (
+          <div className="ml-auto font-normal">
+            <ContextMenu renderTrigger={(triggerProps) => (
+              <button ref={triggerProps.ref} type="button" onClick={triggerProps.onClick} aria-haspopup="menu" aria-expanded={triggerProps.isOpen} title={t('itemTypes.addField')} className={`${ADD_FIELD_PILL_CLASS} justify-center w-7 h-7 rounded-md`}>
+                <Icon name="plus" className="w-4 h-4" strokeWidth={2} />
+              </button>
+            )}>
+              {inMenu.map(definition => <MenuItem key={definition.FieldKey} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
+            </ContextMenu>
+          </div>
+        )}
+      </>
+    );
+  };
 
   return (
     <>
@@ -538,7 +597,7 @@ const ItemAddEditForm: React.FC = () => {
                           onFetchFromWebsite={() => void fetchLogoFromWebsite()}
                         />
                         <div className="flex-1 min-w-0">
-                          <FormInput id="service-name" value={edit.ServiceName} placeholder={t('items.addEdit.serviceNamePlaceholder')} onValueChange={(next) => {
+                          <FormInput id="service-name" value={edit.ServiceName} placeholder={edit.ItemType === ItemTypes.Identity ? t('items.quickCreate.namePlaceholderIdentity') : t('items.addEdit.serviceNamePlaceholder')} onValueChange={(next) => {
                             setNameError('');
                             update(current => ({ ...current, ServiceName: next }));
                           }} />
@@ -568,6 +627,12 @@ const ItemAddEditForm: React.FC = () => {
                   </div>
                 )}
 
+                {contactFields.length > 0 && (
+                  <div className="col-span-1 md:col-span-1 lg:col-span-1">
+                    <Section title={sectionTitle(t('itemTypes.identity.sections.contact'), FieldCategories.Contact)}>{contactFields.map(identityField)}</Section>
+                  </div>
+                )}
+
                 {shouldShowField(FieldKey.NotesContent) && edit.ItemType !== ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-1">
                     <RemovableSection canRemove={canRemoveField(FieldKey.NotesContent)} onRemove={() => removeOptionalField(FieldKey.NotesContent)}>
@@ -593,17 +658,7 @@ const ItemAddEditForm: React.FC = () => {
 
               <div className="col-span-1 md:col-span-1 lg:col-span-2">
                 {hasLoginFields && (
-                  <Section className="overflow-visible" title={(
-                    <>
-                      <span>{t('items.loginCredentials')}</span>
-                      {edit.ItemType === ItemTypes.Login && !shouldShowField(FieldKey.LoginEmail) && (
-                        <button type="button" onClick={() => addOptionalField(FieldKey.LoginEmail)} className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500">
-                          <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
-                          <span>{t('common.email')}</span>
-                        </button>
-                      )}
-                    </>
-                  )}>
+                  <Section className="overflow-visible" title={sectionTitle(t('items.loginCredentials'), FieldCategories.Login)}>
                     {shouldShowField(FieldKey.LoginEmail) && <div className="col-span-6">{emailField}</div>}
                     <div className="col-span-6">{usernameField}</div>
                     <div className="col-span-6">{passwordField}</div>
@@ -693,6 +748,15 @@ const ItemAddEditForm: React.FC = () => {
                     </Section>
                   </div>
                 )}
+
+                {edit.ItemType === ItemTypes.Identity && IDENTITY_SECTIONS.map(section => {
+                  const fields = identitySectionFields(section.category);
+                  return section.category !== FieldCategories.Contact && fields.length > 0 && (
+                    <div key={section.category} className="col-span-1 md:col-span-1 lg:col-span-2">
+                      <Section title={sectionTitle(t(section.titleKey), section.category)}>{fields.map(identityField)}</Section>
+                    </div>
+                  );
+                })}
 
                 {edit.ItemType === ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">

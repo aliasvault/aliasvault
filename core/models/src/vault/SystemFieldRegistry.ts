@@ -7,6 +7,8 @@ import type { FieldType, ItemType } from './Item';
 export type ItemTypeFieldConfig = {
   /** Whether this field is shown by default in create mode (vs. hidden behind an "add" button) */
   ShowByDefault: boolean;
+  /** Whether an optional field that is used often gets its own "+ Label" button in its section header, instead of a row in the section's "+" menu. */
+  Highlighted?: boolean;
 };
 
 /**
@@ -80,7 +82,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     IsHidden: false,
     IsMultiValue: false,
     ApplicableToTypes: {
-      Login: { ShowByDefault: false },
+      Login: { ShowByDefault: false, Highlighted: true },
       Alias: { ShowByDefault: true }
     },
     EnableHistory: true,
@@ -502,14 +504,41 @@ export function getDefaultFieldsForItemType(itemType: ItemType): SystemFieldDefi
 }
 
 /**
+ * Whether an optional field gets its own "+ Label" button in its section header for a specific item type.
+ */
+export function isFieldHighlighted(field: SystemFieldDefinition, itemType: ItemType): boolean {
+  return field.ApplicableToTypes[itemType]?.Highlighted ?? false;
+}
+
+/**
  * Get system fields that are NOT shown by default for a specific item type.
- * These are the fields that can be added via an "add field" button.
  * Results are sorted by DefaultDisplayOrder.
  */
 export function getOptionalFieldsForItemType(itemType: ItemType): SystemFieldDefinition[] {
   return Object.values(SystemFieldRegistry)
     .filter(field => fieldAppliesToType(field, itemType) && !isFieldShownByDefault(field, itemType))
     .sort((a, b) => a.DefaultDisplayOrder - b.DefaultDisplayOrder);
+}
+
+/**
+ * Whether an optional field forms a section of its own on the item form, instead of joining the section of its category.
+ */
+function isStandaloneField(field: SystemFieldDefinition): boolean {
+  return field.Category === FieldCategories.Notes || field.Category === FieldCategories.Primary;
+}
+
+/**
+ * Get the optional fields of a type that the item form's add-field menu offers.
+ */
+export function getMenuOptionalFields(itemType: ItemType): SystemFieldDefinition[] {
+  return getOptionalFieldsForItemType(itemType).filter(isStandaloneField);
+}
+
+/**
+ * Get the optional fields of a type that the item form adds from the header of the given section, with a "+ Label" button when highlighted and from the section's "+" menu otherwise.
+ */
+export function getSectionOptionalFields(itemType: ItemType, category: string): SystemFieldDefinition[] {
+  return getOptionalFieldsForItemType(itemType).filter(field => field.Category === category && !isStandaloneField(field));
 }
 
 /**

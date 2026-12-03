@@ -7,12 +7,13 @@ import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import ContextMenu, { MenuItem } from '@/entrypoints/popup/components/ContextMenu';
 import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
 import DraggableCustomFieldsList, { type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
@@ -56,6 +57,9 @@ import { browser } from '#imports';
 
 // Default item type for new items
 const DEFAULT_ITEM_TYPE: ItemType = ItemTypes.Login;
+
+/** Classes of the dashed "+" buttons in a section header that add an optional field, without their size and shape. */
+const ADD_FIELD_PILL_CLASS = 'inline-flex items-center transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500';
 
 /**
  * Persisted form data type used for JSON serialization.
@@ -223,14 +227,13 @@ const ItemAddEdit: React.FC = () => {
   }, [applicableSystemFields]);
 
   /**
-   * Optional system fields for the current item type.
-   * These are fields with ShowByDefault: false that can be added via the + menu.
+   * Optional system fields that the + menu offers for the current item type.
    */
   const optionalSystemFields = useMemo(() => {
     if (!item) {
       return [];
     }
-    return getOptionalFieldsForItemType(item.ItemType);
+    return getMenuOptionalFields(item.ItemType);
   }, [item]);
 
   /**
@@ -1388,9 +1391,11 @@ const ItemAddEdit: React.FC = () => {
         const categoryFields = groupedSystemFields[category];
         // Filter fields to only show those that should be visible
         const visibleFields = categoryFields.filter(field => shouldShowField(field));
-        // Find email field for potential "+ Email" button (only for Login category)
-        const emailField = category === FieldCategories.Login ? categoryFields.find(f => f.FieldKey === 'login.email') : null;
-        const showEmailAddButton = emailField && !shouldShowField(emailField);
+        // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
+        const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
+        const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
+        const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
+        const sectionActions = renderSectionActions(category);
 
         // Sort login fields: email first, then username, then password, then others
         const sortedVisibleFields = category === FieldCategories.Login
@@ -1407,7 +1412,7 @@ const ItemAddEdit: React.FC = () => {
           : visibleFields;
 
         // Don't render category section if no visible fields and no add button
-        if (sortedVisibleFields.length === 0 && !showEmailAddButton) {
+        if (sortedVisibleFields.length === 0 && addableFields.length === 0) {
           return null;
         }
 
@@ -1417,20 +1422,30 @@ const ItemAddEdit: React.FC = () => {
             title={
               <div className="flex items-center gap-2">
                 <span>{getCategoryTitle(category)}</span>
-                {/* Show "+ Email" pill button next to Credentials header when email is hidden */}
-                {showEmailAddButton && (
-                  <button
-                    type="button"
-                    onClick={() => handleAddOptionalField('login.email')}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500"
-                  >
+                {highlightedFields.map(field => (
+                  <button key={field.FieldKey} type="button" onClick={() => handleAddOptionalField(field.FieldKey)} className={`${ADD_FIELD_PILL_CLASS} gap-1 px-2 py-0.5 text-xs rounded-full`}>
                     <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
-                    <span>{t('common.email')}</span>
+                    <span>{t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })}</span>
                   </button>
-                )}
+                ))}
               </div>
             }
-            actions={renderSectionActions(category)}
+            actions={sectionActions || menuFields.length > 0 ? (
+              <>
+                {sectionActions}
+                {menuFields.length > 0 && (
+                  <div className="font-normal">
+                    <ContextMenu renderTrigger={(triggerProps) => (
+                      <button type="button" onClick={triggerProps.onClick} aria-haspopup="menu" aria-expanded={triggerProps.isOpen} title={t('itemTypes.addField')} className={`${ADD_FIELD_PILL_CLASS} justify-center w-7 h-7 rounded-md`}>
+                        <Icon name="plus" className="w-4 h-4" strokeWidth={2} />
+                      </button>
+                    )}>
+                      {menuFields.map(field => <MenuItem key={field.FieldKey} onClick={() => handleAddOptionalField(field.FieldKey)}>{t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })}</MenuItem>)}
+                    </ContextMenu>
+                  </div>
+                )}
+              </>
+            ) : undefined}
           >
             {sortedVisibleFields.map(field => {
               // Check if this is an optional field that can be removed (manually added, not shown by default)
