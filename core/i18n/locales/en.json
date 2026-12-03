@@ -602,10 +602,12 @@
     "addCustomField": "Add Custom Field",
     "addField": "Add Field",
     "alias": {
+      "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
       "description": "Card number, expiry date and security code.",
       "title": "Credit Card"
     },
@@ -627,6 +629,7 @@
       "url": "URL"
     },
     "identity": {
+      "addNew": "Add new identity",
       "description": "Name, address and contact details for you or your family.",
       "sections": {
         "address": "Address",
@@ -636,10 +639,12 @@
       "title": "Identity"
     },
     "login": {
+      "addNew": "Add new login",
       "description": "A username and password for a website or app.",
       "title": "Login"
     },
     "note": {
+      "addNew": "Add new note",
       "description": "Private text, such as recovery codes or a PIN.",
       "title": "Note"
     },

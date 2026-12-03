@@ -6,7 +6,7 @@ import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@ali
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
-import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
+import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
@@ -47,10 +47,10 @@ import { FolderBreadcrumb } from '@/components/folders/FolderBreadcrumb';
 import { FolderModal } from '@/components/folders/FolderModal';
 import { FolderPill } from '@/components/folders/FolderPill';
 import { AddItemFab } from '@/components/items/AddItemFab';
-import { IdentityEmptyState } from '@/components/items/IdentityEmptyState';
 import { ItemCard } from '@/components/items/ItemCard';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
+import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
 import { ITEM_TYPE_OPTIONS, itemTypeIosImage } from '@/components/items/ItemTypeOptions';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
@@ -663,9 +663,6 @@ export default function FolderViewScreen(): React.ReactNode {
       textAlign: 'center',
       paddingHorizontal: 32,
     },
-    identityEmptyState: {
-      marginTop: 24,
-    },
     searchEntireVaultContainer: {
       alignItems: 'center',
       marginTop: 16,
@@ -931,12 +928,8 @@ export default function FolderViewScreen(): React.ReactNode {
       return null;
     }
 
-    if (!isSearching && filterType === ItemFilter.Identity) {
-      return (
-        <View style={styles.identityEmptyState}>
-          <IdentityEmptyState onCreate={() => handleAddItem(ItemTypes.Identity)} />
-        </View>
-      );
+    if (!isSearching && isItemTypeFilter(filterType)) {
+      return <ItemTypeEmptyState itemType={filterType} onCreate={() => handleAddItem(filterType)} />;
     }
 
     if (!isSearching) {

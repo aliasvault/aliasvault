@@ -7,7 +7,6 @@ import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, so
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
-import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -27,6 +26,7 @@ import FolderPill from '@/entrypoints/popup/components/Items/FolderPill';
 import ItemCard from '@/entrypoints/popup/components/Items/ItemCard';
 import ItemFilterDropdown from '@/entrypoints/popup/components/Items/ItemFilterDropdown';
 import ItemSelectionBar from '@/entrypoints/popup/components/Items/ItemSelectionBar';
+import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmptyState';
 import { ITEM_TYPE_OPTIONS } from '@/entrypoints/popup/components/Items/ItemTypeSelector';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
@@ -995,6 +995,9 @@ const ItemsList: React.FC = () => {
     );
   }
 
+  // A type filter that leaves the current view empty offers to create an item of that type.
+  const typeEmptyState = isItemTypeFilter(filterType) && !searchTerm && sortedItems.length === 0 ? <ItemTypeEmptyState itemType={filterType} onCreate={() => handleAddItem(filterType)} /> : null;
+
   return (
     <div>
       {/* Breadcrumb navigation - only show when inside a folder */}
@@ -1117,32 +1120,22 @@ const ItemsList: React.FC = () => {
           {/* Show filter/search-specific messages only when actively filtering or searching */}
           {(filterType !== ItemFilter.All || searchTerm) && (
             <>
-              <p>
-                {/* Different messages based on what's causing no results */}
-                {searchTerm && filterType !== ItemFilter.All
-                  // Both search and filter active
-                  ? t('items.noMatchingItemsWithFilter', { filter: getFilterTitle(), search: searchTerm })
-                  : searchTerm
-                    // Only search active
-                    ? t('items.noMatchingItemsSearch', { search: searchTerm })
-                    // Only filter active (no search)
-                    : filterType === ItemFilter.Identity
-                      ? t('itemTypes.identity.description')
+              {typeEmptyState ?? (
+                <p>
+                  {/* Different messages based on what's causing no results */}
+                  {searchTerm && filterType !== ItemFilter.All
+                    // Both search and filter active
+                    ? t('items.noMatchingItemsWithFilter', { filter: getFilterTitle(), search: searchTerm })
+                    : searchTerm
+                      // Only search active
+                      ? t('items.noMatchingItemsSearch', { search: searchTerm })
+                      // Only filter active (no search)
                       : t('items.noMatchingItems')
-                }
-              </p>
+                  }
+                </p>
+              )}
               {/* Clear filter/search buttons */}
-              <div className="flex flex-wrap gap-2">
-                {filterType === ItemFilter.Identity && !searchTerm && (
-                  <button
-                    id="create-identity"
-                    onClick={() => handleAddItem(ItemTypes.Identity)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
-                  >
-                    <Icon name="plus" className="w-4 h-4" />
-                    {t('items.addNewItem')}
-                  </button>
-                )}
+              <div className="flex flex-wrap justify-center gap-2">
                 {searchTerm && (
                   <button
                     onClick={() => setSearchTerm('')}
@@ -1196,9 +1189,9 @@ const ItemsList: React.FC = () => {
               )}
             </div>
           )}
-          <div className="text-gray-500 dark:text-gray-400 text-sm">
+          {typeEmptyState ?? <div className="text-gray-500 dark:text-gray-400 text-sm">
             <p>{t('items.allItemsInFoldersClick')}</p>
-          </div>
+          </div>}
         </>
       ) : (
         <>
@@ -1241,6 +1234,8 @@ const ItemsList: React.FC = () => {
               )}
             </div>
           )}
+
+          {typeEmptyState}
 
           {/* Items */}
           {visibleItems.length > 0 && (

@@ -5,7 +5,7 @@ import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@alia
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
-import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
+import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from 'expo-router';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -43,11 +43,11 @@ import { SELECTION_BAR_SPACE } from '@/components/common/SelectionBar';
 import { FolderModal } from '@/components/folders/FolderModal';
 import { FolderPill, type FolderWithCount } from '@/components/folders/FolderPill';
 import { AddItemFab } from '@/components/items/AddItemFab';
-import { IdentityEmptyState } from '@/components/items/IdentityEmptyState';
 import { ItemCard } from '@/components/items/ItemCard';
 import { ItemFilterMenu } from '@/components/items/ItemFilterMenu';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
+import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
 import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
@@ -606,6 +606,9 @@ export function ItemsScreen(): React.ReactNode {
       alignItems: 'center',
       marginTop: 24,
     },
+    typeEmptyContainer: {
+      marginTop: 0,
+    },
     emptyText: {
       color: colors.textMuted,
       fontSize: 16,
@@ -765,11 +768,13 @@ export function ItemsScreen(): React.ReactNode {
     };
 
     const showClearButtons = searchQuery || filterType !== ItemFilter.All;
+    // The type's create row sits where the first item would, without the message's top margin.
+    const showTypeEmptyState = isItemTypeFilter(filterType) && !searchQuery;
 
     return (
-      <View style={styles.emptyContainer}>
-        {filterType === ItemFilter.Identity && !searchQuery ? (
-          <IdentityEmptyState onCreate={() => handleAddItem(ItemTypes.Identity)} />
+      <View style={[styles.emptyContainer, showTypeEmptyState && styles.typeEmptyContainer]}>
+        {showTypeEmptyState ? (
+          <ItemTypeEmptyState itemType={filterType} onCreate={() => handleAddItem(filterType)} />
         ) : (
           <Text style={styles.emptyText}>{getMessage()}</Text>
         )}
