@@ -1,5 +1,6 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict, type MergeSide } from '@aliasvault/client/items/ItemMerge';
+import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { toRelativeDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import { getItemAccountLabel, type ItemType } from '@aliasvault/models/vault';
 import React, { useMemo, useState } from 'react';
@@ -70,9 +71,12 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
   };
 
   /**
-   * The translated name of an item type, e.g. `CreditCard` reads `itemTypes.creditCard.title`.
+   * The translated name of an item type.
    */
-  const typeName = (type: ItemType): string => t(`itemTypes.${type.charAt(0).toLowerCase()}${type.slice(1)}.title`, { defaultValue: type });
+  const typeName = (type: ItemType): string => {
+    const titleKey = itemTypeTitleKey(type);
+    return titleKey ? t(titleKey) : type;
+  };
 
   /**
    * A stored date-time as a relative time, e.g. "3 days ago".
