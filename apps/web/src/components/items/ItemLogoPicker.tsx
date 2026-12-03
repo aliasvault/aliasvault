@@ -37,7 +37,7 @@ const ItemLogoPicker: React.FC<ItemLogoPickerProps> = ({ item, pendingSelection,
         onClick={() => setIsPickerOpen(true)}
         title={`${t('items.logo.chooseLogo')}: ${source}`}
         aria-label={t('items.logo.chooseLogo')}
-        className="flex items-center justify-center w-20 h-20 flex-shrink-0 cursor-pointer rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
+        className="flex items-center justify-center w-20 h-20 flex-shrink-0 cursor-pointer rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
       >
         {isFetching ? (
           <Icon name="spinner" className="animate-spin w-7 h-7 text-gray-500 dark:text-gray-300" />

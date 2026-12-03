@@ -47,8 +47,7 @@ const detectCardBrand = (cardNumber: string | null | undefined): ItemTypeIconKey
 };
 
 /**
- * The icon of an item: a logo the user picked, else the favicon for logins and aliases, the card brand for
- * credit cards, and the note icon for notes.
+ * The icon of an item, either a logo the user picked, fetched favicon or default (fallback) icon.
  */
 const ItemIcon: React.FC<ItemIconProps> = ({ item, altText, sizeClass = 'w-10 h-10' }) => {
   const [imageFailed, setImageFailed] = useState(false);
@@ -71,6 +70,10 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, altText, sizeClass = 'w-10 h-
     return <SvgIcon svg={ItemTypeIconSvgs.note} sizeClass={sizeClass} />;
   }
 
+  if (item.ItemType === ItemTypes.Identity) {
+    return <SvgIcon svg={ItemTypeIconSvgs.identity} sizeClass={sizeClass} />;
+  }
+
   if (item.ItemType === ItemTypes.CreditCard) {
     const cardNumberField = item.Fields?.find(f => f.FieldKey === FieldKey.CardNumber);
     const cardNumber = cardNumberField?.Value ? (Array.isArray(cardNumberField.Value) ? cardNumberField.Value[0] : cardNumberField.Value) : undefined;
@@ -82,7 +85,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, altText, sizeClass = 'w-10 h-
     return <img src={logoSrc} alt={altText ?? item.Name ?? 'Item'} className={`${sizeClass} flex-shrink-0 rounded-[17%]`} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />;
   }
 
-  return <SvgIcon svg={ItemTypeIconSvgs.placeholder} sizeClass={sizeClass} />;
+  return <SvgIcon svg={item.ItemType === ItemTypes.Alias ? ItemTypeIconSvgs.alias : ItemTypeIconSvgs.placeholder} sizeClass={sizeClass} />;
 };
 
 export default ItemIcon;

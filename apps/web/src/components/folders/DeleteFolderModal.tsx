@@ -54,8 +54,8 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({ isOpen, folderNam
               <Icon name="folder-filled" className="w-5 h-5 text-primary-600 dark:text-primary-400" />
             </div>
             <div className="flex-1 text-left">
-              <div className="font-medium text-primary-700 dark:text-primary-300">{t('items.folders.deleteFolderKeepItems')}</div>
-              <div className="text-sm text-primary-600/80 dark:text-primary-400/80">{t('items.folders.deleteFolderKeepItemsDescription')}</div>
+              <div className="font-medium text-gray-900 dark:text-primary-300">{t('items.folders.deleteFolderKeepItems')}</div>
+              <div className="text-sm text-gray-700 dark:text-primary-400/80">{t('items.folders.deleteFolderKeepItemsDescription')}</div>
             </div>
           </button>
 

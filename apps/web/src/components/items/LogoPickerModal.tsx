@@ -89,7 +89,7 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ item, currentLogo, we
                 title={t(`items.logo.builtin.${key}`)}
                 aria-label={t(`items.logo.builtin.${key}`)}
                 onClick={() => choose({ Kind: LogoKinds.Builtin, Source: key })}
-                className="flex items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500"
+                className="flex items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors hover:bg-gray-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500"
               >
                 <span className="w-8 h-8 inline-block [&>svg]:w-full [&>svg]:h-full" dangerouslySetInnerHTML={{ __html: BuiltinLogoSvgs[key] }} />
               </button>
@@ -102,7 +102,7 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ item, currentLogo, we
           <button
             type="button"
             onClick={() => choose({ Kind: LogoKinds.Favicon })}
-            className="w-full flex items-center gap-3 px-3 py-2 text-left rounded-lg border border-gray-200 dark:border-gray-600 transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500"
+            className="w-full flex items-center gap-3 px-3 py-2 text-left rounded-lg border border-gray-200 dark:border-gray-600 transition-colors hover:bg-gray-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500"
           >
             <Icon name="globe-alt" className="w-5 h-5 flex-shrink-0 text-primary-600 dark:text-primary-400" />
             <span className="min-w-0">

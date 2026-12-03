@@ -49,7 +49,7 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
       className={`w-full flex items-center gap-3 rounded-lg pl-4 pr-2 py-2 text-left bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 border border-primary-200 dark:border-primary-800 ${className}`}
     >
       <span id={id} className="flex-1 min-w-0 font-mono text-base font-semibold tracking-wider whitespace-nowrap overflow-x-auto text-gray-900 dark:text-white">{code}</span>
-      <span className="inline-flex shrink-0 items-center gap-1.5 px-3 py-1 text-sm font-medium text-primary-700 dark:text-primary-300">
+      <span className="inline-flex shrink-0 items-center gap-1.5 px-3 py-1 text-sm font-medium text-primary-900 dark:text-primary-300">
         <Icon name={isCopied ? 'check' : 'duplicate'} className="w-4 h-4" />
         {isCopied && t('common.copiedShort')}
       </span>

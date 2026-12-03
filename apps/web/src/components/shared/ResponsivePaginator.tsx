@@ -29,7 +29,7 @@ const ResponsivePaginator: React.FC<ResponsivePaginatorProps> = ({ currentPage, 
   };
 
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(i => i === 1 || i === pageCount || Math.abs(currentPage - i) <= 2);
-  const pillClasses = 'px-3 py-2 bg-primary-100 text-primary-700 border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm';
+  const pillClasses = 'px-3 py-2 bg-primary-100 text-primary-900 border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm';
 
   return (
     <>
@@ -43,7 +43,7 @@ const ResponsivePaginator: React.FC<ResponsivePaginatorProps> = ({ currentPage, 
             </li>
             {pages.map(pageNum => (
               <li key={pageNum}>
-                <a className={`px-3 py-2 ${currentPage === pageNum ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-700'} border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm`} href="#" onClick={(e) => {
+                <a className={`px-3 py-2 ${currentPage === pageNum ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-900'} border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm`} href="#" onClick={(e) => {
                   e.preventDefault(); setPage(pageNum); 
                 }}>{pageNum}</a>
               </li>

@@ -22,7 +22,7 @@ const MenuItem: React.FC<MenuItemProps> = ({ label, icon, to, onClick, danger = 
    * @param isActive - whether the link's route is active
    */
   const rowClass = (isActive: boolean): string => {
-    const tone = danger ? 'text-red-600 dark:text-red-400' : isActive ? 'text-primary-700 bg-primary-50 dark:text-primary-400 dark:bg-white/5' : 'text-gray-700 dark:text-gray-200';
+    const tone = danger ? 'text-red-600 dark:text-red-400' : isActive ? 'text-primary-900 bg-primary-50 dark:text-primary-400 dark:bg-white/5' : 'text-gray-700 dark:text-gray-200';
     return `flex items-center gap-3 w-full px-4 ${size === 'md' ? 'py-3' : 'py-2'} text-sm text-left transition-colors hover:bg-gray-100 dark:hover:bg-white/10 ${tone}`;
   };
 

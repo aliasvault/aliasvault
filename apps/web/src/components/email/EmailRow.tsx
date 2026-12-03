@@ -55,7 +55,7 @@ const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSel
 
   let colorClass = 'hover:bg-gray-100 dark:hover:bg-gray-600';
   if (isSelected) {
-    colorClass = 'bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50';
+    colorClass = 'bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50';
   } else if (isChecked) {
     colorClass = 'bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/20 dark:hover:bg-primary-900/30';
   }
@@ -94,11 +94,11 @@ const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSel
               <div className="text-sm text-gray-600 dark:text-gray-300 truncate mb-1">
                 {email.subject}
               </div>
-              <div className="text-sm text-gray-500 dark:text-gray-400 truncate">
+              <div className="text-sm text-gray-600 dark:text-gray-400 truncate">
                 {email.messagePreview}
               </div>
             </div>
-            <div className="text-xs text-gray-500 dark:text-gray-400 flex-shrink-0">
+            <div className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0">
               {toRecentDisplayFormat(email.dateSystem, t)}
             </div>
           </div>
