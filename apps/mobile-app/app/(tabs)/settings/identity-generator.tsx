@@ -225,7 +225,7 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
           <Ionicons name="chevron-forward" size={20} style={styles.chevron} />
         </TouchableOpacity>
 
-        <ThemedText style={styles.sectionTitle}>{t('fieldLabels.alias.gender')}</ThemedText>
+        <ThemedText style={styles.sectionTitle}>{t('fieldLabels.gender')}</ThemedText>
         <ThemedText style={styles.descriptionText}>
           {t('settings.identityGeneratorSettings.genderDescription')}
         </ThemedText>

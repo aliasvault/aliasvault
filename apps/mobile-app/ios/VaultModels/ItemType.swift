@@ -12,17 +12,17 @@ public struct ItemType {
     /// Alias item type.
     public static let alias = "Alias"
 
-    /// CreditCard item type.
-    public static let creditCard = "CreditCard"
-
     /// Note item type.
     public static let note = "Note"
+
+    /// CreditCard item type.
+    public static let creditCard = "CreditCard"
 
     /// Identity item type.
     public static let identity = "Identity"
 
     /// All available item types.
-    public static let all = [login, alias, creditCard, note, identity]
+    public static let all = [login, alias, note, creditCard, identity]
 
     /// Checks if a string value is a valid item type.
     public static func isValid(_ value: String?) -> Bool {

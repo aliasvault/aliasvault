@@ -1,4 +1,4 @@
-import { FieldCategories } from '@aliasvault/models/vault';
+import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -164,7 +164,7 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       if (!visibleFieldKeys.has(field.FieldKey)) {
         options.push({
           key: field.FieldKey,
-          label: t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey }),
+          label: t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
           icon: getFieldIcon(field.Category),
           /**
            * Handle adding an optional system field.

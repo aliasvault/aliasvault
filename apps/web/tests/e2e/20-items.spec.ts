@@ -242,7 +242,7 @@ test.describe('20. Items', () => {
       await page.locator('#identity-address-line1').fill('Main Street 1');
       await page.locator('#identity-postal-code').fill('1234 AB');
       await page.locator('#identity-city').fill('Amsterdam');
-      await expect(page.locator('#identity-national-id')).toHaveCount(0);
+      await expect(page.locator('#identity-address-line2')).toHaveCount(0);
       await app.saveItemButton().click();
       await expect(page.getByText('Item created successfully')).toBeVisible();
       await app.expectItemView('Me');
@@ -251,7 +251,7 @@ test.describe('20. Items', () => {
     await test.step('the item page shows the filled sections only', async () => {
       await expect(page.getByRole('heading', { name: 'Personal' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Address' })).toBeVisible();
-      await expect(page.getByRole('heading', { name: 'Documents' })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Contact' })).toHaveCount(0);
       await expect(page.locator('#copy-identity-address')).toBeVisible();
       await expect(page.locator('#identity-city')).toHaveValue('Amsterdam');
     });

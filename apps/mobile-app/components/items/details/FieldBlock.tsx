@@ -6,7 +6,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { ItemField } from '@aliasvault/models/vault';
-import { FieldTypes } from '@aliasvault/models/vault';
+import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
@@ -56,7 +56,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   /* Get translated label for this field. System fields use fieldLabels.* translations, custom fields use their stored label */
   const label = field.IsCustomField
     ? (field.Label || field.FieldKey)
-    : t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey });
+    : t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey });
 
   // Check if this field has history enabled
   const hasHistoryEnabled = field.EnableHistory === true;

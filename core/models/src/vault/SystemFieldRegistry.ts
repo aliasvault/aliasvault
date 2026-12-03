@@ -18,6 +18,9 @@ export const FieldCategories = {
   Login: 'Login',
   Alias: 'Alias',
   Card: 'Card',
+  Personal: 'Personal',
+  Contact: 'Contact',
+  Address: 'Address',
   Custom: 'Custom',
   Notes: 'Notes',
   Metadata: 'Metadata',
@@ -36,6 +39,8 @@ export type FieldCategory = typeof FieldCategories[keyof typeof FieldCategories]
 export type SystemFieldDefinition = {
   /** Unique system field key (e.g., 'login.username') */
   FieldKey: string;
+  /** Translation key of the label; fields that show the same label share one generic key (e.g., 'fieldLabels.firstName'). */
+  LabelKey: `fieldLabels.${string}`;
   /** Field type for rendering/validation */
   FieldType: FieldType;
   /** Whether field is hidden/masked by default */
@@ -64,11 +69,13 @@ export type SystemFieldDefinition = {
  * - Login: Username/password credentials (alias fields optional)
  * - Alias: Login with pre-filled alias identity fields shown by default
  * - CreditCard: Payment card information
+ * - Identity: A real person's name, contact details and address
  */
 export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   /* =================== LOGIN FIELDS =================== */
   'login.email': {
     FieldKey: 'login.email',
+    LabelKey: 'fieldLabels.email',
     FieldType: 'Email',
     IsHidden: false,
     IsMultiValue: false,
@@ -82,6 +89,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'login.username': {
     FieldKey: 'login.username',
+    LabelKey: 'fieldLabels.username',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -95,6 +103,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'login.password': {
     FieldKey: 'login.password',
+    LabelKey: 'fieldLabels.password',
     FieldType: 'Password',
     IsHidden: true,
     IsMultiValue: false,
@@ -108,6 +117,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'login.url': {
     FieldKey: 'login.url',
+    LabelKey: 'fieldLabels.websiteUrl',
     FieldType: 'URL',
     IsHidden: false,
     IsMultiValue: true,
@@ -123,6 +133,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   /* =================== ALIAS FIELDS =================== */
   'alias.first_name': {
     FieldKey: 'alias.first_name',
+    LabelKey: 'fieldLabels.firstName',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -135,6 +146,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'alias.last_name': {
     FieldKey: 'alias.last_name',
+    LabelKey: 'fieldLabels.lastName',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -147,6 +159,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'alias.gender': {
     FieldKey: 'alias.gender',
+    LabelKey: 'fieldLabels.gender',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -159,6 +172,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'alias.birthdate': {
     FieldKey: 'alias.birthdate',
+    LabelKey: 'fieldLabels.birthDate',
     FieldType: 'Date',
     IsHidden: false,
     IsMultiValue: false,
@@ -173,6 +187,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   /* =================== CREDIT CARD FIELDS =================== */
   'card.cardholder_name': {
     FieldKey: 'card.cardholder_name',
+    LabelKey: 'fieldLabels.cardholderName',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -185,6 +200,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'card.number': {
     FieldKey: 'card.number',
+    LabelKey: 'fieldLabels.cardNumber',
     FieldType: 'Hidden',
     IsHidden: true,
     IsMultiValue: false,
@@ -197,6 +213,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'card.expiry_month': {
     FieldKey: 'card.expiry_month',
+    LabelKey: 'fieldLabels.expiryMonth',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -209,6 +226,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'card.expiry_year': {
     FieldKey: 'card.expiry_year',
+    LabelKey: 'fieldLabels.expiryYear',
     FieldType: 'Text',
     IsHidden: false,
     IsMultiValue: false,
@@ -221,6 +239,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'card.cvv': {
     FieldKey: 'card.cvv',
+    LabelKey: 'fieldLabels.cvv',
     FieldType: 'Hidden',
     IsHidden: true,
     IsMultiValue: false,
@@ -233,6 +252,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   },
   'card.pin': {
     FieldKey: 'card.pin',
+    LabelKey: 'fieldLabels.pin',
     FieldType: 'Hidden',
     IsHidden: true,
     IsMultiValue: false,
@@ -244,9 +264,168 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     DefaultDisplayOrder: 60
   },
 
+  /* =================== IDENTITY FIELDS =================== */
+  'identity.first_name': {
+    FieldKey: 'identity.first_name',
+    LabelKey: 'fieldLabels.firstName',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 10
+  },
+  'identity.last_name': {
+    FieldKey: 'identity.last_name',
+    LabelKey: 'fieldLabels.lastName',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 20
+  },
+  'identity.birthdate': {
+    FieldKey: 'identity.birthdate',
+    LabelKey: 'fieldLabels.birthDate',
+    FieldType: 'Date',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 25
+  },
+  'identity.gender': {
+    FieldKey: 'identity.gender',
+    LabelKey: 'fieldLabels.gender',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 30
+  },
+  'identity.email': {
+    FieldKey: 'identity.email',
+    LabelKey: 'fieldLabels.email',
+    FieldType: 'Email',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Contact,
+    DefaultDisplayOrder: 40
+  },
+  'identity.phone': {
+    FieldKey: 'identity.phone',
+    LabelKey: 'fieldLabels.phone',
+    FieldType: 'Phone',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Contact,
+    DefaultDisplayOrder: 45
+  },
+  'identity.address_line1': {
+    FieldKey: 'identity.address_line1',
+    LabelKey: 'fieldLabels.streetAddress',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 50
+  },
+  'identity.address_line2': {
+    FieldKey: 'identity.address_line2',
+    LabelKey: 'fieldLabels.addressLine2',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: false }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 55
+  },
+  'identity.postal_code': {
+    FieldKey: 'identity.postal_code',
+    LabelKey: 'fieldLabels.postalCode',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 60
+  },
+  'identity.city': {
+    FieldKey: 'identity.city',
+    LabelKey: 'fieldLabels.city',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 65
+  },
+  'identity.state': {
+    FieldKey: 'identity.state',
+    LabelKey: 'fieldLabels.state',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 70
+  },
+  'identity.country': {
+    FieldKey: 'identity.country',
+    LabelKey: 'fieldLabels.country',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Address,
+    DefaultDisplayOrder: 75
+  },
+
   /* =================== NOTES FIELDS =================== */
   'notes.content': {
     FieldKey: 'notes.content',
+    LabelKey: 'fieldLabels.notes',
     FieldType: 'TextArea',
     IsHidden: false,
     IsMultiValue: false,
@@ -254,7 +433,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
       Login: { ShowByDefault: false },
       Alias: { ShowByDefault: false },
       CreditCard: { ShowByDefault: false },
-      Note: { ShowByDefault: true }
+      Note: { ShowByDefault: true },
+      Identity: { ShowByDefault: false }
     },
     EnableHistory: false,
     Category: FieldCategories.Notes,
@@ -333,6 +513,13 @@ export function getOptionalFieldsForItemType(itemType: ItemType): SystemFieldDef
 }
 
 /**
+ * The translation key of a system field's label (a missing key for an unknown field, so the caller's `defaultValue` applies).
+ */
+export function getFieldLabelKey(fieldKey: string): `fieldLabels.${string}` {
+  return getSystemField(fieldKey)?.LabelKey ?? `fieldLabels.${fieldKey}`;
+}
+
+/**
  * Get all system field keys.
  */
 export function getAllSystemFieldKeys(): string[] {
@@ -347,5 +534,6 @@ export function isSystemFieldPrefix(fieldKey: string): boolean {
   return fieldKey.startsWith('login.') ||
          fieldKey.startsWith('alias.') ||
          fieldKey.startsWith('card.') ||
+         fieldKey.startsWith('identity.') ||
          fieldKey.startsWith('notes.');
 }

@@ -2,7 +2,7 @@ import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict } from '@aliasvault/client/items/ItemMerge';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { toRelativeDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
-import { getItemAccountLabel, type ItemType } from '@aliasvault/models/vault';
+import { getItemAccountLabel, type ItemType, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useState } from 'react';
@@ -232,7 +232,7 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
     if (conflict.key === MergeConflictKeys.Passkeys) {
       return t('common.passkeys');
     }
-    return t(`fieldLabels.${conflict.key}`, { defaultValue: conflict.key });
+    return t(getFieldLabelKey(conflict.key), { defaultValue: conflict.key });
   };
 
   /**
