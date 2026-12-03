@@ -25,6 +25,7 @@ import { CapabilityProvider } from '@/context/CapabilityContext';
 import { ClipboardCountdownProvider } from '@/context/ClipboardCountdownContext';
 import { DbProvider } from '@/context/DbContext';
 import { DialogProvider } from '@/context/DialogContext';
+import { DisplayFormatProvider } from '@/context/DisplayFormatContext';
 import { NavigationProvider, useNavigation } from '@/context/NavigationContext';
 import { WebApiProvider } from '@/context/WebApiContext';
 import { initI18n, useSystemLanguage } from '@/i18n';
@@ -183,17 +184,19 @@ export default function RootLayout() : React.ReactNode {
       <DbProvider>
         <AuthProvider>
           <CapabilityProvider>
-            <WebApiProvider>
-              <AppProvider>
-                <ClipboardCountdownProvider>
-                  <DialogProvider>
-                    <GestureHandlerRootView>
-                      <RootLayoutNav />
-                    </GestureHandlerRootView>
-                  </DialogProvider>
-                </ClipboardCountdownProvider>
-              </AppProvider>
-            </WebApiProvider>
+            <DisplayFormatProvider>
+              <WebApiProvider>
+                <AppProvider>
+                  <ClipboardCountdownProvider>
+                    <DialogProvider>
+                      <GestureHandlerRootView>
+                        <RootLayoutNav />
+                      </GestureHandlerRootView>
+                    </DialogProvider>
+                  </ClipboardCountdownProvider>
+                </AppProvider>
+              </WebApiProvider>
+            </DisplayFormatProvider>
           </CapabilityProvider>
         </AuthProvider>
       </DbProvider>

@@ -397,6 +397,8 @@ export function SettingsScreen() : React.ReactNode {
         <View style={styles.groupSection}>
           <SettingsRow icon="language" label={t('settings.language')} onPress={handleLanguagePress} />
           <View style={styles.separator} />
+          <SettingsRow testID="date-time-settings-link" uiIcon="clock" label={t('settings.general.dateTimeTitle')} {...rowProps('/(tabs)/settings/date-time')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/date-time'))} />
+          <View style={styles.separator} />
           <SettingsRow testID="advanced-settings-link" icon="options-outline" label={t('settings.advancedOptions')} {...rowProps('/(tabs)/settings/advanced')} onPress={handleAdvancedPress} />
           <View style={styles.separator} />
           <SettingsRow testID="about-settings-link" icon="information-circle-outline" label={t('settings.about.title')} {...rowProps('/(tabs)/settings/about')} onPress={handleAboutPress} />

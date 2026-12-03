@@ -9,6 +9,10 @@
  * - Lexicographic sorting works correctly
  */
 
+import { formatDateTime, formatDayMonth } from './DisplayFormat';
+
+import type { DisplayFormat } from './DisplayFormat';
+
 /**
  * Formats a Date to the standard format string: "yyyy-MM-dd HH:mm:ss.fff" (23 characters).
  * @param date - The Date to format
@@ -40,13 +44,14 @@ export function fromStandardFormat(value: string | null | undefined): Date {
 }
 
 /**
- * Formats a date-time returned by the API (UTC by default) for display in the user's own locale and timezone.
+ * Formats a date-time returned by the API (UTC by default) in the user's date and time format and timezone.
  * @param value - The date-time string as returned by the API
- * @returns The date-time formatted for the current locale, or the raw value when it cannot be parsed
+ * @param format - The user's display format
+ * @returns The formatted date-time, or the raw value when it cannot be parsed
  */
-export function toLocalDisplayFormat(value: string): string {
+export function toLocalDisplayFormat(value: string, format: DisplayFormat): string {
   const date = parseUtc(value);
-  return isNaN(date.getTime()) ? value : date.toLocaleString();
+  return isNaN(date.getTime()) ? value : formatDateTime(date, format);
 }
 
 /** Translates a key, with a count for the plural keys. */
@@ -71,19 +76,20 @@ export function toRelativeDisplayFormat(value: string, t: Translate, reference: 
 }
 
 /**
- * Formats a stored date-time as a relative time while it is under two days old, and as a short day and month after that.
+ * Formats a stored date-time as a relative time while it is under two days old, and as a day and month in the user's date format after that.
  * @param value - The date-time string, in the standard format or ISO 8601
  * @param t - The translation function
+ * @param format - The user's display format
  * @param reference - The moment to compare with, now by default
  * @returns The relative time or date, or the raw value when it cannot be parsed
  */
-export function toRecentDisplayFormat(value: string, t: Translate, reference: Date = new Date()): string {
+export function toRecentDisplayFormat(value: string, t: Translate, format: DisplayFormat, reference: Date = new Date()): string {
   const date = parseUtc(value);
   if (isNaN(date.getTime())) {
     return value;
   }
   const seconds = secondsAgo(date, reference);
-  return seconds < RECENT_SECONDS ? formatRelative(seconds, t) : date.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit' });
+  return seconds < RECENT_SECONDS ? formatRelative(seconds, t) : formatDayMonth(date, format);
 }
 
 /**

@@ -9,6 +9,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CapabilityProvider } from '@/context/CapabilityContext';
 import { ConfirmModalProvider } from '@/context/ConfirmModalContext';
 import { DbProvider } from '@/context/DbContext';
+import { DisplayFormatProvider } from '@/context/DisplayFormatContext';
 import { LoadingProvider } from '@/context/LoadingContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -30,7 +31,9 @@ const renderApp = (): void => {
               <LoadingProvider>
                 <ConfirmModalProvider>
                   <CapabilityProvider>
-                    <App />
+                    <DisplayFormatProvider>
+                      <App />
+                    </DisplayFormatProvider>
                   </CapabilityProvider>
                 </ConfirmModalProvider>
               </LoadingProvider>

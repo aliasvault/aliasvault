@@ -83,6 +83,22 @@ export default function SettingsLayout(): React.ReactNode {
             }}
           />
           <Stack.Screen
+            name="date-time"
+            options={{
+              title: t('settings.general.dateTimeTitle'),
+              headerBackTitle: t('common.settings'),
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
+            name="date-time-zone"
+            options={{
+              title: t('settings.general.timeZoneLabel'),
+              headerBackTitle: t('settings.general.dateTimeTitle'),
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
             name="advanced"
             options={{
               title: t('settings.advancedOptions'),

@@ -7,6 +7,7 @@ import { logExpected } from '../../utilities/Diagnostics';
 import { BaseRepository } from '../BaseRepository';
 import { SettingsQueries } from '../queries/SettingsQueries';
 
+import type { DateFormat, DisplayFormatSettings, TimeFormat } from '../../utilities/DisplayFormat';
 import type { DbOp } from '../DbOp';
 import type { PasswordSettings } from '@aliasvault/models/vault';
 
@@ -23,6 +24,15 @@ export enum CredentialSortOrder {
   RecentlyModifiedFirst = 'RecentlyModifiedFirst',
   RecentlyModifiedLast = 'RecentlyModifiedLast',
 }
+
+/**
+ * Keys of the date and time settings in the synced Settings table.
+ */
+const SettingKeys = {
+  DateFormat: 'DateFormat',
+  TimeFormat: 'TimeFormat',
+  TimeZone: 'TimeZone',
+} as const;
 
 /**
  * Repository for the vault's user preferences: the manifest-scoped key/value rows of the Settings table.
@@ -162,6 +172,42 @@ export class SettingsRepository extends BaseRepository {
     } else {
       yield* this.execute(SettingsQueries.INSERT_SETTING, [manifestId, key, value, now, now, 0]);
     }
+  }
+
+  /**
+   * Get the date format, time format and timezone settings; an empty value means automatic.
+   * @returns The stored display format settings
+   */
+  public *getDisplayFormatSettings(): DbOp<DisplayFormatSettings> {
+    return {
+      dateFormat: yield* this.getSetting(SettingKeys.DateFormat),
+      timeFormat: yield* this.getSetting(SettingKeys.TimeFormat),
+      timeZone: yield* this.getSetting(SettingKeys.TimeZone),
+    };
+  }
+
+  /**
+   * Set the date format; empty for automatic.
+   * @param value - A date format such as DD-MM-YYYY, or empty
+   */
+  public *setDateFormat(value: DateFormat | ''): DbOp<void> {
+    yield* this.updateSetting(SettingKeys.DateFormat, value);
+  }
+
+  /**
+   * Set the time format; empty for automatic.
+   * @param value - 24h, 12h or empty
+   */
+  public *setTimeFormat(value: TimeFormat | ''): DbOp<void> {
+    yield* this.updateSetting(SettingKeys.TimeFormat, value);
+  }
+
+  /**
+   * Set the timezone; empty for automatic (the device's own).
+   * @param value - An IANA timezone such as Europe/Amsterdam, or empty
+   */
+  public *setTimeZone(value: string): DbOp<void> {
+    yield* this.updateSetting(SettingKeys.TimeZone, value);
   }
 
   /**
