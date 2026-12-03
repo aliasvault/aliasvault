@@ -211,3 +211,15 @@ describe('saving an attachment', () => {
     expect(db.query('SELECT Id FROM Attachments')).toEqual([]);
   });
 });
+
+describe('saving an item of an unknown type', () => {
+  it('refuses it, so a type written by a newer client is never overwritten', async () => {
+    const { db, repository } = await vaultWithItem([field('notes.content', 'kept')]);
+    db.run('UPDATE Items SET ItemType = ? WHERE Id = ?', ['Future', ITEM]);
+    const item = { Id: ITEM, ManifestId: PERSONAL, Name: 'Changed', ItemType: ItemTypes.Note, Fields: [], CreatedAt: '', UpdatedAt: '' } as Item;
+
+    await expect(repository.update({ Id: ITEM, ManifestId: PERSONAL }, item)).rejects.toThrow('read-only');
+
+    expect(db.query('SELECT Name, ItemType FROM Items WHERE Id = ?', [ITEM])).toEqual([{ Name: 'Note', ItemType: 'Future' }]);
+  });
+});

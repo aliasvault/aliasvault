@@ -85,6 +85,12 @@ describe('planMerge', () => {
     ['a Login and a credit card', side('a'), side('b', [], { type: ItemTypes.CreditCard }), 'type'],
     ['a type mismatch across manifests', side('a'), side('b', [], { type: ItemTypes.CreditCard, manifestId: SHARED }), 'type'],
     ['the same item twice', side('a'), side('a'), 'same-item'],
+    ['two identities', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Identity }), null],
+    ['an identity and a Note', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Note }), 'type'],
+    ['a Note and an identity', side('a', [], { type: ItemTypes.Note }), side('b', [], { type: ItemTypes.Identity }), 'type'],
+    ['an Alias and an identity', side('a', [], { type: ItemTypes.Alias }), side('b', [], { type: ItemTypes.Identity }), 'type'],
+    ['two items of a type this build does not know', side('a', [], { type: 'Future' as ItemType }), side('b', [], { type: 'Future' as ItemType }), 'type'],
+    ['a Note and a type this build does not know', side('a', [], { type: 'Future' as ItemType }), side('b', [], { type: ItemTypes.Note }), 'type'],
   ])('blocker for %s', (_, target, source, blocker) => {
     expect(planMerge(target, source).blocker).toBe(blocker);
   });

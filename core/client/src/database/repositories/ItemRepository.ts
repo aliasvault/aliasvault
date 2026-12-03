@@ -1,4 +1,4 @@
-import { FieldKey, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { FieldKey, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, isItemType, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
 
 import { getFolderPath } from '../../items/FolderUtils';
 import { mergeItems, planMerge, type MergeAttachment, type MergeChoices, type MergePasskey, type MergeResult, type MergeSide, type MergeTotpCode } from '../../items/ItemMerge';
@@ -616,6 +616,11 @@ export class ItemRepository extends BaseRepository {
       }>(ItemQueries.GET_ITEM_FIELDS, [ref.Id, ref.ManifestId])))[0];
       if (!existing) {
         return null;
+      }
+      
+      // Item types that this build does not know are read-only on purpose to prevent potential data loss.
+      if (!isItemType(String(existing.ItemType)) || !isItemType(item.ItemType)) {
+        throw new Error(`ItemRepository: item type "${existing.ItemType}" is not known to this version, so the item is read-only.`);
       }
 
       // 2. The manifest the item ends up in, then the logo inside it.
