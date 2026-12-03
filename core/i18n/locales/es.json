@@ -237,8 +237,8 @@
     "dismiss": "Descartar",
     "download": "Descargar",
     "duplicate": "Duplicar",
-    "duplicateErrorMessage": "Error al duplicar el objeto.",
-    "duplicateSuccessMessage": "Objeto duplicado con éxito.",
+    "duplicateErrorMessage": "Error al duplicar el elemento.",
+    "duplicateSuccessMessage": "Elemento duplicado con éxito.",
     "duration": {
       "15seconds": "15 segundos",
       "30seconds": "30 segundos",
@@ -832,7 +832,7 @@
       "chooseValues": "Valores de campo a conservar:",
       "combined": "Todos los otros campos se combinan en el elemento fusionado.",
       "differentFolders": "Los objetos sólo pueden ser fusionados cuando están en tu propia bóveda o ambos en la misma carpeta compartida.",
-      "differentTypes": "Estos tipos de objetos no se pueden combinar entre sí: {{types}}."
+      "differentTypes": "Estos tipos de elementos no se pueden combinar entre sí: {{types}}."
     },
     "noAttachments": "No hay archivos adjuntos disponibles.",
     "noEmailsYet": "No se han recibido correos todavía.",
