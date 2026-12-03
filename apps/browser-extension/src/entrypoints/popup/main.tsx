@@ -7,6 +7,7 @@ import { AppProvider } from '@/entrypoints/popup/context/AppContext';
 import { AuthProvider } from '@/entrypoints/popup/context/AuthContext';
 import { CapabilityProvider } from '@/entrypoints/popup/context/CapabilityContext';
 import { DbProvider } from '@/entrypoints/popup/context/DbContext';
+import { DisplayFormatProvider } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { HeaderButtonsProvider } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { LoadingProvider } from '@/entrypoints/popup/context/LoadingContext';
 import { ThemeProvider } from '@/entrypoints/popup/context/ThemeContext';
@@ -28,7 +29,9 @@ const renderApp = (): void => {
               <HeaderButtonsProvider>
                 <ThemeProvider>
                   <CapabilityProvider>
-                    <App />
+                    <DisplayFormatProvider>
+                      <App />
+                    </DisplayFormatProvider>
                   </CapabilityProvider>
                 </ThemeProvider>
               </HeaderButtonsProvider>

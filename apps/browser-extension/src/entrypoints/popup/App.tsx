@@ -36,6 +36,7 @@ import AutofillSettings from '@/entrypoints/popup/pages/settings/AutofillSetting
 import AutoLockSettings from '@/entrypoints/popup/pages/settings/AutoLockSettings';
 import ClipboardSettings from '@/entrypoints/popup/pages/settings/ClipboardSettings';
 import ContextMenuSettings from '@/entrypoints/popup/pages/settings/ContextMenuSettings';
+import DateTimeSettings from '@/entrypoints/popup/pages/settings/DateTimeSettings';
 import FolderSharingSettings from '@/entrypoints/popup/pages/settings/FolderSharingSettings';
 import IdentityGeneratorSettings from '@/entrypoints/popup/pages/settings/IdentityGeneratorSettings';
 import ImportExportSettings from '@/entrypoints/popup/pages/settings/ImportExportSettings';
@@ -232,6 +233,7 @@ const App: React.FC = () => {
     { path: '/settings/clipboard', element: <ClipboardSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/about', element: <AboutSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/language', element: <LanguageSettings />, showBackButton: true, title: t('common.settings') },
+    { path: '/settings/date-time', element: <DateTimeSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/auto-lock', element: <AutoLockSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/passkeys', element: <PasskeySettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/identity-generator', element: <IdentityGeneratorSettings />, showBackButton: true, title: t('common.settings') },
