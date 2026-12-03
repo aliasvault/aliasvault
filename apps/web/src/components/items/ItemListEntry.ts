@@ -16,7 +16,6 @@ export type ItemListEntry = {
   service: string | null;
   username: string | null;
   email: string | null;
-  cardNumber: string | null;
   createdAt: Date;
   hasPasskey: boolean;
   hasAttachment: boolean;
@@ -51,8 +50,7 @@ export function toItemListEntry(item: Item): ItemListEntry {
     logoDataUri: item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null,
     service: item.Name,
     username: getFieldValue(item, FieldKey.LoginUsername),
-    email: getFieldValue(item, FieldKey.LoginEmail),
-    cardNumber: getFieldValue(item, FieldKey.CardNumber),
+    email: getFieldValue(item, FieldKey.LoginEmail) ?? getFieldValue(item, FieldKey.IdentityEmail),
     createdAt: new Date(item.CreatedAt),
     hasPasskey: item.HasPasskey ?? false,
     hasAttachment: item.HasAttachment ?? false,
