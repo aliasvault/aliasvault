@@ -11,6 +11,13 @@
     "800": "#9a5d26",
     "900": "#7b4a1e"
   },
+  "itemTypes": {
+    "login": "primary.500",
+    "alias": "primary.500",
+    "note": "primary.500",
+    "creditCard": "#8b5cf6",
+    "identity": "#ec4899"
+  },
   "theme": {
     "light": {
       "text": "#11181c",
