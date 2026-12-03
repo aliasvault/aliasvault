@@ -48,9 +48,12 @@ export function getFieldValue(item: Item, fieldKey: string): string | undefined 
 }
 
 /**
- * The username of an item, or its email when it has no username; empty when it has neither.
+ * The second line of an item in a list: an identity's full name, else the username, or the email when it has no username.
  */
 export function getItemAccountLabel(item: Item): string {
+  if (item.ItemType === ItemTypes.Identity) {
+    return [FieldKey.IdentityFirstName, FieldKey.IdentityLastName].map(key => getFieldValue(item, key)?.trim()).filter(Boolean).join(' ');
+  }
   return getFieldValue(item, FieldKey.LoginUsername)?.trim() || getFieldValue(item, FieldKey.LoginEmail)?.trim() || '';
 }
 
@@ -94,32 +97,17 @@ export function groupFields(
 }
 
 /**
- * Group fields by standard categories (Login, Alias, Card, Notes, Custom)
- * Fields within each category are sorted by DisplayOrder.
+ * Group fields by the category of their system field (custom and unknown fields are Custom), each group in display order.
  */
 export function groupFieldsByCategory(item: Item): Record<string, ItemField[]> {
-  const groups = groupFields(item, (field) => {
-    if (field.FieldKey.startsWith('login.')) {
-      return FieldCategories.Login;
-    }
-    if (field.FieldKey.startsWith('alias.')) {
-      return FieldCategories.Alias;
-    }
-    if (field.FieldKey.startsWith('card.')) {
-      return FieldCategories.Card;
-    }
-    if (field.FieldKey.startsWith('notes.')) {
-      return FieldCategories.Notes;
-    }
-    if (field.FieldKey.startsWith('metadata.')) {
-      return FieldCategories.Metadata;
-    }
-    return FieldCategories.Custom;
-  });
+  const groups = groupFields(item, field => (field.IsCustomField ? undefined : getSystemField(field.FieldKey)?.Category) ?? FieldCategories.Custom);
 
-  // Sort fields within each category by DisplayOrder
+  /**
+   * The display order of a field: the registry order for a system field, the stored order for a custom one.
+   */
+  const order = (field: ItemField): number => (field.IsCustomField ? undefined : getSystemField(field.FieldKey)?.DefaultDisplayOrder) ?? field.DisplayOrder ?? 0;
   for (const category of Object.keys(groups)) {
-    groups[category].sort((a, b) => (a.DisplayOrder ?? 0) - (b.DisplayOrder ?? 0));
+    groups[category].sort((a, b) => order(a) - order(b));
   }
 
   return groups;

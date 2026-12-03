@@ -993,10 +993,8 @@
     "vaultSyncedSuccessfully": "Vault synced successfully",
     "vaultUpToDate": "Vault is up-to-date",
     "view": {
-      "cardSection": "Card Details",
       "generatedItemDescription": "Below you can view and copy the generated details for this item. Any emails sent to the shown address will automatically appear on this page.",
       "itemNotFoundError": "This item does not exist (anymore). Please try again.",
-      "loginDetailsSection": "Login details",
       "passkeyHelpText": "Passkeys are created through the browser extension or mobile apps when prompted by a website. They cannot be manually edited or created through the web app. To remove this passkey, edit this item and delete the passkey. To replace or create a new passkey, visit the website and follow its prompts.",
       "storedItemDescription": "Below you can view and copy the stored login details for this item.",
       "viewItemTitle": "View item"

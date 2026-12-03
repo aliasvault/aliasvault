@@ -252,7 +252,6 @@ test.describe('20. Items', () => {
       await expect(page.getByRole('heading', { name: 'Personal' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Address' })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Contact' })).toHaveCount(0);
-      await expect(page.locator('#copy-identity-address')).toBeVisible();
       await expect(page.locator('#identity-city')).toHaveValue('Amsterdam');
     });
 

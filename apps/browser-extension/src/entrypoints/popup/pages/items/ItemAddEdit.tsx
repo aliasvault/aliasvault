@@ -1,8 +1,8 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
+import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
-import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
@@ -290,34 +290,9 @@ const ItemAddEdit: React.FC = () => {
   }, [applicableSystemFields]);
 
   /**
-   * Group system fields by category for organized rendering.
+   * The field sections of the current item type.
    */
-  const groupedSystemFields = useMemo(() => {
-    const groups: Record<string, typeof applicableSystemFields> = {};
-
-    applicableSystemFields.forEach(field => {
-      // Skip notes fields - handled separately
-      if (field.Category === FieldCategories.Notes) {
-        return;
-      }
-      // Skip metadata fields - handled separately
-      if (field.Category === FieldCategories.Metadata) {
-        return;
-      }
-      // Skip primary fields - rendered in name block
-      if (field.Category === FieldCategories.Primary) {
-        return;
-      }
-
-      const category = field.Category;
-      if (!groups[category]) {
-        groups[category] = [];
-      }
-      groups[category].push(field);
-    });
-
-    return groups;
-  }, [applicableSystemFields]);
+  const itemSections = useMemo(() => item ? getItemTypeSections(item.ItemType) : [], [item]);
 
   /**
    * Load item data if in edit mode, or initialize for create mode with service detection.
@@ -1280,24 +1255,6 @@ const ItemAddEdit: React.FC = () => {
   }, [handleSave]);
 
   /**
-   * Get category title for display.
-   */
-  const getCategoryTitle = useCallback((category: string): string => {
-    switch (category) {
-      case FieldCategories.Login:
-        return t('items.loginCredentials');
-      case FieldCategories.Alias:
-        return t('common.alias');
-      case FieldCategories.Card:
-        return t('items.cardInformation');
-      default: {
-        const identitySection = IDENTITY_SECTIONS.find(section => section.category === category);
-        return identitySection ? t(identitySection.titleKey) : category;
-      }
-    }
-  }, [t]);
-
-  /**
    * Render section action buttons for alias category.
    */
   const renderSectionActions = useCallback((category: string) => {
@@ -1384,33 +1341,17 @@ const ItemAddEdit: React.FC = () => {
         />
       )}
 
-      {/* Render fields grouped by category */}
-      {Object.keys(groupedSystemFields).map(category => {
-        const categoryFields = groupedSystemFields[category];
-        // Filter fields to only show those that should be visible
-        const visibleFields = categoryFields.filter(field => shouldShowField(field));
+      {/* Field sections of the item type */}
+      {itemSections.map(({ category, titleKey, fields }) => {
+        const visibleFields = fields.filter(field => shouldShowField(field));
         // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
         const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
         const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
         const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
         const sectionActions = renderSectionActions(category);
 
-        // Sort login fields: email first, then username, then password, then others
-        const sortedVisibleFields = category === FieldCategories.Login
-          ? [...visibleFields].sort((a, b) => {
-            const order: Record<string, number> = {
-              'login.email': 0,
-              'login.username': 1,
-              'login.password': 2
-            };
-            const aOrder = order[a.FieldKey] ?? 99;
-            const bOrder = order[b.FieldKey] ?? 99;
-            return aOrder - bOrder;
-          })
-          : visibleFields;
-
         // Don't render category section if no visible fields and no add button
-        if (sortedVisibleFields.length === 0 && addableFields.length === 0) {
+        if (visibleFields.length === 0 && addableFields.length === 0) {
           return null;
         }
 
@@ -1419,7 +1360,7 @@ const ItemAddEdit: React.FC = () => {
             key={category}
             title={
               <div className="flex items-center gap-2">
-                <span>{getCategoryTitle(category)}</span>
+                <span>{t(titleKey)}</span>
                 {highlightedFields.map(field => (
                   <AddFieldButton key={field.FieldKey} label={t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })} onClick={() => handleAddOptionalField(field.FieldKey)} />
                 ))}
@@ -1440,7 +1381,7 @@ const ItemAddEdit: React.FC = () => {
               </>
             ) : undefined}
           >
-            {sortedVisibleFields.map(field => {
+            {visibleFields.map(field => {
               // Check if this is an optional field that can be removed (manually added, not shown by default)
               const canRemoveField = item && manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType);
 
