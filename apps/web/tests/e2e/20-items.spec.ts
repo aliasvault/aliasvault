@@ -221,7 +221,7 @@ test.describe('20. Items', () => {
       await app.openVault();
       await page.locator('h1', { hasText: 'Vault' }).click();
       await page.getByRole('button', { name: 'Identity', exact: true }).click();
-      await expect(page.getByText("Your (or someone else's) name, address and contact details.")).toBeVisible();
+      await expect(page.getByText("Name, address and contact details for you or your family.")).toBeVisible();
       await page.getByRole('button', { name: 'Add new item' }).click();
       await expect(page.locator('#identity-first-name')).toBeVisible();
     });

@@ -66,7 +66,7 @@ test.describe.serial('21. Item Type Switch', () => {
     await client.goToVault();
     await popup.locator(ButtonSelectors.ADD_NEW_ITEM).click();
     await popup.locator(ButtonSelectors.ADD_ITEM_TYPE_MORE).click();
-    await expect(popup.locator(ButtonSelectors.SELECT_ITEM_TYPE_IDENTITY)).toContainText("Your (or someone else's) name, address and contact details.");
+    await expect(popup.locator(ButtonSelectors.SELECT_ITEM_TYPE_IDENTITY)).toContainText("Name, address and contact details for you or your family.");
     await popup.locator(ButtonSelectors.SELECT_ITEM_TYPE_IDENTITY).click();
     await expect(popup.locator(FieldSelectors.ITEM_NAME)).toBeVisible();
     await expect(popup.locator(ButtonSelectors.ITEM_TYPE_SELECTOR).locator('..')).toContainText('Identity');

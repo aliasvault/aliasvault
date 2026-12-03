@@ -300,7 +300,7 @@
   "itemTypes.fieldTypes.text": "Text field type option",
   "itemTypes.fieldTypes.textArea": "Text area field type option",
   "itemTypes.fieldTypes.url": "URL field type option",
-  "itemTypes.identity.description": "One-line explanation under the type name in the list of item types to create, also shown on the empty identity list; keep it short",
+  "itemTypes.identity.description": "One-line explanation under the type name in the list of item types to create, also shown on the empty identity list; keep it short. 'family' is an example, not a restriction",
   "itemTypes.identity.sections.address": "Section header on an identity: postal address",
   "itemTypes.identity.sections.contact": "Section header on an identity: email address and phone number (a noun, not a verb)",
   "itemTypes.identity.sections.personal": "Section header on an identity: name, birth date, gender",
