@@ -57,7 +57,7 @@ async function upgradeLegacyVault(app: WebApp, apiUrl: string, testUser: TestUse
 /**
  * The item type names as the view page shows them.
  */
-const ITEM_TYPE_LABELS: Record<string, string> = { Login: 'Login', Alias: 'Alias', CreditCard: 'Credit Card', Note: 'Secure Note' };
+const ITEM_TYPE_LABELS: Record<string, string> = { Login: 'Login', Alias: 'Alias', CreditCard: 'Credit Card', Note: 'Note' };
 
 /**
  * Escape a text for use inside a regular expression.

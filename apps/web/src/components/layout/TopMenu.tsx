@@ -13,6 +13,7 @@ import Icon from '@/components/shared/Icon';
 import MenuItem from '@/components/shared/MenuItem';
 import { useAccountReminders } from '@/context/AccountReminderContext';
 import { useAuth } from '@/context/AuthContext';
+import { useQuickCreate } from '@/context/QuickCreateContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useConfirmLogout } from '@/hooks/useConfirmLogout';
@@ -46,6 +47,7 @@ const TopMenu: React.FC = () => {
   useClickOutside([userMenuRef, userButtonRef], closeUserMenu, isUserMenuOpen);
 
   const closeQuickCreate = useCallback((): void => setIsQuickCreateOpen(false), []);
+  const { openTypePicker } = useQuickCreate();
   useClickOutside([quickCreateRef], closeQuickCreate, isQuickCreateOpen);
   const openQuickCreate = useCallback((): void => setIsQuickCreateOpen(true), []);
   useKeyboardShortcut('gc', openQuickCreate);
@@ -97,11 +99,11 @@ const TopMenu: React.FC = () => {
                 <Icon name="plus" className="w-5 h-5 md:hidden" strokeWidth={2.25} />
                 <span className="sr-only md:not-sr-only">{t('items.quickCreate.newAliasButtonText')}</span>
               </button>
-              {isQuickCreateOpen && <QuickCreateDialog variant="popover" initialType={ItemTypes.Login} onClose={closeQuickCreate} />}
+              {isQuickCreateOpen && <QuickCreateDialog variant="popover" initialType={ItemTypes.Login} onClose={closeQuickCreate} onMore={openTypePicker} />}
             </div>
             <div className="relative ms-3 md:ms-4">
               <button ref={userButtonRef} onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} type="button" id="userMenuButton" title={username ?? ''} aria-expanded={isUserMenuOpen} className={`flex items-center gap-2 h-9 rounded-full md:pl-0.5 md:pr-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors ${isUserMenuOpen ? 'bg-gray-100 dark:bg-gray-700' : ''}`}>
-                <span className="relative flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full text-sm font-semibold bg-primary-100 text-primary-700 dark:bg-primary-900/60 dark:text-primary-300">
+                <span className="relative flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full text-sm font-semibold bg-primary-100 text-primary-900 dark:bg-primary-900/60 dark:text-primary-300">
                   {username?.[0]?.toUpperCase() ?? '?'}
                   {hasReminders && <span className="absolute top-0 right-0 w-2 h-2 rounded-full bg-primary-500 ring-2 ring-white dark:ring-gray-800" aria-hidden="true" />}
                 </span>

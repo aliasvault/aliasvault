@@ -2,12 +2,13 @@ import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
-import { ItemFilter, applyTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ItemFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
+import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey } from '@aliasvault/client/sharing/SharingView';
-import { ItemTypes, type Item, type ItemType } from '@aliasvault/models/vault';
+import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -46,7 +47,7 @@ import { useSharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 import { useVaultSync } from '@/hooks/useVaultSync';
-import { folderRoute } from '@/utils/ItemRoute';
+import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
 import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
@@ -269,11 +270,15 @@ const ItemsHome: React.FC = () => {
   const isEmptyVault = items.length === 0 && !isInFolder;
 
   /**
-   * Open the quick create dialog, with the type of the active type filter preselected.
+   * Create an item of the active type filter: in the quick create dialog for the types it lists, else on the create page.
    */
   const createItem = (): void => {
-    const typeFilters: string[] = [ItemTypes.Login, ItemTypes.Alias, ItemTypes.CreditCard, ItemTypes.Note];
-    openQuickCreate(typeFilters.includes(filterType) ? filterType as ItemType : undefined);
+    const type = isItemTypeFilter(filterType) ? filterType : undefined;
+    if (type && !PRIMARY_ITEM_TYPES.some(info => info.type === type)) {
+      navigate(createItemRoute(type, folderRef));
+    } else {
+      openQuickCreate(type);
+    }
   };
 
   /**
@@ -343,12 +348,13 @@ const ItemsHome: React.FC = () => {
       case ItemFilter.Passkeys: return t('common.passkeys');
       case ItemFilter.Attachments: return t('common.attachments');
       case ItemFilter.Totp: return t('items.filters.totp');
-      case ItemFilter.Login: return t('itemTypes.login.title');
-      case ItemFilter.Alias: return t('itemTypes.alias.title');
-      case ItemFilter.CreditCard: return t('itemTypes.creditCard.title');
-      case ItemFilter.Note: return t('itemTypes.secureNote');
-      default:
+      default: {
+        const titleKey = isItemTypeFilter(filterType) ? itemTypeTitleKey(filterType) : null;
+        if (titleKey) {
+          return t(titleKey);
+        }
         return isInFolder && currentFolderName ? currentFolderName : t('navigation.vault');
+      }
     }
   };
 
@@ -629,7 +635,7 @@ const ItemsHome: React.FC = () => {
           {filterType !== ItemFilter.All && (
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
-              <button onClick={() => setFilter(ItemFilter.All)} className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-300 rounded-lg transition-colors">
+              <button onClick={() => setFilter(ItemFilter.All)} className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors">
                 <span>{getFilterTitle()}</span>
                 <Icon name="x" className="w-4 h-4" />
               </button>
@@ -681,7 +687,9 @@ const ItemsHome: React.FC = () => {
               {filteredAndSortedItems.length === 0 && (
                 <div className="credential-card col-span-full p-4 space-y-2 bg-amber-50 border border-primary-500 rounded-lg shadow-sm dark:border-primary-700 dark:bg-gray-800">
                   <div className="px-4 py-6 text-sm text-gray-700 dark:text-gray-200 rounded text-center flex flex-col items-center gap-4">
-                    {filterType !== ItemFilter.All ? (
+                    {filterType === ItemFilter.Identity ? (
+                      <p>{t('itemTypes.identity.description')}</p>
+                    ) : filterType !== ItemFilter.All ? (
                       <p>{t('items.noMatchingItems')}</p>
                     ) : isInFolder ? (
                       <p>{t('items.home.emptyFolderMessage')}</p>
