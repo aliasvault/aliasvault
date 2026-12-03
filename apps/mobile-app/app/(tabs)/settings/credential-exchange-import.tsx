@@ -20,6 +20,7 @@ import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { IconSymbolName } from '@/components/ui/IconSymbolName';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -313,7 +314,8 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
                 {countRow(t('common.passkeys'), summary.passkeys, <MaterialIcons name="vpn-key" {...iconProps} />)}
                 {countRow(t('common.twoFactorAuthentication'), summary.totpCodes, <MaterialIcons name="access-time" {...iconProps} />)}
                 {countRow(t('common.notes'), summary.notes, <MaterialIcons name="notes" {...iconProps} />)}
-                {countRow(t('itemTypes.creditCard.title'), summary.creditCards, <MaterialIcons name="credit-card" {...iconProps} />)}
+                {countRow(t('itemTypes.creditCard.title'), summary.creditCards, <UiIcon name="credit-card" {...iconProps} />)}
+                {countRow(t('itemTypes.identity.title'), summary.identities, <UiIcon name="identification" {...iconProps} />)}
 
                 {preview.enrichments.length > 0 && (
                   <View style={styles.note}>

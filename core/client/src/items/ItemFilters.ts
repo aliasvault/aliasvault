@@ -14,6 +14,7 @@ export const ItemFilter = {
   Alias: ItemTypes.Alias,
   CreditCard: ItemTypes.CreditCard,
   Note: ItemTypes.Note,
+  Identity: ItemTypes.Identity,
 } as const;
 
 /**
@@ -22,7 +23,7 @@ export const ItemFilter = {
 export type ItemFilterType = typeof ItemFilter[keyof typeof ItemFilter];
 
 /**
- * Check if a filter is an item type filter (Login, Alias, CreditCard, Note).
+ * Check if a filter is an item type filter.
  */
 export function isItemTypeFilter(filter: ItemFilterType): filter is ItemType {
   return Object.values(ItemTypes).includes(filter as ItemType);
