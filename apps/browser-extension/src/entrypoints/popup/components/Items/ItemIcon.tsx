@@ -100,6 +100,10 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
     return <SvgIcon svg={ItemTypeIconSvgs.note} className={className} />;
   }
 
+  if (item.ItemType === ItemTypes.Identity) {
+    return <SvgIcon svg={ItemTypeIconSvgs.identity} className={className} />;
+  }
+
   // For CreditCard type, detect card brand and show appropriate icon
   if (item.ItemType === ItemTypes.CreditCard) {
     const cardNumberField = item.Fields?.find(f => f.FieldKey === FieldKey.CardNumber);
@@ -111,8 +115,9 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
   }
 
   /*
-   * For Login/Alias types, use Logo if available, otherwise placeholder.
+   * For Login/Alias types, use Logo if available, otherwise the type's icon.
    */
+  const fallbackSvg = item.ItemType === ItemTypes.Alias ? ItemTypeIconSvgs.alias : ItemTypeIconSvgs.placeholder;
   const logoSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
 
   if (logoSrc) {
@@ -122,14 +127,14 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
         alt={item.Name || 'Item'}
         className={`${className} flex-shrink-0 ${LOGO_ROUNDING}`}
         onError={(e) => {
-          // On error, replace with placeholder icon
+          // On error, replace with the type's icon
           const target = e.target as HTMLImageElement;
           target.style.display = 'none';
           const parent = target.parentElement;
           if (parent) {
             const placeholder = document.createElement('div');
             placeholder.className = className;
-            placeholder.innerHTML = ItemTypeIconSvgs.placeholder;
+            placeholder.innerHTML = fallbackSvg;
             parent.insertBefore(placeholder, target);
           }
         }}
@@ -137,8 +142,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
     );
   }
 
-  // Default placeholder for Login/Alias without logo
-  return <SvgIcon svg={ItemTypeIconSvgs.placeholder} className={className} />;
+  return <SvgIcon svg={fallbackSvg} className={className} />;
 };
 
 export default ItemIcon;

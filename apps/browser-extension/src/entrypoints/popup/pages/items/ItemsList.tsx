@@ -7,6 +7,7 @@ import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, so
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -285,6 +286,19 @@ const ItemsList: React.FC = () => {
   }, [navigate, currentFolderRef]);
 
   /**
+   * Open the list of all item types, keeping the current folder for the new item.
+   */
+  const handleShowAllTypes = useCallback((): void => {
+    const params = new URLSearchParams();
+    if (currentFolderRef) {
+      params.set('folderId', currentFolderRef.Id);
+      params.set('folderManifestId', currentFolderRef.ManifestId);
+    }
+    const query = params.toString();
+    navigate(`/items/select-type${query ? `?${query}` : ''}`);
+  }, [navigate, currentFolderRef]);
+
+  /**
    * Handle add new folder.
    */
   const handleAddFolder = useCallback(() : void => {
@@ -534,13 +548,13 @@ const ItemsList: React.FC = () => {
             iconType={HeaderIconType.EXPAND}
           />
         )}
-        <AddItemDropdown onSelect={handleAddItem} />
+        <AddItemDropdown onSelect={handleAddItem} onMore={handleShowAllTypes} />
       </div>
     );
 
     setHeaderButtons(headerButtonsJSX);
     return () => setHeaderButtons(null);
-  }, [setHeaderButtons, handleAddItem, t]);
+  }, [setHeaderButtons, handleAddItem, handleShowAllTypes, t]);
   // Set back button title for folder view
   useEffect(() => {
     if (currentFolderRef && dbContext?.sqliteClient) {
@@ -1112,13 +1126,23 @@ const ItemsList: React.FC = () => {
                     // Only search active
                     ? t('items.noMatchingItemsSearch', { search: searchTerm })
                     // Only filter active (no search)
-                    : filterType !== ItemFilter.All
-                      ? t('items.noMatchingItems')
+                    : filterType === ItemFilter.Identity
+                      ? t('itemTypes.identity.description')
                       : t('items.noMatchingItems')
                 }
               </p>
               {/* Clear filter/search buttons */}
               <div className="flex flex-wrap gap-2">
+                {filterType === ItemFilter.Identity && !searchTerm && (
+                  <button
+                    id="create-identity"
+                    onClick={() => handleAddItem(ItemTypes.Identity)}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
+                  >
+                    <Icon name="plus" className="w-4 h-4" />
+                    {t('items.addNewItem')}
+                  </button>
+                )}
                 {searchTerm && (
                   <button
                     onClick={() => setSearchTerm('')}

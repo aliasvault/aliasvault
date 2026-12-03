@@ -1,3 +1,4 @@
+import { ITEM_TYPES, type ItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,47 +8,28 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import type { ItemType } from '@aliasvault/models/vault';
 
 /**
- * Item type option configuration.
+ * The colored tile behind each type's icon in the list of item types to create, so the types are easy to tell apart.
  */
-type ItemTypeOption = {
-  type: ItemType;
-  titleKey: string;
-  iconSvg: React.ReactNode;
+const ITEM_TYPE_TILE_CLASSES: Record<ItemType, string> = {
+  [ItemTypes.Login]: 'bg-item-type-login/15 text-item-type-login',
+  [ItemTypes.Alias]: 'bg-item-type-alias/15 text-item-type-alias',
+  [ItemTypes.CreditCard]: 'bg-item-type-credit-card/15 text-item-type-credit-card',
+  [ItemTypes.Note]: 'bg-item-type-note/15 text-item-type-note',
+  [ItemTypes.Identity]: 'bg-item-type-identity/15 text-item-type-identity',
 };
 
 /**
- * Available item type options with icons.
+ * Item type option: the shared type info plus its icon and icon tile classes.
  */
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = [
-  {
-    type: ItemTypes.Login,
-    titleKey: 'itemTypes.login.title',
-    iconSvg: (
-      <Icon name="key" className="w-5 h-5" />
-    )
-  },
-  {
-    type: ItemTypes.Alias,
-    titleKey: 'itemTypes.alias.title',
-    iconSvg: (
-      <Icon name="user" className="w-5 h-5" />
-    )
-  },
-  {
-    type: ItemTypes.CreditCard,
-    titleKey: 'itemTypes.creditCard.title',
-    iconSvg: (
-      <Icon name="credit-card" className="w-5 h-5" />
-    )
-  },
-  {
-    type: ItemTypes.Note,
-    titleKey: 'itemTypes.secureNote',
-    iconSvg: (
-      <Icon name="document-text" className="w-5 h-5" />
-    )
-  }
-];
+type ItemTypeOption = ItemTypeInfo & {
+  iconSvg: React.ReactNode;
+  tileClass: string;
+};
+
+/**
+ * All item types with their icons, in menu order.
+ */
+const ITEM_TYPE_OPTIONS: ItemTypeOption[] = ITEM_TYPES.map(info => ({ ...info, iconSvg: <Icon name={info.icon} className="w-5 h-5" />, tileClass: ITEM_TYPE_TILE_CLASSES[info.type] }));
 
 type ItemTypeSelectorProps = {
   selectedType: ItemType;
@@ -58,7 +40,6 @@ type ItemTypeSelectorProps = {
 
 /**
  * Item type selector component with dropdown menu.
- * Allows selecting between Login, Alias, CreditCard, and Note types.
  */
 const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   selectedType,
