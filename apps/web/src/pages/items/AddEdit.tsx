@@ -15,6 +15,7 @@ import EmailDomainField, { EMPTY_EMAIL_DOMAINS } from '@/components/forms/EmailD
 import FormInput from '@/components/forms/FormInput';
 import MultiValueFormRow from '@/components/forms/MultiValueFormRow';
 import RemovableSection from '@/components/forms/RemovableSection';
+import AddFieldButton from '@/components/items/AddFieldButton';
 import AddFieldMenu from '@/components/items/AddFieldMenu';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import FolderSelector from '@/components/items/FolderSelector';
@@ -52,9 +53,6 @@ import { itemRoute } from '@/utils/ItemRoute';
 import { type VaultMetadata, vaultStore } from '@/vault/VaultStore';
 
 const MIN_SAVE_INDICATOR_MS = 250;
-
-/** Classes of the dashed "+" buttons in a section title that add an optional field, without their size and shape. */
-const ADD_FIELD_PILL_CLASS = 'inline-flex items-center transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500';
 
 /**
  * A card section on the form.
@@ -529,17 +527,12 @@ const ItemAddEditForm: React.FC = () => {
       <>
         <span>{title}</span>
         {addable.filter(definition => isFieldHighlighted(definition, edit.ItemType)).map(definition => (
-          <button key={definition.FieldKey} type="button" onClick={() => addOptionalField(definition.FieldKey)} className={`${ADD_FIELD_PILL_CLASS} gap-1 px-2 py-0.5 text-xs rounded-full`}>
-            <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
-            <span>{t(getFieldLabelKey(definition.FieldKey))}</span>
-          </button>
+          <AddFieldButton key={definition.FieldKey} label={t(getFieldLabelKey(definition.FieldKey))} onClick={() => addOptionalField(definition.FieldKey)} />
         ))}
         {inMenu.length > 0 && (
           <div className="ml-auto font-normal">
             <ContextMenu renderTrigger={(triggerProps) => (
-              <button ref={triggerProps.ref} type="button" onClick={triggerProps.onClick} aria-haspopup="menu" aria-expanded={triggerProps.isOpen} title={t('itemTypes.addField')} className={`${ADD_FIELD_PILL_CLASS} justify-center w-7 h-7 rounded-md`}>
-                <Icon name="plus" className="w-4 h-4" strokeWidth={2} />
-              </button>
+              <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
             )}>
               {inMenu.map(definition => <MenuItem key={definition.FieldKey} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
             </ContextMenu>

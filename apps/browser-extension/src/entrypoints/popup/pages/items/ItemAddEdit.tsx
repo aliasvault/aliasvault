@@ -15,6 +15,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 
 import ContextMenu, { MenuItem } from '@/entrypoints/popup/components/ContextMenu';
 import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
+import AddFieldButton from '@/entrypoints/popup/components/Forms/AddFieldButton';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
 import DraggableCustomFieldsList, { type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
 import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/entrypoints/popup/components/Forms/EmailDomainField';
@@ -57,9 +58,6 @@ import { browser } from '#imports';
 
 // Default item type for new items
 const DEFAULT_ITEM_TYPE: ItemType = ItemTypes.Login;
-
-/** Classes of the dashed "+" buttons in a section header that add an optional field, without their size and shape. */
-const ADD_FIELD_PILL_CLASS = 'inline-flex items-center transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500';
 
 /**
  * Persisted form data type used for JSON serialization.
@@ -1423,10 +1421,7 @@ const ItemAddEdit: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span>{getCategoryTitle(category)}</span>
                 {highlightedFields.map(field => (
-                  <button key={field.FieldKey} type="button" onClick={() => handleAddOptionalField(field.FieldKey)} className={`${ADD_FIELD_PILL_CLASS} gap-1 px-2 py-0.5 text-xs rounded-full`}>
-                    <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
-                    <span>{t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })}</span>
-                  </button>
+                  <AddFieldButton key={field.FieldKey} label={t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })} onClick={() => handleAddOptionalField(field.FieldKey)} />
                 ))}
               </div>
             }
@@ -1436,9 +1431,7 @@ const ItemAddEdit: React.FC = () => {
                 {menuFields.length > 0 && (
                   <div className="font-normal">
                     <ContextMenu renderTrigger={(triggerProps) => (
-                      <button type="button" onClick={triggerProps.onClick} aria-haspopup="menu" aria-expanded={triggerProps.isOpen} title={t('itemTypes.addField')} className={`${ADD_FIELD_PILL_CLASS} justify-center w-7 h-7 rounded-md`}>
-                        <Icon name="plus" className="w-4 h-4" strokeWidth={2} />
-                      </button>
+                      <AddFieldButton title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
                     )}>
                       {menuFields.map(field => <MenuItem key={field.FieldKey} onClick={() => handleAddOptionalField(field.FieldKey)}>{t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })}</MenuItem>)}
                     </ContextMenu>
