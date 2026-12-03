@@ -1,7 +1,7 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
-import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
+import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
@@ -211,28 +211,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, [applicableSystemFields]);
 
   /**
-   * Group system fields by category for organized rendering.
+   * The field sections of the current item type.
    */
-  const groupedSystemFields = useMemo(() => {
-    const groups: Record<string, typeof applicableSystemFields> = {};
-
-    applicableSystemFields.forEach(field => {
-      // Skip notes, metadata, and primary fields
-      if (field.Category === FieldCategories.Notes ||
-          field.Category === FieldCategories.Metadata ||
-          field.Category === FieldCategories.Primary) {
-        return;
-      }
-
-      const category = field.Category;
-      if (!groups[category]) {
-        groups[category] = [];
-      }
-      groups[category].push(field);
-    });
-
-    return groups;
-  }, [applicableSystemFields]);
+  const itemSections = useMemo(() => item ? getItemTypeSections(item.ItemType) : [], [item]);
 
   /**
    * Check if alias fields are shown by default for the current item type.
@@ -977,24 +958,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, [router, pendingNavigationRepeat]);
 
   /**
-   * Get category title for display.
-   */
-  const getCategoryTitle = useCallback((category: string): string => {
-    switch (category) {
-      case FieldCategories.Login:
-        return t('items.loginCredentials');
-      case FieldCategories.Alias:
-        return t('common.alias');
-      case FieldCategories.Card:
-        return t('items.cardInformation');
-      default: {
-        const identitySection = IDENTITY_SECTIONS.find(section => section.category === category);
-        return identitySection ? t(identitySection.titleKey) : category;
-      }
-    }
-  }, [t]);
-
-  /**
    * Get testID for a field based on its field key.
    */
   const getFieldTestId = useCallback((fieldKey: string): string | undefined => {
@@ -1441,32 +1404,17 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
               </FormSection>
             )}
 
-            {/* Render fields grouped by category */}
-            {Object.keys(groupedSystemFields).map(category => {
-              const categoryFields = groupedSystemFields[category];
-              const visibleFields = categoryFields.filter(field => shouldShowField(field));
+            {/* Field sections of the item type */}
+            {itemSections.map(({ category, titleKey, fields }) => {
+              const visibleFields = fields.filter(field => shouldShowField(field));
 
               // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
               const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
               const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
               const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
 
-              // Sort login fields: email first, then username, then password
-              const sortedVisibleFields = category === FieldCategories.Login
-                ? [...visibleFields].sort((a, b) => {
-                  const order: Record<string, number> = {
-                    'login.email': 0,
-                    'login.username': 1,
-                    'login.password': 2
-                  };
-                  const aOrder = order[a.FieldKey] ?? 99;
-                  const bOrder = order[b.FieldKey] ?? 99;
-                  return aOrder - bOrder;
-                })
-                : visibleFields;
-
               // Don't render category section if no visible fields and no add button
-              if (sortedVisibleFields.length === 0 && addableFields.length === 0) {
+              if (visibleFields.length === 0 && addableFields.length === 0) {
                 return null;
               }
 
@@ -1477,7 +1425,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                     <View style={styles.sectionHeader}>
                       <View style={styles.sectionTitleWithBadge}>
                         <ThemedText style={styles.sectionTitle}>
-                          {getCategoryTitle(category)}
+                          {t(titleKey)}
                         </ThemedText>
                         {highlightedFields.map(field => (
                           <RobustPressable
@@ -1512,7 +1460,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                     </View>
                   }
                 >
-                  {sortedVisibleFields.map(field => {
+                  {visibleFields.map(field => {
                     const canRemoveField = item && manuallyAddedFields.has(field.FieldKey) &&
                       !isFieldShownByDefault(field, item.ItemType);
 

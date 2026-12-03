@@ -34,18 +34,6 @@ const valuesOf = (field: ItemField): string[] => {
 };
 
 /**
- * The order of a login field on the item page: email, username, password, then the rest.
- */
-const loginOrder = (field: DisplayField): number => {
-  switch (field.FieldKey) {
-    case FieldKey.LoginEmail: return 1;
-    case FieldKey.LoginUsername: return 2;
-    case FieldKey.LoginPassword: return 3;
-    default: return 4 + field.DisplayOrder;
-  }
-};
-
-/**
  * Group the non-empty field values of an item by category, in display order.
  */
 export function groupDisplayFields(item: Item): Record<FieldCategory, DisplayField[]> {
@@ -72,7 +60,6 @@ export function groupDisplayFields(item: Item): Record<FieldCategory, DisplayFie
   for (const category of Object.keys(result) as FieldCategory[]) {
     result[category].sort((a, b) => a.DisplayOrder - b.DisplayOrder);
   }
-  result[FieldCategories.Login].sort((a, b) => loginOrder(a) - loginOrder(b));
 
   return result;
 }

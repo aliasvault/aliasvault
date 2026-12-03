@@ -1,4 +1,5 @@
-import { FieldCategories, FieldTypes, ItemTypes, itemTypeSupportsPasskeys, itemTypeSupportsTotp } from '@aliasvault/models/vault';
+import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
+import { FieldCategories, FieldTypes, ItemTypes, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import { groupFieldsByCategory } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -200,7 +201,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
         groupedFields[FieldCategories.Notes].map((field) => (
           <div key={field.FieldKey} className="space-y-2">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              {t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.Label || field.FieldKey })}
+              {t(getFieldLabelKey(field.FieldKey), { defaultValue: field.Label || field.FieldKey })}
             </h2>
             <FieldBlock field={field} itemId={item.Id} manifestId={item.ManifestId} hideLabel />
           </div>
@@ -210,46 +211,28 @@ const ItemDetails: React.FC = (): React.ReactElement => {
       {/* Render fields dynamically by category */}
       {(Object.keys(groupedFields).length > 0 || showPasskeys) && (
         <>
-          {(groupedFields[FieldCategories.Login]?.length > 0 || showPasskeys) && (
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                {t('common.credentials')}
-              </h2>
-              {groupedFields[FieldCategories.Login]?.map((field) => (
-                <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
-              ))}
-              {showPasskeys && <PasskeyBlock itemId={item.Id} manifestId={item.ManifestId} />}
-            </div>
-          )}
-
-          {groupedFields[FieldCategories.Alias] && groupedFields[FieldCategories.Alias].length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                {t('common.alias')}
-              </h2>
-              {groupedFields[FieldCategories.Alias].map((field) => (
-                <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
-              ))}
-            </div>
-          )}
-
-          {groupedFields[FieldCategories.Card] && groupedFields[FieldCategories.Card].length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                {t('items.cardInformation')}
-              </h2>
-              {groupedFields[FieldCategories.Card].map((field) => (
-                <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
-              ))}
-            </div>
-          )}
+          {FIELD_SECTIONS.map(section => {
+            const fields = groupedFields[section.category] ?? [];
+            const withPasskeys = section.category === FieldCategories.Login && showPasskeys;
+            return (fields.length > 0 || withPasskeys) && (
+              <div key={section.category} className="space-y-2">
+                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                  {t(section.titleKey)}
+                </h2>
+                {fields.map((field) => (
+                  <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
+                ))}
+                {withPasskeys && <PasskeyBlock itemId={item.Id} manifestId={item.ManifestId} />}
+              </div>
+            );
+          })}
 
           {/* Notes - shown before custom fields for non-Note types */}
           {item.ItemType !== ItemTypes.Note && groupedFields[FieldCategories.Notes] && groupedFields[FieldCategories.Notes].length > 0 && (
             groupedFields[FieldCategories.Notes].map((field) => (
               <div key={field.FieldKey} className="space-y-2">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  {t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.Label || field.FieldKey })}
+                  {t(getFieldLabelKey(field.FieldKey), { defaultValue: field.Label || field.FieldKey })}
                 </h2>
                 <FieldBlock field={field} itemId={item.Id} manifestId={item.ManifestId} hideLabel />
               </div>

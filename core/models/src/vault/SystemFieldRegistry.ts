@@ -56,7 +56,7 @@ export type SystemFieldDefinition = {
   ApplicableToTypes: Partial<Record<ItemType, ItemTypeFieldConfig>>;
   /** Whether to track field value history */
   EnableHistory: boolean;
-  /** Category for grouping in UI. 'Primary' fields are shown in the name block. */
+  /** Category which determines where the field is shown in UI (in which group/section). */
   Category: FieldCategory;
   /** Default display order within category (lower = first) */
   DefaultDisplayOrder: number;

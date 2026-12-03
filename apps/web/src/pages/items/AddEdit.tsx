@@ -1,7 +1,7 @@
-import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
+import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
-import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition, type FieldCategory } from '@aliasvault/models/vault';
+import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -53,6 +53,9 @@ import { itemRoute } from '@/utils/ItemRoute';
 import { type VaultMetadata, vaultStore } from '@/vault/VaultStore';
 
 const MIN_SAVE_INDICATOR_MS = 250;
+
+/** Sections in the narrow column next to the notes instead of the wide one. */
+const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
 
 /**
  * A card section on the form.
@@ -283,7 +286,6 @@ const ItemAddEditForm: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dbContext.sqliteClient, editMode, manifestId, id, location.search]);
 
-  const hasLoginFields = edit.ItemType === ItemTypes.Login || edit.ItemType === ItemTypes.Alias;
   const supportsTotp = itemTypeSupportsTotp(edit.ItemType);
   const urlKey = getFieldValues(edit, FieldKey.LoginUrl).join('\n');
   const logoUrls = useMemo(() => urlKey.split('\n'), [urlKey]);
@@ -494,9 +496,9 @@ const ItemAddEditForm: React.FC = () => {
   );
 
   /**
-   * An identity field, masked when the field is hidden, with a remove button when it is optional.
+   * A system field with an input for its type, with a remove button when it is optional.
    */
-  const identityField = (definition: SystemFieldDefinition): React.ReactNode => {
+  const sectionField = (definition: SystemFieldDefinition): React.ReactNode => {
     const inputId = definition.FieldKey.replace(/[._]/g, '-');
     const label = t(getFieldLabelKey(definition.FieldKey));
     return (
@@ -512,35 +514,138 @@ const ItemAddEditForm: React.FC = () => {
   };
 
   /**
-   * The fields of an identity section that are shown on the form.
-   */
-  const identitySectionFields = (category: FieldCategory): SystemFieldDefinition[] => getSystemFieldsForItemType(ItemTypes.Identity).filter(definition => definition.Category === category && shouldShowField(definition.FieldKey));
-  const contactFields = edit.ItemType === ItemTypes.Identity ? identitySectionFields(FieldCategories.Contact) : [];
-
-  /**
    * A section title with a "+ label" button for each highlighted optional field that is not on the form, and a "+" menu with the other ones.
    */
-  const sectionTitle = (title: string, category: FieldCategory): React.ReactNode => {
-    const addable = getSectionOptionalFields(edit.ItemType, category).filter(definition => !shouldShowField(definition.FieldKey));
+  const sectionTitle = (section: ItemTypeSection, action?: React.ReactNode): React.ReactNode => {
+    const addable = getSectionOptionalFields(edit.ItemType, section.category).filter(definition => !shouldShowField(definition.FieldKey));
     const inMenu = addable.filter(definition => !isFieldHighlighted(definition, edit.ItemType));
     return (
       <>
-        <span>{title}</span>
+        <span>{t(section.titleKey)}</span>
         {addable.filter(definition => isFieldHighlighted(definition, edit.ItemType)).map(definition => (
           <AddFieldButton key={definition.FieldKey} label={t(getFieldLabelKey(definition.FieldKey))} onClick={() => addOptionalField(definition.FieldKey)} />
         ))}
-        {inMenu.length > 0 && (
-          <div className="ml-auto font-normal">
-            <ContextMenu renderTrigger={(triggerProps) => (
-              <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
-            )}>
-              {inMenu.map(definition => <MenuItem key={definition.FieldKey} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
-            </ContextMenu>
+        {(action || inMenu.length > 0) && (
+          <div className="ml-auto flex items-center gap-2 font-normal">
+            {action}
+            {inMenu.length > 0 && (
+              <ContextMenu renderTrigger={(triggerProps) => (
+                <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
+              )}>
+                {inMenu.map(definition => <MenuItem key={definition.FieldKey} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
+              </ContextMenu>
+            )}
           </div>
         )}
       </>
     );
   };
+
+  const loginSectionBody = (
+    <>
+      {shouldShowField(FieldKey.LoginEmail) && <div className="col-span-6">{emailField}</div>}
+      <div className="col-span-6">{usernameField}</div>
+      <div className="col-span-6">{passwordField}</div>
+      {passkey && (!passkeyMarkedForDeletion ? (
+        <div className="col-span-6">
+          <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+            <div className="flex items-start gap-3">
+              <PasskeyIcon className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-gray-900 dark:text-white">{t('passkeys.passkey')}</span>
+                  <button type="button" onClick={() => setPasskeyMarkedForDeletion(true)} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300" title={t('items.addEdit.deletePasskeyButton')}>
+                    <Icon name="trash" className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="space-y-1 mb-2">
+                  {passkey.RpId.trim().length > 0 && (
+                    <div>
+                      <span className="text-sm text-gray-500 dark:text-gray-400">{t('passkeys.site')}: </span>
+                      <span className="text-sm text-gray-900 dark:text-white">{passkey.RpId}</span>
+                    </div>
+                  )}
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{t('items.addEdit.passkeyHelpText')}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="col-span-6">
+          <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <div className="flex items-start gap-3">
+              <PasskeyIcon className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-red-900 dark:text-red-100">{t('passkeys.passkeyMarkedForDeletion')}</span>
+                  <button type="button" onClick={() => setPasskeyMarkedForDeletion(false)} className="text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" title={t('common.undo')}>
+                    <Icon name="reply" className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-sm text-red-800 dark:text-red-200">{t('items.addEdit.passkeyWillBeDeleted')}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+
+  const aliasSectionBody = (
+    <>
+      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasFirstName, 'first-name', t('fieldLabels.firstName'))}</div>
+      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasLastName, 'last-name', t('fieldLabels.lastName'))}</div>
+      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasGender, 'gender', t('fieldLabels.gender'))}</div>
+      <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasBirthdate, 'birthdate', t('fieldLabels.birthDate'))}</div>
+    </>
+  );
+
+  const cardSectionBody = (
+    <>
+      <div className="col-span-6">{textField(FieldKey.CardCardholderName, 'cardholder-name', t('fieldLabels.cardholderName'))}</div>
+      <div className="col-span-6">{secretField(FieldKey.CardNumber, 'card-number', t('fieldLabels.cardNumber'))}</div>
+      <div className="col-span-3">{textField(FieldKey.CardExpiryMonth, 'expiry-month', t('fieldLabels.expiryMonth'), 'MM')}</div>
+      <div className="col-span-3">{textField(FieldKey.CardExpiryYear, 'expiry-year', t('fieldLabels.expiryYear'), 'YYYY')}</div>
+      <div className="col-span-6 sm:col-span-3">{secretField(FieldKey.CardCvv, 'cvv', t('fieldLabels.cvv'))}</div>
+      {shouldShowField(FieldKey.CardPin) && (
+        <div className="col-span-6 sm:col-span-3 relative">
+          {secretField(FieldKey.CardPin, 'pin', t('fieldLabels.pin'))}
+          {canRemoveField(FieldKey.CardPin) && (
+            <button type="button" onClick={() => removeOptionalField(FieldKey.CardPin)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
+              <Icon name="x" className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  /**
+   * A field section of the item type: login, alias and card are laid out by hand, other sections show one input per field on the form.
+   */
+  const renderSection = (section: ItemTypeSection): React.ReactNode => {
+    switch (section.category) {
+      case FieldCategories.Login:
+        return <Section key={section.category} className="overflow-visible" title={sectionTitle(section)}>{loginSectionBody}</Section>;
+      case FieldCategories.Alias:
+        return (
+          <Section key={section.category} title={sectionTitle(section, (
+            <button type="button" id="generate-random-alias" onClick={() => void onGenerateRandomAlias()} className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors focus:outline-none" title={t('common.generate')}>
+              <Icon name="refresh" className="w-4 h-4" />
+            </button>
+          ))}>
+            {aliasSectionBody}
+          </Section>
+        );
+      case FieldCategories.Card:
+        return <Section key={section.category} title={sectionTitle(section)}>{cardSectionBody}</Section>;
+      default:
+        return <Section key={section.category} title={sectionTitle(section)}>{section.fields.filter(definition => shouldShowField(definition.FieldKey)).map(sectionField)}</Section>;
+    }
+  };
+
+  const itemSections = getItemTypeSections(edit.ItemType);
 
   return (
     <>
@@ -620,11 +725,7 @@ const ItemAddEditForm: React.FC = () => {
                   </div>
                 )}
 
-                {contactFields.length > 0 && (
-                  <div className="col-span-1 md:col-span-1 lg:col-span-1">
-                    <Section title={sectionTitle(t('itemTypes.identity.sections.contact'), FieldCategories.Contact)}>{contactFields.map(identityField)}</Section>
-                  </div>
-                )}
+                {itemSections.filter(section => SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
 
                 {shouldShowField(FieldKey.NotesContent) && edit.ItemType !== ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-1">
@@ -650,106 +751,7 @@ const ItemAddEditForm: React.FC = () => {
               </div>
 
               <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                {hasLoginFields && (
-                  <Section className="overflow-visible" title={sectionTitle(t('items.loginCredentials'), FieldCategories.Login)}>
-                    {shouldShowField(FieldKey.LoginEmail) && <div className="col-span-6">{emailField}</div>}
-                    <div className="col-span-6">{usernameField}</div>
-                    <div className="col-span-6">{passwordField}</div>
-                    {passkey && (!passkeyMarkedForDeletion ? (
-                      <div className="col-span-6">
-                        <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
-                          <div className="flex items-start gap-3">
-                            <PasskeyIcon className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
-                            <div className="flex-1">
-                              <div className="mb-1 flex items-center justify-between">
-                                <span className="text-sm font-semibold text-gray-900 dark:text-white">{t('passkeys.passkey')}</span>
-                                <button type="button" onClick={() => setPasskeyMarkedForDeletion(true)} className="text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300" title={t('items.addEdit.deletePasskeyButton')}>
-                                  <Icon name="trash" className="w-4 h-4" />
-                                </button>
-                              </div>
-                              <div className="space-y-1 mb-2">
-                                {passkey.RpId.trim().length > 0 && (
-                                  <div>
-                                    <span className="text-sm text-gray-500 dark:text-gray-400">{t('passkeys.site')}: </span>
-                                    <span className="text-sm text-gray-900 dark:text-white">{passkey.RpId}</span>
-                                  </div>
-                                )}
-                              </div>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">{t('items.addEdit.passkeyHelpText')}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="col-span-6">
-                        <div className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
-                          <div className="flex items-start gap-3">
-                            <PasskeyIcon className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
-                            <div className="flex-1">
-                              <div className="mb-1 flex items-center justify-between">
-                                <span className="text-sm font-semibold text-red-900 dark:text-red-100">{t('passkeys.passkeyMarkedForDeletion')}</span>
-                                <button type="button" onClick={() => setPasskeyMarkedForDeletion(false)} className="text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300" title={t('common.undo')}>
-                                  <Icon name="reply" className="w-4 h-4" />
-                                </button>
-                              </div>
-                              <p className="text-sm text-red-800 dark:text-red-200">{t('items.addEdit.passkeyWillBeDeleted')}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </Section>
-                )}
-
-                {edit.ItemType === ItemTypes.Alias && (
-                  <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                    <Card variant="section">
-                      <SectionTitle className="mb-3 flex items-center justify-between gap-2">
-                        <span>{t('common.alias')}</span>
-                        <button type="button" id="generate-random-alias" onClick={() => void onGenerateRandomAlias()} className="p-1.5 text-gray-400 hover:text-primary-500 transition-colors focus:outline-none" title={t('common.generate')}>
-                          <Icon name="refresh" className="w-4 h-4" />
-                        </button>
-                      </SectionTitle>
-                      <div className="grid gap-4">
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasFirstName, 'first-name', t('fieldLabels.firstName'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasLastName, 'last-name', t('fieldLabels.lastName'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasGender, 'gender', t('fieldLabels.gender'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasBirthdate, 'birthdate', t('fieldLabels.birthDate'))}</div>
-                      </div>
-                    </Card>
-                  </div>
-                )}
-
-                {edit.ItemType === ItemTypes.CreditCard && (
-                  <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                    <Section title={t('items.view.cardSection')}>
-                      <div className="col-span-6">{textField(FieldKey.CardCardholderName, 'cardholder-name', t('fieldLabels.cardholderName'))}</div>
-                      <div className="col-span-6">{secretField(FieldKey.CardNumber, 'card-number', t('fieldLabels.cardNumber'))}</div>
-                      <div className="col-span-3">{textField(FieldKey.CardExpiryMonth, 'expiry-month', t('fieldLabels.expiryMonth'), 'MM')}</div>
-                      <div className="col-span-3">{textField(FieldKey.CardExpiryYear, 'expiry-year', t('fieldLabels.expiryYear'), 'YYYY')}</div>
-                      <div className="col-span-6 sm:col-span-3">{secretField(FieldKey.CardCvv, 'cvv', t('fieldLabels.cvv'))}</div>
-                      {shouldShowField(FieldKey.CardPin) && (
-                        <div className="col-span-6 sm:col-span-3 relative">
-                          {secretField(FieldKey.CardPin, 'pin', t('fieldLabels.pin'))}
-                          {canRemoveField(FieldKey.CardPin) && (
-                            <button type="button" onClick={() => removeOptionalField(FieldKey.CardPin)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
-                              <Icon name="x" className="w-4 h-4" />
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </Section>
-                  </div>
-                )}
-
-                {edit.ItemType === ItemTypes.Identity && IDENTITY_SECTIONS.map(section => {
-                  const fields = identitySectionFields(section.category);
-                  return section.category !== FieldCategories.Contact && fields.length > 0 && (
-                    <div key={section.category} className="col-span-1 md:col-span-1 lg:col-span-2">
-                      <Section title={sectionTitle(t(section.titleKey), section.category)}>{fields.map(identityField)}</Section>
-                    </div>
-                  );
-                })}
+                {itemSections.filter(section => !SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
 
                 {edit.ItemType === ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">
