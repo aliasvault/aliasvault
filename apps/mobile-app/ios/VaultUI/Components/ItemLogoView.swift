@@ -131,11 +131,11 @@ public struct ItemLogoView: View {
                 let brand = CardBrand.detect(from: cardNumber)
                 renderSVGIcon(svg: brand.icon)
             }
-            // For Login/Alias types, use Logo if available, otherwise placeholder
+            // For Login/Alias types, use Logo if available, otherwise the type's icon
             else if let logoData = logoData, !logoData.isEmpty {
                 renderLogo(logoData: logoData)
             } else {
-                renderSVGIcon(svg: ItemTypeIcons.placeholder)
+                renderSVGIcon(svg: itemType == ItemType.alias ? ItemTypeIcons.alias : ItemTypeIcons.placeholder)
             }
         }
     }

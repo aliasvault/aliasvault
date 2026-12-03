@@ -111,10 +111,12 @@ for pair in "${PAIRS[@]}"; do
     fi
 done
 
-# Images in a managed app folder that no mapping produces (tracked, or untracked and not ignored).
+# Images in a managed app folder that no mapping produces (tracked, or untracked and not ignored). The iOS ui-*.imageset
+# images are written by the icon generator below ("iosImage" in icons/sources.json).
 DESTS="$(printf '%s\n' "${PAIRS[@]}" | cut -d' ' -f2 | sort -u)"
 for f in $(git ls-files -co --exclude-standard -- "${MANAGED_ROOTS[@]}" | grep -iE "$IMAGE_PATTERN" | sort -u); do
     [ -f "$f" ] || continue
+    case "$f" in */Images.xcassets/ui-*.imageset/ui-*.svg) continue ;; esac
     if ! printf '%s\n' "$DESTS" | grep -qxF "$f"; then echo "unmanaged image: $f (add it to core/assets and targets.txt, or delete it)"; PROBLEMS=$((PROBLEMS + 1)); fi
 done
 

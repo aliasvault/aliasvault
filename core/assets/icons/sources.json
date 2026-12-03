@@ -86,7 +86,8 @@
     },
     "credit-card": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/credit-card"
+      "icon": "outline/credit-card",
+      "iosImage": true
     },
     "database": {
       "source": "heroicons@1.0.6",
@@ -107,7 +108,8 @@
     },
     "document-text": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/document-text"
+      "icon": "outline/document-text",
+      "iosImage": true
     },
     "dots-horizontal": {
       "source": "custom",
@@ -174,6 +176,7 @@
     "identification": {
       "source": "heroicons@1.0.6",
       "icon": "outline/identification",
+      "iosImage": true
     },
     "information-circle": {
       "source": "heroicons@1.0.6",
@@ -182,6 +185,7 @@
     "key": {
       "source": "heroicons@1.0.6",
       "icon": "outline/key",
+      "iosImage": true,
       "androidDrawable": true
     },
     "keyboard": {
@@ -319,6 +323,7 @@
     "user": {
       "source": "heroicons@1.0.6",
       "icon": "outline/user",
+      "iosImage": true,
       "androidDrawable": true
     },
     "user-group": {
