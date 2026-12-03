@@ -21,6 +21,7 @@ import ItemFilterDropdown from '@/components/items/ItemFilterDropdown';
 import { type ItemListEntry, toItemListEntry } from '@/components/items/ItemListEntry';
 import ItemSelectionBar from '@/components/items/ItemSelectionBar';
 import ItemsTable from '@/components/items/ItemsTable';
+import ItemTypeEmptyState from '@/components/items/ItemTypeEmptyState';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
@@ -684,12 +685,12 @@ const ItemsHome: React.FC = () => {
               onSelect={(entry, range) => selection.toggle(entry.item, range)} />
           ) : (
             <div className="grid gap-2 md:gap-4 md:grid-cols-4 xl:grid-cols-6">
-              {filteredAndSortedItems.length === 0 && (
+              {filteredAndSortedItems.length === 0 && (isItemTypeFilter(filterType) ? (
+                <ItemTypeEmptyState itemType={filterType} onCreate={createItem} />
+              ) : (
                 <div className="credential-card col-span-full p-4 space-y-2 bg-amber-50 border border-primary-500 rounded-lg shadow-sm dark:border-primary-700 dark:bg-gray-800">
                   <div className="px-4 py-6 text-sm text-gray-700 dark:text-gray-200 rounded text-center flex flex-col items-center gap-4">
-                    {filterType === ItemFilter.Identity ? (
-                      <p>{t('itemTypes.identity.description')}</p>
-                    ) : filterType !== ItemFilter.All ? (
+                    {filterType !== ItemFilter.All ? (
                       <p>{t('items.noMatchingItems')}</p>
                     ) : isInFolder ? (
                       <p>{t('items.home.emptyFolderMessage')}</p>
@@ -701,7 +702,7 @@ const ItemsHome: React.FC = () => {
                     <Button onClick={createItem}><Icon name="plus" className="inline w-4 h-4 mr-1.5 -mt-0.5" strokeWidth={2.25} />{t('items.addNewItem')}</Button>
                   </div>
                 </div>
-              )}
+              ))}
               {filteredAndSortedItems.map((entry, index) => {
                 const group = groupStarts?.[index];
                 return (
