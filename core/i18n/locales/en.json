@@ -627,7 +627,7 @@
       "url": "URL"
     },
     "identity": {
-      "description": "Your (or someone else's) name, address and contact details.",
+      "description": "Name, address and contact details for you or your family.",
       "sections": {
         "address": "Address",
         "contact": "Contact",
