@@ -2,10 +2,12 @@ import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { IDENTITY_SECTIONS } from '@aliasvault/client/items/IdentityFields';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
+import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { FieldCategories, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeSupportsTotp } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getOptionalFieldsForItemType, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -356,8 +358,8 @@ const ItemAddEdit: React.FC = () => {
          */
         setIsLoginEmailInEmailMode(effectiveType === ItemTypes.Login);
 
-        // Set the detected URL in field values if we have one
-        if (serviceUrl) {
+        // Set the detected URL in field values if we have one and the type has a URL field
+        if (serviceUrl && itemTypeHasWebsiteUrl(effectiveType)) {
           setFieldValues(prev => ({
             ...prev,
             'login.url': serviceUrl
@@ -410,6 +412,10 @@ const ItemAddEdit: React.FC = () => {
         if (!result) {
           logExpected('[Item] The item to edit no longer exists');
           navigate('/items');
+          return;
+        }
+        if (isUnknownItemType(result.ItemType)) {
+          navigate(itemRoute(result), { replace: true });
           return;
         }
 
@@ -1212,6 +1218,10 @@ const ItemAddEdit: React.FC = () => {
         );
 
       case FieldTypes.Email:
+        // An identity's email is a plain value; only the login email can be an address on an AliasVault domain.
+        if (fieldKey !== FieldKey.LoginEmail) {
+          return wrapWithRemoveButton(<FormInput id={fieldKey} label={label} value={stringValue} onChange={(value) => handleFieldChange(fieldKey, value)} type="text" />);
+        }
         /*
          * Use EmailDomainField for email fields to provide domain chooser functionality.
          * EmailDomainField handles its own remove button in the label, so don't wrap it.
@@ -1279,8 +1289,10 @@ const ItemAddEdit: React.FC = () => {
         return t('common.alias');
       case FieldCategories.Card:
         return t('items.cardInformation');
-      default:
-        return category;
+      default: {
+        const identitySection = IDENTITY_SECTIONS.find(section => section.category === category);
+        return identitySection ? t(identitySection.titleKey) : category;
+      }
     }
   }, [t]);
 
@@ -1352,7 +1364,7 @@ const ItemAddEdit: React.FC = () => {
           <div key={field.FieldKey}>
             {renderFieldInput(
               field.FieldKey,
-              t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey }),
+              t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
               field.FieldType,
               field.IsHidden,
               field.IsMultiValue
@@ -1428,7 +1440,7 @@ const ItemAddEdit: React.FC = () => {
                 <React.Fragment key={field.FieldKey}>
                   {renderFieldInput(
                     field.FieldKey,
-                    t(`fieldLabels.${field.FieldKey}`, { defaultValue: field.FieldKey }),
+                    t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
                     field.FieldType,
                     field.IsHidden,
                     field.IsMultiValue,

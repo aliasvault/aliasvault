@@ -92,13 +92,10 @@ const AddItemDropdown: React.FC<AddItemDropdownProps> = ({ onSelect, onMore }) =
               id="add-item-type-more"
               type="button"
               onClick={handleMore}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-t border-gray-100 dark:border-gray-700"
+              className="w-full mt-1 flex items-center gap-3 px-4 py-2.5 text-sm text-left text-gray-500 dark:text-gray-400 hover:bg-gray-50 hover:text-gray-700 dark:hover:bg-gray-700/50 dark:hover:text-gray-200"
             >
-              <span className="text-primary-500 dark:text-primary-400">
-                <Icon name="dots-horizontal" className="w-5 h-5" />
-              </span>
+              <Icon name="dots-horizontal" className="w-5 h-5" />
               {t('common.more')}
-              <Icon name="chevron-right" className="w-4 h-4 ml-auto text-gray-400" />
             </button>
           </div>
         </>

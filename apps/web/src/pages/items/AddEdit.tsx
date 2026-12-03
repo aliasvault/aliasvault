@@ -1,5 +1,5 @@
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
-import { fieldAppliesToType, FieldKey, getFieldConfigForType, getOptionalFieldsForItemType, getSystemField, getSystemFieldsForItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp } from '@aliasvault/models/vault';
+import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getOptionalFieldsForItemType, getSystemField, getSystemFieldsForItemType, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition, type FieldCategory } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -212,6 +212,10 @@ const ItemAddEditForm: React.FC = () => {
           navigate('/items', { replace: true });
           return;
         }
+        if (isUnknownItemType(item.ItemType)) {
+          navigate(itemRoute(ref), { replace: true });
+          return;
+        }
         const totpCodes = client.items.getTotpCodesForItem(ref);
         const attachments = client.items.getAttachmentsForItem(ref);
         const passkeys = client.passkeys.getByItemId(ref);
@@ -250,8 +254,8 @@ const ItemAddEditForm: React.FC = () => {
       if (url) {
         created = setFieldValue(created, FieldKey.LoginUrl, url);
       }
-      if (type && Object.values(ItemTypes).includes(type as ItemType)) {
-        created = await handleItemTypeChange(created, type as ItemType);
+      if (isItemType(type)) {
+        created = await handleItemTypeChange(created, type);
       }
       originalTotpCodeIds.current = [];
       originalAttachmentIds.current = [];
@@ -545,7 +549,7 @@ const ItemAddEditForm: React.FC = () => {
                     </div>
                     {shouldShowField(FieldKey.LoginUrl) && (
                       <div className="col-span-6 sm:col-span-3">
-                        <MultiValueFormRow id="service-url" label={t('fieldLabels.login.url')} values={getFieldValues(edit, FieldKey.LoginUrl)} onChange={values => update(current => setFieldValues(current, FieldKey.LoginUrl, values))} placeholder={SERVICE_URL_PLACEHOLDER} addLabel={t('itemTypes.fieldTypes.url')} />
+                        <MultiValueFormRow id="service-url" label={t('fieldLabels.websiteUrl')} values={getFieldValues(edit, FieldKey.LoginUrl)} onChange={values => update(current => setFieldValues(current, FieldKey.LoginUrl, values))} placeholder={SERVICE_URL_PLACEHOLDER} addLabel={t('itemTypes.fieldTypes.url')} />
                       </div>
                     )}
                   </div>
@@ -659,10 +663,10 @@ const ItemAddEditForm: React.FC = () => {
                         </button>
                       </SectionTitle>
                       <div className="grid gap-4">
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasFirstName, 'first-name', t('fieldLabels.alias.first_name'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasLastName, 'last-name', t('fieldLabels.alias.last_name'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasGender, 'gender', t('fieldLabels.alias.gender'))}</div>
-                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasBirthdate, 'birthdate', t('fieldLabels.alias.birthdate'))}</div>
+                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasFirstName, 'first-name', t('fieldLabels.firstName'))}</div>
+                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasLastName, 'last-name', t('fieldLabels.lastName'))}</div>
+                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasGender, 'gender', t('fieldLabels.gender'))}</div>
+                        <div className="col-span-6 sm:col-span-3">{textField(FieldKey.AliasBirthdate, 'birthdate', t('fieldLabels.birthDate'))}</div>
                       </div>
                     </Card>
                   </div>
@@ -671,14 +675,14 @@ const ItemAddEditForm: React.FC = () => {
                 {edit.ItemType === ItemTypes.CreditCard && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">
                     <Section title={t('items.view.cardSection')}>
-                      <div className="col-span-6">{textField(FieldKey.CardCardholderName, 'cardholder-name', t('fieldLabels.card.cardholder_name'))}</div>
-                      <div className="col-span-6">{secretField(FieldKey.CardNumber, 'card-number', t('fieldLabels.card.number'))}</div>
-                      <div className="col-span-3">{textField(FieldKey.CardExpiryMonth, 'expiry-month', t('fieldLabels.card.expiry_month'), 'MM')}</div>
-                      <div className="col-span-3">{textField(FieldKey.CardExpiryYear, 'expiry-year', t('fieldLabels.card.expiry_year'), 'YYYY')}</div>
-                      <div className="col-span-6 sm:col-span-3">{secretField(FieldKey.CardCvv, 'cvv', t('fieldLabels.card.cvv'))}</div>
+                      <div className="col-span-6">{textField(FieldKey.CardCardholderName, 'cardholder-name', t('fieldLabels.cardholderName'))}</div>
+                      <div className="col-span-6">{secretField(FieldKey.CardNumber, 'card-number', t('fieldLabels.cardNumber'))}</div>
+                      <div className="col-span-3">{textField(FieldKey.CardExpiryMonth, 'expiry-month', t('fieldLabels.expiryMonth'), 'MM')}</div>
+                      <div className="col-span-3">{textField(FieldKey.CardExpiryYear, 'expiry-year', t('fieldLabels.expiryYear'), 'YYYY')}</div>
+                      <div className="col-span-6 sm:col-span-3">{secretField(FieldKey.CardCvv, 'cvv', t('fieldLabels.cvv'))}</div>
                       {shouldShowField(FieldKey.CardPin) && (
                         <div className="col-span-6 sm:col-span-3 relative">
-                          {secretField(FieldKey.CardPin, 'pin', t('fieldLabels.card.pin'))}
+                          {secretField(FieldKey.CardPin, 'pin', t('fieldLabels.pin'))}
                           {canRemoveField(FieldKey.CardPin) && (
                             <button type="button" onClick={() => removeOptionalField(FieldKey.CardPin)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
                               <Icon name="x" className="w-4 h-4" />
