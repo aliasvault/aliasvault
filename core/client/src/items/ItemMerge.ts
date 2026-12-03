@@ -1,4 +1,4 @@
-import { FieldKey, FieldTypes, ItemTypes, getSystemField } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes, ItemTypes, getSystemField, isItemType } from '@aliasvault/models/vault';
 
 import type { Item, ItemField, ItemType } from '@aliasvault/models/vault';
 
@@ -162,7 +162,18 @@ function sameFile(a: MergeAttachment, b: MergeAttachment): boolean {
  * @returns The merged type
  */
 function mergedType(target: ItemType, source: ItemType): ItemType | null {
-  if (target === source || source === ItemTypes.Note) {
+  // A type this client does not know (outdated client) is read-only on purpose to prevent potential data loss.
+  if (!isItemType(target) || !isItemType(source)) {
+    return null;
+  }
+  if (target === source) {
+    return target;
+  }
+  // Only allow merging identities with other identities.
+  if (target === ItemTypes.Identity || source === ItemTypes.Identity) {
+    return null;
+  }
+  if (source === ItemTypes.Note) {
     return target;
   }
   if (target === ItemTypes.Note) {
