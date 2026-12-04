@@ -17,6 +17,7 @@ import ContextMenu, { MenuItem } from '@/entrypoints/popup/components/ContextMen
 import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import AddFieldButton from '@/entrypoints/popup/components/Forms/AddFieldButton';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
+import DateField from '@/entrypoints/popup/components/Forms/DateField';
 import DraggableCustomFieldsList, { type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
 import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/entrypoints/popup/components/Forms/EmailDomainField';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
@@ -24,6 +25,7 @@ import FormSection from '@/entrypoints/popup/components/Forms/FormSection';
 import HiddenField from '@/entrypoints/popup/components/Forms/HiddenField';
 import MultiValueField from '@/entrypoints/popup/components/Forms/MultiValueField';
 import PasswordField from '@/entrypoints/popup/components/Forms/PasswordField';
+import SelectField from '@/entrypoints/popup/components/Forms/SelectField';
 import UsernameField from '@/entrypoints/popup/components/Forms/UsernameField';
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
@@ -1150,7 +1152,15 @@ const ItemAddEdit: React.FC = () => {
       );
     };
 
+    const options = getSystemField(fieldKey)?.Options;
+    if (options) {
+      return wrapWithRemoveButton(<SelectField id={fieldKey} label={label} value={stringValue} options={options} onChange={next => handleFieldChange(fieldKey, next)} />);
+    }
+
     switch (fieldType) {
+      case FieldTypes.Date:
+        return wrapWithRemoveButton(<DateField id={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} />);
+
       case FieldTypes.Password:
         return wrapWithRemoveButton(
           <PasswordField
@@ -1218,7 +1228,6 @@ const ItemAddEdit: React.FC = () => {
       case FieldTypes.URL:
       case FieldTypes.Phone:
       case FieldTypes.Number:
-      case FieldTypes.Date:
       case FieldTypes.Text:
       default:
         // Use UsernameField with a regenerate button for login.username
