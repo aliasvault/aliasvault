@@ -1,3 +1,4 @@
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -10,6 +11,7 @@ import FieldHistoryModal from '@/components/items/FieldHistoryModal';
 import FormLabel from '@/components/shared/FormLabel';
 import Icon from '@/components/shared/Icon';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 
@@ -70,6 +72,7 @@ const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
 const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false, hideLabel = false }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const label = useFieldLabel(field);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyCount, setHistoryCount] = useState(0);
@@ -103,6 +106,8 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
    * The field body by type.
    */
   const renderField = (): React.ReactNode => {
+    const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, field.Value);
+    const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(field.Value) : field.Value;
     switch (field.FieldType) {
       case FieldTypes.Password:
       case FieldTypes.Hidden:
@@ -137,7 +142,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
         return (
           <div className={widthClass}>
             {labelElement}
-            <CopyPasteFormRow id={fieldId} label="" value={field.Value} item={item} />
+            <CopyPasteFormRow id={fieldId} label="" value={displayValue} item={item} />
           </div>
         );
     }
