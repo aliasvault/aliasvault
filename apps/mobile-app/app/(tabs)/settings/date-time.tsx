@@ -47,7 +47,7 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
   }, [dbContext.sqliteClient, executeVaultMutation, refresh]);
 
   const today = new Date();
-  const datePlaceholder = t('items.birthDatePlaceholder');
+  const datePlaceholder = t('common.datePlaceholder');
 
   /**
    * The example time of a time format.

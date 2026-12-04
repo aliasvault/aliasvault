@@ -62,7 +62,7 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
     setTyped(null);
   }
 
-  const placeholder = formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder'));
+  const placeholder = formatDatePlaceholder(displayFormat.dateFormat, t('common.datePlaceholder'));
   const accessibilityLabel = label || t('itemTypes.fieldTypes.date');
 
   /**

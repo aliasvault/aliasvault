@@ -309,10 +309,14 @@ export function normalizeDateValue(value: string | undefined, dateFormat: DateFo
 
 /**
  * The placeholder of a date field in a date format, with the letters of the translated YYYY-MM-DD placeholder (such as JJJJ-MM-DD).
+ * Uses the English letters when the translation does not start with the year.
  */
 export function formatDatePlaceholder(dateFormat: DateFormat, isoPlaceholder: string): string {
-  const letters = isoPlaceholder.split('-');
-  return letters.length === 3 ? writeDate(letters[0], letters[1], letters[2], dateFormat) : dateFormat;
+  const letters = isoPlaceholder.split(/[-/. ]+/).filter(part => part !== '');
+  if (letters.length !== 3 || letters[0].length < Math.max(letters[1].length, letters[2].length)) {
+    return dateFormat;
+  }
+  return writeDate(letters[0], letters[1], letters[2], dateFormat);
 }
 
 /**
