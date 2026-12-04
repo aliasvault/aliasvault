@@ -4,6 +4,7 @@ import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkIt
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
+import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
@@ -27,7 +28,6 @@ import ItemCard from '@/entrypoints/popup/components/Items/ItemCard';
 import ItemFilterDropdown from '@/entrypoints/popup/components/Items/ItemFilterDropdown';
 import ItemSelectionBar from '@/entrypoints/popup/components/Items/ItemSelectionBar';
 import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmptyState';
-import { ITEM_TYPE_OPTIONS } from '@/entrypoints/popup/components/Items/ItemTypeSelector';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import { SelectionMenuItem } from '@/entrypoints/popup/components/SelectionBar';
@@ -627,9 +627,9 @@ const ItemsList: React.FC = () => {
       default:
         // Check if it's an item type filter
         if (isItemTypeFilter(filterType)) {
-          const itemTypeOption = ITEM_TYPE_OPTIONS.find(opt => opt.type === filterType);
-          if (itemTypeOption) {
-            return t(itemTypeOption.titleKey);
+          const titleKey = itemTypeTitleKey(filterType);
+          if (titleKey) {
+            return t(titleKey);
           }
         }
         if (currentFolderId && currentFolderName) {

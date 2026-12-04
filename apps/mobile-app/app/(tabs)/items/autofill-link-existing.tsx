@@ -2,9 +2,9 @@ import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import {
   FieldKey,
   FieldTypes,
-  ItemTypes,
   getFieldValue,
   getFieldValues,
+  itemTypeHasWebsiteUrl,
 } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -63,7 +63,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
   const [isSaving, setIsSaving] = useState(false);
 
   /**
-   * Load the Login and Alias items from the local vault, the two types that carry a login URL.
+   * Load the items from the local vault whose type has a website URL.
    */
   useEffect(() => {
     /**
@@ -72,7 +72,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
     const load = async (): Promise<void> => {
       try {
         const all = await dbContext.sqliteClient!.items.getAll();
-        const logins = all.filter(item => item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias);
+        const logins = all.filter(item => itemTypeHasWebsiteUrl(item.ItemType));
         setItems(logins);
       } catch (err) {
         console.error('Error loading items for autofill link flow:', err);

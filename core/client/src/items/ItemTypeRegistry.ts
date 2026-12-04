@@ -1,3 +1,4 @@
+import { ItemTypeColors } from '@aliasvault/models/colors';
 import { FieldKey, ItemTypes, getFieldValue, isItemType, itemTypeHasWebsiteUrl } from '@aliasvault/models/vault';
 
 import type { TranslationKey } from '@aliasvault/i18n';
@@ -15,6 +16,8 @@ type ShownItem = Pick<Item, 'ItemType' | 'Fields'>;
 export type ItemTypeInfo = {
   type: ItemType;
   icon: UiIconName;
+  /** The type's color (`#rrggbb`), for its icon tile in the list of item types to create. */
+  color: string;
   /** Translation key of the type's name. */
   titleKey: TranslationKey;
   /** Translation key of the one-line explanation in the list of all types. */
@@ -96,6 +99,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
   [ItemTypes.Login]: {
     type: ItemTypes.Login,
     icon: 'key',
+    color: ItemTypeColors.login,
     titleKey: 'itemTypes.login.title',
     descriptionKey: 'itemTypes.login.description',
     addNewKey: 'itemTypes.login.addNew',
@@ -107,6 +111,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
   [ItemTypes.Alias]: {
     type: ItemTypes.Alias,
     icon: 'user',
+    color: ItemTypeColors.alias,
     titleKey: 'itemTypes.alias.title',
     descriptionKey: 'itemTypes.alias.description',
     addNewKey: 'itemTypes.alias.addNew',
@@ -118,6 +123,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
   [ItemTypes.CreditCard]: {
     type: ItemTypes.CreditCard,
     icon: 'credit-card',
+    color: ItemTypeColors.creditCard,
     titleKey: 'itemTypes.creditCard.title',
     descriptionKey: 'itemTypes.creditCard.description',
     addNewKey: 'itemTypes.creditCard.addNew',
@@ -129,6 +135,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
   [ItemTypes.Note]: {
     type: ItemTypes.Note,
     icon: 'document-text',
+    color: ItemTypeColors.note,
     titleKey: 'itemTypes.note.title',
     descriptionKey: 'itemTypes.note.description',
     addNewKey: 'itemTypes.note.addNew',
@@ -140,6 +147,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
   [ItemTypes.Identity]: {
     type: ItemTypes.Identity,
     icon: 'identification',
+    color: ItemTypeColors.identity,
     titleKey: 'itemTypes.identity.title',
     descriptionKey: 'itemTypes.identity.description',
     addNewKey: 'itemTypes.identity.addNew',

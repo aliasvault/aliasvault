@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { PRIMARY_ITEM_TYPES, SECONDARY_ITEM_TYPES, type ItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import type { ItemType } from '@aliasvault/models/vault';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { PRIMARY_ITEM_TYPE_OPTIONS, SECONDARY_ITEM_TYPE_OPTIONS, type ItemTypeOption } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
 
@@ -143,7 +143,7 @@ export function ItemTypePickerScreen(): React.ReactNode {
   /**
    * A group of item types with inset separators, as in the settings screen; iOS rows have a chevron, Android rows a ripple.
    */
-  const renderGroup = (options: ItemTypeOption[]): React.ReactNode => (
+  const renderGroup = (options: readonly ItemTypeInfo[]): React.ReactNode => (
     <View style={styles.group}>
       {options.map((option, index) => (
         <React.Fragment key={option.type}>
@@ -180,8 +180,8 @@ export function ItemTypePickerScreen(): React.ReactNode {
       </View>
       {/* Nested scrolling lets the Android bottom sheet scroll the list back up before it drags the sheet down. */}
       <ScrollView style={styles.list} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="never" alwaysBounceVertical={false} nestedScrollEnabled>
-        {renderGroup(PRIMARY_ITEM_TYPE_OPTIONS)}
-        {renderGroup(SECONDARY_ITEM_TYPE_OPTIONS)}
+        {renderGroup(PRIMARY_ITEM_TYPES)}
+        {renderGroup(SECONDARY_ITEM_TYPES)}
       </ScrollView>
     </View>
   );

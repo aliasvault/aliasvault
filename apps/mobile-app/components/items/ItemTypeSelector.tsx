@@ -3,12 +3,12 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet, Modal, TouchableWithoutFeedback, TouchableOpacity } from 'react-native';
 
+import { ITEM_TYPES, getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import type { ItemType } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';
-import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -29,7 +29,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   const colors = useColors();
   const [showDropdown, setShowDropdown] = useState(false);
 
-  const selectedTypeOption = ITEM_TYPE_OPTIONS.find(opt => opt.type === selectedType);
+  const selectedTypeOption = getItemTypeInfo(selectedType);
 
   const styles = StyleSheet.create({
     checkIcon: {
@@ -154,12 +154,12 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
           <View style={styles.modalContainer}>
             <TouchableWithoutFeedback>
               <View style={styles.modalContent}>
-                {ITEM_TYPE_OPTIONS.map((option, index) => (
+                {ITEM_TYPES.map((option, index) => (
                   <TouchableOpacity
                     key={option.type}
                     style={[
                       styles.optionButton,
-                      index === ITEM_TYPE_OPTIONS.length - 1 && { borderBottomWidth: 0 },
+                      index === ITEM_TYPES.length - 1 && { borderBottomWidth: 0 },
                     ]}
                     onPress={() => {
                       onTypeChange(option.type);

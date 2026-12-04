@@ -1,6 +1,6 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { otpAuthDisplayName, type OtpAuthUri } from '@aliasvault/client/items/OtpAuthUri';
-import { FieldKey, ItemTypes, createSystemField } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, createSystemField, itemTypeSupportsTotp } from '@aliasvault/models/vault';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,7 +68,7 @@ export function useTotpSetup(code: OtpAuthUri | null): TotpSetup {
   }, [code]);
 
   /**
-   * Load the Login and Alias items, the two types that carry a login.
+   * Load the items whose type can hold 2FA codes.
    */
   useEffect(() => {
     if (!code || !dbContext.dbAvailable) {
@@ -77,7 +77,7 @@ export function useTotpSetup(code: OtpAuthUri | null): TotpSetup {
 
     (async (): Promise<void> => {
       try {
-        setItems((await dbContext.sqliteClient!.items.getAll()).filter(item => item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias));
+        setItems((await dbContext.sqliteClient!.items.getAll()).filter(item => itemTypeSupportsTotp(item.ItemType)));
       } catch (err) {
         console.error('Error loading items for 2FA setup:', err);
       }

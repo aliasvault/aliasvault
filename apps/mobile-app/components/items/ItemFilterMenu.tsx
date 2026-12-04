@@ -4,10 +4,10 @@ import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -193,7 +193,7 @@ export function ItemFilterMenu({
         <ThemedView style={styles.separator} />
 
         {/* Item type filters */}
-        {ITEM_TYPE_OPTIONS.map((option) => (
+        {ITEM_TYPES.map((option) => (
           <TouchableOpacity
             key={option.type}
             style={[styles.item, styles.itemWithIcon, isActive(option.type) && styles.itemActive]}

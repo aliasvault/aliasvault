@@ -2,7 +2,6 @@ import { PRIMARY_ITEM_TYPES, SECONDARY_ITEM_TYPES, type ItemTypeInfo } from '@al
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import ItemTypeIcon, { ITEM_TYPE_TILE_CLASSES } from '@/components/items/ItemTypeIcon';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 
@@ -22,11 +21,11 @@ const ItemTypePickerModal: React.FC<ItemTypePickerModalProps> = ({ onSelect, onC
   /**
    * One item type row.
    */
-  const renderType = ({ type, titleKey, descriptionKey }: ItemTypeInfo): React.ReactNode => (
+  const renderType = ({ type, icon, color, titleKey, descriptionKey }: ItemTypeInfo): React.ReactNode => (
     <li key={type}>
       <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="group w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors">
-        <span className={`flex items-center justify-center w-9 h-9 shrink-0 rounded-lg ${ITEM_TYPE_TILE_CLASSES[type]}`}>
-          <ItemTypeIcon itemType={type} className="w-5 h-5" />
+        <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-lg" style={{ backgroundColor: `${color}26`, color }}>
+          <Icon name={icon} className="w-5 h-5" />
         </span>
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-gray-900 dark:text-white">{t(titleKey)}</span>

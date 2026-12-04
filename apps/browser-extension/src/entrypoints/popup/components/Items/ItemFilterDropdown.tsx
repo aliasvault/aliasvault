@@ -1,10 +1,10 @@
 import { ItemFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FolderIcon from '@/entrypoints/popup/components/Folders/FolderIcon';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
-import { ITEM_TYPE_OPTIONS } from '@/entrypoints/popup/components/Items/ItemTypeSelector';
 
 /**
  * Filter selection that includes the dedicated "deleted" page as an option too.
@@ -123,7 +123,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
                 )}
               </div>
               <div className="border-t border-gray-200 dark:border-gray-700" />
-              {ITEM_TYPE_OPTIONS.map((option) => {
+              {ITEM_TYPES.map((option) => {
                 const selected = isItemTypeFilter(activeFilter as ItemFilterType) && activeFilter === option.type;
                 return (
                   <button
@@ -132,7 +132,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
                     className={`${itemRowClass(selected)} flex items-center gap-2`}
                   >
                     <span className={selected ? 'text-primary-500 dark:text-primary-400' : 'text-gray-400 dark:text-gray-500'}>
-                      {option.iconSvg}
+                      <Icon name={option.icon} className="w-5 h-5" />
                     </span>
                     {t(option.titleKey)}
                   </button>
