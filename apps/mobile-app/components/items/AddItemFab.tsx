@@ -2,7 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { BlurView } from 'expo-blur';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, BackHandler, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
+import { Animated, Easing, Modal, Platform, Pressable, StatusBar, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 
 import type { UiIconName } from '@aliasvault/models/icons';
 import type { ItemType } from '@aliasvault/models/vault';
@@ -12,8 +12,8 @@ import { useColorScheme, useColors } from '@/hooks/useColorScheme';
 import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
 import { useToastVisible } from '@/hooks/useToastVisible';
 
+import { ModalBackdrop } from '@/components/common/ModalBackdrop';
 import { PRIMARY_ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
-import { ItemTypePickerModal } from '@/components/items/ItemTypePickerModal';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -33,17 +33,27 @@ type MenuRow = {
   icon: UiIconName;
   testID: string;
   onPress: () => void;
+  muted?: boolean;
+};
+
+/**
+ * A position in the window.
+ */
+type Point = {
+  x: number;
+  y: number;
 };
 
 type AddItemFabProps = {
   onSelectType: (type: ItemType) => void;
+  onShowAllTypes: () => void;
   testID?: string;
 };
 
 /**
  * Floating action button that pops out the common item types, and "More" for the list of all types.
  */
-export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) => {
+export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, onShowAllTypes, testID }) => {
   const { t } = useTranslation();
   const colors = useColors();
   const colorScheme = useColorScheme();
@@ -65,33 +75,39 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
   }, [isToastVisible, toastOffset]);
 
   const [isMounted, setIsMounted] = useState(false);
-  const [showAllTypes, setShowAllTypes] = useState(false);
-  /** The type picked in the list of all types, opened once that list has closed; iOS drops a screen presented while a modal is still closing. */
-  const pickedTypeRef = useRef<ItemType | null>(null);
-  const [backdropOffset, setBackdropOffset] = useState<{ left: number; top: number } | null>(null);
+  const [backdropOffset, setBackdropOffset] = useState<Point | null>(null);
+  // Android: where the button sits in the window, and where the modal sits, to draw a copy of the button in the modal.
+  const [fabWindowPosition, setFabWindowPosition] = useState<Point | null>(null);
+  const [modalOrigin, setModalOrigin] = useState<Point | null>(null);
   const rootRef = useRef<ViewInstance>(null);
+  const fabHostRef = useRef<ViewInstance>(null);
+  const modalRootRef = useRef<ViewInstance>(null);
   const isOpenRef = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
   const rowProgress = useRef(Array.from({ length: PRIMARY_ITEM_TYPE_OPTIONS.length + 1 }, () => new Animated.Value(0))).current;
 
   /**
-   * Measure where this component sits in the window so the backdrop can cover the
+   * Measure where this component sits in the window so the iOS backdrop can cover the
    * full screen, including the padding of the screen container it is rendered in.
    */
   const measureBackdrop = useCallback((): void => {
     rootRef.current?.measureInWindow((x, y) => {
-      setBackdropOffset({ left: -x, top: -y });
+      setBackdropOffset({ x: -x, y: -y });
     });
   }, []);
 
   /**
-   * Open the menu, unfurling the rows outwards from the button.
+   * Measure where the Android modal sits in the window, to place the button copy over the real button.
    */
-  const open = useCallback((): void => {
-    isOpenRef.current = true;
-    setIsMounted(true);
-    HapticsUtility.impact();
+  const measureModalOrigin = useCallback((): void => {
+    modalRootRef.current?.measureInWindow((x, y) => setModalOrigin({ x, y }));
+  }, []);
 
+  /**
+   * Mount the menu and unfurl the rows outwards from the button.
+   */
+  const show = useCallback((): void => {
+    setIsMounted(true);
     Animated.parallel([
       Animated.timing(progress, {
         toValue: 1,
@@ -114,6 +130,22 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
   }, [progress, rowProgress]);
 
   /**
+   * Open the menu; on Android after measuring the button, which the modal draws a copy of.
+   */
+  const open = useCallback((): void => {
+    isOpenRef.current = true;
+    HapticsUtility.impact();
+    if (Platform.OS === 'android') {
+      fabHostRef.current?.measureInWindow((x, y) => {
+        setFabWindowPosition({ x, y });
+        show();
+      });
+      return;
+    }
+    show();
+  }, [show]);
+
+  /**
    * Close the menu and unmount it once the exit animation has finished.
    */
   const close = useCallback((): void => {
@@ -134,28 +166,10 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     ]).start(() => {
       if (!isOpenRef.current) {
         setIsMounted(false);
+        setModalOrigin(null);
       }
     });
   }, [progress, rowProgress]);
-
-  /**
-   * Let the Android back button dismiss the menu instead of leaving the screen.
-   */
-  useEffect(() => {
-    if (Platform.OS !== 'android' || !isMounted) {
-      return;
-    }
-
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!isOpenRef.current) {
-        return false;
-      }
-      close();
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [isMounted, close]);
 
   /**
    * Close the menu and report the picked type to the parent screen.
@@ -170,30 +184,8 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
    */
   const openAllTypes = useCallback((): void => {
     close();
-    setShowAllTypes(true);
-  }, [close]);
-
-  /**
-   * Open the type picked in the list of all types, once.
-   */
-  const openPickedType = useCallback((): void => {
-    const type = pickedTypeRef.current;
-    pickedTypeRef.current = null;
-    if (type) {
-      onSelectType(type);
-    }
-  }, [onSelectType]);
-
-  /**
-   * Close the list of all types and open the picked type; iOS waits for the list to finish closing.
-   */
-  const pickType = useCallback((type: ItemType): void => {
-    pickedTypeRef.current = type;
-    setShowAllTypes(false);
-    if (Platform.OS !== 'ios') {
-      openPickedType();
-    }
-  }, [openPickedType]);
+    onShowAllTypes();
+  }, [close, onShowAllTypes]);
 
   /**
    * Toggle the menu open or closed.
@@ -214,13 +206,10 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     },
     backdropBox: {
       height: windowHeight,
-      left: backdropOffset?.left ?? 0,
+      left: backdropOffset?.x ?? 0,
       position: 'absolute',
-      top: backdropOffset?.top ?? 0,
+      top: backdropOffset?.y ?? 0,
       width: windowWidth,
-    },
-    scrim: {
-      backgroundColor: Platform.OS === 'ios' ? 'transparent' : 'rgba(0, 0, 0, 0.3)',
     },
     fabHost: {
       bottom: fabBottom,
@@ -257,6 +246,14 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
       right: 16,
       zIndex: 1000,
     },
+    /* Android: the column the pills stack in, from the top of the modal down to just above the button. */
+    pillColumn: {
+      alignItems: 'flex-end',
+      justifyContent: 'flex-end',
+      left: 0,
+      position: 'absolute',
+      top: 0,
+    },
     /* Android: separate pills stacked above the button. */
     pill: {
       alignItems: 'center',
@@ -267,6 +264,7 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
       elevation: 3,
       flexDirection: 'row',
       gap: 10,
+      overflow: 'hidden',
       paddingHorizontal: 16,
       paddingVertical: 12,
     },
@@ -312,6 +310,9 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
       height: StyleSheet.hairlineWidth,
       marginLeft: 16,
     },
+    mutedText: {
+      color: colors.textMuted,
+    },
   });
 
   const rotate = progress.interpolate({
@@ -326,7 +327,14 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
     testID: `add-item-type-${option.type}`,
     onPress: () => handleSelect(option.type),
   }));
-  rows.push({ key: 'more', label: t('common.more'), icon: 'dots-horizontal', testID: 'add-item-type-more', onPress: openAllTypes });
+  rows.push({ key: 'more', label: t('common.more'), icon: 'dots-horizontal', testID: 'add-item-type-more', onPress: openAllTypes, muted: true });
+
+  /* The native button routes a tap to the child under the finger; the icon must not take it. */
+  const fabIcon = (
+    <Animated.View style={{ transform: [{ rotate }] }} pointerEvents="none">
+      <MaterialIcons name="add" style={styles.fabIcon} />
+    </Animated.View>
+  );
 
   /**
    * Render the Android FAB menu: one pill per row, staggered out of the button.
@@ -355,15 +363,10 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
         },
       ]}
     >
-      <RobustPressable
-        style={styles.pill}
-        onPress={row.onPress}
-        hitSlop={0}
-        testID={row.testID}
-      >
-        <UiIcon name={row.icon} size={20} color={colors.primary} />
-        <ThemedText style={styles.pillText}>{row.label}</ThemedText>
-      </RobustPressable>
+      <Pressable style={styles.pill} onPress={row.onPress} android_ripple={{ color: colors.accentBorder }} accessibilityRole="button" testID={row.testID}>
+        <UiIcon name={row.icon} size={20} color={row.muted ? colors.textMuted : colors.primary} />
+        <ThemedText style={[styles.pillText, row.muted && styles.mutedText]}>{row.label}</ThemedText>
+      </Pressable>
     </Animated.View>
   ));
 
@@ -409,13 +412,56 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
               hitSlop={0}
               testID={row.testID}
             >
-              <ThemedText style={styles.cardRowText}>{row.label}</ThemedText>
-              <UiIcon name={row.icon} size={20} color={colors.primary} />
+              <ThemedText style={[styles.cardRowText, row.muted && styles.mutedText]}>{row.label}</ThemedText>
+              <UiIcon name={row.icon} size={20} color={row.muted ? colors.textMuted : colors.primary} />
             </RobustPressable>
           </View>
         ))}
       </View>
     </Animated.View>
+  );
+
+  /**
+   * Render the iOS menu in the screen: a blurred backdrop over the content, and the card above the button.
+   */
+  const renderIosMenu = (): React.ReactNode => (
+    <>
+      <Animated.View style={[styles.backdropBox, { opacity: progress }]}>
+        <BlurView intensity={18} tint={colorScheme === 'dark' ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+      <Pressable style={styles.backdropBox} onPress={close} accessibilityLabel={t('common.close')} />
+      <Animated.View style={[styles.menu, { transform: [{ translateY: toastOffset }] }]} pointerEvents="box-none">
+        {renderCard()}
+      </Animated.View>
+    </>
+  );
+
+  // The button's position in the modal, once both the button and the modal are measured.
+  const fabInModal = fabWindowPosition && modalOrigin ? { x: fabWindowPosition.x - modalOrigin.x, y: fabWindowPosition.y - modalOrigin.y } : null;
+
+  /**
+   * Render the Android menu in a modal over the whole screen: the shared modal backdrop, the pills, and a copy of the button that closes the menu.
+   */
+  const renderAndroidMenu = (): React.ReactNode => (
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
+      <StatusBar barStyle="light-content" />
+      <View ref={modalRootRef} style={StyleSheet.absoluteFill} onLayout={measureModalOrigin}>
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]} pointerEvents="none">
+          <ModalBackdrop />
+        </Animated.View>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t('common.close')} />
+        {fabInModal && (
+          <>
+            <View style={[styles.pillColumn, { width: fabInModal.x + FAB_SIZE, height: fabInModal.y - MENU_GAP }]} pointerEvents="box-none">
+              {renderPills()}
+            </View>
+            <Pressable style={[styles.fab, { position: 'absolute', left: fabInModal.x, top: fabInModal.y }]} onPress={close} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+              {fabIcon}
+            </Pressable>
+          </>
+        )}
+      </View>
+    </Modal>
   );
 
   return (
@@ -425,43 +471,17 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, testID }) 
       onLayout={measureBackdrop}
       pointerEvents="box-none"
     >
-      {isMounted && (
-        <>
-          <Animated.View style={[styles.backdropBox, styles.scrim, { opacity: progress }]}>
-            {Platform.OS === 'ios' && (
-              <BlurView
-                intensity={18}
-                tint={colorScheme === 'dark' ? 'dark' : 'light'}
-                style={StyleSheet.absoluteFill}
-              />
-            )}
-          </Animated.View>
-          <Pressable
-            style={styles.backdropBox}
-            onPress={close}
-            accessibilityLabel={t('common.close')}
-          />
-
-          <Animated.View style={[styles.menu, { transform: [{ translateY: toastOffset }] }]} pointerEvents="box-none">
-            {Platform.OS === 'ios' ? renderCard() : renderPills()}
-          </Animated.View>
-        </>
-      )}
+      {isMounted && (Platform.OS === 'ios' ? renderIosMenu() : renderAndroidMenu())}
 
       {/*
         * The gesture handler button leaves Android's native touch unclaimed, so a tap would also reach native views below it
         * (the item row menu button). The host claims it; hitSlop stays 0 so the button never reacts outside the host.
         */}
-      <Animated.View style={[styles.fabHost, { transform: [{ translateY: toastOffset }] }]} collapsable={false}>
+      <Animated.View ref={fabHostRef} style={[styles.fabHost, { transform: [{ translateY: toastOffset }] }]} collapsable={false}>
         <RobustPressable style={styles.fab} onPress={handleFabPress} hitSlop={0} testID={testID}>
-          {/* The native button routes a tap to the child under the finger; the icon must not take it. */}
-          <Animated.View style={{ transform: [{ rotate }] }} pointerEvents="none">
-            <MaterialIcons name="add" style={styles.fabIcon} />
-          </Animated.View>
+          {fabIcon}
         </RobustPressable>
       </Animated.View>
-
-      <ItemTypePickerModal isOpen={showAllTypes} onClose={() => setShowAllTypes(false)} onSelect={pickType} onDismiss={openPickedType} />
     </View>
   );
 };

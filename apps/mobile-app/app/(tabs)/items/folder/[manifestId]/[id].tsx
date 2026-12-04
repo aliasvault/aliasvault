@@ -508,9 +508,16 @@ export default function FolderViewScreen(): React.ReactNode {
    */
   const handleAddItem = useCallback((itemType: ItemType) => {
     navigate(() => {
-      router.push(`/(tabs)/items/add?folderId=${folderRef.Id}&folderManifestId=${encodeURIComponent(folderRef.ManifestId)}&itemType=${itemType}` as '/(tabs)/items/add');
+      router.push({ pathname: '/(tabs)/items/add', params: { folderId: folderRef.Id, folderManifestId: folderRef.ManifestId, itemType } });
       HapticsUtility.impact();
     });
+  }, [folderRef, router, navigate]);
+
+  /**
+   * Open the list of all item types, for an item in this folder.
+   */
+  const handleShowAllTypes = useCallback(() => {
+    navigate(() => router.push({ pathname: '/(tabs)/items/add-type', params: { folderId: folderRef.Id, folderManifestId: folderRef.ManifestId } }));
   }, [folderRef, router, navigate]);
 
   /**
@@ -1081,7 +1088,7 @@ export default function FolderViewScreen(): React.ReactNode {
           }}
         />
       ) : (
-        <AddItemFab onSelectType={handleAddItem} />
+        <AddItemFab onSelectType={handleAddItem} onShowAllTypes={handleShowAllTypes} />
       )}
 
       {/* Filter menu overlay */}

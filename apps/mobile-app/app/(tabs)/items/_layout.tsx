@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
+import { useColors } from '@/hooks/useColorScheme';
 import type { PrimaryRoute } from '@/hooks/usePaneStack';
 import { useIsTwoPaneEnabled, useIsTwoPaneWindow, type ScreenParams } from '@/hooks/useTwoPane';
 
@@ -19,6 +20,7 @@ import { TwoPaneLayout, twoPaneScreenLayout, usePrimaryRouteOptions } from '@/co
  */
 export default function ItemsLayout(): React.ReactNode {
   const { t } = useTranslation();
+  const colors = useColors();
   const folderTitle = useCallback((params: ScreenParams): string => params.name || t('items.folders.folder'), [t]);
   // Folders show on the primary pane of a two-pane layout, on its own stack.
   const primaryRoutes = useMemo((): Record<string, PrimaryRoute> => ({ 'folder/[manifestId]/[id]': { screen: FolderViewScreen, title: folderTitle, headerTitle: FolderRouteTitle } }), [folderTitle]);
@@ -75,6 +77,18 @@ export default function ItemsLayout(): React.ReactNode {
               title: t('items.addItem'),
               presentation: Platform.OS === 'ios' ? 'modal' : 'card',
               ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
+            name="add-type"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: 'fitToContents',
+              // iOS shows its native grabber; Android has none, so the screen draws a Material drag handle and the sheet gets the Material corner radius.
+              sheetGrabberVisible: true,
+              sheetCornerRadius: Platform.OS === 'android' ? 28 : undefined,
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.modalSurface },
             }}
           />
           <Stack.Screen
