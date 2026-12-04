@@ -1,5 +1,5 @@
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
-import { FieldCategories, FieldTypes, ItemTypes, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, FieldTypes, ItemTypes, getFieldValue, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import { groupFieldsByCategory } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -132,6 +132,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
   // Group fields by category for organized display (excluding URLs)
   const groupedFields = groupFieldsByCategory(itemWithoutUrls);
   const showPasskeys = itemTypeSupportsPasskeys(item.ItemType) && !!item.HasPasskey;
+  const email = getFieldValue(item, FieldKey.LoginEmail);
 
   return (
     <div className="space-y-4">
@@ -183,13 +184,8 @@ const ItemDetails: React.FC = (): React.ReactElement => {
         <ReloadButton onClick={() => void refreshVault()} />
       </div>
 
-      {/* Email block with recent emails - only for Login and Alias types with email field */}
-      {(item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias) && ((): React.ReactNode => {
-        const emailField = item.Fields.find(f => f.FieldKey === 'login.email');
-        const emailValue = emailField?.Value;
-        const email = Array.isArray(emailValue) ? emailValue[0] : emailValue;
-        return email ? <EmailPreview email={email} manifestId={item.ManifestId} /> : null;
-      })()}
+      {/* Email block with recent emails */}
+      {email && <EmailPreview email={email} manifestId={item.ManifestId} />}
 
       {/* TOTP codes, shown at top */}
       {itemTypeSupportsTotp(item.ItemType) && (

@@ -1,35 +1,10 @@
-import { ITEM_TYPES, type ItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
-import { ItemTypes } from '@aliasvault/models/vault';
+import { ITEM_TYPES, getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 import type { ItemType } from '@aliasvault/models/vault';
-
-/**
- * The colored tile behind each type's icon in the list of item types to create, so the types are easy to tell apart.
- */
-const ITEM_TYPE_TILE_CLASSES: Record<ItemType, string> = {
-  [ItemTypes.Login]: 'bg-item-type-login/15 text-item-type-login',
-  [ItemTypes.Alias]: 'bg-item-type-alias/15 text-item-type-alias',
-  [ItemTypes.CreditCard]: 'bg-item-type-credit-card/15 text-item-type-credit-card',
-  [ItemTypes.Note]: 'bg-item-type-note/15 text-item-type-note',
-  [ItemTypes.Identity]: 'bg-item-type-identity/15 text-item-type-identity',
-};
-
-/**
- * Item type option: the shared type info plus its icon and icon tile classes.
- */
-type ItemTypeOption = ItemTypeInfo & {
-  iconSvg: React.ReactNode;
-  tileClass: string;
-};
-
-/**
- * All item types with their icons, in menu order.
- */
-const ITEM_TYPE_OPTIONS: ItemTypeOption[] = ITEM_TYPES.map(info => ({ ...info, iconSvg: <Icon name={info.icon} className="w-5 h-5" />, tileClass: ITEM_TYPE_TILE_CLASSES[info.type] }));
 
 type ItemTypeSelectorProps = {
   selectedType: ItemType;
@@ -49,7 +24,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const selectedTypeOption = ITEM_TYPE_OPTIONS.find(opt => opt.type === selectedType);
+  const selectedTypeInfo = getItemTypeInfo(selectedType);
 
   return (
     <div className="relative">
@@ -63,10 +38,10 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
         />
         <span className="relative flex items-center gap-2 min-w-0 pointer-events-none peer-hover:opacity-80 transition-opacity">
           <span className="shrink-0 text-primary-600 dark:text-primary-400">
-            {selectedTypeOption?.iconSvg}
+            {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-5 h-5" />}
           </span>
           <span className="text-primary-700 dark:text-primary-300 font-medium text-sm truncate">
-            {selectedTypeOption ? t(selectedTypeOption.titleKey) : ''}
+            {selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}
           </span>
         </span>
         <span className="relative flex-1 flex items-center justify-end gap-1 min-w-0 pointer-events-none peer-hover:opacity-80 transition-opacity">
@@ -85,7 +60,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
             onClick={() => onDropdownToggle(false)}
           />
           <div className="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg">
-            {ITEM_TYPE_OPTIONS.map((option) => (
+            {ITEM_TYPES.map((option) => (
               <button
                 key={option.type}
                 type="button"
@@ -98,7 +73,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
                 }`}
               >
                 <span className={selectedType === option.type ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}>
-                  {option.iconSvg}
+                  <Icon name={option.icon} className="w-5 h-5" />
                 </span>
                 <span className="font-medium text-sm">
                   {t(option.titleKey)}
@@ -116,5 +91,3 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 };
 
 export default ItemTypeSelector;
-export { ITEM_TYPE_OPTIONS };
-export type { ItemTypeOption };

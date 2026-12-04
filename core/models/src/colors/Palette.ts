@@ -21,7 +21,7 @@ export const PrimaryColors = {
 } as const;
 
 /**
- * The color of each item type in the list of item types to create, as used by the Tailwind `item-type-*` classes.
+ * The color of each item type in the list of item types to create, read through the `color` of the item type registry.
  */
 export const ItemTypeColors = {
   login: '#f49541',

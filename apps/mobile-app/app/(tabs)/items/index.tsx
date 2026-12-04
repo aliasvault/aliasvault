@@ -4,6 +4,7 @@ import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkIt
 import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
+import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -48,7 +49,6 @@ import { ItemFilterMenu } from '@/components/items/ItemFilterMenu';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
-import { ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -213,9 +213,9 @@ export function ItemsScreen(): React.ReactNode {
         return t('items.title');
       default:
         if (isItemTypeFilter(filterType)) {
-          const itemTypeOption = ITEM_TYPE_OPTIONS.find(opt => opt.type === filterType);
-          if (itemTypeOption) {
-            return t(itemTypeOption.titleKey);
+          const titleKey = itemTypeTitleKey(filterType);
+          if (titleKey) {
+            return t(titleKey);
           }
         }
         return t('items.title');

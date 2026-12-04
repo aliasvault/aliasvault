@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Modal, Platform, Pressable, StatusBar, StyleSheet, useWindowDimensions, View, type ViewInstance } from 'react-native';
 
+import { PRIMARY_ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 import type { UiIconName } from '@aliasvault/models/icons';
 import type { ItemType } from '@aliasvault/models/vault';
 import { HapticsUtility } from '@/utils/HapticsUtility';
@@ -13,7 +14,6 @@ import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
 import { useToastVisible } from '@/hooks/useToastVisible';
 
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';
-import { PRIMARY_ITEM_TYPE_OPTIONS } from '@/components/items/ItemTypeOptions';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -84,7 +84,7 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, onShowAllT
   const modalRootRef = useRef<ViewInstance>(null);
   const isOpenRef = useRef(false);
   const progress = useRef(new Animated.Value(0)).current;
-  const rowProgress = useRef(Array.from({ length: PRIMARY_ITEM_TYPE_OPTIONS.length + 1 }, () => new Animated.Value(0))).current;
+  const rowProgress = useRef(Array.from({ length: PRIMARY_ITEM_TYPES.length + 1 }, () => new Animated.Value(0))).current;
 
   /**
    * Measure where this component sits in the window so the iOS backdrop can cover the
@@ -320,7 +320,7 @@ export const AddItemFab: React.FC<AddItemFabProps> = ({ onSelectType, onShowAllT
     outputRange: ['0deg', '45deg'],
   });
 
-  const rows: MenuRow[] = PRIMARY_ITEM_TYPE_OPTIONS.map(option => ({
+  const rows: MenuRow[] = PRIMARY_ITEM_TYPES.map(option => ({
     key: option.type,
     label: t(option.titleKey),
     icon: option.icon,

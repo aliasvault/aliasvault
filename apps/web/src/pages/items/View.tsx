@@ -167,7 +167,6 @@ const ItemView: React.FC = () => {
     return <LoadingIndicator />;
   }
 
-  const isLoginLike = item.ItemType === ItemTypes.Login || item.ItemType === ItemTypes.Alias;
   const aliasFields = groupedFields[FieldCategories.Alias];
   const notesFields = groupedFields[FieldCategories.Notes];
   const customFields = groupedFields[FieldCategories.Custom];
@@ -283,7 +282,7 @@ const ItemView: React.FC = () => {
               </div>
             </Section>
 
-            {isLoginLike && emailAddress.length > 0 && <RecentEmails emailAddress={emailAddress} manifestId={item.ManifestId} />}
+            {emailAddress.length > 0 && <RecentEmails emailAddress={emailAddress} manifestId={item.ManifestId} />}
 
             {totpCodes.length > 0 && <TotpViewer totpCodes={totpCodes} item={item} />}
 

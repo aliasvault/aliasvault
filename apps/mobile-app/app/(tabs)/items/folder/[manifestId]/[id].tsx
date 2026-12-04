@@ -3,6 +3,7 @@ import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkIt
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
+import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
@@ -51,7 +52,7 @@ import { ItemCard } from '@/components/items/ItemCard';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
-import { ITEM_TYPE_OPTIONS, itemTypeIosImage } from '@/components/items/ItemTypeOptions';
+import { itemTypeIosImage } from '@/components/items/ItemTypeOptions';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -136,9 +137,9 @@ export default function FolderViewScreen(): React.ReactNode {
         return t('items.title');
       default:
         if (isItemTypeFilter(filterType)) {
-          const itemTypeOption = ITEM_TYPE_OPTIONS.find(opt => opt.type === filterType);
-          if (itemTypeOption) {
-            return t(itemTypeOption.titleKey);
+          const titleKey = itemTypeTitleKey(filterType);
+          if (titleKey) {
+            return t(titleKey);
           }
         }
         return t('items.title');
@@ -760,7 +761,7 @@ export default function FolderViewScreen(): React.ReactNode {
           <ThemedView style={styles.filterMenuSeparator} />
 
           {/* Item type filters */}
-          {ITEM_TYPE_OPTIONS.map((option) => (
+          {ITEM_TYPES.map((option) => (
             <TouchableOpacity
               key={option.type}
               style={[
@@ -981,7 +982,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 <Stack.Toolbar.MenuAction isOn={filterType === ItemFilter.All} onPress={() => setFilterType(ItemFilter.All)}>{t('items.title')}</Stack.Toolbar.MenuAction>
               </Stack.Toolbar.Menu>
               <Stack.Toolbar.Menu inline>
-                {ITEM_TYPE_OPTIONS.map((option) => (
+                {ITEM_TYPES.map((option) => (
                   <Stack.Toolbar.MenuAction key={option.type} icon={itemTypeIosImage(option)} iconRenderingMode="template" isOn={filterType === option.type} onPress={() => setFilterType(option.type)}>{t(option.titleKey)}</Stack.Toolbar.MenuAction>
                 ))}
               </Stack.Toolbar.Menu>
