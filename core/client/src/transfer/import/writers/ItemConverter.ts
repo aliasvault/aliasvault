@@ -1,5 +1,6 @@
 import { FieldKey, FieldTypes, ItemTypes, type ItemType } from '@aliasvault/models/vault';
 
+import { normalizeCardValue } from '../../../items/fieldRules/CreditCardRules';
 import { logExpected } from '../../../utilities/Diagnostics';
 import { formatDateOnly } from '../../shared/DateTimeUtils';
 import { isBlank } from '../../shared/StringUtils';
@@ -52,8 +53,9 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
    * Add a system field value when the value is not empty.
    */
   const addField = (fieldKey: string, value: string | null | undefined, weight: number = 0): void => {
-    if (value) {
-      item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldKey: fieldKey, FieldDefinitionId: null, Value: value, Weight: weight, ...row });
+    const stored = value ? normalizeCardValue(fieldKey, value) ?? value : value;
+    if (stored) {
+      item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldKey: fieldKey, FieldDefinitionId: null, Value: stored, Weight: weight, ...row });
     }
   };
 

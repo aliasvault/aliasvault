@@ -43,6 +43,13 @@ export function cardValueError(fieldKey: string, value: string, t: Translate): s
 }
 
 /**
+ * Whether a masked card field starts revealed in the item form: the number while it is empty, as payment forms show it while typing.
+ */
+export function cardValueStartsRevealed(fieldKey: string, value: string): boolean {
+  return fieldKey === FieldKey.CardNumber && value.trim() === '';
+}
+
+/**
  * A card value as it is shown: the number in groups of four digits, anything else as-is.
  */
 export function formatCardValue(fieldKey: string, value: string): string {

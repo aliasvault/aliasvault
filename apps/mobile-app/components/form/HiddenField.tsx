@@ -21,6 +21,8 @@ type HiddenFieldProps = {
   onRemove?: () => void;
   /** Why the value cannot be saved */
   error?: string;
+  /** Whether the value starts revealed */
+  defaultShowValue?: boolean;
   /** Optional testID for the text input */
   testID?: string;
 };
@@ -37,10 +39,11 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
   keyboardType = 'default',
   onRemove,
   error,
+  defaultShowValue = false,
   testID,
 }) => {
   const colors = useColors();
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(defaultShowValue);
 
   const styles = StyleSheet.create({
     container: {

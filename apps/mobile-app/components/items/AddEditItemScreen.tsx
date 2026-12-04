@@ -1,5 +1,5 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
-import { formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
@@ -1036,6 +1036,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             label={label}
             keyboardType={fieldKey === 'card.number' || fieldKey === 'card.pin' || fieldKey === 'card.cvv' ? 'numeric' : 'default'}
             onRemove={onRemove}
+            defaultShowValue={cardValueStartsRevealed(fieldKey, stringValue)}
             error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)}
             testID={testID}
           />

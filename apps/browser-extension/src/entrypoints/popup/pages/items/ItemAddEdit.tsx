@@ -1,7 +1,7 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
-import { formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
@@ -1196,6 +1196,7 @@ const ItemAddEdit: React.FC = () => {
             label={label}
             value={formatCardValue(fieldKey, stringValue)}
             onChange={(val) => handleFieldChange(fieldKey, formatCardInput(fieldKey, val))}
+            defaultShowValue={cardValueStartsRevealed(fieldKey, stringValue)}
             error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)}
           />
         );
