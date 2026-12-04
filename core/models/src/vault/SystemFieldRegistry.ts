@@ -36,11 +36,11 @@ export const FieldCategories = {
 export type FieldCategory = typeof FieldCategories[keyof typeof FieldCategories];
 
 /**
- * A fixed value of a field with options, and the translation key of its label.
+ * A fixed value of a field with options, and the translation key of its label; without one the value is its own label.
  */
 export type FieldOption = {
   Value: string;
-  LabelKey: string;
+  LabelKey?: string;
 };
 
 /**
@@ -82,6 +82,16 @@ const GENDER_OPTIONS: readonly FieldOption[] = [
   { Value: Gender.Male, LabelKey: 'settings.identityGeneratorSettings.genderOptions.male' },
   { Value: Gender.Other, LabelKey: 'settings.identityGeneratorSettings.genderOptions.other' },
 ];
+
+/**
+ * The months of a card expiry date, written as on the card.
+ */
+const CARD_EXPIRY_MONTH_OPTIONS: readonly FieldOption[] = Array.from({ length: 12 }, (_, i) => ({ Value: String(i + 1).padStart(2, '0') }));
+
+/**
+ * The years of a card expiry date: from five years back, for expired cards, to ten years ahead.
+ */
+const CARD_EXPIRY_YEAR_OPTIONS: readonly FieldOption[] = Array.from({ length: 16 }, (_, i) => ({ Value: String(new Date().getFullYear() - 5 + i) }));
 
 /**
  * Registry of all system-defined fields.
@@ -246,7 +256,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     },
     EnableHistory: false,
     Category: FieldCategories.Card,
-    DefaultDisplayOrder: 30
+    DefaultDisplayOrder: 30,
+    Options: CARD_EXPIRY_MONTH_OPTIONS
   },
   'card.expiry_year': {
     FieldKey: 'card.expiry_year',
@@ -259,7 +270,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     },
     EnableHistory: false,
     Category: FieldCategories.Card,
-    DefaultDisplayOrder: 40
+    DefaultDisplayOrder: 40,
+    Options: CARD_EXPIRY_YEAR_OPTIONS
   },
   'card.cvv': {
     FieldKey: 'card.cvv',

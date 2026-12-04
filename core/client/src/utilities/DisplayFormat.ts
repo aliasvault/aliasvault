@@ -117,12 +117,62 @@ export function getDeviceTimeZone(): string {
 }
 
 /**
- * The timezones the runtime knows, for picking one; just the device's own and UTC when the runtime cannot list them.
+ * The timezones to pick from besides UTC: well-known cities across the offsets and daylight saving rules.
  */
-export function getTimeZones(): string[] {
-  const supportedValuesOf = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf;
-  const zones = supportedValuesOf ? supportedValuesOf('timeZone') : [];
-  return zones.length > 0 ? zones : [...new Set([getDeviceTimeZone(), 'UTC'])];
+const TIME_ZONE_CITIES = [
+  'Pacific/Honolulu', 'America/Anchorage', 'America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Mexico_City',
+  'America/New_York', 'America/Toronto', 'America/Bogota', 'America/Santiago', 'America/Sao_Paulo', 'America/Argentina/Buenos_Aires',
+  'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Africa/Lagos', 'Europe/Amsterdam', 'Europe/Berlin', 'Europe/Madrid', 'Europe/Paris',
+  'Europe/Rome', 'Europe/Stockholm', 'Europe/Athens', 'Europe/Helsinki', 'Europe/Kyiv', 'Africa/Cairo', 'Africa/Johannesburg', 'Europe/Istanbul',
+  'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Tehran', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Bangkok', 'Asia/Singapore', 'Asia/Shanghai',
+  'Asia/Tokyo', 'Asia/Seoul', 'Australia/Sydney', 'Pacific/Auckland',
+];
+
+/**
+ * A UTC offset in minutes written as UTC+1, UTC+5:30 or UTC-3; just UTC when it is zero.
+ */
+function formatUtcOffset(minutes: number): string {
+  if (minutes === 0) {
+    return 'UTC';
+  }
+  const hours = Math.floor(Math.abs(minutes) / 60);
+  const rest = Math.abs(minutes) % 60;
+  return `UTC${minutes < 0 ? '-' : '+'}${hours}${rest ? `:${String(rest).padStart(2, '0')}` : ''}`;
+}
+
+/**
+ * The UTC offset in minutes of a timezone at a moment, or null when the runtime does not know the timezone.
+ */
+function utcOffsetOf(timeZone: string, date: Date): number | null {
+  try {
+    const { year, month, day, hour, minute } = zonedParts(date, timeZone);
+    return (Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute)) - Math.floor(date.getTime() / 60000) * 60000) / 60000;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A timezone to pick: the stored value and its label, such as "UTC" or "(UTC+1) Amsterdam".
+ */
+export type TimeZoneOption = {
+  value: string;
+  label: string;
+};
+
+/**
+ * The timezones to pick from: UTC, then the cities by UTC offset at that moment and by name. A stored timezone that is not among them is
+ * added, and cities the runtime does not know are left out.
+ */
+export function getTimeZoneOptions(stored = '', date: Date = new Date()): TimeZoneOption[] {
+  const zones = stored && stored !== 'UTC' && !TIME_ZONE_CITIES.includes(stored) ? [...TIME_ZONE_CITIES, stored] : TIME_ZONE_CITIES;
+  const UNKNOWN = Number.MAX_SAFE_INTEGER;
+  const cities = zones
+    .map(value => ({ value, city: value.slice(value.lastIndexOf('/') + 1).replace(/_/g, ' '), offset: utcOffsetOf(value, date) }))
+    .filter(zone => zone.offset !== null || zone.value === stored)
+    .sort((a, b) => (a.offset ?? UNKNOWN) - (b.offset ?? UNKNOWN) || (a.city < b.city ? -1 : 1))
+    .map(({ value, city, offset }) => ({ value, label: offset === null ? value : `(${formatUtcOffset(offset)}) ${city}` }));
+  return [{ value: 'UTC', label: 'UTC' }, ...cities];
 }
 
 /**

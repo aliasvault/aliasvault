@@ -1,4 +1,4 @@
-import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getDeviceTimeZone, getTimeZones, type DateFormat, type DisplayFormatSettings, type TimeFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getDeviceTimeZone, getTimeZoneOptions, type DateFormat, type DisplayFormatSettings, type TimeFormat } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -32,10 +32,7 @@ const DateTimeSettings: React.FC = () => {
   }, [setIsInitialLoading]);
 
   const today = useMemo(() => new Date(), []);
-  const timeZones = useMemo(() => {
-    const zones = getTimeZones();
-    return values.timeZone && !zones.includes(values.timeZone) ? [values.timeZone, ...zones] : zones;
-  }, [values.timeZone]);
+  const timeZones = useMemo(() => getTimeZoneOptions(values.timeZone), [values.timeZone]);
 
   /**
    * Show the changed setting at once, then write it to the vault and sync.
@@ -100,7 +97,7 @@ const DateTimeSettings: React.FC = () => {
               <label htmlFor="time-zone" className="block font-medium text-gray-900 dark:text-white mb-2">{t('settings.general.timeZoneLabel')}</label>
               <Select id="time-zone" value={values.timeZone} onChange={e => changeTimeZone(e.target.value)}>
                 <option value="">{automaticLabel(getDeviceTimeZone())}</option>
-                {timeZones.map(timeZone => <option key={timeZone} value={timeZone}>{timeZone}</option>)}
+                {timeZones.map(timeZone => <option key={timeZone.value} value={timeZone.value}>{timeZone.label}</option>)}
               </Select>
             </div>
           </div>
