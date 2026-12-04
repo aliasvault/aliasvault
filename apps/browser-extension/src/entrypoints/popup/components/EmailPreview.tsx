@@ -12,6 +12,7 @@ import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import { AttachmentIcon } from '@/entrypoints/popup/components/Icons/AttachmentIcon';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 
 import { StorageKeys } from '@/utils/constants/storageKeys';
@@ -35,6 +36,7 @@ type EmailPreviewProps = {
  */
 export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId }) => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const [emails, setEmails] = useState<MailboxEmail[]>([]);
   const [displayedEmails, setDisplayedEmails] = useState<MailboxEmail[]>([]);
   const [loading, setLoading] = useState(true);
@@ -370,7 +372,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             </div>
             <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 ml-2 flex-shrink-0">
               {mail.hasAttachments && <AttachmentIcon className="w-3.5 h-3.5" />}
-              <span>{new Date(mail.dateSystem).toLocaleDateString()}</span>
+              <span>{dates.date(mail.dateSystem)}</span>
             </div>
           </a>
         ) : (
@@ -387,7 +389,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             </span>
             <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 ml-2 flex-shrink-0">
               {mail.hasAttachments && <AttachmentIcon className="w-3.5 h-3.5" />}
-              <span>{new Date(mail.dateSystem).toLocaleDateString()}</span>
+              <span>{dates.date(mail.dateSystem)}</span>
             </span>
           </Link>
         )

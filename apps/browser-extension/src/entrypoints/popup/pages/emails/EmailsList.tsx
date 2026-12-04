@@ -1,7 +1,6 @@
 import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { deleteEmails } from '@aliasvault/client/email/EmailDeletion';
-import { toRecentDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +15,7 @@ import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import SelectionBar, { SelectionBarButton, SelectionMenuItem } from '@/entrypoints/popup/components/SelectionBar';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -44,6 +44,7 @@ const emailKey = (id: number): string => String(id);
 const EmailsList: React.FC = () => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const { setHeaderButtons } = useHeaderButtons();
   const [error, setError] = useState<string | null>(null);
@@ -282,7 +283,7 @@ const EmailsList: React.FC = () => {
               <EmailCard
                 key={email.id}
                 email={email}
-                dateLabel={toRecentDisplayFormat(email.dateSystem, t)}
+                dateLabel={dates.recent(email.dateSystem)}
                 selectionMode={selection.isActive}
                 isSelected={selection.isSelected(email)}
                 onSelect={selection.toggle}

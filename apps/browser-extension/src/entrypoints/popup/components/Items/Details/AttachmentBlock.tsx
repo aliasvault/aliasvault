@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 
 import { logFailure } from '@/utils/Diagnostics';
 
@@ -22,6 +23,7 @@ const AttachmentBlock: React.FC<AttachmentBlockProps> = ({ itemId, manifestId })
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [loading, setLoading] = useState(true);
   const dbContext = useDb();
+  const dates = useDateDisplay();
 
   /**
    * Downloads an attachment file.
@@ -86,7 +88,7 @@ const AttachmentBlock: React.FC<AttachmentBlockProps> = ({ itemId, manifestId })
                   <div className="flex flex-col">
                     <h4 className="text-sm font-medium text-gray-900 dark:text-white">{attachment.Filename}</h4>
                     <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {new Date(attachment.CreatedAt).toLocaleDateString()}
+                      {dates.date(attachment.CreatedAt)}
                     </span>
                   </div>
                 </div>

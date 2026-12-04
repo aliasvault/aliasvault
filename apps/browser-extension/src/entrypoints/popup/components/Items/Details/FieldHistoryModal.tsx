@@ -7,6 +7,7 @@ import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import { FormInputCopyToClipboard } from '@/entrypoints/popup/components/Forms/FormInputCopyToClipboard';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -44,6 +45,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const { executeVaultMutationAsync } = useVaultMutate();
   const [history, setHistory] = useState<FieldHistory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,24 +79,6 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
     }
     loadHistory();
   }, [isOpen, dbContext?.sqliteClient, itemId, fieldKey, loadHistory]);
-
-  /**
-   * Format a date string to a human readable format.
-   */
-  const formatDate = (dateString: string): string => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   /**
    * Handle delete of a history record.
@@ -146,7 +130,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    {formatDate(record.ChangedAt)}
+                    {dates.dateTime(record.ChangedAt)}
                   </div>
                   {isConfirmingDelete ? (
                     <div className="flex items-center gap-2">
@@ -182,7 +166,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
                     <FormInputCopyToClipboard
                       id={`history-${record.Id}-${idx}`}
                       label=""
-                      value={value}
+                      value={fieldType === FieldTypes.Date ? dates.calendarDate(value) : value}
                       type={shouldMaskByDefault ? 'password' : 'text'}
                     />
                   </div>

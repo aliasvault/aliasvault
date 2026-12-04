@@ -16,6 +16,7 @@ import { AttachmentIcon } from '@/entrypoints/popup/components/Icons/AttachmentI
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -37,6 +38,7 @@ import type { Email } from '@aliasvault/models/webapi';
  */
 const EmailDetails: React.FC = (): React.ReactElement => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -344,7 +346,7 @@ const EmailDetails: React.FC = (): React.ReactElement => {
             <div className="space-y-1 text-sm text-gray-600 dark:text-gray-400 mt-2">
               <p><span className="font-bold">{t('emails.fromColumn')}</span> <span title={email.fromLocal + "@" + email.fromDomain}>{email.fromDisplay}</span></p>
               <p><span className="font-bold">{t('emails.toColumn')}</span> <span title={email.toLocal + "@" + email.toDomain}>{email.toLocal}@{email.toDomain}</span></p>
-              <p><span className="font-bold">{t('emails.dateColumn')}</span> {new Date(email.dateSystem).toLocaleString()}</p>
+              <p><span className="font-bold">{t('emails.dateColumn')}</span> {dates.dateTime(email.dateSystem)}</p>
               {credential && (
                 <p>
                   <span className="font-bold">{t('emails.item')}</span>{' '}
