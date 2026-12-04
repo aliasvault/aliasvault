@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Failed to download attachment",
     "attachments": "Attachments",
+    "automatic": "Automatic",
     "back": "Back",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -1310,6 +1311,9 @@
       "clipboardClearLimitationNote": "Note: clearing the clipboard in the web app is only possible when the tab is active. If the tab loses focus, the clipboard will be cleared when it comes back into focus.",
       "clipboardClearSecondsDescription": "Automatically clear clipboard contents after copying passwords or other sensitive data.",
       "clipboardClearSecondsLabel": "Auto-clear clipboard after copying",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Set the default email domain that will be used when creating new credentials.",
       "defaultEmailDomainDescriptionNote": "Note: Email received on private domains are end-to-end encrypted and can only be read by you, while email received on public domains can be read by anyone that knows the receiving email address.",
       "defaultEmailDomainLabel": "Default email domain",
@@ -1319,7 +1323,9 @@
       "pageTitle": "General settings",
       "privateDomainsDisabledLabel": "No private email domains configured",
       "privateDomainsLabel": "Private Domains",
-      "publicDomainsLabel": "Public Domains"
+      "publicDomainsLabel": "Public Domains",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Global Settings",
     "groups": {
@@ -1339,6 +1345,7 @@
       "genderOptions": {
         "female": "Female",
         "male": "Male",
+        "other": "Other",
         "random": "Random"
       },
       "languageDescription": "Set the language that will be used when generating new identities."
