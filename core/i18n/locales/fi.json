@@ -231,7 +231,7 @@
     "create": "Luo",
     "createAsNewItem": "Create as new item",
     "customFields": "Räätälöidyt kentät",
-    "datePlaceholder": "YYYY-MM-DD",
+    "datePlaceholder": "VVVV-KK-PP",
     "delete": "Poista",
     "deleteItemConfirmDescription": "Haluatko varmasti poistaa tämän kohteen?",
     "disabled": "Pois käytöstä",
@@ -458,29 +458,29 @@
   },
   "fieldLabels": {
     "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
+    "birthDate": "Syntymäaika",
+    "cardNumber": "Kortin numero",
+    "cardholderName": "Kortinhaltijan nimi",
     "city": "City",
     "company": "Company",
     "country": "Country",
     "cvv": "CVV",
     "email": "Sähköposti",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
+    "expiryMonth": "Vanhenemiskuukausi",
+    "expiryYear": "Vanhenemisvuosi",
+    "firstName": "Etunimi",
+    "gender": "Sukupuoli",
+    "lastName": "Sukunimi",
     "middleName": "Middle Name",
     "notes": "Muistiinpanot",
     "password": "Salasana",
     "phone": "Puhelin",
-    "pin": "PIN",
+    "pin": "PIN-koodi",
     "postalCode": "Postal Code",
     "state": "State",
     "streetAddress": "Street Address",
     "username": "Käyttäjätunnus",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "Web-sivuston URL-osoite"
   },
   "importExport": {
     "exportAvexButton": "Export encrypted vault (.avex)",
@@ -649,7 +649,7 @@
     "note": {
       "addNew": "Add new note",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
-      "title": "Muistiinpanot"
+      "title": "Muistiinpano"
     },
     "typeLabel": "Item Type"
   },
