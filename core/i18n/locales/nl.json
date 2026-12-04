@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Downloaden van bijlage mislukt",
     "attachments": "Bijlagen",
+    "automatic": "Automatic",
     "back": "Terug",
     "backspace": "Backspace",
     "beforeYouContinue": "Voordat je verdergaat:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Naar klembord kopiëren",
     "create": "Aanmaken",
     "createAsNewItem": "Als nieuw item aanmaken",
-    "credentials": "Credentials",
     "customFields": "Extra velden",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
     "disabled": "Uitgeschakeld",
@@ -299,6 +300,7 @@
     "lockVault": "Kluis vergrendelen",
     "loggedIn": "Ingelogd",
     "logout": "Uitloggen",
+    "more": "More",
     "moreOptions": "Meer opties",
     "never": "Nooit",
     "next": "Volgende",
@@ -339,7 +341,6 @@
       "enable": "Schakel selectie in",
       "selectAll": "Alles selecteren"
     },
-    "serviceName": "Naam",
     "settings": "Instellingen",
     "share": "Delen",
     "show": "Toon",
@@ -456,29 +457,30 @@
     "toColumn": "Naar"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Geboortedatum",
-      "first_name": "Voornaam",
-      "gender": "Geslacht",
-      "last_name": "Achternaam"
-    },
-    "card": {
-      "cardholder_name": "Naam kaarthouder",
-      "cvv": "CVC",
-      "expiry_month": "Vervalmaand",
-      "expiry_year": "Vervaljaar",
-      "number": "Kaartnummer",
-      "pin": "Pincode"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Wachtwoord",
-      "url": "Website-URL",
-      "username": "Gebruikersnaam"
-    },
-    "notes": {
-      "content": "Notities"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Notities",
+    "password": "Wachtwoord",
+    "phone": "Telefoon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Gebruikersnaam",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Versleutelde vault exporteren (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Het decrypten van het bestand is mislukt. Controleer of het bestand niet beschadigd is en probeer het opnieuw.",
       "decryptionPasswordHint": "Dit is het wachtwoord dat je hebt ingesteld bij het maken van de versleutelde export (.avex bestand), niet het hoofdwachtwoord van je vault.",
       "decryptionPasswordLabel": "Decryptie wachtwoord",
-      "duplicateCredentialsWarning": "{{count}} dubbele credential(s) werden gevonden en worden niet geïmporteerd.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Dit bestand is versleuteld. Voer het wachtwoord in dat je hebt gebruikt bij het maken van de export.",
       "existingItemsUpdateInfo": "{{count}} bestaande item(s) worden bijgewerkt met nieuwe gegevens.",
       "extractFaviconsLabel": "Favicons ophalen voor services met URLs",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Importeer mappen",
       "importFromServiceTitle": "Importeren van {{service}}",
       "importPartialFailureWarning": "{{count}} item(s) konden niet worden verwerkt en zullen worden overgeslagen.",
-      "importSuccessMessage": "Succesvol {{count}} credentials geïmporteerd.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... en {{count}} meer credentials",
       "newItemsImportInfo": "{{count}} nieuwe item(s) worden geïmporteerd.",
       "noLogoText": "Geen logo",
-      "noNewCredentials": "Geen nieuwe credentials gevonden om te importeren.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Controleer of de volgende gedetecteerde credentials correct zijn voordat je verdergaat:",
       "savingCredentials": "Gegevens worden opgeslagen in vault... {{current}} / {{total}}",
       "serviceColumn": "Service",
@@ -603,9 +605,13 @@
     "addCustomField": "Aangepast veld toevoegen",
     "addField": "Veld toevoegen",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Creditcard"
     },
     "deleteCustomField": "Aangepast veld verwijderen",
@@ -625,13 +631,26 @@
       "textArea": "Tekstvak",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Login"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Opmerking"
     },
-    "secureNote": "Veilige notitie",
     "typeLabel": "Type item"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Deze passkey zal worden verwijderd wanneer je dit item opslaat.",
       "removeField": "Verwijder veld",
       "savingVaultMessage": "Vault opslaan...",
-      "serviceNamePlaceholder": "Bijv. Facebook",
       "typeChangeRemovesFields": "Het wijzigen van het type item verwijdert het volgende van dit item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Velden worden verwijderd"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Onduidelijke tekens vermijden (o, 0, etc.)",
     "avoidAmbiguousChars": "Onduidelijke tekens vermijden",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "Hoofdlettergebruik",
     "cardInformation": "Kaartgegevens",
     "changePasswordComplexity": "Wijzig wachtwoord complexiteit",
@@ -760,7 +777,6 @@
       "folder": "Map",
       "folderName": "Mapnaam",
       "folderNamePlaceholder": "b.v. werk, persoonlijk",
-      "folderNameRequired": "Mapnaam is verplicht",
       "modal": {
         "folderNamePlaceholder": "Voer mapnaam in"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Fout bij het aanmaken van een nieuw item. Probeer het opnieuw (later) of log uit en in opnieuw.",
       "createNewAliasTitle": "Nieuwe alias aanmaken",
-      "createNewCreditCardTitle": "Nieuwe creditcard aanmaken",
       "createNewLoginTitle": "Nieuwe login aanmaken",
       "createNewNoteTitle": "Nieuwe notitie aanmaken",
       "creatingNewAliasMessage": "Nieuwe alias aanmaken...",
-      "namePlaceholderCard": "Bijv. Mastercard",
-      "namePlaceholderNote": "Bijv. Paspoort",
-      "newAliasButtonText": "+ Nieuw",
-      "typeCard": "Creditcard",
-      "typeLogin": "Login"
+      "newAliasButtonText": "+ Nieuw"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle items permanent verwijderd",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Vault succesvol gesynchroniseerd",
     "vaultUpToDate": "Vault is up-to-date",
     "view": {
-      "cardSection": "Kaartgegevens",
       "generatedItemDescription": "Hieronder kun je de gegenereerde logingegevens voor dit account bekijken en kopiëren. E-mails die naar het getoonde adres worden gestuurd, verschijnen automatisch op deze pagina.",
       "itemNotFoundError": "Dit item bestaat niet (meer). Probeer het opnieuw.",
-      "loginDetailsSection": "Login gegevens",
       "passkeyHelpText": "Passkeys worden gemaakt via de browserextensie of mobiele apps wanneer er door een website om wordt gevraagd. Ze kunnen niet handmatig worden bewerkt of aangemaakt via de web-app. Om deze passkey te verwijderen kun je deze verwijderen uit dit item. Om een nieuwe passkey maken of te vervangen, bezoek de website in kwestie en volg de instructies.",
       "storedItemDescription": "Hieronder kun je de opgeslagen login gegevens voor dit account bekijken en kopiëren.",
       "viewItemTitle": "Item weergeven"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Stel de standaardtaal in die wordt gebruikt bij het genereren van nieuwe identiteiten.",
       "appLanguageDescription": "Stel de taal in voor de applicatie interface.",
       "appLanguageTitle": "Taal van de applicatie",
-      "autoEmailRefreshLabel": "Automatisch e-mailinhoud verversen wanneer nieuwe berichten aankomen",
       "clipboardClearLimitationNote": "Klembord wissen in de webapp is alleen mogelijk als het tabblad actief is. Wanneer het tabblad de focus verliest, zal het klembord gewist worden wanneer het tabblad weer actief wordt.",
       "clipboardClearSecondsDescription": "Automatisch de inhoud van klembord wissen na het kopiëren van wachtwoorden of andere gevoelige gegevens.",
       "clipboardClearSecondsLabel": "Automatisch klembord wissen na kopiëren",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Stel het standaard e-maildomein in dat wordt gebruikt bij het aanmaken van nieuwe inloggegevens.",
       "defaultEmailDomainDescriptionNote": "Let op: e-mails die worden ontvangen op privédomeinen zijn beveiligd met end-to-end versleuteling en uitsluitend door jou te lezen. E-mails die worden ontvangen op openbare domeinen kunnen daarentegen door iedereen worden gelezen die het ontvangende e-mailadres kent.",
       "defaultEmailDomainLabel": "Standaard e-maildomein",
       "defaultEmailDomainLearnMore": "Lees meer over het verschil",
       "emailSettingsTitle": "E-mail instellingen",
-      "pageDescription": "Configureer algemene AliasVault instellingen.",
-      "pageTitle": "Algemene instellingen",
       "privateDomainsDisabledLabel": "Geen privé e-maildomeinen geconfigureerd",
       "privateDomainsLabel": "Privé Domeinen",
-      "publicDomainsLabel": "Publieke Domeinen"
+      "publicDomainsLabel": "Publieke Domeinen",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Globale Instellingen",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Vrouwelijk",
         "male": "Mannelijk",
+        "other": "Other",
         "random": "Willekeurig"
       },
       "languageDescription": "Stel de taal in die wordt gebruikt bij het genereren van nieuwe identiteiten."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Sneltoetsen",
     "language": "Taal",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Wijzig de app-taal via de app instellingen.",
     "light": "Licht",
     "lock": "Vergrendelen",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Je vault is momenteel toegankelijk met alleen je hoofdwachtwoord. We raden je aan om ook tweestapsverificatie in te schakelen om de veiligheid van je account te verbeteren."
       }
     },
-    "selectLanguage": "Selecteer taal",
     "serverConfiguration": "Serverconfiguratie",
     "serverUrl": "Server-URL",
     "serverUrlHint": "Het adres van de eigen gehoste AliasVault",
@@ -1615,8 +1628,7 @@
     "useDefault": "Standaard gebruiken",
     "validation": {
       "apiUrlInvalid": "Voer een geldige API URL in",
-      "serverUrlInvalid": "Voer een geldige server-URL in",
-      "serverUrlRequired": "Server-URL is vereist"
+      "serverUrlInvalid": "Voer een geldige server-URL in"
     },
     "vaultUnlock": "Vault ontgrendelmethode",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Jouw vault versie:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Wachtwoord is vereist",
-    "required": "Dit veld is verplicht",
-    "secretKeyRequired": "Secret key is vereist",
-    "serviceNameRequired": "Servicenaam is verplicht"
+    "required": "Dit veld is verplicht"
   },
   "vault": {
     "checkingForVaultUpdates": "Controleren op vault updates",
