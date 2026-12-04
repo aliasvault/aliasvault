@@ -2,8 +2,9 @@ import React, { useCallback, useImperativeHandle, useState, forwardRef } from 'r
 import { useTranslation } from 'react-i18next';
 
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
-import SecuritySection, { formatDateTime, type SectionHandle } from '@/components/settings/security/SecuritySection';
+import SecuritySection, { type SectionHandle } from '@/components/settings/security/SecuritySection';
 import Button from '@/components/shared/Button';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 
@@ -15,6 +16,7 @@ import type { RefreshToken } from '@aliasvault/models/webapi';
 const ActiveSessionsSection = forwardRef<SectionHandle, { onSessionsChanged: () => Promise<void> }>(({ onSessionsChanged }, ref) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
+  const dates = useDateDisplay();
   const notifications = useNotifications();
   const [isLoading, setIsLoading] = useState(true);
   const [sessions, setSessions] = useState<RefreshToken[]>([]);
@@ -62,8 +64,8 @@ const ActiveSessionsSection = forwardRef<SectionHandle, { onSessionsChanged: () 
               {sessions.map(session => (
                 <tr key={session.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
                   <td className="px-6 py-4">{session.deviceIdentifier}</td>
-                  <td className="px-6 py-4">{formatDateTime(session.createdAt)}</td>
-                  <td className="px-6 py-4">{formatDateTime(session.expireDate)}</td>
+                  <td className="px-6 py-4">{dates.dateTime(session.createdAt)}</td>
+                  <td className="px-6 py-4">{dates.dateTime(session.expireDate)}</td>
                   <td className="px-6 py-4"><Button color="danger" onClick={() => void revokeSession(session.id)}>{t('settings.securitySettings.activeSessions.revoke')}</Button></td>
                 </tr>
               ))}

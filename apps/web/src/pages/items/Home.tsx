@@ -93,7 +93,7 @@ const applyTableSort = (entries: ItemListEntry[], column: string, direction: Sor
     case 'Email': return [...entries].sort((a, b) => byString(a.email, b.email));
     case 'LastUsedAt': return sortItemEntries(entries, toSortOrder('lastUsed', direction), entry => entry.item);
     case 'LastChangedAt': return sortItemEntries(entries, toSortOrder('lastModified', direction), entry => entry.item);
-    default: return [...entries].sort((a, b) => (a.createdAt.getTime() - b.createdAt.getTime()) * (column === 'CreatedAt' ? sign : 1));
+    default: return sortItemEntries(entries, toSortOrder('created', column === 'CreatedAt' ? direction : 'asc'), entry => entry.item);
   }
 };
 

@@ -15,6 +15,7 @@ import Icon from '@/components/shared/Icon';
 import SectionTitle from '@/components/shared/SectionTitle';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { useEmailDomains } from '@/hooks/useEmailDomains';
 import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
@@ -33,19 +34,12 @@ const EMAILS_PER_LOAD = 5;
 const ACTIVE_TAB_REFRESH_INTERVAL_MS = 2000;
 
 /**
- * "yyyy-MM-dd".
- */
-const formatDate = (value: string): string => {
-  const date = new Date(value);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
-
-/**
  * The recent emails received on an item's email address, with an in-place email modal.
  */
 const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const domains = useEmailDomains();
   const [isLoading, setIsLoading] = useMinDurationLoading(true, 300);
@@ -286,7 +280,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
                         <tr key={mail.id} className="hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer" onClick={() => void openEmail(mail.id)}>
                           <td className="p-4 text-sm font-normal text-gray-900 dark:text-white max-w-0 w-full truncate">{mail.subject}</td>
                           <td className="p-4 text-sm font-normal text-gray-500 whitespace-nowrap dark:text-gray-400">
-                            <span>{formatDate(mail.dateSystem)}</span>
+                            <span>{dates.date(mail.dateSystem)}</span>
                           </td>
                         </tr>
                       ))}

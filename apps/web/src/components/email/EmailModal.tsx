@@ -10,6 +10,7 @@ import Modal from '@/components/shared/Modal';
 import ModalHeaderAction from '@/components/shared/ModalHeaderAction';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { useEmailBody } from '@/hooks/useEmailBody';
@@ -41,6 +42,7 @@ const EmailModal: React.FC<EmailModalProps> = ({ email, onClose, onEmailDeleted,
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const notifications = useNotifications();
   const { showConfirmation } = useConfirmModal();
@@ -193,7 +195,7 @@ const EmailModal: React.FC<EmailModalProps> = ({ email, onClose, onEmailDeleted,
                 <p>{t('emails.to')} {email.toLocal}@{email.toDomain}</p>
               </div>
               <div className="space-y-1 mt-1 sm:mt-0">
-                <p>{t('emails.date')} {new Date(email.dateSystem).toLocaleString()}</p>
+                <p>{t('emails.date')} {dates.dateTime(email.dateSystem)}</p>
                 {showItemLink && (item !== null && item.name.length > 0 ? (
                   <p>
                     <span className="font-medium">{t('common.emailItemLabel')}</span>{' '}
