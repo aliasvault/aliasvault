@@ -32,7 +32,7 @@ const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onC
   }
 
   const isoValue = normalizeDateValue(value, format.dateFormat);
-  const placeholder = formatDatePlaceholder(format.dateFormat, t('items.birthDatePlaceholder'));
+  const placeholder = formatDatePlaceholder(format.dateFormat, t('common.datePlaceholder'));
 
   /**
    * Emit a new value and remember it, so it is not mistaken for a change from outside.

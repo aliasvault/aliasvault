@@ -79,7 +79,7 @@ const DateTimeSettings: React.FC = () => {
                 <option value="">{automaticLabel(formatDate(today, automatic))}</option>
                 {Object.values(DateFormats).map(dateFormat => (
                   <option key={dateFormat} value={dateFormat}>
-                    {formatDatePlaceholder(dateFormat, t('items.birthDatePlaceholder'))} ({formatDate(today, { ...format, dateFormat })})
+                    {formatDatePlaceholder(dateFormat, t('common.datePlaceholder'))} ({formatDate(today, { ...format, dateFormat })})
                   </option>
                 ))}
               </Select>

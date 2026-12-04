@@ -30,7 +30,7 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange, error
   }
 
   const isoValue = normalizeDateValue(value, format.dateFormat);
-  const placeholder = formatDatePlaceholder(format.dateFormat, t('items.birthDatePlaceholder'));
+  const placeholder = formatDatePlaceholder(format.dateFormat, t('common.datePlaceholder'));
   const pickerLabel = label || t('itemTypes.fieldTypes.date');
 
   /**

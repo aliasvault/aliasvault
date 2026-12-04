@@ -58,7 +58,7 @@ const GeneralSettings: React.FC = () => {
   };
 
   const today = new Date();
-  const datePlaceholder = t('items.birthDatePlaceholder');
+  const datePlaceholder = t('common.datePlaceholder');
   const timeZones = useMemo(() => getTimeZoneOptions(dateTimeSettings.timeZone), [dateTimeSettings.timeZone]);
 
   /**

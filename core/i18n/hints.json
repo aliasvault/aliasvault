@@ -80,6 +80,7 @@
   "common.close": "Button text for closing a dialog or modal",
   "common.confirm": "Button text to confirm an action",
   "common.continue": "Button text to continue with an action",
+  "common.datePlaceholder": "The letters for year, month and day in your language, such as JJJJ-MM-DD in Dutch. Keep this order and the dashes: the app puts the letters in the order of the user's date format.",
   "common.delete": "Button text for deleting an item",
   "common.download": "Action that saves a file to the device (verb), e.g. an email as an .eml file",
   "common.duplicate": "Button text for duplicating an item",

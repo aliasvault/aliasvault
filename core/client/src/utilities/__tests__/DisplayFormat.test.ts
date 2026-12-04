@@ -153,6 +153,13 @@ describe('date typing', () => {
   it('builds the placeholder from the translated letters', () => {
     expect(formatDatePlaceholder(DateFormats.DayMonthYearDash, 'JJJJ-MM-DD')).toBe('DD-MM-JJJJ');
     expect(formatDatePlaceholder(DateFormats.MonthDayYearSlash, 'YYYY-MM-DD')).toBe('MM/DD/YYYY');
+    expect(formatDatePlaceholder(DateFormats.DayMonthYearDot, 'VVVV-KK-PP.')).toBe('PP.KK.VVVV');
+    expect(formatDatePlaceholder(DateFormats.DayMonthYearSlash, '年-月-日')).toBe('日/月/年');
+  });
+
+  it('uses the English letters when the translation does not start with the year', () => {
+    expect(formatDatePlaceholder(DateFormats.DayMonthYearDash, 'DD-MM-JJJJ')).toBe('DD-MM-YYYY');
+    expect(formatDatePlaceholder(DateFormats.DayMonthYearDash, 'JJJJMMDD')).toBe('DD-MM-YYYY');
   });
 });
 
