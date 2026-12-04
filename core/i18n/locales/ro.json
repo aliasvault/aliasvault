@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "A apărut o eroare necunoscută. Încearcă din nou.",
     "USERNAME_ALREADY_IN_USE": "Numele de utilizator este deja utilizat.",
     "USERNAME_AVAILABLE": "Numele de utilizator este disponibil.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Schimbarea numelui de utilizator este dezactivată pe acest server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Ți-ai schimbat numele de utilizator prea des în ultima perioadă. Încearcă din nou mai târziu.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Numele de utilizator nu poate fi necompletat sau format doar din spații.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Numele de utilizator conține caractere nevalide. Sunt permise doar următoarele caractere: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Numele de utilizator trebuie să înceapă și să se termine cu o literă sau o cifră.",
     "USERNAME_MISMATCH": "Numele de utilizator nu coincide cu utilizatorul curent.",
     "USERNAME_REQUIRED": "Numele de utilizator este obligatoriu.",
     "USERNAME_TOO_LONG": "Numele de utilizator este prea lung: nu poate depăși 40 de caractere.",
@@ -92,7 +92,7 @@
       "credentialsRequired": "Numele de utilizator și parola sunt obligatorii",
       "enterPassword": "Introdu parola",
       "httpError": "Eroare HTTP: {{status}}",
-      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
+      "httpsRequired": "Adresa URL a serverului trebuie să înceapă cu https://. Conexiunile nesecurizate de tip http:// nu sunt acceptate.",
       "networkError": "Cererea de rețea a eșuat. Verifică conexiunea la internet și încearcă din nou.",
       "selfHostedServerUnreachable": "Nu s-a putut realiza conexiunea la serverul AliasVault de la adresa {{apiUrl}}. Verificați dacă adresa serverului este corectă, dacă serverul este accesibil și dacă certificatul SSL este valid.",
       "serverCertificateNotTrusted": "Nu s-a putut stabili o conexiune securizată cu serverul AliasVault: certificatul SSL este invalid sau nu este de încredere pentru acest dispozitiv. Dacă serverul utilizează un certificat autosemnat, instalați și marcați acel certificat ca fiind de încredere pe acest dispozitiv înainte de a continua."
@@ -228,7 +228,7 @@
     "copiedShort": "Copiat!",
     "copyToClipboard": "Copiază în clipboard",
     "create": "Creează",
-    "createAsNewItem": "Create as new item",
+    "createAsNewItem": "Creează ca element nou",
     "credentials": "Date de autentificare",
     "customFields": "Câmpuri personalizate",
     "delete": "Șterge",
@@ -368,7 +368,7 @@
     },
     "twoFactorAuthentication": "Autentificare cu doi factori",
     "unavailable": "Indisponibil",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Am înțeles toate cele de mai sus",
     "undo": "Revocă",
     "updateApp": "Actualizează aplicația",
     "use": "Folosește",
@@ -397,7 +397,7 @@
     "savePrompt": {
       "neverForThisSite": "Niciodată pentru acest site",
       "title": "Salvează în AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Actualizezi parola în AliasVault?"
     },
     "vaultLocked": "AliasVault este blocat.",
     "vaultUpgradeRequired": "Este necesară actualizarea seifului."
@@ -645,8 +645,8 @@
       "removeField": "Elimină câmpul",
       "savingVaultMessage": "Se salvează seiful...",
       "serviceNamePlaceholder": "Ex: Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Schimbarea tipului elementului va elimina din acesta următoarele câmpuri: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Câmpurile vor fi eliminate"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Câmp {{number}}"
@@ -900,7 +900,7 @@
     "saveItem": "Salvează elementul",
     "search": {
       "noResultsFoundMessage": "Nu au fost găsite rezultate",
-      "searchEntireVault": "Search entire vault",
+      "searchEntireVault": "Caută în întregul seif",
       "searchHelpText": "Introdu un termen de căutare, acesta poate fi numele serviciului, descrierea sau adresa de e-mail.",
       "searchTooShortMessage": "Introdu mai multe caractere în câmpul tău",
       "searchingForMessage": "Se caută „{{search}}”",
@@ -1464,14 +1464,14 @@
         "userNotAuthenticated": "Utilizator neautentificat"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Numele de utilizator curent",
+        "description": "Schimbă numele de utilizator cu care te autentifici.",
+        "newUsername": "Nume de utilizator nou",
+        "newUsernameLogin": "De acum înainte, autentifică-te cu noul nume de utilizator pe toate dispozitivele.",
+        "oldUsernameFreed": "Vechiul tău nume de utilizator devine disponibil imediat, astfel încât oricine îl poate înregistra.",
+        "otherDevicesSignedOut": "Ai fost deconectat de pe toate celelalte dispozitive și trebuie să te autentifici din nou folosind noul nume de utilizator.",
+        "title": "Schimbă numele de utilizator",
+        "usernameChanged": "Numele tău de utilizator a fost schimbat în {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Cont șters cu succes",
@@ -1695,9 +1695,9 @@
     "secretKey": "Cheie secretă",
     "secretKeyPlaceholder": "Introdu cheia secretă (introducere manuală)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Adaugă la un element existent",
+      "confirmMessage": "Adaugă codul 2FA la \"{{item}}\"?",
+      "intro": "Alege elementul căruia îi aparține acest cod 2FA sau creează un element nou pentru acesta."
     },
     "totpInstructions": "Dacă site-ul web oferă sau solicită 2FA pentru contul tău, copiază cheia secretă sau QR codul URI și inserează-l mai jos.",
     "viewer": {
