@@ -9,7 +9,7 @@ import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import type { ItemType } from '@aliasvault/models/vault';
 
 /**
- * List of all item types with a short explanation each: the types the "+" menu offers, then below a divider the rest.
+ * List of all item types with a short explanation each, in two groups styled like the settings menu: the types the "+" menu offers, then the rest.
  * Picking one opens the create page for it.
  */
 const ItemTypeSelector: React.FC = () => {
@@ -23,8 +23,7 @@ const ItemTypeSelector: React.FC = () => {
   }, [setIsInitialLoading]);
 
   /**
-   * Open the create page for the type, in the folder the list was opened from. It replaces this page, so going back
-   * from the create page returns to the item list.
+   * Open the create page for the type, in the folder the list was opened from.
    */
   const selectType = (type: ItemType): void => {
     const params = new URLSearchParams(searchParams);
@@ -41,7 +40,7 @@ const ItemTypeSelector: React.FC = () => {
       id={`select-item-type-${option.type}`}
       type="button"
       onClick={() => selectType(option.type)}
-      className="w-full flex items-center gap-3 px-3 py-2.5 text-left bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
+      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors"
     >
       <span className={`flex items-center justify-center w-10 h-10 shrink-0 rounded-lg ${option.tileClass}`}>
         {option.iconSvg}
@@ -54,11 +53,17 @@ const ItemTypeSelector: React.FC = () => {
     </button>
   );
 
+  /**
+   * A group of item types in a card with dividers.
+   */
+  const renderGroup = (options: ItemTypeOption[]): React.ReactNode => (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden divide-y divide-gray-200 dark:divide-gray-700">{options.map(renderType)}</div>
+  );
+
   return (
-    <div>
-      <div className="space-y-2">{ITEM_TYPE_OPTIONS.filter(option => option.primary).map(renderType)}</div>
-      <hr className="my-4 border-gray-200 dark:border-gray-700" />
-      <div className="space-y-2">{ITEM_TYPE_OPTIONS.filter(option => !option.primary).map(renderType)}</div>
+    <div className="space-y-3">
+      {renderGroup(ITEM_TYPE_OPTIONS.filter(option => option.primary))}
+      {renderGroup(ITEM_TYPE_OPTIONS.filter(option => !option.primary))}
     </div>
   );
 };

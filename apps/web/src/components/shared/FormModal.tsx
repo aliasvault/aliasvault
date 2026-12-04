@@ -22,6 +22,8 @@ type FormModalProps = {
   closeOnEscape?: boolean;
   submitOnEnter?: boolean;
   showCloseButton?: boolean;
+  /** Draws the modal on a gray background, for content in cards such as grouped lists. */
+  grouped?: boolean;
   onClose: () => void;
   onConfirm?: () => void;
 };
@@ -46,7 +48,7 @@ const getMaxWidthClass = (maxWidth: FormModalProps['maxWidth']): string => {
 const FormModal: React.FC<FormModalProps> = ({
   isOpen, title = '', icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
   confirmText, cancelText, confirmDisabled = false, confirmButtonClass = 'bg-primary-600 hover:bg-primary-700', isLoading = false, maxWidth = 'lg',
-  closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, onClose, onConfirm,
+  closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, onClose, onConfirm,
 }) => {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ const FormModal: React.FC<FormModalProps> = ({
 
   return (
     <Modal panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
-      <div className="px-4 pb-4 pt-5 sm:p-6">
+      <div className={`px-4 pb-4 pt-5 sm:p-6 ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
         <div className="sm:flex sm:items-start">
           {icon && (
             <div className={`mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${iconBackgroundClass} sm:mx-0 sm:h-10 sm:w-10`}>

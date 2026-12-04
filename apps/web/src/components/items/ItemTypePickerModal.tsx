@@ -24,7 +24,7 @@ const ItemTypePickerModal: React.FC<ItemTypePickerModalProps> = ({ onSelect, onC
    */
   const renderType = ({ type, titleKey, descriptionKey }: ItemTypeInfo): React.ReactNode => (
     <li key={type}>
-      <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="group w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 dark:border-gray-700 dark:hover:border-gray-600 dark:hover:bg-gray-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors">
+      <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="group w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors">
         <span className={`flex items-center justify-center w-9 h-9 shrink-0 rounded-lg ${ITEM_TYPE_TILE_CLASSES[type]}`}>
           <ItemTypeIcon itemType={type} className="w-5 h-5" />
         </span>
@@ -37,12 +37,18 @@ const ItemTypePickerModal: React.FC<ItemTypePickerModalProps> = ({ onSelect, onC
     </li>
   );
 
+  /**
+   * A group of item types in a card with dividers.
+   */
+  const renderGroup = (types: readonly ItemTypeInfo[]): React.ReactNode => (
+    <ul className="bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800 overflow-hidden divide-y divide-gray-200 dark:divide-gray-700">{types.map(renderType)}</ul>
+  );
+
   return (
-    <FormModal isOpen title={t('items.addNewItem')} showDefaultFooter={false} showCloseButton maxWidth="lg" onClose={onClose}>
-      <div id="itemTypePicker">
-        <ul className="space-y-2">{PRIMARY_ITEM_TYPES.map(renderType)}</ul>
-        <hr className="my-4 border-gray-200 dark:border-gray-700" />
-        <ul className="space-y-2">{SECONDARY_ITEM_TYPES.map(renderType)}</ul>
+    <FormModal isOpen title={t('items.addNewItem')} showDefaultFooter={false} showCloseButton grouped maxWidth="lg" onClose={onClose}>
+      <div id="itemTypePicker" className="space-y-3">
+        {renderGroup(PRIMARY_ITEM_TYPES)}
+        {renderGroup(SECONDARY_ITEM_TYPES)}
       </div>
     </FormModal>
   );
