@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Error al descargar el archivo adjunto",
     "attachments": "Archivos adjuntos",
+    "automatic": "Automatic",
     "back": "Atrás",
     "backspace": "Borrar el último carácter",
     "beforeYouContinue": "Antes de continuar:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Copiar al portapapeles",
     "create": "Crear",
     "createAsNewItem": "Crear como nuevo elemento",
-    "credentials": "Credenciales",
     "customFields": "Campos personalizados",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Eliminar",
     "deleteItemConfirmDescription": "¿Realmente quieres borrar este elemento?",
     "disabled": "Desactivado",
@@ -299,6 +300,7 @@
     "lockVault": "Bloquear bóveda",
     "loggedIn": "Sesión iniciada",
     "logout": "Cerrar sesión",
+    "more": "More",
     "moreOptions": "Más opciones",
     "never": "Nunca",
     "next": "Siguiente",
@@ -339,7 +341,6 @@
       "enable": "Habilitar selección",
       "selectAll": "Seleccionar todo"
     },
-    "serviceName": "Nombre del servicio",
     "settings": "Ajustes",
     "share": "Compartir",
     "show": "Mostrar",
@@ -456,29 +457,30 @@
     "toColumn": "Para"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Fecha de nacimiento",
-      "first_name": "Nombre",
-      "gender": "Género",
-      "last_name": "Apellido"
-    },
-    "card": {
-      "cardholder_name": "Nombre titular",
-      "cvv": "CVV",
-      "expiry_month": "Mes de expiración",
-      "expiry_year": "Año de expiración",
-      "number": "Número de Tarjeta",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Correo",
-      "password": "Contraseña",
-      "url": "URL de la web",
-      "username": "Nombre de usuario"
-    },
-    "notes": {
-      "content": "Notas"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "Correo",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Notas",
+    "password": "Contraseña",
+    "phone": "Teléfono",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Nombre de usuario",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Exportar bóveda cifrada (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Error al descifrar el archivo. Por favor, comprueba que el archivo no está dañado e inténtalo de nuevo.",
       "decryptionPasswordHint": "Esta es la contraseña que se establece al crear la exportación cifrada (archivo .avex), no la contraseña maestra de la bóveda.",
       "decryptionPasswordLabel": "Contraseña de descifrado",
-      "duplicateCredentialsWarning": "Se han encontrado {{count}} credenciales duplicadas y no serán importadas.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Este archivo está cifrado. Por favor, introduce la contraseña que utilizaste al crear la exportación.",
       "existingItemsUpdateInfo": "Se actualizará con nuevos datos {{count}} elemento(s) existente(s).",
       "extractFaviconsLabel": "Extraer favicons para servicios con URL",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Importar carpetas",
       "importFromServiceTitle": "Importar desde {{service}}",
       "importPartialFailureWarning": "No se pudo analizar {{count}} artículo(s) y se omitirá.",
-      "importSuccessMessage": "{{count}}  credenciales importadas correctamente.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... y {{count}} credenciales más",
       "newItemsImportInfo": "Se importará {{count}} nuevo(s) elemento(s).",
       "noLogoText": "Sin logo",
-      "noNewCredentials": "No se encontraron nuevas credenciales para importar.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Comprueba si las siguientes credenciales detectadas parecen correctas antes de continuar:",
       "savingCredentials": "Guardando credenciales en bóveda... {{current}} / {{total}}",
       "serviceColumn": "Servicio",
@@ -603,9 +605,13 @@
     "addCustomField": "Añadir campo personalizado",
     "addField": "Añadir campo",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Tarjeta de crédito"
     },
     "deleteCustomField": "Eliminar campo personalizado",
@@ -625,13 +631,26 @@
       "textArea": "Área de texto",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Iniciar sesión"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Nota"
     },
-    "secureNote": "Nota segura",
     "typeLabel": "Tipo de elemento"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Esta llave de acceso se eliminará cuando guardes este elemento.",
       "removeField": "Eliminar campo",
       "savingVaultMessage": "Guardando bóveda...",
-      "serviceNamePlaceholder": "Ej.: Facebook",
       "typeChangeRemovesFields": "Al cambiar el tipo de elemento, se eliminan los siguientes elementos de este elemento: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Se eliminarán los campos"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Evita caracteres ambiguos (o, 0, etc.)",
     "avoidAmbiguousChars": "Evitar caracteres ambiguos",
-    "birthDatePlaceholder": "AAAA-MM-DD",
     "capitalization": "Uso de mayúsculas",
     "cardInformation": "Información de la tarjeta",
     "changePasswordComplexity": "Cambiar complejidad de contraseña",
@@ -760,7 +777,6 @@
       "folder": "Folder",
       "folderName": "Nombre de la carpeta",
       "folderNamePlaceholder": "e.g., Trabajo, Personal",
-      "folderNameRequired": "El nombre de la carpeta es obligatorio",
       "modal": {
         "folderNamePlaceholder": "Introduce nombre de carpeta"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Error al crear un nuevo elemento. Por favor, inténtalo de nuevo (más tarde) o cierra la sesión y vuelve a entrar.",
       "createNewAliasTitle": "Crear nuevo Alias",
-      "createNewCreditCardTitle": "Crear nueva tarjeta",
       "createNewLoginTitle": "Crear nuevo inicio de sesión",
       "createNewNoteTitle": "Crear nueva nota",
       "creatingNewAliasMessage": "Creando nuevo alias...",
-      "namePlaceholderCard": "Ej. Mastercard",
-      "namePlaceholderNote": "Ej: Detalles del pasaporte",
-      "newAliasButtonText": "+ Nuevo",
-      "typeCard": "Tarjeta",
-      "typeLogin": "Inicio de sesión"
+      "newAliasButtonText": "+ Nuevo"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Todos los elementos eliminados permanentemente",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Bóveda sincronizada correctamente",
     "vaultUpToDate": "La bóveda está actualizada",
     "view": {
-      "cardSection": "Detalles de la tarjeta",
       "generatedItemDescription": "A continuación puedes ver y copiar los detalles generados para este elemento. Cualquier correo electrónico enviado a la dirección mostrada aparecerá automáticamente en esta página.",
       "itemNotFoundError": "Este elemento (ya) no existe. Por favor, inténtalo de nuevo.",
-      "loginDetailsSection": "Datos de inicio de sesión",
       "passkeyHelpText": "Las llaves de acceso se crean a través de la extensión del navegador o de las aplicaciones móviles cuando un sitio web lo solicita. No se pueden editar o crear manualmente a través de la aplicación web. Para eliminar esta llave, edita este elemento y elimina la llave. Para reemplazar o crear una nueva llave, visite el sitio web y siga tus indicaciones.",
       "storedItemDescription": "A continuación puedes ver y copiar los detalles de acceso almacenados para este elemento.",
       "viewItemTitle": "Ver elemento"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Establece el idioma por defecto que se utilizará al generar nuevas identidades.",
       "appLanguageDescription": "Establezca el idioma de la interfaz de la aplicación.",
       "appLanguageTitle": "Idioma de la aplicación",
-      "autoEmailRefreshLabel": "Actualiza automáticamente el contenido de los correos cuando lleguen nuevos",
       "clipboardClearLimitationNote": "Nota: Limpiar el portapapeles en la aplicación web sólo es posible cuando la pestaña está activa. Si la pestaña pierde el enfoque, el portapapeles se limpiará cuando vuelva a enfocarse.",
       "clipboardClearSecondsDescription": "Limpiar automáticamente el contenido del portapapeles después de copiar contraseñas u otros datos sensibles.",
       "clipboardClearSecondsLabel": "Auto-limpiar portapapeles después de copiar",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Establezca el dominio de correo electrónico por defecto que se utilizará al crear nuevas credenciales.",
       "defaultEmailDomainDescriptionNote": "Nota: El correo electrónico recibido en los dominios privados está cifrado de extremo a extremo y sólo puede ser leído por usted, mientras el correo recibido en los dominios públicos puede ser leído por cualquiera que conozca la dirección de correo receptora.",
       "defaultEmailDomainLabel": "Dominio de correo por defecto",
       "defaultEmailDomainLearnMore": "Más información sobre la diferencia",
       "emailSettingsTitle": "Ajustes de correo",
-      "pageDescription": "Configurar ajustes generales de AliasVault.",
-      "pageTitle": "Ajustes generales",
       "privateDomainsDisabledLabel": "No hay dominios de correo privado configurados",
       "privateDomainsLabel": "Dominios privados",
-      "publicDomainsLabel": "Dominios públicos"
+      "publicDomainsLabel": "Dominios públicos",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Ajustes globales",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Mujer",
         "male": "Hombre",
+        "other": "Other",
         "random": "Aleatorio"
       },
       "languageDescription": "Establecer el idioma que se utilizará al generar nuevas identidades."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Atajos de teclado",
     "language": "Idioma",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Para cambiar el idioma de la aplicación, configura el idioma preferido para AliasVault en la configuración de tu dispositivo.",
     "light": "Claro",
     "lock": "Bloquear",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Actualmente, solo se puede acceder a tu bóveda mediante tu contraseña maestra. Te recomendamos que actives la autenticación de dos factores para mejorar la seguridad de tu cuenta."
       }
     },
-    "selectLanguage": "Seleccionar idioma",
     "serverConfiguration": "Configuración del servidor",
     "serverUrl": "URL del servidor",
     "serverUrlHint": "La dirección de tu instancia de AliasVault autohospedada",
@@ -1615,8 +1628,7 @@
     "useDefault": "Uso por defecto",
     "validation": {
       "apiUrlInvalid": "Por favor, Introduce una URL de API válida",
-      "serverUrlInvalid": "Introduce una URL de servidor válida",
-      "serverUrlRequired": "Es obligatorio introducir la URL del servidor"
+      "serverUrlInvalid": "Introduce una URL de servidor válida"
     },
     "vaultUnlock": "Método de desbloqueo de la bóveda",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Tu versión de bóveda:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Se requiere contraseña",
-    "required": "Se requiere este campo",
-    "secretKeyRequired": "Clave secreta necesaria",
-    "serviceNameRequired": "Se requiere Nombre del servicio"
+    "required": "Se requiere este campo"
   },
   "vault": {
     "checkingForVaultUpdates": "Comprobando actualizaciones de bóveda",
