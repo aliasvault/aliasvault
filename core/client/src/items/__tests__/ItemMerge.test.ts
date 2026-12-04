@@ -87,8 +87,9 @@ describe('planMerge', () => {
     ['a type mismatch across manifests', side('a'), side('b', [], { type: ItemTypes.CreditCard, manifestId: SHARED }), 'type'],
     ['the same item twice', side('a'), side('a'), 'same-item'],
     ['two identities', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Identity }), null],
-    ['an identity and a Note', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Note }), 'type'],
-    ['a Note and an identity', side('a', [], { type: ItemTypes.Note }), side('b', [], { type: ItemTypes.Identity }), 'type'],
+    ['an identity and a Note', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Note }), null],
+    ['a Note and an identity', side('a', [], { type: ItemTypes.Note }), side('b', [], { type: ItemTypes.Identity }), null],
+    ['a Login and an identity', side('a'), side('b', [], { type: ItemTypes.Identity }), 'type'],
     ['an Alias and an identity', side('a', [], { type: ItemTypes.Alias }), side('b', [], { type: ItemTypes.Identity }), 'type'],
     ['two items of a type this build does not know', side('a', [], { type: 'Future' as ItemType }), side('b', [], { type: 'Future' as ItemType }), 'type'],
     ['a Note and a type this build does not know', side('a', [], { type: 'Future' as ItemType }), side('b', [], { type: ItemTypes.Note }), 'type'],
@@ -164,6 +165,8 @@ describe('mergeItems', () => {
     ['an Alias stays an Alias', side('a', [], { type: ItemTypes.Alias }), side('b'), ItemTypes.Alias],
     ['a Note takes the source\'s type', side('a', [], { type: ItemTypes.Note }), side('b'), ItemTypes.Login],
     ['a credit card stays a credit card', side('a', [], { type: ItemTypes.CreditCard }), side('b', [], { type: ItemTypes.Note }), ItemTypes.CreditCard],
+    ['an identity stays an identity', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Note }), ItemTypes.Identity],
+    ['a Note takes the type of an identity', side('a', [], { type: ItemTypes.Note }), side('b', [], { type: ItemTypes.Identity }), ItemTypes.Identity],
   ])('%s', (_, target, source, itemType) => {
     expect(merge(target, source).itemType).toBe(itemType);
   });
