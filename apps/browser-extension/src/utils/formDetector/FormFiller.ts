@@ -7,6 +7,12 @@ import { ClickValidator } from "@/utils/security/ClickValidator";
 import { composedContains } from "@/utils/ShadowDom";
 
 import type { Credential } from "@aliasvault/models/vault";
+
+/**
+ * The year, month (1-12) and day of a birth date.
+ */
+type BirthDateParts = { year: number; month: number; day: number };
+
 /**
  * Class to fill the fields of a form with the given credential.
  */
@@ -483,12 +489,13 @@ export class FormFiller {
    * @param credential The credential to fill the form with.
    */
   private fillBirthdateFields(credential: Credential): void {
-    // TODO: when birth date is made optional in datamodel, we can remove this mindate check here.
-    if (!IdentityHelperUtils.isValidBirthDate(credential.Alias.BirthDate)) {
+    // We don't use new Date() here on purpose: as in some local time zones it gives the day before.
+    const match = IdentityHelperUtils.normalizeBirthDate(credential.Alias.BirthDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) {
       return;
     }
 
-    const birthDate = new Date(credential.Alias.BirthDate);
+    const birthDate: BirthDateParts = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 
     if (this.form.birthdateField.single) {
       this.fillSingleBirthdateField(birthDate);
@@ -501,10 +508,10 @@ export class FormFiller {
    * Fill the single birthdate field.
    * @param birthDate The birthdate to fill the form with.
    */
-  private fillSingleBirthdateField(birthDate: Date): void {
-    const day = birthDate.getDate().toString().padStart(2, '0');
-    const month = (birthDate.getMonth() + 1).toString().padStart(2, '0');
-    const year = birthDate.getFullYear().toString();
+  private fillSingleBirthdateField(birthDate: BirthDateParts): void {
+    const day = birthDate.day.toString().padStart(2, '0');
+    const month = birthDate.month.toString().padStart(2, '0');
+    const year = birthDate.year.toString();
 
     const formattedDate = this.formatDateString(day, month, year);
     this.form.birthdateField.single!.value = formattedDate;
@@ -533,7 +540,7 @@ export class FormFiller {
    * Fill the separate birthdate fields.
    * @param birthDate The birthdate to fill the form with.
    */
-  private fillSeparateBirthdateFields(birthDate: Date): void {
+  private fillSeparateBirthdateFields(birthDate: BirthDateParts): void {
     this.fillDayField(birthDate);
     this.fillMonthField(birthDate);
     this.fillYearField(birthDate);
@@ -543,20 +550,20 @@ export class FormFiller {
    * Fill the day field.
    * @param birthDate The birthdate to fill the form with.
    */
-  private fillDayField(birthDate: Date): void {
+  private fillDayField(birthDate: BirthDateParts): void {
     if (!this.form.birthdateField.day) {
       return;
     }
 
     const dayElement = this.form.birthdateField.day as HTMLSelectElement | HTMLInputElement;
-    const dayValue = birthDate.getDate().toString().padStart(2, '0');
+    const dayValue = birthDate.day.toString().padStart(2, '0');
 
     if ('options' in dayElement && dayElement.options) {
       const dayOption = Array.from(dayElement.options).find(opt =>
         opt.value === dayValue ||
-        opt.value === birthDate.getDate().toString() ||
+        opt.value === birthDate.day.toString() ||
         opt.text === dayValue ||
-        opt.text === birthDate.getDate().toString()
+        opt.text === birthDate.day.toString()
       );
       if (dayOption) {
         dayElement.value = dayOption.value;
@@ -571,23 +578,23 @@ export class FormFiller {
    * Fill the month field.
    * @param birthDate The birthdate to fill the form with.
    */
-  private fillMonthField(birthDate: Date): void {
+  private fillMonthField(birthDate: BirthDateParts): void {
     if (!this.form.birthdateField.month) {
       return;
     }
 
     const monthElement = this.form.birthdateField.month as HTMLSelectElement | HTMLInputElement;
-    const monthValue = (birthDate.getMonth() + 1).toString().padStart(2, '0');
+    const monthValue = birthDate.month.toString().padStart(2, '0');
 
     if ('options' in monthElement && monthElement.options) {
       CombinedDateOptionPatterns.months.forEach(monthNames => {
         const monthOption = Array.from(monthElement.options).find(opt =>
           opt.value === monthValue ||
-          opt.value === (birthDate.getMonth() + 1).toString() ||
+          opt.value === birthDate.month.toString() ||
           opt.text === monthValue ||
-          opt.text === (birthDate.getMonth() + 1).toString() ||
-          opt.text.toLowerCase() === monthNames[birthDate.getMonth()].toLowerCase() ||
-          opt.text.toLowerCase() === monthNames[birthDate.getMonth()].substring(0, 3).toLowerCase()
+          opt.text === birthDate.month.toString() ||
+          opt.text.toLowerCase() === monthNames[birthDate.month - 1].toLowerCase() ||
+          opt.text.toLowerCase() === monthNames[birthDate.month - 1].substring(0, 3).toLowerCase()
         );
         if (monthOption) {
           monthElement.value = monthOption.value;
@@ -603,13 +610,13 @@ export class FormFiller {
    * Fill the year field.
    * @param birthDate The birthdate to fill the form with.
    */
-  private fillYearField(birthDate: Date): void {
+  private fillYearField(birthDate: BirthDateParts): void {
     if (!this.form.birthdateField.year) {
       return;
     }
 
     const yearElement = this.form.birthdateField.year as HTMLSelectElement | HTMLInputElement;
-    const yearValue = birthDate.getFullYear().toString();
+    const yearValue = birthDate.year.toString();
 
     if ('options' in yearElement && yearElement.options) {
       const yearOption = Array.from(yearElement.options).find(opt =>

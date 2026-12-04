@@ -14,6 +14,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { AdvancedPasswordField } from './AdvancedPasswordField';
 import { CustomFieldLabel } from './CustomFieldLabel';
 import { CustomFieldModal } from './CustomFieldModal';
+import { DateField } from './DateField';
 import { FormField } from './FormField';
 import { HiddenField } from './HiddenField';
 import { ResizableTextArea } from './ResizableTextArea';
@@ -73,6 +74,10 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
           label=""
         />
       );
+    }
+
+    if (field.fieldType === FieldTypes.Date) {
+      return <DateField label="" value={value} onChange={onValueChange} />;
     }
 
     if (field.isHidden || field.fieldType === FieldTypes.Hidden) {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Platform, Pressable, StyleSheet, TextInput, TouchableHighlight, TouchableOpacity, View } from 'react-native';
 
-import { formatDatePlaceholder, formatDateTyping, formatDateValue, joinIsoDate, parseDateTyping, splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
+import { formatDatePlaceholder, formatDateTyping, formatDateValue, joinIsoDate, normalizeDateValue, splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
 
 import { useColors, useColorScheme } from '@/hooks/useColorScheme';
 
@@ -20,10 +20,10 @@ type DateFieldProps = {
 };
 
 /**
- * The date of a stored value, or null when it holds no date.
+ * The local date of a stored date (YYYY-MM-DD), or null when there is none.
  */
-const toDate = (value: string): Date | null => {
-  const parts = splitIsoDate(value);
+const toDate = (isoValue: string | null): Date | null => {
+  const parts = splitIsoDate(isoValue ?? '');
   return parts.year ? new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) : null;
 };
 
@@ -42,24 +42,29 @@ const defaultDate = (): Date => {
 };
 
 /**
- * Labeled date input typed in the user's date format, with a calendar button for the native date picker (a dialog on Android, wheels in a sheet on iOS) that can also remove the date.
+ * Date input typed in the user's date format.
  */
 export function DateField({ label, value, onChange, testID }: DateFieldProps): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
   const colorScheme = useColorScheme();
   const displayFormat = useDisplayFormat();
-  const current = toDate(value);
-  const isoValue = current ? toValue(current) : '';
+  const isoValue = normalizeDateValue(value, displayFormat.dateFormat);
+  const current = toDate(isoValue);
   const [typed, setTyped] = useState<string | null>(null);
-  const [emitted, setEmitted] = useState(isoValue);
+  const [emitted, setEmitted] = useState(value);
+  const [focused, setFocused] = useState(false);
   const [pendingDate, setPendingDate] = useState<Date | null>(null);
 
   // A value set from outside (such as a regenerated identity) replaces what was typed.
-  if (isoValue !== emitted) {
-    setEmitted(isoValue);
+  if (value !== emitted) {
+    setEmitted(value);
     setTyped(null);
   }
+
+  const placeholder = formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder'));
+  const accessibilityLabel = label || t('itemTypes.fieldTypes.date');
+  const showError = isoValue === null && !focused;
 
   /**
    * Emit a new value and remember it, so it is not mistaken for a change from outside.
@@ -75,7 +80,17 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
   const handleTyping = (text: string): void => {
     const formatted = formatDateTyping(text, displayFormat.dateFormat);
     setTyped(formatted);
-    emit(parseDateTyping(formatted, displayFormat.dateFormat) ?? '');
+    emit(normalizeDateValue(formatted, displayFormat.dateFormat) ?? formatted);
+  };
+
+  /**
+   * Show a valid typed date in the date format once the field is left.
+   */
+  const handleBlur = (): void => {
+    setFocused(false);
+    if (isoValue !== null) {
+      setTyped(null);
+    }
   };
 
   /**
@@ -127,8 +142,16 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
       borderLeftWidth: 1,
       padding: 10,
     },
+    boxError: {
+      borderColor: colors.destructive,
+    },
     container: {
       marginBottom: 4,
+    },
+    errorText: {
+      color: colors.destructive,
+      fontSize: 12,
+      marginTop: 4,
     },
     input: {
       color: colors.text,
@@ -176,25 +199,28 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
 
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.label}>{label}</ThemedText>
-      <View style={styles.box}>
+      {label ? <ThemedText style={styles.label}>{label}</ThemedText> : null}
+      <View style={[styles.box, showError ? styles.boxError : null]}>
         <TextInput
           style={styles.input}
-          value={typed ?? (isoValue ? formatDateValue(isoValue, displayFormat) : '')}
+          value={typed ?? formatDateValue(value, displayFormat)}
           onChangeText={handleTyping}
-          placeholder={formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder'))}
+          onFocus={() => setFocused(true)}
+          onBlur={handleBlur}
+          placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
           keyboardType="number-pad"
           autoComplete="off"
           autoCorrect={false}
           clearButtonMode="while-editing"
-          accessibilityLabel={label}
+          accessibilityLabel={accessibilityLabel}
           testID={testID}
         />
-        <TouchableHighlight style={styles.calendarButton} onPress={openPicker} underlayColor={colors.accentBackground} accessibilityRole="button" accessibilityLabel={label}>
+        <TouchableHighlight style={styles.calendarButton} onPress={openPicker} underlayColor={colors.accentBackground} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
           <UiIcon name="calendar" size={20} color={colors.primary} />
         </TouchableHighlight>
       </View>
+      {showError && <ThemedText style={styles.errorText}>{t('validation.invalidDate', { format: placeholder })}</ThemedText>}
       {Platform.OS === 'ios' && (
         <Modal visible={pendingDate !== null} transparent animationType="slide" onRequestClose={() => setPendingDate(null)}>
           <ModalBackdrop />

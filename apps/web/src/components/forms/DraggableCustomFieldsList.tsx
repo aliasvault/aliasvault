@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 
 import CustomFieldLabel from '@/components/forms/CustomFieldLabel';
 import CustomFieldModal from '@/components/forms/CustomFieldModal';
+import EditDateFormRow from '@/components/forms/EditDateFormRow';
 import EditPasswordFormRow from '@/components/forms/EditPasswordFormRow';
 import FormInput from '@/components/forms/FormInput';
 import Icon from '@/components/shared/Icon';
@@ -121,6 +122,8 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
                   </div>
                 ) : field.FieldType === FieldTypes.Password ? (
                   <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons />
+                ) : field.FieldType === FieldTypes.Date ? (
+                  <EditDateFormRow id={inputId} label="" value={field.Value} onChange={next => onValueChange(field.FieldKey, next)} />
                 ) : field.IsHidden || field.FieldType === FieldTypes.Hidden ? (
                   <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons={false} />
                 ) : (

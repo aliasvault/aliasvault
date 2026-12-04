@@ -20,6 +20,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 
 import CustomFieldLabel from './CustomFieldLabel';
 import CustomFieldModal from './CustomFieldModal';
+import DateField from './DateField';
 import { FormInput } from './FormInput';
 import HiddenField from './HiddenField';
 import PasswordField from './PasswordField';
@@ -96,6 +97,10 @@ const SortableCustomField: React.FC<ISortableCustomFieldProps> = ({
           onChange={onValueChange}
         />
       );
+    }
+
+    if (field.fieldType === FieldTypes.Date) {
+      return <DateField id={field.tempId} label="" value={value} onChange={onValueChange} />;
     }
 
     if (field.isHidden || field.fieldType === FieldTypes.Hidden) {
