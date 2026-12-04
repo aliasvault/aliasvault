@@ -1,5 +1,7 @@
+import { createDateDisplay, type DateDisplay } from '@aliasvault/client/utilities/DateHelpers';
 import { getDeviceTimeZone, resolveDisplayFormat, type DeviceDateConventions, type DisplayFormat, type DisplayFormatSettings } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useDb } from '@/context/DbContext';
 
@@ -63,3 +65,12 @@ export const useDisplayFormatSettings = (): DisplayFormatContextType => {
  * How dates and times are shown.
  */
 export const useDisplayFormat = (): DisplayFormat => useDisplayFormatSettings().format;
+
+/**
+ * The date display helpers in the user's display format and language.
+ */
+export const useDateDisplay = (): DateDisplay => {
+  const format = useDisplayFormat();
+  const { t } = useTranslation();
+  return useMemo(() => createDateDisplay(format, t), [format, t]);
+};

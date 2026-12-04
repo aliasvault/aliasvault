@@ -16,7 +16,6 @@ export type ItemListEntry = {
   service: string | null;
   username: string | null;
   email: string | null;
-  createdAt: Date;
   hasPasskey: boolean;
   hasAttachment: boolean;
   hasTotp: boolean;
@@ -51,7 +50,6 @@ export function toItemListEntry(item: Item): ItemListEntry {
     service: item.Name,
     username: getFieldValue(item, FieldKey.LoginUsername),
     email: getFieldValue(item, FieldKey.LoginEmail) ?? getFieldValue(item, FieldKey.IdentityEmail),
-    createdAt: new Date(item.CreatedAt),
     hasPasskey: item.HasPasskey ?? false,
     hasAttachment: item.HasAttachment ?? false,
     hasTotp: item.HasTotp ?? false,

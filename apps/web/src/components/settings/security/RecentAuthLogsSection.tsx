@@ -3,8 +3,9 @@ import React, { useCallback, useImperativeHandle, useState, forwardRef } from 'r
 import { useTranslation } from 'react-i18next';
 
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
-import SecuritySection, { formatDateTime, type SectionHandle } from '@/components/settings/security/SecuritySection';
+import SecuritySection, { type SectionHandle } from '@/components/settings/security/SecuritySection';
 import StatusPill from '@/components/shared/StatusPill';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { AuthLogModel } from '@aliasvault/models/webapi';
@@ -18,6 +19,7 @@ const MAX_AUTH_LOGS = 20;
 const RecentAuthLogsSection = forwardRef<SectionHandle>((_, ref) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
+  const dates = useDateDisplay();
   const [isLoading, setIsLoading] = useState(true);
   const [logs, setLogs] = useState<AuthLogModel[]>([]);
 
@@ -52,7 +54,7 @@ const RecentAuthLogsSection = forwardRef<SectionHandle>((_, ref) => {
             <tbody>
               {logs.map((log, index) => (
                 <tr key={index} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                  <td className="px-6 py-4">{formatDateTime(log.timestamp)}</td>
+                  <td className="px-6 py-4">{dates.dateTime(log.timestamp)}</td>
                   <td className="px-6 py-4">{authEventTypeName(log.eventType)}</td>
                   <td className="px-6 py-4">{log.client}</td>
                   <td className="px-6 py-4">{log.ipAddress}</td>

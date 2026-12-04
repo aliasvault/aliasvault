@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '@/components/shared/Icon';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { useEmailBody } from '@/hooks/useEmailBody';
@@ -26,6 +27,7 @@ type EmailPreviewProps = {
 const EmailPreview: React.FC<EmailPreviewProps> = ({ email, onEmailDeleted, item, onItemClick }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const notifications = useNotifications();
   const { showConfirmation } = useConfirmModal();
@@ -126,7 +128,7 @@ const EmailPreview: React.FC<EmailPreviewProps> = ({ email, onEmailDeleted, item
                 <p><span className="font-medium">{t('emails.to')}</span> {email.toLocal}@{email.toDomain}</p>
               </div>
               <div className="space-y-1">
-                <p><span className="font-medium">{t('emails.date')}</span> {new Date(email.dateSystem).toLocaleString()}</p>
+                <p><span className="font-medium">{t('emails.date')}</span> {dates.dateTime(email.dateSystem)}</p>
                 {item !== null && item.name.length > 0 ? (
                   <p><span className="font-medium">{t('common.emailItemLabel')}</span>{' '}
                     <button type="button" onClick={() => onItemClick(item.ref)} className="text-primary-600 hover:underline dark:text-primary-400 cursor-pointer">{item.name}</button>

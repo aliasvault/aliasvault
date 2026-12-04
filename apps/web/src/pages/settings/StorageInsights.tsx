@@ -1,6 +1,4 @@
 import { BulkFaviconService } from '@aliasvault/client/items/BulkFaviconService';
-import { fromStandardFormat } from '@aliasvault/client/utilities/DateHelpers';
-import { formatDate } from '@aliasvault/client/utilities/DisplayFormat';
 import { LogoKinds } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +13,7 @@ import SortableTable, { SortableTableColumn, SortableTableRow, type TableColumn 
 import Text from '@/components/shared/Text';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
-import { useDisplayFormat } from '@/context/DisplayFormatContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -79,7 +77,7 @@ const StorageInsights: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dbContext = useDb();
-  const format = useDisplayFormat();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const notifications = useNotifications();
   const { showConfirmation } = useConfirmModal();
@@ -325,7 +323,7 @@ const StorageInsights: React.FC = () => {
                       <SortableTableColumn isPrimary>{attachment.Filename}</SortableTableColumn>
                       <SortableTableColumn>{formatBytes(attachment.SizeBytes)}</SortableTableColumn>
                       <SortableTableColumn>{attachment.ItemName?.trim() ? attachment.ItemName : '-'}</SortableTableColumn>
-                      <SortableTableColumn>{formatDate(fromStandardFormat(attachment.CreatedAt), format)}</SortableTableColumn>
+                      <SortableTableColumn>{dates.date(attachment.CreatedAt)}</SortableTableColumn>
                     </SortableTableRow>
                   ))}
                 </SortableTable>

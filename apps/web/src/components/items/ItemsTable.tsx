@@ -8,6 +8,7 @@ import type { ItemListEntry } from '@/components/items/ItemListEntry';
 import { type ContextMenuHandle } from '@/components/shared/ContextMenu';
 import SelectCheckbox from '@/components/shared/SelectCheckbox';
 import SortableTable, { SortableTableColumn, SortableTableRow, type SortDirection, type TableColumn } from '@/components/shared/SortableTable';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { itemRoute } from '@/utils/ItemRoute';
 
 const TABLE_COLUMNS: TableColumn[] = [
@@ -38,17 +39,12 @@ type ItemsTableRowProps = {
 };
 
 /**
- * Format a date as yyyy-MM-dd.
- * @param date - the date
- */
-const formatDate = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-/**
  * One table row.
  */
 const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect }) => {
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
+  const dates = useDateDisplay();
   const selectedClass = isSelected ? '!bg-primary-50 hover:!bg-primary-100 dark:!bg-primary-900/20 dark:hover:!bg-primary-900/30' : '';
 
   /**
@@ -73,7 +69,7 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
       </SortableTableColumn>
       <SortableTableColumn padding="horizontal">{entry.username}</SortableTableColumn>
       <SortableTableColumn padding="horizontal">{entry.email}</SortableTableColumn>
-      <SortableTableColumn padding="horizontal">{formatDate(entry.createdAt)}</SortableTableColumn>
+      <SortableTableColumn padding="horizontal">{dates.date(entry.item.CreatedAt)}</SortableTableColumn>
       <SortableTableColumn padding="none">
         <div className="flex justify-end pr-2">
           <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />

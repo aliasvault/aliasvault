@@ -1,4 +1,3 @@
-import { toRecentDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,6 +5,7 @@ import SenderInitials from '@/components/email/SenderInitials';
 import ContextMenu, { MenuItem, type ContextMenuHandle } from '@/components/shared/ContextMenu';
 import Icon from '@/components/shared/Icon';
 import SelectCheckbox from '@/components/shared/SelectCheckbox';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 
@@ -41,6 +41,7 @@ type EmailRowProps = {
 const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSelectionMode, isChecked, onCheck, onDelete, isSelected, isNewEmail }) => {
   const { t } = useTranslation();
   const menuRef = useRef<ContextMenuHandle>(null);
+  const dates = useDateDisplay();
 
   /**
    * Open the email, or toggle selection status when selection mode is active or a modifier is held.
@@ -99,7 +100,7 @@ const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSel
               </div>
             </div>
             <div className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0">
-              {toRecentDisplayFormat(email.dateSystem, t)}
+              {dates.recent(email.dateSystem)}
             </div>
           </div>
         </div>

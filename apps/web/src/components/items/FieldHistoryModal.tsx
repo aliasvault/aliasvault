@@ -8,6 +8,7 @@ import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
 import Text from '@/components/shared/Text';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
@@ -23,16 +24,12 @@ type FieldHistoryModalProps = {
 };
 
 /**
- * "MMM d, yyyy h:mm tt".
- */
-const formatDate = (value: string): string => new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-/**
  * Modal listing the past values of a field.
  */
 const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({ item, fieldKey, fieldLabel, currentValue, isHidden, onClose }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const { executeVaultMutationInBackground } = useVaultMutate();
   const [isLoading, setIsLoading] = useState(true);
   const [records, setRecords] = useState<FieldHistory[]>([]);
@@ -100,7 +97,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({ item, fieldKey, f
               return (
                 <div key={record.Id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-sm text-gray-500 dark:text-gray-400">{formatDate(record.ChangedAt)}</div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">{dates.dateTime(record.ChangedAt)}</div>
                     {confirmDeleteId === record.Id ? (
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.fieldHistory.deleteConfirm')}</span>
