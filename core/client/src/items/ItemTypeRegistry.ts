@@ -24,8 +24,6 @@ export type ItemTypeInfo = {
   descriptionKey: TranslationKey;
   /** Whether the "+" menu in apps should list the type directly; the others only show in the list of all types behind "More". */
   primary: boolean;
-  /** Translation key of the placeholder of the item's name. */
-  namePlaceholderKey: TranslationKey;
   /** Translation key of the action that creates an item of the type ("Add new login"). */
   addNewKey: TranslationKey;
   /** The second line of an item in lists and pickers. */
@@ -104,7 +102,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     descriptionKey: 'itemTypes.login.description',
     addNewKey: 'itemTypes.login.addNew',
     primary: true,
-    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
     subtitle: accountName,
     typeIcon: fixedIcon('placeholder'),
   },
@@ -116,7 +113,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     descriptionKey: 'itemTypes.alias.description',
     addNewKey: 'itemTypes.alias.addNew',
     primary: true,
-    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
     subtitle: accountName,
     typeIcon: fixedIcon('alias'),
   },
@@ -128,7 +124,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     descriptionKey: 'itemTypes.note.description',
     addNewKey: 'itemTypes.note.addNew',
     primary: true,
-    namePlaceholderKey: 'items.quickCreate.namePlaceholderNote',
     subtitle: noSubtitle,
     typeIcon: fixedIcon('note'),
   },
@@ -140,7 +135,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     descriptionKey: 'itemTypes.creditCard.description',
     addNewKey: 'itemTypes.creditCard.addNew',
     primary: false,
-    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
     subtitle: maskedCardNumber,
     typeIcon: cardBrandIcon,
   },
@@ -152,7 +146,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     descriptionKey: 'itemTypes.identity.description',
     addNewKey: 'itemTypes.identity.addNew',
     primary: false,
-    namePlaceholderKey: 'items.quickCreate.namePlaceholderIdentity',
     subtitle: fullName,
     typeIcon: fixedIcon('identity'),
   },
