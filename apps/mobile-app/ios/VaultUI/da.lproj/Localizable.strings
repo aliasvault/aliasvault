@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Opret passkey";
 "passkey" = "Passkey";
 "passkeys" = "Passkeys";
-"credentials" = "Logonoplysninger";
+"credentials" = "Elementer";
 "loading_passkeys" = "Indlæser passkeys...";
 "no_passkeys_found" = "Ingen passkeys fundet";
 "no_passkeys_match" = "Ingen eksisterende passkeys matcher din søgning";

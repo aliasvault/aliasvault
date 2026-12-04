@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Создание ключа доступа";
 "passkey" = "Ключ доступа";
 "passkeys" = "Ключи доступа";
-"credentials" = "Учетные записи";
+"credentials" = "Записи";
 "loading_passkeys" = "Загрузка ключей доступа...";
 "no_passkeys_found" = "Ключи доступа не найдены";
 "no_passkeys_match" = "Подходящие ключи доступа не найдены.﻿";

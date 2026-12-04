@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Crear llave de acceso";
 "passkey" = "Llave de acceso";
 "passkeys" = "Llaves de acceso";
-"credentials" = "Credenciales";
+"credentials" = "Elementos";
 "loading_passkeys" = "Cargando llaves de acceso...";
 "no_passkeys_found" = "No se encontraron claves de acceso";
 "no_passkeys_match" = "Ninguna llave de acceso existente coincide con la búsqueda";

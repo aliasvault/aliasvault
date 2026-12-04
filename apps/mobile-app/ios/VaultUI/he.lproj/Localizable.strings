@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Create Passkey";
 "passkey" = "Passkey";
 "passkeys" = "מפתחות גישה";
-"credentials" = "פרטי גישה";
+"credentials" = "פריטים";
 "loading_passkeys" = "מפתחות הגישה נטענים…";
 "no_passkeys_found" = "לא נמצאו מפתחות גישה";
 "no_passkeys_match" = "No existing passkeys match your search";

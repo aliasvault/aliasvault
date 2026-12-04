@@ -1044,7 +1044,7 @@ export async function createAutofillPopup(input: HTMLInputElement, items: Autofi
    * When passkeys are offered, show the pill nav and the passkey section.
    */
   if (passkeySection) {
-    const credentialsText = await t('common.credentials');
+    const credentialsText = await t('items.title');
     const passkeysText = await t('common.passkeys');
     const credentialsLabel = items.length > 0 ? `${credentialsText} (${items.length})` : credentialsText;
     const passkeysLabel = `${passkeysText} (${passkeySection.count})`;

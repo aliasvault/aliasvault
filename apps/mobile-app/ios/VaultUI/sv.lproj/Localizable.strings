@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Skapa Passkey";
 "passkey" = "Passkey";
 "passkeys" = "Passkeys";
-"credentials" = "Inloggningsuppgifter";
+"credentials" = "Objekt";
 "loading_passkeys" = "Laddar passkeys...";
 "no_passkeys_found" = "Inga passkeys hittades";
 "no_passkeys_match" = "Inga befintliga passkeys matchar din sökning";

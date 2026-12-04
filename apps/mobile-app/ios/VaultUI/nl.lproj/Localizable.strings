@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Passkey aanmaken";
 "passkey" = "Passkey";
 "passkeys" = "Passkeys";
-"credentials" = "Credentials";
+"credentials" = "Items";
 "loading_passkeys" = "Passkeys laden...";
 "no_passkeys_found" = "Geen passkeys gevonden";
 "no_passkeys_match" = "Er zijn geen passkeys gevonden die overeenkomen met je zoekopdracht";

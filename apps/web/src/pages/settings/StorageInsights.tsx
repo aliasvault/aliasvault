@@ -168,7 +168,7 @@ const StorageInsights: React.FC = () => {
       }
     }
     return [
-      { label: t('common.credentials'), bytes: credentials, colorClass: 'bg-blue-500' },
+      { label: t('items.title'), bytes: credentials, colorClass: 'bg-blue-500' },
       { label: t('common.attachments'), bytes: attachments, colorClass: 'bg-amber-500' },
       { label: t('settings.storageInsights.breakdownLogosLabel'), bytes: logos, colorClass: 'bg-emerald-500' },
     ];

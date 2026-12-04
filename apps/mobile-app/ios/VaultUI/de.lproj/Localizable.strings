@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Passkey erstellen";
 "passkey" = "Passkey";
 "passkeys" = "Passkeys";
-"credentials" = "Zugangsdaten";
+"credentials" = "Elemente";
 "loading_passkeys" = "Passkeys werden geladen...";
 "no_passkeys_found" = "Keine Passkeys gefunden";
 "no_passkeys_match" = "Keine existierenden Passkeys stimmen mit Deiner Suche überein";

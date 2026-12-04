@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Buat Kunci akses";
 "passkey" = "Kunci Akses";
 "passkeys" = "Kunci Akses";
-"credentials" = "Kredensial";
+"credentials" = "Item";
 "loading_passkeys" = "Memuat passkey...";
 "no_passkeys_found" = "Tidak ada passkey ditemukan";
 "no_passkeys_match" = "Tidak ada passkey yang ada yang sesuai dengan pencarian Anda";

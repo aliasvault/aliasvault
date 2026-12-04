@@ -109,7 +109,7 @@
         "create_passkey_button_confirm": "passkeys.create.title",
         "passkey": "passkeys.passkey",
         "passkeys": "common.passkeys",
-        "credentials": "common.credentials",
+        "credentials": "items.title",
         "loading_passkeys": "native.loadingPasskeys",
         "no_passkeys_found": "native.noPasskeysFound",
         "no_passkeys_match": "native.noPasskeysMatch",

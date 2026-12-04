@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Luo Passkey, todennusavain";
 "passkey" = "Todennusavain";
 "passkeys" = "Todennusavaimet";
-"credentials" = "Tunnistetiedot";
+"credentials" = "Tiedot";
 "loading_passkeys" = "Ladataan sala-avaimia...";
 "no_passkeys_found" = "Sala-avaimia ei löytynyt";
 "no_passkeys_match" = "Hakusi ei vastaa olemassa olevia sala-avaimia";
