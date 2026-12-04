@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Nie udało się pobrać załącznika",
     "attachments": "Załączniki",
+    "automatic": "Automatic",
     "back": "Powrót",
     "backspace": "Usuń znak",
     "beforeYouContinue": "Zanim przejdziesz dalej:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Skopiuj do schowka",
     "create": "Utwórz",
     "createAsNewItem": "Utwórz nowy element",
-    "credentials": "Dane logowania",
     "customFields": "Pola niestandardowe",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Usuń",
     "deleteItemConfirmDescription": "Czy na pewno chcesz usunąć ten element?",
     "disabled": "Nie aktywne",
@@ -299,6 +300,7 @@
     "lockVault": "Zablokuj sejf",
     "loggedIn": "Zalogowano",
     "logout": "Wyloguj się",
+    "more": "More",
     "moreOptions": "Więcej opcji",
     "never": "Nigdy",
     "next": "Dalej",
@@ -339,7 +341,6 @@
       "enable": "Włącz zaznaczenie",
       "selectAll": "Zaznacz wszystko"
     },
-    "serviceName": "Nazwa usługi",
     "settings": "Ustawienia",
     "share": "Udostępnij",
     "show": "Pokaż",
@@ -456,29 +457,30 @@
     "toColumn": "Do"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Data urodzenia",
-      "first_name": "Imię",
-      "gender": "Płeć",
-      "last_name": "Nazwisko"
-    },
-    "card": {
-      "cardholder_name": "Imię i nazwisko posiadacza karty",
-      "cvv": "Kod CVV",
-      "expiry_month": "Miesiąc wygaśnięcia",
-      "expiry_year": "Rok wygaśnięcia",
-      "number": "Numer karty",
-      "pin": "Kod PIN"
-    },
-    "login": {
-      "email": "Adres e-mail",
-      "password": "Hasło",
-      "url": "URL strony internetowej",
-      "username": "Nazwa użytkownika"
-    },
-    "notes": {
-      "content": "Notatki"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "Adres e-mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Notatki",
+    "password": "Hasło",
+    "phone": "Numer telefonu",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Nazwa użytkownika",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Eksportuj zaszyfrowany sejf (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Nie udało się odszyfrować pliku. Sprawdź, czy plik nie jest uszkodzony i spróbuj ponownie.",
       "decryptionPasswordHint": "To jest hasło ustawione podczas tworzenia zaszyfrowanego eksportu (plik .avex), a nie Twoje hasło główne sejfu.",
       "decryptionPasswordLabel": "Hasło deszyfrowania",
-      "duplicateCredentialsWarning": "Znaleziono {{count}} powielonych danych logowania i nie zostaną zaimportowane.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Ten plik jest zaszyfrowany. Wprowadź hasło, którego użyłeś podczas tworzenia eksportu.",
       "existingItemsUpdateInfo": "{{count}} istniejący(ch) element(ów) zostaną zaktualizowane nowymi danymi.",
       "extractFaviconsLabel": "Wyodrębnij faviconów dla usług z adresami URL",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Importuj foldery",
       "importFromServiceTitle": "Importuj z {{service}}",
       "importPartialFailureWarning": "{{count}} rzeczy nie można przeanalizować i zostaną pominięte.",
-      "importSuccessMessage": "Pomyślnie zaimportowano {{count}} dane logowania.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... i {{count}} więcej danych logowania",
       "newItemsImportInfo": "{{count}} nowe elementy zostaną zaimportowane.",
       "noLogoText": "Bez logo",
-      "noNewCredentials": "Nie znaleziono nowych danych logowania do zaimportowania.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Sprawdź, czy następujące dane logowania wyglądają poprawnie przed kontynuowaniem:",
       "savingCredentials": "Zapisywanie poświadczeń w sejfie... {{current}} / {{total}}",
       "serviceColumn": "Usługa",
@@ -603,9 +605,13 @@
     "addCustomField": "Dodaj pole niestandardowe",
     "addField": "Dodaj pole",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Karta płatnicza"
     },
     "deleteCustomField": "Usuń własne pole",
@@ -625,13 +631,26 @@
       "textArea": "Obszar tekst",
       "url": "adres URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Logowanie"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Uwaga"
     },
-    "secureNote": "Bezpieczna notatka",
     "typeLabel": "Typ elementu"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Ten klucz dostępu zostanie usunięty po zapisaniu tych danych logowania.",
       "removeField": "Usuń pole",
       "savingVaultMessage": "Zapisywanie sejfu...",
-      "serviceNamePlaceholder": "np. Facebook",
       "typeChangeRemovesFields": "Zmiana typu elementu usunie następujące elementy z tego przedmiotu: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Pola zostaną usunięte"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Unikaj dwuznacznych znaków (o, 0, itp.)",
     "avoidAmbiguousChars": "Unikaj niejednoznacznych znaków",
-    "birthDatePlaceholder": "RRRR-MM-DD",
     "capitalization": "Stosowanie wielkich liter",
     "cardInformation": "Informacje o karcie",
     "changePasswordComplexity": "Zmień komplikację hasła",
@@ -760,7 +777,6 @@
       "folder": "Katalog",
       "folderName": "Nazwa folderu",
       "folderNamePlaceholder": "np. Praca, Osobiste",
-      "folderNameRequired": "Nazwa folderu jest wymagana",
       "modal": {
         "folderNamePlaceholder": "Wprowadź nazwę folderu"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Błąd podczas tworzenia nowych danych logowania. Spróbuj ponownie (później) lub wyloguj się i zaloguj ponownie.",
       "createNewAliasTitle": "Utwórz nowy alias",
-      "createNewCreditCardTitle": "Utwórz nową kartę",
       "createNewLoginTitle": "Utwórz nowy login",
       "createNewNoteTitle": "Utwórz nową notatkę",
       "creatingNewAliasMessage": "Tworzenie nowego aliasu...",
-      "namePlaceholderCard": "Np. MasterCard",
-      "namePlaceholderNote": "Np. dane paszportu",
-      "newAliasButtonText": "+ Nowy",
-      "typeCard": "Karta",
-      "typeLogin": "Logowanie"
+      "newAliasButtonText": "+ Nowy"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Wszystkie elementy zostały trwale usunięte",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Synchronizacja sejfu zakończona sukcesem",
     "vaultUpToDate": "Sejf jest aktualny",
     "view": {
-      "cardSection": "Dane karty",
       "generatedItemDescription": "Poniżej możesz wyświetlić i skopiować wygenerowane dane logowania do tego konta. Wszelkie wiadomości e-mail wysłane na podany adres będą automatycznie wyświetlane na tej stronie.",
       "itemNotFoundError": "Dane logowania nie istnieją (już). Spróbuj ponownie.",
-      "loginDetailsSection": "Szczegóły logowania",
       "passkeyHelpText": "Klucze dostępu są tworzone za pomocą rozszerzenia przeglądarki lub aplikacji mobilnych po wyświetleniu monitu przez witrynę internetową. Nie można ich ręcznie edytować ani tworzyć za pomocą aplikacji internetowej. Aby usunąć ten klucz dostępu, można go usunąć z tych danych logowania. Aby zastąpić lub utworzyć nowy klucz dostępu, należy odwiedzić witrynę internetową i postępować zgodnie z wyświetlanymi wskazówkami.",
       "storedItemDescription": "Poniżej możesz wyświetlić i skopiować zapisane dane logowania do tego konta.",
       "viewItemTitle": "Pokaż element"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Ustaw domyślny język, który będzie używany podczas generowania nowych tożsamości.",
       "appLanguageDescription": "Ustaw język interfejsu aplikacji.",
       "appLanguageTitle": "Język aplikacji",
-      "autoEmailRefreshLabel": "Automatyczne odświeżanie treści wiadomości e-mail po nadejściu nowych wiadomości",
       "clipboardClearLimitationNote": "Uwaga: Schowek wyczyści się tylko przy aktywnej karcie.\nJeśli przełączysz kartę, dane znikną po powrocie.",
       "clipboardClearSecondsDescription": "Automatycznie czyść zawartość schowka po skopiowaniu haseł lub innych poufnych danych.",
       "clipboardClearSecondsLabel": "Automatyczne czyszczenie schowka po skopiowaniu",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Ustaw domyślną domenę poczty e-mail, która będzie używana podczas tworzenia nowych poświadczeń.",
       "defaultEmailDomainDescriptionNote": "Uwaga: wiadomości e-mail otrzymane na prywatnych domenach są szyfrowane od początku do końca i mogą być odczytane tylko przez Ciebie, natomiast wiadomości e-mail otrzymane na domenach publicznych mogą być odczytane przez każdą osobę znającą adres e-mail odbiorcy.",
       "defaultEmailDomainLabel": "Domyślna domena poczty e-mail",
       "defaultEmailDomainLearnMore": "Zobacz różnice",
       "emailSettingsTitle": "Ustawienia poczty e-mail",
-      "pageDescription": "Skonfiguruj ogólne ustawienia AliasVault.",
-      "pageTitle": "Ustawienia ogólne",
       "privateDomainsDisabledLabel": "Nie skonfigurowano żadnych prywatnych domen poczty elektronicznej",
       "privateDomainsLabel": "Domeny prywatne",
-      "publicDomainsLabel": "Domeny publiczne"
+      "publicDomainsLabel": "Domeny publiczne",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Ustawienia ogólne",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Kobieta",
         "male": "Mężczyzna",
+        "other": "Other",
         "random": "Losowy"
       },
       "languageDescription": "Ustaw język, który będzie używany podczas generowania nowych tożsamości."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Skróty klawiaturowe",
     "language": "Język",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Aby zmienić język aplikacji, skonfiguruj preferowany język dla AliasVault w ustawieniach urządzenia.",
     "light": "Jasny",
     "lock": "Zablokuj",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Twój sejf jest obecnie dostępny tylko za pomocą hasła głównego. Zalecamy włączenie uwierzytelniania dwuskładnikowego w celu poprawy bezpieczeństwa konta."
       }
     },
-    "selectLanguage": "Wybierz język",
     "serverConfiguration": "Konfiguracja serwera",
     "serverUrl": "Adres URL serwera",
     "serverUrlHint": "Adres Twojej instancji AliasVault uruchomionej na własnym serwerze",
@@ -1615,8 +1628,7 @@
     "useDefault": "Użyj domyślnego",
     "validation": {
       "apiUrlInvalid": "Wprowadź poprawny adres URL API",
-      "serverUrlInvalid": "Wprowadź prawidłowy adres URL serwera",
-      "serverUrlRequired": "Wymagany jest Adres URL serwera"
+      "serverUrlInvalid": "Wprowadź prawidłowy adres URL serwera"
     },
     "vaultUnlock": "Blokada sejfu",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Wersja Twojego sejfu:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Wymagane jest podanie hasła",
-    "required": "To pole jest wymagane",
-    "secretKeyRequired": "Wymagany jest tajny klucz",
-    "serviceNameRequired": "Nazwa usługi jest wymagana"
+    "required": "To pole jest wymagane"
   },
   "vault": {
     "checkingForVaultUpdates": "Sprawdzanie aktualizacji sejfu",
