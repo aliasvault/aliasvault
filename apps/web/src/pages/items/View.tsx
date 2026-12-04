@@ -9,7 +9,7 @@ import AttachmentViewer from '@/components/attachments/AttachmentViewer';
 import RecentEmails from '@/components/email/RecentEmails';
 import FolderIcon from '@/components/folders/FolderIcon';
 import CopyPasteFormRow from '@/components/forms/CopyPasteFormRow';
-import { type DisplayField, getUrlValues, groupDisplayFields, shouldBeFullWidth } from '@/components/items/DisplayField';
+import { type DisplayField, getUrlValues, groupDisplayFields, shouldBeFullWidth, splitSectionColumns } from '@/components/items/DisplayField';
 import FieldBlock from '@/components/items/FieldBlock';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import ItemIcon from '@/components/items/ItemIcon';
@@ -30,6 +30,7 @@ import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useEmailDomains } from '@/hooks/useEmailDomains';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
+import { LG_UP, useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
@@ -47,9 +48,6 @@ const Section: React.FC<{ title?: string; children: React.ReactNode }> = ({ titl
     {children}
   </Card>
 );
-
-/** Sections in the narrow column next to the notes instead of the wide one. */
-const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
 
 /**
  * The fields of a section in the six column grid.
@@ -71,6 +69,8 @@ const FieldGrid: React.FC<{ fields: DisplayField[]; item: ItemRef; fullWidth?: (
 const ItemView: React.FC = () => {
   const { manifestId, id } = useParams<{ manifestId: string; id: string }>();
   const { t } = useTranslation();
+  // The columns sit side by side from Tailwind's lg breakpoint.
+  const sideBySide = useMediaQuery(LG_UP);
   const navigate = useNavigate();
   const dbContext = useDb();
   const notifications = useNotifications();
@@ -177,7 +177,7 @@ const ItemView: React.FC = () => {
   /**
    * A field section with values: login and alias are laid out by hand, other sections show their fields in the grid.
    */
-  const renderSection = (section: FieldSection): React.ReactNode => {
+  const renderSection = (section: FieldSection, inSideColumn: boolean): React.ReactNode => {
     const fields = groupedFields[section.category];
     switch (section.category) {
       case FieldCategories.Login:
@@ -233,11 +233,13 @@ const ItemView: React.FC = () => {
       default:
         return fields.length > 0 && (
           <Section key={section.category} title={t(section.titleKey)}>
-            <FieldGrid fields={fields} item={item} fullWidth={(f): boolean => SIDE_COLUMN_SECTIONS.includes(section.category) || shouldBeFullWidth(f, fields)} />
+            <FieldGrid fields={fields} item={item} fullWidth={(f): boolean => inSideColumn || shouldBeFullWidth(f, fields)} />
           </Section>
         );
     }
   };
+
+  const columns = splitSectionColumns(FIELD_SECTIONS, sideBySide);
 
   return (
     <>
@@ -286,7 +288,7 @@ const ItemView: React.FC = () => {
 
             {totpCodes.length > 0 && <TotpViewer totpCodes={totpCodes} item={item} />}
 
-            {FIELD_SECTIONS.filter(section => SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
+            {columns.side.map(section => renderSection(section, true))}
 
             {item.ItemType !== ItemTypes.Note && notesFields.length > 0 && (
               <Section title={t('common.notes')}>
@@ -298,7 +300,7 @@ const ItemView: React.FC = () => {
           </div>
 
           <div className="col-span-1 md:col-span-2 lg:col-span-2">
-            {FIELD_SECTIONS.filter(section => !SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
+            {columns.main.map(section => renderSection(section, false))}
 
             {item.ItemType === ItemTypes.Note && notesFields.length > 0 && (
               <Section title={t('common.notes')}>

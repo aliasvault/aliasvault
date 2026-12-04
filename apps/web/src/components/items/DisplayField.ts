@@ -125,3 +125,18 @@ function getFullWidthFields(fields: DisplayField[]): Set<string> {
 export function shouldBeFullWidth(field: DisplayField, fields: DisplayField[]): boolean {
   return getFullWidthFields(fields).has(field.FieldKey);
 }
+
+/** Sections the web app shows in the left side column, while the columns sit side by side. */
+const SIDE_COLUMN_SECTIONS: readonly string[] = [FieldCategories.Contact];
+
+/**
+ * Split sections over the side and the main column. Side column sections go there only while the columns sit side by side;
+ * stacked, every section stays in the main column in the shared order.
+ */
+export function splitSectionColumns<T extends { category: string }>(sections: readonly T[], sideBySide: boolean): { side: T[]; main: T[] } {
+  /**
+   * Whether a section goes to the side column.
+   */
+  const inSide = (section: T): boolean => sideBySide && SIDE_COLUMN_SECTIONS.includes(section.category);
+  return { side: sections.filter(inSide), main: sections.filter(section => !inSide(section)) };
+}
