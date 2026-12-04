@@ -23,7 +23,7 @@ export type DateParts = {
 };
 
 /**
- * The parts of a stored date (YYYY-MM-DD, or an older format the identity helpers understand); all empty when it is not a date.
+ * The parts of a stored date (YYYY-MM-DD, a time after it allowed); all empty when it is not a date.
  */
 export function splitIsoDate(value: string | undefined): DateParts {
   const match = IdentityHelperUtils.normalizeBirthDate(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -245,11 +245,23 @@ export function formatDateTime(date: Date, format: DisplayFormat): string {
 }
 
 /**
- * A stored calendar date (YYYY-MM-DD, such as a birth date) in the user's date format, without a timezone shift; other values come back as-is.
+ * A calendar date (such as a birth date) in the user's date format.
  */
 export function formatDateValue(value: string, format: Pick<DisplayFormat, 'dateFormat'>): string {
-  const match = IdentityHelperUtils.normalizeBirthDate(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const match = normalizeDateValue(value, format.dateFormat)?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return match ? writeDate(match[1], match[2], match[3], format.dateFormat) : value;
+}
+
+/**
+ * The stored date (YYYY-MM-DD) of a date field value: a stored date, or else text read as typed in the date format. Empty when the value is
+ * empty, null when it holds no valid date.
+ */
+export function normalizeDateValue(value: string | undefined, dateFormat: DateFormat): string | null {
+  const text = (value ?? '').trim();
+  if (text === '' || text.startsWith('0001-01-01')) {
+    return '';
+  }
+  return IdentityHelperUtils.normalizeBirthDate(text) || parseDateTyping(text, dateFormat);
 }
 
 /**
@@ -268,37 +280,65 @@ function digitGroups(dateFormat: DateFormat): number[] {
 }
 
 /**
- * The text of a date field while typing: the digits, with the separators of the date format placed between the groups.
+ * The characters that end a group of a typed date.
+ */
+const TYPED_SEPARATORS = /[-/. ]/;
+
+/**
+ * The date of text that starts with a four digit year (such as a pasted 1990-03-05 or 1990/3/5), or null.
+ */
+function parseYearFirst(text: string): string | null {
+  const match = text.trim().match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  return match ? joinIsoDate({ year: match[1], month: match[2], day: match[3] }) : null;
+}
+
+/**
+ * The text of a date field while typing, in the separator of the date format. A separator the user types ends a group, a digit that does
+ * not fit its group starts the next one, and a pasted year-first date is rewritten in the date format.
  */
 export function formatDateTyping(text: string, dateFormat: DateFormat): string {
-  const digits = text.replace(/\D/g, '');
-  const separator = separatorOf(dateFormat);
-  const groups: string[] = [];
-  let index = 0;
-  for (const size of digitGroups(dateFormat)) {
-    const group = digits.substring(index, index + size);
-    if (!group) {
-      break;
-    }
-    groups.push(group);
-    index += size;
+  const pasted = parseYearFirst(text);
+  if (pasted && dateFormat !== DateFormats.YearMonthDayDash) {
+    return formatDateValue(pasted, { dateFormat });
   }
-  return groups.join(separator);
+
+  // The user's own separators are kept, so an edit in the middle of the text does not shift the other groups.
+  const sizes = digitGroups(dateFormat);
+  const groups = [''];
+  for (const char of text) {
+    const last = groups.length - 1;
+    if (/\d/.test(char)) {
+      if (groups[last].length < sizes[last]) {
+        groups[last] += char;
+      } else if (groups.length < sizes.length) {
+        groups.push(char);
+      }
+    } else if (TYPED_SEPARATORS.test(char) && groups.length < sizes.length) {
+      groups.push('');
+    }
+  }
+  return groups.join(separatorOf(dateFormat));
 }
 
 /**
  * The stored date (YYYY-MM-DD) of text typed in a date format, or null when it is not a full, real date.
  */
 export function parseDateTyping(text: string, dateFormat: DateFormat): string | null {
-  const digits = text.replace(/\D/g, '');
-  if (digits.length !== 8) {
+  const yearFirst = parseYearFirst(text);
+  if (yearFirst) {
+    return yearFirst;
+  }
+  const trimmed = text.trim();
+  let groups = trimmed.split(TYPED_SEPARATORS);
+  if (groups.length === 1 && /^\d{8}$/.test(trimmed)) {
+    groups = dateFormat === DateFormats.YearMonthDayDash ? [trimmed.substring(0, 4), trimmed.substring(4, 6), trimmed.substring(6)] : [trimmed.substring(0, 2), trimmed.substring(2, 4), trimmed.substring(4)];
+  }
+  if (groups.length !== 3) {
     return null;
   }
+  const [first, second, third] = groups;
   if (dateFormat === DateFormats.YearMonthDayDash) {
-    return joinIsoDate({ year: digits.substring(0, 4), month: digits.substring(4, 6), day: digits.substring(6, 8) });
+    return joinIsoDate({ year: first, month: second, day: third });
   }
-  const first = digits.substring(0, 2);
-  const second = digits.substring(2, 4);
-  const year = digits.substring(4, 8);
-  return dateFormat === DateFormats.MonthDayYearSlash ? joinIsoDate({ year, month: first, day: second }) : joinIsoDate({ year, month: second, day: first });
+  return dateFormat === DateFormats.MonthDayYearSlash ? joinIsoDate({ year: third, month: first, day: second }) : joinIsoDate({ year: third, month: second, day: first });
 }

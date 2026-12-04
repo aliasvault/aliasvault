@@ -1757,6 +1757,7 @@
     "yourVault": "Your vault version:"
   },
   "validation": {
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Password is required",
     "required": "This field is required",
     "secretKeyRequired": "Secret key is required",

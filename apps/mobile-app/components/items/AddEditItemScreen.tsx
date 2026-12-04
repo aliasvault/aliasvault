@@ -6,7 +6,7 @@ import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { IdentityHelperUtils } from '@aliasvault/models/identity';
+import { formatDatePlaceholder, normalizeDateValue } from '@aliasvault/client/utilities/DisplayFormat';
 import { ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
@@ -50,6 +50,7 @@ import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { useDb } from '@/context/DbContext';
+import { useDisplayFormat } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { Folder } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -88,6 +89,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const navigation = useNavigation();
   const webApi = useWebApi();
   const { t } = useTranslation();
+  const displayFormat = useDisplayFormat();
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const itemNameRef = useRef<ItemNameFieldRef>(null);
@@ -436,13 +438,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
           }
         });
 
-        // Normalize birthdate if present
-        if (initialValues['alias.birthdate']) {
-          initialValues['alias.birthdate'] = IdentityHelperUtils.normalizeBirthDate(
-            initialValues['alias.birthdate'] as string
-          );
-        }
-
         setFieldValues(initialValues);
         // Sort custom fields by displayOrder when loading
         existingCustomFields.sort((a, b) => a.displayOrder - b.displayOrder);
@@ -756,14 +751,27 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       return;
     }
 
-    setIsSaveDisabled(true);
+    // Leave the focused field, so a date field with no valid date shows its error.
     Keyboard.dismiss();
+    const dateFieldKeys = [...applicableSystemFields.filter(field => field.FieldType === FieldTypes.Date).map(field => field.FieldKey), ...customFields.filter(field => field.fieldType === FieldTypes.Date).map(field => field.tempId)];
+    const hasInvalidDate = dateFieldKeys.some(key => {
+      const value = fieldValues[key];
+      return typeof value === 'string' && normalizeDateValue(value, displayFormat.dateFormat) === null;
+    });
+    if (hasInvalidDate) {
+      toast.error(t('validation.invalidDate', { format: formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder')) }));
+      return;
+    }
+
+    setIsSaveDisabled(true);
 
     // Build the fields array from fieldValues
     const fields: ItemField[] = [];
 
     applicableSystemFields.forEach(systemField => {
-      const value = fieldValues[systemField.FieldKey];
+      const formValue = fieldValues[systemField.FieldKey];
+      // Date fields are stored as YYYY-MM-DD; checked above to hold a valid date.
+      const value = systemField.FieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
 
       // Only include fields with non-empty values
       if (value && (Array.isArray(value) ? value.length > 0 : value.toString().trim() !== '')) {
@@ -782,7 +790,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
 
     // Add custom fields - always persist even if empty (only deleted when explicitly removed)
     customFields.forEach(customField => {
-      const value = fieldValues[customField.tempId] || '';
+      const formValue = fieldValues[customField.tempId] || '';
+      const value = customField.fieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
 
       fields.push({
         FieldKey: customField.tempId,
@@ -795,12 +804,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         EnableHistory: false
       });
     });
-
-    // Normalize birthdate if present
-    const birthdateField = fields.find(f => f.FieldKey === 'alias.birthdate');
-    if (birthdateField && typeof birthdateField.Value === 'string') {
-      birthdateField.Value = IdentityHelperUtils.normalizeBirthDate(birthdateField.Value);
-    }
 
     // Build the item to save
     let itemToSave: Item = {
@@ -880,7 +883,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       setIsSaving(false);
       setIsSaveDisabled(false);
     }
-  }, [isEditMode, editRef, itemUrl, router, executeVaultMutation, dbContext.sqliteClient, webApi, isSaveDisabled, item, fieldValues, applicableSystemFields, customFields, t, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource]);
+  }, [isEditMode, editRef, itemUrl, router, executeVaultMutation, dbContext.sqliteClient, webApi, isSaveDisabled, item, fieldValues, applicableSystemFields, displayFormat, customFields, t, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource]);
 
   /**
    * Submit the form: asks first when the changed item type removes stored fields.

@@ -7,6 +7,7 @@ import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
+import { normalizeDateValue } from '@aliasvault/client/utilities/DisplayFormat';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
@@ -38,6 +39,7 @@ import ItemNameInput from '@/entrypoints/popup/components/Items/ItemNameInput';
 import ItemTypeSelector from '@/entrypoints/popup/components/Items/ItemTypeSelector';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDisplayFormat } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -90,6 +92,7 @@ const isMaskedFieldType = (fieldType: FieldType): boolean =>
  */
 const ItemAddEdit: React.FC = () => {
   const { t } = useTranslation();
+  const displayFormat = useDisplayFormat();
   const { id, manifestId } = useParams();
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -735,7 +738,8 @@ const ItemAddEdit: React.FC = () => {
 
       /* Add system fields */
       applicableSystemFields.forEach(systemField => {
-        const value = fieldValues[systemField.FieldKey];
+        const formValue = fieldValues[systemField.FieldKey];
+        const value = systemField.FieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
 
         // Only include fields with non-empty values
         if (value && (Array.isArray(value) ? value.length > 0 : value.trim() !== '')) {
@@ -754,7 +758,8 @@ const ItemAddEdit: React.FC = () => {
 
       // Add custom fields - always persist even if empty (only deleted when explicitly removed)
       customFields.forEach(customField => {
-        const value = fieldValues[customField.tempId] || '';
+        const formValue = fieldValues[customField.tempId] || '';
+        const value = customField.fieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
 
         fields.push({
           FieldKey: customField.tempId,
@@ -847,19 +852,30 @@ const ItemAddEdit: React.FC = () => {
       logFailure('Error saving item', err);
       setIsSaving(false);
     }
-  }, [item, manifestId, isSaving, fieldValues, applicableSystemFields, customFields, dbContext, isEditMode, executeVaultMutationAsync, navigate, location.state, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource, webApi, clearPersistedValues, fillBackAndCloseWindow]);
+  }, [item, manifestId, isSaving, fieldValues, applicableSystemFields, displayFormat, customFields, dbContext, isEditMode, executeVaultMutationAsync, navigate, location.state, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource, webApi, clearPersistedValues, fillBackAndCloseWindow]);
 
   /**
    * Handle form submission: asks first when the changed item type removes stored fields.
    */
   const handleSave = useCallback((): void => {
+    const dateFieldKeys = [...applicableSystemFields.filter(field => field.FieldType === FieldTypes.Date).map(field => field.FieldKey), ...customFields.filter(field => field.fieldType === FieldTypes.Date).map(field => field.tempId)];
+    const invalidDateKey = dateFieldKeys.find(key => {
+      const value = fieldValues[key];
+      return typeof value === 'string' && normalizeDateValue(value, displayFormat.dateFormat) === null;
+    });
+    if (invalidDateKey) {
+      // Leave the field, so it shows its error, and bring it into view.
+      (document.activeElement as HTMLElement | null)?.blur();
+      document.getElementById(invalidDateKey)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     const removed = item ? getRemovedByTypeChange(storedItemRef.current, item.ItemType) : [];
     if (removed.length > 0) {
       setRemovedOnSave(removed);
       return;
     }
     void saveItem();
-  }, [item, saveItem]);
+  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat]);
 
   /**
    * Handle delete action.

@@ -117,6 +117,23 @@ describe('FormFiller', () => {
       expect(formFields.birthdateField.single?.value).toBe('02-03-1991');
     });
 
+    it('should fill the stored day in a time zone west of UTC', async () => {
+      const originalTimeZone = process.env.TZ;
+      process.env.TZ = 'America/New_York';
+      try {
+        await formFiller.fillFields(mockCredential);
+        expect(formFields.birthdateField.single?.value).toBe('1991-02-03');
+      } finally {
+        process.env.TZ = originalTimeZone;
+      }
+    });
+
+    it('should not fill a birth date that is not stored as YYYY-MM-DD', async () => {
+      mockCredential.Alias.BirthDate = '03-02-1991';
+      await formFiller.fillFields(mockCredential);
+      expect(formFields.birthdateField.single?.value).toBe('');
+    });
+
     it('should fill separate day/month/year select fields', async () => {
       const { daySelect, monthSelect, yearSelect } = createDateSelects(document);
 

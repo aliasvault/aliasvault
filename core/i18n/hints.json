@@ -596,6 +596,7 @@
   "upgrade.upgradeFailedError": "Error message when upgrade fails",
   "upgrade.upgradeRequiredDescription": "Description of upgrade requirements with changes placeholder",
   "upgrade.upgradeSuccessMessage": "Success message after successful vault upgrade",
+  "validation.invalidDate": "Error under a date field that holds no valid date. {{format}} is the expected date format, such as DD-MM-YYYY.",
   "validation.passwordRequired": "Error message when password is required",
   "validation.secretKeyRequired": "Error message when secret key is required",
   "validation.serviceNameRequired": "Error message when service name is required",

@@ -38,6 +38,7 @@ import StickyActionBar from '@/components/shared/StickyActionBar';
 import TotpCodes from '@/components/totp/TotpCodes';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
+import { useDisplayFormat } from '@/context/DisplayFormatContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -46,9 +47,9 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useSaveItem } from '@/hooks/useSaveItem';
 import { VaultPushFailedError } from '@/hooks/useVaultMutate';
 import {
-  addCustomField, createNewItemEdit, type FieldEdit, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
-  isFieldFilledIn, type ItemEdit, itemEditFromItem, itemEditToItem, removeCustomField, reorderCustomFields, SERVICE_URL_PLACEHOLDER, setFieldValue, setFieldValues, setFolder,
-  updateCustomField,
+  addCustomField, createNewItemEdit, type FieldEdit, findInvalidDateField, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
+  isFieldFilledIn, type ItemEdit, itemEditFromItem, itemEditToItem, normalizeDateFields, removeCustomField, reorderCustomFields, SERVICE_URL_PLACEHOLDER, setFieldValue,
+  setFieldValues, setFolder, updateCustomField,
 } from '@/models/ItemEdit';
 import { waitForMinimumDuration } from '@/utils/Delay';
 import { generateAliasEmail, generateIdentity, generateRandomEmail, generateUsername, type GeneratedAliasData } from '@/utils/IdentityGenerator';
@@ -59,6 +60,11 @@ const MIN_SAVE_INDICATOR_MS = 250;
 
 /** Sections in the narrow column next to the notes instead of the wide one. */
 const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
+
+/**
+ * The id of the input of a system field.
+ */
+const fieldInputId = (fieldKey: string): string => fieldKey.replace(/[._]/g, '-');
 
 /**
  * A card section on the form.
@@ -85,6 +91,7 @@ const PasskeyIcon: React.FC<{ className: string }> = ({ className }) => (
 const ItemAddEditForm: React.FC = () => {
   const { manifestId, id } = useParams<{ manifestId: string; id: string }>();
   const { t } = useTranslation();
+  const displayFormat = useDisplayFormat();
   const navigate = useNavigate();
   const location = useLocation();
   const dbContext = useDb();
@@ -414,6 +421,14 @@ const ItemAddEditForm: React.FC = () => {
       return;
     }
     setNameError('');
+    const invalidDateField = findInvalidDateField(edit, displayFormat.dateFormat);
+    if (invalidDateField) {
+      // Leave the field, so it shows its error, and bring it into view.
+      (document.activeElement as HTMLElement | null)?.blur();
+      const inputId = invalidDateField.IsCustomField ? `custom-${invalidDateField.FieldKey}` : fieldInputId(invalidDateField.FieldKey);
+      document.getElementById(inputId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     const removed = getRemovedByTypeChange(storedItem.current, edit.ItemType).map(key => t(key));
     if (removed.length > 0 && !await showConfirmation(t('items.addEdit.typeChangeRemovesFieldsTitle'), t('items.addEdit.typeChangeRemovesFields', { fields: removed.join(', ') }),t('common.confirm'), t('common.cancel'), 'danger')) {
       return;
@@ -422,7 +437,7 @@ const ItemAddEditForm: React.FC = () => {
     showLoading(t('items.addEdit.savingVaultMessage'));
     const startedAt = Date.now();
     try {
-      const saved = await saveItem(edit, { original: editMode && manifestId ? { Id: edit.Id, ManifestId: manifestId } : undefined, originalAttachmentIds: originalAttachmentIds.current, originalTotpCodeIds: originalTotpCodeIds.current, deletePasskeys: passkeyMarkedForDeletion, logoSelection, resolvedFaviconSource, resolvedFaviconBytes: logoBytes });
+      const saved = await saveItem(normalizeDateFields(edit, displayFormat.dateFormat), { original: editMode && manifestId ? { Id: edit.Id, ManifestId: manifestId } : undefined, originalAttachmentIds: originalAttachmentIds.current, originalTotpCodeIds: originalTotpCodeIds.current, deletePasskeys: passkeyMarkedForDeletion, logoSelection, resolvedFaviconSource, resolvedFaviconBytes: logoBytes });
       // Keep the saving indicator up for a moment: a save that completes instantly reads as a flicker.
       await waitForMinimumDuration(startedAt, MIN_SAVE_INDICATOR_MS);
       notifications.addSuccessMessage(editMode ? t('items.toasts.itemUpdated') : t('items.toasts.itemCreated'));
@@ -509,7 +524,7 @@ const ItemAddEditForm: React.FC = () => {
     if (loginInput) {
       return <div key={definition.FieldKey} className="col-span-6">{loginInput}</div>;
     }
-    const inputId = definition.FieldKey.replace(/[._]/g, '-');
+    const inputId = fieldInputId(definition.FieldKey);
     const label = t(getFieldLabelKey(definition.FieldKey));
     const value = getFieldValue(edit, definition.FieldKey);
     

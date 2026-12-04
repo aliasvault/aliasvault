@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 
-import { IdentityHelperUtils } from '@aliasvault/models/identity';
 import type { Item } from '@aliasvault/models/vault';
 import { getFieldValue, FieldKey } from '@aliasvault/models/vault';
 
@@ -21,12 +20,12 @@ export const AliasDetails: React.FC<AliasDetailsProps> = ({ item }) : React.Reac
   const dates = useDateDisplay();
   const firstName = getFieldValue(item, FieldKey.AliasFirstName)?.trim();
   const lastName = getFieldValue(item, FieldKey.AliasLastName)?.trim();
-  const birthDate = getFieldValue(item, FieldKey.AliasBirthdate);
+  const birthDate = getFieldValue(item, FieldKey.AliasBirthdate)?.trim();
 
   const hasName = Boolean(firstName || lastName);
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
 
-  if (!hasName && !IdentityHelperUtils.isValidBirthDate(birthDate)) {
+  if (!hasName && !birthDate) {
     return null;
   }
 
@@ -54,11 +53,11 @@ export const AliasDetails: React.FC<AliasDetailsProps> = ({ item }) : React.Reac
           value={lastName}
         />
       )}
-      {IdentityHelperUtils.isValidBirthDate(birthDate) && (
+      {birthDate && (
         <FormInputCopyToClipboard
           item={item}
           label={t('fieldLabels.birthDate')}
-          value={dates.calendarDate(birthDate!)}
+          value={dates.calendarDate(birthDate)}
         />
       )}
     </ThemedView>

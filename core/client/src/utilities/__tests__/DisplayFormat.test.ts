@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DateFormats, TimeFormats, formatDate, joinIsoDate, splitIsoDate, formatDatePlaceholder, formatDateTime, formatDateTyping, formatDateValue, formatDayMonth, formatTime, guessDateFormat, guessTimeFormat, isValidTimeZone, parseDateTyping, resolveDisplayFormat } from '../DisplayFormat';
+import { DateFormats, TimeFormats, formatDate, joinIsoDate, splitIsoDate, formatDatePlaceholder, formatDateTime, formatDateTyping, formatDateValue, formatDayMonth, formatTime, guessDateFormat, guessTimeFormat, isValidTimeZone, normalizeDateValue, parseDateTyping, resolveDisplayFormat } from '../DisplayFormat';
 
 import type { DisplayFormat } from '../DisplayFormat';
 
@@ -73,6 +73,37 @@ describe('formatDateValue', () => {
     expect(formatDateValue('1976-07-20 00:00:00', { dateFormat: DateFormats.MonthDayYearSlash })).toBe('07/20/1976');
     expect(formatDateValue('sometime in July', AMSTERDAM)).toBe('sometime in July');
   });
+
+  it('reads other text as typed in the date format', () => {
+    expect(formatDateValue('5.3.1990', AMSTERDAM)).toBe('05-03-1990');
+    expect(formatDateValue('05-03-1990', { dateFormat: DateFormats.MonthDayYearSlash })).toBe('05/03/1990');
+  });
+});
+
+describe('normalizeDateValue', () => {
+  it('keeps a stored date and drops a time after it', () => {
+    expect(normalizeDateValue('1990-03-05', DateFormats.MonthDayYearSlash)).toBe('1990-03-05');
+    expect(normalizeDateValue('1990-03-05 00:00:00', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(normalizeDateValue('1990-03-05T00:00:00Z', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+  });
+
+  it('reads other text in the date format, never month first unless the format is', () => {
+    expect(normalizeDateValue('05-03-1990', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(normalizeDateValue('05.03.1990', DateFormats.DayMonthYearSlash)).toBe('1990-03-05');
+    expect(normalizeDateValue('05/03/1990', DateFormats.MonthDayYearSlash)).toBe('1990-05-03');
+  });
+
+  it('is empty for no date and null for text that holds no valid date', () => {
+    expect(normalizeDateValue('', DateFormats.DayMonthYearDash)).toBe('');
+    expect(normalizeDateValue('  ', DateFormats.DayMonthYearDash)).toBe('');
+    expect(normalizeDateValue(undefined, DateFormats.DayMonthYearDash)).toBe('');
+    expect(normalizeDateValue('0001-01-01 00:00:00', DateFormats.DayMonthYearDash)).toBe('');
+    expect(normalizeDateValue('March 1990', DateFormats.DayMonthYearDash)).toBeNull();
+    expect(normalizeDateValue('1990', DateFormats.DayMonthYearDash)).toBeNull();
+    expect(normalizeDateValue('15/03/1990', DateFormats.MonthDayYearSlash)).toBeNull();
+    expect(normalizeDateValue('1990-02-30', DateFormats.DayMonthYearDash)).toBeNull();
+    expect(normalizeDateValue('05-03-199', DateFormats.DayMonthYearDash)).toBeNull();
+  });
 });
 
 describe('date typing', () => {
@@ -83,12 +114,40 @@ describe('date typing', () => {
     expect(formatDateTyping('197607', DateFormats.YearMonthDayDash)).toBe('1976-07');
   });
 
+  it('keeps the separators the user typed, so day and month may have one digit', () => {
+    expect(formatDateTyping('5-', DateFormats.DayMonthYearDash)).toBe('5-');
+    expect(formatDateTyping('5/3/1990', DateFormats.DayMonthYearDash)).toBe('5-3-1990');
+    expect(formatDateTyping('05-03-', DateFormats.DayMonthYearSlash)).toBe('05/03/');
+  });
+
+  it('leaves the other groups in place when editing in the middle', () => {
+    expect(formatDateTyping('1-03-1990', DateFormats.DayMonthYearDash)).toBe('1-03-1990');
+    expect(formatDateTyping('-03-1990', DateFormats.DayMonthYearDash)).toBe('-03-1990');
+    expect(formatDateTyping('15-03-1990', DateFormats.DayMonthYearDash)).toBe('15-03-1990');
+  });
+
+  it('rewrites a pasted year-first date in the date format', () => {
+    expect(formatDateTyping('1990-03-05', DateFormats.DayMonthYearDash)).toBe('05-03-1990');
+    expect(formatDateTyping(' 1990/3/5 ', DateFormats.MonthDayYearSlash)).toBe('03/05/1990');
+    expect(formatDateTyping('1990-03-05', DateFormats.YearMonthDayDash)).toBe('1990-03-05');
+  });
+
   it('reads a full typed date in the date format', () => {
     expect(parseDateTyping('20-07-1976', DateFormats.DayMonthYearDash)).toBe('1976-07-20');
     expect(parseDateTyping('07/20/1976', DateFormats.MonthDayYearSlash)).toBe('1976-07-20');
     expect(parseDateTyping('1976-07-20', DateFormats.YearMonthDayDash)).toBe('1976-07-20');
     expect(parseDateTyping('31-02-1976', DateFormats.DayMonthYearDash)).toBeNull();
     expect(parseDateTyping('20-07', DateFormats.DayMonthYearDash)).toBeNull();
+  });
+
+  it('accepts one digit days and months, any separator and a year-first date', () => {
+    expect(parseDateTyping('5-3-1990', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(parseDateTyping('5 3 1990', DateFormats.DayMonthYearDot)).toBe('1990-03-05');
+    expect(parseDateTyping('3/5/1990', DateFormats.MonthDayYearSlash)).toBe('1990-03-05');
+    expect(parseDateTyping('1990/3/5', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(parseDateTyping('05031990', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(parseDateTyping('05-03-1990-', DateFormats.DayMonthYearDash)).toBeNull();
+    expect(parseDateTyping('05-03-90', DateFormats.DayMonthYearDash)).toBeNull();
   });
 
   it('builds the placeholder from the translated letters', () => {
@@ -107,6 +166,12 @@ describe('splitIsoDate', () => {
     expect(splitIsoDate('')).toEqual({ year: '', month: '', day: '' });
     expect(splitIsoDate(undefined)).toEqual({ year: '', month: '', day: '' });
     expect(splitIsoDate('0001-01-01')).toEqual({ year: '', month: '', day: '' });
+  });
+
+  it('returns empty parts for text that is not a stored date', () => {
+    expect(splitIsoDate('03/04/1990')).toEqual({ year: '', month: '', day: '' });
+    expect(splitIsoDate('1990-02-30')).toEqual({ year: '', month: '', day: '' });
+    expect(splitIsoDate('1990-03-05abc')).toEqual({ year: '', month: '', day: '' });
   });
 });
 
