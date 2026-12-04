@@ -1,4 +1,4 @@
-import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getTimeZones, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getTimeZoneOptions, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -59,10 +59,7 @@ const GeneralSettings: React.FC = () => {
 
   const today = new Date();
   const datePlaceholder = t('items.birthDatePlaceholder');
-  const timeZones = useMemo(() => {
-    const zones = getTimeZones();
-    return dateTimeSettings.timeZone && !zones.includes(dateTimeSettings.timeZone) ? [...zones, dateTimeSettings.timeZone] : zones;
-  }, [dateTimeSettings.timeZone]);
+  const timeZones = useMemo(() => getTimeZoneOptions(dateTimeSettings.timeZone), [dateTimeSettings.timeZone]);
 
   /**
    * The example time of a time format.
@@ -124,7 +121,7 @@ const GeneralSettings: React.FC = () => {
             <FormLabel htmlFor="timeZone">{t('settings.general.timeZoneLabel')}</FormLabel>
             <Select id="timeZone" value={dateTimeSettings.timeZone} onChange={e => updateDisplayFormat(settings => settings.setTimeZone(e.target.value))}>
               <option value="">{t('common.automatic')} ({automatic.timeZone})</option>
-              {timeZones.map(timeZone => <option key={timeZone} value={timeZone}>{timeZone}</option>)}
+              {timeZones.map(timeZone => <option key={timeZone.value} value={timeZone.value}>{timeZone.label}</option>)}
             </Select>
           </div>
         </Card>

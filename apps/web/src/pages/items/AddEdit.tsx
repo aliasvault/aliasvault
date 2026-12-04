@@ -675,7 +675,7 @@ const ItemAddEditForm: React.FC = () => {
 
       {loading ? <LoadingIndicator /> : (
         <PageContent>
-          <form onSubmit={(e) => {
+          <form autoComplete="off" onSubmit={(e) => {
             e.preventDefault();
             void save();
           }}>

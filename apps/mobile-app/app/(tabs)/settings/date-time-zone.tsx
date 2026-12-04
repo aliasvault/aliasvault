@@ -1,4 +1,4 @@
-import { getTimeZones } from '@aliasvault/client/utilities/DisplayFormat';
+import { getTimeZoneOptions } from '@aliasvault/client/utilities/DisplayFormat';
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,13 +30,12 @@ export default function TimeZoneSettingsScreen(): React.ReactNode {
   const [search, setSearch] = useState('');
 
   const choices = useMemo((): Choice[] => {
-    const zones = getTimeZones();
-    const all = settings.timeZone && !zones.includes(settings.timeZone) ? [...zones, settings.timeZone] : zones;
-    return [{ value: '', title: `${t('common.automatic')} (${automatic.timeZone})` }, ...all.map(zone => ({ value: zone, title: zone }))];
+    const automaticChoice = { value: '', title: `${t('common.automatic')} (${automatic.timeZone})` };
+    return [automaticChoice, ...getTimeZoneOptions(settings.timeZone).map(option => ({ value: option.value, title: option.label }))];
   }, [settings.timeZone, automatic.timeZone, t]);
 
-  // Underscores read as spaces, so "new york" finds America/New_York.
-  const query = search.trim().toLowerCase().replace(/_/g, ' ');
+  // Underscores read as spaces and GMT as UTC, so "new york" finds America/New_York and "gmt+1" finds UTC+1.
+  const query = search.trim().toLowerCase().replace(/_/g, ' ').replace(/gmt/g, 'utc');
   const results = useMemo(() => (query ? choices.filter(choice => choice.title.toLowerCase().replace(/_/g, ' ').includes(query)) : choices), [choices, query]);
 
   /**
