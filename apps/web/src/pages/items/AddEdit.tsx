@@ -8,8 +8,10 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import AttachmentUploader from '@/components/attachments/AttachmentUploader';
 import DraggableCustomFieldsList from '@/components/forms/DraggableCustomFieldsList';
+import EditDateFormRow from '@/components/forms/EditDateFormRow';
 import EditFormRow from '@/components/forms/EditFormRow';
 import EditPasswordFormRow from '@/components/forms/EditPasswordFormRow';
+import EditSelectFormRow from '@/components/forms/EditSelectFormRow';
 import EditUsernameFormRow from '@/components/forms/EditUsernameFormRow';
 import EmailDomainField, { EMPTY_EMAIL_DOMAINS } from '@/components/forms/EmailDomainField';
 import FormInput from '@/components/forms/FormInput';
@@ -509,9 +511,25 @@ const ItemAddEditForm: React.FC = () => {
     }
     const inputId = definition.FieldKey.replace(/[._]/g, '-');
     const label = t(getFieldLabelKey(definition.FieldKey));
+    const value = getFieldValue(edit, definition.FieldKey);
+    
+    /**
+     * Store a new value of the field.
+     */
+    const onChange = (next: string): void => update(current => setFieldValue(current, definition.FieldKey, next));
+    let input: React.ReactNode;
+    if (definition.Options) {
+      input = <EditSelectFormRow id={inputId} label={label} value={value} options={definition.Options} onChange={onChange} />;
+    } else if (definition.FieldType === FieldTypes.Date) {
+      input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} />;
+    } else if (definition.FieldType === FieldTypes.Hidden) {
+      input = secretField(definition.FieldKey, inputId, label);
+    } else {
+      input = textField(definition.FieldKey, inputId, label);
+    }
     return (
       <div key={definition.FieldKey} className={`${halfWidth ? 'col-span-6 sm:col-span-3' : 'col-span-6'} relative`}>
-        {definition.FieldType === FieldTypes.Hidden ? secretField(definition.FieldKey, inputId, label) : textField(definition.FieldKey, inputId, label, definition.FieldType === FieldTypes.Date ? t('items.birthDatePlaceholder') : '')}
+        {input}
         {canRemoveField(definition.FieldKey) && (
           <button type="button" onClick={() => removeOptionalField(definition.FieldKey)} className="absolute top-0 right-0 text-gray-400 hover:text-red-500 transition-colors" title={t('items.addEdit.removeField')}>
             <Icon name="x" className="w-4 h-4" />
