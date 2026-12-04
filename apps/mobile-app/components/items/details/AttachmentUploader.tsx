@@ -7,6 +7,7 @@ import { View, StyleSheet, TouchableOpacity } from 'react-native';
 
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useColors } from '@/hooks/useColorScheme';
 import { getFileForFilename } from '@/utils/FileUtility';
 import type { Attachment } from '@aliasvault/models/vault';
@@ -31,6 +32,7 @@ export const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({
 }) => {
   const { t } = useTranslation();
   const colors = useColors();
+  const dates = useDateDisplay();
   const [statusMessage, setStatusMessage] = useState<string>('');
 
   /**
@@ -185,7 +187,7 @@ export const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({
                   {attachment.Filename}
                 </ThemedText>
                 <ThemedText style={styles.attachmentDate} type="subtitle">
-                  {new Date(attachment.CreatedAt).toLocaleDateString()}
+                  {dates.date(attachment.CreatedAt)}
                 </ThemedText>
               </View>
               <TouchableOpacity

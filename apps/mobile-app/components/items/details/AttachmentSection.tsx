@@ -14,6 +14,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 type AttachmentSectionProps = {
   item: Item;
@@ -28,6 +29,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({ item }): R
   const colors = useColors();
   const dbContext = useDb();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const { showAlert } = useDialog();
   const { openAttachment, viewerElement } = useAttachmentViewer();
 
@@ -136,7 +138,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({ item }): R
                 {attachment.Filename}
               </ThemedText>
               <ThemedText style={styles.attachmentDate} type="subtitle">
-                {new Date(attachment.CreatedAt).toLocaleDateString()}
+                {dates.date(attachment.CreatedAt)}
               </ThemedText>
             </View>
             <View style={styles.downloadIcon}>

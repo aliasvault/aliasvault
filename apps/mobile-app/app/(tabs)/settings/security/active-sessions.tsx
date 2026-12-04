@@ -13,6 +13,7 @@ import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
 import { useDialog } from '@/context/DialogContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { RefreshToken } from '@aliasvault/models/webapi';
@@ -23,6 +24,7 @@ export default function ActiveSessionsScreen() : React.ReactNode {
   const colors = useColors();
   const webApi = useWebApi();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const { showAlert, showConfirm } = useDialog();
 
   const [refreshTokens, setRefreshTokens] = useState<RefreshToken[]>([]);
@@ -142,16 +144,6 @@ export default function ActiveSessionsScreen() : React.ReactNode {
   }, [loadSessions]);
 
   /**
-   * Format date to yyyy-mm-dd hh:mm format.
-   * @param date - The date to format
-   * @returns The formatted date string
-   */
-  const formatDate = (date: string) : string => {
-    const dateObject = new Date(date);
-    return dateObject.toISOString().slice(0, 16).replace('T', ' ');
-  };
-
-  /**
    * Toggle the expansion state of a session.
    * @param sessionId - The session ID to toggle
    */
@@ -213,8 +205,8 @@ export default function ActiveSessionsScreen() : React.ReactNode {
                   </TouchableOpacity>
                 </View>
                 <View style={styles.sessionDetails}>
-                  <ThemedText style={styles.detailText}>{t('settings.securitySettings.activeSessions.lastActive')}: {formatDate(item.createdAt)}</ThemedText>
-                  <ThemedText style={styles.detailText}>{t('settings.securitySettings.activeSessions.expires')}: {formatDate(item.expireDate)}</ThemedText>
+                  <ThemedText style={styles.detailText}>{t('settings.securitySettings.activeSessions.lastActive')}: {dates.dateTime(item.createdAt)}</ThemedText>
+                  <ThemedText style={styles.detailText}>{t('settings.securitySettings.activeSessions.expires')}: {dates.dateTime(item.expireDate)}</ThemedText>
                 </View>
               </View>
             ))

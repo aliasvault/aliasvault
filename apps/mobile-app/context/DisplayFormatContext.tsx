@@ -1,6 +1,8 @@
+import { createDateDisplay, type DateDisplay } from '@aliasvault/client/utilities/DateHelpers';
 import { resolveDisplayFormat, type DeviceDateConventions, type DisplayFormat, type DisplayFormatSettings } from '@aliasvault/client/utilities/DisplayFormat';
 import { useCalendars, useLocales } from 'expo-localization';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import emitter from '@/utils/EventEmitter';
 
@@ -90,6 +92,15 @@ export const useDisplayFormatSettings = (): DisplayFormatContextType => {
  * How dates and times are shown.
  */
 export const useDisplayFormat = (): DisplayFormat => useDisplayFormatSettings().format;
+
+/**
+ * The date display helpers in the user's display format and language.
+ */
+export const useDateDisplay = (): DateDisplay => {
+  const format = useDisplayFormat();
+  const { t } = useTranslation();
+  return useMemo(() => createDateDisplay(format, t), [format, t]);
+};
 
 /**
  * Whether two stored settings are the same, so a re-read without changes does not re-render every date.
