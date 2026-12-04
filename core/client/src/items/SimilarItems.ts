@@ -1,4 +1,4 @@
-import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey } from '@aliasvault/models/vault';
 
 import type { Item } from '@aliasvault/models/vault';
 
@@ -133,17 +133,15 @@ function identityScore(a: SimilarityProfile, b: SimilarityProfile): number {
  * The candidates most likely to be the same account on the same site as `item`, best match first. Used to suggest
  * the item to merge with, and the item a new 2FA code belongs to.
  * @param item - The item to find similar ones for; it need not be stored
- * @param candidates - The items to pick from
+ * @param candidates - The items to pick from, already narrowed to the types the caller accepts
  * @param domainOf - The host and registrable domain of a URL, or null when it has none
  * @param limit - The most suggestions to return
  * @returns The suggestions, without the item itself
  */
 export function findSimilarItems<T extends Item>(item: Item, candidates: T[], domainOf: (url: string) => UrlDomain | null, limit = 5): T[] {
   const profile = similarityProfileOf(item, domainOf);
-  const isIdentity = item.ItemType === ItemTypes.Identity;
   return candidates
-    // An identity is only ever similar to another identity.
-    .filter(candidate => (candidate as Item) !== item && (candidate.ItemType === ItemTypes.Identity) === isIdentity)
+    .filter(candidate => (candidate as Item) !== item)
     .map(candidate => {
       const other = similarityProfileOf(candidate, domainOf);
       const site = siteScore(profile, other);
