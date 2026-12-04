@@ -31,6 +31,7 @@ import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { AddFieldMenu, type OptionalSection } from '@/components/form/AddFieldMenu';
 import { AdvancedPasswordField } from '@/components/form/AdvancedPasswordField';
+import { DateField } from '@/components/form/DateField';
 import { DraggableCustomFieldsList, type CustomFieldDefinition } from '@/components/form/DraggableCustomFieldsList';
 import { EmailDomainField, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/components/form/EmailDomainField';
 import { FormField } from '@/components/form/FormField';
@@ -39,6 +40,7 @@ import { HiddenField } from '@/components/form/HiddenField';
 import { ItemNameField, ItemNameFieldRef } from '@/components/form/ItemNameField';
 import { MultiValueField } from '@/components/form/MultiValueField';
 import { ResizableTextArea } from '@/components/form/ResizableTextArea';
+import { SelectField } from '@/components/form/SelectField';
 import { AttachmentUploader } from '@/components/items/details/AttachmentUploader';
 import { TotpEditor } from '@/components/items/details/TotpEditor';
 import { ItemLogoPicker } from '@/components/items/ItemLogoPicker';
@@ -1000,7 +1002,15 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
 
     const stringValue = Array.isArray(value) ? value[0] || '' : value;
 
+    const options = getSystemField(fieldKey)?.Options;
+    if (options) {
+      return <SelectField label={label} value={stringValue} options={options} onChange={(val) => handleFieldChange(fieldKey, val)} testID={testID} />;
+    }
+
     switch (fieldType) {
+      case FieldTypes.Date:
+        return <DateField label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} testID={testID} />;
+
       case FieldTypes.Password:
         return (
           <AdvancedPasswordField
@@ -1075,7 +1085,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       case FieldTypes.URL:
       case FieldTypes.Phone:
       case FieldTypes.Number:
-      case FieldTypes.Date:
       default:
         // Use username field with regenerate button for login.username
         if (fieldKey === 'login.username') {
@@ -1098,7 +1107,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             value={stringValue}
             onChangeText={(val) => handleFieldChange(fieldKey, val)}
             label={label}
-            placeholder={fieldType === FieldTypes.Date ? t('items.birthDatePlaceholder') : undefined}
             keyboardType={fieldType === FieldTypes.Phone ? 'phone-pad' : fieldType === FieldTypes.Number ? 'numeric' : 'default'}
             onRemove={onRemove}
             testID={testID}
