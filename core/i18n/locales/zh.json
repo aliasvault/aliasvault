@@ -214,6 +214,7 @@
     "alias": "别名",
     "attachmentDownloadFailed": "下载附件失败",
     "attachments": "附件",
+    "automatic": "Automatic",
     "back": "返回",
     "backspace": "Backspace",
     "beforeYouContinue": "在继续之前：",
@@ -229,8 +230,8 @@
     "copyToClipboard": "复制到剪贴板",
     "create": "创建",
     "createAsNewItem": "创建为新项目",
-    "credentials": "凭据",
     "customFields": "自定义字段",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "删除",
     "deleteItemConfirmDescription": "您确定要删除此项目吗？",
     "disabled": "禁用",
@@ -299,6 +300,7 @@
     "lockVault": "锁定密码库",
     "loggedIn": "已登录",
     "logout": "退出登录",
+    "more": "More",
     "moreOptions": "更多选项",
     "never": "从不",
     "next": "下一步",
@@ -339,7 +341,6 @@
       "enable": "启用所选",
       "selectAll": "全选"
     },
-    "serviceName": "服务名称",
     "settings": "设置",
     "share": "分享",
     "show": "显示",
@@ -456,29 +457,30 @@
     "toColumn": "收件人"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "出生日期",
-      "first_name": "名",
-      "gender": "性别",
-      "last_name": "姓"
-    },
-    "card": {
-      "cardholder_name": "持卡人姓名",
-      "cvv": "CVV",
-      "expiry_month": "到期月份",
-      "expiry_year": "到期年份",
-      "number": "卡号",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "邮箱",
-      "password": "密码",
-      "url": "网站 URL",
-      "username": "用户名"
-    },
-    "notes": {
-      "content": "备注"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "邮箱",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "备注",
+    "password": "密码",
+    "phone": "手机",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "用户名",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "导出加密的密码库 (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "文件解密失败。请检查文件是否损坏，然后重试。",
       "decryptionPasswordHint": "这是您在创建加密导出文件（.avex 文件）时设置的密码，不是您的密码库主密码。",
       "decryptionPasswordLabel": "解密密码",
-      "duplicateCredentialsWarning": "发现 {{count}} 个重复凭据，将不会导入。",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "此文件已加密。请输入您创建导出文件时使用的密码。",
       "existingItemsUpdateInfo": "{{count}} 个现有项目将更新为新数据。",
       "extractFaviconsLabel": "提取具有 URL 的服务的网站图标",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "导入文件夹",
       "importFromServiceTitle": "从 {{service}} 导入",
       "importPartialFailureWarning": "{{count}} 个项目无法解析，将被跳过。",
-      "importSuccessMessage": "已成功导入 {{count}} 个凭据。",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "…还有 {{count}} 个凭证未显示",
       "newItemsImportInfo": "将导入 {{count}} 个新项目。",
       "noLogoText": "无徽标",
-      "noNewCredentials": "未找到需要导入的新凭据。",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "在继续之前，请检查以下检测到的凭据是否正确：",
       "savingCredentials": "正在将凭据保存到密码库… {{current}} / {{total}}",
       "serviceColumn": "服务",
@@ -603,9 +605,13 @@
     "addCustomField": "添加自定义字段",
     "addField": "添加字段",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "别名"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "信用卡"
     },
     "deleteCustomField": "删除自定义字段",
@@ -625,13 +631,26 @@
       "textArea": "文本区域",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "登录"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "备注"
     },
-    "secureNote": "安全笔记",
     "typeLabel": "项目类型"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "保存此项目后，此通行密钥将被删除。",
       "removeField": "移除字段",
       "savingVaultMessage": "正在保存密码库…",
-      "serviceNamePlaceholder": "例如 Facebook",
       "typeChangeRemovesFields": "更改项目类型会从该项目中移除以下内容：{{fields}}",
       "typeChangeRemovesFieldsTitle": "字段将被移除"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "避免易混淆字符（o、0 等）",
     "avoidAmbiguousChars": "避免使用歧义字符",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "大写",
     "cardInformation": "卡信息",
     "changePasswordComplexity": "更改密码复杂度",
@@ -760,7 +777,6 @@
       "folder": "文件夹",
       "folderName": "文件夹名称",
       "folderNamePlaceholder": "例如：工作、个人",
-      "folderNameRequired": "文件夹名称为必填项",
       "modal": {
         "folderNamePlaceholder": "输入文件夹名称"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "创建新项目时出错。请（稍后）重试，或退出并重新登录。",
       "createNewAliasTitle": "创建新别名",
-      "createNewCreditCardTitle": "创建新卡",
       "createNewLoginTitle": "创建新登录",
       "createNewNoteTitle": "创建新备注",
       "creatingNewAliasMessage": "正在创建新别名…",
-      "namePlaceholderCard": "如“万事达卡”",
-      "namePlaceholderNote": "如“护照详情”",
-      "newAliasButtonText": "+ 新建",
-      "typeCard": "卡",
-      "typeLogin": "登录"
+      "newAliasButtonText": "+ 新建"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "所有项目均已永久删除",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "密码库同步成功",
     "vaultUpToDate": "密码库已为最新",
     "view": {
-      "cardSection": "卡详情",
       "generatedItemDescription": "您可以在下方查看和复制此项目的详情。发送到所示地址的任何邮件都将自动显示在此页面上。",
       "itemNotFoundError": "此项目不存在，请重试。",
-      "loginDetailsSection": "登录详情",
       "passkeyHelpText": "通行密钥是在网站提示时通过浏览器扩展或移动应用创建的，无法通过网页应用手动编辑或创建。要移除此通行密钥，请编辑此项目，然后删除通行密钥。要替换或创建新的通行密钥，请访问网站并按照其提示操作。",
       "storedItemDescription": "您可以在下方查看和复制此项目已保存的登录详情。",
       "viewItemTitle": "查看项目"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "设置生成新身份时将使用的默认语言。",
       "appLanguageDescription": "设置应用界面的语言。",
       "appLanguageTitle": "应用语言",
-      "autoEmailRefreshLabel": "收到新邮件时自动刷新邮件内容",
       "clipboardClearLimitationNote": "注意：网页应用中清除剪贴板内容的操作仅在当前标签页处于激活状态时有效。若标签页失去焦点，剪贴板内容将在标签页重新获得焦点时被清除。",
       "clipboardClearSecondsDescription": "复制密码或其他敏感数据后自动清除剪贴板内容。",
       "clipboardClearSecondsLabel": "复制后自动清除剪贴板",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "设置创建新凭据时将使用的默认邮件域名。",
       "defaultEmailDomainDescriptionNote": "注意：通过私有域名收到的电子邮件采用端到端加密，仅您本人可阅读；而通过公共域名收到的电子邮件，任何知晓收件电子邮件地址的人都可以阅读。",
       "defaultEmailDomainLabel": "默认邮件域名",
       "defaultEmailDomainLearnMore": "了解更多关于差异的信息",
       "emailSettingsTitle": "邮件设置",
-      "pageDescription": "配置 AliasVault 的通用设置。",
-      "pageTitle": "通用设置",
       "privateDomainsDisabledLabel": "未配置私密邮件域名",
       "privateDomainsLabel": "私人域名",
-      "publicDomainsLabel": "公共域名"
+      "publicDomainsLabel": "公共域名",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "全局设置",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "女",
         "male": "男",
+        "other": "Other",
         "random": "随机"
       },
       "languageDescription": "设置生成新身份将使用的语言。"
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "键盘快捷键",
     "language": "语言",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "要更改应用语言，请在设备设置中配置 AliasVault 的首选语言。",
     "light": "浅色",
     "lock": "锁定",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "您的密码库目前仅可通过主密码访问。我们建议您启用双因素验证，以提高账户安全性。"
       }
     },
-    "selectLanguage": "选择语言",
     "serverConfiguration": "服务器配置",
     "serverUrl": "服务器 URL",
     "serverUrlHint": "您自托管的 AliasVault 实例的地址",
@@ -1615,8 +1628,7 @@
     "useDefault": "使用默认",
     "validation": {
       "apiUrlInvalid": "请输入有效的 API URL",
-      "serverUrlInvalid": "请输入有效的服务器 URL",
-      "serverUrlRequired": "服务器 URL 为必填项"
+      "serverUrlInvalid": "请输入有效的服务器 URL"
     },
     "vaultUnlock": "密码库解锁方式",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "您的密码库版本："
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "密码为必填项",
-    "required": "此字段为必填项",
-    "secretKeyRequired": "密钥为必填项",
-    "serviceNameRequired": "服务名称为必填项"
+    "required": "此字段为必填项"
   },
   "vault": {
     "checkingForVaultUpdates": "检查密码库更新中",
