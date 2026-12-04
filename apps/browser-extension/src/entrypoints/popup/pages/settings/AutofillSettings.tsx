@@ -1,10 +1,12 @@
 import { AutofillMatchingMode } from '@aliasvault/client/rust/RustCore';
+import { formatTime } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import { useDisplayFormat } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -33,6 +35,7 @@ type LoginSaveSettingsType = {
  */
 const AutofillSettings: React.FC = () => {
   const { t } = useTranslation();
+  const displayFormat = useDisplayFormat();
   const { setIsInitialLoading } = useLoading();
   const [isLoaded, setIsLoaded] = useState(false);
   const [settings, setSettings] = useState<AutofillSettingsType>({
@@ -291,7 +294,7 @@ const AutofillSettings: React.FC = () => {
                       <div className="truncate">
                         <span className="text-sm text-gray-900 dark:text-white">{site}</span>
                         <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
-                          ({t('settings.temporaryUntil')} {new Date(expiry).toLocaleTimeString()})
+                          ({t('settings.temporaryUntil')} {formatTime(new Date(expiry), displayFormat)})
                         </span>
                       </div>
                       <button

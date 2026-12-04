@@ -1,8 +1,7 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict, type MergeSide } from '@aliasvault/client/items/ItemMerge';
 import { getItemSubtitle, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { toRelativeDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
-import { type ItemType, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldTypes, type ItemType, getFieldLabelKey, getSystemField } from '@aliasvault/models/vault';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +10,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import ItemIcon from '@/entrypoints/popup/components/Items/ItemIcon';
 import ItemUrlLine from '@/entrypoints/popup/components/Items/ItemUrlLine';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -34,6 +34,7 @@ function keyOf(side: MergeSide): string {
 const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const { executeVaultMutationAsync } = useVaultMutate();
   const [isMerging, setIsMerging] = useState(false);
   const [revealed, setRevealed] = useState<string[]>([]);
@@ -81,7 +82,6 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
   /**
    * A stored date-time as a relative time, e.g. "3 days ago".
    */
-  const relativeTime = (value: string): string => toRelativeDisplayFormat(value, t);
 
   /**
    * Save the merge.
@@ -120,7 +120,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
         className={`flex-1 min-w-0 text-left px-2 py-1.5 rounded-md border text-sm ${isChosen ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10 text-gray-900 dark:text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
       >
         {label && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">{label}</span>}
-        <span className="block truncate">{masked ? '••••••••' : value}</span>
+        <span className="block truncate">{masked ? '••••••••' : getSystemField(conflict.key)?.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value}</span>
       </button>
     );
   };
@@ -158,7 +158,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
                   <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{getItemSubtitle(side.item)}</span>
                   <ItemUrlLine item={side.item} className="text-xs" />
                   <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
-                    {t('common.lastChanged', { time: relativeTime(side.lastChangedAt) })} · {t('common.lastUsed', { time: side.lastUsedAt ? relativeTime(side.lastUsedAt) : t('common.never') })}
+                    {t('common.lastChanged', { time: dates.relative(side.lastChangedAt) })} · {t('common.lastUsed', { time: side.lastUsedAt ? dates.relative(side.lastUsedAt) : t('common.never') })}
                   </span>
                 </span>
               </label>

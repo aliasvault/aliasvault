@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -27,6 +28,7 @@ const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({
   manifestId
 }) => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const [statusMessage, setStatusMessage] = useState<string>('');
 
   // Firefox requires popout for file uploads because it otherwise closes the popup when the native file dialog opens
@@ -156,7 +158,7 @@ const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({
                       {attachment.Filename}
                     </span>
                     <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {new Date(attachment.CreatedAt).toLocaleDateString()}
+                      {dates.date(attachment.CreatedAt)}
                     </span>
                   </div>
                   <button

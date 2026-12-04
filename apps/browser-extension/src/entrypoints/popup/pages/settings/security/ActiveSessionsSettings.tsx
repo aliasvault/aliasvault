@@ -1,10 +1,10 @@
-import { toLocalDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 
@@ -15,6 +15,7 @@ import type { RefreshToken } from '@aliasvault/models/webapi';
  */
 const ActiveSessionsSettings: React.FC = () => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const { setIsInitialLoading } = useLoading();
 
@@ -93,10 +94,10 @@ const ActiveSessionsSettings: React.FC = () => {
                     <div className="min-w-0">
                       <p className="font-medium text-gray-900 dark:text-white break-words">{session.deviceIdentifier}</p>
                       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {t('settings.securitySettings.activeSessions.lastActive')}: {toLocalDisplayFormat(session.createdAt)}
+                        {t('settings.securitySettings.activeSessions.lastActive')}: {dates.dateTime(session.createdAt)}
                       </p>
                       <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {t('settings.securitySettings.activeSessions.expires')}: {toLocalDisplayFormat(session.expireDate)}
+                        {t('settings.securitySettings.activeSessions.expires')}: {dates.dateTime(session.expireDate)}
                       </p>
                     </div>
                     <button

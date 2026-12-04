@@ -1,10 +1,10 @@
-import { toLocalDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import { authEventTypeName } from '@aliasvault/models/webapi';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 
@@ -15,6 +15,7 @@ import type { AuthLogModel } from '@aliasvault/models/webapi';
  */
 const AuthLogsSettings: React.FC = () => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const webApi = useWebApi();
   const { setIsInitialLoading } = useLoading();
 
@@ -60,7 +61,7 @@ const AuthLogsSettings: React.FC = () => {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                    {t('settings.securitySettings.authLogs.time')}: {toLocalDisplayFormat(log.timestamp)}
+                    {t('settings.securitySettings.authLogs.time')}: {dates.dateTime(log.timestamp)}
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     {t('settings.securitySettings.authLogs.ipAddress')}: {log.ipAddress}
