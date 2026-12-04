@@ -37,6 +37,14 @@ export function itemTypeHasWebsiteUrl(itemType: ItemType): boolean {
 }
 
 /**
+ * Whether autofill offers items of a type to fill a login form: the types with a password field.
+ * Generated into the Swift and Kotlin `ItemType.loginAutofill` by scripts/generate-field-keys.cjs.
+ */
+export function itemTypeSupportsLoginAutofill(itemType: ItemType): boolean {
+  return fieldAppliesToType(SystemFieldRegistry[FieldKey.LoginPassword], itemType);
+}
+
+/**
  * Get a single field value by FieldKey
  */
 export function getFieldValue(item: Pick<Item, 'Fields'>, fieldKey: string): string | undefined {

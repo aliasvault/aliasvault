@@ -39,6 +39,11 @@ object ItemType {
     val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY)
 
     /**
+     * The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).
+     */
+    val loginAutofill = setOf(LOGIN, ALIAS)
+
+    /**
      * Checks if a string value is a valid item type.
      */
     fun isValid(value: String?): Boolean {

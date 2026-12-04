@@ -21,7 +21,7 @@ import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptio
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
-import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, itemToCredential, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
 import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillConfirmHandler';
 import { clearAllSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
@@ -312,9 +312,12 @@ function toAutofillSummary(item: Item): AutofillItemSummary {
 }
 
 /**
- * Whether an item carries a username, email or password, so it can fill a login form.
+ * Whether an item has a login autofill type and carries a username, email or password, so it can fill a login form.
  */
-function hasFillableLoginField(item: Item): boolean {
+function canFillLoginForm(item: Item): boolean {
+  if (!itemTypeSupportsLoginAutofill(item.ItemType)) {
+    return false;
+  }
   return [FieldKey.LoginUsername, FieldKey.LoginEmail, FieldKey.LoginPassword].some((key) => (getFieldValue(item, key) ?? '').trim() !== '');
 }
 
@@ -490,7 +493,7 @@ export async function handleGetFilteredItems(
     }
 
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll().filter(hasFillableLoginField);
+    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm);
     const filteredItems = await filterItemsByUrl(allItems, sender.pageUrl, message.pageTitle, message.matchingMode);
 
     // Prioritize recently selected item for multi-step login flows (opt-in only)
@@ -525,7 +528,7 @@ export async function handleGetSearchItems(
 
   try {
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll().filter(hasFillableLoginField);
+    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm);
     const searchResults = filterItemsBySearchTerm(allItems, message.searchTerm);
 
     return { success: true, items: searchResults.map(toAutofillSummary) };

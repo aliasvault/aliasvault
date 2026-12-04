@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.util.Log
 import com.caverock.androidsvg.SVG
+import net.aliasvault.app.vaultstore.models.ItemType
 import net.aliasvault.app.vaultstore.models.ItemTypeIcons
 
 /**
@@ -18,84 +19,10 @@ object ItemTypeIcon {
     private const val RENDER_SCALE_FACTOR = 4
 
     /**
-     * Item type enumeration matching the database model.
-     */
-    object ItemType {
-        /** Login item type constant. */
-        const val LOGIN = "Login"
-
-        /** Alias item type constant. */
-        const val ALIAS = "Alias"
-
-        /** Credit card item type constant. */
-        const val CREDIT_CARD = "CreditCard"
-
-        /** Note item type constant. */
-        const val NOTE = "Note"
-    }
-
-    /**
-     * Credit card brand type.
-     */
-    enum class CardBrand {
-        VISA,
-        MASTERCARD,
-        AMEX,
-        DISCOVER,
-        GENERIC,
-        ;
-
-        companion object {
-            /**
-             * Detect credit card brand from card number using industry-standard prefixes.
-             *
-             * @param cardNumber The card number to detect brand from.
-             * @return The detected card brand.
-             */
-            fun detect(cardNumber: String?): CardBrand {
-                if (cardNumber.isNullOrEmpty()) {
-                    return GENERIC
-                }
-
-                // Remove spaces and dashes
-                val cleaned = cardNumber.replace(Regex("[\\s-]"), "")
-
-                // Must be mostly numeric
-                if (!cleaned.matches(Regex("^\\d{4,}.*"))) {
-                    return GENERIC
-                }
-
-                // Visa: starts with 4
-                if (cleaned.matches(Regex("^4.*"))) {
-                    return VISA
-                }
-
-                // Mastercard: starts with 51-55 or 2221-2720
-                if (cleaned.matches(Regex("^5[1-5].*")) || cleaned.matches(Regex("^2[2-7].*"))) {
-                    return MASTERCARD
-                }
-
-                // Amex: starts with 34 or 37
-                if (cleaned.matches(Regex("^3[47].*"))) {
-                    return AMEX
-                }
-
-                // Discover: starts with 6011, 622, 644-649, 65
-                if (cleaned.matches(Regex("^6(?:011|22|4[4-9]|5).*"))) {
-                    return DISCOVER
-                }
-
-                return GENERIC
-            }
-        }
-    }
-
-    /**
-     * Get the appropriate icon bitmap for an item type.
+     * The type icon of a Login or Alias item that has no logo, for the autofill rows.
      *
      * @param context Android context.
-     * @param itemType The item type (Login, Alias, CreditCard, Note).
-     * @param cardNumber Optional card number for credit card brand detection.
+     * @param itemType The item type.
      * @param size Icon size in pixels (default uses density-aware sizing).
      * @return Bitmap icon.
      */
@@ -103,48 +30,10 @@ object ItemTypeIcon {
     fun getIcon(
         context: Context,
         itemType: String,
-        cardNumber: String? = null,
         size: Int? = null,
     ): Bitmap {
-        val svgString = when (itemType) {
-            ItemType.NOTE -> ItemTypeIcons.NOTE
-            ItemType.CREDIT_CARD -> {
-                val brand = CardBrand.detect(cardNumber)
-                getCardSvg(brand)
-            }
-            ItemType.ALIAS -> ItemTypeIcons.ALIAS
-            else -> ItemTypeIcons.PLACEHOLDER
-        }
-
+        val svgString = if (itemType == ItemType.ALIAS) ItemTypeIcons.ALIAS else ItemTypeIcons.PLACEHOLDER
         return svgToBitmap(svgString, size) ?: createFallbackBitmap(size)
-    }
-
-    /**
-     * Get the appropriate icon for a credit card brand.
-     *
-     * @param brand The credit card brand.
-     * @param size Icon size in pixels (default uses density-aware sizing).
-     * @return Bitmap icon.
-     */
-    fun getCardIcon(brand: CardBrand, size: Int? = null): Bitmap {
-        val svgString = getCardSvg(brand)
-        return svgToBitmap(svgString, size) ?: createFallbackBitmap(size)
-    }
-
-    /**
-     * Get the SVG string for a credit card brand.
-     *
-     * @param brand The credit card brand.
-     * @return SVG string.
-     */
-    private fun getCardSvg(brand: CardBrand): String {
-        return when (brand) {
-            CardBrand.VISA -> ItemTypeIcons.VISA
-            CardBrand.MASTERCARD -> ItemTypeIcons.MASTERCARD
-            CardBrand.AMEX -> ItemTypeIcons.AMEX
-            CardBrand.DISCOVER -> ItemTypeIcons.DISCOVER
-            CardBrand.GENERIC -> ItemTypeIcons.CREDIT_CARD
-        }
     }
 
     /**
