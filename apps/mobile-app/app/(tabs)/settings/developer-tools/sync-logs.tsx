@@ -1,3 +1,4 @@
+import { formatDateTime, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
@@ -11,6 +12,7 @@ import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { useDisplayFormat } from '@/context/DisplayFormatContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /**
@@ -37,8 +39,8 @@ function formatOutcome(success: boolean | null): string {
 /**
  * Header of a run.
  */
-function formatHeader(entry: VaultSyncLogEntry): string {
-  return `${entry.operation} at ${new Date(entry.startedAt).toLocaleString()}: ${entry.durationMs}ms, ${formatOutcome(entry.success)}`;
+function formatHeader(entry: VaultSyncLogEntry, format: DisplayFormat): string {
+  return `${entry.operation} at ${formatDateTime(new Date(entry.startedAt), format)}: ${entry.durationMs}ms, ${formatOutcome(entry.success)}`;
 }
 
 /**
@@ -46,6 +48,7 @@ function formatHeader(entry: VaultSyncLogEntry): string {
  */
 export default function SyncLogsScreen(): React.ReactNode {
   const colors = useColors();
+  const displayFormat = useDisplayFormat();
   const [entries, setEntries] = useState<VaultSyncLogEntry[]>([]);
 
   /**
@@ -69,10 +72,10 @@ export default function SyncLogsScreen(): React.ReactNode {
     if (entries.length === 0) {
       return;
     }
-    await copyToClipboard(entries.map((entry) => `${formatHeader(entry)}\n${entry.lines.join('\n')}`).join('\n\n'));
+    await copyToClipboard(entries.map((entry) => `${formatHeader(entry, displayFormat)}\n${entry.lines.join('\n')}`).join('\n\n'));
 
     toast.success('Sync logs copied', { duration: 2000 });
-  }, [entries]);
+  }, [entries, displayFormat]);
 
   const styles = StyleSheet.create({
     button: {
@@ -133,7 +136,7 @@ export default function SyncLogsScreen(): React.ReactNode {
         )}
         {entries.map((entry) => (
           <View key={`${entry.startedAt}-${entry.operation}`} style={styles.section}>
-            <ThemedText style={styles.entryHeader}>{formatHeader(entry)}</ThemedText>
+            <ThemedText style={styles.entryHeader}>{formatHeader(entry, displayFormat)}</ThemedText>
             <ThemedText selectable style={styles.logText}>{entry.lines.join('\n')}</ThemedText>
           </View>
         ))}

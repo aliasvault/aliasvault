@@ -22,6 +22,7 @@ import { ModalWrapper } from '@/components/common/ModalWrapper';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useDialog } from '@/context/DialogContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 type FieldHistoryModalProps = {
   isOpen: boolean;
@@ -55,6 +56,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
   const dbContext = useDb();
   const { executeVaultMutation } = useVaultMutate();
   const { showConfirm } = useDialog();
+  const dates = useDateDisplay();
   const [history, setHistory] = useState<FieldHistory[]>([]);
   const [loading, setLoading] = useState(true);
   const [visibleValues, setVisibleValues] = useState<Set<string>>(new Set());
@@ -82,24 +84,6 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
     }
     void loadHistory();
   }, [isOpen, loadHistory]);
-
-  /**
-   * Format a date string to a human readable format.
-   */
-  const formatDate = (dateString: string): string => {
-    try {
-      const date = new Date(dateString);
-      return date.toLocaleString(undefined, {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return dateString;
-    }
-  };
 
   /**
    * Handle delete of a history record.
@@ -233,13 +217,13 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
     return (
       <View>
         {history.map((record) => {
-          const values = parseValueSnapshot(record.ValueSnapshot);
+          const values = parseValueSnapshot(record.ValueSnapshot).map(value => (fieldType === FieldTypes.Date ? dates.calendarDate(value) : value));
 
           return (
             <View key={record.Id} style={styles.historyItem}>
               <View style={styles.historyHeader}>
                 <Text style={styles.historyDate}>
-                  {formatDate(record.ChangedAt)}
+                  {dates.dateTime(record.ChangedAt)}
                 </Text>
                 <TouchableOpacity
                   onPress={() => confirmDelete(record.Id)}

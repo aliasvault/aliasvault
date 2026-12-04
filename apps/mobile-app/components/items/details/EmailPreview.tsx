@@ -21,6 +21,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
@@ -51,6 +52,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   const dbContext = useDb();
   const colors = useColors();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const consecutiveFailuresRef = useRef(0);
 
   const emailsPerLoad = 3;
@@ -500,7 +502,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             )}
           </View>
           <ThemedText style={styles.date}>
-            {new Date(mail.dateSystem).toLocaleDateString()}
+            {dates.date(mail.dateSystem)}
           </ThemedText>
         </TouchableOpacity>
       ))}

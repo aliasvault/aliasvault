@@ -31,6 +31,7 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 import { IconSymbolName } from '@/components/ui/IconSymbolName';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { Email } from '@aliasvault/models/webapi';
@@ -63,6 +64,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
   const webApi = useWebApi();
   const colors = useColors();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const { openAttachment, viewerElement } = useAttachmentViewer();
   const insets = useSafeAreaInsets();
   const [error, setError] = useState<string | null>(null);
@@ -571,7 +573,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
             <ThemedText style={styles.metadataHeading}>{t('emails.date')}</ThemedText>
           </View>
           <View style={styles.metadataValue}>
-            <SelectableText style={styles.metadataText} text={new Date(email.dateSystem).toLocaleString()} />
+            <SelectableText style={styles.metadataText} text={dates.dateTime(email.dateSystem)} />
           </View>
         </View>
         <View style={styles.divider} />

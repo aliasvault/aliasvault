@@ -13,6 +13,7 @@ import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { SkeletonLoader } from '@/components/ui/SkeletonLoader';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { AuthLogModel } from '@aliasvault/models/webapi';
@@ -24,6 +25,7 @@ export default function AuthLogsScreen() : React.ReactNode {
   const colors = useColors();
   const webApi = useWebApi();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
 
   const [logs, setLogs] = useState<AuthLogModel[]>([]);
   const [isLoading, setIsLoading] = useMinDurationLoading(true, 200);
@@ -119,16 +121,6 @@ export default function AuthLogsScreen() : React.ReactNode {
   }, [loadLogs]);
 
   /**
-   * Format date to yyyy-mm-dd hh:mm format.
-   * @param date - The date to format
-   * @returns The formatted date string
-   */
-  const formatDate = (date: string) : string => {
-    const dateObject = new Date(date);
-    return dateObject.toISOString().slice(0, 16).replace('T', ' ');
-  };
-
-  /**
    * Render the content.
    */
   const renderContent = () : React.ReactNode => {
@@ -163,7 +155,7 @@ export default function AuthLogsScreen() : React.ReactNode {
             </ThemedText>
           </View>
           <View>
-            <ThemedText style={styles.detailText}>{t('settings.securitySettings.authLogs.time')}: {formatDate(item.timestamp)}</ThemedText>
+            <ThemedText style={styles.detailText}>{t('settings.securitySettings.authLogs.time')}: {dates.dateTime(item.timestamp)}</ThemedText>
             <ThemedText style={styles.detailText}>{t('settings.securitySettings.authLogs.ipAddress')}: {item.ipAddress}</ThemedText>
             <ThemedText style={styles.detailText}>{t('settings.securitySettings.authLogs.client')}: {item.client}</ThemedText>
           </View>

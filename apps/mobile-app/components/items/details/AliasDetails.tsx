@@ -7,6 +7,7 @@ import { getFieldValue, FieldKey } from '@aliasvault/models/vault';
 import FormInputCopyToClipboard from '@/components/form/FormInputCopyToClipboard';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 type AliasDetailsProps = {
   item: Item;
@@ -17,6 +18,7 @@ type AliasDetailsProps = {
  */
 export const AliasDetails: React.FC<AliasDetailsProps> = ({ item }) : React.ReactNode => {
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const firstName = getFieldValue(item, FieldKey.AliasFirstName)?.trim();
   const lastName = getFieldValue(item, FieldKey.AliasLastName)?.trim();
   const birthDate = getFieldValue(item, FieldKey.AliasBirthdate);
@@ -56,7 +58,7 @@ export const AliasDetails: React.FC<AliasDetailsProps> = ({ item }) : React.Reac
         <FormInputCopyToClipboard
           item={item}
           label={t('fieldLabels.birthDate')}
-          value={IdentityHelperUtils.normalizeBirthDate(birthDate!)}
+          value={dates.calendarDate(birthDate!)}
         />
       )}
     </ThemedView>

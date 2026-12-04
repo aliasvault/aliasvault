@@ -20,6 +20,7 @@ import { AccountChip } from '@/components/ui/AccountChip';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { ScreenToolbar } from '@/components/ui/ScreenToolbar';
 import { useDialog } from '@/context/DialogContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
@@ -75,6 +76,7 @@ function showResult(success: boolean, reason?: 'codeMismatch') : void {
 export default function MobileUnlockConfirmScreen() : React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const { showAlert } = useDialog();
   const webApi = useWebApi();
   const [scan] = useState<PendingMobileLoginRequest | null>(() => MobileLoginScanHandoff.take());
@@ -389,7 +391,7 @@ export default function MobileUnlockConfirmScreen() : React.ReactNode {
           )}
           <View style={styles.detailRow}>
             <Ionicons name="time-outline" size={20} color={colors.textMuted} />
-            <ThemedText style={styles.detailText}>{new Date(details.createdAt).toLocaleTimeString()}</ThemedText>
+            <ThemedText style={styles.detailText}>{dates.time(details.createdAt)}</ThemedText>
           </View>
         </View>
         <ThemedText style={styles.codePrompt}>

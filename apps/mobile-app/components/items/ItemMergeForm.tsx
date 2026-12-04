@@ -1,8 +1,7 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict } from '@aliasvault/client/items/ItemMerge';
 import { getItemSubtitle, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { toRelativeDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
-import { type ItemType, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldTypes, type ItemType, getFieldLabelKey, getSystemField } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useState } from 'react';
@@ -20,6 +19,7 @@ import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { ItemIcon } from '@/components/items/ItemIcon';
 import { ItemUrlLine } from '@/components/items/ItemUrlLine';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 type ItemMergeFormProps = {
   items: [ItemRef, ItemRef];
@@ -41,6 +41,7 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
   const { t } = useTranslation();
   const colors = useColors();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const { executeVaultMutation } = useVaultMutate();
   const [sides, setSides] = useState<[DisplayMergeSide, DisplayMergeSide] | null>(null);
   const [targetKey, setTargetKey] = useState<string | null>(null);
@@ -246,7 +247,6 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
   /**
    * A stored date-time as a relative time, e.g. "3 days ago".
    */
-  const relativeTime = (value: string): string => toRelativeDisplayFormat(value, t);
 
   /**
    * Save the merge, then open the kept item.
@@ -282,6 +282,7 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
     const choice = side === target ? 'target' : 'source';
     const isChosen = choiceOf(conflict) === choice;
     const masked = conflict.isHidden && !revealed.includes(conflict.key);
+    const shownValue = getSystemField(conflict.key)?.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
     return (
       <Pressable
         key={keyOf(side)}
@@ -292,7 +293,7 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
         testID={`merge-choice-${conflict.key}-${choice}`}
       >
         {conflict.key !== MergeConflictKeys.Name && <Text style={styles.optionLabel} numberOfLines={1}>{side.item.Name || t('items.untitled')}</Text>}
-        <Text style={styles.optionValue} numberOfLines={2}>{masked ? '••••••••' : value}</Text>
+        <Text style={styles.optionValue} numberOfLines={2}>{masked ? '••••••••' : shownValue}</Text>
       </Pressable>
     );
   };
@@ -319,7 +320,7 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
           {accountLabel ? <Text style={styles.muted} numberOfLines={1}>{accountLabel}</Text> : null}
           <ItemUrlLine item={side.item} />
           <Text style={styles.muted} numberOfLines={2}>
-            {t('common.lastChanged', { time: relativeTime(side.lastChangedAt) })} · {t('common.lastUsed', { time: side.lastUsedAt ? relativeTime(side.lastUsedAt) : t('common.never') })}
+            {t('common.lastChanged', { time: dates.relative(side.lastChangedAt) })} · {t('common.lastUsed', { time: side.lastUsedAt ? dates.relative(side.lastUsedAt) : t('common.never') })}
           </Text>
         </View>
       </Pressable>

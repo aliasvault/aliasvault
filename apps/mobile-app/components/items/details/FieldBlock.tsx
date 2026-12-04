@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { ItemField } from '@aliasvault/models/vault';
@@ -10,6 +11,7 @@ import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 import FormInputCopyToClipboard from '@/components/form/FormInputCopyToClipboard';
 import FieldHistoryModal from '@/components/items/FieldHistoryModal';
@@ -50,6 +52,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   const { t } = useTranslation();
   const colors = useColors();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyCount, setHistoryCount] = useState<number>(0);
 
@@ -258,6 +261,8 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   }
 
   const value = values[0];
+  const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, value);
+  const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
 
   // Render based on field type
   switch (field.FieldType) {
@@ -295,7 +300,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
         <>
           <FormInputCopyToClipboard
             label={hideLabel ? '' : label}
-            value={value}
+            value={displayValue}
             type="text"
             labelSuffix={HistoryButton}
             item={item}

@@ -1,4 +1,3 @@
-import { toRecentDisplayFormat } from '@aliasvault/client/utilities/DateHelpers';
 import { MaterialIcons } from '@expo/vector-icons';
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,6 +19,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { IconSymbolName } from '@/components/ui/IconSymbolName';
 import { useDb } from '@/context/DbContext';
+import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 type EmailCardProps = {
   email: MailboxEmail;
@@ -36,6 +36,7 @@ type EmailCardProps = {
 function EmailCardComponent({ email, selectionMode = false, isSelected = false, onToggleSelect, onSelectFromMenu, onDelete }: EmailCardProps) : React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
+  const dates = useDateDisplay();
   const navigate = useNavigationDebounce();
   const paneRouter = usePaneRouter();
   const href = { pathname: '/(tabs)/emails/[id]', params: { id: String(email.id), subject: email.subject } } as const;
@@ -170,7 +171,7 @@ function EmailCardComponent({ email, selectionMode = false, isSelected = false, 
             <MaterialIcons name="attach-file" size={14} color={colors.textMuted} style={styles.attachmentIcon} />
           )}
           <ThemedText style={styles.emailDate}>
-            {toRecentDisplayFormat(email.dateSystem, t)}
+            {dates.recent(email.dateSystem)}
           </ThemedText>
         </View>
       </View>
