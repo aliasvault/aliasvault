@@ -231,7 +231,7 @@
     "create": "Utwórz",
     "createAsNewItem": "Utwórz nowy element",
     "customFields": "Pola niestandardowe",
-    "datePlaceholder": "YYYY-MM-DD",
+    "datePlaceholder": "RRRR-MM-DD",
     "delete": "Usuń",
     "deleteItemConfirmDescription": "Czy na pewno chcesz usunąć ten element?",
     "disabled": "Nie aktywne",
@@ -458,29 +458,29 @@
   },
   "fieldLabels": {
     "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
+    "birthDate": "Data urodzenia",
+    "cardNumber": "Numer karty",
+    "cardholderName": "Imię i nazwisko posiadacza karty",
     "city": "City",
     "company": "Company",
     "country": "Country",
-    "cvv": "CVV",
+    "cvv": "Kod CVV",
     "email": "Adres e-mail",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
+    "expiryMonth": "Miesiąc wygaśnięcia",
+    "expiryYear": "Rok wygaśnięcia",
+    "firstName": "Imię",
+    "gender": "Płeć",
+    "lastName": "Nazwisko",
     "middleName": "Middle Name",
     "notes": "Notatki",
     "password": "Hasło",
     "phone": "Numer telefonu",
-    "pin": "PIN",
+    "pin": "Kod PIN",
     "postalCode": "Postal Code",
     "state": "State",
     "streetAddress": "Street Address",
     "username": "Nazwa użytkownika",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "URL strony internetowej"
   },
   "importExport": {
     "exportAvexButton": "Eksportuj zaszyfrowany sejf (.avex)",
@@ -649,7 +649,7 @@
     "note": {
       "addNew": "Add new note",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
-      "title": "Uwaga"
+      "title": "Notatka"
     },
     "typeLabel": "Typ elementu"
   },
