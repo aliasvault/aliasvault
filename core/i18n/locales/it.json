@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Download allegato non riuscito",
     "attachments": "Allegati",
-    "automatic": "Automatic",
+    "automatic": "Automatico",
     "back": "Indietro",
     "backspace": "Backspace",
     "beforeYouContinue": "Prima di continuare:",
@@ -231,7 +231,7 @@
     "create": "Creare",
     "createAsNewItem": "Crea come un nuovo elemento",
     "customFields": "Campi Personalizzati",
-    "datePlaceholder": "YYYY-MM-DD",
+    "datePlaceholder": "AAAA-MM-GG",
     "delete": "Elimina",
     "deleteItemConfirmDescription": "Sei sicuro di voler rimuovere questo elemento?",
     "disabled": "Disabilitato",
@@ -300,7 +300,7 @@
     "lockVault": "Blocca cassaforte",
     "loggedIn": "Accesso effettuato",
     "logout": "Esci",
-    "more": "More",
+    "more": "Altro",
     "moreOptions": "Altre opzioni",
     "never": "Mai",
     "next": "Avanti",
@@ -457,30 +457,30 @@
     "toColumn": "A"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "addressLine2": "Indirizzo, 2a riga",
+    "birthDate": "Data di nascita",
+    "cardNumber": "Numero della Carta",
+    "cardholderName": "Nome del titolare della carta",
+    "city": "Città",
+    "company": "Azienda",
+    "country": "Paese",
     "cvv": "CVV",
     "email": "Email",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
-    "middleName": "Middle Name",
+    "expiryMonth": "Mese di Scadenza",
+    "expiryYear": "Anno di Scadenza",
+    "firstName": "Nome",
+    "gender": "Genere",
+    "lastName": "Cognome",
+    "middleName": "Secondo nome",
     "notes": "Note",
     "password": "Password",
     "phone": "Telefono",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Codice Postale",
+    "state": "Stato",
+    "streetAddress": "Indirizzo",
     "username": "Nome utente",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "URL Sito"
   },
   "importExport": {
     "exportAvexButton": "Esporta cassaforte crittografata (.avex)",
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Decifratura del file non riuscita. Verificare che il file non sia danneggiato e riprovare.",
       "decryptionPasswordHint": "Questa è la password impostata durante la creazione dell'esportazione cifrata (file .avex), non la password principale della cassaforte.",
       "decryptionPasswordLabel": "Password di decifratura",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} credenziali duplicate sono state trovate e non verranno importate.",
       "encryptedFilePasswordPrompt": "Questo file è cifrato. Per favore inserisci la password che hai usato quando hai creato l'esportazione.",
       "existingItemsUpdateInfo": "{{count}} elementi esistenti saranno aggiornati con nuovi dati.",
       "extractFaviconsLabel": "Estrai le icone preferenziali per i servizi con URL",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Importa cartelle",
       "importFromServiceTitle": "Importa da {{service}}",
       "importPartialFailureWarning": "{{count}} elementi non possono essere analizzati e saranno saltati.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "{{count}} credenziali importate con successo.",
       "moreCredentials": "... e {{count}} altre credenziali",
       "newItemsImportInfo": "{{count}} nuovi elementi saranno importati.",
       "noLogoText": "Nessun logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Non sono stati trovati nuovi elementi da importare.",
       "previewInstructions": "Controlla se le seguenti credenziali rilevate siano corrette prima di continuare:",
       "savingCredentials": "Salvataggio credenziali nella cassaforte. {{current}} / {{total}}",
       "serviceColumn": "Servizio",
@@ -605,13 +605,13 @@
     "addCustomField": "Aggiungi Campo Personalizzato",
     "addField": "Aggiungi Campo",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Aggiungi nuovo alias",
+      "description": "Un login con un nome generato e un indirizzo email.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Aggiungi una nuova carta di credito",
+      "description": "Numero della carta, data di scadenza e codice di sicurezza.",
       "title": "Carta di Credito"
     },
     "deleteCustomField": "Elimina campo personalizzato",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Aggiungi una nuova identità",
+      "description": "Nome, indirizzo e recapiti per te o la tua famiglia.",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
-        "personal": "Personal"
+        "address": "Indirizzo",
+        "contact": "Contatto",
+        "personal": "Personale"
       },
-      "title": "Identity"
+      "title": "Identità"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Aggiungi nuovo login",
+      "description": "Un nome utente e una password per un sito web o un'app.",
       "title": "Accesso"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Aggiungi nuova nota",
+      "description": "Testo importante o segreto, come codici di recupero o codici PIN.",
       "title": "Nota"
     },
     "typeLabel": "Tipo Elemento"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Nota: la cancellazione degli appunti è disponibile solo con la scheda attiva. Se la scheda viene disattivata, gli appunti verranno eliminati al suo ritorno in primo piano.",
       "clipboardClearSecondsDescription": "Cancella automaticamente i contenuti degli appunti dopo aver copiato le password o altri dati sensibili.",
       "clipboardClearSecondsLabel": "Pulisci automaticamente gli appunti dopo la copia",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Formato data",
+      "dateTimeDescription": "Come le date e gli orari sono mostrati in tutte le app AliasVault.",
+      "dateTimeTitle": "Data e ora",
       "defaultEmailDomainDescription": "Imposta il dominio di posta elettronica predefinito che verrà utilizzato per la creazione di nuove credenziali.",
       "defaultEmailDomainDescriptionNote": "Nota: Le email ricevute su domini privati sono crittografate end-to-end e possono essere lette solo da te, mentre l'email ricevuta sui domini pubblici può essere letta da chiunque conosca l'indirizzo email ricevente.",
       "defaultEmailDomainLabel": "Dominio email predefinito",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Nessun dominio email privato configurato",
       "privateDomainsLabel": "Domini Privati",
       "publicDomainsLabel": "Domini Pubblici",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Formato orario",
+      "timeZoneLabel": "Fuso orario"
     },
     "globalSettings": "Impostazioni globali",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Femmina",
         "male": "Maschio",
-        "other": "Other",
+        "other": "Altro",
         "random": "Casuale"
       },
       "languageDescription": "Imposta la lingua usata per generare nuove identità."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Scorciatoie da tastiera",
     "language": "Lingua",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Lingua e area geografica",
+    "languageAndRegionDescription": "Imposta la lingua dell'app e come vengono visualizzate date e orari.",
     "languageSystemMessage": "Per cambiare lingua dell'app, configura la lingua preferita per AliasVault nelle impostazioni del dispositivo.",
     "light": "Chiaro",
     "lock": "Blocca",
@@ -1751,8 +1751,8 @@
     "yourVault": "Versione della tua cassaforte:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Inserisci da {{min}} a {{max}} numeri",
+    "invalidDate": "Inserisci una data valida ({{format}})",
     "passwordRequired": "La password è obbligatoria",
     "required": "Campo obbligatorio"
   },
