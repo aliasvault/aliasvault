@@ -4,16 +4,27 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { formatDateValue, guessDateFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { FieldTypes, getSystemField } from '@aliasvault/models/vault';
 import * as OTPAuth from 'otpauth';
 
 import { test, expect, TestClient, Timeouts } from '../fixtures';
 import { getVaultSnapshot } from '../helpers/manifest-v2-api';
 import { readLegacyVaultFixture, restoreLegacyVault, type LegacyVaultFixture, type LegacyVaultItem } from '../helpers/test-api';
 
+import type { Page } from '@playwright/test';
+
 /**
  * Escape a text for use inside a regular expression.
  */
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The value a field of this type shows: a date in the browser's date format, anything else as stored.
+ */
+async function shownValue(page: Page, fieldType: string | undefined, value: string): Promise<string> {
+  return fieldType === FieldTypes.Date ? formatDateValue(value, { dateFormat: guessDateFormat(await page.evaluate(() => navigator.languages)) }) : value;
+}
 
 /**
  * Run the storage format upgrade from the upgrade page the popup shows after login, ending in the unlocked popup.
@@ -68,7 +79,7 @@ async function expectLegacyItemContent(client: TestClient, item: LegacyVaultItem
     } else if (field.key === 'notes.content') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();
     } else {
-      await expect(main.locator(`[id="${field.key}"]`)).toHaveValue(field.value);
+      await expect(main.locator(`[id="${field.key}"]`)).toHaveValue(await shownValue(popup, getSystemField(field.key)?.FieldType, field.value));
     }
   }
 
@@ -82,7 +93,7 @@ async function expectLegacyItemContent(client: TestClient, item: LegacyVaultItem
     if (field.type === 'TextArea') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();
     } else {
-      await expect(main.getByLabel(field.label, { exact: true })).toHaveValue(field.value);
+      await expect(main.getByLabel(field.label, { exact: true })).toHaveValue(await shownValue(popup, field.type, field.value));
     }
   }
 

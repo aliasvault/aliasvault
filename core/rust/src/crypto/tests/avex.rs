@@ -1,7 +1,7 @@
 use crate::crypto::avex::*;
 
 /// An export written by a 0.28.0 client; a failure means released exports no longer import.
-const FIXTURE: &[u8] = include_bytes!("../../../../client/src/transfer/import/importers/aliasvault/__tests__/aliasvault.avex");
+const FIXTURE: &[u8] = include_bytes!("../../../../_tools/test-fixtures/legacy-exports/0.28.0.avex");
 const FIXTURE_PASSWORD: &str = "testexportpass123";
 
 #[test]
