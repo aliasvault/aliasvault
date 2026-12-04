@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import HelpModal from '@/entrypoints/popup/components/Dialogs/HelpModal';
+import Select from '@/entrypoints/popup/components/Forms/Select';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
@@ -55,11 +56,7 @@ const AutoLockSettings: React.FC = () => {
                 />
               </div>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.autoLockTimeoutDescription')}</p>
-              <select
-                value={autoLockTimeout}
-                onChange={(e) => setAutoLockTimeoutSetting(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-              >
+              <Select value={autoLockTimeout} onChange={(e) => setAutoLockTimeoutSetting(Number(e.target.value))}>
                 <option value="0">{t('common.never')}</option>
                 <option value="15">{t('common.duration.15seconds')}</option>
                 <option value="30">{t('common.duration.30seconds')}</option>
@@ -71,7 +68,7 @@ const AutoLockSettings: React.FC = () => {
                 <option value="14400">{t('settings.autoLockOptions.4hours')}</option>
                 <option value="28800">{t('settings.autoLockOptions.8hours')}</option>
                 <option value="86400">{t('settings.autoLockOptions.24hours')}</option>
-              </select>
+              </Select>
             </div>
           </div>
         </div>

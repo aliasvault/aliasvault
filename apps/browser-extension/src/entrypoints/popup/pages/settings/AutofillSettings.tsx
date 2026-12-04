@@ -3,6 +3,7 @@ import { formatTime } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Select from '@/entrypoints/popup/components/Forms/Select';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
@@ -376,15 +377,11 @@ const AutofillSettings: React.FC = () => {
             <div>
               <p className="font-medium text-gray-900 dark:text-white mb-2">{t('settings.autofillMatchingMode')}</p>
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.autofillMatchingModeDescription')}</p>
-              <select
-                value={autofillMatchingMode}
-                onChange={(e) => setAutofillMatchingModeSetting(e.target.value as AutofillMatchingMode)}
-                className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-              >
+              <Select value={autofillMatchingMode} onChange={(e) => setAutofillMatchingModeSetting(e.target.value as AutofillMatchingMode)}>
                 <option value={AutofillMatchingMode.DEFAULT}>{t('settings.autofillMatchingDefault')}</option>
                 <option value={AutofillMatchingMode.URL_SUBDOMAIN}>{t('settings.autofillMatchingUrlSubdomain')}</option>
                 <option value={AutofillMatchingMode.URL_EXACT}>{t('settings.autofillMatchingUrlExact')}</option>
-              </select>
+              </Select>
             </div>
           </div>
         </div>

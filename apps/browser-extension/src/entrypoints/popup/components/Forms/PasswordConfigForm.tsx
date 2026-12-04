@@ -4,6 +4,7 @@ import { MIN_WORD_COUNT, MAX_WORD_COUNT, DEFAULT_WORD_COUNT } from '@aliasvault/
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Select from '@/entrypoints/popup/components/Forms/Select';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 import type {
@@ -341,12 +342,7 @@ const PasswordConfigForm: React.FC<IPasswordConfigFormProps> = ({
                 <label htmlFor="diceware-language" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   {t('items.passphraseLanguage')}
                 </label>
-                <select
-                  id="diceware-language"
-                  value={currentLanguage}
-                  onChange={(e) => onSettingChange('Language', e.target.value)}
-                  className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-                >
+                <Select id="diceware-language" value={currentLanguage} onChange={(e) => onSettingChange('Language', e.target.value)}>
                   {dicewareLanguages.map((code) => {
                     const { flag, label } = getLanguageInfo(code);
                     return (
@@ -355,7 +351,7 @@ const PasswordConfigForm: React.FC<IPasswordConfigFormProps> = ({
                       </option>
                     );
                   })}
-                </select>
+                </Select>
               </div>
             )}
           </div>

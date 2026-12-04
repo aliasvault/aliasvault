@@ -3,6 +3,7 @@ import { getLanguageInfo } from '@aliasvault/i18n/languages';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Select from '@/entrypoints/popup/components/Forms/Select';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -113,11 +114,7 @@ const IdentityGeneratorSettings: React.FC = () => {
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.languageDescription')}
             </p>
-            <select
-              value={language}
-              onChange={(e) => handleLanguageChange(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-            >
+            <Select value={language} onChange={(e) => handleLanguageChange(e.target.value)}>
               {languageOptions.map((code) => {
                 const info = getLanguageInfo(code);
                 return (
@@ -126,7 +123,7 @@ const IdentityGeneratorSettings: React.FC = () => {
                   </option>
                 );
               })}
-            </select>
+            </Select>
           </div>
         </div>
       </section>
@@ -144,17 +141,13 @@ const IdentityGeneratorSettings: React.FC = () => {
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.genderDescription')}
             </p>
-            <select
-              value={gender}
-              onChange={(e) => handleGenderChange(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-            >
+            <Select value={gender} onChange={(e) => handleGenderChange(e.target.value)}>
               {GENDER_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </section>
@@ -172,17 +165,13 @@ const IdentityGeneratorSettings: React.FC = () => {
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.ageRangeDescription')}
             </p>
-            <select
-              value={ageRange}
-              onChange={(e) => handleAgeRangeChange(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-            >
+            <Select value={ageRange} onChange={(e) => handleAgeRangeChange(e.target.value)}>
               {ageRangeOptions.map((option) => (
                 <option key={option} value={option}>
                   {option === 'random' ? t('settings.identityGeneratorSettings.genderOptions.random') : option}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </section>

@@ -296,6 +296,11 @@ const Settings: React.FC = () => {
             icon="translate"
           />
           <SettingsRow
+            label={t('settings.general.dateTimeTitle')}
+            onClick={() => navigate('/settings/date-time')}
+            icon="calendar"
+          />
+          <SettingsRow
             id="about-settings-button"
             label={t('settings.about.title')}
             onClick={() => navigate('/settings/about')}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Select from '@/entrypoints/popup/components/Forms/Select';
+
 import { StorageKeys } from '@/utils/constants/storageKeys';
 
 import { AVAILABLE_LANGUAGES } from '../../../i18n/config';
@@ -27,14 +29,9 @@ const LanguageSwitcher: React.FC = (): React.JSX.Element => {
   };
 
   return (
-    <select
-      value={i18n.language}
-      onChange={(e) => void changeLanguage(e.target.value)}
-      aria-label={t('settings.language')}
-      className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md text-gray-900 dark:text-white focus:ring-primary-500 focus:border-primary-500"
-    >
+    <Select value={i18n.language} onChange={(e) => void changeLanguage(e.target.value)} aria-label={t('settings.language')}>
       {AVAILABLE_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.flag} {language.nativeName}</option>)}
-    </select>
+    </Select>
   );
 };
 
