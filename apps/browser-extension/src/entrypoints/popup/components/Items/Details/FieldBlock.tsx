@@ -1,3 +1,4 @@
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect } from 'react';
@@ -6,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { FormInputCopyToClipboard } from '@/entrypoints/popup/components/Forms/FormInputCopyToClipboard';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 
 import { logFailure } from '@/utils/Diagnostics';
 
@@ -92,6 +94,7 @@ const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
 const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hideLabel = false }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
+  const dates = useDateDisplay();
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyCount, setHistoryCount] = useState<number>(0);
 
@@ -148,6 +151,8 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
   }
 
   const value = values[0];
+  const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, value);
+  const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
 
   // History button component that can be added to any field label
   const HistoryButton = historyCount > 0 && itemId ? (
@@ -224,7 +229,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
           <FormInputCopyToClipboard
             id={field.FieldKey}
             label={label}
-            value={value}
+            value={displayValue}
             type="text"
             labelSuffix={HistoryButton}
             itemId={itemId}
