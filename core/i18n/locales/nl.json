@@ -231,7 +231,7 @@
     "create": "Aanmaken",
     "createAsNewItem": "Als nieuw item aanmaken",
     "customFields": "Extra velden",
-    "datePlaceholder": "YYYY-MM-DD",
+    "datePlaceholder": "jjjj-mm-dd",
     "delete": "Verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
     "disabled": "Uitgeschakeld",
@@ -458,29 +458,29 @@
   },
   "fieldLabels": {
     "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
+    "birthDate": "Geboortedatum",
+    "cardNumber": "Kaartnummer",
+    "cardholderName": "Naam kaarthouder",
     "city": "City",
     "company": "Company",
     "country": "Country",
-    "cvv": "CVV",
+    "cvv": "CVC",
     "email": "E-mail",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
+    "expiryMonth": "Vervalmaand",
+    "expiryYear": "Vervaljaar",
+    "firstName": "Voornaam",
+    "gender": "Geslacht",
+    "lastName": "Achternaam",
     "middleName": "Middle Name",
     "notes": "Notities",
     "password": "Wachtwoord",
     "phone": "Telefoon",
-    "pin": "PIN",
+    "pin": "Pincode",
     "postalCode": "Postal Code",
     "state": "State",
     "streetAddress": "Street Address",
     "username": "Gebruikersnaam",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "Website-URL"
   },
   "importExport": {
     "exportAvexButton": "Versleutelde vault exporteren (.avex)",
@@ -649,7 +649,7 @@
     "note": {
       "addNew": "Add new note",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
-      "title": "Opmerking"
+      "title": "Notitie"
     },
     "typeLabel": "Type item"
   },
