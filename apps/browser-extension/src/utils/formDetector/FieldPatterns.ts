@@ -138,7 +138,7 @@ export const EnglishFieldPatterns: FieldPatterns = {
 export const EnglishGenderOptionPatterns: GenderOptionPatterns = {
   male: ['male', 'man', 'm', 'gender1', 'mr', 'mr.'],
   female: ['female', 'woman', 'f', 'gender2', 'mrs', 'mrs.', 'ms', 'ms.'],
-  other: ['other', 'diverse', 'custom', 'prefer not', 'unknown', 'gender3']
+  other: ['other', 'diverse', 'non-binary', 'nonbinary', 'non binary', 'custom', 'prefer not', 'unknown', 'gender3']
 };
 
 /**
