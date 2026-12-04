@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Kunne ikke downloade vedhæftet fil",
     "attachments": "Vedhæftede filer",
+    "automatic": "Automatic",
     "back": "Tilbage",
     "backspace": "Slet tegn",
     "beforeYouContinue": "Før du fortsætter:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Kopier til udklipsholder",
     "create": "Opret",
     "createAsNewItem": "Opret som nyt emne",
-    "credentials": "Logonoplysninger",
     "customFields": "Brugerdefinerede felter",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Slet",
     "deleteItemConfirmDescription": "Er du sikker på, at du vil slette dette element?",
     "disabled": "Deaktiveret",
@@ -299,6 +300,7 @@
     "lockVault": "Lås boks",
     "loggedIn": "Logget ind",
     "logout": "Log ud",
+    "more": "More",
     "moreOptions": "Flere valgmuligheder",
     "never": "Aldrig",
     "next": "Næste",
@@ -339,7 +341,6 @@
       "enable": "Aktiver valg",
       "selectAll": "Vælg alle"
     },
-    "serviceName": "Tjenestenavn",
     "settings": "Indstillinger",
     "share": "Del",
     "show": "Vis",
@@ -456,29 +457,30 @@
     "toColumn": "Til"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Fødselsdato",
-      "first_name": "Fornavn",
-      "gender": "Køn",
-      "last_name": "Efternavn"
-    },
-    "card": {
-      "cardholder_name": "Kortholders navn",
-      "cvv": "CVV",
-      "expiry_month": "Udløbsmåned",
-      "expiry_year": "Udløbsår",
-      "number": "Kortnummer",
-      "pin": "PIN-kode"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Adgangskode",
-      "url": "Websted-URL",
-      "username": "Brugernavn"
-    },
-    "notes": {
-      "content": "Noter"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Noter",
+    "password": "Adgangskode",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Brugernavn",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Eksporter krypteret boks (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Kunne ikke dekryptere filen. Kontroller, at filen ikke er beskadiget, og prøv igen.",
       "decryptionPasswordHint": "Dette er den adgangskode, du indstiller, når du opretter den krypterede eksport (.avex fil), ikke din boks hovedadgangskode.",
       "decryptionPasswordLabel": "Dekryptering Kode",
-      "duplicateCredentialsWarning": "{{count}} duplikerede loginoplysninger blev fundet og vil ikke blive importeret.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Denne fil er krypteret. Angiv den adgangskode, du brugte, da du oprettede eksporten.",
       "existingItemsUpdateInfo": "{{count}} eksisterende emne(r) vil blive opdateret med nye data.",
       "extractFaviconsLabel": "Udpak favicons for tjenester med URL'er",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Importer mapper",
       "importFromServiceTitle": "Importer fra {{service}}",
       "importPartialFailureWarning": "{{count}} element(er) kunne ikke fortolkes og vil blive sprunget over.",
-      "importSuccessMessage": "Importerede med succes {{count}} loginoplysninger.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... og {{count}} flere loginoplysninger",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Intet logo",
-      "noNewCredentials": "Der blev ikke fundet nogen nye loginoplysninger at importere.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Kontroller om følgende fundne loginoplysninger ser korrekte ud, før du fortsætter:",
       "savingCredentials": "Gemmer loginoplysninger til boks... {{current}} / {{total}}",
       "serviceColumn": "Tjeneste",
@@ -603,9 +605,13 @@
     "addCustomField": "Tilføj brugerdefineret felt",
     "addField": "Tilføj felt",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Kreditkort"
     },
     "deleteCustomField": "Slet brugerdefineret felt",
@@ -625,13 +631,26 @@
       "textArea": "Tekstområde",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Log på"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Note"
     },
-    "secureNote": "Sikker note",
     "typeLabel": "Elementtype"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer dette element.",
       "removeField": "Fjern felt",
       "savingVaultMessage": "Gemmer boks...",
-      "serviceNamePlaceholder": "F.eks. Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Undgå tvetydige tegn (o, 0 osv.)",
     "avoidAmbiguousChars": "Undgå tvetydige tegn",
-    "birthDatePlaceholder": "ÅÅÅÅ-MM-DD",
     "capitalization": "Kapitalisering",
     "cardInformation": "Kortoplysninger",
     "changePasswordComplexity": "Skift adgangskodens kompleksitet",
@@ -760,7 +777,6 @@
       "folder": "Mappe",
       "folderName": "Mappenavn",
       "folderNamePlaceholder": "f.eks. Arbejde, Privat",
-      "folderNameRequired": "Mappenavn er påkrævet",
       "modal": {
         "folderNamePlaceholder": "Angiv mappenavn"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Der opstod en fejl under oprettelse af elementet. Prøv venligst igen senere, eller log ud og ind igen.",
       "createNewAliasTitle": "Opret nyt alias",
-      "createNewCreditCardTitle": "Opret nyt kort",
       "createNewLoginTitle": "Opret nyt login",
       "createNewNoteTitle": "Opret ny note",
       "creatingNewAliasMessage": "Opretter nyt alias...",
-      "namePlaceholderCard": "F.eks. Mastercard",
-      "namePlaceholderNote": "F.eks. Pasoplysninger",
-      "newAliasButtonText": "+ Ny",
-      "typeCard": "Kort",
-      "typeLogin": "Log på"
+      "newAliasButtonText": "+ Ny"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle elementer er slettet permanent",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Boks synkroniseret korrekt",
     "vaultUpToDate": "Boksen er opdateret",
     "view": {
-      "cardSection": "Kortoplysninger",
       "generatedItemDescription": "Nedenfor kan du se og kopiere de genererede detaljer for dette element. Alle e-mails sendt til den viste adresse vil automatisk fremgå på denne side.",
       "itemNotFoundError": "Dette element eksisterer ikke (længere). Prøv venligst igen.",
-      "loginDetailsSection": "Loginoplysninger",
       "passkeyHelpText": "Adgangsnøgler oprettes via browserudvidelsen eller mobilapps, når et websted beder om det. De kan ikke redigeres eller oprettes manuelt via webappen. For at fjerne denne adgangsnøgle skal du redigere dette element og slette adgangsnøglen. For at erstatte eller oprette en ny adgangsnøgle skal du besøge webstedet og følge dets anvisninger.",
       "storedItemDescription": "Nedenfor kan du se og kopiere de gemte loginoplysninger for dette element.",
       "viewItemTitle": "Vis element"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Indstil det standardsprog, der skal bruges ved generering af nye identiteter.",
       "appLanguageDescription": "Indstil sproget for applikationens brugerflade.",
       "appLanguageTitle": "Applikationssprog",
-      "autoEmailRefreshLabel": "Opdater automatisk e-mailindhold, når der kommer nye beskeder",
       "clipboardClearLimitationNote": "Bemærk: Rydning af udklipsholderen i webappen er kun mulig, når fanen er aktiv. Hvis fanen mister fokus, vil udklipsholderen blive ryddet, når den igen kommer i fokus.",
       "clipboardClearSecondsDescription": "Ryd automatisk indholdet af udklipsholderen efter kopiering af adgangskoder eller andre følsomme data.",
       "clipboardClearSecondsLabel": "Ryd automatisk udklipsholder efter kopiering",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Indstil det standard e-maildomæne, der skal bruges ved oprettelse af nye legitimationsoplysninger.",
       "defaultEmailDomainDescriptionNote": "Bemærk: E-mail modtaget på private domæner er end-to-end krypteret og kan kun læses af dig, mens e-mail modtaget på offentlige domæner kan læses af alle, der kender den modtagende e-mailadresse.",
       "defaultEmailDomainLabel": "Standard e-maildomæne",
       "defaultEmailDomainLearnMore": "Læs mere om forskellen",
       "emailSettingsTitle": "E-mail-indstillinger",
-      "pageDescription": "Konfigurer generelle AliasVault-indstillinger.",
-      "pageTitle": "Generelle indstillinger",
       "privateDomainsDisabledLabel": "Ingen private e-maildomæner konfigureret",
       "privateDomainsLabel": "Private domæner",
-      "publicDomainsLabel": "Offentlige domæner"
+      "publicDomainsLabel": "Offentlige domæner",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Globale indstillinger",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Kvinde",
         "male": "Mand",
+        "other": "Other",
         "random": "Tilfældig"
       },
       "languageDescription": "Indstil det sprog, der skal bruges ved generering af nye identiteter."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Tastaturgenveje",
     "language": "Sprog",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "For at ændre app-sproget skal du konfigurere det foretrukne sprog for AliasVault i din enheds indstillinger.",
     "light": "Lys",
     "lock": "Lås",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Din boks er i øjeblikket kun tilgængelig via din hovedadgangskode. Vi anbefaler, at du aktiverer to-faktor godkendelse for at forbedre din kontosikkerhed."
       }
     },
-    "selectLanguage": "Vælg sprog",
     "serverConfiguration": "Serverkonfiguration",
     "serverUrl": "Server-URL",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
@@ -1615,8 +1628,7 @@
     "useDefault": "Brug standard",
     "validation": {
       "apiUrlInvalid": "Indtast venligst en gyldig API-URL",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Metode til oplåsning af boks",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Din boks-version:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Adgangskode er påkrævet",
-    "required": "Dette felt er påkrævet",
-    "secretKeyRequired": "Hemmelig nøgle er påkrævet",
-    "serviceNameRequired": "Navn på tjeneste er påkrævet"
+    "required": "Dette felt er påkrævet"
   },
   "vault": {
     "checkingForVaultUpdates": "Tjekker for opdateringer til boks",
