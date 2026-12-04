@@ -1,10 +1,11 @@
+import { SETTINGS_ICONS, type SettingsIconName } from '@aliasvault/client/settings/SettingsIcons';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import SettingsIcon, { type SettingsIconName } from '@/components/settings/SettingsIcon';
+import Icon from '@/components/shared/Icon';
 import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import { useAccountReminders } from '@/context/AccountReminderContext';
@@ -38,7 +39,7 @@ type SettingsGroup = {
  */
 const RowContent: React.FC<{ row: SettingsRow }> = ({ row }) => (
   <>
-    <SettingsIcon name={row.icon} className={`flex-shrink-0 w-5 h-5 mt-0.5 ${row.danger ? 'text-red-600 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'}`} />
+    <Icon name={SETTINGS_ICONS[row.icon]} className={`flex-shrink-0 w-5 h-5 mt-0.5 ${row.danger ? 'text-red-600 dark:text-red-400' : 'text-primary-600 dark:text-primary-400'}`} />
     <span className="min-w-0 flex-1">
       <span className={`block text-base font-medium ${row.danger ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{row.label}</span>
       <span className="block text-sm text-gray-500 dark:text-gray-400 line-clamp-2" title={row.description}>{row.description}</span>
@@ -138,7 +139,7 @@ const Settings: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" id="logoutButton" onClick={() => void confirmLogout()} className="inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg text-red-600 bg-red-50 hover:bg-red-100 dark:text-red-400 dark:bg-red-900/30 dark:hover:bg-red-900/50">
-                <SettingsIcon name="logout" className="w-4 h-4 mr-2" />
+                <Icon name={SETTINGS_ICONS.logout} className="w-4 h-4 mr-2" />
                 {t('web.topMenu.logOut')}
               </button>
             </div>

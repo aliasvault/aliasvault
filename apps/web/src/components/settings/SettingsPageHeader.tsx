@@ -1,8 +1,8 @@
+import { SETTINGS_ICONS, type SettingsIconName } from '@aliasvault/client/settings/SettingsIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-import SettingsIcon, { type SettingsIconName } from '@/components/settings/SettingsIcon';
 import H1 from '@/components/shared/H1';
 import Icon from '@/components/shared/Icon';
 
@@ -31,7 +31,7 @@ const SettingsPageHeader: React.FC<SettingsPageHeaderProps> = ({ icon, title, de
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3 sm:gap-4 min-w-0">
           <span className="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-white border border-gray-200 shadow-sm text-primary-600 dark:bg-gray-800 dark:border-gray-700 dark:text-primary-400">
-            <SettingsIcon name={icon} className="w-6 h-6" />
+            <Icon name={SETTINGS_ICONS[icon]} className="w-6 h-6" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">

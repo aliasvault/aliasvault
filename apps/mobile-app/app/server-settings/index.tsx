@@ -207,7 +207,7 @@ export default function ServerSettingsScreen() : React.ReactNode {
         <ThemedScrollView keyboardShouldPersistTaps="handled">
           <View style={styles.group}>
             <SettingsRow
-              icon="globe-outline"
+              icon="globe-alt"
               iconColor={isSelfHosted ? undefined : colors.primary}
               label="AliasVault.com"
               labelColor={isSelfHosted ? undefined : colors.primary}
@@ -219,7 +219,7 @@ export default function ServerSettingsScreen() : React.ReactNode {
             />
             <View style={styles.separator} />
             <SettingsRow
-              icon="server-outline"
+              icon="database"
               iconColor={isSelfHosted ? colors.primary : undefined}
               label={t('app.loginSettings.selfHosted')}
               labelColor={isSelfHosted ? colors.primary : undefined}

@@ -1,4 +1,5 @@
 import { resolveClientUrl } from '@aliasvault/client/platform/ServerUrl';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import React, { useEffect, useRef, useState } from 'react';
@@ -208,24 +209,24 @@ const Settings: React.FC = () => {
           <SettingsRow
             label={t('settings.autofillSettings')}
             onClick={() => navigate('/settings/autofill')}
-            icon="document-text"
+            icon={SETTINGS_ICONS.autofill}
           />
           <SettingsRow
             label={t('settings.passkeySettings')}
             onClick={() => navigate('/settings/passkeys')}
-            icon="key"
+            icon={SETTINGS_ICONS.passkeys}
           />
           <SettingsRow
             label={t('settings.contextMenuSettings')}
             onClick={() => navigate('/settings/context-menu')}
-            icon="menu-alt-3"
+            icon={SETTINGS_ICONS.contextMenu}
           />
           {openKeyboardShortcuts && (
             <SettingsRow
               label={t('settings.keyboardShortcuts')}
               onClick={openKeyboardShortcuts}
               external
-              icon="keyboard"
+              icon={SETTINGS_ICONS.keyboardShortcuts}
             />
           )}
         </SettingsGroup>
@@ -234,23 +235,23 @@ const Settings: React.FC = () => {
           <SettingsRow
             label={t('settings.vaultUnlock')}
             onClick={() => navigate('/settings/unlock-method')}
-            icon="hashtag"
+            icon={SETTINGS_ICONS.vaultUnlock}
           />
           <SettingsRow
             label={t('settings.autoLock')}
             onClick={() => navigate('/settings/auto-lock')}
-            icon="lock-closed"
+            icon={SETTINGS_ICONS.autoLock}
           />
           <SettingsRow
             label={t('settings.clipboardClear')}
             onClick={() => navigate('/settings/clipboard')}
-            icon="document-duplicate"
+            icon={SETTINGS_ICONS.clipboard}
           />
           <SettingsRow
             id="security-settings-button"
             label={t('settings.accountSecurity')}
             onClick={() => navigate('/settings/security')}
-            icon="shield-check"
+            icon={SETTINGS_ICONS.security}
           />
         </SettingsGroup>
 
@@ -258,12 +259,12 @@ const Settings: React.FC = () => {
           <SettingsRow
             label={t('settings.passwordGenerator')}
             onClick={() => navigate('/settings/password-generator')}
-            icon="key"
+            icon={SETTINGS_ICONS.passwordGenerator}
           />
           <SettingsRow
             label={t('settings.identityGenerator')}
             onClick={() => navigate('/settings/identity-generator')}
-            icon="user"
+            icon={SETTINGS_ICONS.identityGenerator}
           />
         </SettingsGroup>
 
@@ -273,14 +274,14 @@ const Settings: React.FC = () => {
               id="folder-sharing-settings-button"
               label={sharingText.folderSharingTitle}
               onClick={() => navigate('/settings/sharing')}
-              icon="users"
+              icon={SETTINGS_ICONS.sharing}
             />
           )}
           <SettingsRow
             id="import-export-settings-button"
             label={t('settings.importExport')}
             onClick={() => navigate('/settings/import-export')}
-            icon="switch-horizontal"
+            icon={SETTINGS_ICONS.importExport}
           />
         </SettingsGroup>
 
@@ -288,23 +289,23 @@ const Settings: React.FC = () => {
           <SettingsRow
             label={t('settings.appearance')}
             onClick={() => navigate('/settings/appearance')}
-            icon="color-swatch"
+            icon={SETTINGS_ICONS.appearance}
           />
           <SettingsRow
             label={t('settings.language')}
             onClick={() => navigate('/settings/language')}
-            icon="translate"
+            icon={SETTINGS_ICONS.language}
           />
           <SettingsRow
             label={t('settings.general.dateTimeTitle')}
             onClick={() => navigate('/settings/date-time')}
-            icon="calendar"
+            icon={SETTINGS_ICONS.dateTime}
           />
           <SettingsRow
             id="about-settings-button"
             label={t('settings.about.title')}
             onClick={() => navigate('/settings/about')}
-            icon="information-circle"
+            icon={SETTINGS_ICONS.about}
           />
         </SettingsGroup>
 
