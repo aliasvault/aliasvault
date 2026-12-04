@@ -4,11 +4,15 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
+import { formatDateValue, guessDateFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { FieldTypes, getSystemField } from '@aliasvault/models/vault';
 import * as OTPAuth from 'otpauth';
 
 import { test, expect, type WebApp } from '../fixtures';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 import { getVaultSnapshotHeader, readLegacyVaultFixture, restoreLegacyVault, type LegacyVaultFixture, type LegacyVaultItem, type TestUser } from '../helpers/test-api';
+
+import type { Page } from '@playwright/test';
 
 /**
  * Log in from the start page to an account whose vault still needs an upgrade, ending on the sync page.
@@ -65,6 +69,13 @@ const ITEM_TYPE_LABELS: Record<string, string> = { Login: 'Login', Alias: 'Alias
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
+ * The value a field of this type shows: a date in the browser's date format, anything else as stored.
+ */
+async function shownValue(page: Page, fieldType: string | undefined, value: string): Promise<string> {
+  return fieldType === FieldTypes.Date ? formatDateValue(value, { dateFormat: guessDateFormat(await page.evaluate(() => navigator.languages)) }) : value;
+}
+
+/**
  * Open the view page of a legacy vault item from the vault list, going through its folders.
  */
 async function openLegacyItem(app: WebApp, item: LegacyVaultItem): Promise<void> {
@@ -99,7 +110,7 @@ async function expectLegacyItemContent(app: WebApp, item: LegacyVaultItem): Prom
     } else if (field.key === 'notes.content') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();
     } else {
-      await expect(main.locator(`[id="${field.key.replace('.', '-')}"]`)).toHaveValue(field.value);
+      await expect(main.locator(`[id="${field.key.replace('.', '-')}"]`)).toHaveValue(await shownValue(page, getSystemField(field.key)?.FieldType, field.value));
     }
   }
 
@@ -110,7 +121,7 @@ async function expectLegacyItemContent(app: WebApp, item: LegacyVaultItem): Prom
     } else if (field.type === 'TextArea') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();
     } else {
-      await expect(main.getByLabel(field.label, { exact: true })).toHaveValue(field.value);
+      await expect(main.getByLabel(field.label, { exact: true })).toHaveValue(await shownValue(page, field.type, field.value));
     }
   }
 
