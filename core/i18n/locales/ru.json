@@ -214,6 +214,7 @@
     "alias": "Псевдоним",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
+    "automatic": "Automatic",
     "back": "Назад",
     "backspace": "Удалить",
     "beforeYouContinue": "Прежде чем продолжить:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Скопировать в буфер обмена",
     "create": "Создать",
     "createAsNewItem": "Создать как новую запись",
-    "credentials": "Учетные записи",
     "customFields": "Пользовательские поля",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Удалить",
     "deleteItemConfirmDescription": "Вы уверены, что хотите удалить эту запись?",
     "disabled": "Отключено",
@@ -299,6 +300,7 @@
     "lockVault": "Заблокировать хранилище",
     "loggedIn": "Вход выполнен",
     "logout": "Выйти",
+    "more": "More",
     "moreOptions": "Другие параметры",
     "never": "Никогда",
     "next": "Далее",
@@ -339,7 +341,6 @@
       "enable": "Выбрать несколько",
       "selectAll": "Выбрать все"
     },
-    "serviceName": "Название сервиса",
     "settings": "Настройки",
     "share": "Поделиться",
     "show": "Показать",
@@ -456,29 +457,30 @@
     "toColumn": "К"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Дата рождения",
-      "first_name": "Имя",
-      "gender": "Пол",
-      "last_name": "Фамилия"
-    },
-    "card": {
-      "cardholder_name": "Имя держателя карты",
-      "cvv": "CVV-код",
-      "expiry_month": "Месяц окончания",
-      "expiry_year": "Год окончания",
-      "number": "Номер карты",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Почта",
-      "password": "Пароль",
-      "url": "URL веб-сайта",
-      "username": "Логин"
-    },
-    "notes": {
-      "content": "Заметки"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "Почта",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Заметки",
+    "password": "Пароль",
+    "phone": "Телефон",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Логин",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Экспортировать защищенное хранилище (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Не удалось расшифровать файл. Убедитесь, что он не поврежден, и попробуйте еще раз.",
       "decryptionPasswordHint": "Это пароль, который вы создали для этого файла (.avex), а не основной пароль от вашего хранилища.",
       "decryptionPasswordLabel": "Пароль для расшифровки",
-      "duplicateCredentialsWarning": "Найдено дубликатов: {{count}}. Они не будут импортированы.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Этот файл зашифрован. Введите пароль, который вы указали при создании резервной копии.",
       "existingItemsUpdateInfo": "Существующие записи ({{count}}) будут обновлены новыми данными.",
       "extractFaviconsLabel": "Загрузить иконки для сервисов с URL",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Импортировать папки",
       "importFromServiceTitle": "Импорт из {{service}}",
       "importPartialFailureWarning": "Не удалось обработать некоторые элементы ({{count}}), они будут пропущены.",
-      "importSuccessMessage": "Импорт завершен. Добавлено записей: {{count}}.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... и еще {{count}} записей",
       "newItemsImportInfo": "Новые записи {{count}} будут импортированы.",
       "noLogoText": "Без логотипа",
-      "noNewCredentials": "Новых записей для импорта не найдено.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Проверьте правильность распознанных данных перед продолжением:",
       "savingCredentials": "Сохранение в хранилище... {{current}} / {{total}}",
       "serviceColumn": "Сервис",
@@ -603,9 +605,13 @@
     "addCustomField": "Добавить своё поле",
     "addField": "Добавить поле",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Псевдоним"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Банковская карта"
     },
     "deleteCustomField": "Удалить поле",
@@ -625,13 +631,26 @@
       "textArea": "Текстовая область",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Логин"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Заметка"
     },
-    "secureNote": "Защищенная заметка",
     "typeLabel": "Тип записи"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Этот ключ доступа будет удален после сохранения записи.",
       "removeField": "Удалить поле",
       "savingVaultMessage": "Сохранение хранилища...",
-      "serviceNamePlaceholder": "Например, Facebook",
       "typeChangeRemovesFields": "При смене типа записи удалятся эти поля: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Поля будут удалены"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Избегать двусмысленных символов (o, 0 и т.д.)",
     "avoidAmbiguousChars": "Избегать двусмысленных символов",
-    "birthDatePlaceholder": "ГГГГ-ММ-ДД",
     "capitalization": "Регистр",
     "cardInformation": "Данные карты",
     "changePasswordComplexity": "Изменить сложность пароля",
@@ -760,7 +777,6 @@
       "folder": "Папка",
       "folderName": "Название папки",
       "folderNamePlaceholder": "например, Работа, Личное",
-      "folderNameRequired": "Название папки обязательно",
       "modal": {
         "folderNamePlaceholder": "Введите название папки"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Ошибка при создании записи. Попробуйте еще раз или перевойдите в аккаунт.",
       "createNewAliasTitle": "Создать новый псевдоним",
-      "createNewCreditCardTitle": "Создание карты",
       "createNewLoginTitle": "Создание логина",
       "createNewNoteTitle": "Создание заметки",
       "creatingNewAliasMessage": "Создаём новый псевдоним...",
-      "namePlaceholderCard": "Например, Mastercard",
-      "namePlaceholderNote": "Например: Данные паспорта",
-      "newAliasButtonText": "+ Новый",
-      "typeCard": "Карта",
-      "typeLogin": "Логин"
+      "newAliasButtonText": "+ Новый"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Все записи удалены навсегда",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Хранилище успешно синхронизировано",
     "vaultUpToDate": "Хранилище актуально",
     "view": {
-      "cardSection": "Данные карты",
       "generatedItemDescription": "Ниже можно просмотреть и скопировать созданные данные. Письма на этот адрес будут автоматически появляться здесь.",
       "itemNotFoundError": "Этот объект больше не существует. Попробуйте еще раз.",
-      "loginDetailsSection": "Данные входа",
       "passkeyHelpText": "Ключи доступа создаются в расширении браузера или мобильном приложении по запросу сайта. Их нельзя изменить или создать вручную в веб-версии. Чтобы удалить ключ, перейдите в режим редактирования этой записи. Для замены или создания нового ключа следуйте инструкциям на самом сайте.",
       "storedItemDescription": "Ниже можно просмотреть и скопировать сохранённые данные входа.",
       "viewItemTitle": "Просмотр элемента"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Задайте язык по умолчанию, который будет использоваться при создании новых личностей.",
       "appLanguageDescription": "Выберите язык интерфейса приложения.",
       "appLanguageTitle": "Язык приложения",
-      "autoEmailRefreshLabel": "Автоматически обновлять список писем при получении новых",
       "clipboardClearLimitationNote": "Примечание: в веб‑приложении очистка буфера обмена работает только в активной вкладке и произойдёт при возврате к ней.",
       "clipboardClearSecondsDescription": "Автоматически очищать буфер обмена после копирования паролей и других важных данных.",
       "clipboardClearSecondsLabel": "Очищать буфер обмена после копирования",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Укажите домен электронной почты по умолчанию, который будет использоваться при создании новых учётных данных.",
       "defaultEmailDomainDescriptionNote": "Примечание: письма, полученные на приватные домены, защищены сквозным шифрованием и доступны только вам. Письма, отправленные на публичные домены, может прочитать любой, кто знает адрес получателя.",
       "defaultEmailDomainLabel": "Домен почты по умолчанию",
       "defaultEmailDomainLearnMore": "Узнать больше о различиях",
       "emailSettingsTitle": "Настройки почты",
-      "pageDescription": "Настройте общие параметры AliasVault.",
-      "pageTitle": "Общие настройки",
       "privateDomainsDisabledLabel": "Нет настроенных приватных почтовых доменов",
       "privateDomainsLabel": "Приватные домены",
-      "publicDomainsLabel": "Публичные домены"
+      "publicDomainsLabel": "Публичные домены",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Глобальные настройки",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Женский",
         "male": "Мужской",
+        "other": "Other",
         "random": "Случайный"
       },
       "languageDescription": "Установите язык, который будет использоваться при создании новых личностей."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Горячие клавиши",
     "language": "Язык",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Чтобы изменить язык приложения, настройте предпочтительный язык для AliasVault в настройках своего устройства.",
     "light": "Светлая",
     "lock": "Заблокировать",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Хранилище защищено только мастер-паролем. Рекомендуем включить двухфакторную аутентификацию для усиления безопасности аккаунта."
       }
     },
-    "selectLanguage": "Выбрать язык",
     "serverConfiguration": "Конфигурация сервера",
     "serverUrl": "URL-адрес сервера",
     "serverUrlHint": "Адрес вашего личного сервера AliasVault",
@@ -1615,8 +1628,7 @@
     "useDefault": "Использовать по умолчанию",
     "validation": {
       "apiUrlInvalid": "Пожалуйста, введите корректный URL-адрес API",
-      "serverUrlInvalid": "Введите корректный адрес сервера",
-      "serverUrlRequired": "Укажите адрес сервера"
+      "serverUrlInvalid": "Введите корректный адрес сервера"
     },
     "vaultUnlock": "Способ разблокировки хранилища",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Версия вашего хранилища:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Требуется пароль",
-    "required": "Это поле является обязательным",
-    "secretKeyRequired": "Требуется секретный ключ",
-    "serviceNameRequired": "Требуется указать название сервиса"
+    "required": "Это поле является обязательным"
   },
   "vault": {
     "checkingForVaultUpdates": "Проверка наличия обновлений в хранилище",
