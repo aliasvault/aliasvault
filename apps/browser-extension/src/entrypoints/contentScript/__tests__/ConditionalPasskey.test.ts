@@ -19,7 +19,7 @@ import {
 } from '../ConditionalPasskey';
 
 const OPTIONS: ConditionalPasskeyOption[] = [
-  { id: 'pk-1', itemId: 'item-1', manifestId: 'manifest-1', serviceName: 'Example', username: 'user@example.com', logo: null }
+  { id: 'pk-1', itemId: 'item-1', manifestId: 'manifest-1', serviceName: 'Example', username: 'user@example.com', logoSrc: null, typeIcon: 'placeholder' }
 ];
 
 /**

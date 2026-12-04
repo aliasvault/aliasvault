@@ -381,16 +381,24 @@
       "note": "Shown for credit cards whose brand is not recognised."
     },
     "visa": {
-      "source": "custom"
+      "source": "simple-icons@16.39.0",
+      "icon": "visa",
+      "note": "Wordmark in Visa blue on a white card."
     },
     "mastercard": {
-      "source": "custom"
+      "source": "simple-icons@16.39.0",
+      "icon": "mastercard",
+      "note": "Drawn as the two brand-colored circles and their overlap, with the circle spacing of the Simple Icons mark."
     },
     "amex": {
-      "source": "custom"
+      "source": "simple-icons@16.39.0",
+      "icon": "americanexpress",
+      "note": "The blue box logo on a white card."
     },
     "discover": {
-      "source": "custom"
+      "source": "simple-icons@16.39.0",
+      "icon": "discover",
+      "note": "Dark wordmark with the orange O; the registered mark is left out."
     }
   },
   "builtin-logo": {

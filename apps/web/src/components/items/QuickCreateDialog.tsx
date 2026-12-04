@@ -112,7 +112,7 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
     if (serviceName.trim().length === 0) {
-      setNameError(t('validation.serviceNameRequired'));
+      setNameError(t('validation.required'));
       return;
     }
     if (itemType === ItemTypes.Alias) {

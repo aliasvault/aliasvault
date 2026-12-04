@@ -1,7 +1,6 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
-import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
 import { getTotpRemainingSeconds } from '@aliasvault/client/items/TotpUtility';
-import { createUiIconElement, ItemTypeIconSvgs, uiIconSvg } from '@aliasvault/models/icons';
+import { createUiIconElement, ItemTypeIconSvgs, uiIconSvg, type ItemTypeIconKey } from '@aliasvault/models/icons';
 
 import { fillItem, fillTotpCode } from '@/entrypoints/contentScript/Form';
 
@@ -601,7 +600,7 @@ function createTotpItem(
   const itemInfo = document.createElement('div');
   itemInfo.className = 'av-credential-info';
 
-  itemInfo.appendChild(createLogoContainer(item.Logo));
+  itemInfo.appendChild(createLogoContainer(item.LogoSrc, item.TypeIcon));
 
   const itemTextContainer = document.createElement('div');
   itemTextContainer.className = 'av-credential-text';
@@ -1267,17 +1266,19 @@ function createPasskeyBadgeIcon(): SVGSVGElement {
 }
 
 /**
- * Build logo box for a credential/passkey/TOTP row: the item's favicon when present, otherwise the generic placeholder icon.
+ * Build logo box for a credential/passkey/TOTP row: the item's logo when it has one, otherwise its type icon.
  */
-function createLogoContainer(logo: Uint8Array | number[] | undefined): HTMLElement {
+function createLogoContainer(logoSrc: string | null, typeIcon: ItemTypeIconKey): HTMLElement {
   const logoContainer = document.createElement('div');
   logoContainer.className = 'av-credential-logo';
 
-  const logoSrc = SqliteClient.imgSrcFromBytes(logo);
   if (logoSrc) {
-    logoContainer.innerHTML = `<img src="${logoSrc}" alt="">`;
+    const img = document.createElement('img');
+    img.src = logoSrc;
+    img.alt = '';
+    logoContainer.appendChild(img);
   } else {
-    logoContainer.innerHTML = ItemTypeIconSvgs.placeholder;
+    logoContainer.innerHTML = ItemTypeIconSvgs[typeIcon];
   }
 
   return logoContainer;
@@ -1339,8 +1340,7 @@ async function createPasskeySection(rootContainer: HTMLElement): Promise<{ list:
     const itemInfo = document.createElement('div');
     itemInfo.className = 'av-credential-info';
 
-    // Show the credential's favicon (matching the normal rows), falling back to a placeholder.
-    itemInfo.appendChild(createLogoContainer(option.logo ?? undefined));
+    itemInfo.appendChild(createLogoContainer(option.logoSrc, option.typeIcon));
 
     const textContainer = document.createElement('div');
     textContainer.className = 'av-credential-text';
@@ -1420,7 +1420,7 @@ function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, r
       const itemInfo = document.createElement('div');
       itemInfo.className = 'av-credential-info';
 
-      itemInfo.appendChild(createLogoContainer(item.Logo));
+      itemInfo.appendChild(createLogoContainer(item.LogoSrc, item.TypeIcon));
       const itemTextContainer = document.createElement('div');
       itemTextContainer.className = 'av-credential-text';
 

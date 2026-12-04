@@ -9,6 +9,7 @@ import { isSameItem, manifestForItemIn, scopedKey, type ItemRef } from '@aliasva
 import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
+import { getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { generateTotpCode } from '@aliasvault/client/items/TotpUtility';
 import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { filterItems, AutofillMatchingMode, extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/client/rust/RustCore';
@@ -308,7 +309,7 @@ function toAutofillSummary(item: Item): AutofillItemSummary {
     details.push(login);
   }
 
-  return { Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', Logo: item.Logo, Details: details.join(' · ') };
+  return { Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: details.join(' · ') };
 }
 
 /**
@@ -362,7 +363,7 @@ async function isFillApproved(item: Item, pageUrl: string, tabId: number | undef
     itemName: item.Name ?? '',
     itemDetails: toAutofillSummary(item).Details,
     itemUrls: getFieldValues(item, FieldKey.LoginUrl),
-    logoSrc: SqliteClient.imgSrcFromBytes(item.Logo) ?? undefined,
+    logoSrc: itemLogoSrc(item) ?? undefined,
     pageHost: new URL(pageUrl).hostname,
     matchesPage,
   }, tabId);
@@ -958,7 +959,7 @@ export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string 
 /**
  * An item's logo as an image source, as the item view draws it: a built-in logo the user picked, else its own logo.
  */
-function itemLogoSrc(item: Item): string | null {
+export function itemLogoSrc(item: Item): string | null {
   const builtin = item.LogoInfo?.Kind === LogoKinds.Builtin ? getBuiltinLogoSvg(item.LogoInfo.Source) : null;
   return builtin ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(builtin)}` : SqliteClient.imgSrcFromBytes(item.Logo);
 }

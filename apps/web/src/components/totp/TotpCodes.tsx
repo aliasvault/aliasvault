@@ -83,7 +83,7 @@ const TotpCodes: React.FC<TotpCodesProps> = ({ totpCodes, onTotpCodesChange, can
    */
   const addTotpCode = (): void => {
     if (newSecret.trim().length === 0) {
-      setSecretError(t('validation.secretKeyRequired'));
+      setSecretError(t('validation.required'));
       return;
     }
     const entry = resolveTotpEntry(newSecret, newName, newAdvanced);

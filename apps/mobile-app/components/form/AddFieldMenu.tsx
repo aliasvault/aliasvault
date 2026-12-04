@@ -10,6 +10,7 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 
+import type { UiIconName } from '@aliasvault/models/icons';
 import type { FieldType, SystemFieldDefinition } from '@aliasvault/models/vault';
 import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 
@@ -18,6 +19,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 import { CustomFieldModal } from './CustomFieldModal';
 
@@ -69,39 +71,39 @@ type AddFieldMenuProps = {
 type MenuOption = {
   key: string;
   label: string;
-  icon: keyof typeof MaterialIcons.glyphMap;
+  icon: UiIconName;
   action: () => void;
 };
 
 /**
  * Get icon for a field category.
  */
-const getFieldIcon = (category: string): keyof typeof MaterialIcons.glyphMap => {
+const getFieldIcon = (category: string): UiIconName => {
   switch (category) {
     case FieldCategories.Notes:
-      return 'description';
+      return 'document-text';
     case FieldCategories.Login:
-      return 'vpn-key';
+      return 'key';
     case FieldCategories.Alias:
-      return 'person';
+      return 'user';
     case FieldCategories.Card:
       return 'credit-card';
     default:
-      return 'add';
+      return 'plus-sm';
   }
 };
 
 /**
  * Get icon for optional sections.
  */
-const getSectionIcon = (key: string): keyof typeof MaterialIcons.glyphMap => {
+const getSectionIcon = (key: string): UiIconName => {
   switch (key) {
     case '2fa':
-      return 'lock';
+      return 'lock-closed';
     case 'attachments':
-      return 'attach-file';
+      return 'paper-clip';
     default:
-      return 'add';
+      return 'plus-sm';
   }
 };
 
@@ -262,12 +264,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
                       onPress={option.action}
                       activeOpacity={0.7}
                     >
-                      <MaterialIcons
-                        name={option.icon}
-                        size={24}
-                        color={colors.textMuted}
-                        style={styles.menuOptionIcon}
-                      />
+                      <UiIcon name={option.icon} size={20} color={colors.textMuted} style={styles.menuOptionIcon} />
                       <ThemedText style={styles.menuOptionText}>{option.label}</ThemedText>
                     </TouchableOpacity>
                   ))}
@@ -277,12 +274,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
                     onPress={handleOpenCustomFieldModal}
                     activeOpacity={0.7}
                   >
-                    <MaterialIcons
-                      name="add-circle-outline"
-                      size={24}
-                      color={colors.textMuted}
-                      style={styles.menuOptionIcon}
-                    />
+                    <UiIcon name="plus-sm" size={20} color={colors.textMuted} style={styles.menuOptionIcon} />
                     <ThemedText style={styles.menuOptionText}>
                       {t('itemTypes.addCustomField')}
                     </ThemedText>

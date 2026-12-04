@@ -54,7 +54,7 @@ export const FolderModal: React.FC<IFolderModalProps> = ({
   const handleSubmit = async (): Promise<void> => {
     const trimmedName = folderName.trim();
     if (!trimmedName) {
-      setError(t('items.folders.folderNameRequired'));
+      setError(t('validation.required'));
       return;
     }
 

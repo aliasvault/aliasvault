@@ -14,8 +14,7 @@ import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import { IconSymbolName } from '@/components/ui/IconSymbolName';
+import { UiIcon } from '@/components/ui/UiIcon';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /**
@@ -127,7 +126,7 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
             <ThemedText style={styles.sectionDescription}>{t('settings.credentialExchange.description')}</ThemedText>
             {counts && (
               <View style={styles.counts}>
-                {countRow(t('items.title'), counts.itemCount, <IconSymbol name={IconSymbolName.Key} {...iconProps} />)}
+                {countRow(t('items.title'), counts.itemCount, <UiIcon name="key" {...iconProps} />)}
                 {countRow(t('common.passkeys'), counts.passkeyCount, <MaterialIcons name="vpn-key" {...iconProps} />)}
                 {countRow(t('items.filters.totp'), counts.totpCount, <MaterialIcons name="access-time" {...iconProps} />)}
               </View>
