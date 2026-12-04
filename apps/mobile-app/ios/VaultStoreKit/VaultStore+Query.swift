@@ -215,10 +215,9 @@ extension VaultStore {
 
     // MARK: - Autofill Credentials
 
-    /// Get all items for autofill from the database.
-    /// This method converts Items to AutofillCredential for iOS Autofill extension.
+    /// Get the items for autofill: those of a type that can fill a login form.
     public func getAllAutofillCredentials() throws -> [AutofillCredential] {
-        let items = try getAllItems()
+        let items = try getAllItems().filter { ItemType.loginAutofill.contains($0.itemType) }
         return items.compactMap { convertItemToAutofillCredential($0) }
     }
 

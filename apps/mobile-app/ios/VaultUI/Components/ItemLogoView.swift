@@ -3,55 +3,16 @@ import Macaw
 import RustCoreFramework
 import VaultModels
 
-/// Item logo view - displays logos or type-based icons for items
+/// The logo of a Login or Alias item in the autofill picker, or its type icon when it has none.
 public struct ItemLogoView: View {
-
-    /// Credit card brand type for local detection
-    private enum CardBrand {
-        case visa
-        case mastercard
-        case amex
-        case discover
-        case generic
-
-        /// Detect credit card brand from card number using BIN prefixes
-        static func detect(from cardNumber: String?) -> CardBrand {
-            guard let cardNumber = cardNumber else { return .generic }
-
-            let cleaned = cardNumber.replacingOccurrences(of: "[\\s-]", with: "", options: .regularExpression)
-            guard cleaned.range(of: "^\\d{4,}", options: .regularExpression) != nil else { return .generic }
-
-            if cleaned.hasPrefix("4") { return .visa }
-            if cleaned.range(of: "^5[1-5]", options: .regularExpression) != nil ||
-               cleaned.range(of: "^2[2-7]", options: .regularExpression) != nil { return .mastercard }
-            if cleaned.range(of: "^3[47]", options: .regularExpression) != nil { return .amex }
-            if cleaned.range(of: "^6(?:011|22|4[4-9]|5)", options: .regularExpression) != nil { return .discover }
-
-            return .generic
-        }
-
-        /// Get the SVG icon for this card brand from centralized definitions
-        var icon: String {
-            switch self {
-            case .visa: return ItemTypeIcons.visa
-            case .mastercard: return ItemTypeIcons.mastercard
-            case .amex: return ItemTypeIcons.amex
-            case .discover: return ItemTypeIcons.discover
-            case .generic: return ItemTypeIcons.creditCard
-            }
-        }
-    }
-
     let logoData: Data?
-    let itemType: String?
-    let cardNumber: String?
+    let itemType: String
 
     @Environment(\.colorScheme) private var colorScheme
 
-    public init(logoData: Data?, itemType: String? = nil, cardNumber: String? = nil) {
+    public init(logoData: Data?, itemType: String) {
         self.logoData = logoData
         self.itemType = itemType
-        self.cardNumber = cardNumber
     }
 
     private func detectMimeType(_ data: Data) -> String {
@@ -106,33 +67,7 @@ public struct ItemLogoView: View {
 
     public var body: some View {
         Group {
-            // If itemType is specified, use type-based rendering
-            if let itemType = itemType {
-                renderTypeBasedIcon(itemType: itemType)
-            } else if let logoData = logoData {
-                // Legacy logo rendering
-                renderLogo(logoData: logoData)
-            } else {
-                // Fallback to placeholder
-                renderPlaceholder()
-            }
-        }
-    }
-
-    /// Render icon based on item type
-    private func renderTypeBasedIcon(itemType: String) -> some View {
-        Group {
-            // For Note type, always show note icon
-            if itemType == ItemType.note {
-                renderSVGIcon(svg: ItemTypeIcons.note)
-            }
-            // For CreditCard type, detect brand and show appropriate icon
-            else if itemType == ItemType.creditCard {
-                let brand = CardBrand.detect(from: cardNumber)
-                renderSVGIcon(svg: brand.icon)
-            }
-            // For Login/Alias types, use Logo if available, otherwise the type's icon
-            else if let logoData = logoData, !logoData.isEmpty {
+            if let logoData = logoData, !logoData.isEmpty {
                 renderLogo(logoData: logoData)
             } else {
                 renderSVGIcon(svg: itemType == ItemType.alias ? ItemTypeIcons.alias : ItemTypeIcons.placeholder)
@@ -140,10 +75,10 @@ public struct ItemLogoView: View {
         }
     }
 
-    /// Render an SVG icon from string
+    /// Render a type icon; normalized like a logo, because Macaw does not pass the root `fill="none"` on to the paths.
     private func renderSVGIcon(svg: String) -> some View {
         Group {
-            if let svgNode = try? SVGParser.parse(text: svg) {
+            if let svgNode = renderSVGNode(Data(svg.utf8)) {
                 SVGImageView(node: svgNode)
                     .frame(width: 32, height: 32)
                     .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -185,5 +120,5 @@ public struct ItemLogoView: View {
 }
 
 #Preview {
-    ItemLogoView(logoData: nil)
+    ItemLogoView(logoData: nil, itemType: ItemType.alias)
 }

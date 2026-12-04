@@ -24,6 +24,9 @@ public struct ItemType {
     /// All available item types.
     public static let all = [login, alias, note, creditCard, identity]
 
+    /// The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).
+    public static let loginAutofill: Set<String> = [login, alias]
+
     /// Checks if a string value is a valid item type.
     public static func isValid(_ value: String?) -> Bool {
         guard let value = value else { return false }

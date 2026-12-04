@@ -17,10 +17,11 @@ import type { DisplayItem } from '@/utils/DisplayItem';
 import { sanitizeServiceUrl } from '@/utils/UrlUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
 import { ItemIcon } from '@/components/items/ItemIcon';
-import { ThemedSafeAreaView } from '@/components/themed/ThemedSafeAreaView';
+import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
@@ -40,6 +41,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
   const router = useRouter();
   const navigation = useNavigation();
   const colors = useColors();
+  const headerInset = useHeaderInset();
   const { t } = useTranslation();
   const dbContext = useDb();
   const { executeVaultMutation } = useVaultMutate();
@@ -211,9 +213,6 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
   }, [decodedAppInfo, linkItem, showConfirm, t, isSaving]);
 
   const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-    },
     emptyState: {
       alignItems: 'center',
       paddingHorizontal: 24,
@@ -227,8 +226,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
     },
     headerArea: {
       paddingBottom: 8,
-      paddingHorizontal: 16,
-      paddingTop: 12,
+      paddingTop: headerInset + 12,
     },
     introText: {
       color: colors.textMuted,
@@ -253,7 +251,6 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
       borderWidth: 1,
       flexDirection: 'row',
       gap: 12,
-      marginHorizontal: 16,
       marginVertical: 4,
       padding: 12,
     },
@@ -300,7 +297,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
   }, [colors.primary, handleSelectItem, styles, t]);
 
   return (
-    <ThemedSafeAreaView style={styles.container}>
+    <ThemedContainer>
       <ThemedView style={styles.headerArea}>
         <ThemedText style={styles.introText}>
           {t('items.autofillLinkExisting.intro', { target: decodedAppInfo })}
@@ -314,6 +311,7 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
         keyExtractor={item => scopedKey(item.ManifestId, item.Id)}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListEmptyComponent={(
@@ -326,6 +324,6 @@ export default function AutofillLinkExistingScreen(): React.ReactNode {
           </View>
         )}
       />
-    </ThemedSafeAreaView>
+    </ThemedContainer>
   );
 }

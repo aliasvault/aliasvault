@@ -24,6 +24,7 @@ import net.aliasvault.app.utils.ItemTypeIcon
 import net.aliasvault.app.utils.TotpClipboard
 import net.aliasvault.app.vaultstore.VaultStore
 import net.aliasvault.app.vaultstore.models.Item
+import net.aliasvault.app.vaultstore.models.ItemType
 import uniffi.aliasvault_core.ItemUsageAction
 import java.net.URLEncoder
 
@@ -108,7 +109,8 @@ object AutofillDatasetBuilder {
     }
 
     private fun loginsMatching(items: List<Item>, query: String?): List<Item> {
-        return query?.let { RustItemMatcher.filterItemsByAppInfo(items, it) }.orEmpty().filter { !it.password.isNullOrEmpty() }
+        val logins = items.filter { it.itemType in ItemType.loginAutofill }
+        return query?.let { RustItemMatcher.filterItemsByAppInfo(logins, it) }.orEmpty().filter { !it.password.isNullOrEmpty() }
     }
 
     /**
@@ -197,7 +199,7 @@ object AutofillDatasetBuilder {
             } else {
                 ItemTypeIcon.getIcon(
                     context = context,
-                    itemType = ItemTypeIcon.ItemType.LOGIN,
+                    itemType = item.itemType,
                     size = 96,
                 )
             }

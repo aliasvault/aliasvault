@@ -29,7 +29,7 @@ public struct AutofillCredentialCard: View {
         Button(action: action) {
             HStack(spacing: 16) {
                 // Service logo
-                ItemLogoView(logoData: credential.logo)
+                ItemLogoView(logoData: credential.logo, itemType: credential.itemType)
                     .frame(width: 32, height: 32)
 
                 VStack(alignment: .leading, spacing: 4) {
