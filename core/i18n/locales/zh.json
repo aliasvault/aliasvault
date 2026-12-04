@@ -458,19 +458,19 @@
   },
   "fieldLabels": {
     "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
+    "birthDate": "出生日期",
+    "cardNumber": "卡号",
+    "cardholderName": "持卡人姓名",
     "city": "City",
     "company": "Company",
     "country": "Country",
     "cvv": "CVV",
     "email": "邮箱",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
+    "expiryMonth": "到期月份",
+    "expiryYear": "到期年份",
+    "firstName": "名",
+    "gender": "性别",
+    "lastName": "姓",
     "middleName": "Middle Name",
     "notes": "备注",
     "password": "密码",
@@ -480,7 +480,7 @@
     "state": "State",
     "streetAddress": "Street Address",
     "username": "用户名",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "网站 URL"
   },
   "importExport": {
     "exportAvexButton": "导出加密的密码库 (.avex)",
@@ -649,7 +649,7 @@
     "note": {
       "addNew": "Add new note",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
-      "title": "备注"
+      "title": "笔记"
     },
     "typeLabel": "项目类型"
   },
