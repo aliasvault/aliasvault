@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { isTabBarVisibleUnder } from '@/hooks/useBottomBar';
 import { useColors } from '@/hooks/useColorScheme';
 import { LayoutChangeCacheContext } from '@/hooks/useLayoutChangeCache';
 import { PaneStackContext, PrimaryRoutesContext, usePaneStackState, usePrimaryRoutes, type PaneScreen, type PrimaryRoute, type PrimaryRoutes } from '@/hooks/usePaneStack';
@@ -14,7 +15,7 @@ import { TwoPaneContext, useIsTwoPaneEnabled, useIsTwoPaneWindow, useTwoPane, ty
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { PaneStack } from '@/components/ui/PaneStack';
-import { StackScreenLayout } from '@/components/ui/StackScreenLayout';
+import { StackScreen, StackScreenLayout } from '@/components/ui/StackScreenLayout';
 
 const NO_PRIMARY_ROUTES: Record<string, PrimaryRoute> = {};
 
@@ -186,19 +187,19 @@ export function TwoPaneRoot({ placeholderIcon, placeholderMessage, children }: T
 /**
  * The `screenLayout` of a tab's stack that has primary routes.
  */
-export function twoPaneScreenLayout({ route, children }: { route: { name: string }; children: React.ReactElement }): React.ReactElement {
-  return <TwoPaneScreen routeName={route.name}>{children}</TwoPaneScreen>;
+export function twoPaneScreenLayout({ route, options, children }: { route: { key: string; name: string }; options: { presentation?: string }; children: React.ReactElement }): React.ReactElement {
+  return <TwoPaneScreen routeKey={route.key} routeName={route.name} isTabBarVisible={isTabBarVisibleUnder(options)}>{children}</TwoPaneScreen>;
 }
 
 /**
  * A screen of the tab's stack; on two panes a primary route shows the placeholder, as the primary pane renders it.
  */
-function TwoPaneScreen({ routeName, children }: { routeName: string; children: React.ReactElement }): React.ReactNode {
+function TwoPaneScreen({ routeKey, routeName, isTabBarVisible, children }: { routeKey: string; routeName: string; isTabBarVisible: boolean; children: React.ReactElement }): React.ReactNode {
   const { isTwoPane } = useTwoPane();
   const primaryRoutes = usePrimaryRoutes();
   const { placeholder } = useContext(PlaceholderContext);
   const isShownOnPane = isTwoPane && primaryRoutes !== null && routeName in primaryRoutes.routes;
-  return <StackScreenLayout>{isShownOnPane ? placeholder && <DetailPlaceholder {...placeholder} /> : children}</StackScreenLayout>;
+  return <StackScreen routeKey={routeKey} isTabBarVisible={isTabBarVisible}>{isShownOnPane ? placeholder && <DetailPlaceholder {...placeholder} /> : children}</StackScreen>;
 }
 
 /**
