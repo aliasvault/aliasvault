@@ -11,6 +11,8 @@ interface IHiddenFieldProps {
   placeholder?: string;
   error?: string;
   showValue?: boolean;
+  /** Whether the value starts revealed when the visibility is not controlled. */
+  defaultShowValue?: boolean;
   onShowValueChange?: (show: boolean) => void;
 }
 
@@ -26,10 +28,11 @@ const HiddenField: React.FC<IHiddenFieldProps> = ({
   placeholder,
   error,
   showValue: controlledShowValue,
+  defaultShowValue = false,
   onShowValueChange
 }) => {
   const { t } = useTranslation();
-  const [internalShowValue, setInternalShowValue] = useState(false);
+  const [internalShowValue, setInternalShowValue] = useState(defaultShowValue);
 
   // Use controlled or uncontrolled showValue state
   const showValue = controlledShowValue !== undefined ? controlledShowValue : internalShowValue;

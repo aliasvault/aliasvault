@@ -1,4 +1,4 @@
-import { formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
@@ -507,7 +507,7 @@ const ItemAddEditForm: React.FC = () => {
    * A masked field bound to a system field.
    */
   const secretField = (fieldKey: string, inputId: string, label: string): React.ReactNode => (
-    <EditPasswordFormRow id={inputId} label={label} value={formatCardValue(fieldKey, getFieldValue(edit, fieldKey))} onChange={value => update(current => setFieldValue(current, fieldKey, formatCardInput(fieldKey, value)))} showPassword={false} showGenerateButtons={false} error={fieldErrorMessage(fieldErrors, fieldKey, getFieldValue(edit, fieldKey))} />
+    <EditPasswordFormRow id={inputId} label={label} value={formatCardValue(fieldKey, getFieldValue(edit, fieldKey))} onChange={value => update(current => setFieldValue(current, fieldKey, formatCardInput(fieldKey, value)))} showPassword={cardValueStartsRevealed(fieldKey, getFieldValue(edit, fieldKey))} showGenerateButtons={false} error={fieldErrorMessage(fieldErrors, fieldKey, getFieldValue(edit, fieldKey))} />
   );
 
   /** Inputs of the login fields, with their generators and the email domain picker. */
