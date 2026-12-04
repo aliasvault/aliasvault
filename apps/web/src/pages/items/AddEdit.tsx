@@ -416,7 +416,7 @@ const ItemAddEditForm: React.FC = () => {
       return;
     }
     if (edit.ServiceName.trim().length === 0) {
-      setNameError(t('validation.serviceNameRequired'));
+      setNameError(t('validation.required'));
       return;
     }
     setNameError('');

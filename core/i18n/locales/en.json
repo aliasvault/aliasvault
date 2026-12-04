@@ -776,7 +776,6 @@
       "folder": "Folder",
       "folderName": "Folder Name",
       "folderNamePlaceholder": "e.g., Work, Personal",
-      "folderNameRequired": "Folder name is required",
       "modal": {
         "folderNamePlaceholder": "Enter folder name"
       },
@@ -1630,8 +1629,7 @@
     "useDefault": "Use default",
     "validation": {
       "apiUrlInvalid": "Please enter a valid API URL",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Vault Unlock Method",
     "vaultUnlockSettings": {
@@ -1757,9 +1755,7 @@
     "digitCount": "Please enter {{min}} to {{max}} digits",
     "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Password is required",
-    "required": "This field is required",
-    "secretKeyRequired": "Secret key is required",
-    "serviceNameRequired": "Service name is required"
+    "required": "This field is required"
   },
   "vault": {
     "checkingForVaultUpdates": "Checking for vault updates",

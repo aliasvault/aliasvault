@@ -36,7 +36,7 @@ const FolderModal: React.FC<FolderModalProps> = ({ isOpen, mode, initialName = '
   const handleSave = async (): Promise<void> => {
     const trimmedName = folderName.trim();
     if (trimmedName.length === 0) {
-      setErrorMessage(t('items.folders.folderNameRequired'));
+      setErrorMessage(t('validation.required'));
       return;
     }
 

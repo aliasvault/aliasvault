@@ -595,8 +595,6 @@
   "upgrade.upgradeSuccessMessage": "Success message after successful vault upgrade",
   "validation.invalidDate": "Error under a date field that holds no valid date. {{format}} is the expected date format, such as DD-MM-YYYY.",
   "validation.passwordRequired": "Error message when password is required",
-  "validation.secretKeyRequired": "Error message when secret key is required",
-  "validation.serviceNameRequired": "Error message when service name is required",
   "web.footer.copyrightText": "Copyright text in footer",
   "web.footer.tipCreateShortcut": "Tip about keyboard shortcut for creating aliases",
   "web.footer.tipFindShortcut": "Tip about keyboard shortcut for search",

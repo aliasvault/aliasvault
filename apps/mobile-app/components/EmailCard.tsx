@@ -1,3 +1,4 @@
+import { getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { MaterialIcons } from '@expo/vector-icons';
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -16,8 +17,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 
 import { SelectableListRow } from '@/components/common/SelectableListRow';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import { IconSymbolName } from '@/components/ui/IconSymbolName';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
@@ -180,7 +180,7 @@ function EmailCardComponent({ email, selectionMode = false, isSelected = false, 
       </ThemedText>
       {associatedItem && (
         <View style={styles.serviceContainer}>
-          <IconSymbol size={14} name={IconSymbolName.Key} color={colors.primary} style={styles.serviceIcon} />
+          <UiIcon size={14} name={getItemTypeInfo(associatedItem.ItemType)?.icon ?? 'question-mark-circle'} color={colors.primary} style={styles.serviceIcon} />
           <ThemedText style={styles.serviceName}>
             {associatedItem.Name}
           </ThemedText>

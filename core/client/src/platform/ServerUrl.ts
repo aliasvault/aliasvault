@@ -102,7 +102,7 @@ export function validateServerUrlFields(fields: ServerUrlFields): ServerUrlError
   const serverUrl = normalize(fields.serverUrl);
   const apiUrl = normalize(fields.apiUrl);
   if (!serverUrl && !apiUrl) {
-    errors.serverUrl = 'settings.validation.serverUrlRequired';
+    errors.serverUrl = 'validation.required';
   } else if (serverUrl && !isHttpUrl(serverUrl)) {
     errors.serverUrl = 'settings.validation.serverUrlInvalid';
   }

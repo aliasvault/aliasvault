@@ -3,10 +3,11 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { extractDomain } from '@aliasvault/client/rust/RustCore';
 
 import { getVaultLockedDismissUntil } from '@/entrypoints/background/ContentSettingsHandler';
-import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
+import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -241,7 +242,8 @@ export async function handleGetMatchingPasskeys(
         manifestId: pk.ManifestId,
         serviceName: pk.ServiceName ?? pk.DisplayName,
         username: pk.Username ?? '',
-        logo: item?.Logo ? Array.from(item.Logo) : null
+        logoSrc: item ? itemLogoSrc(item) : null,
+        typeIcon: item ? getItemTypeIcon(item) : 'placeholder'
       };
     });
 

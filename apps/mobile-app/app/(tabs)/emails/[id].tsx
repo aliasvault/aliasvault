@@ -2,6 +2,7 @@ import { Buffer } from 'buffer';
 
 import { decryptEmail, decryptEmailAttachment, type DecryptedEmail } from '@aliasvault/client/email/EmailDecryption';
 import { EML_MIME_TYPE, getEmailEmlBytes, getEmlFileName } from '@aliasvault/client/email/EmailExport';
+import { getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { decodeEmailSource, extractEmailAttachment, type ParsedEmailAttachment } from '@aliasvault/client/rust/RustCore';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Paths } from 'expo-file-system';
@@ -27,9 +28,8 @@ import { useColors } from '@/hooks/useColorScheme';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import { IconSymbolName } from '@/components/ui/IconSymbolName';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -557,7 +557,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
                   onPress={handleOpenItem}
                   style={styles.metadataItem}
                 >
-                  <IconSymbol size={16} name={IconSymbolName.Key} color={colors.primary} style={styles.metadataItemIcon} />
+                  <UiIcon size={16} name={getItemTypeInfo(associatedItem.ItemType)?.icon ?? 'question-mark-circle'} color={colors.primary} style={styles.metadataItemIcon} />
                   <ThemedText style={[styles.metadataText, { color: colors.primary }]}>
                     {associatedItem.Name}
                   </ThemedText>

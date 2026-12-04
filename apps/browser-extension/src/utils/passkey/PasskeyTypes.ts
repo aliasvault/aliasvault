@@ -1,3 +1,5 @@
+import type { ItemTypeIconKey } from '@aliasvault/models/icons';
+
 /**
  * Type definitions for the PasskeyAuthenticator
  */
@@ -93,7 +95,9 @@ export type ConditionalPasskeyOption = {
   manifestId: string;
   serviceName: string;
   username: string;
-  logo: number[] | null;
+  /** The item's logo as an image source, or null to show the type icon. */
+  logoSrc: string | null;
+  typeIcon: ItemTypeIconKey;
 };
 
 /**

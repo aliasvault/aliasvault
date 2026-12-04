@@ -47,7 +47,7 @@ const FolderModal: React.FC<FolderModalProps> = ({
 
     const trimmedName = folderName.trim();
     if (!trimmedName) {
-      setError(t('items.folders.folderNameRequired'));
+      setError(t('validation.required'));
       return;
     }
 
