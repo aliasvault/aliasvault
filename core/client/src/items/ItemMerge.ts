@@ -1,5 +1,7 @@
 import { FieldKey, FieldTypes, ItemTypes, getSystemField, isItemType } from '@aliasvault/models/vault';
 
+import { ITEM_TYPE_MERGE_GROUPS } from './ItemTypeRegistry';
+
 import type { Item, ItemField, ItemType } from '@aliasvault/models/vault';
 
 /*
@@ -169,18 +171,11 @@ function mergedType(target: ItemType, source: ItemType): ItemType | null {
   if (target === source) {
     return target;
   }
-  // Only allow merging identities with other identities.
-  if (target === ItemTypes.Identity || source === ItemTypes.Identity) {
+  const group = ITEM_TYPE_MERGE_GROUPS.find(types => types.includes(target) && types.includes(source));
+  if (!group) {
     return null;
   }
-  if (source === ItemTypes.Note) {
-    return target;
-  }
-  if (target === ItemTypes.Note) {
-    return source;
-  }
-  const pair = [target, source];
-  return pair.includes(ItemTypes.Login) && pair.includes(ItemTypes.Alias) ? ItemTypes.Alias : null;
+  return group.indexOf(target) > group.indexOf(source) ? target : source;
 }
 
 /**

@@ -83,6 +83,7 @@ describe('planMerge', () => {
     ['manifest ids that differ only in case', side('a'), side('b', [], { manifestId: PERSONAL.toUpperCase() }), null],
     ['items in different manifests', side('a'), side('b', [], { manifestId: SHARED }), 'manifest'],
     ['a Login and a credit card', side('a'), side('b', [], { type: ItemTypes.CreditCard }), 'type'],
+    ['a Note and a credit card', side('a', [], { type: ItemTypes.Note }), side('b', [], { type: ItemTypes.CreditCard }), null],
     ['a type mismatch across manifests', side('a'), side('b', [], { type: ItemTypes.CreditCard, manifestId: SHARED }), 'type'],
     ['the same item twice', side('a'), side('a'), 'same-item'],
     ['two identities', side('a', [], { type: ItemTypes.Identity }), side('b', [], { type: ItemTypes.Identity }), null],
@@ -162,6 +163,7 @@ describe('mergeItems', () => {
     ['a Login that takes over no identity fields stays a Login', side('a'), side('b', [field('login.email', 'x@example.com')], { type: ItemTypes.Alias }), ItemTypes.Login],
     ['an Alias stays an Alias', side('a', [], { type: ItemTypes.Alias }), side('b'), ItemTypes.Alias],
     ['a Note takes the source\'s type', side('a', [], { type: ItemTypes.Note }), side('b'), ItemTypes.Login],
+    ['a credit card stays a credit card', side('a', [], { type: ItemTypes.CreditCard }), side('b', [], { type: ItemTypes.Note }), ItemTypes.CreditCard],
   ])('%s', (_, target, source, itemType) => {
     expect(merge(target, source).itemType).toBe(itemType);
   });

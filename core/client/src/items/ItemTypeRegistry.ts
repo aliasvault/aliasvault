@@ -93,12 +93,72 @@ const cardBrandIcon = (item: ShownItem): ItemTypeIconKey => {
  * Every item type, in the order of the list of all types.
  */
 const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
-  [ItemTypes.Login]: { type: ItemTypes.Login, icon: 'key', titleKey: 'itemTypes.login.title', descriptionKey: 'itemTypes.login.description', addNewKey: 'itemTypes.login.addNew', primary: true, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: accountName, typeIcon: fixedIcon('placeholder') },
-  [ItemTypes.Alias]: { type: ItemTypes.Alias, icon: 'user', titleKey: 'itemTypes.alias.title', descriptionKey: 'itemTypes.alias.description', addNewKey: 'itemTypes.alias.addNew', primary: true, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: accountName, typeIcon: fixedIcon('alias') },
-  [ItemTypes.CreditCard]: { type: ItemTypes.CreditCard, icon: 'credit-card', titleKey: 'itemTypes.creditCard.title', descriptionKey: 'itemTypes.creditCard.description', addNewKey: 'itemTypes.creditCard.addNew', primary: false, namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder', subtitle: maskedCardNumber, typeIcon: cardBrandIcon },
-  [ItemTypes.Note]: { type: ItemTypes.Note, icon: 'document-text', titleKey: 'itemTypes.note.title', descriptionKey: 'itemTypes.note.description', addNewKey: 'itemTypes.note.addNew', primary: true, namePlaceholderKey: 'items.quickCreate.namePlaceholderNote', subtitle: noSubtitle, typeIcon: fixedIcon('note') },
-  [ItemTypes.Identity]: { type: ItemTypes.Identity, icon: 'identification', titleKey: 'itemTypes.identity.title', descriptionKey: 'itemTypes.identity.description', addNewKey: 'itemTypes.identity.addNew', primary: false, namePlaceholderKey: 'items.quickCreate.namePlaceholderIdentity', subtitle: fullName, typeIcon: fixedIcon('identity') },
+  [ItemTypes.Login]: {
+    type: ItemTypes.Login,
+    icon: 'key',
+    titleKey: 'itemTypes.login.title',
+    descriptionKey: 'itemTypes.login.description',
+    addNewKey: 'itemTypes.login.addNew',
+    primary: true,
+    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
+    subtitle: accountName,
+    typeIcon: fixedIcon('placeholder'),
+  },
+  [ItemTypes.Alias]: {
+    type: ItemTypes.Alias,
+    icon: 'user',
+    titleKey: 'itemTypes.alias.title',
+    descriptionKey: 'itemTypes.alias.description',
+    addNewKey: 'itemTypes.alias.addNew',
+    primary: true,
+    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
+    subtitle: accountName,
+    typeIcon: fixedIcon('alias'),
+  },
+  [ItemTypes.CreditCard]: {
+    type: ItemTypes.CreditCard,
+    icon: 'credit-card',
+    titleKey: 'itemTypes.creditCard.title',
+    descriptionKey: 'itemTypes.creditCard.description',
+    addNewKey: 'itemTypes.creditCard.addNew',
+    primary: false,
+    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
+    subtitle: maskedCardNumber,
+    typeIcon: cardBrandIcon,
+  },
+  [ItemTypes.Note]: {
+    type: ItemTypes.Note,
+    icon: 'document-text',
+    titleKey: 'itemTypes.note.title',
+    descriptionKey: 'itemTypes.note.description',
+    addNewKey: 'itemTypes.note.addNew',
+    primary: true,
+    namePlaceholderKey: 'items.quickCreate.namePlaceholderNote',
+    subtitle: noSubtitle,
+    typeIcon: fixedIcon('note'),
+  },
+  [ItemTypes.Identity]: {
+    type: ItemTypes.Identity,
+    icon: 'identification',
+    titleKey: 'itemTypes.identity.title',
+    descriptionKey: 'itemTypes.identity.description',
+    addNewKey: 'itemTypes.identity.addNew',
+    primary: false,
+    namePlaceholderKey: 'items.quickCreate.namePlaceholderIdentity',
+    subtitle: fullName,
+    typeIcon: fixedIcon('identity'),
+  },
 };
+
+/**
+ * The item types that can be merged with each other, least complete first; a merged item takes the type that comes last.
+ * Two types merge only when they share a group.
+ */
+export const ITEM_TYPE_MERGE_GROUPS: readonly (readonly ItemType[])[] = [
+  [ItemTypes.Note, ItemTypes.Login, ItemTypes.Alias],
+  [ItemTypes.Note, ItemTypes.CreditCard],
+  [ItemTypes.Note, ItemTypes.Identity],
+];
 
 /**
  * All item types, in the order of the list of all types.

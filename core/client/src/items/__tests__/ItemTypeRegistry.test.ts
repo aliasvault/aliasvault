@@ -1,7 +1,7 @@
 import { ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { ITEM_TYPES, canShowFavicon, getItemSubtitle, getItemTypeIcon } from '../ItemTypeRegistry';
+import { ITEM_TYPES, ITEM_TYPE_MERGE_GROUPS, canShowFavicon, getItemSubtitle, getItemTypeIcon } from '../ItemTypeRegistry';
 
 import { systemField } from './testFields';
 
@@ -20,6 +20,20 @@ function item(itemType: string, values: Record<string, string> = {}): Pick<Item,
 describe('ITEM_TYPES', () => {
   it('has an entry for every item type', () => {
     expect(ITEM_TYPES.map(info => info.type).sort()).toEqual(Object.values(ItemTypes).sort());
+  });
+
+});
+
+describe('ITEM_TYPE_MERGE_GROUPS', () => {
+  it('puts every item type in a merge group', () => {
+    expect([...new Set(ITEM_TYPE_MERGE_GROUPS.flat())].sort()).toEqual(Object.values(ItemTypes).sort());
+  });
+
+  it('never orders two types the other way round in another group', () => {
+    const pairs = ITEM_TYPE_MERGE_GROUPS.flatMap(group => group.flatMap((lower, index) => group.slice(index + 1).map(higher => [lower, higher])));
+    for (const [lower, higher] of pairs) {
+      expect(pairs, `${lower} and ${higher} are ordered both ways`).not.toContainEqual([higher, lower]);
+    }
   });
 });
 
