@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Sikertelen csatolmány letöltés",
     "attachments": "Csatolmányok",
+    "automatic": "Automatic",
     "back": "Vissza",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Másolás vágólapra",
     "create": "Létrehozás",
     "createAsNewItem": "Create as new item",
-    "credentials": "Bejegyzések",
     "customFields": "Egyedi mezők",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Törlés",
     "deleteItemConfirmDescription": "Biztosan ki akarja törölni az elemet?",
     "disabled": "Kikapcsolva",
@@ -299,6 +300,7 @@
     "lockVault": "Széf zárása",
     "loggedIn": "Bejelentkezve",
     "logout": "Kijelentkezés",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Soha",
     "next": "Következő",
@@ -339,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Szolgáltató neve",
     "settings": "Beállítások",
     "share": "Share",
     "show": "Megjelenítés",
@@ -456,29 +457,30 @@
     "toColumn": "Címzett:"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Születési dátum",
-      "first_name": "Keresztnév",
-      "gender": "Neme",
-      "last_name": "Vezetéknév"
-    },
-    "card": {
-      "cardholder_name": "Kártyatulajdonos neve",
-      "cvv": "CVC kód",
-      "expiry_month": "Lejárat hónapja",
-      "expiry_year": "Lejárat éve",
-      "number": "Kártya szám",
-      "pin": "PIN kód"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Jelszó",
-      "url": "Webcím",
-      "username": "Felhasználónév"
-    },
-    "notes": {
-      "content": "Jegyzetek"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Jegyzetek",
+    "password": "Jelszó",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Felhasználónév",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Titkosított széf exportálása (.avux)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "A fájl dekódolása sikertelen. Kérem ellenőrizze, hogy hibás e a fájl, és próbálja újra.",
       "decryptionPasswordHint": "Ez az a jelszó, amit megad a titkosított (.avex fájl) export létrehozásnál, nem pedig a mester jelszava.",
       "decryptionPasswordLabel": "Dekódoló jelszó",
-      "duplicateCredentialsWarning": "A rendszer {{count}} dupla bejegyzést talált, és importálja azokat.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "A fájl titkosított. Adja meg a jelszót, amit az exportálásnál használt.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Hivatkozással rendelkező bejegyzések ikonjainak letöltése",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Mappák importálása",
       "importFromServiceTitle": "Improtálás {{service}}-ból",
       "importPartialFailureWarning": "{{count}} elemet nem lehetett elemezni, ezért átugrásra kerülnek.",
-      "importSuccessMessage": "{{count}} sikeresen importálásra került.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... további {{count}} bejegyzés",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Nincs logó",
-      "noNewCredentials": "Nincs új importálható bejegyzés.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Ellenőrizze a következő észlelt bejegyzéseket a folytatás előtt:",
       "savingCredentials": "Bejegyzések mentése a széfbe... {{current}} / {{total}}",
       "serviceColumn": "Szolgáltatás",
@@ -603,9 +605,13 @@
     "addCustomField": "Egyedi mező hozzáadása",
     "addField": "Mező hozzáadása",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Bankkártya"
     },
     "deleteCustomField": "Delete custom field",
@@ -625,13 +631,26 @@
       "textArea": "Szövegterület",
       "url": "Webcím"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Bejelentkezés"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Megjegyzés"
     },
-    "secureNote": "Biztonsági jegyzet",
     "typeLabel": "Elem típus"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Ez az azonosítókulcs törlésre kerül ha menti az elemet.",
       "removeField": "Mező eltávolítása",
       "savingVaultMessage": "Széf mentése...",
-      "serviceNamePlaceholder": "pl: Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Kerülje a félreérthető karaktereket (o, 0, stb.)",
     "avoidAmbiguousChars": "Kerülje a félreérthető karaktereket",
-    "birthDatePlaceholder": "ÉÉÉÉ-HH-NN",
     "capitalization": "Nagybetűs",
     "cardInformation": "Kártya információ",
     "changePasswordComplexity": "Jelszó összetétel módosítása",
@@ -760,7 +777,6 @@
       "folder": "Mappa",
       "folderName": "Mappa neve",
       "folderNamePlaceholder": "pl: Munka, Magán",
-      "folderNameRequired": "Mappa név megadása szükséges",
       "modal": {
         "folderNamePlaceholder": "Mappa név megadása"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Hiba lépett fel az elem létrehozásánál. Próbálja meg (később) vagy jelentkezzen ki majd újból be.",
       "createNewAliasTitle": "Új alias létrehozása",
-      "createNewCreditCardTitle": "Új kártya létrehozása",
       "createNewLoginTitle": "Új belépés létrehozása",
       "createNewNoteTitle": "Új megjegyzés létrehozása",
       "creatingNewAliasMessage": "Új alias létrehozása...",
-      "namePlaceholderCard": "pl: Mastercard",
-      "namePlaceholderNote": "pl: Útlevél adatok",
-      "newAliasButtonText": "+ Új",
-      "typeCard": "Kártya",
-      "typeLogin": "Bejelentkezés"
+      "newAliasButtonText": "+ Új"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Minden elem véglegesen törölve",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Sikeres széf szinkronizálás",
     "vaultUpToDate": "A széf naprakész",
     "view": {
-      "cardSection": "Kártya adatok",
       "generatedItemDescription": "Lent megtekintheti és másolhatja az elem generált részleteit. Bármilyen e-mail, amit erre a címre küldenek, itt jelenik majd meg.",
       "itemNotFoundError": "Ez az elem már nem létezik. Kérem próbálja újra.",
-      "loginDetailsSection": "Bejelentkezési adatok",
       "passkeyHelpText": "Az azonosítókulcs a böngésző bővítményen vagy a mobil app-on keresztül jön létre a weboldal kérésére. Nem szerkeszthető kézzel vagy hozható létre a web appon keresztül. Az azonosítókulcs törléséhez szerkessze az elemet és törölje. Ha ki akarja cserélni vagy újat akar létrehozni, kövesse a hozzá tartozó weboldal utasításait.",
       "storedItemDescription": "Lent megtekintheti és másolhatja a mentett bejelentkezési adatokat az elemnél.",
       "viewItemTitle": "Eleme megtekintése"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Állítsa be a személyiség generáláshoz preferált alap nyelvet.",
       "appLanguageDescription": "Állítsa be az alkalmazás nyelvét.",
       "appLanguageTitle": "Alkalmazás nyelve",
-      "autoEmailRefreshLabel": "Új érkezésekor automatikusan frissítésre kerülnek az e-mailek",
       "clipboardClearLimitationNote": "Megjegyzés: A web appban csak akkor lehet üríteni a vágólapot, ha maga a fül aktív. Ha nem azon van a fókusz, akkor legközelebb akkor kerül ürítésre, amikor visszatér a fülre.",
       "clipboardClearSecondsDescription": "Jelszó vagy más egyéb szenzitív adat bemásolását követően kitörli a vágólapot.",
       "clipboardClearSecondsLabel": "Beillesztést követően üríti a vágólapot",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Adja meg melyik tartományt akarja használni az új adatok létrehozásánál.",
       "defaultEmailDomainDescriptionNote": "Megjegyzés: A privát tartományos e-mailek a végpontokban titkosítottak, ezért csak Ön tudja őket elolvasni. Ezzel szemben a publikus tartományok esetén mindenki el tudja olvasni, aki ismeri a befogadó e-mailt.",
       "defaultEmailDomainLabel": "Alap e-mail tartomány",
       "defaultEmailDomainLearnMore": "Tudjon meg többet a különbségről",
       "emailSettingsTitle": "E-mail beállítások",
-      "pageDescription": "Általános AliasVault beállítások konfigurálása.",
-      "pageTitle": "Általános beállítások",
       "privateDomainsDisabledLabel": "Nincs beállítva privát e-mail tartomány",
       "privateDomainsLabel": "Privát tartományok",
-      "publicDomainsLabel": "Nyilvános tartományok"
+      "publicDomainsLabel": "Nyilvános tartományok",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Általános beállítások",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Nő",
         "male": "Férfi",
+        "other": "Other",
         "random": "Véletlenszerű"
       },
       "languageDescription": "Állítsa be a személyazonosság generáláshoz használt nyelvet."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Gyorsbillentyűk",
     "language": "Nyelv",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Az app nyelvváltáshoz az eszköz beállításokban változtassa meg az AliasVault nyelvét.",
     "light": "Világos",
     "lock": "Zárolás",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Nyelv kiválasztása",
     "serverConfiguration": "Szerver konfiguráció",
     "serverUrl": "Kiszolgáló webcím",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
@@ -1615,8 +1628,7 @@
     "useDefault": "Alap használata",
     "validation": {
       "apiUrlInvalid": "Kérem adjon meg egy helyes API webcímet",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Széf feloldási mód",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "A széf verziója:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Jelszó szükséges",
-    "required": "Ez a mező kötelező",
-    "secretKeyRequired": "Titkos kulcs szükséges",
-    "serviceNameRequired": "Szolgáltató név kötelező"
+    "required": "Ez a mező kötelező"
   },
   "vault": {
     "checkingForVaultUpdates": "Széf frissülések ellenőrzése",
