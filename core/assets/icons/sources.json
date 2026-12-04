@@ -32,6 +32,10 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/backspace"
     },
+    "calendar": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/calendar"
+    },
     "chart-bar": {
       "source": "heroicons@1.0.6",
       "icon": "outline/chart-bar"
