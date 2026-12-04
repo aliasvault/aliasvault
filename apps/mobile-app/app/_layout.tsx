@@ -18,7 +18,7 @@ import { useColors, useColorScheme } from '@/hooks/useColorScheme';
 import SpaceMono from '@/assets/fonts/SpaceMono-Regular.ttf';
 import { AppToaster } from '@/components/AppToaster';
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
-import { StackScreenLayout, stackScreenLayout } from '@/components/ui/StackScreenLayout';
+import { StackScreen } from '@/components/ui/StackScreenLayout';
 import { AppProvider } from '@/context/AppContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { CapabilityProvider } from '@/context/CapabilityContext';
@@ -40,15 +40,13 @@ const FULL_WIDTH_SCREENS = new Set(['login', 'unlock', 'upgrade', 'vault-error']
 
 /**
  * Screen layout of the root stack: keeps screens inside the horizontal safe area, except the tab navigator (each tab's stack insets its own screens) and FULL_WIDTH_SCREENS.
+ * Screens outside the tab navigator have no tab bar.
  */
-function rootScreenLayout({ route, children }: { route: { name: string }; children: React.ReactElement }): React.ReactElement {
+function rootScreenLayout({ route, children }: { route: { key: string; name: string }; children: React.ReactElement }): React.ReactElement {
   if (route.name === '(tabs)') {
     return children;
   }
-  if (FULL_WIDTH_SCREENS.has(route.name)) {
-    return <StackScreenLayout horizontalInsets={false}>{children}</StackScreenLayout>;
-  }
-  return stackScreenLayout({ children });
+  return <StackScreen routeKey={route.key} isTabBarVisible={false} horizontalInsets={!FULL_WIDTH_SCREENS.has(route.name)}>{children}</StackScreen>;
 }
 
 /**

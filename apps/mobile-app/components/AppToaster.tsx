@@ -7,25 +7,32 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { Toaster } from 'sonner-native';
 
 import { useColors, useColorScheme } from '@/hooks/useColorScheme';
-import { RAIL_EDGE_MARGIN } from '@/hooks/useFloatingBottomInset';
+import { RAIL_EDGE_MARGIN, useBottomBar } from '@/hooks/useBottomBar';
 import { setToastVisible } from '@/hooks/useToastVisible';
 
 /** Height of the Material bottom navigation bar of the Android tabs. */
 const ANDROID_TAB_BAR_HEIGHT = 80;
 
+/** Gap between a toast and the bar or screen edge below it. */
+const TOAST_GAP = 16;
+
 /** Horizontal margin sonner-native gives each toast. */
 const TOAST_MARGIN = 16;
 
 /**
- * Bottom offset of the toasts.
+ * Bottom offset of the toasts: just above the tab bar, or near the bottom edge when there is none.
  */
 function useToastBottomOffset(): number {
   const insets = useSafeAreaInsets();
-  const railEdge = useVerticalBarEdgeIOS();
-  if (Platform.OS === 'android') {
-    return insets.bottom + ANDROID_TAB_BAR_HEIGHT + 16;
+  const bottomBar = useBottomBar();
+  switch (bottomBar) {
+    case 'side-rail':
+      return RAIL_EDGE_MARGIN;
+    case 'none':
+      return insets.bottom + TOAST_GAP;
+    case 'tab-bar':
+      return Platform.OS === 'android' ? insets.bottom + ANDROID_TAB_BAR_HEIGHT + TOAST_GAP : insets.bottom + 60;
   }
-  return railEdge ? RAIL_EDGE_MARGIN : insets.bottom + 60;
 }
 
 /**
