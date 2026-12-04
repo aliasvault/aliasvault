@@ -661,7 +661,6 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "Remove field",
       "savingVaultMessage": "Saving vault...",
-      "serviceNamePlaceholder": "E.g. Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -887,8 +886,6 @@
       "createNewLoginTitle": "Create New Login",
       "createNewNoteTitle": "Create New Note",
       "creatingNewAliasMessage": "Creating new alias...",
-      "namePlaceholderIdentity": "E.g. Me, Partner",
-      "namePlaceholderNote": "E.g. Passport Details",
       "newAliasButtonText": "+ New"
     },
     "recentlyDeleted": {
