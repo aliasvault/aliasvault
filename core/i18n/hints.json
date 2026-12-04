@@ -313,7 +313,7 @@
   "itemTypes.login.description": "One-line explanation under the type name in the list of item types to create; keep it short",
   "itemTypes.login.title": "Login item type name",
   "itemTypes.note.addNew": "Button that creates a new item of this type, shown when the list filtered on this type is empty",
-  "itemTypes.note.description": "One-line explanation under the type name in the list of item types to create; keep it short",
+  "itemTypes.note.description": "One-line explanation under the type name in the list of item types to create; keep it short. 'Secret' means confidential, not personal",
   "itemTypes.note.title": "Item type name for a stored text note (like a notepad entry), not a remark or a 'Note:' warning",
   "items.addEdit.addItemDescription": "Description for adding a new item",
   "items.addEdit.deletePasskeyButton": "Button to delete passkey",
