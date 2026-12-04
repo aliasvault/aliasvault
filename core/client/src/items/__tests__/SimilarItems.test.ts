@@ -127,4 +127,15 @@ describe('findSimilarItems', () => {
       expect(suggest(reused[0], reused)).toEqual([]);
     });
   });
+
+  describe('type', () => {
+    it('only suggests an identity for an identity', () => {
+      const login = item('login', {}, 'Bob');
+      const identity = { ...item('identity', {}, 'Bob'), ItemType: ItemTypes.Identity };
+      const otherIdentity = { ...item('other-identity', {}, 'Bob (1)'), ItemType: ItemTypes.Identity };
+
+      expect(suggest(login, [identity, otherIdentity])).toEqual([]);
+      expect(suggest(identity, [login, otherIdentity])).toEqual(['other-identity']);
+    });
+  });
 });

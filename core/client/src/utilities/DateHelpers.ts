@@ -9,7 +9,7 @@
  * - Lexicographic sorting works correctly
  */
 
-import { formatDateTime, formatDayMonth } from './DisplayFormat';
+import { formatDate, formatDateTime, formatDateValue, formatDayMonth, formatTime } from './DisplayFormat';
 
 import type { DisplayFormat } from './DisplayFormat';
 
@@ -50,8 +50,39 @@ export function fromStandardFormat(value: string | null | undefined): Date {
  * @returns The formatted date-time, or the raw value when it cannot be parsed
  */
 export function toLocalDisplayFormat(value: string, format: DisplayFormat): string {
+  return formatUtc(value, format, formatDateTime);
+}
+
+/**
+ * Formats a stored UTC date-time as a date in the user's date format and timezone.
+ * @param value - The date-time string, in the standard format or ISO 8601
+ * @param format - The user's display format
+ * @returns The formatted date, or the raw value when it cannot be parsed
+ */
+export function toLocalDateDisplayFormat(value: string, format: DisplayFormat): string {
+  return formatUtc(value, format, formatDate);
+}
+
+/**
+ * Formats a stored UTC date-time as a time in the user's time format and timezone.
+ * @param value - The date-time string, in the standard format or ISO 8601
+ * @param format - The user's display format
+ * @returns The formatted time, or the raw value when it cannot be parsed
+ */
+export function toLocalTimeDisplayFormat(value: string, format: DisplayFormat): string {
+  return formatUtc(value, format, formatTime);
+}
+
+/**
+ * Parses a date-time string as UTC and formats it with the given formatter.
+ * @param value - The date-time string
+ * @param format - The user's display format
+ * @param formatter - The display formatter
+ * @returns The formatted value, or the raw value when it cannot be parsed
+ */
+function formatUtc(value: string, format: DisplayFormat, formatter: (date: Date, format: DisplayFormat) => string): string {
   const date = parseUtc(value);
-  return isNaN(date.getTime()) ? value : formatDateTime(date, format);
+  return isNaN(date.getTime()) ? value : formatter(date, format);
 }
 
 /** Translates a key, with a count for the plural keys. */
@@ -90,6 +121,47 @@ export function toRecentDisplayFormat(value: string, t: Translate, format: Displ
   }
   const seconds = secondsAgo(date, reference);
   return seconds < RECENT_SECONDS ? formatRelative(seconds, t) : formatDayMonth(date, format);
+}
+
+/**
+ * The display helpers with the user's display format and translations applied; stored date-times are read as UTC.
+ */
+export type DateDisplay = {
+  /** A stored date-time as a date. */
+  date: (value: string) => string;
+  /** A stored date-time as a time. */
+  time: (value: string) => string;
+  /** A stored date-time as a date and time. */
+  dateTime: (value: string) => string;
+  /** A stored date-time as a relative time under two days old, as a day and month after that. */
+  recent: (value: string) => string;
+  /** A stored date-time as a relative time. */
+  relative: (value: string) => string;
+  /** A calendar date (YYYY-MM-DD, such as a birth date) without a timezone shift. */
+  calendarDate: (value: string) => string;
+};
+
+/**
+ * Creates the display helpers for a display format and translation function.
+ * @param format - The user's display format
+ * @param t - The translation function
+ * @returns The display helpers
+ */
+export function createDateDisplay(format: DisplayFormat, t: Translate): DateDisplay {
+  return {
+    /** A stored date-time as a date. */
+    date: value => toLocalDateDisplayFormat(value, format),
+    /** A stored date-time as a time. */
+    time: value => toLocalTimeDisplayFormat(value, format),
+    /** A stored date-time as a date and time. */
+    dateTime: value => toLocalDisplayFormat(value, format),
+    /** A stored date-time as a relative time or a day and month. */
+    recent: value => toRecentDisplayFormat(value, t, format),
+    /** A stored date-time as a relative time. */
+    relative: value => toRelativeDisplayFormat(value, t),
+    /** A calendar date without a timezone shift. */
+    calendarDate: value => formatDateValue(value, format),
+  };
 }
 
 /**
