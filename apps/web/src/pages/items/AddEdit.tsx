@@ -22,7 +22,7 @@ import MultiValueFormRow from '@/components/forms/MultiValueFormRow';
 import RemovableSection from '@/components/forms/RemovableSection';
 import AddFieldButton from '@/components/items/AddFieldButton';
 import AddFieldMenu from '@/components/items/AddFieldMenu';
-import { isPinnedHalfWidth } from '@/components/items/DisplayField';
+import { isPinnedHalfWidth, splitSectionColumns } from '@/components/items/DisplayField';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import FolderSelector from '@/components/items/FolderSelector';
 import ItemLogoPicker from '@/components/items/ItemLogoPicker';
@@ -46,6 +46,7 @@ import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import useItemLogo from '@/hooks/useItemLogo';
+import { MD_UP, useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useSaveItem } from '@/hooks/useSaveItem';
 import { VaultPushFailedError } from '@/hooks/useVaultMutate';
@@ -60,9 +61,6 @@ import { itemRoute } from '@/utils/ItemRoute';
 import { type VaultMetadata, vaultStore } from '@/vault/VaultStore';
 
 const MIN_SAVE_INDICATOR_MS = 250;
-
-/** Sections in the narrow column next to the notes instead of the wide one. */
-const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
 
 /**
  * A card section on the form.
@@ -89,6 +87,8 @@ const PasskeyIcon: React.FC<{ className: string }> = ({ className }) => (
 const ItemAddEditForm: React.FC = () => {
   const { manifestId, id } = useParams<{ manifestId: string; id: string }>();
   const { t } = useTranslation();
+  // The columns sit side by side from Tailwind's md breakpoint.
+  const sideBySide = useMediaQuery(MD_UP);
   const displayFormat = useDisplayFormat();
   const navigate = useNavigate();
   const location = useLocation();
@@ -647,7 +647,7 @@ const ItemAddEditForm: React.FC = () => {
     );
   };
 
-  const itemSections = getItemTypeSections(edit.ItemType);
+  const sectionColumns = splitSectionColumns(getItemTypeSections(edit.ItemType), sideBySide);
 
   return (
     <>
@@ -727,7 +727,7 @@ const ItemAddEditForm: React.FC = () => {
                   </div>
                 )}
 
-                {itemSections.filter(section => SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
+                {sectionColumns.side.map(renderSection)}
 
                 {shouldShowField(FieldKey.NotesContent) && edit.ItemType !== ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-1">
@@ -753,7 +753,7 @@ const ItemAddEditForm: React.FC = () => {
               </div>
 
               <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                {itemSections.filter(section => !SIDE_COLUMN_SECTIONS.includes(section.category)).map(renderSection)}
+                {sectionColumns.main.map(renderSection)}
 
                 {edit.ItemType === ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">
