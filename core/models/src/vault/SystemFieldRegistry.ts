@@ -1,3 +1,5 @@
+import { Gender } from '../identity/Gender';
+
 import type { FieldType, ItemType } from './Item';
 
 /**
@@ -34,6 +36,14 @@ export const FieldCategories = {
 export type FieldCategory = typeof FieldCategories[keyof typeof FieldCategories];
 
 /**
+ * A fixed value of a field with options, and the translation key of its label.
+ */
+export type FieldOption = {
+  Value: string;
+  LabelKey: string;
+};
+
+/**
  * System field definition with metadata.
  * System fields are predefined fields with immutable keys like 'login.username'.
  * Their metadata (type, etc.) is defined here in code, not in the database.
@@ -60,7 +70,18 @@ export type SystemFieldDefinition = {
   Category: FieldCategory;
   /** Default display order within category (lower = first) */
   DefaultDisplayOrder: number;
+  /** The fixed values of the field, offered as a dropdown in this order; the field can also stay empty. */
+  Options?: readonly FieldOption[];
 };
+
+/**
+ * The gender options; their values are what generated aliases store and what autofill matches on.
+ */
+const GENDER_OPTIONS: readonly FieldOption[] = [
+  { Value: Gender.Female, LabelKey: 'settings.identityGeneratorSettings.genderOptions.female' },
+  { Value: Gender.Male, LabelKey: 'settings.identityGeneratorSettings.genderOptions.male' },
+  { Value: Gender.Other, LabelKey: 'settings.identityGeneratorSettings.genderOptions.other' },
+];
 
 /**
  * Registry of all system-defined fields.
@@ -170,7 +191,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     },
     EnableHistory: false,
     Category: FieldCategories.Alias,
-    DefaultDisplayOrder: 50
+    DefaultDisplayOrder: 50,
+    Options: GENDER_OPTIONS
   },
   'alias.birthdate': {
     FieldKey: 'alias.birthdate',
@@ -317,7 +339,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     },
     EnableHistory: false,
     Category: FieldCategories.Personal,
-    DefaultDisplayOrder: 30
+    DefaultDisplayOrder: 30,
+    Options: GENDER_OPTIONS
   },
   'identity.email': {
     FieldKey: 'identity.email',
