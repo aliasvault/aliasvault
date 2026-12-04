@@ -76,6 +76,10 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/cloud-upload"
     },
+    "code": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/code"
+    },
     "cog": {
       "source": "heroicons@1.0.6",
       "icon": "outline/cog"

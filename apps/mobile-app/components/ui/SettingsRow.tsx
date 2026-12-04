@@ -1,16 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { Href } from 'expo-router';
-import type { ComponentProps } from 'react';
 import { StyleSheet, TouchableOpacity, View, type LayoutChangeEvent, type TextStyle } from 'react-native';
 
+import type { UiIconName } from '@aliasvault/models/icons';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useIsSelectedRoute } from '@/hooks/useTwoPane';
 
 import { ThemedText } from '@/components/themed/ThemedText';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 type SettingsRowProps = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: UiIconName;
   iconColor?: string;
   label: string;
   labelColor?: string;
@@ -36,7 +37,7 @@ export function SettingsRow({ icon, iconColor, label, labelColor, labelFontWeigh
   return (
     <TouchableOpacity testID={testID} style={[styles.row, { backgroundColor: isSelected ? colors.selectedRowBackground : colors.accentBackground }]} onPress={onPress} onLayout={onLayout}>
       <View style={styles.icon}>
-        <Ionicons name={icon} size={20} color={iconColor ?? colors.text} />
+        <UiIcon name={icon} size={20} color={iconColor ?? colors.text} />
       </View>
       <View style={styles.content}>
         <ThemedText style={[styles.label, { color: labelColor ?? colors.text, fontWeight: labelFontWeight }]}>{label}</ThemedText>

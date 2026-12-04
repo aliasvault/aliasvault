@@ -1,3 +1,4 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useFocusEffect, useNavigation, type Href } from 'expo-router';
@@ -351,65 +352,65 @@ export function SettingsScreen() : React.ReactNode {
         <View style={styles.accountSection}>
           <UsernameDisplay />
           <View style={styles.separator} />
-          <SettingsRow testID="qr-scanner-link" icon="qr-code-outline" label={t('settings.qrScanner.scanningMessage')} {...rowProps('/(tabs)/settings/qr-scanner')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/qr-scanner'))} />
+          <SettingsRow testID="qr-scanner-link" icon={SETTINGS_ICONS.qrScanner} label={t('settings.qrScanner.scanningMessage')} {...rowProps('/(tabs)/settings/qr-scanner')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/qr-scanner'))} />
         </View>
 
         <ThemedText style={styles.groupTitle}>{t('settings.groups.autofill')}</ThemedText>
         <View style={styles.groupSection}>
           {Platform.OS === 'ios' && (
-            <SettingsRow icon="key-outline" label={t('settings.autofill')} trailing={autofillBadge} {...rowProps('/(tabs)/settings/ios-autofill')} onPress={handleIosAutofillPress} />
+            <SettingsRow icon={SETTINGS_ICONS.autofill} label={t('settings.autofill')} trailing={autofillBadge} {...rowProps('/(tabs)/settings/ios-autofill')} onPress={handleIosAutofillPress} />
           )}
           {Platform.OS === 'android' && (
-            <SettingsRow icon="key-outline" label={t('settings.autofill')} trailing={autofillBadge} {...rowProps('/(tabs)/settings/android-autofill')} onPress={handleAndroidAutofillPress} />
+            <SettingsRow icon={SETTINGS_ICONS.autofill} label={t('settings.autofill')} trailing={autofillBadge} {...rowProps('/(tabs)/settings/android-autofill')} onPress={handleAndroidAutofillPress} />
           )}
         </View>
 
         <ThemedText style={styles.groupTitle}>{t('settings.security')}</ThemedText>
         <View style={styles.groupSection}>
-          <SettingsRow icon="lock-closed" label={t('settings.vaultUnlock')} trailing={valueOrSkeleton(authMethodDisplay, 100)} {...rowProps('/(tabs)/settings/vault-unlock')} onPress={handleVaultUnlockPress} />
+          <SettingsRow icon={SETTINGS_ICONS.vaultUnlock} label={t('settings.vaultUnlock')} trailing={valueOrSkeleton(authMethodDisplay, 100)} {...rowProps('/(tabs)/settings/vault-unlock')} onPress={handleVaultUnlockPress} />
           <View style={styles.separator} />
-          <SettingsRow icon="timer-outline" label={t('settings.autoLock')} trailing={valueOrSkeleton(autoLockDisplay, 80)} {...rowProps('/(tabs)/settings/auto-lock')} onPress={handleAutoLockPress} />
+          <SettingsRow icon={SETTINGS_ICONS.autoLock} label={t('settings.autoLock')} trailing={valueOrSkeleton(autoLockDisplay, 80)} {...rowProps('/(tabs)/settings/auto-lock')} onPress={handleAutoLockPress} />
           <View style={styles.separator} />
-          <SettingsRow icon="clipboard-outline" label={t('settings.clipboardClear')} trailing={valueOrSkeleton(clipboardClearDisplay, 80)} {...rowProps('/(tabs)/settings/clipboard-clear')} onPress={handleClipboardClearPress} />
+          <SettingsRow icon={SETTINGS_ICONS.clipboard} label={t('settings.clipboardClear')} trailing={valueOrSkeleton(clipboardClearDisplay, 80)} {...rowProps('/(tabs)/settings/clipboard-clear')} onPress={handleClipboardClearPress} />
           <View style={styles.separator} />
-          <SettingsRow testID="security-settings-link" icon="shield-checkmark" label={t('settings.accountSecurity')} {...rowProps('/(tabs)/settings/security')} onPress={() => router.openDetail('/(tabs)/settings/security')} />
+          <SettingsRow testID="security-settings-link" icon={SETTINGS_ICONS.security} label={t('settings.accountSecurity')} {...rowProps('/(tabs)/settings/security')} onPress={() => router.openDetail('/(tabs)/settings/security')} />
         </View>
 
         <ThemedText style={styles.groupTitle}>{t('settings.groups.generators')}</ThemedText>
         <View style={styles.groupSection}>
-          <SettingsRow icon="key-sharp" label={t('settings.passwordGenerator')} {...rowProps('/(tabs)/settings/password-generator')} onPress={handlePasswordGeneratorPress} />
+          <SettingsRow icon={SETTINGS_ICONS.passwordGenerator} label={t('settings.passwordGenerator')} {...rowProps('/(tabs)/settings/password-generator')} onPress={handlePasswordGeneratorPress} />
           <View style={styles.separator} />
-          <SettingsRow icon="person-outline" label={t('settings.identityGenerator')} {...rowProps('/(tabs)/settings/identity-generator')} onPress={handleIdentityGeneratorPress} />
+          <SettingsRow icon={SETTINGS_ICONS.identityGenerator} label={t('settings.identityGenerator')} {...rowProps('/(tabs)/settings/identity-generator')} onPress={handleIdentityGeneratorPress} />
         </View>
 
         <ThemedText style={styles.groupTitle}>{t('navigation.vault')}</ThemedText>
         <View style={styles.groupSection}>
           {isSharingEnabled && (
             <>
-              <SettingsRow testID="folder-sharing-link" icon="people-outline" label={sharingText.folderSharingTitle} {...rowProps('/(tabs)/settings/sharing')} onPress={() => router.openDetail('/(tabs)/settings/sharing')} />
+              <SettingsRow testID="folder-sharing-link" icon={SETTINGS_ICONS.sharing} label={sharingText.folderSharingTitle} {...rowProps('/(tabs)/settings/sharing')} onPress={() => router.openDetail('/(tabs)/settings/sharing')} />
               <View style={styles.separator} />
             </>
           )}
-          <SettingsRow icon="swap-horizontal" label={t('settings.importExport')} {...rowProps('/(tabs)/settings/import-export')} onPress={() => router.openDetail('/(tabs)/settings/import-export')} />
+          <SettingsRow icon={SETTINGS_ICONS.importExport} label={t('settings.importExport')} {...rowProps('/(tabs)/settings/import-export')} onPress={() => router.openDetail('/(tabs)/settings/import-export')} />
         </View>
 
         <ThemedText style={styles.groupTitle}>{t('settings.groups.general')}</ThemedText>
         <View style={styles.groupSection}>
-          <SettingsRow icon="language" label={t('settings.language')} onPress={handleLanguagePress} />
+          <SettingsRow icon={SETTINGS_ICONS.language} label={t('settings.language')} onPress={handleLanguagePress} />
           <View style={styles.separator} />
-          <SettingsRow testID="date-time-settings-link" uiIcon="clock" label={t('settings.general.dateTimeTitle')} {...rowProps('/(tabs)/settings/date-time')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/date-time'))} />
+          <SettingsRow testID="date-time-settings-link" icon={SETTINGS_ICONS.dateTime} label={t('settings.general.dateTimeTitle')} {...rowProps('/(tabs)/settings/date-time')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/date-time'))} />
           <View style={styles.separator} />
-          <SettingsRow testID="advanced-settings-link" icon="options-outline" label={t('settings.advancedOptions')} {...rowProps('/(tabs)/settings/advanced')} onPress={handleAdvancedPress} />
+          <SettingsRow testID="advanced-settings-link" icon={SETTINGS_ICONS.advanced} label={t('settings.advancedOptions')} {...rowProps('/(tabs)/settings/advanced')} onPress={handleAdvancedPress} />
           <View style={styles.separator} />
-          <SettingsRow testID="about-settings-link" icon="information-circle-outline" label={t('settings.about.title')} {...rowProps('/(tabs)/settings/about')} onPress={handleAboutPress} />
+          <SettingsRow testID="about-settings-link" icon={SETTINGS_ICONS.about} label={t('settings.about.title')} {...rowProps('/(tabs)/settings/about')} onPress={handleAboutPress} />
           <View style={styles.separator} />
-          <SettingsRow icon="log-out" iconColor={colors.primary} label={t('common.logout')} labelColor={colors.primary} chevron={false} onPress={logoutUserInitiated} />
+          <SettingsRow icon={SETTINGS_ICONS.logout} iconColor={colors.primary} label={t('common.logout')} labelColor={colors.primary} chevron={false} onPress={logoutUserInitiated} />
         </View>
 
         {isDeveloperToolsEnabled && (
           <View style={styles.section}>
             {/* Note: developer only screen, not required to be translated */}
-            <SettingsRow icon="code-slash" iconColor={colors.red} label="Developer tools" labelColor={colors.red} {...rowProps('/(tabs)/settings/developer-tools')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/developer-tools'))} />
+            <SettingsRow icon={SETTINGS_ICONS.developerTools} iconColor={colors.red} label="Developer tools" labelColor={colors.red} {...rowProps('/(tabs)/settings/developer-tools')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/developer-tools'))} />
           </View>
         )}
 

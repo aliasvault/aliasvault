@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import SettingsIcon from '@/components/settings/SettingsIcon';
+import Icon from '@/components/shared/Icon';
 import MenuItem from '@/components/shared/MenuItem';
 import { useDb } from '@/context/DbContext';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
@@ -28,7 +28,7 @@ const DbLockButton: React.FC = () => {
   useKeyboardShortcut('gl', lockFromShortcut);
 
   return (
-    <MenuItem id="lockVaultButton" icon={<SettingsIcon name="lock" className="w-5 h-5" />} label={t('common.lockVault')} onClick={() => void onLockClick()} />
+    <MenuItem id="lockVaultButton" icon={<Icon name="lock-closed" className="w-5 h-5" />} label={t('common.lockVault')} onClick={() => void onLockClick()} />
   );
 };
 

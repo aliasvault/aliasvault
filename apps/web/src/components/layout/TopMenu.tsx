@@ -1,3 +1,4 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import DbLockButton from '@/components/layout/DbLockButton';
 import DbStatusIndicator from '@/components/layout/DbStatusIndicator';
 import NavBarLink from '@/components/layout/NavBarLink';
 import SearchWidget from '@/components/layout/SearchWidget';
-import SettingsIcon, { type SettingsIconName } from '@/components/settings/SettingsIcon';
 import Icon from '@/components/shared/Icon';
 import MenuItem from '@/components/shared/MenuItem';
 import { useAccountReminders } from '@/context/AccountReminderContext';
@@ -19,11 +19,13 @@ import { useClickOutside } from '@/hooks/useClickOutside';
 import { useConfirmLogout } from '@/hooks/useConfirmLogout';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 
+import type { UiIconName } from '@aliasvault/models/icons';
+
 /**
  * One link in the account menu.
  */
-const AccountMenuLink: React.FC<{ to: string; icon: SettingsIconName; label: string; onNavigate: () => void; exact?: boolean; children?: React.ReactNode }> = ({ to, icon, label, onNavigate, exact, children }) => (
-  <MenuItem to={to} exact={exact} onClick={onNavigate} icon={<SettingsIcon name={icon} className="w-5 h-5" />} label={label}>{children}</MenuItem>
+const AccountMenuLink: React.FC<{ to: string; icon: UiIconName; label: string; onNavigate: () => void; exact?: boolean; children?: React.ReactNode }> = ({ to, icon, label, onNavigate, exact, children }) => (
+  <MenuItem to={to} exact={exact} onClick={onNavigate} icon={<Icon name={icon} className="w-5 h-5" />} label={label}>{children}</MenuItem>
 );
 
 /**
@@ -118,15 +120,15 @@ const TopMenu: React.FC = () => {
                   </div>
                   <button type="button" id="theme-toggle" onClick={toggleTheme} title={isDarkMode ? t('web.topMenu.enableLightMode') : t('web.topMenu.enableDarkMode')} className="flex-shrink-0 p-1.5 -mr-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-600 transition-colors">
                     <span className="sr-only">{isDarkMode ? t('web.topMenu.enableLightMode') : t('web.topMenu.enableDarkMode')}</span>
-                    <SettingsIcon name={isDarkMode ? 'themeLight' : 'themeDark'} className="w-5 h-5" />
+                    <Icon name={isDarkMode ? 'sun' : 'moon'} className="w-5 h-5" />
                   </button>
                 </div>
                 <div className="lg:hidden border-t border-gray-100 dark:border-gray-600 py-1">
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/items" icon="vault" label={t('navigation.vault')} />
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/emails" icon="emails" label={t('emails.title')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/items" icon="archive" label={t('navigation.vault')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/emails" icon="mail" label={t('emails.title')} />
                 </div>
                 <div className="border-t border-gray-100 dark:border-gray-600 py-1">
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/two-factor" icon="twoFactor" label={t('common.twoFactorAuthentication')}>
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/two-factor" icon={SETTINGS_ICONS.twoFactor} label={t('common.twoFactorAuthentication')}>
                     {reminders.enableTwoFactor && (
                       <span title={t('settings.securitySettings.twoFactor.disabledMessage')} className="flex items-center justify-center w-7 h-7">
                         <span className="w-2 h-2 rounded-full bg-primary-500" aria-hidden="true" />
@@ -134,15 +136,15 @@ const TopMenu: React.FC = () => {
                       </span>
                     )}
                   </AccountMenuLink>
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/import-export" icon="importExport" label={t('settings.importExport')} />
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/apps" icon="apps" label={t('settings.apps.pageTitle')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/import-export" icon={SETTINGS_ICONS.importExport} label={t('settings.importExport')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings/apps" icon={SETTINGS_ICONS.apps} label={t('settings.apps.pageTitle')} />
                 </div>
                 <div className="border-t border-gray-100 dark:border-gray-600 py-1">
-                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings" exact icon="general" label={t('common.settings')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/settings" exact icon={SETTINGS_ICONS.general} label={t('common.settings')} />
                 </div>
                 <div className="border-t border-gray-100 dark:border-gray-600 pt-1">
                   <DbLockButton />
-                  <MenuItem id="userMenuLogoutButton" danger icon={<SettingsIcon name="logout" className="w-5 h-5" />} label={t('web.topMenu.logOut')} onClick={() => {
+                  <MenuItem id="userMenuLogoutButton" danger icon={<Icon name={SETTINGS_ICONS.logout} className="w-5 h-5" />} label={t('web.topMenu.logOut')} onClick={() => {
                     setIsUserMenuOpen(false);
                     void confirmLogout();
                   }} />
