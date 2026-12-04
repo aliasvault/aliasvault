@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Herunterladen des Anhangs ist fehlgeschlagen",
     "attachments": "Anhänge",
+    "automatic": "Automatic",
     "back": "Zurück",
     "backspace": "Löschen",
     "beforeYouContinue": "Bevor Du weiter machst:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "In die Zwischenablage kopieren",
     "create": "Erstellen",
     "createAsNewItem": "Neues Element erstellen",
-    "credentials": "Zugangsdaten",
     "customFields": "Benutzerdefinierte Felder",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Löschen",
     "deleteItemConfirmDescription": "Bist Du sicher, dass Du dieses Element löschen möchtest?",
     "disabled": "Deaktiviert",
@@ -299,6 +300,7 @@
     "lockVault": "Tresor sperren",
     "loggedIn": "Angemeldet",
     "logout": "Abmelden",
+    "more": "More",
     "moreOptions": "Weitere Optionen",
     "never": "Niemals",
     "next": "Nächste",
@@ -339,7 +341,6 @@
       "enable": "Auswahl aktivieren",
       "selectAll": "Alles auswählen"
     },
-    "serviceName": "Name des Dienstes",
     "settings": "Einstellungen",
     "share": "Teilen",
     "show": "Anzeigen",
@@ -456,29 +457,30 @@
     "toColumn": "An"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Geburtsdatum",
-      "first_name": "Vorname",
-      "gender": "Geschlecht",
-      "last_name": "Nachname"
-    },
-    "card": {
-      "cardholder_name": "Name des Karteninhabers",
-      "cvv": "Sicherheitscode",
-      "expiry_month": "Ablaufmonat",
-      "expiry_year": "Ablaufjahr",
-      "number": "Kartennummer",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "E-Mail",
-      "password": "Passwort",
-      "url": "Website-URL",
-      "username": "Benutzername"
-    },
-    "notes": {
-      "content": "Notizen"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-Mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Notizen",
+    "password": "Passwort",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Benutzername",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Als verschlüsselte Tresordatei (.avex) exportieren",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Fehler beim Entschlüsseln der Datei. Bitte überprüfe, ob die Datei nicht beschädigt ist und versuche es erneut.",
       "decryptionPasswordHint": "Dies ist das Passwort, das Du beim Erstellen des verschlüsselten Exports (.avex Datei) gesetzt hast und nicht Dein Master-Passwort des Tresors.",
       "decryptionPasswordLabel": "Entschlüsselungspasswort",
-      "duplicateCredentialsWarning": "{{count}} doppelte Anmeldeinformation(en) wurden gefunden und werden nicht importiert.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Diese Datei ist verschlüsselt. Bitte gib das Passwort ein, das Du beim Erstellen des Exports verwendet hast.",
       "existingItemsUpdateInfo": "{{count}} vorhandene(s) Element(e) werden mit neuen Daten aktualisiert.",
       "extractFaviconsLabel": "Favicons für Dienste mit URLs extrahieren",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Ordner importieren",
       "importFromServiceTitle": "Aus {{service}} importieren",
       "importPartialFailureWarning": "{{count}} Einträge konnten nicht analysiert werden und werden übersprungen.",
-      "importSuccessMessage": "Es wurden erfolgreich {{count}} Zugangsdaten importiert.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... und {{count}} weitere Anmeldeinformationen",
       "newItemsImportInfo": "{{count}} neue(s) Element(e) werden importiert.",
       "noLogoText": "Kein Logo",
-      "noNewCredentials": "Es wurden keine neuen Zugangsdaten zum Importieren gefunden.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Überprüfe, ob die folgenden erkannten Anmeldeinformationen korrekt sind, bevor Du fortfährst:",
       "savingCredentials": "Speichere Anmeldeinformationen in Tresor... {{current}} / {{total}}",
       "serviceColumn": "Dienst",
@@ -603,9 +605,13 @@
     "addCustomField": "Benutzerdefiniertes Feld hinzufügen",
     "addField": "Feld hinzufügen",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Kreditkarte"
     },
     "deleteCustomField": "Benutzerdefiniertes Feld löschen",
@@ -625,13 +631,26 @@
       "textArea": "Mehrzeiliger Text",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Anmeldedaten"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Notiz"
     },
-    "secureNote": "Sichere Notiz",
     "typeLabel": "Elementtyp"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Dieser Passkey wird gelöscht, wenn du das Element speicherst.",
       "removeField": "Feld entfernen",
       "savingVaultMessage": "Tresor wird gespeichert...",
-      "serviceNamePlaceholder": "z. B. Facebook",
       "typeChangeRemovesFields": "Das Ändern des Elementtyps entfernt folgendes von diesem Element: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Felder werden entfernt"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Mehrdeutige Zeichen (1, l, I, 0, O, etc.) vermeiden",
     "avoidAmbiguousChars": "Mehrdeutige Zeichen vermeiden",
-    "birthDatePlaceholder": "JJJJ-MM-TT",
     "capitalization": "Groß-/Kleinschreibung",
     "cardInformation": "Karteninformationen",
     "changePasswordComplexity": "Komplexität des Passworts ändern",
@@ -760,7 +777,6 @@
       "folder": "Ordner",
       "folderName": "Ordnername",
       "folderNamePlaceholder": "z. B. Arbeit, Persönlich",
-      "folderNameRequired": "Ordnername ist erforderlich",
       "modal": {
         "folderNamePlaceholder": "Ordnernamen eingeben"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Fehler beim Erstellen eines neuen Elements. Bitte versuchen Sie es erneut (später) oder melden Sie sich ab und wieder an.",
       "createNewAliasTitle": "Neuen Alias erstellen",
-      "createNewCreditCardTitle": "Neue Karte anlegen",
       "createNewLoginTitle": "Neuen Login erstellen",
       "createNewNoteTitle": "Neue Notiz erstellen",
       "creatingNewAliasMessage": "Neuen Alias erstellen...",
-      "namePlaceholderCard": "z. B. Mastercard",
-      "namePlaceholderNote": "z.B. Pass-Informationen",
-      "newAliasButtonText": "+ Neu",
-      "typeCard": "Karte",
-      "typeLogin": "Anmeldedaten"
+      "newAliasButtonText": "+ Neu"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle Elemente endgültig gelöscht",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Tresor erfolgreich synchronisiert",
     "vaultUpToDate": "Tresor ist auf dem neuesten Stand",
     "view": {
-      "cardSection": "Kartendaten",
       "generatedItemDescription": "Nachfolgend kannst Du die für dieses Konto generierten Zugangsdaten ansehen und kopieren. Alle E-Mails, die an die angegebene E-Mail-Adresse gesendet werden, erscheinen automatisch auf dieser Seite.",
       "itemNotFoundError": "Dieses Element existiert nicht mehr (mehr). Bitte versuchen Sie es erneut.",
-      "loginDetailsSection": "Logindaten",
       "passkeyHelpText": "Passkeys werden über die Browser‑Extension oder die mobilen Apps erstellt, wenn eine Website danach fragt. Sie können nicht manuell über die Web‑App erstellt oder bearbeitet werden. Um diesen Passkey zu entfernen, kannst Du ihn von diesem Zugang löschen. Um einen Passkey zu ersetzen oder neu zu erstellen, rufe die entsprechende Webseite auf und folge den dortigen Anweisungen.",
       "storedItemDescription": "Nachfolgend kannst Du die für dieses Konto gespeicherten Zugangsdaten ansehen und kopieren.",
       "viewItemTitle": "Element anzeigen"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Lege die Sprache fest, die bei der Erstellung neuer Identitäten verwendet wird.",
       "appLanguageDescription": "Lege die Sprache für die Anwendung fest.",
       "appLanguageTitle": "Sprache der Anwendung",
-      "autoEmailRefreshLabel": "E-Mail-Übersicht automatisch aktualisieren, wenn neue E-Mails eintreffen",
       "clipboardClearLimitationNote": "Hinweis: Das Löschen der Zwischenablage in der Web-App ist nur möglich, wenn die Registerkarte aktiv ist. Wenn die Registerkarte den Fokus verliert, wird die Zwischenablage gelöscht, wenn sie wieder in den Fokus rückt.",
       "clipboardClearSecondsDescription": "Zwischenablage nach dem Kopieren von Passwörtern oder anderen sensiblen Daten automatisch löschen.",
       "clipboardClearSecondsLabel": "Zwischenablage nach dem Kopieren automatisch löschen",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Lege die Standard-E-Mail-Domain fest, die beim Erstellen neuer Zugangsdaten verwendet wird.",
       "defaultEmailDomainDescriptionNote": "Hinweis: Die von privaten Domains empfangenen E-Mails sind Ende-zu-Ende verschlüsselt und können nur von Dir gelesen werden, während auf öffentlichen Domains erhaltene E-Mails von jedem gelesen werden können, der die empfangende E-Mail-Adresse kennt.",
       "defaultEmailDomainLabel": "Standard-E-Mail-Domain",
       "defaultEmailDomainLearnMore": "Erfahre mehr über den Unterschied",
       "emailSettingsTitle": "E-Mail-Einstellungen",
-      "pageDescription": "Allgemeine AliasVault-Einstellungen anpassen.",
-      "pageTitle": "Allgemeine Einstellungen",
       "privateDomainsDisabledLabel": "Keine privaten E-Mail-Domains konfiguriert",
       "privateDomainsLabel": "Private Domains",
-      "publicDomainsLabel": "Öffentliche Domains"
+      "publicDomainsLabel": "Öffentliche Domains",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Allgemeine Einstellungen",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Weiblich",
         "male": "Männlich",
+        "other": "Other",
         "random": "Zufällig"
       },
       "languageDescription": "Lege die Sprache fest, die bei der Erstellung neuer Identitäten verwendet wird."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Tastaturkürzel",
     "language": "Sprache",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Um die App-Sprache zu ändern, stelle die bevorzugte Sprache für AliasVault in Deinen Geräteeinstellungen ein.",
     "light": "Hell",
     "lock": "Sperren",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Dein Tresor ist derzeit nur über Dein Master-Passwort zugänglich. Wir empfehlen, die Zwei-Faktor-Authentifizierung zu aktivieren, um die Sicherheit Deines Kontos zu erhöhen."
       }
     },
-    "selectLanguage": "Sprache auswählen",
     "serverConfiguration": "Serverkonfiguration",
     "serverUrl": "URL des Servers",
     "serverUrlHint": "Die Adresse deiner selbst gehosteten AliasVault Instanz",
@@ -1615,8 +1628,7 @@
     "useDefault": "Standard verwenden",
     "validation": {
       "apiUrlInvalid": "Bitte gib eine gültige API-URL ein",
-      "serverUrlInvalid": "Bitte gib eine gültige Server-URL ein",
-      "serverUrlRequired": "Server-URL ist erforderlich"
+      "serverUrlInvalid": "Bitte gib eine gültige Server-URL ein"
     },
     "vaultUnlock": "Methode zum Entsperren des Tresors",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Version Deines Tresors:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Das Passwort ist erforderlich",
-    "required": "Dieses Feld ist ein Pflichtfeld",
-    "secretKeyRequired": "Der Geheim-Schlüssel ist erforderlich",
-    "serviceNameRequired": "Name des Dienstes ist erforderlich"
+    "required": "Dieses Feld ist ein Pflichtfeld"
   },
   "vault": {
     "checkingForVaultUpdates": "Prüfe auf Tresor-Änderungen",
