@@ -1,4 +1,4 @@
-import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
+import { ITEM_TYPES, getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { type ItemType } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,18 +22,19 @@ type ItemTypePillProps = {
 };
 
 /**
- * Pill showing the item type; nothing for a type this build does not know.
+ * Pill showing the item type, with its description as a tooltip on the read-only pill; nothing for a type this build does not know.
  */
 export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, isOpen = false }) => {
   const { t } = useTranslation();
-  const titleKey = itemTypeTitleKey(itemType);
-  if (!titleKey) {
+  const info = getItemTypeInfo(itemType);
+  if (!info) {
     return null;
   }
+  const { titleKey, descriptionKey } = info;
 
   if (!onClick) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full">
+      <span title={t(descriptionKey)} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full">
         <span className="shrink-0 text-gray-500 dark:text-gray-400"><ItemTypeIcon itemType={itemType} className="w-3.5 h-3.5" /></span>
         <span className="text-xs font-medium whitespace-nowrap text-gray-700 dark:text-gray-300">{t(titleKey)}</span>
       </span>

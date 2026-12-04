@@ -1,4 +1,4 @@
-import { PRIMARY_ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
+import { PRIMARY_ITEM_TYPES, getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,6 +48,7 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
   const [nameError, setNameError] = useState('');
   const nameInputRef = useRef<HTMLInputElement>(null);
   const folder = folderFromPath(location.pathname);
+  const typeInfo = getItemTypeInfo(itemType);
 
   useEffect(() => {
     const timer = setTimeout(() => nameInputRef.current?.focus(), 50);
@@ -163,7 +164,10 @@ const QuickCreateDialog: React.FC<QuickCreateDialogProps> = ({ initialType, onCl
         </div>
       </div>
 
-      <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">{getPopupTitle()}</h3>
+      <div className="mb-4">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{getPopupTitle()}</h3>
+        {typeInfo && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t(typeInfo.descriptionKey)}</p>}
+      </div>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <FormLabel htmlFor="serviceName">{t('items.itemName')}</FormLabel>

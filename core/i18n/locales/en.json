@@ -646,7 +646,7 @@
     },
     "note": {
       "addNew": "Add new note",
-      "description": "Private text, such as recovery codes or a PIN.",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Note"
     },
     "typeLabel": "Item Type"
