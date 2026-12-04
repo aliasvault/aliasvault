@@ -6,7 +6,7 @@ import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldError
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
-import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
+import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
@@ -63,6 +63,11 @@ import { browser } from '#imports';
 
 // Default item type for new items
 const DEFAULT_ITEM_TYPE: ItemType = ItemTypes.Login;
+
+/**
+ * Whether a new item of the type takes its name from the website the user is on.
+ */
+const autoDetectsName = (type: string): boolean => getItemTypeInfo(type)?.autoDetectName ?? false;
 
 /**
  * Persisted form data type used for JSON serialization.
@@ -130,6 +135,7 @@ const ItemAddEdit: React.FC = () => {
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [suggestedNames, setSuggestedNames] = useState<string[]>([]);
+  const detectedNameRef = useRef('');
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
@@ -316,6 +322,7 @@ const ItemAddEdit: React.FC = () => {
         // Use the service detection hook to get name, URL and alternative name suggestions
         const { serviceName, serviceUrl, suggestedNames: detectedSuggestedNames } = await detectService(itemTitleParam);
         setSuggestedNames(detectedSuggestedNames);
+        detectedNameRef.current = serviceName;
         setEmailDomains(await getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS);
 
         // A new item belongs in the manifest of the folder it starts in, or the personal one outside any folder.
@@ -324,7 +331,7 @@ const ItemAddEdit: React.FC = () => {
         // Create the new item with detected values
         const newItem: Item = {
           Id: crypto.randomUUID(),
-          Name: serviceName,
+          Name: autoDetectsName(effectiveType) ? serviceName : '',
           ItemType: effectiveType,
           FolderId: folderIdParam || null,
           ManifestId: startManifestId,
@@ -984,9 +991,21 @@ const ItemAddEdit: React.FC = () => {
      */
     setIsLoginEmailInEmailMode(newType === ItemTypes.Login);
 
+    // A new item drops the name detected from the website for a type that does not take one, and gets it back when switched to one that does.
+    let name = item.Name;
+    const detectedName = detectedNameRef.current;
+    if (!isEditMode && detectedName) {
+      if (!autoDetectsName(newType) && name === detectedName) {
+        name = '';
+      } else if (autoDetectsName(newType) && !name) {
+        name = detectedName;
+      }
+    }
+
     setItem({
       ...item,
       ItemType: newType,
+      Name: name,
       Fields: isEditMode ? item.Fields : []
     });
 
@@ -1340,7 +1359,7 @@ const ItemAddEdit: React.FC = () => {
               onFetchFromWebsite={() => void fetchLogoFromWebsite()}
             />
           }
-          suggestions={isEditMode ? [] : suggestedNames.filter(name => name && name !== item.Name).slice(0, 3)}
+          suggestions={isEditMode || !autoDetectsName(item.ItemType) ? [] : suggestedNames.filter(name => name && name !== item.Name).slice(0, 3)}
         />
         {/* Primary fields (like URL) shown below name */}
         {primaryFields.map(field => (
