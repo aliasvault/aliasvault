@@ -1198,6 +1198,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     },
     sectionHeader: {
       alignItems: 'center',
+      flex: 1,
       flexDirection: 'row',
       justifyContent: 'space-between',
     },
