@@ -114,7 +114,7 @@ const Settings: React.FC = () => {
   const general: SettingsGroup = {
     title: t('settings.groups.general'),
     rows: [
-      { to: '/settings/general', label: t('settings.general.pageTitle'), description: t('settings.general.pageDescription'), icon: 'general' },
+      { to: '/settings/language-region', label: t('settings.languageAndRegion'), description: t('settings.languageAndRegionDescription'), icon: 'language' },
       { to: '/settings/apps', label: t('settings.apps.pageTitle'), description: t('settings.apps.pageDescription'), icon: 'apps' },
     ],
   };

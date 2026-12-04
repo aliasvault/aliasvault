@@ -4,7 +4,7 @@ import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { deleteEmails } from '@aliasvault/client/email/EmailDeletion';
 import { getPlatform } from '@aliasvault/client/platform';
 import { hasUnsyncedUserChanges } from '@aliasvault/client/sync/VaultDirtyState';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
@@ -93,7 +93,6 @@ const EmailsHome: React.FC = () => {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const knownEmailIds = useRef<Set<number>>(new Set());
   const isPageVisible = useRef(true);
-  const autoRefreshEnabled = useMemo(() => (dbContext.sqliteClient?.settings.getSetting('AutoEmailRefresh', 'True') ?? 'True').toLowerCase() === 'true', [dbContext.sqliteClient]);
 
   const hasMoreEmails = totalRecords > emailList.length;
   const selection = useListSelection(emailList, emailIdOf, emailKey);
@@ -234,7 +233,7 @@ const EmailsHome: React.FC = () => {
    * Check for new emails without disrupting the current view.
    */
   const checkForNewEmails = useCallback(async (): Promise<void> => {
-    if (!isPageVisible.current || !autoRefreshEnabled || currentPage !== 1 || noEmailClaims || dbContext.getIsOffline()) {
+    if (!isPageVisible.current || currentPage !== 1 || noEmailClaims || dbContext.getIsOffline()) {
       return;
     }
     const result = await loadEmailsFromServer(1, 5);
@@ -253,15 +252,12 @@ const EmailsHome: React.FC = () => {
     setTimeout(() => {
       setNewEmailIds(ids => new Set([...ids].filter(id => !arrivedIds.includes(id))));
     }, NEW_EMAIL_INDICATOR_MS);
-  }, [autoRefreshEnabled, currentPage, noEmailClaims, dbContext, loadEmailsFromServer]);
+  }, [currentPage, noEmailClaims, dbContext, loadEmailsFromServer]);
 
   /**
    * Poll while the tab is visible.
    */
   useEffect(() => {
-    if (!autoRefreshEnabled) {
-      return;
-    }
     const interval = setInterval(() => void checkForNewEmails(), ACTIVE_TAB_REFRESH_INTERVAL_MS);
     /**
      * Track tab visibility and refresh right away when it comes back.
@@ -277,7 +273,7 @@ const EmailsHome: React.FC = () => {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [autoRefreshEnabled, checkForNewEmails]);
+  }, [checkForNewEmails]);
 
   /**
    * Load the next page (desktop layout).
@@ -469,7 +465,7 @@ const EmailsHome: React.FC = () => {
         description={t('emails.home.pageDescription')}
         customActions={(
           <>
-            {autoRefreshEnabled && currentPage === 1 && (
+            {currentPage === 1 && (
               <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
             )}
             {(emailList.length > 0 || selection.isActive) && (

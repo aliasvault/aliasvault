@@ -51,7 +51,6 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [email, setEmail] = useState<EmailViewModel | null>(null);
   const isPageVisible = useRef(true);
-  const autoRefreshEnabled = (dbContext.sqliteClient?.settings.getSetting('AutoEmailRefresh', 'True') ?? 'True').toLowerCase() === 'true';
   const isSpamOk = domains.isSpamOkDomain(emailAddress);
   const isAliasVault = domains.isAliasVaultDomain(emailAddress);
   const showComponent = domains.isLoaded && (isSpamOk || isAliasVault);
@@ -126,7 +125,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
      * Start polling.
      */
     const startPolling = (): void => {
-      if (timer === null && autoRefreshEnabled) {
+      if (timer === null) {
         timer = setInterval(() => void loadRecentEmails(), ACTIVE_TAB_REFRESH_INTERVAL_MS);
       }
     };
@@ -162,7 +161,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
       document.removeEventListener('visibilitychange', onVisibilityChange);
       stopPolling();
     };
-  }, [autoRefreshEnabled, loadRecentEmails, showComponent]);
+  }, [loadRecentEmails, showComponent]);
 
   /**
    * Open an email in the modal. The shell renders first with skeletons so it paints before the email is fetched.
@@ -225,9 +224,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
             <SectionTitle>{t('common.email')}</SectionTitle>
           </div>
           <div className="flex justify-end items-center space-x-2">
-            {autoRefreshEnabled && (
-              <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
-            )}
+            <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
             <button id="recent-email-refresh" onClick={() => void manualRefresh()} type="button" className="text-gray-500 border border-gray-300 hover:bg-gray-100 hover:text-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-200 font-medium rounded-full text-sm p-2 text-center inline-flex items-center dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200 dark:focus:ring-gray-700">
               <Icon name="refresh" className="w-4 h-4" strokeWidth={2.5} />
             </button>

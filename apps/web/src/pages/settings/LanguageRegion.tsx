@@ -1,5 +1,5 @@
-import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getTimeZoneOptions, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { DateFormats, TimeFormats, dateFormatExample, formatTime, getTimeZoneOptions, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
@@ -21,17 +21,16 @@ import type SqliteClient from '@aliasvault/client/database/SqliteClient';
 const EXAMPLE_TIME = new Date(Date.UTC(2000, 0, 1, 14, 30));
 
 /**
- * The general settings page.
+ * The language and region settings page: the app language, and how dates and times are shown.
  */
-const GeneralSettings: React.FC = () => {
+const LanguageRegionSettings: React.FC = () => {
   const { t, i18n } = useTranslation();
   const dbContext = useDb();
   const { executeVaultMutationInBackground } = useVaultMutate();
   const { format, automatic, settings: dateTimeSettings, refresh: refreshDisplayFormat } = useDisplayFormatSettings();
 
-  usePageTitle(t('settings.general.pageTitle'));
+  usePageTitle(t('settings.languageAndRegion'));
 
-  const [autoEmailRefresh, setAutoEmailRefresh] = useState(true);
   const [appLanguage, setAppLanguage] = useState(i18n.language);
 
   /**
@@ -57,21 +56,12 @@ const GeneralSettings: React.FC = () => {
     });
   };
 
-  const today = new Date();
-  const datePlaceholder = t('common.datePlaceholder');
   const timeZones = useMemo(() => getTimeZoneOptions(dateTimeSettings.timeZone), [dateTimeSettings.timeZone]);
 
   /**
    * The example time of a time format.
    */
   const exampleTime = (timeFormat: DisplayFormat['timeFormat']): string => formatTime(EXAMPLE_TIME, { ...format, timeFormat, timeZone: 'UTC' });
-
-  useEffect(() => {
-    const client = dbContext.sqliteClient;
-    if (client) {
-      setAutoEmailRefresh(client.settings.getSetting('AutoEmailRefresh', 'True').toLowerCase() === 'true');
-    }
-  }, [dbContext.sqliteClient]);
 
   /**
    * Switch the UI language, remembered in the vault and locally.
@@ -84,7 +74,7 @@ const GeneralSettings: React.FC = () => {
 
   return (
     <>
-      <SettingsPageHeader icon="general" title={t('settings.general.pageTitle')} description={t('settings.general.pageDescription')} />
+      <SettingsPageHeader icon="language" title={t('settings.languageAndRegion')} description={t('settings.languageAndRegionDescription')} />
 
       <PageContent>
         <Card>
@@ -106,8 +96,8 @@ const GeneralSettings: React.FC = () => {
           <div>
             <FormLabel htmlFor="dateFormat">{t('settings.general.dateFormatLabel')}</FormLabel>
             <Select id="dateFormat" value={dateTimeSettings.dateFormat} onChange={e => updateDisplayFormat(settings => settings.setDateFormat(isDateFormat(e.target.value) ? e.target.value : ''))}>
-              <option value="">{t('common.automatic')} ({formatDate(today, { ...format, dateFormat: automatic.dateFormat })})</option>
-              {Object.values(DateFormats).map(dateFormat => <option key={dateFormat} value={dateFormat}>{formatDatePlaceholder(dateFormat, datePlaceholder)} ({formatDate(today, { ...format, dateFormat })})</option>)}
+              <option value="">{t('common.automatic')} ({dateFormatExample(automatic.dateFormat)})</option>
+              {Object.values(DateFormats).map(dateFormat => <option key={dateFormat} value={dateFormat}>{dateFormatExample(dateFormat)}</option>)}
             </Select>
           </div>
           <div>
@@ -126,19 +116,9 @@ const GeneralSettings: React.FC = () => {
           </div>
         </Card>
 
-        <Card>
-          <SectionTitle className="mb-4">{t('settings.general.emailSettingsTitle')}</SectionTitle>
-          <div className="flex items-center">
-            <input id="autoEmailRefresh" type="checkbox" checked={autoEmailRefresh} onChange={(e) => {
-              setAutoEmailRefresh(e.target.checked);
-              void updateSetting('AutoEmailRefresh', e.target.checked ? 'True' : 'False');
-            }} className="w-4 h-4 text-primary-600 bg-gray-100 border-gray-300 rounded focus:ring-primary-500 dark:focus:ring-primary-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600" />
-            <label htmlFor="autoEmailRefresh" className="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">{t('settings.general.autoEmailRefreshLabel')}</label>
-          </div>
-        </Card>
       </PageContent>
     </>
   );
 };
 
-export default GeneralSettings;
+export default LanguageRegionSettings;

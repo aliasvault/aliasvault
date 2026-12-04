@@ -1,8 +1,9 @@
-import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { DateFormats, TimeFormats, dateFormatExample, formatTime, isDateFormat, isTimeFormat, type DisplayFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { getLanguageInfo } from '@aliasvault/i18n/languages';
 import { useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import ContextMenu from 'react-native-context-menu-view';
 
 import type SqliteClient from '@/utils/SqliteClient';
@@ -15,6 +16,7 @@ import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
+import { useDialog } from '@/context/DialogContext';
 import { useDisplayFormatSettings } from '@/context/DisplayFormatContext';
 
 /** The time shown as the example of each time format: 14:30 UTC, shown in UTC. */
@@ -24,11 +26,13 @@ const EXAMPLE_TIME = new Date(Date.UTC(2000, 0, 1, 14, 30));
 type Choice = { value: string; title: string };
 
 /**
- * Date and time settings: the date format, time format and timezone of every date the apps show.
+ * Language and region settings: the app language, which follows the device, and the date format, time format and timezone
+ * of every date the apps show.
  */
-export default function DateTimeSettingsScreen(): React.ReactNode {
+export default function LanguageRegionSettingsScreen(): React.ReactNode {
   const colors = useColors();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { showAlert, showConfirm } = useDialog();
   const router = useRouter();
   const dbContext = useDb();
   const { executeVaultMutation } = useVaultMutate();
@@ -46,8 +50,18 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
     await refresh();
   }, [dbContext.sqliteClient, executeVaultMutation, refresh]);
 
-  const today = new Date();
-  const datePlaceholder = t('common.datePlaceholder');
+  /**
+   * Explain that the app follows the device language and offer to open the device settings to change it.
+   */
+  const openLanguageSettings = (): void => {
+    showConfirm(t('settings.language'), t('settings.languageSystemMessage'), t('settings.openSettings'), async (): Promise<void> => {
+      try {
+        await (Platform.OS === 'ios' ? Linking.openURL('app-settings:') : Linking.openSettings());
+      } catch {
+        showAlert(t('common.error'), t('settings.languageSystemMessage'));
+      }
+    }, { cancelText: t('common.cancel') });
+  };
 
   /**
    * The example time of a time format.
@@ -55,8 +69,8 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
   const exampleTime = (timeFormat: DisplayFormat['timeFormat']): string => formatTime(EXAMPLE_TIME, { ...format, timeFormat, timeZone: 'UTC' });
 
   const dateChoices: Choice[] = [
-    { value: '', title: `${t('common.automatic')} (${formatDate(today, { ...format, dateFormat: automatic.dateFormat })})` },
-    ...Object.values(DateFormats).map(dateFormat => ({ value: dateFormat, title: `${formatDatePlaceholder(dateFormat, datePlaceholder)} (${formatDate(today, { ...format, dateFormat })})` })),
+    { value: '', title: `${t('common.automatic')} (${dateFormatExample(automatic.dateFormat)})` },
+    ...Object.values(DateFormats).map(dateFormat => ({ value: dateFormat, title: dateFormatExample(dateFormat) })),
   ];
   const timeChoices: Choice[] = [
     { value: '', title: `${t('common.automatic')} (${exampleTime(automatic.timeFormat)})` },
@@ -65,10 +79,11 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
   const timeZoneTitle = settings.timeZone ? settings.timeZone : `${t('common.automatic')} (${automatic.timeZone})`;
 
   const styles = StyleSheet.create({
-    headerText: {
+    descriptionText: {
       color: colors.textMuted,
-      fontSize: 13,
-      marginBottom: 16,
+      fontSize: 14,
+      lineHeight: 20,
+      marginBottom: 8,
     },
     row: {
       alignItems: 'center',
@@ -81,6 +96,9 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
       color: colors.text,
       fontSize: 16,
     },
+    rowLabelFill: {
+      flex: 1,
+    },
     rowValue: {
       color: colors.textMuted,
       flex: 1,
@@ -91,6 +109,16 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
       backgroundColor: colors.accentBackground,
       borderRadius: 10,
       overflow: 'hidden',
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: 18,
+      fontWeight: '600',
+      marginBottom: 8,
+      marginTop: 24,
+    },
+    sectionTitleFirst: {
+      marginTop: 0,
     },
     separator: {
       backgroundColor: colors.accentBorder,
@@ -118,7 +146,17 @@ export default function DateTimeSettingsScreen(): React.ReactNode {
   return (
     <ThemedContainer>
       <ThemedScrollView>
-        <ThemedText style={styles.headerText}>{t('settings.general.dateTimeDescription')}</ThemedText>
+        <ThemedText style={[styles.sectionTitle, styles.sectionTitleFirst]}>{t('settings.language')}</ThemedText>
+        <ThemedText style={styles.descriptionText}>{t('settings.general.appLanguageDescription')}</ThemedText>
+        <View style={styles.section}>
+          <TouchableOpacity style={styles.row} onPress={openLanguageSettings} accessibilityRole="button" accessibilityLabel={t('settings.language')} testID="language-link">
+            <ThemedText style={[styles.rowLabel, styles.rowLabelFill]} numberOfLines={1}>{getLanguageInfo(i18n.language).label}</ThemedText>
+            <UiIcon name="chevron-right" size={16} color={colors.textMuted} />
+          </TouchableOpacity>
+        </View>
+
+        <ThemedText style={styles.sectionTitle}>{t('settings.general.dateTimeTitle')}</ThemedText>
+        <ThemedText style={styles.descriptionText}>{t('settings.general.dateTimeDescription')}</ThemedText>
         <View style={styles.section}>
           {renderDropdown(t('settings.general.dateFormatLabel'), dateChoices, settings.dateFormat, value => void save(client => client.settings.setDateFormat(isDateFormat(value) ? value : '')), 'date-format-select')}
           <View style={styles.separator} />

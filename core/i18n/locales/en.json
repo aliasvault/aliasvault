@@ -1304,7 +1304,6 @@
       "aliasGenerationLanguageDescription": "Set the default language that will be used when generating new identities.",
       "appLanguageDescription": "Set the language for the application interface.",
       "appLanguageTitle": "Application Language",
-      "autoEmailRefreshLabel": "Auto refresh emails content when new ones arrive",
       "clipboardClearLimitationNote": "Note: clearing the clipboard in the web app is only possible when the tab is active. If the tab loses focus, the clipboard will be cleared when it comes back into focus.",
       "clipboardClearSecondsDescription": "Automatically clear clipboard contents after copying passwords or other sensitive data.",
       "clipboardClearSecondsLabel": "Auto-clear clipboard after copying",
@@ -1316,8 +1315,6 @@
       "defaultEmailDomainLabel": "Default email domain",
       "defaultEmailDomainLearnMore": "Learn more about the difference",
       "emailSettingsTitle": "Email Settings",
-      "pageDescription": "Configure general AliasVault settings.",
-      "pageTitle": "General settings",
       "privateDomainsDisabledLabel": "No private email domains configured",
       "privateDomainsLabel": "Private Domains",
       "publicDomainsLabel": "Public Domains",
@@ -1363,6 +1360,8 @@
     },
     "keyboardShortcuts": "Keyboard Shortcuts",
     "language": "Language",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "To change the app language, configure the preferred language for AliasVault in your device settings.",
     "light": "Light",
     "lock": "Lock",
@@ -1569,7 +1568,6 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Select Language",
     "serverConfiguration": "Server Configuration",
     "serverUrl": "Server URL",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",

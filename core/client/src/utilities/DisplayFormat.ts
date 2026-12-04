@@ -263,6 +263,14 @@ export function formatDate(date: Date, format: DisplayFormat): string {
 }
 
 /**
+ * 31 December of this year written in a date format, the example a date format choice shows; with the day above 12, no two
+ * formats look alike.
+ */
+export function dateFormatExample(dateFormat: DateFormat, now: Date = new Date()): string {
+  return writeDate(String(now.getFullYear()).padStart(4, '0'), '12', '31', dateFormat);
+}
+
+/**
  * The day and month of a moment without the year, in the order and separator of the user's date format.
  */
 export function formatDayMonth(date: Date, format: DisplayFormat): string {

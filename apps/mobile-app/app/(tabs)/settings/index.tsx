@@ -3,7 +3,7 @@ import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useFocusEffect, useNavigation, type Href } from 'expo-router';
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { StyleSheet, View, Animated, Platform, Linking, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, View, Animated, Platform, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppUnlockUtility } from '@/utils/AppUnlockUtility';
@@ -28,7 +28,6 @@ import { TwoPaneRoot } from '@/components/ui/TwoPaneLayout';
 import { UsernameDisplay } from '@/components/ui/UsernameDisplay';
 import { useApp } from '@/context/AppContext';
 import { useCapabilities } from '@/context/CapabilityContext';
-import { useDialog } from '@/context/DialogContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 /**
@@ -37,7 +36,6 @@ import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 export function SettingsScreen() : React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
-  const { showAlert, showConfirm } = useDialog();
   const { shouldShowAutofillReminder } = useApp();
   const { getAutoLockTimeout } = useApp();
   const hasCapability = useCapabilities();
@@ -209,48 +207,6 @@ export function SettingsScreen() : React.ReactNode {
     navigate(() => router.openDetail('/(tabs)/settings/about'));
   };
 
-  /**
-   * Handle the language settings press.
-   */
-  const handleLanguagePress = (): void => {
-    const isIOS = Platform.OS === 'ios';
-
-    showConfirm(
-      t('settings.language'),
-      t('settings.languageSystemMessage'),
-      t('settings.openSettings'),
-      async (): Promise<void> => {
-        if (isIOS) {
-          // Open iOS Settings app
-          await Linking.openURL('app-settings:');
-        } else {
-          // Fallback to general locale settings
-          try {
-            await Linking.openSettings();
-            return;
-          } catch (error) {
-            console.warn('Failed to open general locale settings:', error);
-          }
-
-          // Fallback to general settings
-          try {
-            await Linking.openSettings();
-            return;
-          } catch (error) {
-            console.warn('Failed to open general settings:', error);
-          }
-
-          // Final fallback - show manual instructions
-          showAlert(
-            t('common.error') ?? 'Error',
-            'Unable to open device settings. Please manually navigate to the app settings and change the language.'
-          );
-        }
-      },
-      { cancelText: t('common.cancel') }
-    );
-  };
-
   const styles = StyleSheet.create({
     accountSection: {
       backgroundColor: colors.accentBackground,
@@ -396,9 +352,7 @@ export function SettingsScreen() : React.ReactNode {
 
         <ThemedText style={styles.groupTitle}>{t('settings.groups.general')}</ThemedText>
         <View style={styles.groupSection}>
-          <SettingsRow icon={SETTINGS_ICONS.language} label={t('settings.language')} onPress={handleLanguagePress} />
-          <View style={styles.separator} />
-          <SettingsRow testID="date-time-settings-link" icon={SETTINGS_ICONS.dateTime} label={t('settings.general.dateTimeTitle')} {...rowProps('/(tabs)/settings/date-time')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/date-time'))} />
+          <SettingsRow testID="language-region-settings-link" icon={SETTINGS_ICONS.language} label={t('settings.languageAndRegion')} {...rowProps('/(tabs)/settings/language-region')} onPress={() => navigate(() => router.openDetail('/(tabs)/settings/language-region'))} />
           <View style={styles.separator} />
           <SettingsRow testID="advanced-settings-link" icon={SETTINGS_ICONS.advanced} label={t('settings.advancedOptions')} {...rowProps('/(tabs)/settings/advanced')} onPress={handleAdvancedPress} />
           <View style={styles.separator} />

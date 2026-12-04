@@ -61,7 +61,7 @@ test.describe('50. Settings', () => {
     await test.step('switch to Dutch', async () => {
       await page.locator('#userMenuButton').click();
       await page.locator('#userMenu').getByRole('link', { name: 'Settings', exact: true }).click();
-      await page.getByRole('main').getByRole('link', { name: 'General settings' }).click();
+      await page.getByRole('main').getByRole('link', { name: 'Language and region' }).click();
       await page.locator('#appLanguage').selectOption('nl');
       await expect(emailsLink('E-mails')).toBeVisible();
     });
@@ -72,7 +72,7 @@ test.describe('50. Settings', () => {
       await expect(page.getByRole('button', { name: 'Ontgrendelen', exact: true })).toBeVisible();
       await page.locator('#password').fill(testUser.password);
       await page.getByRole('button', { name: 'Ontgrendelen', exact: true }).click();
-      await expect(page).toHaveURL(/\/settings\/general$/);
+      await expect(page).toHaveURL(/\/settings\/language-region$/);
       await expect(emailsLink('E-mails')).toBeVisible();
     });
 
