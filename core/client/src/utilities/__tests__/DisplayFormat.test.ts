@@ -70,7 +70,7 @@ describe('formatting moments', () => {
 describe('formatDateValue', () => {
   it('writes a stored calendar date without a timezone shift', () => {
     expect(formatDateValue('1976-07-20', AMSTERDAM)).toBe('20-07-1976');
-    expect(formatDateValue('1976-07-20 00:00:00', { dateFormat: DateFormats.MonthDayYearSlash })).toBe('07/20/1976');
+    expect(formatDateValue('1976-07-20', { dateFormat: DateFormats.MonthDayYearSlash })).toBe('07/20/1976');
     expect(formatDateValue('sometime in July', AMSTERDAM)).toBe('sometime in July');
   });
 
@@ -81,10 +81,9 @@ describe('formatDateValue', () => {
 });
 
 describe('normalizeDateValue', () => {
-  it('keeps a stored date and drops a time after it', () => {
+  it('keeps a stored date in every date format', () => {
     expect(normalizeDateValue('1990-03-05', DateFormats.MonthDayYearSlash)).toBe('1990-03-05');
-    expect(normalizeDateValue('1990-03-05 00:00:00', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
-    expect(normalizeDateValue('1990-03-05T00:00:00Z', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
+    expect(normalizeDateValue(' 1990-03-05 ', DateFormats.DayMonthYearDash)).toBe('1990-03-05');
   });
 
   it('reads other text in the date format, never month first unless the format is', () => {
@@ -97,7 +96,8 @@ describe('normalizeDateValue', () => {
     expect(normalizeDateValue('', DateFormats.DayMonthYearDash)).toBe('');
     expect(normalizeDateValue('  ', DateFormats.DayMonthYearDash)).toBe('');
     expect(normalizeDateValue(undefined, DateFormats.DayMonthYearDash)).toBe('');
-    expect(normalizeDateValue('0001-01-01 00:00:00', DateFormats.DayMonthYearDash)).toBe('');
+    expect(normalizeDateValue('1990-03-05 00:00:00', DateFormats.DayMonthYearDash)).toBeNull();
+    expect(normalizeDateValue('0001-01-01', DateFormats.DayMonthYearDash)).toBeNull();
     expect(normalizeDateValue('March 1990', DateFormats.DayMonthYearDash)).toBeNull();
     expect(normalizeDateValue('1990', DateFormats.DayMonthYearDash)).toBeNull();
     expect(normalizeDateValue('15/03/1990', DateFormats.MonthDayYearSlash)).toBeNull();
@@ -159,7 +159,6 @@ describe('date typing', () => {
 describe('splitIsoDate', () => {
   it('splits a stored date, without leading zeros on month and day', () => {
     expect(splitIsoDate('1985-03-04')).toEqual({ year: '1985', month: '3', day: '4' });
-    expect(splitIsoDate('1985-03-04 00:00:00')).toEqual({ year: '1985', month: '3', day: '4' });
   });
 
   it('returns empty parts for no date', () => {
@@ -172,6 +171,7 @@ describe('splitIsoDate', () => {
     expect(splitIsoDate('03/04/1990')).toEqual({ year: '', month: '', day: '' });
     expect(splitIsoDate('1990-02-30')).toEqual({ year: '', month: '', day: '' });
     expect(splitIsoDate('1990-03-05abc')).toEqual({ year: '', month: '', day: '' });
+    expect(splitIsoDate('1990-03-05 00:00:00')).toEqual({ year: '', month: '', day: '' });
   });
 });
 

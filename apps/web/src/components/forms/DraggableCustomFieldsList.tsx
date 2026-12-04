@@ -1,3 +1,4 @@
+import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { FieldTypes } from '@aliasvault/models/vault';
 import React, { useRef, useState } from 'react';
 
@@ -11,6 +12,7 @@ import type { FieldEdit } from '@/models/ItemEdit';
 
 type DraggableCustomFieldsListProps = {
   customFields: FieldEdit[];
+  fieldErrors: FieldErrors;
   onReorder: (reordered: FieldEdit[]) => void;
   onValueChange: (fieldKey: string, value: string) => void;
   onFieldUpdate: (fieldKey: string, label: string, fieldType: string) => void;
@@ -25,7 +27,7 @@ const DRAGGED_STYLE: React.CSSProperties = { height: 0, margin: 0, overflow: 'hi
 /**
  * The custom fields of an item, reorderable by dragging their label row.
  */
-const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ customFields, onReorder, onValueChange, onFieldUpdate, onDelete }) => {
+const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ customFields, fieldErrors, onReorder, onValueChange, onFieldUpdate, onDelete }) => {
   const [editingField, setEditingField] = useState<FieldEdit | null>(null);
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
@@ -123,7 +125,7 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
                 ) : field.FieldType === FieldTypes.Password ? (
                   <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons />
                 ) : field.FieldType === FieldTypes.Date ? (
-                  <EditDateFormRow id={inputId} label="" value={field.Value} onChange={next => onValueChange(field.FieldKey, next)} />
+                  <EditDateFormRow id={inputId} label="" value={field.Value} onChange={next => onValueChange(field.FieldKey, next)} error={fieldErrorMessage(fieldErrors, field.FieldKey, field.Value)} />
                 ) : field.IsHidden || field.FieldType === FieldTypes.Hidden ? (
                   <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons={false} />
                 ) : (

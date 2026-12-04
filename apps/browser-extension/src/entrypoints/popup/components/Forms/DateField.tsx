@@ -10,18 +10,18 @@ type DateFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  error?: string;
 };
 
 /**
  * Date input in the user's date format with a calendar picker.
  */
-const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange }) => {
+const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange, error }) => {
   const { t } = useTranslation();
   const format = useDisplayFormat();
   const pickerRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [emitted, setEmitted] = useState(value);
-  const [focused, setFocused] = useState(false);
 
   // A value set from outside (such as a regenerated alias) replaces what was typed.
   if (value !== emitted) {
@@ -62,7 +62,6 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange }) => 
    * Show a valid typed date in the date format once the field is left.
    */
   const handleBlur = (): void => {
-    setFocused(false);
     if (isoValue !== null) {
       setTyped(null);
     }
@@ -87,7 +86,6 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange }) => 
     picker.focus();
   };
 
-  const showError = isoValue === null && !focused;
   const today = formatDate(new Date(), { ...format, dateFormat: DateFormats.YearMonthDayDash });
 
   return (
@@ -99,13 +97,12 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange }) => 
           id={id}
           value={typed ?? formatDateValue(value, format)}
           onChange={e => handleTyping(e.target.value)}
-          onFocus={() => setFocused(true)}
           onBlur={handleBlur}
           placeholder={placeholder}
           inputMode="numeric"
           autoComplete="off"
-          aria-invalid={showError}
-          className={`block text-sm w-full rounded-lg shadow-sm border ${showError ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} text-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 py-2 pl-3 pr-10`}
+          aria-invalid={Boolean(error)}
+          className={`block text-sm w-full rounded-lg shadow-sm border ${error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} text-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 py-2 pl-3 pr-10`}
         />
         <input
           ref={pickerRef}
@@ -127,7 +124,7 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange }) => 
           <Icon name="calendar" className="w-4 h-4" />
         </button>
       </div>
-      {showError && <p className="mt-1 text-sm text-red-500">{t('validation.invalidDate', { format: placeholder })}</p>}
+      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
     </div>
   );
 };

@@ -16,6 +16,7 @@ type DateFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  error?: string;
   testID?: string;
 };
 
@@ -44,7 +45,7 @@ const defaultDate = (): Date => {
 /**
  * Date input typed in the user's date format.
  */
-export function DateField({ label, value, onChange, testID }: DateFieldProps): React.ReactNode {
+export function DateField({ label, value, onChange, error, testID }: DateFieldProps): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
   const colorScheme = useColorScheme();
@@ -53,7 +54,6 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
   const current = toDate(isoValue);
   const [typed, setTyped] = useState<string | null>(null);
   const [emitted, setEmitted] = useState(value);
-  const [focused, setFocused] = useState(false);
   const [pendingDate, setPendingDate] = useState<Date | null>(null);
 
   // A value set from outside (such as a regenerated identity) replaces what was typed.
@@ -64,7 +64,6 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
 
   const placeholder = formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder'));
   const accessibilityLabel = label || t('itemTypes.fieldTypes.date');
-  const showError = isoValue === null && !focused;
 
   /**
    * Emit a new value and remember it, so it is not mistaken for a change from outside.
@@ -87,7 +86,6 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
    * Show a valid typed date in the date format once the field is left.
    */
   const handleBlur = (): void => {
-    setFocused(false);
     if (isoValue !== null) {
       setTyped(null);
     }
@@ -200,12 +198,11 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
   return (
     <View style={styles.container}>
       {label ? <ThemedText style={styles.label}>{label}</ThemedText> : null}
-      <View style={[styles.box, showError ? styles.boxError : null]}>
+      <View style={[styles.box, error ? styles.boxError : null]}>
         <TextInput
           style={styles.input}
           value={typed ?? formatDateValue(value, displayFormat)}
           onChangeText={handleTyping}
-          onFocus={() => setFocused(true)}
           onBlur={handleBlur}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
@@ -220,7 +217,7 @@ export function DateField({ label, value, onChange, testID }: DateFieldProps): R
           <UiIcon name="calendar" size={20} color={colors.primary} />
         </TouchableHighlight>
       </View>
-      {showError && <ThemedText style={styles.errorText}>{t('validation.invalidDate', { format: placeholder })}</ThemedText>}
+      {error ? <ThemedText style={styles.errorText}>{error}</ThemedText> : null}
       {Platform.OS === 'ios' && (
         <Modal visible={pendingDate !== null} transparent animationType="slide" onRequestClose={() => setPendingDate(null)}>
           <ModalBackdrop />

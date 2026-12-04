@@ -1,12 +1,12 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { formatDatePlaceholder, normalizeDateValue } from '@aliasvault/client/utilities/DisplayFormat';
 import { ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import * as Haptics from 'expo-haptics';
@@ -96,6 +96,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
   const [isSaveDisabled, setIsSaveDisabled] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [attachments, setAttachments] = useState<Omit<Attachment, 'Blob'>[]>([]);
   const [originalAttachmentIds, setOriginalAttachmentIds] = useState<string[]>([]);
   const attachmentBlobsRef = useRef(new Map<string, Uint8Array>());
@@ -751,15 +752,16 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       return;
     }
 
-    // Leave the focused field, so a date field with no valid date shows its error.
     Keyboard.dismiss();
-    const dateFieldKeys = [...applicableSystemFields.filter(field => field.FieldType === FieldTypes.Date).map(field => field.FieldKey), ...customFields.filter(field => field.fieldType === FieldTypes.Date).map(field => field.tempId)];
-    const hasInvalidDate = dateFieldKeys.some(key => {
-      const value = fieldValues[key];
-      return typeof value === 'string' && normalizeDateValue(value, displayFormat.dateFormat) === null;
-    });
-    if (hasInvalidDate) {
-      toast.error(t('validation.invalidDate', { format: formatDatePlaceholder(displayFormat.dateFormat, t('items.birthDatePlaceholder')) }));
+    const formFields = [
+      ...applicableSystemFields.map(field => ({ key: field.FieldKey, fieldType: field.FieldType, value: fieldValues[field.FieldKey] })),
+      ...customFields.map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
+    ];
+    const errors = validateFields(formFields, displayFormat.dateFormat, t);
+    setFieldErrors(errors);
+    const firstError = Object.values(errors)[0];
+    if (firstError) {
+      toast.error(firstError.message);
       return;
     }
 
@@ -769,9 +771,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     const fields: ItemField[] = [];
 
     applicableSystemFields.forEach(systemField => {
-      const formValue = fieldValues[systemField.FieldKey];
-      // Date fields are stored as YYYY-MM-DD; checked above to hold a valid date.
-      const value = systemField.FieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
+      const value = normalizeFieldValue(systemField.FieldType, fieldValues[systemField.FieldKey], displayFormat.dateFormat);
 
       // Only include fields with non-empty values
       if (value && (Array.isArray(value) ? value.length > 0 : value.toString().trim() !== '')) {
@@ -790,8 +790,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
 
     // Add custom fields - always persist even if empty (only deleted when explicitly removed)
     customFields.forEach(customField => {
-      const formValue = fieldValues[customField.tempId] || '';
-      const value = customField.fieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
+      const value = normalizeFieldValue(customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
 
       fields.push({
         FieldKey: customField.tempId,
@@ -1012,7 +1011,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
 
     switch (fieldType) {
       case FieldTypes.Date:
-        return <DateField label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} testID={testID} />;
+        return <DateField label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)} testID={testID} />;
 
       case FieldTypes.Password:
         return (
@@ -1116,7 +1115,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
           />
         );
     }
-  }, [fieldValues, handleFieldChange, isPasswordVisible, isEditMode, aliasFieldsShownByDefault, generateRandomUsername, handleGenerateAliasEmail, handleGenerateRandomEmail, t, getFieldTestId, item?.ItemType, emailDomains, passwordSettings]);
+  }, [fieldValues, fieldErrors, handleFieldChange, isPasswordVisible, isEditMode, aliasFieldsShownByDefault, generateRandomUsername, handleGenerateAliasEmail, handleGenerateRandomEmail, t, getFieldTestId, item?.ItemType, emailDomains, passwordSettings]);
 
   const styles = StyleSheet.create({
     container: {
@@ -1523,6 +1522,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                 <DraggableCustomFieldsList
                   customFields={customFields}
                   fieldValues={fieldValues}
+                  fieldErrors={fieldErrors}
                   onFieldsReorder={handleCustomFieldsReorder}
                   onFieldValueChange={(tempId, value) => handleFieldChange(tempId, value)}
                   onFieldUpdate={handleUpdateCustomField}
