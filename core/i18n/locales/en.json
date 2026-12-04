@@ -1757,6 +1757,7 @@
     "yourVault": "Your vault version:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
     "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Password is required",
     "required": "This field is required",
