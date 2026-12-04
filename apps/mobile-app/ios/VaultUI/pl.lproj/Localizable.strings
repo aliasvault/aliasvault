@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Utwórz klucz dostępu";
 "passkey" = "Klucz dostępu";
 "passkeys" = "Klucze dostępu";
-"credentials" = "Dane logowania";
+"credentials" = "Elementy";
 "loading_passkeys" = "Ładowanie kluczy dostępu...";
 "no_passkeys_found" = "Nie znaleziono kluczy dostępu";
 "no_passkeys_match" = "Nie ma żadnych pasujących kluczy dostępu pasujących do Twojego wyszukiwania";

@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "创建通行密钥";
 "passkey" = "通行密钥";
 "passkeys" = "通行密钥";
-"credentials" = "凭据";
+"credentials" = "项目";
 "loading_passkeys" = "加载通行密钥中…";
 "no_passkeys_found" = "未找到通行密钥";
 "no_passkeys_match" = "未找到符合搜索条件的通行密钥";

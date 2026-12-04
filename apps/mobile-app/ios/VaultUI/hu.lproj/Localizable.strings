@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Azonosítókulcs létrehozása";
 "passkey" = "Azonosítókulcs";
 "passkeys" = "Azonosítókulcsok";
-"credentials" = "Bejegyzések";
+"credentials" = "Elemek";
 "loading_passkeys" = "Azonosítókulcsok betöltése...";
 "no_passkeys_found" = "Nem található azonosítókulcs";
 "no_passkeys_match" = "Egyik azonosítókulcs sem elégíti ki a keresést";

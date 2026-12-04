@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Creează Passkey";
 "passkey" = "Passkey";
 "passkeys" = "Passkeys";
-"credentials" = "Date de autentificare";
+"credentials" = "Elemente";
 "loading_passkeys" = "Se încarcă Passkey-urile...";
 "no_passkeys_found" = "Nu s-au găsit Passkey-uri";
 "no_passkeys_match" = "Niciun Passkey existent nu corespunde căutării tale";

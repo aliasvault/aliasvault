@@ -50,7 +50,7 @@ test.describe('30. Import', () => {
       await uploadBitwardenExport(app);
       await expect(page.getByText('16 new item(s) will be imported.')).toBeVisible();
       await page.getByLabel('Extract favicons for services with URLs').uncheck();
-      await confirmImport(app, 'Successfully imported 16 credentials.');
+      await confirmImport(app, 'Successfully imported 16 items.');
     });
 
     await test.step('the imported item holds its passkey', async () => {
@@ -71,7 +71,7 @@ test.describe('30. Import', () => {
     await test.step('importing the file again offers to update that one item only', async () => {
       await uploadBitwardenExport(app);
       await expect(page.getByText('1 existing item(s) will be updated with new data.')).toBeVisible();
-      await expect(page.getByText('15 duplicate credential(s) were found and will not be imported.')).toBeVisible();
+      await expect(page.getByText('15 duplicate item(s) were found and will not be imported.')).toBeVisible();
       await expect(page.getByText('new item(s) will be imported')).toHaveCount(0);
 
       const row = page.getByRole('row', { name: PASSKEY_ITEM });
@@ -90,8 +90,8 @@ test.describe('30. Import', () => {
 
     await test.step('a third import finds nothing left to add', async () => {
       await uploadBitwardenExport(app);
-      await expect(page.getByText('16 duplicate credential(s) were found and will not be imported.')).toBeVisible();
-      await expect(page.getByText('No new credentials were found to import.')).toBeVisible();
+      await expect(page.getByText('16 duplicate item(s) were found and will not be imported.')).toBeVisible();
+      await expect(page.getByText('No new items were found to import.')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0);
     });
   });

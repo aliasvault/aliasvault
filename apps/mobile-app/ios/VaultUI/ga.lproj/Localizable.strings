@@ -45,7 +45,7 @@
 "create_passkey_button_confirm" = "Cruthaigh Eochair phas";
 "passkey" = "Eochair phas";
 "passkeys" = "Eochracha pas";
-"credentials" = "Dintiúir";
+"credentials" = "Míreanna";
 "loading_passkeys" = "Ag lódáil eochracha pas...";
 "no_passkeys_found" = "Níor aimsíodh aon eochracha pas";
 "no_passkeys_match" = "Níl aon eochracha pas ann a oireann do do chuardach";
