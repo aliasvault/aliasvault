@@ -1,8 +1,10 @@
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
+import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -47,8 +49,8 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useSaveItem } from '@/hooks/useSaveItem';
 import { VaultPushFailedError } from '@/hooks/useVaultMutate';
 import {
-  addCustomField, createNewItemEdit, type FieldEdit, findInvalidDateField, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
-  isFieldFilledIn, type ItemEdit, itemEditFromItem, itemEditToItem, normalizeDateFields, removeCustomField, reorderCustomFields, SERVICE_URL_PLACEHOLDER, setFieldValue,
+  addCustomField, createNewItemEdit, type FieldEdit, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
+  isFieldFilledIn, type ItemEdit, itemEditFromItem, itemEditToItem, normalizeFieldValues, removeCustomField, reorderCustomFields, SERVICE_URL_PLACEHOLDER, setFieldValue,
   setFieldValues, setFolder, updateCustomField,
 } from '@/models/ItemEdit';
 import { waitForMinimumDuration } from '@/utils/Delay';
@@ -60,11 +62,6 @@ const MIN_SAVE_INDICATOR_MS = 250;
 
 /** Sections in the narrow column next to the notes instead of the wide one. */
 const SIDE_COLUMN_SECTIONS: string[] = [FieldCategories.Contact];
-
-/**
- * The id of the input of a system field.
- */
-const fieldInputId = (fieldKey: string): string => fieldKey.replace(/[._]/g, '-');
 
 /**
  * A card section on the form.
@@ -116,6 +113,7 @@ const ItemAddEditForm: React.FC = () => {
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
   const [nameError, setNameError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const originalTotpCodeIds = useRef<string[]>([]);
   const originalAttachmentIds = useRef<string[]>([]);
@@ -421,12 +419,10 @@ const ItemAddEditForm: React.FC = () => {
       return;
     }
     setNameError('');
-    const invalidDateField = findInvalidDateField(edit, displayFormat.dateFormat);
-    if (invalidDateField) {
-      // Leave the field, so it shows its error, and bring it into view.
-      (document.activeElement as HTMLElement | null)?.blur();
-      const inputId = invalidDateField.IsCustomField ? `custom-${invalidDateField.FieldKey}` : fieldInputId(invalidDateField.FieldKey);
-      document.getElementById(inputId)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const errors = validateFields(edit.Fields.map(f => ({ key: f.FieldKey, fieldType: f.FieldType, value: f.Value })), displayFormat.dateFormat, t);
+    flushSync(() => setFieldErrors(errors));
+    if (Object.keys(errors).length > 0) {
+      document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
     const removed = getRemovedByTypeChange(storedItem.current, edit.ItemType).map(key => t(key));
@@ -437,7 +433,7 @@ const ItemAddEditForm: React.FC = () => {
     showLoading(t('items.addEdit.savingVaultMessage'));
     const startedAt = Date.now();
     try {
-      const saved = await saveItem(normalizeDateFields(edit, displayFormat.dateFormat), { original: editMode && manifestId ? { Id: edit.Id, ManifestId: manifestId } : undefined, originalAttachmentIds: originalAttachmentIds.current, originalTotpCodeIds: originalTotpCodeIds.current, deletePasskeys: passkeyMarkedForDeletion, logoSelection, resolvedFaviconSource, resolvedFaviconBytes: logoBytes });
+      const saved = await saveItem(normalizeFieldValues(edit, displayFormat.dateFormat), { original: editMode && manifestId ? { Id: edit.Id, ManifestId: manifestId } : undefined, originalAttachmentIds: originalAttachmentIds.current, originalTotpCodeIds: originalTotpCodeIds.current, deletePasskeys: passkeyMarkedForDeletion, logoSelection, resolvedFaviconSource, resolvedFaviconBytes: logoBytes });
       // Keep the saving indicator up for a moment: a save that completes instantly reads as a flicker.
       await waitForMinimumDuration(startedAt, MIN_SAVE_INDICATOR_MS);
       notifications.addSuccessMessage(editMode ? t('items.toasts.itemUpdated') : t('items.toasts.itemCreated'));
@@ -524,7 +520,7 @@ const ItemAddEditForm: React.FC = () => {
     if (loginInput) {
       return <div key={definition.FieldKey} className="col-span-6">{loginInput}</div>;
     }
-    const inputId = fieldInputId(definition.FieldKey);
+    const inputId = definition.FieldKey.replace(/[._]/g, '-');
     const label = t(getFieldLabelKey(definition.FieldKey));
     const value = getFieldValue(edit, definition.FieldKey);
     
@@ -536,7 +532,7 @@ const ItemAddEditForm: React.FC = () => {
     if (definition.Options) {
       input = <EditSelectFormRow id={inputId} label={label} value={value} options={definition.Options} onChange={onChange} />;
     } else if (definition.FieldType === FieldTypes.Date) {
-      input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} />;
+      input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} error={fieldErrorMessage(fieldErrors, definition.FieldKey, value)} />;
     } else if (definition.FieldType === FieldTypes.Hidden) {
       input = secretField(definition.FieldKey, inputId, label);
     } else {
@@ -774,6 +770,7 @@ const ItemAddEditForm: React.FC = () => {
                       <SectionTitle>{t('common.customFields')}</SectionTitle>
                       <DraggableCustomFieldsList
                         customFields={customFields}
+                        fieldErrors={fieldErrors}
                         onReorder={reordered => update(current => reorderCustomFields(current, reordered))}
                         onValueChange={(fieldKey, value) => update(current => ({ ...current, Fields: current.Fields.map(f => f.FieldKey === fieldKey ? { ...f, Value: value } : f) }))}
                         onFieldUpdate={(fieldKey, label, fieldType) => update(current => updateCustomField(current, fieldKey, label, fieldType))}

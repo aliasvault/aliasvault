@@ -1,8 +1,9 @@
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
-import { normalizeDateValue, type DateFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { normalizeFieldValue } from '@aliasvault/client/items/FieldValidation';
 import { FieldCategories, FieldTypes, getSystemField, type Attachment, type FieldCategory, type Item, type ItemField, type ItemType, ItemTypes, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type { DateFormat } from '@aliasvault/client/utilities/DisplayFormat';
 
 /**
  * A field on the item form. Custom fields carry their definition id as FieldKey.
@@ -237,17 +238,10 @@ export function reorderCustomFields(edit: ItemEdit, reordered: FieldEdit[]): Ite
 }
 
 /**
- * The first date field that holds no valid date.
+ * The form with every field value as it is stored (see normalizeFieldValue).
  */
-export function findInvalidDateField(edit: ItemEdit, dateFormat: DateFormat): FieldEdit | undefined {
-  return edit.Fields.find(f => f.FieldType === FieldTypes.Date && normalizeDateValue(f.Value, dateFormat) === null);
-}
-
-/**
- * The form with every date field as YYYY-MM-DD; a field that holds no valid date is kept as-is.
- */
-export function normalizeDateFields(edit: ItemEdit, dateFormat: DateFormat): ItemEdit {
-  return { ...edit, Fields: edit.Fields.map(f => f.FieldType === FieldTypes.Date ? { ...f, Value: normalizeDateValue(f.Value, dateFormat) ?? f.Value } : f) };
+export function normalizeFieldValues(edit: ItemEdit, dateFormat: DateFormat): ItemEdit {
+  return { ...edit, Fields: edit.Fields.map(f => ({ ...f, Value: normalizeFieldValue(f.FieldType, f.Value, dateFormat) })) };
 }
 
 /**

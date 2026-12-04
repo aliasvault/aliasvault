@@ -1,3 +1,4 @@
+import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { FieldTypes } from '@aliasvault/models/vault';
 import {
   DndContext,
@@ -41,6 +42,7 @@ export type CustomFieldDefinition = {
 interface ISortableCustomFieldProps {
   field: CustomFieldDefinition;
   value: string;
+  error?: string;
   onValueChange: (value: string) => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -52,6 +54,7 @@ interface ISortableCustomFieldProps {
 const SortableCustomField: React.FC<ISortableCustomFieldProps> = ({
   field,
   value,
+  error,
   onValueChange,
   onEdit,
   onDelete,
@@ -100,7 +103,7 @@ const SortableCustomField: React.FC<ISortableCustomFieldProps> = ({
     }
 
     if (field.fieldType === FieldTypes.Date) {
-      return <DateField id={field.tempId} label="" value={value} onChange={onValueChange} />;
+      return <DateField id={field.tempId} label="" value={value} onChange={onValueChange} error={error} />;
     }
 
     if (field.isHidden || field.fieldType === FieldTypes.Hidden) {
@@ -153,6 +156,7 @@ const SortableCustomField: React.FC<ISortableCustomFieldProps> = ({
 interface IDraggableCustomFieldsListProps {
   customFields: CustomFieldDefinition[];
   fieldValues: Record<string, string | string[]>;
+  fieldErrors: FieldErrors;
   onFieldsReorder: (reorderedFields: CustomFieldDefinition[]) => void;
   onFieldValueChange: (tempId: string, value: string) => void;
   onFieldUpdate: (tempId: string, label: string, fieldType: FieldType) => void;
@@ -166,6 +170,7 @@ interface IDraggableCustomFieldsListProps {
 const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
   customFields,
   fieldValues,
+  fieldErrors,
   onFieldsReorder,
   onFieldValueChange,
   onFieldUpdate,
@@ -239,6 +244,7 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
                 key={field.tempId}
                 field={field}
                 value={(fieldValues[field.tempId] as string) || ''}
+                error={fieldErrorMessage(fieldErrors, field.tempId, fieldValues[field.tempId])}
                 onValueChange={(value) => onFieldValueChange(field.tempId, value)}
                 onEdit={() => setEditingFieldId(field.tempId)}
                 onDelete={() => onFieldDelete(field.tempId)}

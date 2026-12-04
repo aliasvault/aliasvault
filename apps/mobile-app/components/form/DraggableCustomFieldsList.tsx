@@ -7,6 +7,7 @@ import DraggableFlatList, {
 
 import type { FieldType } from '@aliasvault/models/vault';
 import { FieldTypes } from '@aliasvault/models/vault';
+import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -33,6 +34,7 @@ export type CustomFieldDefinition = {
 type CustomFieldItemProps = {
   field: CustomFieldDefinition;
   value: string;
+  error?: string;
   onValueChange: (value: string) => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -45,6 +47,7 @@ type CustomFieldItemProps = {
 const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
   field,
   value,
+  error,
   onValueChange,
   onEdit,
   onDelete,
@@ -77,7 +80,7 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
     }
 
     if (field.fieldType === FieldTypes.Date) {
-      return <DateField label="" value={value} onChange={onValueChange} />;
+      return <DateField label="" value={value} onChange={onValueChange} error={error} />;
     }
 
     if (field.isHidden || field.fieldType === FieldTypes.Hidden) {
@@ -130,6 +133,7 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
 type DraggableCustomFieldsListProps = {
   customFields: CustomFieldDefinition[];
   fieldValues: Record<string, string | string[]>;
+  fieldErrors: FieldErrors;
   onFieldsReorder: (reorderedFields: CustomFieldDefinition[]) => void;
   onFieldValueChange: (tempId: string, value: string) => void;
   onFieldUpdate: (tempId: string, label: string, fieldType: FieldType) => void;
@@ -143,6 +147,7 @@ type DraggableCustomFieldsListProps = {
 export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({
   customFields,
   fieldValues,
+  fieldErrors,
   onFieldsReorder,
   onFieldValueChange,
   onFieldUpdate,
@@ -184,6 +189,7 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
         <CustomFieldItem
           field={item}
           value={(fieldValues[item.tempId] as string) || ''}
+          error={fieldErrorMessage(fieldErrors, item.tempId, fieldValues[item.tempId])}
           onValueChange={(value) => onFieldValueChange(item.tempId, value)}
           onEdit={() => setEditingFieldId(item.tempId)}
           onDelete={() => onFieldDelete(item.tempId)}
@@ -191,7 +197,7 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
         />
       </View>
     );
-  }, [fieldValues, onFieldValueChange, onFieldDelete]);
+  }, [fieldValues, fieldErrors, onFieldValueChange, onFieldDelete]);
 
   /**
    * Key extractor for FlatList

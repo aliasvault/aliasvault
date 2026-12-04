@@ -12,18 +12,18 @@ type EditDateFormRowProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  error?: string;
 };
 
 /**
  * Date input typed in the user's date format with a calendar button.
  */
-const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onChange }) => {
+const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onChange, error }) => {
   const { t } = useTranslation();
   const format = useDisplayFormat();
   const pickerRef = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [emitted, setEmitted] = useState(value);
-  const [focused, setFocused] = useState(false);
 
   // A value set from outside (such as a regenerated alias) replaces what was typed.
   if (value !== emitted) {
@@ -63,7 +63,6 @@ const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onC
    * Show a valid typed date in the date format once the field is left.
    */
   const handleBlur = (): void => {
-    setFocused(false);
     if (isoValue !== null) {
       setTyped(null);
     }
@@ -83,19 +82,17 @@ const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onC
     }
   };
 
-  const showError = isoValue === null && !focused;
-
   return (
     <>
       {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
       <div className="relative">
-        <FormInput id={id} value={typed ?? formatDateValue(value, format)} onValueChange={updateText} onFocus={() => setFocused(true)} onBlur={handleBlur} inputMode="numeric" placeholder={placeholder} aria-invalid={showError} />
+        <FormInput id={id} value={typed ?? formatDateValue(value, format)} onValueChange={updateText} onBlur={handleBlur} inputMode="numeric" placeholder={placeholder} aria-invalid={Boolean(error)} />
         <input ref={pickerRef} type="date" tabIndex={-1} aria-hidden="true" value={isoValue ?? ''} max={formatDate(new Date(), { ...format, dateFormat: DateFormats.YearMonthDayDash })} onChange={e => updateFromPicker(e.target.value)} className="absolute right-0 bottom-0 w-10 h-full opacity-0 pointer-events-none" />
         <button type="button" onClick={openPicker} aria-label={label || t('itemTypes.fieldTypes.date')} className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
           <Icon name="calendar" className="w-5 h-5" />
         </button>
       </div>
-      {showError && <div className="validation-message text-red-600 dark:text-red-400 text-sm mt-1">{t('validation.invalidDate', { format: placeholder })}</div>}
+      {error && <div className="validation-message text-red-600 dark:text-red-400 text-sm mt-1">{error}</div>}
     </>
   );
 };

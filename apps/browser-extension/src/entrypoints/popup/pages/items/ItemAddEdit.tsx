@@ -3,11 +3,11 @@ import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { normalizeDateValue } from '@aliasvault/client/utilities/DisplayFormat';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
@@ -119,6 +119,7 @@ const ItemAddEdit: React.FC = () => {
 
   const [localLoading, setLocalLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
   const [item, setItem] = useState<Item | null>(null);
@@ -738,8 +739,7 @@ const ItemAddEdit: React.FC = () => {
 
       /* Add system fields */
       applicableSystemFields.forEach(systemField => {
-        const formValue = fieldValues[systemField.FieldKey];
-        const value = systemField.FieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
+        const value = normalizeFieldValue(systemField.FieldType, fieldValues[systemField.FieldKey], displayFormat.dateFormat);
 
         // Only include fields with non-empty values
         if (value && (Array.isArray(value) ? value.length > 0 : value.trim() !== '')) {
@@ -758,8 +758,7 @@ const ItemAddEdit: React.FC = () => {
 
       // Add custom fields - always persist even if empty (only deleted when explicitly removed)
       customFields.forEach(customField => {
-        const formValue = fieldValues[customField.tempId] || '';
-        const value = customField.fieldType === FieldTypes.Date && typeof formValue === 'string' ? normalizeDateValue(formValue, displayFormat.dateFormat) ?? formValue : formValue;
+        const value = normalizeFieldValue(customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
 
         fields.push({
           FieldKey: customField.tempId,
@@ -858,15 +857,14 @@ const ItemAddEdit: React.FC = () => {
    * Handle form submission: asks first when the changed item type removes stored fields.
    */
   const handleSave = useCallback((): void => {
-    const dateFieldKeys = [...applicableSystemFields.filter(field => field.FieldType === FieldTypes.Date).map(field => field.FieldKey), ...customFields.filter(field => field.fieldType === FieldTypes.Date).map(field => field.tempId)];
-    const invalidDateKey = dateFieldKeys.find(key => {
-      const value = fieldValues[key];
-      return typeof value === 'string' && normalizeDateValue(value, displayFormat.dateFormat) === null;
-    });
-    if (invalidDateKey) {
-      // Leave the field, so it shows its error, and bring it into view.
-      (document.activeElement as HTMLElement | null)?.blur();
-      document.getElementById(invalidDateKey)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const formFields = [
+      ...applicableSystemFields.map(field => ({ key: field.FieldKey, fieldType: field.FieldType, value: fieldValues[field.FieldKey] })),
+      ...customFields.map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
+    ];
+    const errors = validateFields(formFields, displayFormat.dateFormat, t);
+    flushSync(() => setFieldErrors(errors));
+    if (Object.keys(errors).length > 0) {
+      document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
     const removed = item ? getRemovedByTypeChange(storedItemRef.current, item.ItemType) : [];
@@ -875,7 +873,7 @@ const ItemAddEdit: React.FC = () => {
       return;
     }
     void saveItem();
-  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat]);
+  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat, t]);
 
   /**
    * Handle delete action.
@@ -1175,7 +1173,7 @@ const ItemAddEdit: React.FC = () => {
 
     switch (fieldType) {
       case FieldTypes.Date:
-        return wrapWithRemoveButton(<DateField id={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} />);
+        return wrapWithRemoveButton(<DateField id={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)} />);
 
       case FieldTypes.Password:
         return wrapWithRemoveButton(
@@ -1269,7 +1267,7 @@ const ItemAddEdit: React.FC = () => {
         );
     }
 
-  }, [fieldValues, handleFieldChange, showPassword, t, handleGenerateAliasEmail, handleGenerateRandomEmail, aliasFieldsShownByDefault, generateRandomUsername, isLoginEmailInEmailMode, emailDomains, passwordSettings]);
+  }, [fieldValues, fieldErrors, handleFieldChange, showPassword, t, handleGenerateAliasEmail, handleGenerateRandomEmail, aliasFieldsShownByDefault, generateRandomUsername, isLoginEmailInEmailMode, emailDomains, passwordSettings]);
 
   /**
    * Handle form submission via Enter key.
@@ -1462,6 +1460,7 @@ const ItemAddEdit: React.FC = () => {
             fieldValues={fieldValues}
             onFieldsReorder={handleCustomFieldsReorder}
             onFieldValueChange={(tempId, value) => handleFieldChange(tempId, value)}
+            fieldErrors={fieldErrors}
             onFieldUpdate={handleUpdateCustomField}
             onFieldDelete={handleDeleteCustomField}
           />

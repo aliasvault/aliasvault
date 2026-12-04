@@ -1,5 +1,3 @@
-import { IdentityHelperUtils } from '@aliasvault/models/identity';
-
 /**
  * The date formats a user can pick: the order of day, month and year and the separator between them.
  */
@@ -23,14 +21,12 @@ export type DateParts = {
 };
 
 /**
- * The parts of a stored date (YYYY-MM-DD, a time after it allowed); all empty when it is not a date.
+ * The parts of a stored date (YYYY-MM-DD); all empty when it is not a real date in that form.
  */
 export function splitIsoDate(value: string | undefined): DateParts {
-  const match = IdentityHelperUtils.normalizeBirthDate(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) {
-    return { year: '', month: '', day: '' };
-  }
-  return { year: match[1], month: String(Number(match[2])), day: String(Number(match[3])) };
+  const match = value?.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const parts = match ? { year: match[1], month: String(Number(match[2])), day: String(Number(match[3])) } : null;
+  return parts && joinIsoDate(parts) ? parts : { year: '', month: '', day: '' };
 }
 
 /**
@@ -253,15 +249,12 @@ export function formatDateValue(value: string, format: Pick<DisplayFormat, 'date
 }
 
 /**
- * The stored date (YYYY-MM-DD) of a date field value: a stored date, or else text read as typed in the date format. Empty when the value is
- * empty, null when it holds no valid date.
+ * The stored date (YYYY-MM-DD) of a date field value, read as typed in the date format; empty when the value is empty, null when it holds
+ * no valid date.
  */
 export function normalizeDateValue(value: string | undefined, dateFormat: DateFormat): string | null {
   const text = (value ?? '').trim();
-  if (text === '' || text.startsWith('0001-01-01')) {
-    return '';
-  }
-  return IdentityHelperUtils.normalizeBirthDate(text) || parseDateTyping(text, dateFormat);
+  return text === '' ? '' : parseDateTyping(text, dateFormat);
 }
 
 /**

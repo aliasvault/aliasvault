@@ -1,4 +1,5 @@
-import { Gender, IdentityHelperUtils } from "@aliasvault/models/identity";
+import { splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
+import { Gender } from "@aliasvault/models/identity";
 
 import { logFailure } from '@/utils/Diagnostics';
 import { CombinedDateOptionPatterns, CombinedGenderOptionPatterns } from "@/utils/formDetector/FieldPatterns";
@@ -490,12 +491,12 @@ export class FormFiller {
    */
   private fillBirthdateFields(credential: Credential): void {
     // We don't use new Date() here on purpose: as in some local time zones it gives the day before.
-    const match = IdentityHelperUtils.normalizeBirthDate(credential.Alias.BirthDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!match) {
+    const { year, month, day } = splitIsoDate(credential.Alias.BirthDate);
+    if (!year) {
       return;
     }
 
-    const birthDate: BirthDateParts = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
+    const birthDate: BirthDateParts = { year: Number(year), month: Number(month), day: Number(day) };
 
     if (this.form.birthdateField.single) {
       this.fillSingleBirthdateField(birthDate);
