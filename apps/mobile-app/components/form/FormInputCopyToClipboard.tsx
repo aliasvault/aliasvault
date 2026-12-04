@@ -20,6 +20,8 @@ import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 type FormInputCopyToClipboardProps = {
   label: string;
   value: string | undefined;
+  /** The value as shown once revealed; copying keeps the value. */
+  formattedValue?: string;
   type?: 'text' | 'password';
   /** Optional element to render next to the label (e.g., history button) */
   labelSuffix?: React.ReactNode;
@@ -33,6 +35,7 @@ type FormInputCopyToClipboardProps = {
 const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> = ({
   label,
   value,
+  formattedValue,
   type = 'text',
   labelSuffix,
   item,
@@ -120,7 +123,7 @@ const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> = ({
   const isRevealedPassword = type === 'password' && isPasswordVisible;
   const displayValue = type === 'password' && !isPasswordVisible
     ? '•'.repeat(value?.length || 0)
-    : value;
+    : formattedValue ?? value;
 
   const styles = StyleSheet.create({
     actions: {

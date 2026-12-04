@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
+import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { ItemField } from '@aliasvault/models/vault';
@@ -273,6 +274,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
           <FormInputCopyToClipboard
             label={hideLabel ? '' : label}
             value={value}
+            formattedValue={formatCardValue(field.FieldKey, value)}
             type="password"
             labelSuffix={HistoryButton}
             item={item}

@@ -21,12 +21,13 @@ type EditPasswordFormRowProps = {
   /** Show the value in clear text; a generated password always shows. */
   showPassword?: boolean;
   showGenerateButtons?: boolean;
+  error?: string;
 };
 
 /**
  * Password input with show/hide, generator settings, a generate button and the inline length slider.
  */
-const EditPasswordFormRow: React.FC<EditPasswordFormRowProps> = ({ id, label, value, onChange, placeholder = '', showPassword = false, showGenerateButtons = true }) => {
+const EditPasswordFormRow: React.FC<EditPasswordFormRowProps> = ({ id, label, value, onChange, placeholder = '', showPassword = false, showGenerateButtons = true, error }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
   const [isVisible, setIsVisible] = useState(showPassword);
@@ -75,7 +76,7 @@ const EditPasswordFormRow: React.FC<EditPasswordFormRowProps> = ({ id, label, va
       <FormLabel htmlFor={id}>{label}</FormLabel>
       <div className="flex">
         <div className="relative flex-grow">
-          <FormInput type={isVisible ? 'text' : 'password'} id={id} attached="right" trailingSpace="lg" value={value} onValueChange={onChange} placeholder={placeholder} />
+          <FormInput type={isVisible ? 'text' : 'password'} id={id} attached="right" trailingSpace="lg" value={value} onValueChange={onChange} placeholder={placeholder} aria-invalid={Boolean(error)} />
         </div>
         <div className="flex">
           <button type="button" className={visibilityButtonClasses} onClick={() => setIsVisible(v => !v)}>
@@ -93,6 +94,8 @@ const EditPasswordFormRow: React.FC<EditPasswordFormRowProps> = ({ id, label, va
           )}
         </div>
       </div>
+
+      {error && <div className="validation-message text-red-600 dark:text-red-400 text-sm mt-1">{error}</div>}
 
       {showGenerateButtons && settings && (
         <div className="pt-2">

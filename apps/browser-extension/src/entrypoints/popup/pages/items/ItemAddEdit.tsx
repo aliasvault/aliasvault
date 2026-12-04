@@ -1,9 +1,10 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
+import { formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
-import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
@@ -739,7 +740,7 @@ const ItemAddEdit: React.FC = () => {
 
       /* Add system fields */
       applicableSystemFields.forEach(systemField => {
-        const value = normalizeFieldValue(systemField.FieldType, fieldValues[systemField.FieldKey], displayFormat.dateFormat);
+        const value = normalizeFieldValue(systemField.FieldKey, systemField.FieldType, fieldValues[systemField.FieldKey], displayFormat.dateFormat);
 
         // Only include fields with non-empty values
         if (value && (Array.isArray(value) ? value.length > 0 : value.trim() !== '')) {
@@ -758,7 +759,7 @@ const ItemAddEdit: React.FC = () => {
 
       // Add custom fields - always persist even if empty (only deleted when explicitly removed)
       customFields.forEach(customField => {
-        const value = normalizeFieldValue(customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
+        const value = normalizeFieldValue(customField.tempId, customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
 
         fields.push({
           FieldKey: customField.tempId,
@@ -1166,9 +1167,8 @@ const ItemAddEdit: React.FC = () => {
       );
     };
 
-    const options = getSystemField(fieldKey)?.Options;
-    if (options) {
-      return wrapWithRemoveButton(<SelectField id={fieldKey} label={label} value={stringValue} options={options} onChange={next => handleFieldChange(fieldKey, next)} />);
+    if (getSystemField(fieldKey)?.Options) {
+      return wrapWithRemoveButton(<SelectField id={fieldKey} fieldKey={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} />);
     }
 
     switch (fieldType) {
@@ -1194,8 +1194,9 @@ const ItemAddEdit: React.FC = () => {
           <HiddenField
             id={fieldKey}
             label={label}
-            value={stringValue}
-            onChange={(val) => handleFieldChange(fieldKey, val)}
+            value={formatCardValue(fieldKey, stringValue)}
+            onChange={(val) => handleFieldChange(fieldKey, formatCardInput(fieldKey, val))}
+            error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)}
           />
         );
 

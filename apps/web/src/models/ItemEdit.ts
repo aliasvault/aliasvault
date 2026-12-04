@@ -1,5 +1,5 @@
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
-import { normalizeFieldValue } from '@aliasvault/client/items/FieldValidation';
+import { normalizeFieldValue } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldCategories, FieldTypes, getSystemField, type Attachment, type FieldCategory, type Item, type ItemField, type ItemType, ItemTypes, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -241,7 +241,7 @@ export function reorderCustomFields(edit: ItemEdit, reordered: FieldEdit[]): Ite
  * The form with every field value as it is stored (see normalizeFieldValue).
  */
 export function normalizeFieldValues(edit: ItemEdit, dateFormat: DateFormat): ItemEdit {
-  return { ...edit, Fields: edit.Fields.map(f => ({ ...f, Value: normalizeFieldValue(f.FieldType, f.Value, dateFormat) })) };
+  return { ...edit, Fields: edit.Fields.map(f => ({ ...f, Value: normalizeFieldValue(f.FieldKey, f.FieldType, f.Value, dateFormat) })) };
 }
 
 /**

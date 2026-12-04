@@ -1,4 +1,4 @@
-import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
+import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes } from '@aliasvault/models/vault';
 import React, { useRef, useState } from 'react';
 

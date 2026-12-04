@@ -1,4 +1,5 @@
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
+import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect } from 'react';
@@ -191,6 +192,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
             id={field.FieldKey}
             label={label}
             value={value}
+            formattedValue={formatCardValue(field.FieldKey, value)}
             type="password"
             labelSuffix={HistoryButton}
             itemId={itemId}
