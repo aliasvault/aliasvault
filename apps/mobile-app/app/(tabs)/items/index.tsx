@@ -490,22 +490,32 @@ export function ItemsScreen(): React.ReactNode {
   }, [dbContext.sqliteClient, executeVaultMutation, loadItems]);
 
   /**
+   * The add item screen's params from the search query: itemUrl for a URL, itemName otherwise.
+   */
+  const addItemParams = useMemo((): { itemUrl?: string; itemName?: string } => {
+    const trimmedQuery = searchQuery.trim();
+    if (!trimmedQuery) {
+      return {};
+    }
+    return /^https?:\/\//i.test(trimmedQuery) ? { itemUrl: trimmedQuery } : { itemName: trimmedQuery };
+  }, [searchQuery]);
+
+  /**
    * Handle item type selection from the FAB menu - navigate to the add item screen.
-   * If there's a search query, pass it as itemUrl (if URL) or itemName (if not).
    */
   const handleAddItem = useCallback((itemType: ItemType) => {
     navigate(() => {
-      const trimmedQuery = searchQuery.trim();
-      if (trimmedQuery) {
-        const isUrl = /^https?:\/\//i.test(trimmedQuery);
-        const queryParam = isUrl ? 'itemUrl' : 'itemName';
-        router.push(`/(tabs)/items/add?itemType=${itemType}&${queryParam}=${encodeURIComponent(trimmedQuery)}`);
-      } else {
-        router.push(`/(tabs)/items/add?itemType=${itemType}`);
-      }
+      router.push({ pathname: '/(tabs)/items/add', params: { ...addItemParams, itemType } });
       HapticsUtility.impact();
     });
-  }, [router, searchQuery, navigate]);
+  }, [router, addItemParams, navigate]);
+
+  /**
+   * Open the list of all item types.
+   */
+  const handleShowAllTypes = useCallback(() => {
+    navigate(() => router.push({ pathname: '/(tabs)/items/add-type', params: addItemParams }));
+  }, [router, addItemParams, navigate]);
 
   const styles = StyleSheet.create({
     container: {
@@ -918,7 +928,7 @@ export function ItemsScreen(): React.ReactNode {
           }}
         />
       ) : (
-        <AddItemFab onSelectType={handleAddItem} testID="add-item-button" />
+        <AddItemFab onSelectType={handleAddItem} onShowAllTypes={handleShowAllTypes} testID="add-item-button" />
       )}
 
       {/* Filter menu overlay */}
