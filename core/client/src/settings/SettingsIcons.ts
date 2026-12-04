@@ -14,7 +14,6 @@ export const SETTINGS_ICONS = {
   changeUsername: 'user',
   clipboard: 'clipboard',
   contextMenu: 'menu-alt-3',
-  dateTime: 'calendar',
   deleteAccount: 'trash',
   developerTools: 'code',
   general: 'cog',

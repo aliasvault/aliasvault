@@ -1,8 +1,9 @@
-import { DateFormats, TimeFormats, formatDate, formatDatePlaceholder, formatTime, getDeviceTimeZone, getTimeZoneOptions, type DateFormat, type DisplayFormatSettings, type TimeFormat } from '@aliasvault/client/utilities/DisplayFormat';
+import { DateFormats, TimeFormats, dateFormatExample, formatTime, getDeviceTimeZone, getTimeZoneOptions, type DateFormat, type DisplayFormatSettings, type TimeFormat } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Select from '@/entrypoints/popup/components/Forms/Select';
+import LanguageSwitcher from '@/entrypoints/popup/components/LanguageSwitcher';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDisplayFormatSettings } from '@/entrypoints/popup/context/DisplayFormatContext';
@@ -13,9 +14,9 @@ import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 const EXAMPLE_TIME = new Date(Date.UTC(2000, 0, 1, 13, 45));
 
 /**
- * Date and time settings page: the date format, time format and timezone of the vault.
+ * Language and region settings page: the app language, and the date format, time format and timezone of the vault.
  */
-const DateTimeSettings: React.FC = () => {
+const LanguageRegionSettings: React.FC = () => {
   const { t } = useTranslation();
   const { setIsInitialLoading } = useLoading();
   const dbContext = useDb();
@@ -31,7 +32,6 @@ const DateTimeSettings: React.FC = () => {
     setIsInitialLoading(false);
   }, [setIsInitialLoading]);
 
-  const today = useMemo(() => new Date(), []);
   const timeZones = useMemo(() => getTimeZoneOptions(values.timeZone), [values.timeZone]);
 
   /**
@@ -68,20 +68,26 @@ const DateTimeSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.general.dateTimeTitle')}</PageTitle>
+      <PageTitle>{t('settings.languageAndRegion')}</PageTitle>
       <section>
+        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.language')}</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+          <div className="p-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.general.appLanguageDescription')}</p>
+            <LanguageSwitcher />
+          </div>
+        </div>
+      </section>
+      <section>
+        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.general.dateTimeTitle')}</h3>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="p-4 space-y-4">
             <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.general.dateTimeDescription')}</p>
             <div>
               <label htmlFor="date-format" className="block font-medium text-gray-900 dark:text-white mb-2">{t('settings.general.dateFormatLabel')}</label>
               <Select id="date-format" value={values.dateFormat} onChange={e => changeDateFormat(e.target.value as DateFormat | '')}>
-                <option value="">{automaticLabel(formatDate(today, automatic))}</option>
-                {Object.values(DateFormats).map(dateFormat => (
-                  <option key={dateFormat} value={dateFormat}>
-                    {formatDatePlaceholder(dateFormat, t('common.datePlaceholder'))} ({formatDate(today, { ...format, dateFormat })})
-                  </option>
-                ))}
+                <option value="">{automaticLabel(dateFormatExample(automatic.dateFormat))}</option>
+                {Object.values(DateFormats).map(dateFormat => <option key={dateFormat} value={dateFormat}>{dateFormatExample(dateFormat)}</option>)}
               </Select>
             </div>
             <div>
@@ -107,4 +113,4 @@ const DateTimeSettings: React.FC = () => {
   );
 };
 
-export default DateTimeSettings;
+export default LanguageRegionSettings;

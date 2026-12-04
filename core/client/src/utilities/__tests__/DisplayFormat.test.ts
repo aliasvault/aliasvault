@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DateFormats, TimeFormats, formatDate, joinIsoDate, splitIsoDate, formatDatePlaceholder, formatDateTime, formatDateTyping, formatDateValue, formatDayMonth, formatTime, guessDateFormat, guessTimeFormat, isValidTimeZone, normalizeDateValue, parseDateTyping, resolveDisplayFormat } from '../DisplayFormat';
+import { DateFormats, TimeFormats, dateFormatExample, formatDate, joinIsoDate, splitIsoDate, formatDatePlaceholder, formatDateTime, formatDateTyping, formatDateValue, formatDayMonth, formatTime, guessDateFormat, guessTimeFormat, isValidTimeZone, normalizeDateValue, parseDateTyping, resolveDisplayFormat } from '../DisplayFormat';
 
 import type { DisplayFormat } from '../DisplayFormat';
 
@@ -64,6 +64,16 @@ describe('formatting moments', () => {
     expect(formatTime(NEW_YEAR, { ...AMSTERDAM, timeZone: 'UTC', timeFormat: TimeFormats.TwelveHour })).toBe('11:30 PM');
     expect(formatTime(NEW_YEAR, { ...AMSTERDAM, timeFormat: TimeFormats.TwelveHour })).toBe('12:30 AM');
     expect(formatDateTime(NEW_YEAR, AMSTERDAM)).toBe('01-01-2027 00:30');
+  });
+});
+
+describe('dateFormatExample', () => {
+  it('writes 31 December of the current year in each format, so no two formats look alike', () => {
+    const now = new Date(Date.UTC(2026, 4, 5));
+    const examples = Object.values(DateFormats).map(dateFormat => dateFormatExample(dateFormat, now));
+
+    expect(examples).toEqual(['31-12-2026', '31/12/2026', '31.12.2026', '12/31/2026', '2026-12-31']);
+    expect(new Set(examples).size).toBe(examples.length);
   });
 });
 

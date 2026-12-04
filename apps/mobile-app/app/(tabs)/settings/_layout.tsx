@@ -83,9 +83,9 @@ export default function SettingsLayout(): React.ReactNode {
             }}
           />
           <Stack.Screen
-            name="date-time"
+            name="language-region"
             options={{
-              title: t('settings.general.dateTimeTitle'),
+              title: t('settings.languageAndRegion'),
               headerBackTitle: t('common.settings'),
               ...defaultHeaderOptions,
             }}
@@ -94,7 +94,7 @@ export default function SettingsLayout(): React.ReactNode {
             name="date-time-zone"
             options={{
               title: t('settings.general.timeZoneLabel'),
-              headerBackTitle: t('settings.general.dateTimeTitle'),
+              headerBackTitle: t('settings.languageAndRegion'),
               ...defaultHeaderOptions,
             }}
           />

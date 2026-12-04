@@ -287,19 +287,14 @@ const Settings: React.FC = () => {
 
         <SettingsGroup title={t('settings.groups.general')}>
           <SettingsRow
-            label={t('settings.appearance')}
-            onClick={() => navigate('/settings/appearance')}
-            icon={SETTINGS_ICONS.appearance}
-          />
-          <SettingsRow
-            label={t('settings.language')}
-            onClick={() => navigate('/settings/language')}
+            label={t('settings.languageAndRegion')}
+            onClick={() => navigate('/settings/language-region')}
             icon={SETTINGS_ICONS.language}
           />
           <SettingsRow
-            label={t('settings.general.dateTimeTitle')}
-            onClick={() => navigate('/settings/date-time')}
-            icon={SETTINGS_ICONS.dateTime}
+            label={t('settings.appearance')}
+            onClick={() => navigate('/settings/appearance')}
+            icon={SETTINGS_ICONS.appearance}
           />
           <SettingsRow
             id="about-settings-button"

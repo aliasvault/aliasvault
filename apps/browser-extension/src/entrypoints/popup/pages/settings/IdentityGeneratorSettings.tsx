@@ -108,9 +108,6 @@ const IdentityGeneratorSettings: React.FC = () => {
         </h3>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="p-4">
-            <p className="font-medium text-gray-900 dark:text-white mb-2">
-              {t('settings.language')}
-            </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.languageDescription')}
             </p>
@@ -135,9 +132,6 @@ const IdentityGeneratorSettings: React.FC = () => {
         </h3>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="p-4">
-            <p className="font-medium text-gray-900 dark:text-white mb-2">
-              {t('fieldLabels.gender')}
-            </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.genderDescription')}
             </p>
@@ -159,9 +153,6 @@ const IdentityGeneratorSettings: React.FC = () => {
         </h3>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
           <div className="p-4">
-            <p className="font-medium text-gray-900 dark:text-white mb-2">
-              {t('settings.identityGeneratorSettings.ageRangeSection')}
-            </p>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
               {t('settings.identityGeneratorSettings.ageRangeDescription')}
             </p>
