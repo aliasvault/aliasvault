@@ -1,7 +1,8 @@
-import { FieldTypes } from '@aliasvault/models/vault';
+import { FieldTypes, type FieldType } from '@aliasvault/models/vault';
 
 import { isBlank, nonBlank, nullIfBlank } from '../../../shared/StringUtils';
 import { addCustomField } from '../../readers/ArchiveImport';
+import { parseCalendarDate, splitFullName } from '../../readers/FieldParsers';
 import { getProperty, isJsonObject, readBoolean, readNumber, readObject, readObjectArray, readString, readStringArray, requireObject, type JsonObject } from '../../readers/JsonReader';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
@@ -19,6 +20,12 @@ export const ProtonPassAutofillModes = { Default: 0, Exact: 1, Never: 2, StartWi
 
 /** The default vault; its items go to the root folder instead of a "Personal" folder. */
 const DEFAULT_VAULT_NAME = 'personal';
+
+/** The lists of custom fields an identity keeps per details section. */
+const IDENTITY_DETAIL_FIELD_LISTS = ['extraPersonalDetails', 'extraAddressDetails', 'extraContactDetails', 'extraWorkDetails'];
+
+/** The "yyyy-MM-dd" date of a timestamp field. */
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Autofill modes whose URL is a website. */
 const URL_AUTOFILL_MODES: ReadonlySet<number> = new Set([ProtonPassAutofillModes.Default, ProtonPassAutofillModes.Exact, ProtonPassAutofillModes.StartWith, ProtonPassAutofillModes.ExactPath]);
@@ -122,10 +129,14 @@ export type ProtonPassContent = {
   ExpirationDate: string | null;
   CardType: number | null;
   FirstName: string | null;
+  MiddleName: string | null;
   LastName: string | null;
   FullName: string | null;
+  Birthdate: string | null;
+  Gender: string | null;
   Email: string | null;
   PhoneNumber: string | null;
+  Organization: string | null;
   StreetAddress: string | null;
   Floor: string | null;
   City: string | null;
@@ -133,6 +144,24 @@ export type ProtonPassContent = {
   StateOrProvince: string | null;
   ZipOrPostalCode: string | null;
   CountryOrRegion: string | null;
+  SocialSecurityNumber: string | null;
+  PassportNumber: string | null;
+  LicenseNumber: string | null;
+  Website: string | null;
+  XHandle: string | null;
+  SecondPhoneNumber: string | null;
+  Linkedin: string | null;
+  Reddit: string | null;
+  Facebook: string | null;
+  Yahoo: string | null;
+  Instagram: string | null;
+  Company: string | null;
+  JobTitle: string | null;
+  PersonalWebsite: string | null;
+  WorkPhoneNumber: string | null;
+  WorkEmail: string | null;
+  /** The custom fields of an identity: those of its personal, address, contact and work details, then those of its own sections. */
+  IdentityExtraFields: ProtonPassExtraField[];
 };
 
 /**
@@ -296,10 +325,14 @@ function parseProtonPassContent(obj: JsonObject | null): ProtonPassContent | nul
     ExpirationDate: readString(obj, 'expirationDate'),
     CardType: readNumber(obj, 'cardType'),
     FirstName: readString(obj, 'firstName'),
+    MiddleName: readString(obj, 'middleName'),
     LastName: readString(obj, 'lastName'),
     FullName: readString(obj, 'fullName'),
+    Birthdate: readString(obj, 'birthdate'),
+    Gender: readString(obj, 'gender'),
     Email: readString(obj, 'email'),
     PhoneNumber: readString(obj, 'phoneNumber'),
+    Organization: readString(obj, 'organization'),
     StreetAddress: readString(obj, 'streetAddress'),
     Floor: readString(obj, 'floor'),
     City: readString(obj, 'city'),
@@ -307,6 +340,26 @@ function parseProtonPassContent(obj: JsonObject | null): ProtonPassContent | nul
     StateOrProvince: readString(obj, 'stateOrProvince'),
     ZipOrPostalCode: readString(obj, 'zipOrPostalCode'),
     CountryOrRegion: readString(obj, 'countryOrRegion'),
+    SocialSecurityNumber: readString(obj, 'socialSecurityNumber'),
+    PassportNumber: readString(obj, 'passportNumber'),
+    LicenseNumber: readString(obj, 'licenseNumber'),
+    Website: readString(obj, 'website'),
+    XHandle: readString(obj, 'xHandle'),
+    SecondPhoneNumber: readString(obj, 'secondPhoneNumber'),
+    Linkedin: readString(obj, 'linkedin'),
+    Reddit: readString(obj, 'reddit'),
+    Facebook: readString(obj, 'facebook'),
+    Yahoo: readString(obj, 'yahoo'),
+    Instagram: readString(obj, 'instagram'),
+    Company: readString(obj, 'company'),
+    JobTitle: readString(obj, 'jobTitle'),
+    PersonalWebsite: readString(obj, 'personalWebsite'),
+    WorkPhoneNumber: readString(obj, 'workPhoneNumber'),
+    WorkEmail: readString(obj, 'workEmail'),
+    IdentityExtraFields: [
+      ...IDENTITY_DETAIL_FIELD_LISTS.flatMap(name => readObjectArray(obj, name, parseProtonPassExtraField) ?? []),
+      ...(readObjectArray(obj, 'extraSections', section => readObjectArray(section, 'sectionFields', parseProtonPassExtraField) ?? []) ?? []).flat(),
+    ],
   };
 }
 
@@ -414,25 +467,86 @@ function parseExpirationDate(expirationDate: string | null): Pick<ImportedCredit
 }
 
 /**
- * Take the name and email of an identity, and its phone and address as custom fields; without first and last name,
- * the full name splits on its first space.
+ * Take the fields of an identity. Without first and last name the full name splits on its first space; fields the
+ * identity type has no slot for become custom fields.
  * @param credential - The credential to fill
  * @param content - The identity content
  */
 function applyIdentity(credential: ImportedCredential, content: ProtonPassContent): void {
-  let firstName = content.FirstName;
-  let lastName = content.LastName;
-  if (isBlank(firstName) && isBlank(lastName) && !isBlank(content.FullName)) {
-    const [first, ...rest] = content.FullName.split(' ').filter(part => part.length > 0);
-    firstName = first ?? null;
-    lastName = rest.length > 0 ? rest.join(' ') : null;
-  }
+  const hasName = !isBlank(content.FirstName) || !isBlank(content.LastName);
+  const name = hasName ? { FirstName: nullIfBlank(content.FirstName), LastName: nullIfBlank(content.LastName) } : splitFullName(content.FullName);
+  const birthDate = DATE_ONLY_PATTERN.test(content.Birthdate?.trim() ?? '') ? parseCalendarDate(content.Birthdate) : null;
+  const company = nullIfBlank(content.Company) ?? nullIfBlank(content.Organization);
 
-  credential.Alias = { FirstName: nullIfBlank(firstName), LastName: nullIfBlank(lastName) };
-  if (!isBlank(content.Email)) {
-    credential.Email = content.Email;
-  }
+  credential.Identity = {
+    ...name,
+    MiddleName: nullIfBlank(content.MiddleName),
+    BirthDate: birthDate,
+    Gender: nullIfBlank(content.Gender),
+    Company: company,
+    Email: nullIfBlank(content.Email),
+    Phone: nullIfBlank(content.PhoneNumber),
+    AddressLine1: nullIfBlank(content.StreetAddress),
+    AddressLine2: nullIfBlank(content.Floor),
+    PostalCode: nullIfBlank(content.ZipOrPostalCode),
+    City: nullIfBlank(content.City),
+    State: nullIfBlank(content.StateOrProvince),
+    Country: nullIfBlank(content.CountryOrRegion),
+    NationalId: nullIfBlank(content.SocialSecurityNumber),
+    PassportNumber: nullIfBlank(content.PassportNumber),
+    LicenseNumber: nullIfBlank(content.LicenseNumber),
+  };
 
-  addCustomField(credential, 'Phone', content.PhoneNumber, FieldTypes.Phone);
-  addCustomField(credential, 'Address', nonBlank([content.StreetAddress, content.Floor, content.City, content.County, content.StateOrProvince, content.ZipOrPostalCode, content.CountryOrRegion]).join(', '));
+  const fullName = content.FullName?.trim() ?? '';
+  const nameParts = [[content.FirstName, content.MiddleName, content.LastName], [content.FirstName, content.LastName]];
+  if (hasName && !nameParts.some(parts => nonBlank(parts).join(' ') === fullName)) {
+    addCustomField(credential, 'Full name', content.FullName);
+  }
+  if (!birthDate) {
+    addCustomField(credential, 'Birthdate', content.Birthdate);
+  }
+  if (company !== nullIfBlank(content.Organization)) {
+    addCustomField(credential, 'Organization', content.Organization);
+  }
+  addCustomField(credential, 'County', content.County);
+  addCustomField(credential, 'Website', content.Website, FieldTypes.URL);
+  addCustomField(credential, 'X handle', content.XHandle);
+  addCustomField(credential, 'Second phone number', content.SecondPhoneNumber, FieldTypes.Phone);
+  addCustomField(credential, 'LinkedIn', content.Linkedin);
+  addCustomField(credential, 'Reddit', content.Reddit);
+  addCustomField(credential, 'Facebook', content.Facebook);
+  addCustomField(credential, 'Yahoo', content.Yahoo);
+  addCustomField(credential, 'Instagram', content.Instagram);
+  addCustomField(credential, 'Job title', content.JobTitle);
+  addCustomField(credential, 'Personal website', content.PersonalWebsite, FieldTypes.URL);
+  addCustomField(credential, 'Work phone number', content.WorkPhoneNumber, FieldTypes.Phone);
+  addCustomField(credential, 'Work email', content.WorkEmail, FieldTypes.Email);
+  for (const field of content.IdentityExtraFields) {
+    const value = protonPassExtraFieldValue(field);
+    if (value !== null) {
+      addCustomField(credential, field.FieldName, value, protonPassExtraFieldType(field.Type?.toLowerCase(), value));
+    }
+  }
+}
+
+/**
+ * The value of a custom field: its text, TOTP URI or date.
+ * @param field - The field
+ * @returns The value, or null when blank
+ */
+export function protonPassExtraFieldValue(field: ProtonPassExtraField): string | null {
+  return nullIfBlank(field.Data?.Content ?? field.Data?.TotpUri ?? field.Data?.Timestamp ?? null);
+}
+
+/**
+ * The AliasVault type of a custom field: a TOTP secret is hidden, and a timestamp that is not a real "yyyy-MM-dd" date stays text.
+ * @param type - The Proton Pass field type, lowercase
+ * @param value - The field value
+ * @returns The field type
+ */
+export function protonPassExtraFieldType(type: string | undefined, value: string): FieldType {
+  if (type === 'hidden' || type === 'totp') {
+    return FieldTypes.Hidden;
+  }
+  return type === 'timestamp' && DATE_ONLY_PATTERN.test(value) && parseCalendarDate(value) ? FieldTypes.Date : FieldTypes.Text;
 }

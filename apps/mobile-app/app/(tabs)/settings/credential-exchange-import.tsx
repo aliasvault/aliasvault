@@ -18,8 +18,6 @@ import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import { IconSymbolName } from '@/components/ui/IconSymbolName';
 import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
@@ -309,11 +307,11 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
               <View style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>{t('settings.credentialExchange.importTitle')}</ThemedText>
                 <ThemedText style={styles.sectionDescription}>{t('importExport.serviceCard.previewInstructions')}</ThemedText>
-                {countRow(t('items.title'), preview.credentials.length, <IconSymbol name={IconSymbolName.Key} {...iconProps} />)}
+                {countRow(t('items.title'), preview.credentials.length, <UiIcon name="key" {...iconProps} />)}
                 {countRow(t('common.password'), summary.passwords, <MaterialIcons name="password" {...iconProps} />)}
                 {countRow(t('common.passkeys'), summary.passkeys, <MaterialIcons name="vpn-key" {...iconProps} />)}
                 {countRow(t('common.twoFactorAuthentication'), summary.totpCodes, <MaterialIcons name="access-time" {...iconProps} />)}
-                {countRow(t('common.notes'), summary.notes, <MaterialIcons name="notes" {...iconProps} />)}
+                {countRow(t('common.notes'), summary.notes, <UiIcon name="document-text" {...iconProps} />)}
                 {countRow(t('itemTypes.creditCard.title'), summary.creditCards, <UiIcon name="credit-card" {...iconProps} />)}
                 {countRow(t('itemTypes.identity.title'), summary.identities, <UiIcon name="identification" {...iconProps} />)}
 

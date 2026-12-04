@@ -1,5 +1,5 @@
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -71,7 +71,7 @@ const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
  * Renders a single item field by its type.
  */
 const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false, hideLabel = false }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dbContext = useDb();
   const dates = useDateDisplay();
   const label = useFieldLabel(field);
@@ -107,8 +107,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
    * The field body by type.
    */
   const renderField = (): React.ReactNode => {
-    const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, field.Value);
-    const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(field.Value) : field.Value;
+    const displayValue = getFieldOptionLabel(field.FieldKey, field.Value, t, i18n.language) ?? (field.FieldType === FieldTypes.Date ? dates.calendarDate(field.Value) : field.Value);
     switch (field.FieldType) {
       case FieldTypes.Password:
       case FieldTypes.Hidden:

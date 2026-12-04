@@ -1,8 +1,8 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
 import { createZipArchive, textToZipBytes } from '../../../../shared/ZipArchive';
-import { byName, convertToItems, generatePasskeyKey, itemByName, passkeyCanSign, readFixtureBytes, testPasskeyKeys } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, generatePasskeyKey, itemByName, passkeyCanSign, readFixtureBytes, fieldValuesOf, testPasskeyKeys } from '../../../__tests__/testHelpers';
 import { importProtonPassZip } from '../ProtonPassZipImporter';
 
 import { protonPasskeyContent, protonStoredPasskey } from './protonPasskeyFixtures';
@@ -93,11 +93,9 @@ describe('ProtonPassZipImporter', () => {
     expect(card.Notes).toBe('Card note');
     expect(card.Creditcard).toEqual({ CardholderName: 'AV Cardholder', Number: '4111111111111111', Cvv: '123', Pin: '4321', ExpiryMonth: '12', ExpiryYear: '2030' });
 
-    // Proton Pass names an identity after its first name and keeps only the full name.
     const identity = byName(imported, 'Avery');
-    expect(identity.ItemType).toBe(ItemTypes.Alias);
-    expect(identity.Alias).toEqual({ FirstName: 'Avery', LastName: 'Vault' });
-    expect(fieldsOf(imported, 'Avery')).toEqual(['Phone=+31201234567 (Phone)', 'Address=Examplestreet 1, Exampletown, Noord-Holland, 1234 AB, Netherlands (Text)']);
+    expect(identity.ItemType).toBe(ItemTypes.Identity);
+    expect(identity.CustomFieldValues).toBeUndefined();
 
     const note = byName(imported, 'AV Note');
     expect(note.ItemType).toBe(ItemTypes.Note);
@@ -111,6 +109,16 @@ describe('ProtonPassZipImporter', () => {
     expect(convertedTotp.TotpCodes).toHaveLength(1);
     expect(convertedTotp.TotpCodes[0]).toMatchObject({ Name: 'TOTP name', SecretKey: 'JBSWY3DPEHPK3PXP' });
     expect(itemByName(convertedItems, 'AV Login Passkey').Passkeys[0].RpId).toBe('webauthn.io');
+    expect(fieldValuesOf(itemByName(convertedItems, 'Avery'))).toEqual({
+      [FieldKey.IdentityFirstName]: 'Avery',
+      [FieldKey.IdentityLastName]: 'Vault',
+      [FieldKey.IdentityPhone]: '+31201234567',
+      [FieldKey.IdentityAddressLine1]: 'Examplestreet 1',
+      [FieldKey.IdentityPostalCode]: '1234 AB',
+      [FieldKey.IdentityCity]: 'Exampletown',
+      [FieldKey.IdentityState]: 'Noord-Holland',
+      [FieldKey.IdentityCountry]: 'NL',
+    });
   });
 
   it('imports aliases, other vaults as folders and the URLs of the website autofill modes', async () => {

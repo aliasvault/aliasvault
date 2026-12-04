@@ -1,7 +1,7 @@
 import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { byName, convertToItems, readFixtureText, utc } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, readFixtureText, fieldValuesOf, utc } from '../../../__tests__/testHelpers';
 import { importEnpassCsv } from '../EnpassCsvImporter';
 
 describe('EnpassCsvImporter', () => {
@@ -30,12 +30,8 @@ describe('EnpassCsvImporter', () => {
     expect(google.Notes).toContain('Security answer: secanswer');
 
     const identity = byName(imported, 'Identity');
-    expect(identity.ItemType).toBe(ItemTypes.Alias);
-    expect(identity.Alias).toBeDefined();
-    expect(identity.Alias!.FirstName).toBe('John');
-    expect(identity.Alias!.LastName).toBe('Johnson');
-    expect(identity.Alias!.Gender).toBe('Male');
-    expect(identity.Alias!.BirthDate?.getTime()).toBe(utc(1970, 1, 1).getTime());
+    expect(identity.ItemType).toBe(ItemTypes.Identity);
+    expect(identity.Identity?.BirthDate?.getTime()).toBe(utc(1970, 1, 1).getTime());
 
     const password = byName(imported, 'Password');
     expect(password.ItemType).toBe(ItemTypes.Login);
@@ -56,5 +52,31 @@ describe('EnpassCsvImporter', () => {
     expect(item.FieldValues.find(fv => fv.FieldKey === FieldKey.CardCardholderName)?.Value).toBe('ccholder');
     expect(item.FieldValues.find(fv => fv.FieldKey === FieldKey.CardCvv)?.Value).toBe('1234');
     expect(item.FieldValues.find(fv => fv.FieldKey === FieldKey.CardPin)?.Value).toBe('1234');
+  });
+
+  it('converts an Enpass identity, taking the first (home) address', () => {
+    const imported = importEnpassCsv(readFixtureText(import.meta.dirname, 'enpass.csv'));
+
+    expect(fieldValuesOf(convertToItems([byName(imported, 'Identity')])[0])).toEqual({
+      [FieldKey.IdentityFirstName]: 'John',
+      [FieldKey.IdentityMiddleName]: 'middle',
+      [FieldKey.IdentityLastName]: 'Johnson',
+      [FieldKey.IdentityGender]: 'Male',
+      [FieldKey.IdentityBirthdate]: '1970-01-01',
+      [FieldKey.IdentityCompany]: 'Company',
+      [FieldKey.IdentityPhone]: '003112345678',
+      [FieldKey.IdentityAddressLine1]: 'Street',
+      [FieldKey.IdentityPostalCode]: 'ZIP',
+      [FieldKey.IdentityCity]: 'City',
+      [FieldKey.IdentityState]: 'State',
+      [FieldKey.IdentityCountry]: 'Country',
+      'National ID Number': '123123123',
+      // The fields the identity has no slot for are kept.
+      'Initial': 'J',
+      'Occupation': 'Occupation',
+      'Department': 'Department',
+      'Job title': 'Job title',
+      'Organization': 'Organization',
+    });
   });
 });

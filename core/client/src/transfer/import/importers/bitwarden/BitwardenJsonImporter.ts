@@ -1,6 +1,6 @@
 import { FieldTypes, ItemTypes, type ItemType } from '@aliasvault/models/vault';
 
-import { isBlank, nonBlank } from '../../../shared/StringUtils';
+import { isBlank, nonBlank, nullIfBlank } from '../../../shared/StringUtils';
 import { twoFactorCode } from '../../models/ImportedTwoFactorCode';
 import { ImportException, ImportStage } from '../../models/ImportException';
 import { addAttachment, addCustomField, convertArchiveItems } from '../../readers/ArchiveImport';
@@ -18,7 +18,7 @@ const ITEM_TYPES: Readonly<Record<number, ItemType>> = {
   [BitwardenItemTypes.Login]: ItemTypes.Login,
   [BitwardenItemTypes.SecureNote]: ItemTypes.Note,
   [BitwardenItemTypes.Card]: ItemTypes.CreditCard,
-  [BitwardenItemTypes.Identity]: ItemTypes.Alias,
+  [BitwardenItemTypes.Identity]: ItemTypes.Identity,
   [BitwardenItemTypes.SshKey]: ItemTypes.Note,
   [BitwardenItemTypes.BankAccount]: ItemTypes.Note,
   [BitwardenItemTypes.DriversLicense]: ItemTypes.Note,
@@ -97,7 +97,7 @@ function convertItem(item: BitwardenItem, folderPath: string | null): ImportedCr
     }
   } else if (credential.ItemType === ItemTypes.CreditCard && item.Card) {
     credential.Creditcard = { CardholderName: item.Card.CardholderName, Number: item.Card.Number, ExpiryMonth: item.Card.ExpMonth, ExpiryYear: item.Card.ExpYear, Cvv: item.Card.Code };
-  } else if (credential.ItemType === ItemTypes.Alias && item.Identity) {
+  } else if (credential.ItemType === ItemTypes.Identity && item.Identity) {
     applyIdentity(credential, item.Identity);
   }
 
@@ -123,18 +123,31 @@ function convertItem(item: BitwardenItem, folderPath: string | null): ImportedCr
 }
 
 /**
- * Take the name and email of an identity, and its title, company, phone and address as custom fields.
+ * Take the fields of an identity; the third address line joins the second, and the title and username become custom fields.
  * @param credential - The credential to fill
  * @param identity - The identity
  */
 function applyIdentity(credential: ImportedCredential, identity: BitwardenIdentity): void {
-  credential.Alias = { FirstName: identity.FirstName, LastName: identity.LastName };
-  credential.Email = identity.Email;
+  credential.Identity = {
+    FirstName: identity.FirstName,
+    MiddleName: identity.MiddleName,
+    LastName: identity.LastName,
+    Company: identity.Company,
+    Email: identity.Email,
+    Phone: identity.Phone,
+    AddressLine1: identity.Address1,
+    AddressLine2: nullIfBlank(nonBlank([identity.Address2, identity.Address3]).join(', ')),
+    PostalCode: identity.PostalCode,
+    City: identity.City,
+    State: identity.State,
+    Country: identity.Country,
+    NationalId: identity.Ssn,
+    PassportNumber: identity.PassportNumber,
+    LicenseNumber: identity.LicenseNumber,
+  };
 
   addCustomField(credential, 'Title', identity.Title);
-  addCustomField(credential, 'Company', identity.Company);
-  addCustomField(credential, 'Phone', identity.Phone, FieldTypes.Phone);
-  addCustomField(credential, 'Address', nonBlank([identity.Address1, identity.Address2, identity.Address3, identity.City, identity.State, identity.PostalCode, identity.Country]).join(', '));
+  addCustomField(credential, 'Username', identity.Username);
 }
 
 /**

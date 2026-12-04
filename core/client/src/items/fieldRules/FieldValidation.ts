@@ -1,5 +1,6 @@
 import { FieldTypes } from '@aliasvault/models/vault';
 
+import { normalizeCountryValue } from './CountryRules';
 import { cardValueError, normalizeCardValue } from './CreditCardRules';
 import { dateValueError, normalizeDateFieldValue } from './DateRules';
 
@@ -35,7 +36,7 @@ export type FieldError = {
 export type FieldErrors = Record<string, FieldError>;
 
 /**
- * Check the fields before saving against the date and card rules; the result is empty when all can be saved.
+ * Check the fields before saving against the fields custom rules (if any); the result is empty when all can be saved.
  */
 export function validateFields(fields: FormFieldToValidate[], dateFormat: DateFormat, t: Translate): FieldErrors {
   const errors: FieldErrors = {};
@@ -60,13 +61,13 @@ export function fieldErrorMessage(errors: FieldErrors, key: string, value: Field
 }
 
 /**
- * A field value as it is stored by the date and card rules, anything else as-is. Run validateFields first; a value that
+ * A field value as it is stored by the fields custom rules (if any), anything else as-is. Run validateFields first; a value that
  * cannot be read is kept as-is.
  */
 export function normalizeFieldValue<T extends FieldValue>(fieldKey: string, fieldType: string, value: T, dateFormat: DateFormat): T {
   if (typeof value !== 'string') {
     return value;
   }
-  const normalized = fieldType === FieldTypes.Date ? normalizeDateFieldValue(value, dateFormat) : normalizeCardValue(fieldKey, value);
+  const normalized = fieldType === FieldTypes.Date ? normalizeDateFieldValue(value, dateFormat) : normalizeCardValue(fieldKey, normalizeCountryValue(fieldKey, value));
   return (normalized ?? value) as T;
 }

@@ -1398,6 +1398,18 @@ public class NativeVaultManager: NSObject {
         resolve(creationDate.timeIntervalSince1970 * 1000)
     }
 
+    /**
+     * The OS names of the country codes in a language, in the same order; an empty string where the OS has none.
+     */
+    @objc
+    func getCountryNames(_ codes: [String],
+                         language: String,
+                         resolver resolve: @escaping RCTPromiseResolveBlock,
+                         rejecter reject: @escaping RCTPromiseRejectBlock) {
+        let locale = Locale(identifier: language)
+        resolve(codes.map { locale.localizedString(forRegionCode: $0) ?? "" })
+    }
+
     @objc
     func authenticateUser(_ title: String?,
                          subtitle: String?,

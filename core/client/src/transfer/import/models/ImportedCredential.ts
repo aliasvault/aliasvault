@@ -2,6 +2,7 @@ import type { ImportedAlias } from './ImportedAlias';
 import type { ImportedAttachment } from './ImportedAttachment';
 import type { ImportedCreditcard } from './ImportedCreditcard';
 import type { ImportedCustomField } from './ImportedCustomField';
+import type { ImportedIdentity } from './ImportedIdentity';
 import type { ImportedPasskey } from './ImportedPasskey';
 import type { ImportedTwoFactorCode } from './ImportedTwoFactorCode';
 import type { ItemEntity } from '../../shared/VaultEntities';
@@ -30,6 +31,7 @@ export type ImportedCredential = {
   /** The item type. If null, defaults to Login or Alias (when alias data is present). */
   ItemType?: ItemType | null;
   Creditcard?: ImportedCreditcard | null;
+  Identity?: ImportedIdentity | null;
   Passkeys?: ImportedPasskey[] | null;
   Tags?: string[] | null;
   Attachments?: ImportedAttachment[] | null;

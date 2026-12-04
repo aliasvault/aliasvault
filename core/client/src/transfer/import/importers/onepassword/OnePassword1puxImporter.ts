@@ -5,13 +5,14 @@ import { isBlank, nonBlank, nullIfBlank } from '../../../shared/StringUtils';
 import { twoFactorCode } from '../../models/ImportedTwoFactorCode';
 import { ImportException, ImportStage } from '../../models/ImportException';
 import { addAttachment, addCustomField, convertArchiveItems, openArchive, readArchiveJson } from '../../readers/ArchiveImport';
+import { splitAddressLines } from '../../readers/FieldParsers';
 import { readStringAtPath } from '../../readers/JsonReader';
 
 import { OnePasswordCategories, OnePasswordPersonalVaultType, parseOnePassword1puxAttributes, parseOnePassword1puxData, parseOnePasswordItem, type OnePasswordField, type OnePasswordFieldValue, type OnePasswordItem, type OnePasswordVault } from './OnePassword1pux';
 
-import type { ImportedAlias } from '../../models/ImportedAlias';
 import type { ImportedCredential } from '../../models/ImportedCredential';
 import type { ImportedCreditcard } from '../../models/ImportedCreditcard';
+import type { ImportedIdentity, ImportedIdentityText } from '../../models/ImportedIdentity';
 import type { ImportFileResult } from '../../models/ImportFileResult';
 
 /** The only .1pux format version this importer reads. */
@@ -22,7 +23,7 @@ const ITEM_TYPES: Readonly<Record<string, ItemType>> = {
   [OnePasswordCategories.Login]: ItemTypes.Login,
   [OnePasswordCategories.CreditCard]: ItemTypes.CreditCard,
   [OnePasswordCategories.SecureNote]: ItemTypes.Note,
-  [OnePasswordCategories.Identity]: ItemTypes.Alias,
+  [OnePasswordCategories.Identity]: ItemTypes.Identity,
   [OnePasswordCategories.Password]: ItemTypes.Login,
   [OnePasswordCategories.Document]: ItemTypes.Note,
 };
@@ -30,14 +31,18 @@ const ITEM_TYPES: Readonly<Record<string, ItemType>> = {
 /** The built-in vaults; the first one holding items goes to the root folder instead of becoming a folder. */
 const DEFAULT_VAULT_NAMES = new Set(['private', 'personal', 'employee']);
 
-/** Identity fields by lower case field title. */
-const IDENTITY_FIELDS: Readonly<Record<string, 'FirstName' | 'LastName' | 'Gender'>> = {
+/** Identity text fields by lower case field title or field id. The "initial" field stays a custom field, as people enter all their initials there too. */
+const IDENTITY_FIELDS: Readonly<Record<string, ImportedIdentityText>> = {
   'first name': 'FirstName',
   firstname: 'FirstName',
   'last name': 'LastName',
   lastname: 'LastName',
   gender: 'Gender',
   sex: 'Gender',
+  company: 'Company',
+  email: 'Email',
+  'default phone': 'Phone',
+  defphone: 'Phone',
 };
 const BIRTH_DATE_TITLES = new Set(['birth date', 'birthdate', 'date of birth']);
 
@@ -193,9 +198,9 @@ function applySectionField(credential: ImportedCredential, field: OnePasswordFie
   const title = field.Title.toLowerCase();
   const resolved = resolveFieldValue(value);
 
-  if (credential.ItemType === ItemTypes.Alias) {
-    credential.Alias ??= {};
-    if (applyIdentityField(credential, credential.Alias, title, value, resolved.value)) {
+  if (credential.ItemType === ItemTypes.Identity) {
+    credential.Identity ??= {};
+    if (applyIdentityField(credential.Identity, title, field.Id?.toLowerCase() ?? '', value, nullIfBlank(resolved.value))) {
       return;
     }
   }
@@ -210,28 +215,34 @@ function applySectionField(credential: ImportedCredential, field: OnePasswordFie
 }
 
 /**
- * Fill an identity slot from a section field; the first email field becomes the email of the item.
- * @param credential - The credential to fill
- * @param alias - The alias to fill
+ * Fill an empty identity slot from a section field, matched by title or id; the first address field fills the address.
+ * @param identity - The identity to fill
  * @param title - The lower case field title
+ * @param id - The lower case field id
  * @param value - The field value
- * @param text - The field value as text
+ * @param text - The field value as non-blank text, or null
  * @returns True when the field filled a slot
  */
-function applyIdentityField(credential: ImportedCredential, alias: ImportedAlias, title: string, value: OnePasswordFieldValue, text: string | null): boolean {
-  if (isBlank(text)) {
+function applyIdentityField(identity: ImportedIdentity, title: string, id: string, value: OnePasswordFieldValue, text: string | null): boolean {
+  if (!text) {
     return false;
   }
-  if (Object.hasOwn(IDENTITY_FIELDS, title)) {
-    alias[IDENTITY_FIELDS[title]] = text;
+  const key = [title, id].find(candidate => Object.hasOwn(IDENTITY_FIELDS, candidate));
+  if (key !== undefined && isBlank(identity[IDENTITY_FIELDS[key]])) {
+    identity[IDENTITY_FIELDS[key]] = text;
     return true;
   }
-  if (BIRTH_DATE_TITLES.has(title)) {
-    alias.BirthDate = fromUnixTimeSeconds(value.Date);
+  if ((BIRTH_DATE_TITLES.has(title) || BIRTH_DATE_TITLES.has(id)) && !identity.BirthDate && value.Date !== null) {
+    identity.BirthDate = fromUnixTimeSeconds(value.Date);
     return true;
   }
-  if (title === 'email' && isBlank(credential.Email)) {
-    credential.Email = text;
+  const address = value.Address;
+  if (address && nonBlank([identity.AddressLine1, identity.PostalCode, identity.City, identity.State, identity.Country]).length === 0) {
+    Object.assign(identity, splitAddressLines(address.Street));
+    identity.PostalCode = nullIfBlank(address.Zip);
+    identity.City = nullIfBlank(address.City);
+    identity.State = nullIfBlank(address.State);
+    identity.Country = nullIfBlank(address.Country);
     return true;
   }
   return false;

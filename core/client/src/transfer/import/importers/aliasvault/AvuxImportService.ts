@@ -6,6 +6,9 @@ import { parseDateTime } from '../../../shared/DateTimeUtils';
 import { buildFolderPath } from '../../../shared/FolderPaths';
 import { formatTotpUri } from '../../../shared/TotpUri';
 import { ZipArchive } from '../../../shared/ZipArchive';
+import { IDENTITY_TEXT_FIELD_KEYS, type ImportedIdentityText } from '../../models/ImportedIdentity';
+import { addCustomField } from '../../readers/ArchiveImport';
+import { parseCalendarDate } from '../../readers/FieldParsers';
 import { parseJson } from '../../readers/JsonReader';
 
 import { parseAvuxManifest } from './AvuxManifestReader';
@@ -15,6 +18,9 @@ import type { AttachmentEntity, FieldDefinitionEntity, ItemEntity, LogoEntity, T
 import type { ImportedAttachment } from '../../models/ImportedAttachment';
 import type { ImportedCredential } from '../../models/ImportedCredential';
 import type { ImportedPasskey } from '../../models/ImportedPasskey';
+
+/** The identity text property of each identity field key. */
+const IDENTITY_TEXT_PROPERTIES = new Map(Object.entries(IDENTITY_TEXT_FIELD_KEYS).map(([property, key]) => [key, property as ImportedIdentityText]));
 
 /**
  * The rows an .avux manifest shares between its items, each under a new id for the vault it is imported into.
@@ -275,6 +281,13 @@ export class AvuxImportService {
         continue;
       }
 
+      const identityProperty = IDENTITY_TEXT_PROPERTIES.get(fieldValue.fieldKey);
+      if (identityProperty) {
+        credential.Identity ??= {};
+        credential.Identity[identityProperty] = fieldValue.value;
+        continue;
+      }
+
       switch (fieldValue.fieldKey) {
         case 'login.username':
           credential.Username = fieldValue.value;
@@ -306,14 +319,14 @@ export class AvuxImportService {
           credential.Alias ??= {};
           credential.Alias.Gender = fieldValue.value;
           break;
-        case 'alias.birthdate': {
+        case 'alias.birthdate':
           credential.Alias ??= {};
-          const birthdate = parseDateTime(fieldValue.value);
-          if (birthdate) {
-            credential.Alias.BirthDate = birthdate;
-          }
+          credential.Alias.BirthDate = readBirthDate(credential, fieldValue.value);
           break;
-        }
+        case 'identity.birthdate':
+          credential.Identity ??= {};
+          credential.Identity.BirthDate = readBirthDate(credential, fieldValue.value);
+          break;
         case 'card.number':
           credential.Creditcard ??= {};
           credential.Creditcard.Number = fieldValue.value;
@@ -390,4 +403,21 @@ export class AvuxImportService {
       Blob: attachmentMap.get(avuxAttachment.relativePath) ?? new Uint8Array(0),
     };
   }
+}
+
+/** The birth date older vaults store for an alias without one. */
+const LEGACY_NO_BIRTH_DATE = /^0001-01-01(?:[T ]00:00:00)?$/;
+
+/**
+ * Read a stored birth date. Text that is no date (older apps took free text) is kept as a custom field.
+ * @param credential - The credential to add the custom field to
+ * @param value - The stored value
+ * @returns The date, or null
+ */
+function readBirthDate(credential: ImportedCredential, value: string | null): Date | null {
+  const date = parseCalendarDate(value);
+  if (!date && !LEGACY_NO_BIRTH_DATE.test(value?.trim() ?? '')) {
+    addCustomField(credential, 'Birth date', value);
+  }
+  return date;
 }

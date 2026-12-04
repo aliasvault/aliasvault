@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { ItemField } from '@aliasvault/models/vault';
@@ -50,7 +50,7 @@ const extractUrls = (text: string): { url: string; start: number; end: number }[
 const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false }) => {
   const itemId = item?.Id;
   const itemManifestId = item?.ManifestId;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const colors = useColors();
   const dbContext = useDb();
   const dates = useDateDisplay();
@@ -262,8 +262,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   }
 
   const value = values[0];
-  const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, value);
-  const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
+  const displayValue = getFieldOptionLabel(field.FieldKey, value, t, i18n.language) ?? (field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value);
 
   // Render based on field type
   switch (field.FieldType) {

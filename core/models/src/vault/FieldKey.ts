@@ -116,6 +116,12 @@ export const FieldKey = {
   IdentityFirstName: 'identity.first_name',
 
   /**
+   * Identity middle name field (middle names or an initial)
+   * Type: Text
+   */
+  IdentityMiddleName: 'identity.middle_name',
+
+  /**
    * Identity last name field
    * Type: Text
    */
@@ -132,6 +138,12 @@ export const FieldKey = {
    * Type: Text
    */
   IdentityGender: 'identity.gender',
+
+  /**
+   * Identity company or organization field
+   * Type: Text
+   */
+  IdentityCompany: 'identity.company',
 
   /**
    * Identity email field (a plain value, never an email alias)
@@ -176,7 +188,7 @@ export const FieldKey = {
   IdentityState: 'identity.state',
 
   /**
-   * Identity country field (free text)
+   * Identity country field (ISO 3166-1 alpha-2 code, such as NL)
    * Type: Text
    */
   IdentityCountry: 'identity.country',

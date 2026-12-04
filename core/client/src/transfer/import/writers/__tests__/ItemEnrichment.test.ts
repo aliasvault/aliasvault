@@ -1,14 +1,14 @@
-import { FieldKey, FieldTypes } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { detectAndRemoveDuplicates } from '../ImportDuplicateDetection';
+import { detectAndRemoveDuplicates, isDuplicateItem } from '../ImportDuplicateDetection';
 import { convertToItem } from '../ItemConverter';
 import { isEmptyEnrichment, detectItemEnrichment, type ExistingItemData, type ItemEnrichment } from '../ItemEnrichment';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
 import type { ImportedCustomField } from '../../models/ImportedCustomField';
 import type { ImportedPasskey } from '../../models/ImportedPasskey';
-import type { FieldType, Item } from '@aliasvault/models/vault';
+import type { FieldType, Item, ItemType } from '@aliasvault/models/vault';
 
 const PASSKEY: ImportedPasskey = { RpId: 'example.com', PublicKey: '{}', PrivateKey: '{}', DisplayName: 'Example' };
 const NOTHING: ExistingItemData = { FieldValues: [], TotpSecretKeys: [], PasskeyCount: 0, Attachments: [] };
@@ -156,5 +156,35 @@ describe('detectAndRemoveDuplicates', () => {
     const preview = detectAndRemoveDuplicates([vaultItem('a')], [credential], () => null);
 
     expect(preview).toMatchObject({ credentials: [], enrichments: [], duplicateCount: 1 });
+  });
+});
+
+describe('isDuplicateItem', () => {
+  /**
+   * A vault item named "Me" holding the given system fields.
+   * @param itemType - The item type
+   * @param fields - The field keys and values
+   * @returns The item
+   */
+  const vaultItem = (itemType: ItemType, fields: [string, string][]): Item => ({
+    Id: 'a',
+    ManifestId: 'personal',
+    Name: 'Me',
+    ItemType: itemType,
+    HasPasskey: false,
+    CreatedAt: '',
+    UpdatedAt: '',
+    Fields: fields.map(([fieldKey, value]) => ({ FieldKey: fieldKey, Label: '', FieldType: FieldTypes.Text, Value: value, IsHidden: false, DisplayOrder: 0, IsCustomField: false, EnableHistory: false })),
+  });
+
+  it('matches an identity, which has no login, by its name and only to another identity', () => {
+    const identity: ImportedCredential = { ServiceName: 'Me', ItemType: ItemTypes.Identity, Identity: { FirstName: 'Jane', LastName: 'Doe' } };
+    const existing = vaultItem(ItemTypes.Identity, [[FieldKey.IdentityFirstName, 'Jane'], [FieldKey.IdentityLastName, 'Doe']]);
+
+    expect(isDuplicateItem(existing, identity)).toBe(true);
+    expect(isDuplicateItem(existing, { ...identity, Identity: { FirstName: 'John', LastName: 'Doe' } })).toBe(false);
+    expect(isDuplicateItem(existing, { ServiceName: 'Me' })).toBe(false);
+    // The same identity imported as an alias by an older version stays apart.
+    expect(isDuplicateItem(vaultItem(ItemTypes.Alias, [[FieldKey.AliasFirstName, 'Jane'], [FieldKey.AliasLastName, 'Doe']]), identity)).toBe(false);
   });
 });

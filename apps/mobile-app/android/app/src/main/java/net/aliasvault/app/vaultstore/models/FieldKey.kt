@@ -92,6 +92,11 @@ object FieldKey {
     /**
      * Type: Text.
      */
+    const val IDENTITY_MIDDLE_NAME = "identity.middle_name"
+
+    /**
+     * Type: Text.
+     */
     const val IDENTITY_LAST_NAME = "identity.last_name"
 
     /**
@@ -103,6 +108,11 @@ object FieldKey {
      * Type: Text.
      */
     const val IDENTITY_GENDER = "identity.gender"
+
+    /**
+     * Type: Text.
+     */
+    const val IDENTITY_COMPANY = "identity.company"
 
     /**
      * Type: Email.

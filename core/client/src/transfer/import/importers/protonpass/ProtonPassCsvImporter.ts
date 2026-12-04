@@ -30,7 +30,7 @@ const ITEM_TYPES = {
   // A Proton Pass alias is an email alias, not an identity, so it imports as a standard Login type.
   alias: ItemTypes.Login,
   creditcard: ItemTypes.CreditCard,
-  identity: ItemTypes.Alias,
+  identity: ItemTypes.Identity,
 };
 
 /** The row types whose note column holds their content as JSON. */

@@ -426,6 +426,12 @@
     [vaultManager getAppInstallDate:resolve rejecter:reject];
 }
 
+// MARK: - Country names
+
+- (void)getCountryNames:(NSArray<NSString *> *)codes language:(NSString *)language resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getCountryNames:codes language:language resolver:resolve rejecter:reject];
+}
+
 // MARK: - Credential exchange (FIDO CXF)
 
 - (void)credentialExchangeHasPendingImport:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

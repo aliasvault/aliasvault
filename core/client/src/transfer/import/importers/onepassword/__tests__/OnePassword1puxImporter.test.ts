@@ -1,9 +1,8 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { formatDateOnly } from '../../../../shared/DateTimeUtils';
 import { createZipArchive, textToZipBytes } from '../../../../shared/ZipArchive';
-import { byName, convertToItems, itemByName, readFixtureBytes } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, itemByName, readFixtureBytes, fieldValuesOf } from '../../../__tests__/testHelpers';
 import { importOnePassword1pux } from '../OnePassword1puxImporter';
 
 import type { ImportedCredential } from '../../../models/ImportedCredential';
@@ -98,14 +97,11 @@ describe('OnePassword1puxImporter', () => {
     expect(card.Creditcard).toEqual({ CardholderName: 'AV Cardholder', Number: '4111111111111111', Cvv: '123', ExpiryYear: '2030', ExpiryMonth: '12', Pin: '4321' });
     expect(card.CustomFieldValues).toBeUndefined();
 
-    // 1Password stores the country as a code.
+    // The empty fields of an identity (occupation, the other phones, the internet details) are left out.
     const identity = byName(imported, 'AV Identity');
-    expect(identity.ItemType).toBe(ItemTypes.Alias);
-    expect(identity.Alias).toEqual({ FirstName: 'Avery', LastName: 'Vault', Gender: 'Female', BirthDate: expect.any(Date) });
-    expect(formatDateOnly(identity.Alias!.BirthDate!)).toBe('1990-02-03');
-    expect(identity.Email).toBe('identity@example.com');
+    expect(identity.ItemType).toBe(ItemTypes.Identity);
     expect(identity.Notes).toBeNull();
-    expect(fieldsOf(imported, 'AV Identity')).toEqual(['address=Examplestreet 1, Exampletown, 1234 AB, nl (Text)', 'default phone=+31201234567 (Phone)']);
+    expect(identity.CustomFieldValues).toBeUndefined();
 
     const note = byName(imported, 'AV Note');
     expect(note.ItemType).toBe(ItemTypes.Note);
@@ -124,6 +120,19 @@ describe('OnePassword1puxImporter', () => {
     expect(convertedItems).toHaveLength(15);
     expect(itemByName(convertedItems, 'AV Login TOTP').TotpCodes).toEqual([expect.objectContaining({ Name: 'TOTP name', SecretKey: 'JBSWY3DPEHPK3PXP' })]);
     expect(itemByName(convertedItems, 'AV Login Attachment').Attachments).toHaveLength(2);
+    // 1Password stores the country as a lower case code, which is written in capitals.
+    expect(fieldValuesOf(itemByName(convertedItems, 'AV Identity'))).toEqual({
+      [FieldKey.IdentityFirstName]: 'Avery',
+      [FieldKey.IdentityLastName]: 'Vault',
+      [FieldKey.IdentityGender]: 'Female',
+      [FieldKey.IdentityBirthdate]: '1990-02-03',
+      [FieldKey.IdentityEmail]: 'identity@example.com',
+      [FieldKey.IdentityPhone]: '+31201234567',
+      [FieldKey.IdentityAddressLine1]: 'Examplestreet 1',
+      [FieldKey.IdentityPostalCode]: '1234 AB',
+      [FieldKey.IdentityCity]: 'Exampletown',
+      [FieldKey.IdentityCountry]: 'NL',
+    });
   });
 
   it('imports the file of a Document item', () => {

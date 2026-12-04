@@ -26,7 +26,7 @@ const ITEM_TYPES = {
   note: ItemTypes.Note,
   securenote: ItemTypes.Note,
   card: ItemTypes.CreditCard,
-  identity: ItemTypes.Alias,
+  identity: ItemTypes.Identity,
 };
 
 /** Separates the name of a custom field from its value in the fields column. */
