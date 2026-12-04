@@ -231,7 +231,7 @@
     "create": "Létrehozás",
     "createAsNewItem": "Create as new item",
     "customFields": "Egyedi mezők",
-    "datePlaceholder": "YYYY-MM-DD",
+    "datePlaceholder": "ÉÉÉÉ-HH-NN",
     "delete": "Törlés",
     "deleteItemConfirmDescription": "Biztosan ki akarja törölni az elemet?",
     "disabled": "Kikapcsolva",
@@ -458,29 +458,29 @@
   },
   "fieldLabels": {
     "addressLine2": "Address Line 2",
-    "birthDate": "Birth Date",
-    "cardNumber": "Card Number",
-    "cardholderName": "Cardholder Name",
+    "birthDate": "Születési dátum",
+    "cardNumber": "Kártya szám",
+    "cardholderName": "Kártyatulajdonos neve",
     "city": "City",
     "company": "Company",
     "country": "Country",
-    "cvv": "CVV",
+    "cvv": "CVC kód",
     "email": "E-mail",
-    "expiryMonth": "Expiry Month",
-    "expiryYear": "Expiry Year",
-    "firstName": "First Name",
-    "gender": "Gender",
-    "lastName": "Last Name",
+    "expiryMonth": "Lejárat hónapja",
+    "expiryYear": "Lejárat éve",
+    "firstName": "Keresztnév",
+    "gender": "Neme",
+    "lastName": "Vezetéknév",
     "middleName": "Middle Name",
     "notes": "Jegyzetek",
     "password": "Jelszó",
     "phone": "Telefon",
-    "pin": "PIN",
+    "pin": "PIN kód",
     "postalCode": "Postal Code",
     "state": "State",
     "streetAddress": "Street Address",
     "username": "Felhasználónév",
-    "websiteUrl": "Website URL"
+    "websiteUrl": "Webcím"
   },
   "importExport": {
     "exportAvexButton": "Titkosított széf exportálása (.avux)",
@@ -649,7 +649,7 @@
     "note": {
       "addNew": "Add new note",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
-      "title": "Megjegyzés"
+      "title": "Jegyzet"
     },
     "typeLabel": "Elem típus"
   },
