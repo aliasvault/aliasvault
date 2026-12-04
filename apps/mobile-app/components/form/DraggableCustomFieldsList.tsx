@@ -7,7 +7,7 @@ import DraggableFlatList, {
 
 import type { FieldType } from '@aliasvault/models/vault';
 import { FieldTypes } from '@aliasvault/models/vault';
-import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
+import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColors } from '@/hooks/useColorScheme';

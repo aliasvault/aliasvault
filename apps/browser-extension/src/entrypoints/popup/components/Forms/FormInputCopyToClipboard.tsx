@@ -15,6 +15,8 @@ type FormInputCopyToClipboardProps = {
   id: string;
   label: string;
   value: string;
+  /** The value as shown once revealed; copying keeps the value. */
+  formattedValue?: string;
   type?: 'text' | 'password';
   labelSuffix?: React.ReactNode;
   /** The item this field belongs to. Copying it counts as a use; omit where the value has no item. */
@@ -31,6 +33,7 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
   id,
   label,
   value,
+  formattedValue,
   type = 'text',
   labelSuffix,
   itemId,
@@ -93,7 +96,7 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
               copied ? 'border-green-500 border-2' : 'border-gray-300'
             } text-gray-900 text-sm rounded-lg shadow-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white break-all whitespace-pre-wrap cursor-pointer min-h-[42px]`}
           >
-            {value}
+            {formattedValue ?? value}
           </div>
         ) : (
           <input

@@ -19,6 +19,8 @@ type HiddenFieldProps = {
   keyboardType?: 'default' | 'numeric';
   /** Optional callback for remove button */
   onRemove?: () => void;
+  /** Why the value cannot be saved */
+  error?: string;
   /** Optional testID for the text input */
   testID?: string;
 };
@@ -34,6 +36,7 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
   placeholder,
   keyboardType = 'default',
   onRemove,
+  error,
   testID,
 }) => {
   const colors = useColors();
@@ -42,6 +45,11 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
   const styles = StyleSheet.create({
     container: {
       marginBottom: 0,
+    },
+    errorText: {
+      color: colors.destructive,
+      fontSize: 12,
+      marginTop: 4,
     },
     input: {
       color: colors.text,
@@ -57,6 +65,9 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
       borderRadius: 6,
       borderWidth: 1,
       flexDirection: 'row',
+    },
+    inputContainerError: {
+      borderColor: colors.destructive,
     },
     label: {
       color: colors.textMuted,
@@ -100,7 +111,7 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
           )}
         </View>
       )}
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, error ? styles.inputContainerError : null]}>
         <TextInput
           style={styles.input}
           value={value}
@@ -126,6 +137,7 @@ export const HiddenField: React.FC<HiddenFieldProps> = ({
           />
         </TouchableOpacity>
       </View>
+      {error ? <ThemedText style={styles.errorText}>{error}</ThemedText> : null}
     </View>
   );
 };

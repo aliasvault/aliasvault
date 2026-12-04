@@ -1,4 +1,5 @@
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/FieldOptions';
+import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -114,7 +115,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
         return (
           <div className={widthClass}>
             {labelElement}
-            <CopyPastePasswordFormRow id={fieldId} label="" value={field.Value} item={item} />
+            <CopyPastePasswordFormRow id={fieldId} label="" value={field.Value} formattedValue={formatCardValue(field.FieldKey, field.Value)} item={item} />
           </div>
         );
       case FieldTypes.TextArea:

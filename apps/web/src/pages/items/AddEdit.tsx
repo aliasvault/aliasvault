@@ -1,5 +1,6 @@
+import { formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
+import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
-import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/FieldValidation';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
@@ -506,7 +507,7 @@ const ItemAddEditForm: React.FC = () => {
    * A masked field bound to a system field.
    */
   const secretField = (fieldKey: string, inputId: string, label: string): React.ReactNode => (
-    <EditPasswordFormRow id={inputId} label={label} value={getFieldValue(edit, fieldKey)} onChange={value => update(current => setFieldValue(current, fieldKey, value))} showPassword={false} showGenerateButtons={false} />
+    <EditPasswordFormRow id={inputId} label={label} value={formatCardValue(fieldKey, getFieldValue(edit, fieldKey))} onChange={value => update(current => setFieldValue(current, fieldKey, formatCardInput(fieldKey, value)))} showPassword={false} showGenerateButtons={false} error={fieldErrorMessage(fieldErrors, fieldKey, getFieldValue(edit, fieldKey))} />
   );
 
   /** Inputs of the login fields, with their generators and the email domain picker. */
@@ -530,7 +531,7 @@ const ItemAddEditForm: React.FC = () => {
     const onChange = (next: string): void => update(current => setFieldValue(current, definition.FieldKey, next));
     let input: React.ReactNode;
     if (definition.Options) {
-      input = <EditSelectFormRow id={inputId} label={label} value={value} options={definition.Options} onChange={onChange} />;
+      input = <EditSelectFormRow id={inputId} fieldKey={definition.FieldKey} label={label} value={value} onChange={onChange} />;
     } else if (definition.FieldType === FieldTypes.Date) {
       input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} error={fieldErrorMessage(fieldErrors, definition.FieldKey, value)} />;
     } else if (definition.FieldType === FieldTypes.Hidden) {

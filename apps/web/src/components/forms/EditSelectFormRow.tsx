@@ -1,26 +1,24 @@
-import { getFieldChoices } from '@aliasvault/client/items/FieldOptions';
+import { getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FormLabel from '@/components/shared/FormLabel';
 import Select from '@/components/shared/Select';
 
-import type { FieldOption } from '@aliasvault/models/vault';
-
 type EditSelectFormRowProps = {
   id: string;
+  fieldKey: string;
   label: string;
   value: string;
-  options: readonly FieldOption[];
   onChange: (value: string) => void;
 };
 
 /**
  * Labeled dropdown of a field with fixed options, with an empty first choice for not set.
  */
-const EditSelectFormRow: React.FC<EditSelectFormRowProps> = ({ id, label, value, options, onChange }) => {
+const EditSelectFormRow: React.FC<EditSelectFormRowProps> = ({ id, fieldKey, label, value, onChange }) => {
   const { t } = useTranslation();
-  const { choices, selected } = getFieldChoices(options, value);
+  const { choices, selected } = getFieldChoices(fieldKey, value);
 
   return (
     <>

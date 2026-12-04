@@ -1,25 +1,23 @@
-import { getFieldChoices } from '@aliasvault/client/items/FieldOptions';
+import { getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
-import type { FieldOption } from '@aliasvault/models/vault';
-
 type SelectFieldProps = {
   id: string;
+  fieldKey: string;
   label: string;
   value: string;
-  options: readonly FieldOption[];
   onChange: (value: string) => void;
 };
 
 /**
  * Labeled dropdown of a field with fixed options, with an empty first choice for not set; it has its own chevron so the text lines up with the text inputs.
  */
-const SelectField: React.FC<SelectFieldProps> = ({ id, label, value, options, onChange }) => {
+const SelectField: React.FC<SelectFieldProps> = ({ id, fieldKey, label, value, onChange }) => {
   const { t } = useTranslation();
-  const { choices, selected } = getFieldChoices(options, value);
+  const { choices, selected } = getFieldChoices(fieldKey, value);
 
   return (
     <div>
