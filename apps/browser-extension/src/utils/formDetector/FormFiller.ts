@@ -654,9 +654,7 @@ export class FormFiller {
 
     const selectElement = this.form.genderField.field as HTMLSelectElement;
     const options = Array.from(selectElement.options);
-    const genderValues = gender === Gender.Male
-      ? CombinedGenderOptionPatterns.male
-      : CombinedGenderOptionPatterns.female;
+    const genderValues = this.getGenderOptionPatterns(gender);
 
     const genderOption = options.find(opt =>
       genderValues.includes(opt.value.toLowerCase()) ||
@@ -666,6 +664,21 @@ export class FormFiller {
     if (genderOption) {
       selectElement.value = genderOption.value;
       this.triggerInputEvents(selectElement);
+    }
+  }
+
+  /**
+   * The select option texts and values that match a gender; any unknown gender matches the "other" options.
+   * @param gender The gender to match.
+   */
+  private getGenderOptionPatterns(gender: Gender): string[] {
+    switch (gender) {
+      case Gender.Male:
+        return CombinedGenderOptionPatterns.male;
+      case Gender.Female:
+        return CombinedGenderOptionPatterns.female;
+      default:
+        return CombinedGenderOptionPatterns.other;
     }
   }
 

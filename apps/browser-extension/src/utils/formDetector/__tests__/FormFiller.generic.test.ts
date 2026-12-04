@@ -1,3 +1,4 @@
+import { Gender } from '@aliasvault/models/identity';
 import { JSDOM } from 'jsdom';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
@@ -171,6 +172,26 @@ describe('FormFiller', () => {
 
       expect(selectElement.value).toBe('m');
       expect(wasTriggerCalledFor(mockTriggerInputEvents, selectElement)).toBe(true);
+    });
+
+    it('should fill the other option of a gender select for gender Other', async () => {
+      const selectElement = document.createElement('select');
+      for (const [value, text] of [['f', 'Female'], ['m', 'Male'], ['nb', 'Non-binary']]) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.text = text;
+        selectElement.add(option);
+      }
+
+      formFields.genderField = {
+        type: 'select',
+        field: selectElement
+      };
+      mockCredential.Alias.Gender = Gender.Other;
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(selectElement.value).toBe('nb');
     });
 
     it('should handle radio button gender fields', async () => {
