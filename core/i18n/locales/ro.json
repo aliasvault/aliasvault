@@ -214,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Descărcarea atașamentului a eșuat",
     "attachments": "Atașamente",
+    "automatic": "Automatic",
     "back": "Înapoi",
     "backspace": "Spațiu",
     "beforeYouContinue": "Înainte să continui:",
@@ -229,8 +230,8 @@
     "copyToClipboard": "Copiază în clipboard",
     "create": "Creează",
     "createAsNewItem": "Creează ca element nou",
-    "credentials": "Date de autentificare",
     "customFields": "Câmpuri personalizate",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Șterge",
     "deleteItemConfirmDescription": "Sigur dorești să ștergi acest element?",
     "disabled": "Dezactivat",
@@ -299,6 +300,7 @@
     "lockVault": "Blochează seiful",
     "loggedIn": "Autentificat",
     "logout": "Deconectare",
+    "more": "More",
     "moreOptions": "Mai multe opțiuni",
     "never": "Niciodată",
     "next": "Înainte",
@@ -339,7 +341,6 @@
       "enable": "Activează selecția",
       "selectAll": "Selectează tot"
     },
-    "serviceName": "Nume Serviciu",
     "settings": "Setări",
     "share": "Distribuie",
     "show": "Afișează",
@@ -456,29 +457,30 @@
     "toColumn": "Către"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Data nașterii",
-      "first_name": "Prenume",
-      "gender": "Gen",
-      "last_name": "Nume"
-    },
-    "card": {
-      "cardholder_name": "Nume Titular",
-      "cvv": "CVV",
-      "expiry_month": "Lună expirare",
-      "expiry_year": "An expirare",
-      "number": "Număr Card",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Parolă",
-      "url": "URL Website",
-      "username": "Nume utilizator"
-    },
-    "notes": {
-      "content": "Notițe"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Birth Date",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "First Name",
+    "gender": "Gender",
+    "lastName": "Last Name",
+    "middleName": "Middle Name",
+    "notes": "Notițe",
+    "password": "Parolă",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Nume utilizator",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Exportă seiful criptat (.avex)",
@@ -517,7 +519,7 @@
       "decryptionErrorGeneric": "Decriptarea fișierului a eșuat. Verifică dacă fișierul nu este corupt și încearcă din nou.",
       "decryptionPasswordHint": "Aceasta este parola pe care ai setat-o când ai creat exportul criptat (.avex), nu parola principală a seifului.",
       "decryptionPasswordLabel": "Parolă de decriptare",
-      "duplicateCredentialsWarning": "Au fost găsite {{count}} date de autentificare duplicate, care nu vor fi importate.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Acest fișier este criptat. Introdu parola pe care ai folosit-o la crearea exportului.",
       "existingItemsUpdateInfo": "{{count}} element(e) existent(e) vor fi actualizat(e) cu date noi.",
       "extractFaviconsLabel": "Extrage pictogramele pentru serviciile cu URL-uri",
@@ -535,11 +537,11 @@
       "importFoldersLabel": "Importă dosarele",
       "importFromServiceTitle": "Importă din {{service}}",
       "importPartialFailureWarning": "{{count}} element(e) nu au putut fi procesate și vor fi omise.",
-      "importSuccessMessage": "Au fost importate cu succes {{count}} date de autentificare.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... și încă {{count}} date de autentificare",
       "newItemsImportInfo": "{{count}} element(e) nou/noi vor fi importat(e).",
       "noLogoText": "Fără logo",
-      "noNewCredentials": "Nu au fost găsite date de autentificare noi de importat.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Verifică dacă următoarele date de autentificare detectate sunt corecte înainte de a continua:",
       "savingCredentials": "Se salvează datele de autentificare în seif… {{current}} / {{total}}",
       "serviceColumn": "Serviciu",
@@ -603,9 +605,13 @@
     "addCustomField": "Adaugă câmp personalizat",
     "addField": "Adaugă Câmp",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Card de credit"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
@@ -625,13 +631,26 @@
       "textArea": "Zonă de text",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Autentificare"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Notiță"
     },
-    "secureNote": "Notă securizată",
     "typeLabel": "Tip element"
   },
   "items": {
@@ -644,7 +663,6 @@
       "passkeyWillBeDeleted": "Acest passkey va fi șters atunci când salvați acest element.",
       "removeField": "Elimină câmpul",
       "savingVaultMessage": "Se salvează seiful...",
-      "serviceNamePlaceholder": "Ex: Facebook",
       "typeChangeRemovesFields": "Schimbarea tipului elementului va elimina din acesta următoarele câmpuri: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Câmpurile vor fi eliminate"
     },
@@ -677,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Evită caracterele ambigue (o, 0, etc.)",
     "avoidAmbiguousChars": "Evită caracterele ambigue",
-    "birthDatePlaceholder": "AAAA-LL-ZZ",
     "capitalization": "Majusculă",
     "cardInformation": "Informații Card",
     "changePasswordComplexity": "Schimbă complexitatea parolei",
@@ -760,7 +777,6 @@
       "folder": "Dosar",
       "folderName": "Nume dosar",
       "folderNamePlaceholder": "ex: Serviciu, Personal",
-      "folderNameRequired": "Numele dosarului este obligatoriu",
       "modal": {
         "folderNamePlaceholder": "Introdu numele dosarului"
       },
@@ -867,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Eroare la crearea noului tău element. Reîncearcă din nou (mai târziu) sau folosește deconectarea și reconectarea la contul tău.",
       "createNewAliasTitle": "Creează un alias nou",
-      "createNewCreditCardTitle": "Creează un card nou",
       "createNewLoginTitle": "Creează o nouă autentificare",
       "createNewNoteTitle": "Creează o notiță nouă",
       "creatingNewAliasMessage": "Se creează aliasul nou...",
-      "namePlaceholderCard": "Ex. Mastercard",
-      "namePlaceholderNote": "Ex. Detalii Pașaport",
-      "newAliasButtonText": "+ Nou",
-      "typeCard": "Card",
-      "typeLogin": "Autentificare"
+      "newAliasButtonText": "+ Nou"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Toate elementele au fost șterse definitiv",
@@ -985,10 +996,8 @@
     "vaultSyncedSuccessfully": "Seiful a fost sincronizat cu succes",
     "vaultUpToDate": "Seiful este actualizat",
     "view": {
-      "cardSection": "Detalii card",
       "generatedItemDescription": "Mai jos poți vizualiza și copia detaliile generate pentru acest element. Orice e-mail trimis la adresa afișată va apărea automat pe această pagină.",
       "itemNotFoundError": "Acest element nu mai există. Încearcă din nou.",
-      "loginDetailsSection": "Date de autentificare",
       "passkeyHelpText": "Passkey-urile sunt create prin extensia de browser sau aplicațiile mobile la solicitarea unui site web. Nu poți să le editezi sau să le creezi manual prin aplicația web. Pentru a elimina un passkey, editează elementul și șterge passkey-ul. Pentru a înlocui sau a crea un passkey nou, vizitează site-ul respectiv și urmează instrucțiunile acestuia.",
       "storedItemDescription": "Mai jos poți vizualiza și copia datele de autentificare salvate pentru acest element.",
       "viewItemTitle": "Vizualizare element"
@@ -1295,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Setează limba implicită care va fi utilizată la generarea de noi identități.",
       "appLanguageDescription": "Setează limba interfeței aplicației.",
       "appLanguageTitle": "Limba aplicației",
-      "autoEmailRefreshLabel": "Actualizare automată a conținutului la primirea e-mailurilor noi",
       "clipboardClearLimitationNote": "Notă: Golirea clipboard-ului în aplicația web este posibilă doar când tab-ul este activ. Dacă părăsești tab-ul, clipboard-ul va fi golit automat când revii.",
       "clipboardClearSecondsDescription": "Golește automat conținutul clipboard-ului după copierea parolelor sau a altor date sensibile.",
       "clipboardClearSecondsLabel": "Golire automată clipboard după copiere",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Setează domeniul de e-mail implicit care va fi utilizat la crearea noilor date de autentificare.",
       "defaultEmailDomainDescriptionNote": "Notă: E-mailurile primite pe domenii private sunt criptate end-to-end și pot fi citite doar de tine, în timp ce e-mailurile primite pe domenii publice pot fi citite de oricine cunoaște adresa de e-mail respectivă.",
       "defaultEmailDomainLabel": "Domeniu de e-mail implicit",
       "defaultEmailDomainLearnMore": "Află mai multe despre diferențe",
       "emailSettingsTitle": "Setări e-mail",
-      "pageDescription": "Configurează setările generale AliasVault.",
-      "pageTitle": "Setări generale",
       "privateDomainsDisabledLabel": "Niciun domeniu de e-mail privat configurat",
       "privateDomainsLabel": "Domenii private",
-      "publicDomainsLabel": "Domenii publice"
+      "publicDomainsLabel": "Domenii publice",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Setări Globale",
     "groups": {
@@ -1328,6 +1339,7 @@
       "genderOptions": {
         "female": "Feminin",
         "male": "Masculin",
+        "other": "Other",
         "random": "Aleatoriu"
       },
       "languageDescription": "Setează limba care va fi utilizată la generarea noilor identități."
@@ -1348,6 +1360,8 @@
     },
     "keyboardShortcuts": "Comenzi rapide de la tastatură",
     "language": "Limbă",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Pentru a schimba limba aplicației, configurează limba preferată pentru AliasVault în setările dispozitivului.",
     "light": "Luminoasă",
     "lock": "Blochează",
@@ -1554,7 +1568,6 @@
         "notEnabledWarning": "Seiful tău este accesibil în prezent doar cu parola principală. Îți recomandăm să activezi autentificarea în doi pași pentru a spori securitatea contului."
       }
     },
-    "selectLanguage": "Selectează limba",
     "serverConfiguration": "Configurare Server",
     "serverUrl": "URL Server",
     "serverUrlHint": "Adresa instanței AliasVault găzduite pe propriul server",
@@ -1615,8 +1628,7 @@
     "useDefault": "Implicită",
     "validation": {
       "apiUrlInvalid": "Introdu un URL API valid",
-      "serverUrlInvalid": "Introdu o adresă URL validă a serverului",
-      "serverUrlRequired": "Adresa URL a serverului este obligatorie"
+      "serverUrlInvalid": "Introdu o adresă URL validă a serverului"
     },
     "vaultUnlock": "Metodă deblocare seif",
     "vaultUnlockSettings": {
@@ -1739,10 +1751,10 @@
     "yourVault": "Versiunea seifului tău:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Parola este obligatorie",
-    "required": "Acest câmp este obligatoriu",
-    "secretKeyRequired": "Cheia secretă este obligatorie",
-    "serviceNameRequired": "Numele serviciului este obligatoriu"
+    "required": "Acest câmp este obligatoriu"
   },
   "vault": {
     "checkingForVaultUpdates": "Se verifică actualizările seifului",
