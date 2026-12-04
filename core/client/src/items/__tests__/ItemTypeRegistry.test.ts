@@ -1,7 +1,7 @@
 import { ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { ITEM_TYPES, ITEM_TYPE_MERGE_GROUPS, canShowFavicon, getItemSubtitle, getItemTypeIcon } from '../ItemTypeRegistry';
+import { ITEM_TYPES, ITEM_TYPE_MERGE_GROUPS, PRIMARY_ITEM_TYPES, canShowFavicon, getItemSubtitle, getItemTypeIcon } from '../ItemTypeRegistry';
 
 import { systemField } from './testFields';
 
@@ -22,6 +22,10 @@ describe('ITEM_TYPES', () => {
     expect(ITEM_TYPES.map(info => info.type).sort()).toEqual(Object.values(ItemTypes).sort());
   });
 
+  it('lists the primary types first', () => {
+    expect(ITEM_TYPES.slice(0, PRIMARY_ITEM_TYPES.length).every(info => info.primary)).toBe(true);
+    expect(ITEM_TYPES.map(info => info.type)).toEqual([ItemTypes.Login, ItemTypes.Alias, ItemTypes.Note, ItemTypes.CreditCard, ItemTypes.Identity]);
+  });
 });
 
 describe('ITEM_TYPE_MERGE_GROUPS', () => {
