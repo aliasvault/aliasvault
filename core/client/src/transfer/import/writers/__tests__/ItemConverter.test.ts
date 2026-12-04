@@ -1,7 +1,7 @@
-import { TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
 import { describe, expect, it, vi } from 'vitest';
 
-import { convertToItems, itemByName } from '../../__tests__/testHelpers';
+import { convertToItems, itemByName, fieldValuesOf, utc } from '../../__tests__/testHelpers';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
 
@@ -53,5 +53,63 @@ describe('convertToItem', () => {
     expect(items[0].FolderId).toBe(folderMapping.get('Work/Projects'));
     expect(items[1].FolderId).toBe(folderMapping.get('Personal'));
     expect(items[2].FolderId).toBeNull();
+  });
+
+  it('keeps what an identity has no field for as custom fields, labelled as the app labels the field, and leaves out passkeys', () => {
+    const passkey = { RpId: 'example.com', PublicKey: '{}', PrivateKey: '{}', DisplayName: 'Example' };
+    const credential: ImportedCredential = {
+      ServiceName: 'Me',
+      ItemType: ItemTypes.Identity,
+      Username: 'user',
+      Password: 'pw',
+      Email: 'login@example.com',
+      ServiceUrls: ['https://example.com'],
+      TwoFactorCodes: [{ Secret: 'JBSWY3DPEHPK3PXP' }],
+      Passkeys: [passkey],
+      Alias: { FirstName: 'Alias' },
+      Notes: 'Note',
+      Identity: { FirstName: 'Jane', BirthDate: utc(1990, 2, 3), Email: 'jane@example.com', NationalId: '123456782' },
+    };
+
+    const item = convertToItems([credential])[0];
+
+    expect(item.ItemType).toBe(ItemTypes.Identity);
+    expect(fieldValuesOf(item)).toEqual({
+      [FieldKey.IdentityFirstName]: 'Jane',
+      [FieldKey.IdentityBirthdate]: '1990-02-03',
+      [FieldKey.IdentityEmail]: 'jane@example.com',
+      'National ID Number': '123456782',
+      'First Name': 'Alias',
+      'Username': 'user',
+      'Password': 'pw',
+      'Email': 'login@example.com',
+      'Website URL': 'https://example.com',
+      'TOTP': 'JBSWY3DPEHPK3PXP',
+      [FieldKey.NotesContent]: 'Note',
+    });
+    const hidden = item.FieldValues.filter(field => field.FieldDefinition?.IsHidden).map(field => field.FieldDefinition?.Label);
+    expect(hidden).toEqual(['National ID Number', 'Password', 'TOTP']);
+    expect(item.TotpCodes).toEqual([]);
+    expect(item.Passkeys).toEqual([]);
+  });
+
+  it('maps gender spellings to the gender options, a country to its code and takes the email of the credential', () => {
+    const items = convertToItems([
+      { ServiceName: 'Passport', ItemType: ItemTypes.Identity, Email: 'me@example.com', Username: 'me@example.com', Identity: { Gender: 'X', Country: 'nl' } },
+      { ServiceName: 'Free text', ItemType: ItemTypes.Identity, Identity: { Gender: ' Genderqueer ', Country: 'Netherlands' } },
+      { ServiceName: 'Alias', Alias: { FirstName: 'Ann', Gender: 'f' } },
+      { ServiceName: 'Unknown country', ItemType: ItemTypes.Identity, Identity: { Country: ' Atlantis ' } },
+    ]);
+
+    expect(fieldValuesOf(items[0])).toEqual({ [FieldKey.IdentityGender]: 'Other', [FieldKey.IdentityCountry]: 'NL', [FieldKey.IdentityEmail]: 'me@example.com' });
+    expect(fieldValuesOf(items[1])).toEqual({ [FieldKey.IdentityGender]: 'Genderqueer', [FieldKey.IdentityCountry]: 'NL' });
+    expect(fieldValuesOf(items[2])).toEqual({ [FieldKey.AliasFirstName]: 'Ann', [FieldKey.AliasGender]: 'Female' });
+    expect(fieldValuesOf(items[3])).toEqual({ [FieldKey.IdentityCountry]: 'Atlantis' });
+  });
+
+  it('makes a credential without a type an identity when it carries identity data', () => {
+    const items = convertToItems([{ ServiceName: 'Identity', Identity: { LastName: 'Doe' } }, { ServiceName: 'Empty', Identity: { FirstName: '' } }]);
+
+    expect(items.map(item => item.ItemType)).toEqual([ItemTypes.Identity, ItemTypes.Login]);
   });
 });

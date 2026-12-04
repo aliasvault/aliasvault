@@ -1,5 +1,5 @@
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { getFieldOptionLabelKey } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect } from 'react';
@@ -93,7 +93,7 @@ const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
  * Uses the same FormInputCopyToClipboard component as existing credential blocks.
  */
 const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hideLabel = false }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dbContext = useDb();
   const dates = useDateDisplay();
   const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -152,8 +152,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
   }
 
   const value = values[0];
-  const optionLabelKey = getFieldOptionLabelKey(field.FieldKey, value);
-  const displayValue = optionLabelKey ? t(optionLabelKey) : field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
+  const displayValue = getFieldOptionLabel(field.FieldKey, value, t, i18n.language) ?? (field.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value);
 
   // History button component that can be added to any field label
   const HistoryButton = historyCount > 0 && itemId ? (

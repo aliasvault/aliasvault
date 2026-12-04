@@ -18,6 +18,7 @@ const FOLDER: &str = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 const SUBFOLDER: &str = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const PASSKEY: &str = "12345678-1234-4123-8123-123456789abc";
 const DEFINITION: &str = "88888888-8888-4888-8888-888888888888";
+const IDENTITY: &str = "99999999-9999-4999-8999-999999999999";
 const T0: &str = "2026-01-01 10:00:00.000";
 const T1: &str = "2026-01-02 10:00:00.000";
 
@@ -238,6 +239,95 @@ fn card_note_and_alias_items_map_to_their_credential_types() {
         assert_eq!((name["given"]["value"].as_str(), name["surname"]["value"].as_str()), (Some("Ann"), Some("Lee")));
         let custom = credential(alias, "custom-fields")["fields"].as_array().unwrap().clone();
         assert_eq!((custom[0]["label"].as_str(), custom[0]["fieldType"].as_str(), custom[0]["value"].as_str()), (Some("Birth date"), Some("date"), Some("1990-05-06")));
+    });
+}
+
+/// The (label, fieldType, value) of each field of an item's custom-fields credential.
+fn custom_fields(item: &Value) -> Vec<(String, String, String)> {
+    credential(item, "custom-fields")["fields"].as_array().unwrap().iter().map(|field| (field["label"].as_str().unwrap().to_string(), field["fieldType"].as_str().unwrap().to_string(), field["value"].as_str().unwrap().to_string())).collect()
+}
+
+#[test]
+fn identity_items_carry_a_person_name_an_address_and_their_other_fields_as_custom_fields() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, IDENTITY, "Me", "Identity", None);
+        let values = [
+            ("identity.first_name", "Jane"),
+            ("identity.middle_name", "Marie"),
+            ("identity.last_name", "van Doe"),
+            ("identity.birthdate", "1990-02-03"),
+            ("identity.gender", "Female"),
+            ("identity.company", "Example Corp"),
+            ("identity.email", "jane@example.com"),
+            ("identity.phone", "+31201234567"),
+            ("identity.address_line1", "Examplestreet 1"),
+            ("identity.address_line2", "Apartment 2"),
+            ("identity.postal_code", "1234 AB"),
+            ("identity.city", "Exampletown"),
+            ("identity.state", "Noord-Holland"),
+            ("identity.country", "NL"),
+            ("notes.content", "Identity note"),
+            // An alias field an identity kept from a type switch does not go out.
+            ("alias.first_name", "Old"),
+        ];
+        for (key, value) in values {
+            insert_value(conn, PERSONAL, IDENTITY, key, value, 0);
+        }
+        insert_custom_value(conn, PERSONAL, IDENTITY, DEFINITION, "Passport Number", "Text", "P123");
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        let identity = item(&document, "Me");
+        let types: Vec<&str> = identity["credentials"].as_array().unwrap().iter().map(|c| c["type"].as_str().unwrap()).collect();
+        assert_eq!(types, ["note", "person-name", "address", "custom-fields"]);
+        let name = credential(identity, "person-name");
+        assert_eq!((name["given"]["value"].as_str(), name["given2"]["value"].as_str(), name["surname"]["value"].as_str()), (Some("Jane"), Some("Marie"), Some("van Doe")));
+        let address = credential(identity, "address");
+        assert_eq!(address["streetAddress"]["value"], "Examplestreet 1\nApartment 2");
+        assert_eq!(address["postalCode"]["value"], "1234 AB");
+        assert_eq!(address["city"]["value"], "Exampletown");
+        assert_eq!((address["territory"]["fieldType"].as_str(), address["territory"]["value"].as_str()), (Some("subdivision-code"), Some("Noord-Holland")));
+        assert_eq!((address["country"]["fieldType"].as_str(), address["country"]["value"].as_str()), (Some("country-code"), Some("NL")));
+        assert_eq!(address["tel"]["value"], "+31201234567");
+        let expected = [("Email", "email", "jane@example.com"), ("Company", "string", "Example Corp"), ("Birth date", "date", "1990-02-03"), ("Gender", "string", "Female"), ("Passport Number", "string", "P123")];
+        assert_eq!(custom_fields(identity), expected.map(|(label, field_type, value)| (label.to_string(), field_type.to_string(), value.to_string())));
+    });
+}
+
+#[test]
+fn an_identity_with_only_a_name_has_no_address_credential() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, IDENTITY, "Partner", "Identity", None);
+        insert_value(conn, PERSONAL, IDENTITY, "identity.first_name", "Sam", 0);
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        let types: Vec<&str> = item(&document, "Partner")["credentials"].as_array().unwrap().iter().map(|c| c["type"].as_str().unwrap()).collect();
+        assert_eq!(types, ["person-name"]);
+    });
+}
+
+#[test]
+fn a_birth_date_or_date_field_that_is_no_real_date_goes_out_as_text() {
+    with_vault(|conn| {
+        let birth_dates = [("Legacy", "1990-05-06 00:00:00"), ("Unset", "0001-01-01 00:00:00"), ("Free text", "05/06/1990"), ("Impossible", "1990-02-30")];
+        for (index, (name, birthdate)) in birth_dates.iter().enumerate() {
+            let id = format!("{index}aaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+            insert_item(conn, PERSONAL, &id, name, "Alias", None);
+            insert_value(conn, PERSONAL, &id, "alias.first_name", "Ann", 0);
+            insert_value(conn, PERSONAL, &id, "alias.birthdate", birthdate, 0);
+        }
+        insert_item(conn, PERSONAL, NOTE, "Dates", "Note", None);
+        insert_custom_value(conn, PERSONAL, NOTE, DEFINITION, "Renewal", "Date", "2024-01-31");
+        insert_custom_value(conn, PERSONAL, NOTE, "77777777-7777-4777-8777-777777777777", "Expiry", "Date", "2023-02-30");
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        let birth_date = |name: &str| custom_fields(item(&document, name)).into_iter().find(|(label, _, _)| label == "Birth date").map(|(_, field_type, value)| (field_type, value));
+        assert_eq!(birth_date("Legacy"), Some(("date".to_string(), "1990-05-06".to_string())));
+        assert!(item(&document, "Unset")["credentials"].as_array().unwrap().iter().all(|c| c["type"] != "custom-fields"));
+        assert_eq!(birth_date("Free text"), Some(("string".to_string(), "05/06/1990".to_string())));
+        assert_eq!(birth_date("Impossible"), Some(("string".to_string(), "1990-02-30".to_string())));
+        let dates = custom_fields(item(&document, "Dates"));
+        assert!(dates.contains(&("Renewal".to_string(), "date".to_string(), "2024-01-31".to_string())));
+        assert!(dates.contains(&("Expiry".to_string(), "string".to_string(), "2023-02-30".to_string())));
     });
 }
 

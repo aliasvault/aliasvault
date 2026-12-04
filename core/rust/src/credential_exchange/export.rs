@@ -68,10 +68,21 @@ struct ItemFields<'a> {
     card_pin: Option<&'a str>,
     card_expiry_month: Option<&'a str>,
     card_expiry_year: Option<&'a str>,
+    /// The name, gender and birth date of an alias, or of an identity.
     first_name: Option<&'a str>,
+    middle_name: Option<&'a str>,
     last_name: Option<&'a str>,
     gender: Option<&'a str>,
     birthdate: Option<&'a str>,
+    company: Option<&'a str>,
+    identity_email: Option<&'a str>,
+    phone: Option<&'a str>,
+    address_line1: Option<&'a str>,
+    address_line2: Option<&'a str>,
+    postal_code: Option<&'a str>,
+    city: Option<&'a str>,
+    state: Option<&'a str>,
+    country: Option<&'a str>,
     custom: Vec<&'a VaultItemField>,
 }
 
@@ -122,6 +133,7 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
 
     let is_card = item.item_type.eq_ignore_ascii_case("CreditCard");
     let is_note = item.item_type.eq_ignore_ascii_case("Note");
+    let is_identity = is_identity_item(item);
     let login_name = fields.username.or(fields.email);
 
     if !is_card && !is_note && (login_name.is_some() || fields.password.is_some()) {
@@ -189,15 +201,38 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
         }
     }
 
-    if fields.first_name.is_some() || fields.last_name.is_some() {
+    if fields.first_name.is_some() || fields.middle_name.is_some() || fields.last_name.is_some() {
         let mut name = Map::new();
         name.insert("type".into(), json!("person-name"));
         insert_field(&mut name, "given", "string", fields.first_name);
+        insert_field(&mut name, "given2", "string", fields.middle_name);
         insert_field(&mut name, "surname", "string", fields.last_name);
         credentials.push(Value::Object(name));
     }
-    if let Some(birthdate) = fields.birthdate {
-        custom_fields.push(editable_field("date", birthdate, Some("Birth date")));
+    if is_identity {
+        // The country is stored as its ISO code; the state is free text and goes out as-is, as other exporters send it.
+        let street = [fields.address_line1, fields.address_line2].into_iter().flatten().collect::<Vec<_>>().join("\n");
+        let mut address = Map::new();
+        address.insert("type".into(), json!("address"));
+        insert_field(&mut address, "streetAddress", "string", Some(street.as_str()).filter(|street| !street.is_empty()));
+        insert_field(&mut address, "postalCode", "string", fields.postal_code);
+        insert_field(&mut address, "city", "string", fields.city);
+        insert_field(&mut address, "territory", "subdivision-code", fields.state);
+        insert_field(&mut address, "country", "country-code", fields.country);
+        insert_field(&mut address, "tel", "string", fields.phone);
+        if address.len() > 1 {
+            credentials.push(Value::Object(address));
+        }
+        // CXF has no email or company credential for a person.
+        if let Some(email) = fields.identity_email {
+            custom_fields.push(editable_field("email", email, Some("Email")));
+        }
+        if let Some(company) = fields.company {
+            custom_fields.push(editable_field("string", company, Some("Company")));
+        }
+    }
+    if let Some(birthdate) = fields.birthdate.and_then(birth_date_field) {
+        custom_fields.push(birthdate);
     }
     if let Some(gender) = fields.gender {
         custom_fields.push(editable_field("string", gender, Some("Gender")));
@@ -207,7 +242,11 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
         if field.field_type.eq_ignore_ascii_case("Section") || field.value.is_empty() {
             continue;
         }
-        custom_fields.push(editable_field(custom_field_type(&field.field_type), &field.value, Some(&field.label)));
+        custom_fields.push(match (custom_field_type(&field.field_type), calendar_date(&field.value)) {
+            ("date", Some(date)) => editable_field("date", &date, Some(&field.label)),
+            ("date", None) => editable_field("string", &field.value, Some(&field.label)),
+            (field_type, _) => editable_field(field_type, &field.value, Some(&field.label)),
+        });
     }
     if !custom_fields.is_empty() {
         credentials.push(json!({ "type": "custom-fields", "fields": custom_fields }));
@@ -317,8 +356,14 @@ fn collection(folder: &FolderRow, folders: &[FolderRow], items_by_folder: &HashM
     Some(Value::Object(value))
 }
 
-/// A multi-value system field other than the URL keeps its first value.
+fn is_identity_item(item: &VaultItem) -> bool {
+    item.item_type.eq_ignore_ascii_case("Identity")
+}
+
+/// A multi-value system field other than the URL keeps its first value. The name, gender and birth date come from the
+/// identity fields of an identity and the alias fields of any other item.
 fn read_fields(item: &VaultItem) -> ItemFields<'_> {
+    let identity = is_identity_item(item);
     let mut fields = ItemFields::default();
     for field in &item.fields {
         if field.is_custom_field {
@@ -344,10 +389,24 @@ fn read_fields(item: &VaultItem) -> ItemFields<'_> {
             "card.pin" => &mut fields.card_pin,
             "card.expiry_month" => &mut fields.card_expiry_month,
             "card.expiry_year" => &mut fields.card_expiry_year,
-            "alias.first_name" => &mut fields.first_name,
-            "alias.last_name" => &mut fields.last_name,
-            "alias.gender" => &mut fields.gender,
-            "alias.birthdate" => &mut fields.birthdate,
+            "alias.first_name" if !identity => &mut fields.first_name,
+            "alias.last_name" if !identity => &mut fields.last_name,
+            "alias.gender" if !identity => &mut fields.gender,
+            "alias.birthdate" if !identity => &mut fields.birthdate,
+            "identity.first_name" if identity => &mut fields.first_name,
+            "identity.middle_name" if identity => &mut fields.middle_name,
+            "identity.last_name" if identity => &mut fields.last_name,
+            "identity.gender" if identity => &mut fields.gender,
+            "identity.company" if identity => &mut fields.company,
+            "identity.birthdate" if identity => &mut fields.birthdate,
+            "identity.email" if identity => &mut fields.identity_email,
+            "identity.phone" if identity => &mut fields.phone,
+            "identity.address_line1" if identity => &mut fields.address_line1,
+            "identity.address_line2" if identity => &mut fields.address_line2,
+            "identity.postal_code" if identity => &mut fields.postal_code,
+            "identity.city" if identity => &mut fields.city,
+            "identity.state" if identity => &mut fields.state,
+            "identity.country" if identity => &mut fields.country,
             _ => continue,
         };
         if slot.is_none() {
@@ -365,6 +424,28 @@ fn custom_field_type(field_type: &str) -> &'static str {
         "date" => "date",
         _ => "string",
     }
+}
+
+/// A stored birth date as a "Birth date" custom field: a `date` when it is a real date, else `string`, so a value an older
+/// app took as free text is not sent as a malformed date. The 0001-01-01 older vaults store for no date is left out.
+fn birth_date_field(value: &str) -> Option<Value> {
+    if value.starts_with("0001-01-01") {
+        return None;
+    }
+    Some(match calendar_date(value) {
+        Some(date) => editable_field("date", &date, Some("Birth date")),
+        None => editable_field("string", value, Some("Birth date")),
+    })
+}
+
+/// The YYYY-MM-DD of a stored date, without the time older vaults put after it; None when it is not a real date.
+fn calendar_date(value: &str) -> Option<String> {
+    let value = value.trim();
+    let date = value.get(..10)?;
+    let rest = &value[10..];
+    let shaped = date.bytes().enumerate().all(|(index, byte)| if index == 4 || index == 7 { byte == b'-' } else { byte.is_ascii_digit() });
+    let time = rest.is_empty() || ((rest.starts_with(' ') || rest.starts_with('T')) && rest[1..].starts_with(|c: char| c.is_ascii_digit()));
+    (shaped && time && chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").is_ok()).then(|| date.to_string())
 }
 
 fn editable_field(field_type: &str, value: &str, label: Option<&str>) -> Value {

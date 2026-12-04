@@ -1,13 +1,16 @@
 import { FieldTypes, ItemTypes, type FieldType } from '@aliasvault/models/vault';
 
 import { base64UrlToBytes } from '../../../../utilities/Base64';
+import { formatDateOnly } from '../../../shared/DateTimeUtils';
 import { isBlank } from '../../../shared/StringUtils';
 import { ImportException, ImportStage } from '../../models/ImportException';
 import { addCustomField, buildItemFailure } from '../../readers/ArchiveImport';
+import { parseCalendarDate, splitAddressLines } from '../../readers/FieldParsers';
 import { isJsonObject, type JsonObject } from '../../readers/JsonReader';
 import { buildPasskey, rustPasskeyKeys, type PasskeyKeyConverter } from '../../readers/PasskeyImport';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
+import type { ImportedIdentity, ImportedIdentityText } from '../../models/ImportedIdentity';
 import type { ImportedPasskey } from '../../models/ImportedPasskey';
 import type { ImportFileResult } from '../../models/ImportFileResult';
 
@@ -21,7 +24,8 @@ export type CxfImportSummary = {
   totpCodes: number;
   notes: number;
   creditCards: number;
-  /** Entries of a kind AliasVault has no equivalent item type for (e.g. Wi-Fi, SSH key, address), whose data is saved as custom fields on the item. */
+  identities: number;
+  /** Entries of a kind AliasVault has no equivalent item type for (e.g. Wi-Fi, SSH key), whose data is saved as custom fields on the item. */
   savedAsCustomFields: number;
   /** Credentials left out: item references, file placeholders and passkeys with an unusable key. */
   unsupported: number;
@@ -50,8 +54,9 @@ class CxfItemError extends Error {}
 /** CXF credential types that carry nothing the vault can hold. */
 const UNSUPPORTED_TYPES = new Set(['item-reference', 'file']);
 
-/** CXF defined credential types that have no direct AliasVault equivalent, with the label their members get as custom fields. */
+/** CXF defined credential types whose members can become custom fields, with the label those fields get. */
 const CUSTOM_FIELD_TYPES: ReadonlyMap<string, string> = new Map([
+  ['person-name', 'Name'],
   ['address', 'Address'],
   ['api-key', 'API key'],
   ['ssh-key', 'SSH key'],
@@ -61,6 +66,45 @@ const CUSTOM_FIELD_TYPES: ReadonlyMap<string, string> = new Map([
   ['drivers-license', "Driver's license"],
   ['generated-password', 'Generated password'],
 ]);
+
+/** The credential types that make an item an identity when it holds none of {@link NON_IDENTITY_TYPES}. */
+const IDENTITY_TYPES = new Set(['person-name', 'address', 'identity-document', 'passport', 'drivers-license']);
+
+/** The credential types that make an item a login or a credit card. */
+const NON_IDENTITY_TYPES = new Set(['basic-auth', 'passkey', 'totp', 'credit-card']);
+
+/** The identity text slot each member of an identity credential fills when it is still empty, besides the surname, street and birth date. */
+const IDENTITY_MEMBERS: ReadonlyMap<string, Readonly<Record<string, ImportedIdentityText>>> = new Map<string, Record<string, ImportedIdentityText>>([
+  ['person-name', { given: 'FirstName', given2: 'MiddleName' }],
+  ['address', { postalCode: 'PostalCode', city: 'City', territory: 'State', country: 'Country', tel: 'Phone' }],
+  ['identity-document', { identificationNumber: 'NationalId', sex: 'Gender' }],
+  ['passport', { passportNumber: 'PassportNumber', nationalIdentificationNumber: 'NationalId', sex: 'Gender' }],
+  ['drivers-license', { licenseNumber: 'LicenseNumber' }],
+]);
+
+/** The members of a person-name credential that together make the last name. */
+const SURNAME_MEMBERS = ['surnamePrefix', 'surname', 'surname2'];
+
+/**
+ * The lower case custom field labels that fill an empty identity slot, as AliasVault and 1Password export them; an alias
+ * takes only the birth date and gender.
+ */
+const PERSONA_LABELS: ReadonlyMap<string, PersonaSlot> = new Map<string, PersonaSlot>([
+  ['birth date', 'BirthDate'],
+  ['birthdate', 'BirthDate'],
+  ['date of birth', 'BirthDate'],
+  ['gender', 'Gender'],
+  ['sex', 'Gender'],
+  ['email', 'Email'],
+  ['e-mail', 'Email'],
+  ['phone', 'Phone'],
+  ['default phone', 'Phone'],
+  ['middle name', 'MiddleName'],
+  ['company', 'Company'],
+]);
+
+/** An identity slot a custom field can fill. */
+type PersonaSlot = 'BirthDate' | ImportedIdentityText;
 
 /** Members of the credential types kept as custom fields that are secrets, so they become hidden fields. */
 const SECRET_MEMBERS = new Set(['key', 'privateKey', 'passphrase', 'password', 'pin', 'verificationNumber', 'number']);
@@ -84,7 +128,7 @@ export async function importCxf(text: string, keys: PasskeyKeyConverter = rustPa
     throw new ImportException(ImportStage.Parse, 'The credential exchange document has neither accounts nor items');
   }
 
-  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, passwords: 0, passkeys: 0, totpCodes: 0, notes: 0, creditCards: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
+  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, passwords: 0, passkeys: 0, totpCodes: 0, notes: 0, creditCards: 0, identities: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
   let index = 0;
   for (const account of accounts.filter(isJsonObject)) {
     const folderPaths = collectFolderPaths(arrayOf(account, 'collections') ?? []);
@@ -137,10 +181,26 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
     Tags: tags.length > 0 ? tags : null,
   };
   const counts = { savedAsCustomFields: 0, unsupported: 0 };
+  const types = (credentials as JsonObject[]).map(raw => textOf(raw, 'type') ?? '');
+  const isIdentity = types.some(type => IDENTITY_TYPES.has(type)) && !types.some(type => NON_IDENTITY_TYPES.has(type));
+  const identity: ImportedIdentity | null = isIdentity ? {} : null;
+  if (identity) {
+    credential.ItemType = ItemTypes.Identity;
+    credential.Identity = identity;
+  }
   const notes: string[] = [];
   let passkeyUsername: string | null = null;
   let firstName: string | null = null;
   let lastName: string | null = null;
+  // The first custom field of each persona slot the item can take, placed once its name credential is read.
+  const personaFields = new Map<PersonaSlot, EditableField>();
+  const isAlias = !identity && types.includes('person-name') && !types.includes('credit-card');
+  /**
+   * Whether the item has a slot for a persona field: an identity has all, an alias only the birth date and gender.
+   * @param slot - The slot
+   * @returns True when the item has the slot
+   */
+  const takesPersonaSlot = (slot: PersonaSlot): boolean => !!identity || (isAlias && (slot === 'BirthDate' || slot === 'Gender'));
 
   for (const raw of credentials as JsonObject[]) {
     const type = textOf(raw, 'type') ?? '';
@@ -181,18 +241,31 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
         credential.Creditcard = convertCard(raw);
         break;
       case 'person-name':
+        if (identity) {
+          addIdentityCredential(credential, identity, type, raw);
+          break;
+        }
         firstName = joinNonBlank([valueOf(raw, 'given'), valueOf(raw, 'given2')]) ?? firstName;
         lastName = joinNonBlank([valueOf(raw, 'surnamePrefix'), valueOf(raw, 'surname'), valueOf(raw, 'surname2')]) ?? lastName;
         break;
       case 'custom-fields':
         for (const field of (arrayOf(raw, 'fields') ?? []).map(editableField)) {
-          if (field) {
-            addCustomField(credential, field.Label ?? textOf(raw, 'label') ?? 'Field', field.Value, fieldTypeOf(field.FieldType));
+          if (!field) {
+            continue;
+          }
+          const label = field.Label ?? textOf(raw, 'label') ?? 'Field';
+          const slot = PERSONA_LABELS.get(label.toLowerCase());
+          if (slot && takesPersonaSlot(slot) && !isBlank(field.Value) && !personaFields.has(slot)) {
+            personaFields.set(slot, { ...field, Label: label });
+          } else {
+            addEditableField(credential, label, field);
           }
         }
         break;
       default:
-        if (UNSUPPORTED_TYPES.has(type)) {
+        if (identity && IDENTITY_TYPES.has(type)) {
+          addIdentityCredential(credential, identity, type, raw);
+        } else if (UNSUPPORTED_TYPES.has(type)) {
           counts.unsupported++;
         } else {
           counts.savedAsCustomFields++;
@@ -206,6 +279,11 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
   }
   if (firstName !== null || lastName !== null) {
     credential.Alias = { FirstName: firstName, LastName: lastName };
+  }
+  applyPersonaFields(credential, personaFields);
+  if (identity && isBlank(credential.ServiceName)) {
+    // Dashlane leaves its documents untitled: name the item after the person, else after its first identity credential.
+    credential.ServiceName = joinNonBlank([identity.FirstName ?? null, identity.LastName ?? null]) ?? CUSTOM_FIELD_TYPES.get(types.find(type => IDENTITY_TYPES.has(type)) ?? '') ?? '';
   }
   const subtitle = textOf(element, 'subtitle');
   if (subtitle !== (credential.Username ?? null)) {
@@ -223,6 +301,7 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
   summary.totpCodes += credential.TwoFactorCodes?.length ?? 0;
   summary.notes += credential.Notes ? 1 : 0;
   summary.creditCards += credential.ItemType === ItemTypes.CreditCard ? 1 : 0;
+  summary.identities += identity ? 1 : 0;
   summary.savedAsCustomFields += counts.savedAsCustomFields;
   summary.unsupported += counts.unsupported;
   return credential;
@@ -326,6 +405,42 @@ function convertCard(raw: JsonObject): NonNullable<ImportedCredential['Creditcar
 }
 
 /**
+ * Fill the empty identity slots from an identity credential.
+ * @param credential - The credential to fill
+ * @param identity - The identity to fill
+ * @param type - The CXF credential type
+ * @param raw - The CXF credential
+ */
+function addIdentityCredential(credential: ImportedCredential, identity: ImportedIdentity, type: string, raw: JsonObject): void {
+  const taken = new Set<string>();
+  for (const [member, slot] of Object.entries(IDENTITY_MEMBERS.get(type) ?? {})) {
+    const value = valueOf(raw, member);
+    if (value && (!identity[slot] || identity[slot] === value)) {
+      identity[slot] = value;
+      taken.add(member);
+    }
+  }
+
+  const lastName = type === 'person-name' ? joinNonBlank(SURNAME_MEMBERS.map(member => valueOf(raw, member))) : null;
+  if (lastName && !identity.LastName) {
+    identity.LastName = lastName;
+    SURNAME_MEMBERS.forEach(member => taken.add(member));
+  }
+  const street = type === 'address' ? valueOf(raw, 'streetAddress') : null;
+  if (street && !identity.AddressLine1) {
+    Object.assign(identity, splitAddressLines(street));
+    taken.add('streetAddress');
+  }
+  const birthDate = parseCalendarDate(valueOf(raw, 'birthDate'));
+  if (birthDate && (!identity.BirthDate || identity.BirthDate.getTime() === birthDate.getTime())) {
+    identity.BirthDate = birthDate;
+    taken.add('birthDate');
+  }
+
+  addCredentialAsCustomFields(credential, type, Object.fromEntries(Object.entries(raw).filter(([member]) => !taken.has(member))));
+}
+
+/**
  * Keep every member of a credential the vault has no type for as a custom field, labelled after the credential.
  * Members keep their document order.
  * @param credential - The credential to fill
@@ -341,11 +456,55 @@ function addCredentialAsCustomFields(credential: ImportedCredential, type: strin
     const isSecret = SECRET_MEMBERS.has(member);
     const field = editableField(value);
     if (field) {
-      addCustomField(credential, `${prefix}: ${field.Label ?? humanize(member)}`, field.Value, isSecret ? FieldTypes.Hidden : fieldTypeOf(field.FieldType));
+      addEditableField(credential, `${prefix}: ${field.Label ?? humanize(member)}`, isSecret ? { ...field, FieldType: 'concealed-string' } : field);
     } else {
       addCustomField(credential, `${prefix}: ${humanize(member)}`, scalarText(value), isSecret ? FieldTypes.Hidden : FieldTypes.Text);
     }
   }
+}
+
+/**
+ * Fill the empty identity slots, or the birth date and gender of an alias, from the custom fields that carry a persona
+ * label; the others stay custom fields.
+ * @param credential - The credential to fill
+ * @param fields - The first non-blank custom field of each persona slot
+ */
+function applyPersonaFields(credential: ImportedCredential, fields: Map<PersonaSlot, EditableField>): void {
+  const identity = credential.Identity;
+  const alias = credential.Alias;
+  for (const [slot, field] of fields) {
+    if (slot === 'BirthDate') {
+      const target = identity ?? alias;
+      const birthDate = parseCalendarDate(field.Value);
+      if (target && birthDate && !target.BirthDate) {
+        target.BirthDate = birthDate;
+        continue;
+      }
+    } else if (identity && isBlank(identity[slot])) {
+      identity[slot] = field.Value;
+      continue;
+    } else if (alias && slot === 'Gender' && isBlank(alias.Gender)) {
+      alias.Gender = field.Value;
+      continue;
+    }
+    addEditableField(credential, field.Label ?? slot, field);
+  }
+}
+
+/**
+ * Add a field as a custom field. A date that is not a real YYYY-MM-DD date stays text, so the item can be saved as-is.
+ * @param credential - The credential to fill
+ * @param label - The custom field label
+ * @param field - The field
+ */
+function addEditableField(credential: ImportedCredential, label: string, field: EditableField): void {
+  const fieldType = fieldTypeOf(field.FieldType);
+  if (fieldType !== FieldTypes.Date) {
+    addCustomField(credential, label, field.Value, fieldType);
+    return;
+  }
+  const date = parseCalendarDate(field.Value);
+  addCustomField(credential, label, date ? formatDateOnly(date) : field.Value, date ? FieldTypes.Date : FieldTypes.Text);
 }
 
 /**

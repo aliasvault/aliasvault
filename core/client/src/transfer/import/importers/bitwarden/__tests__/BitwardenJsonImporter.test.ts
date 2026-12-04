@@ -1,6 +1,7 @@
+import { FieldKey } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { byName, readFixtureText, testPasskeyKeys } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, readFixtureText, fieldValuesOf, testPasskeyKeys } from '../../../__tests__/testHelpers';
 import { ImportException, ImportStage } from '../../../models/ImportException';
 import { importBitwardenJson } from '../BitwardenJsonImporter';
 
@@ -15,21 +16,36 @@ describe('BitwardenJsonImporter', () => {
     expect(result.Credentials.some(credential => credential.Attachments)).toBe(false);
   });
 
-  it('skips linked custom fields and keeps the title and company of an identity', async () => {
+  it('skips linked custom fields and keeps the title and username of an identity as custom fields', async () => {
+    const identity = {
+      title: 'Dr', firstName: 'Jane', middleName: 'M', lastName: 'Doe', company: 'Example Corp', email: 'jane@example.com',
+      ssn: '123-45-6789', username: 'jdoe', passportNumber: 'P123', licenseNumber: 'D456',
+    };
     const json = JSON.stringify({
       encrypted: false,
       folders: [],
       items: [
         { id: 'a', type: 1, name: 'Linked', fields: [{ type: 0, name: 'Text', value: 'kept' }, { type: 3, name: 'Linked', value: null, linkedId: 100 }], login: { uris: [], username: 'user', password: 'pw' } },
-        { id: 'b', type: 4, name: 'Identity', fields: [], identity: { title: 'Dr', firstName: 'Jane', lastName: 'Doe', company: 'Example Corp', email: 'jane@example.com' } },
+        { id: 'b', type: 4, name: 'Identity', fields: [], identity },
       ],
     });
 
     const imported = (await importBitwardenJson(json)).Credentials;
 
     expect(fieldsOf(imported, 'Linked')).toEqual(['Text=kept (Text)']);
-    expect(fieldsOf(imported, 'Identity')).toEqual(['Title=Dr (Text)', 'Company=Example Corp (Text)']);
-    expect(byName(imported, 'Identity').Email).toBe('jane@example.com');
+    expect(fieldsOf(imported, 'Identity')).toEqual(['Title=Dr (Text)', 'Username=jdoe (Text)']);
+    expect(fieldValuesOf(convertToItems([byName(imported, 'Identity')])[0])).toEqual({
+      [FieldKey.IdentityFirstName]: 'Jane',
+      [FieldKey.IdentityMiddleName]: 'M',
+      [FieldKey.IdentityLastName]: 'Doe',
+      [FieldKey.IdentityCompany]: 'Example Corp',
+      [FieldKey.IdentityEmail]: 'jane@example.com',
+      'National ID Number': '123-45-6789',
+      'Passport Number': 'P123',
+      "Driver's License Number": 'D456',
+      'Title': 'Dr',
+      'Username': 'jdoe',
+    });
   });
 
   it('reports an encrypted or unreadable Bitwarden .json export clearly', async () => {

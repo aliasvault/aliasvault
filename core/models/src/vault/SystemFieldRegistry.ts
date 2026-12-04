@@ -1,3 +1,4 @@
+import { COUNTRY_CODES } from '../identity/Country';
 import { Gender } from '../identity/Gender';
 
 import type { FieldType, ItemType } from './Item';
@@ -92,6 +93,11 @@ const CARD_EXPIRY_MONTH_OPTIONS: readonly FieldOption[] = Array.from({ length: 1
  * The years of a card expiry date: from five years back, for expired cards, to ten years ahead.
  */
 const CARD_EXPIRY_YEAR_OPTIONS: readonly FieldOption[] = Array.from({ length: 16 }, (_, i) => ({ Value: String(new Date().getFullYear() - 5 + i) }));
+
+/**
+ * The countries of an identity, stored as their ISO code; core/client labels them with the country name.
+ */
+const COUNTRY_OPTIONS: readonly FieldOption[] = COUNTRY_CODES.map(code => ({ Value: code }));
 
 /**
  * Registry of all system-defined fields.
@@ -314,6 +320,19 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     Category: FieldCategories.Personal,
     DefaultDisplayOrder: 10
   },
+  'identity.middle_name': {
+    FieldKey: 'identity.middle_name',
+    LabelKey: 'fieldLabels.middleName',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: false }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 15
+  },
   'identity.last_name': {
     FieldKey: 'identity.last_name',
     LabelKey: 'fieldLabels.lastName',
@@ -353,6 +372,19 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     Category: FieldCategories.Personal,
     DefaultDisplayOrder: 30,
     Options: GENDER_OPTIONS
+  },
+  'identity.company': {
+    FieldKey: 'identity.company',
+    LabelKey: 'fieldLabels.company',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Identity: { ShowByDefault: false }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Personal,
+    DefaultDisplayOrder: 35
   },
   'identity.email': {
     FieldKey: 'identity.email',
@@ -456,7 +488,8 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     },
     EnableHistory: false,
     Category: FieldCategories.Address,
-    DefaultDisplayOrder: 75
+    DefaultDisplayOrder: 75,
+    Options: COUNTRY_OPTIONS
   },
 
   /* =================== NOTES FIELDS =================== */

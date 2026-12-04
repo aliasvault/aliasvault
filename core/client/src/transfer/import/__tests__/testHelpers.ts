@@ -89,6 +89,15 @@ export function convertToItems(credentials: ImportedCredential[], folderPathToId
 }
 
 /**
+ * The field values of an item, system fields by field key and custom fields by label, to compare a converted item in one assertion.
+ * @param item - The item
+ * @returns The values
+ */
+export function fieldValuesOf(item: ItemEntity): Record<string, string | null> {
+  return Object.fromEntries(item.FieldValues.map(field => [field.FieldKey ?? field.FieldDefinition?.Label, field.Value]));
+}
+
+/**
  * A UTC date.
  * @param year - Year
  * @param month - 1-based month

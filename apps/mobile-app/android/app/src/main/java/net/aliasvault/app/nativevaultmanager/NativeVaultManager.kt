@@ -36,6 +36,7 @@ import net.aliasvault.app.webapi.WebApiService
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.aliasvault_core.ItemUsageAction
+import java.util.Locale
 
 /**
  * The native vault manager that manages the vault store and all input/output operations on it.
@@ -1985,6 +1986,24 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
             Log.e(TAG, "Error resolving app install date", e)
             promise.resolve(0.0)
         }
+    }
+
+    /**
+     * Get the OS names of the country codes in a language.
+     * @param codes The ISO 3166-1 alpha-2 country codes
+     * @param language The language tag, such as nl or pt-BR
+     * @param promise The promise to resolve with the names in the same order, an empty string where the OS has none
+     */
+    @ReactMethod
+    override fun getCountryNames(codes: ReadableArray, language: String, promise: Promise) {
+        val locale = Locale.forLanguageTag(language)
+        val names = Arguments.createArray()
+        for (index in 0 until codes.size()) {
+            val code = codes.getString(index) ?: ""
+            val name = runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(locale) }.getOrDefault("")
+            names.pushString(if (name == code) "" else name)
+        }
+        promise.resolve(names)
     }
 
     @ReactMethod

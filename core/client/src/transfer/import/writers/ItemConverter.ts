@@ -1,14 +1,34 @@
-import { FieldKey, FieldTypes, ItemTypes, type ItemType } from '@aliasvault/models/vault';
+import { englishTranslations, getTranslation } from '@aliasvault/i18n';
+import { FieldKey, FieldTypes, ItemTypes, fieldAppliesToType, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp, type FieldType, type ItemType } from '@aliasvault/models/vault';
 
 import { normalizeCardValue } from '../../../items/fieldRules/CreditCardRules';
 import { logExpected } from '../../../utilities/Diagnostics';
 import { formatDateOnly } from '../../shared/DateTimeUtils';
-import { isBlank } from '../../shared/StringUtils';
+import { isBlank, nullIfBlank } from '../../shared/StringUtils';
+import { buildCustomField, type ImportedCustomField } from '../models/ImportedCustomField';
+import { IDENTITY_CUSTOM_FIELDS, IDENTITY_TEXT_FIELD_KEYS, type ImportedIdentity, type ImportedIdentityText } from '../models/ImportedIdentity';
+import { normalizeCountry, normalizeGender } from '../readers/FieldParsers';
 
 import { sanitizeTotpSecretKey } from './TotpHelper';
 
 import type { FieldDefinitionEntity, ItemEntity, TotpCodeEntity } from '../../shared/VaultEntities';
 import type { ImportedCredential } from '../models/ImportedCredential';
+import type { ImportedTwoFactorCode } from '../models/ImportedTwoFactorCode';
+
+/** A system field key and one of its values. */
+type SystemValue = [fieldKey: string, value: string | null | undefined];
+
+/**
+ * What an item of a type holds of a credential.
+ */
+type FittedValues = {
+  /** The system field values the type has a field for, in credential order. */
+  systemValues: [string, string][];
+  /** The source's custom fields, plus everything the type has no field for. */
+  customFields: ImportedCustomField[];
+  /** The 2FA codes, when the type holds them. */
+  totpCodes: ImportedTwoFactorCode[];
+};
 
 /**
  * Convert one imported credential to a vault item with all its child fields.
@@ -21,6 +41,7 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
   const itemId = crypto.randomUUID();
   const itemType = determineItemType(credential);
   const row = { CreatedAt: credential.CreatedAt ?? now, UpdatedAt: credential.UpdatedAt ?? now, IsDeleted: false };
+  const { systemValues, customFields, totpCodes } = fitToType(credential, itemType);
 
   const item: ItemEntity = {
     Id: itemId,
@@ -33,8 +54,8 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
     FieldValues: [],
     FieldHistories: [],
     Attachments: (credential.Attachments ?? []).map(attachment => ({ Id: crypto.randomUUID(), ItemId: itemId, Filename: attachment.Filename, Blob: attachment.Blob, ...row })),
-    TotpCodes: [],
-    Passkeys: (credential.Passkeys ?? []).map(passkey => ({
+    TotpCodes: totpCodes.flatMap(code => buildTotpCode(code.Secret, code.Name ?? '', itemId, row) ?? []),
+    Passkeys: (itemTypeSupportsPasskeys(itemType) ? credential.Passkeys ?? [] : []).map(passkey => ({
       Id: crypto.randomUUID(),
       CredentialId: passkey.CredentialId ?? null,
       ItemId: itemId,
@@ -49,51 +70,17 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
     })),
   };
 
-  /**
-   * Add a system field value when the value is not empty.
-   */
-  const addField = (fieldKey: string, value: string | null | undefined, weight: number = 0): void => {
-    const stored = value ? normalizeCardValue(fieldKey, value) ?? value : value;
-    if (stored) {
-      item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldKey: fieldKey, FieldDefinitionId: null, Value: stored, Weight: weight, ...row });
-    }
-  };
-
-  if (itemType === ItemTypes.CreditCard) {
-    const card = credential.Creditcard;
-    addField(FieldKey.CardCardholderName, card?.CardholderName);
-    addField(FieldKey.CardNumber, card?.Number);
-    addField(FieldKey.CardCvv, card?.Cvv);
-    addField(FieldKey.CardPin, card?.Pin);
-    addField(FieldKey.CardExpiryMonth, card?.ExpiryMonth);
-    addField(FieldKey.CardExpiryYear, card?.ExpiryYear);
-  } else {
-    credential.ServiceUrls?.filter(url => !!url).forEach((url, index) => addField(FieldKey.LoginUrl, url, index));
-    addField(FieldKey.LoginUsername, credential.Username);
-    addField(FieldKey.LoginPassword, credential.Password);
-    addField(FieldKey.LoginEmail, credential.Email);
-  }
-
-  addField(FieldKey.NotesContent, credential.Notes);
-
-  const alias = credential.Alias;
-  if (alias) {
-    addField(FieldKey.AliasFirstName, alias.FirstName);
-    addField(FieldKey.AliasLastName, alias.LastName);
-    addField(FieldKey.AliasGender, alias.Gender);
-    addField(FieldKey.AliasBirthdate, alias.BirthDate ? formatDateOnly(alias.BirthDate) : null);
-  }
-
-  for (const code of credential.TwoFactorCodes ?? []) {
-    const totpCode = buildTotpCode(code.Secret, code.Name ?? '', itemId, row);
-    if (totpCode) {
-      item.TotpCodes.push(totpCode);
-    }
+  // The weight of a system value is its position among the values of its field (the URLs of a login).
+  const weights = new Map<string, number>();
+  for (const [fieldKey, value] of systemValues) {
+    const weight = weights.get(fieldKey) ?? 0;
+    weights.set(fieldKey, weight + 1);
+    item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldKey: fieldKey, FieldDefinitionId: null, Value: normalizeCardValue(fieldKey, value) ?? value, Weight: weight, ...row });
   }
 
   // Values of the same source definition share one definition.
   const definitionsBySourceId = new Map<string, FieldDefinitionEntity>();
-  for (const customField of credential.CustomFieldValues ?? []) {
+  for (const customField of customFields) {
     if (isBlank(customField.Value) && holdsValue(customField.FieldType)) {
       continue;
     }
@@ -121,6 +108,95 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
 }
 
 /**
+ * Split everything a credential carries into what an item of the type holds.
+ * @param credential - The credential
+ * @param itemType - The item type
+ * @returns The values the item holds
+ */
+function fitToType(credential: ImportedCredential, itemType: ItemType): FittedValues {
+  const filled = systemValuesOf(credential).filter((entry): entry is [string, string] => !isBlank(entry[1]));
+  const systemValues = filled.filter(([fieldKey]) => appliesTo(fieldKey, itemType));
+
+  // The values of one system field (the URLs of a login) become one custom field.
+  const held = new Set(systemValues.map(([, value]) => value.trim()));
+  const movedByKey = new Map<string, string[]>();
+  for (const [fieldKey, value] of filled) {
+    if (!appliesTo(fieldKey, itemType) && !held.has(value.trim())) {
+      held.add(value.trim());
+      movedByKey.set(fieldKey, [...(movedByKey.get(fieldKey) ?? []), value]);
+    }
+  }
+  const moved = [...movedByKey].flatMap(([fieldKey, values]) => {
+    const field = systemFieldAsCustomField(fieldKey);
+    return values.map((value, index) => ({ ...field, Value: value, ValueWeight: index }));
+  });
+
+  const holdsTotp = itemTypeSupportsTotp(itemType);
+  const codes = credential.TwoFactorCodes ?? [];
+  const identityFields = Object.entries(IDENTITY_CUSTOM_FIELDS).map(([property, { label, fieldType }]) => buildCustomField(label, credential.Identity?.[property as keyof typeof IDENTITY_CUSTOM_FIELDS] ?? '', fieldType));
+  const totpFields = holdsTotp ? [] : codes.map(code => buildCustomField('TOTP', code.Secret, FieldTypes.Hidden));
+
+  return {
+    systemValues,
+    customFields: [...identityFields, ...moved, ...totpFields, ...(credential.CustomFieldValues ?? [])],
+    totpCodes: holdsTotp ? codes : [],
+  };
+}
+
+/**
+ * Every system field value a credential carries, whatever its type; a value the type has no field for becomes a custom field in this order.
+ * @param credential - The credential
+ * @returns The field keys and values, blank ones included
+ */
+function systemValuesOf(credential: ImportedCredential): SystemValue[] {
+  const card = credential.Creditcard;
+  const alias = credential.Alias;
+  const identity = normalizedIdentity(credential);
+  return [
+    ...(Object.entries(IDENTITY_TEXT_FIELD_KEYS) as [ImportedIdentityText, string][]).map(([property, fieldKey]): SystemValue => [fieldKey, identity[property]]),
+    [FieldKey.IdentityBirthdate, identity.BirthDate ? formatDateOnly(identity.BirthDate) : null],
+    [FieldKey.AliasFirstName, alias?.FirstName],
+    [FieldKey.AliasLastName, alias?.LastName],
+    [FieldKey.AliasGender, normalizeGender(alias?.Gender)],
+    [FieldKey.AliasBirthdate, alias?.BirthDate ? formatDateOnly(alias.BirthDate) : null],
+    [FieldKey.CardCardholderName, card?.CardholderName],
+    [FieldKey.CardNumber, card?.Number],
+    [FieldKey.CardCvv, card?.Cvv],
+    [FieldKey.CardPin, card?.Pin],
+    [FieldKey.CardExpiryMonth, card?.ExpiryMonth],
+    [FieldKey.CardExpiryYear, card?.ExpiryYear],
+    [FieldKey.LoginUsername, credential.Username],
+    [FieldKey.LoginPassword, credential.Password],
+    [FieldKey.LoginEmail, credential.Email],
+    ...(credential.ServiceUrls ?? []).map((url): SystemValue => [FieldKey.LoginUrl, url]),
+    [FieldKey.NotesContent, credential.Notes],
+  ];
+}
+
+/**
+ * Whether an item type has a system field.
+ * @param fieldKey - The field key
+ * @param itemType - The item type
+ * @returns True when the type has the field
+ */
+function appliesTo(fieldKey: string, itemType: ItemType): boolean {
+  const definition = getSystemField(fieldKey);
+  return !!definition && fieldAppliesToType(definition, itemType);
+}
+
+/**
+ * The custom field a system field's values move to: its English label, type and hidden state, without a value yet.
+ * @param fieldKey - The system field key
+ * @returns The custom field
+ */
+function systemFieldAsCustomField(fieldKey: string): ImportedCustomField {
+  const definition = getSystemField(fieldKey);
+  const label = (definition && getTranslation(englishTranslations, definition.LabelKey)) ?? fieldKey;
+  const field = buildCustomField(label, '', (definition?.FieldType ?? FieldTypes.Text) as FieldType);
+  return { ...field, IsMultiValue: definition?.IsMultiValue ?? false, IsHidden: definition?.IsHidden ?? field.IsHidden };
+}
+
+/**
  * Build the TOTP code of an imported 2FA secret. An invalid secret is logged and skipped so the item itself still imports.
  * @param secret - The bare secret or otpauth:// URI
  * @param name - The name the source gave the code, may be blank
@@ -139,13 +215,33 @@ function buildTotpCode(secret: string, name: string, itemId: string, row: Pick<T
 }
 
 /**
- * Determine the item type: what the importer set, else Login; a Login that carries alias data becomes an Alias.
+ * Determine the item type: what the importer set, else Identity when it carries identity data, else Login.
+ * A Login that carries alias data becomes an Alias.
  * @param credential - The credential
  * @returns The item type
  */
-function determineItemType(credential: ImportedCredential): ItemType {
-  const itemType = credential.ItemType ?? ItemTypes.Login;
+export function determineItemType(credential: ImportedCredential): ItemType {
+  const itemType = credential.ItemType ?? (hasIdentityData(credential.Identity) ? ItemTypes.Identity : ItemTypes.Login);
   return itemType === ItemTypes.Login && hasAliasData(credential) ? ItemTypes.Alias : itemType;
+}
+
+/**
+ * The identity with its gender and country normalized; without an email of its own it takes the credential's email.
+ * @param credential - The credential
+ * @returns The identity
+ */
+function normalizedIdentity(credential: ImportedCredential): ImportedIdentity {
+  const identity = credential.Identity;
+  return { ...identity, Email: nullIfBlank(identity?.Email) ?? nullIfBlank(credential.Email), Gender: normalizeGender(identity?.Gender), Country: normalizeCountry(identity?.Country) };
+}
+
+/**
+ * Whether an identity carries any value.
+ * @param identity - The identity
+ * @returns True when any identity field is set
+ */
+function hasIdentityData(identity: ImportedIdentity | null | undefined): boolean {
+  return !!identity && Object.values(identity).some(value => !!value);
 }
 
 /**

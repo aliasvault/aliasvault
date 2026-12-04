@@ -1,4 +1,4 @@
-import { FieldTypes, ItemTypes, type FieldType } from '@aliasvault/models/vault';
+import { ItemTypes } from '@aliasvault/models/vault';
 
 import { fromUnixTimeSeconds } from '../../../shared/DateTimeUtils';
 import { buildFolderPath, type FolderNode } from '../../../shared/FolderPaths';
@@ -10,7 +10,7 @@ import { mapItemType } from '../../readers/FieldParsers';
 import { readStringAtPath } from '../../readers/JsonReader';
 import { addPasskeys, rustPasskeyKeys, type PasskeyKeyConverter, type PendingPasskeys } from '../../readers/PasskeyImport';
 
-import { ProtonPassItemStates, applyProtonPassContent, getProtonPassLoginUrls, isProtonPassDefaultVault, parseProtonPassItem, parseProtonPassJsonExport, type ProtonPassItem } from './ProtonPassJson';
+import { ProtonPassItemStates, applyProtonPassContent, getProtonPassLoginUrls, isProtonPassDefaultVault, parseProtonPassItem, parseProtonPassJsonExport, protonPassExtraFieldType, protonPassExtraFieldValue, type ProtonPassItem } from './ProtonPassJson';
 import { readProtonPassPasskey } from './ProtonPassPasskey';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
@@ -23,16 +23,13 @@ const FILES_PATH = 'Proton Pass/files/';
 /** The ".<hex export id>" Proton Pass inserts before the extension of an exported attachment name. */
 const EXPORT_ID_PATTERN = /\.[0-9a-f]+(\.[^.]+)?$/;
 
-/** The "yyyy-MM-dd" date of a timestamp field. */
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
 /** A Proton Pass alias is an email alias, not an identity, so it imports as a Login. */
 const ITEM_TYPES = {
   login: ItemTypes.Login,
   note: ItemTypes.Note,
   alias: ItemTypes.Login,
   creditcard: ItemTypes.CreditCard,
-  identity: ItemTypes.Alias,
+  identity: ItemTypes.Identity,
 };
 
 /**
@@ -125,35 +122,22 @@ function convertItem(item: ProtonPassItem, folderPath: string | null): ImportedC
   }
 
   for (const field of data.ExtraFields ?? []) {
-    const value = field.Data?.Content ?? field.Data?.TotpUri ?? field.Data?.Timestamp ?? null;
-    if (isBlank(value)) {
+    const value = protonPassExtraFieldValue(field);
+    if (value === null) {
       continue;
     }
 
-    // A TOTP field, or any field holding an otpauth:// URI, fills the 2FA slot when the login has none, named after the field.
+    // A TOTP field, or any field holding an otpauth:// URI, fills the 2FA slot when the item has none and can hold one, named after the field.
     const type = field.Type?.toLowerCase();
-    if ((type === 'totp' || value.toLowerCase().startsWith('otpauth://')) && !credential.TwoFactorCodes) {
+    if ((type === 'totp' || value.toLowerCase().startsWith('otpauth://')) && !credential.TwoFactorCodes && credential.ItemType !== ItemTypes.Identity) {
       credential.TwoFactorCodes = twoFactorCode(value, nullIfBlank(field.FieldName));
       continue;
     }
 
-    addCustomField(credential, field.FieldName, value, extraFieldType(type, value));
+    addCustomField(credential, field.FieldName, value, protonPassExtraFieldType(type, value));
   }
 
   return credential;
-}
-
-/**
- * The AliasVault type of a custom field; a timestamp that is not a "yyyy-MM-dd" date stays text.
- * @param type - The Proton Pass field type, lowercase
- * @param value - The field value
- * @returns The field type
- */
-function extraFieldType(type: string | undefined, value: string): FieldType {
-  if (type === 'hidden') {
-    return FieldTypes.Hidden;
-  }
-  return type === 'timestamp' && DATE_ONLY_PATTERN.test(value) ? FieldTypes.Date : FieldTypes.Text;
 }
 
 /**

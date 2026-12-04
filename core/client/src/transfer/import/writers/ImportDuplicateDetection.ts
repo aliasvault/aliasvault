@@ -1,8 +1,9 @@
-import { FieldKey, getFieldValue, type Item } from '@aliasvault/models/vault';
+import { FieldKey, getFieldValue, ItemTypes, type Item } from '@aliasvault/models/vault';
 
 import { scopedKey, type ItemRef } from '../../../database/ItemRef';
 import { parseFolderPath } from '../../shared/FolderPaths';
 
+import { determineItemType } from './ItemConverter';
 import { isEmptyEnrichment, type ItemEnrichment } from './ItemEnrichment';
 
 import type { ImportedCredential } from '../models/ImportedCredential';
@@ -120,7 +121,7 @@ export function collectHierarchicalFolderPaths(credentials: ImportedCredential[]
  * Whether an imported credential is the same entry as an item already in the vault.
  * @param existing - The vault item
  * @param imported - The imported credential
- * @returns True when title, folder path, username, password and notes all match
+ * @returns True when title, folder path, username, password (first and last name for an identity) and notes all match
  */
 export function isDuplicateItem(existing: Item, imported: ImportedCredential): boolean {
   if (!existing.Name || existing.Name.toLowerCase() !== (imported.ServiceName ?? '').toLowerCase()) {
@@ -133,11 +134,16 @@ export function isDuplicateItem(existing: Item, imported: ImportedCredential): b
     return false;
   }
 
-  if (!fieldValuesMatch(getFieldValue(existing, FieldKey.LoginUsername), imported.Username)) {
+  // An identity has no login: it matches only another identity, by first and last name.
+  const isIdentity = existing.ItemType === ItemTypes.Identity;
+  if (isIdentity !== (determineItemType(imported) === ItemTypes.Identity)) {
     return false;
   }
 
-  if (!fieldValuesMatch(getFieldValue(existing, FieldKey.LoginPassword), imported.Password)) {
+  const keyFields: [string, string | null | undefined][] = isIdentity
+    ? [[FieldKey.IdentityFirstName, imported.Identity?.FirstName], [FieldKey.IdentityLastName, imported.Identity?.LastName]]
+    : [[FieldKey.LoginUsername, imported.Username], [FieldKey.LoginPassword, imported.Password]];
+  if (!keyFields.every(([fieldKey, value]) => fieldValuesMatch(getFieldValue(existing, fieldKey), value))) {
     return false;
   }
 

@@ -17,15 +17,15 @@ type EditSelectFormRowProps = {
  * Labeled dropdown of a field with fixed options, with an empty first choice for not set.
  */
 const EditSelectFormRow: React.FC<EditSelectFormRowProps> = ({ id, fieldKey, label, value, onChange }) => {
-  const { t } = useTranslation();
-  const { choices, selected } = getFieldChoices(fieldKey, value);
+  const { t, i18n } = useTranslation();
+  const { choices, selected } = getFieldChoices(fieldKey, value, t, i18n.language);
 
   return (
     <>
       <FormLabel htmlFor={id}>{label}</FormLabel>
       <Select id={id} value={selected} onChange={e => onChange(e.target.value)}>
         <option value="">-</option>
-        {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.labelKey ? t(choice.labelKey) : choice.value}</option>)}
+        {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
       </Select>
     </>
   );

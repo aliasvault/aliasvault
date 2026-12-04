@@ -1,8 +1,8 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
 import { base64UrlToBytes, bytesToBase64Url } from '../../../../../utilities/Base64';
-import { byName, convertToItems, customFieldsOf, generatePasskeyKey, itemByName, readFixtureText, testPasskeyKeys } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, customFieldsOf, generatePasskeyKey, itemByName, readFixtureText, fieldValuesOf, testPasskeyKeys, utc } from '../../../__tests__/testHelpers';
 import { ImportException } from '../../../models/ImportException';
 import { convertToItem } from '../../../writers/ItemConverter';
 import { importCxf, type CxfImportResult } from '../CxfImporter';
@@ -57,16 +57,20 @@ describe('CxfImporter', () => {
     expect(withPasskey.AdditionalData).toBeNull();
     expect(JSON.parse(withPasskey.PrivateKey)).toMatchObject({ kty: 'EC', crv: 'P-256' });
 
+    // An item holding an address and no login or card is an identity.
     const address = byName(imported, 'Home address');
-    expect(address.ItemType).toBe(ItemTypes.Note);
+    expect(address.ItemType).toBe(ItemTypes.Identity);
     expect(address.Notes).toBe('Ring twice');
-    expect(customFieldsOf(address)).toEqual([['Address: Street address', '1 Main St', 'Text'], ['Address: City', 'Springfield', 'Text'], ['Address: Country', 'US', 'Text']]);
+    expect(address.Identity).toEqual({ AddressLine1: '1 Main St', AddressLine2: null, City: 'Springfield', Country: 'US' });
+    expect(address.CustomFieldValues).toBeUndefined();
 
     // Members of a type the vault does not know keep their document order.
     expect(customFieldsOf(byName(imported, 'Linked'))).toEqual([['Wi-Fi: Ssid', 'HomeNet', 'Text'], ['Wi-Fi: Passphrase', 'wifi-secret', 'Hidden'], ['Wi-Fi: Network security type', 'wpa2-personal', 'Text']]);
 
+    // A person name next to a login makes an alias.
     const person = byName(imported, 'Person');
     expect(person.Alias).toEqual({ FirstName: 'Jane', LastName: 'Doe' });
+    expect(person.Identity).toBeUndefined();
     expect(person.Username).toBe('jane.doe');
 
     expect(customFieldsOf(byName(imported, 'Future type'))).toEqual([['hologram: Serial', 'H-1', 'Text'], ['hologram: Flag', 'true', 'Text']]);
@@ -75,7 +79,7 @@ describe('CxfImporter', () => {
     expect(result.FailedItems).toHaveLength(1);
     expect(result.FailedItems[0].ItemTitle).toBe('Broken passkey');
     expect(imported).toHaveLength(7);
-    expect(result.Summary).toEqual({ items: 7, passwords: 2, passkeys: 1, totpCodes: 1, notes: 2, creditCards: 1, savedAsCustomFields: 3, unsupported: 1, failedItems: 1 });
+    expect(result.Summary).toEqual({ items: 7, passwords: 2, passkeys: 1, totpCodes: 1, notes: 2, creditCards: 1, identities: 1, savedAsCustomFields: 2, unsupported: 1, failedItems: 1 });
   });
 
   it('imports the credential id, PRF secret and extension data of a passkey', async () => {
@@ -132,9 +136,46 @@ describe('CxfImporter', () => {
 
     expect(byName(result.Credentials, 'Visa').Creditcard).toMatchObject({ Number: '4111111111111111', ExpiryYear: '2028', ExpiryMonth: '07' });
     const alias = byName(result.Credentials, 'Shop alias');
-    expect(alias.Alias).toEqual({ FirstName: 'Ann', LastName: 'Lee' });
+    // The birth date the exporter writes as a custom field returns to the alias.
+    expect(alias.Alias).toEqual({ FirstName: 'Ann', LastName: 'Lee', BirthDate: utc(1990, 5, 6) });
+    expect(alias.CustomFieldValues).toBeUndefined();
     expect(alias.Username).toBe('shop@alias.example');
     expect(byName(result.Credentials, 'Wifi').ItemType).toBe(ItemTypes.Note);
+  });
+
+  it('imports the identities and aliases the AliasVault exporter produces with every field in its slot', async () => {
+    // Written by the Rust exporter for an identity with every field and an alias with a pre-strict-dates birth date.
+    const result = await importFixture('aliasvault-identity-export.json');
+    expect(result.FailedItems).toEqual([]);
+    expect(result.Summary).toMatchObject({ items: 2, identities: 1 });
+
+    const items = convertToItems(result.Credentials);
+    expect(itemByName(items, 'Me').ItemType).toBe(ItemTypes.Identity);
+    expect(fieldValuesOf(itemByName(items, 'Me'))).toEqual({
+      [FieldKey.IdentityFirstName]: 'Jane',
+      [FieldKey.IdentityMiddleName]: 'Marie',
+      [FieldKey.IdentityLastName]: 'van Doe',
+      [FieldKey.IdentityBirthdate]: '1990-02-03',
+      [FieldKey.IdentityGender]: 'Female',
+      [FieldKey.IdentityCompany]: 'Example Corp',
+      [FieldKey.IdentityEmail]: 'jane@example.com',
+      [FieldKey.IdentityPhone]: '+31201234567',
+      [FieldKey.IdentityAddressLine1]: 'Examplestreet 1',
+      [FieldKey.IdentityAddressLine2]: 'Apartment 2',
+      [FieldKey.IdentityPostalCode]: '1234 AB',
+      [FieldKey.IdentityCity]: 'Exampletown',
+      [FieldKey.IdentityState]: 'Noord-Holland',
+      [FieldKey.IdentityCountry]: 'NL',
+      'Passport Number': 'P123',
+      [FieldKey.NotesContent]: 'Identity note',
+    });
+    expect(itemByName(items, 'Shop alias').ItemType).toBe(ItemTypes.Alias);
+    expect(fieldValuesOf(itemByName(items, 'Shop alias'))).toEqual({
+      [FieldKey.LoginUsername]: 'shop@alias.example',
+      [FieldKey.AliasFirstName]: 'Ann',
+      [FieldKey.AliasGender]: 'Female',
+      [FieldKey.AliasBirthdate]: '1990-05-06',
+    });
   });
 
   it('accepts a bare account and rejects anything else', async () => {

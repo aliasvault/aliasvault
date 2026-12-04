@@ -56,6 +56,9 @@ public struct FieldKey {
     public static let identityFirstName = "identity.first_name"
 
     /// Type: Text
+    public static let identityMiddleName = "identity.middle_name"
+
+    /// Type: Text
     public static let identityLastName = "identity.last_name"
 
     /// Type: Date
@@ -63,6 +66,9 @@ public struct FieldKey {
 
     /// Type: Text
     public static let identityGender = "identity.gender"
+
+    /// Type: Text
+    public static let identityCompany = "identity.company"
 
     /// Type: Email
     public static let identityEmail = "identity.email"

@@ -2,6 +2,7 @@ import { FieldTypes, type FieldType } from '@aliasvault/models/vault';
 
 import { isBlank } from '../../shared/StringUtils';
 import { ZipArchive } from '../../shared/ZipArchive';
+import { buildCustomField } from '../models/ImportedCustomField';
 import { ImportException, ImportStage } from '../models/ImportException';
 import { UnsupportedOtpCodeError } from '../models/UnsupportedOtpCodeError';
 
@@ -115,18 +116,7 @@ export function addCustomField(credential: ImportedCredential, label: string | n
   }
 
   credential.CustomFieldValues ??= [];
-  credential.CustomFieldValues.push({
-    DefinitionId: crypto.randomUUID(),
-    Label: label,
-    Value: value,
-    FieldType: fieldType,
-    IsMultiValue: false,
-    IsHidden: fieldType === FieldTypes.Hidden || fieldType === FieldTypes.Password,
-    EnableHistory: false,
-    Weight: 0,
-    ValueWeight: 0,
-    ApplicableToTypes: null,
-  });
+  credential.CustomFieldValues.push(buildCustomField(label, value, fieldType));
 }
 
 /**

@@ -1,7 +1,7 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { readFixtureText, byName } from '../../../__tests__/testHelpers';
+import { readFixtureText, byName, convertToItems, fieldValuesOf } from '../../../__tests__/testHelpers';
 import { importProtonPassCsv } from '../ProtonPassCsvImporter';
 
 describe('ProtonPassCsvImporter', () => {
@@ -11,7 +11,7 @@ describe('ProtonPassCsvImporter', () => {
     expect(imported).toHaveLength(16);
     // The "Personal" vault is promoted to root.
     expect(imported.every(credential => credential.FolderPath === null)).toBe(true);
-    expect(imported.filter(credential => credential.CustomFieldValues).map(credential => credential.ServiceName)).toEqual(['Avery']);
+    expect(imported.some(credential => credential.CustomFieldValues)).toBe(false);
     expect(byName(imported, 'AV Login Trashed').Password).toBe('Pw-Trashed-16!');
 
     const basic = byName(imported, 'AV Login Basic');
@@ -49,10 +49,18 @@ describe('ProtonPassCsvImporter', () => {
     expect(card.Creditcard).toEqual({ CardholderName: 'AV Cardholder', Number: '4111111111111111', Cvv: '123', Pin: '4321', ExpiryMonth: '12', ExpiryYear: '2030' });
 
     const identity = byName(imported, 'Avery');
-    expect(identity.ItemType).toBe(ItemTypes.Alias);
+    expect(identity.ItemType).toBe(ItemTypes.Identity);
     expect(identity.Notes).toBeNull();
-    expect(identity.Alias).toEqual({ FirstName: 'Avery', LastName: 'Vault' });
-    expect(identity.CustomFieldValues?.map(field => `${field.Label}=${field.Value} (${field.FieldType})`)).toEqual(['Phone=+31201234567 (Phone)', 'Address=Examplestreet 1, Exampletown, Noord-Holland, 1234 AB, Netherlands (Text)']);
+    expect(fieldValuesOf(convertToItems([identity])[0])).toEqual({
+      [FieldKey.IdentityFirstName]: 'Avery',
+      [FieldKey.IdentityLastName]: 'Vault',
+      [FieldKey.IdentityPhone]: '+31201234567',
+      [FieldKey.IdentityAddressLine1]: 'Examplestreet 1',
+      [FieldKey.IdentityPostalCode]: '1234 AB',
+      [FieldKey.IdentityCity]: 'Exampletown',
+      [FieldKey.IdentityState]: 'Noord-Holland',
+      [FieldKey.IdentityCountry]: 'NL',
+    });
 
     const note = byName(imported, 'AV Note');
     expect(note.ItemType).toBe(ItemTypes.Note);

@@ -192,6 +192,9 @@ export interface Spec extends TurboModule {
   requestAppReview(): Promise<boolean>;
   // The install date as a unix timestamp in milliseconds, or 0 when it cannot be determined.
   getAppInstallDate(): Promise<number>;
+
+  // The OS names of the country codes in a language (such as 'nl' or 'pt-BR').
+  getCountryNames(codes: string[], language: string): Promise<string[]>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeVaultManager');

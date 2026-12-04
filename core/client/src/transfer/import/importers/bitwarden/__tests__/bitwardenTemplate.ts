@@ -1,7 +1,7 @@
-import { ItemTypes } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import { expect } from 'vitest';
 
-import { byName, convertToItems, itemByName, passkeyCanSign } from '../../../__tests__/testHelpers';
+import { byName, convertToItems, itemByName, passkeyCanSign, fieldValuesOf } from '../../../__tests__/testHelpers';
 
 import type { ImportedCredential } from '../../../models/ImportedCredential';
 import type { ImportFileResult } from '../../../models/ImportFileResult';
@@ -94,13 +94,10 @@ export function expectBitwardenTemplateItems(result: ImportFileResult): void {
   expect(card.Notes).toBe('Card note');
   expect(card.Creditcard).toEqual({ CardholderName: 'AV Cardholder', Number: '4111111111111111', ExpiryMonth: '12', ExpiryYear: '2030', Cvv: '123' });
 
-  // A Bitwarden identity has no gender or birth date, and three address lines.
   const identity = byName(imported, 'AV Identity');
-  expect(identity.ItemType).toBe(ItemTypes.Alias);
-  expect(identity.Alias).toEqual({ FirstName: 'Avery', LastName: 'Vault' });
-  expect(identity.Email).toBe('identity@example.com');
+  expect(identity.ItemType).toBe(ItemTypes.Identity);
   expect(identity.Notes).toBeNull();
-  expect(fieldsOf(imported, 'AV Identity')).toEqual(['Phone=+31201234567 (Phone)', 'Address=Examplestreet 1, Address 2, Address 3, Exampletown, Noord-Holland, 1234 AB, Netherlands (Text)']);
+  expect(identity.CustomFieldValues).toBeUndefined();
 
   const note = byName(imported, 'AV Note');
   expect(note.ItemType).toBe(ItemTypes.Note);
@@ -118,6 +115,19 @@ export function expectBitwardenTemplateItems(result: ImportFileResult): void {
   const convertedItems = convertToItems(imported);
   expect(convertedItems).toHaveLength(16);
   expect(itemByName(convertedItems, 'AV Login TOTP').TotpCodes).toEqual([expect.objectContaining({ Name: '', SecretKey: 'JBSWY3DPEHPK3PXP' })]);
+  // A Bitwarden identity has no gender or birth date, and three address lines, of which the third joins the second.
+  expect(fieldValuesOf(itemByName(convertedItems, 'AV Identity'))).toEqual({
+    [FieldKey.IdentityFirstName]: 'Avery',
+    [FieldKey.IdentityLastName]: 'Vault',
+    [FieldKey.IdentityEmail]: 'identity@example.com',
+    [FieldKey.IdentityPhone]: '+31201234567',
+    [FieldKey.IdentityAddressLine1]: 'Examplestreet 1',
+    [FieldKey.IdentityAddressLine2]: 'Address 2, Address 3',
+    [FieldKey.IdentityPostalCode]: '1234 AB',
+    [FieldKey.IdentityCity]: 'Exampletown',
+    [FieldKey.IdentityState]: 'Noord-Holland',
+    [FieldKey.IdentityCountry]: 'NL',
+  });
   const stored = itemByName(convertedItems, 'AV Login Passkey').Passkeys[0];
   expect(stored.RpId).toBe('webauthn.io');
   expect(stored.CredentialId).toEqual(passkey.CredentialId);
