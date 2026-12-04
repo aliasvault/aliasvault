@@ -1,9 +1,14 @@
 import en from '@aliasvault/i18n/locales/en.json';
 import { describe, expect, it } from 'vitest';
 
-import { toRecentDisplayFormat, toRelativeDisplayFormat } from '../DateHelpers';
+import { createDateDisplay, toLocalDateDisplayFormat, toLocalDisplayFormat, toLocalTimeDisplayFormat, toRecentDisplayFormat, toRelativeDisplayFormat } from '../DateHelpers';
+import { DateFormats, TimeFormats } from '../DisplayFormat';
+
+import type { DisplayFormat } from '../DisplayFormat';
 
 const reference = new Date('2026-11-16T12:00:00Z');
+
+const FORMAT: DisplayFormat = { dateFormat: DateFormats.DayMonthYearDash, timeFormat: TimeFormats.TwentyFourHour, timeZone: 'Europe/Amsterdam' };
 
 /**
  * Looks a key up in the English translations, picking the English plural form and filling in the count.
@@ -42,12 +47,47 @@ describe('toRelativeDisplayFormat', () => {
 
 describe('toRecentDisplayFormat', () => {
   it('stays relative under two days', () => {
-    expect(toRecentDisplayFormat('2026-11-16T11:15:00Z', t, reference)).toBe('45 mins ago');
-    expect(toRecentDisplayFormat('2026-11-14T12:00:01Z', t, reference)).toBe('yesterday');
+    expect(toRecentDisplayFormat('2026-11-16T11:15:00Z', t, FORMAT, reference)).toBe('45 mins ago');
+    expect(toRecentDisplayFormat('2026-11-14T12:00:01Z', t, FORMAT, reference)).toBe('yesterday');
   });
 
-  it('shows the day and month from two days on', () => {
-    const value = '2026-11-14T12:00:00Z';
-    expect(toRecentDisplayFormat(value, t, reference)).toBe(new Date(value).toLocaleDateString(undefined, { day: '2-digit', month: '2-digit' }));
+  it('shows the day and month in the user\'s date format from two days on', () => {
+    expect(toRecentDisplayFormat('2026-11-14T12:00:00Z', t, FORMAT, reference)).toBe('14-11');
+    expect(toRecentDisplayFormat('2026-11-14T12:00:00Z', t, { ...FORMAT, dateFormat: DateFormats.MonthDayYearSlash }, reference)).toBe('11/14');
+  });
+});
+
+describe('toLocalDisplayFormat', () => {
+  it('shows a stored UTC date-time in the user\'s formats and timezone', () => {
+    expect(toLocalDisplayFormat('2026-11-16 23:30:00.000', FORMAT)).toBe('17-11-2026 00:30');
+    expect(toLocalDisplayFormat('not a date', FORMAT)).toBe('not a date');
+  });
+});
+
+describe('toLocalDateDisplayFormat', () => {
+  it('shows the date of a stored UTC date-time in the user\'s timezone', () => {
+    expect(toLocalDateDisplayFormat('2026-11-16 23:30:00.000', FORMAT)).toBe('17-11-2026');
+    expect(toLocalDateDisplayFormat('2026-11-16T23:30:00Z', { ...FORMAT, timeZone: 'UTC' })).toBe('16-11-2026');
+    expect(toLocalDateDisplayFormat('not a date', FORMAT)).toBe('not a date');
+  });
+});
+
+describe('toLocalTimeDisplayFormat', () => {
+  it('shows the time of a stored UTC date-time in the user\'s timezone', () => {
+    expect(toLocalTimeDisplayFormat('2026-11-16 23:30:00.000', FORMAT)).toBe('00:30');
+    expect(toLocalTimeDisplayFormat('2026-11-16 23:30:00.000', { ...FORMAT, timeFormat: TimeFormats.TwelveHour })).toBe('12:30 AM');
+    expect(toLocalTimeDisplayFormat('not a date', FORMAT)).toBe('not a date');
+  });
+});
+
+describe('createDateDisplay', () => {
+  it('applies the display format and translations to every helper', () => {
+    const dates = createDateDisplay(FORMAT, t);
+    expect(dates.date('2026-11-16 23:30:00.000')).toBe('17-11-2026');
+    expect(dates.time('2026-11-16 23:30:00.000')).toBe('00:30');
+    expect(dates.dateTime('2026-11-16 23:30:00.000')).toBe('17-11-2026 00:30');
+    expect(dates.recent('2020-11-14T12:00:00Z')).toBe('14-11');
+    expect(dates.relative('2020-11-14T12:00:00Z')).toMatch(/years ago$/);
+    expect(dates.calendarDate('1990-02-03')).toBe('03-02-1990');
   });
 });
