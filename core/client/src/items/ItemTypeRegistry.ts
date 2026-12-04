@@ -120,18 +120,6 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     subtitle: accountName,
     typeIcon: fixedIcon('alias'),
   },
-  [ItemTypes.CreditCard]: {
-    type: ItemTypes.CreditCard,
-    icon: 'credit-card',
-    color: ItemTypeColors.creditCard,
-    titleKey: 'itemTypes.creditCard.title',
-    descriptionKey: 'itemTypes.creditCard.description',
-    addNewKey: 'itemTypes.creditCard.addNew',
-    primary: false,
-    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
-    subtitle: maskedCardNumber,
-    typeIcon: cardBrandIcon,
-  },
   [ItemTypes.Note]: {
     type: ItemTypes.Note,
     icon: 'document-text',
@@ -143,6 +131,18 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     namePlaceholderKey: 'items.quickCreate.namePlaceholderNote',
     subtitle: noSubtitle,
     typeIcon: fixedIcon('note'),
+  },
+  [ItemTypes.CreditCard]: {
+    type: ItemTypes.CreditCard,
+    icon: 'credit-card',
+    color: ItemTypeColors.creditCard,
+    titleKey: 'itemTypes.creditCard.title',
+    descriptionKey: 'itemTypes.creditCard.description',
+    addNewKey: 'itemTypes.creditCard.addNew',
+    primary: false,
+    namePlaceholderKey: 'items.addEdit.serviceNamePlaceholder',
+    subtitle: maskedCardNumber,
+    typeIcon: cardBrandIcon,
   },
   [ItemTypes.Identity]: {
     type: ItemTypes.Identity,
@@ -169,19 +169,19 @@ export const ITEM_TYPE_MERGE_GROUPS: readonly (readonly ItemType[])[] = [
 ];
 
 /**
- * All item types, in the order of the list of all types.
- */
-export const ITEM_TYPES: readonly ItemTypeInfo[] = Object.values(ITEM_TYPE_INFO);
-
-/**
  * The item types the "+" menu lists directly.
  */
-export const PRIMARY_ITEM_TYPES: readonly ItemTypeInfo[] = ITEM_TYPES.filter(info => info.primary);
+export const PRIMARY_ITEM_TYPES: readonly ItemTypeInfo[] = Object.values(ITEM_TYPE_INFO).filter(info => info.primary);
 
 /**
  * The other item types, listed under "More" in the list of all types.
  */
-export const SECONDARY_ITEM_TYPES: readonly ItemTypeInfo[] = ITEM_TYPES.filter(info => !info.primary);
+export const SECONDARY_ITEM_TYPES: readonly ItemTypeInfo[] = Object.values(ITEM_TYPE_INFO).filter(info => !info.primary);
+
+/**
+ * All item types in the order every type list and dropdown shows them: the primary types first.
+ */
+export const ITEM_TYPES: readonly ItemTypeInfo[] = [...PRIMARY_ITEM_TYPES, ...SECONDARY_ITEM_TYPES];
 
 /**
  * The registry entry of an item type, or undefined for a type this build does not know.

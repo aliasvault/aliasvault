@@ -11,8 +11,7 @@ using System.ComponentModel.DataAnnotations;
 using AliasClientDb.Abstracts;
 
 /// <summary>
-/// Item entity (renamed from Credential).
-/// Represents a vault item that can be of various types (Login, CreditCard, Identity, etc.).
+/// Item entity. Represents a vault item that can be of various types (Login, Alias, Note, etc.).
 /// </summary>
 public class Item : ManifestScopedEntity
 {
@@ -28,7 +27,7 @@ public class Item : ManifestScopedEntity
     public string? Name { get; set; }
 
     /// <summary>
-    /// Gets or sets the item type (Login, CreditCard, Identity, SecureNote, ApiKey, Passkey).
+    /// Gets or sets the item type (Login, Alias, Note, etc.).
     /// </summary>
     [Required]
     [StringLength(50)]
@@ -57,7 +56,7 @@ public class Item : ManifestScopedEntity
     /// When null, the item is active. When set, the item is hidden from the main item list and from
     /// autofill suggestions, but is otherwise untouched: it keeps its fields, attachments and email
     /// aliases, is never auto-pruned, and can be unarchived at any time.
-    /// Archiving is independent of <see cref="DeletedAt"/>, an archived item can still be deleted.
+    /// Archiving is independent of <see cref="DeletedAt"/>.
     /// </summary>
     public DateTime? ArchivedAt { get; set; }
 
