@@ -10,7 +10,7 @@
 /**
  * The common namespace of every language in the shared translation files; only that namespace is bundled.
  */
-const translationModules = import.meta.glob('../../../../../core/i18n/locales/*.json', { eager: true, import: 'common' });
+const translationModules = import.meta.glob('../../../../../../core/i18n/locales/*.json', { eager: true, import: 'common' });
 
 /**
  * All translation objects, shaped like a locale file (only common is present).

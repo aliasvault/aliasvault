@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDom } from './TestUtils';
 
-describe('FormDetector generic tests', () => {
+describe('LoginFormDetector generic tests', () => {
   describe('Invalid form not detected as login form 1', () => {
     const htmlFile = 'invalid-form1.html';
 
     it('should not detect any forms', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(false);
     });
@@ -26,7 +26,7 @@ describe('FormDetector generic tests', () => {
 
       // Pass the search input as the clicked element to test if it's still not detected as a login form.
       const searchInput = document.getElementById('js-issues-search');
-      const formDetector = new FormDetector(document, searchInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, searchInput as HTMLElement);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(false);
     });
@@ -38,7 +38,7 @@ describe('FormDetector generic tests', () => {
     it('should still detect form with autocomplete="off" on email field', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(true);
     });
@@ -50,7 +50,7 @@ describe('FormDetector generic tests', () => {
     it('should not detect form with display:none', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(false);
     });
@@ -62,7 +62,7 @@ describe('FormDetector generic tests', () => {
     it('should not detect form with visibility:hidden', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(false);
     });
@@ -74,7 +74,7 @@ describe('FormDetector generic tests', () => {
     it('should not detect form with opacity:0', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       const form = formDetector.containsLoginForm();
       expect(form).toBe(false);
     });
@@ -90,7 +90,7 @@ describe('FormDetector generic tests', () => {
 
         // Click on the actual password input element
         const passwordInput = document.getElementById('password-field');
-        const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+        const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
         // Get the detected form
         const form = formDetector.getForm();
@@ -111,7 +111,7 @@ describe('FormDetector generic tests', () => {
         const document = dom.window.document;
 
         const usernameInput = document.getElementById('username-field');
-        const formDetector = new FormDetector(document, usernameInput as HTMLElement);
+        const formDetector = new LoginFormDetector(document, usernameInput as HTMLElement);
 
         const form = formDetector.getForm();
         expect(form).toBeTruthy();
@@ -131,7 +131,7 @@ describe('FormDetector generic tests', () => {
         const document = dom.window.document;
 
         const passwordElement = document.getElementById('password-field');
-        const formDetector = new FormDetector(document, passwordElement as HTMLElement);
+        const formDetector = new LoginFormDetector(document, passwordElement as HTMLElement);
 
         const form = formDetector.getForm();
         expect(form).toBeTruthy();

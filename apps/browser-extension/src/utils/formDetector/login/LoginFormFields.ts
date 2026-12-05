@@ -1,16 +1,9 @@
-/**
- * Detected field type for autofill trigger fields.
- * Used to determine which popup to show and how to handle the field.
- */
-export enum DetectedFieldType {
-  Username = 'username',
-  Password = 'password',
-  Email = 'email',
-  Totp = 'totp'
-}
+import type { FormFields } from '@/utils/formDetector/FormFields';
 
-export type FormFields = {
-    form: HTMLFormElement | null;
+/**
+ * The fields of a login or registration form.
+ */
+export type LoginFormFields = FormFields & {
     emailField: HTMLInputElement | null;
     emailConfirmField: HTMLInputElement | null;
     usernameField: HTMLInputElement | null;
@@ -44,4 +37,4 @@ export type FormFields = {
 
     // TOTP/2FA field for one-time codes
     totpField: HTMLInputElement | null;
-  }
+};

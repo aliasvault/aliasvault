@@ -2,8 +2,8 @@ import { Gender } from '@aliasvault/models/identity';
 import { JSDOM } from 'jsdom';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import { FormFiller } from '../FormFiller';
-import { type FormFields } from '../types/FormFields';
+import { type LoginFormFields } from '../LoginFormFields';
+import { LoginFormFiller } from '../LoginFormFiller';
 
 import { setupTestDOM, createMockFormFields, createMockCredential, wasTriggerCalledFor, createDateSelects } from './TestUtils';
 
@@ -13,10 +13,10 @@ const { window } = new JSDOM('<!DOCTYPE html>');
 global.HTMLSelectElement = window.HTMLSelectElement;
 global.HTMLInputElement = window.HTMLInputElement;
 
-describe('FormFiller', () => {
+describe('LoginFormFiller', () => {
   let mockTriggerInputEvents: ReturnType<typeof vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>>;
-  let formFields: FormFields;
-  let formFiller: FormFiller;
+  let formFields: LoginFormFields;
+  let formFiller: LoginFormFiller;
   let mockCredential: Credential;
   let document: Document;
 
@@ -26,7 +26,7 @@ describe('FormFiller', () => {
     mockTriggerInputEvents = vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>();
     formFields = createMockFormFields(document);
     mockCredential = createMockCredential();
-    formFiller = new FormFiller(formFields, mockTriggerInputEvents);
+    formFiller = new LoginFormFiller(formFields, mockTriggerInputEvents);
   });
 
   describe('fillBasicFields', () => {
