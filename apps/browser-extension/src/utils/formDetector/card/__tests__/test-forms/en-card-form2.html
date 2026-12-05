@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing</title>
+</head>
+<body>
+    <!-- No autocomplete tokens: fields are found by name, label and placeholder. Expiry is split over two selects. -->
+    <form id="billing" action="/billing" method="post">
+        <div class="field">
+            <label for="holder">Name on card</label>
+            <input id="holder" name="holder" type="text">
+        </div>
+        <div class="field">
+            <label for="card-number">Card number</label>
+            <input id="card-number" name="cardNumber" type="tel" maxlength="19">
+        </div>
+        <div class="field">
+            <label for="exp-month">Month</label>
+            <select id="exp-month" name="card_exp_month">
+                <option value="">MM</option>
+                <option value="1">01</option>
+                <option value="2">02</option>
+                <option value="3">03</option>
+                <option value="12">12</option>
+            </select>
+            <label for="exp-year">Year</label>
+            <select id="exp-year" name="expiryYear">
+                <option value="">YYYY</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+            </select>
+        </div>
+        <div class="field">
+            <input id="security" name="security" type="password" placeholder="CVC">
+        </div>
+        <button type="submit">Save card</button>
+    </form>
+</body>
+</html>

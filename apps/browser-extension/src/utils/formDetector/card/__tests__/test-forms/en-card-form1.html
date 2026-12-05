@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+</head>
+<body>
+    <!-- Checkout with autocomplete tokens on every field and a single MM / YY expiry field. -->
+    <form id="payment" action="/pay" method="post">
+        <h2>Payment details</h2>
+        <label for="cc-name">Name on card</label>
+        <input id="cc-name" name="ccname" type="text" autocomplete="cc-name">
+        <label for="cc-number">Card number</label>
+        <input id="cc-number" name="cardnumber" type="text" autocomplete="billing cc-number" inputmode="numeric">
+        <label for="cc-exp">Expiration date</label>
+        <input id="cc-exp" name="exp-date" type="text" autocomplete="cc-exp" placeholder="MM / YY">
+        <label for="cc-csc">CVC</label>
+        <input id="cc-csc" name="cvc" type="text" autocomplete="cc-csc" inputmode="numeric">
+        <button type="submit">Pay</button>
+    </form>
+
+    <!-- A second card form on the page; only the form of the focused field is filled. -->
+    <form id="update-card">
+        <label for="update-cc-number">New card number</label>
+        <input id="update-cc-number" name="new_cardnumber" type="text" autocomplete="cc-number">
+    </form>
+</body>
+</html>
