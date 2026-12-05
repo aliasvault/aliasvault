@@ -643,12 +643,12 @@
     },
     "login": {
       "addNew": "Nieuwe login toevoegen",
-      "description": "A username and password for a website or app.",
+      "description": "Een gebruikersnaam en wachtwoord voor een website of app.",
       "title": "Login"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Nieuwe notitie toevoegen",
+      "description": "Belangrijke of geheime tekst, zoals herstelcodes of PIN-codes.",
       "title": "Notitie"
     },
     "typeLabel": "Type item"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Klembord wissen in de webapp is alleen mogelijk als het tabblad actief is. Wanneer het tabblad de focus verliest, zal het klembord gewist worden wanneer het tabblad weer actief wordt.",
       "clipboardClearSecondsDescription": "Automatisch de inhoud van klembord wissen na het kopiëren van wachtwoorden of andere gevoelige gegevens.",
       "clipboardClearSecondsLabel": "Automatisch klembord wissen na kopiëren",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Datumnotatie",
+      "dateTimeDescription": "Hoe datums en tijden in alle AliasVault apps worden weergegeven.",
+      "dateTimeTitle": "Datum en tijd",
       "defaultEmailDomainDescription": "Stel het standaard e-maildomein in dat wordt gebruikt bij het aanmaken van nieuwe inloggegevens.",
       "defaultEmailDomainDescriptionNote": "Let op: e-mails die worden ontvangen op privédomeinen zijn beveiligd met end-to-end versleuteling en uitsluitend door jou te lezen. E-mails die worden ontvangen op openbare domeinen kunnen daarentegen door iedereen worden gelezen die het ontvangende e-mailadres kent.",
       "defaultEmailDomainLabel": "Standaard e-maildomein",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Geen privé e-maildomeinen geconfigureerd",
       "privateDomainsLabel": "Privé Domeinen",
       "publicDomainsLabel": "Publieke Domeinen",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Tijdnotatie",
+      "timeZoneLabel": "Tijdzone"
     },
     "globalSettings": "Globale Instellingen",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Vrouwelijk",
         "male": "Mannelijk",
-        "other": "Other",
+        "other": "Anders",
         "random": "Willekeurig"
       },
       "languageDescription": "Stel de taal in die wordt gebruikt bij het genereren van nieuwe identiteiten."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Sneltoetsen",
     "language": "Taal",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Taal en regio",
+    "languageAndRegionDescription": "Stel de taal van de app in en hoe datums en tijden worden weergegeven.",
     "languageSystemMessage": "Wijzig de app-taal via de app instellingen.",
     "light": "Licht",
     "lock": "Vergrendelen",
@@ -1751,8 +1751,8 @@
     "yourVault": "Jouw vault versie:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Voer {{min}} tot {{max}} cijfers in",
+    "invalidDate": "Voer een geldige datum ({{format}}) in",
     "passwordRequired": "Wachtwoord is vereist",
     "required": "Dit veld is verplicht"
   },
