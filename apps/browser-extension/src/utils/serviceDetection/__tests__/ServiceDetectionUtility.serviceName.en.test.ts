@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 
-import { LoginFormDetector } from '../LoginFormDetector';
+import { ServiceDetectionUtility } from '../ServiceDetectionUtility';
 
 import { createTestDocument } from './TestUtils';
 
-describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
+describe('ServiceDetectionUtility.getSuggestedServiceName (English)', () => {
   it('should extract service name from title with divider and include domain', () => {
     const { document, location } = createTestDocument(
       'Welcome to MyBank - Online Banking Platform For You',
       'https://www.mybank.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['MyBank', 'Banking Platform For You', 'mybank.com']);
   });
 
@@ -19,7 +19,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'GitHub: Let\'s build from here',
       'https://github.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['GitHub', 'Let\'s build from here', 'github.com']);
   });
 
@@ -28,7 +28,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'Amazon Shopping Cart',
       'https://www.amazon.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Amazon Shopping', 'amazon.com']);
   });
 
@@ -37,7 +37,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'Home | Welcome',
       'https://www.example.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['example.com']);
   });
 
@@ -46,7 +46,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'Netflix - Watch TV Shows Online, Watch Movies Online',
       'https://www.netflix.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Netflix', 'netflix.com']);
   });
 
@@ -55,7 +55,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'Twitter / X - Social Media Platform',
       'https://twitter.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Twitter', 'X - Social Media', 'twitter.com']);
   });
 
@@ -64,7 +64,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       '',
       'https://www.example.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['example.com']);
   });
 
@@ -73,7 +73,7 @@ describe('LoginFormDetector.getSuggestedServiceName (English)', () => {
       'The and or but',
       'https://www.example.com'
     );
-    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
+    const suggestions = ServiceDetectionUtility.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['example.com']);
   });
 });

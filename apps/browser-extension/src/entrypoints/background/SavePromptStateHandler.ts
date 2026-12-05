@@ -6,7 +6,7 @@
 import { extractRootDomain } from '@aliasvault/client/rust/RustCore';
 
 import { StorageKeys } from '@/utils/constants/storageKeys';
-import type { PendingLoginPrompt } from '@/utils/loginDetector';
+import type { PendingLoginPrompt } from '@/utils/loginCapture';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 

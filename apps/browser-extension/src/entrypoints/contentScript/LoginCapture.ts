@@ -7,8 +7,8 @@ import { getFilledVaultItem } from '@/entrypoints/contentScript/Form';
 import { removeSavePrompt, showSavePrompt } from '@/entrypoints/contentScript/SavePrompt';
 
 import { logFailure } from '@/utils/Diagnostics';
-import { LoginDetector, LoginFormWatcher } from '@/utils/loginDetector';
-import type { CapturedLogin, PendingLoginPromptResponse } from '@/utils/loginDetector';
+import { LoginCapture, LoginFormWatcher } from '@/utils/loginCapture';
+import type { CapturedLogin, PendingLoginPromptResponse } from '@/utils/loginCapture';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import { t } from '@/i18n/StandaloneI18n';
@@ -137,7 +137,7 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
     return;
   }
 
-  const detector = new LoginDetector(document);
+  const detector = new LoginCapture(document);
   let lastLogin: CapturedLogin | null = null;
 
   const watcher = new LoginFormWatcher(document, () => detector.hasVisiblePasswordField(), {

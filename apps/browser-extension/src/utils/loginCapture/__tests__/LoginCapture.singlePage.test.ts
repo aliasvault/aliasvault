@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import { createTestEnvironment, cleanupTestEnvironment, setGlobalWindow, MockMutationObserver } from './TestUtils';
 
@@ -9,11 +9,11 @@ import type { JSDOM } from 'jsdom';
 /**
  * Create an initialized detector for a page and the callback that receives its captures.
  */
-function setup(html: string): { detector: LoginDetector; callback: ReturnType<typeof vi.fn>; document: Document; window: JSDOM['window'] } {
+function setup(html: string): { detector: LoginCapture; callback: ReturnType<typeof vi.fn>; document: Document; window: JSDOM['window'] } {
   const { document, window } = createTestEnvironment(`<html><body>${html}</body></html>`);
   setGlobalWindow(window);
 
-  const detector = new LoginDetector(document);
+  const detector = new LoginCapture(document);
   detector.initialize();
 
   const callback = vi.fn();
@@ -22,8 +22,8 @@ function setup(html: string): { detector: LoginDetector; callback: ReturnType<ty
   return { detector, callback, document, window };
 }
 
-describe('LoginDetector single-page logins', () => {
-  let detector: LoginDetector;
+describe('LoginCapture single-page logins', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     detector?.destroy();

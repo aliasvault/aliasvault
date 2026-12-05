@@ -6,7 +6,7 @@
 import { ItemTypeIconSvgs, uiIconSvg } from '@aliasvault/models/icons';
 
 import { getLogoMarkSvg } from '@/utils/constants/logo';
-import type { PendingLoginPrompt, SavePromptOptions } from '@/utils/loginDetector';
+import type { PendingLoginPrompt, SavePromptOptions } from '@/utils/loginCapture';
 import { ClickValidator } from '@/utils/security/ClickValidator';
 
 import { t } from '@/i18n/StandaloneI18n';
