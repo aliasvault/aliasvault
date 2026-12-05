@@ -1,9 +1,9 @@
 import { JSDOM } from 'jsdom';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
-import { FormFiller } from '../FormFiller';
-import { type FormFields } from '../types/FormFields';
+import { LoginFormDetector } from '../LoginFormDetector';
+import { type LoginFormFields } from '../LoginFormFields';
+import { LoginFormFiller } from '../LoginFormFiller';
 
 import { setupTestDOM, createMockFormFields, createMockCredential, wasTriggerCalledFor, createDateSelects, createTestDom } from './TestUtils';
 
@@ -13,10 +13,10 @@ const { window } = new JSDOM('<!DOCTYPE html>');
 global.HTMLSelectElement = window.HTMLSelectElement;
 global.HTMLInputElement = window.HTMLInputElement;
 
-describe('FormFiller English', () => {
+describe('LoginFormFiller English', () => {
   let mockTriggerInputEvents: ReturnType<typeof vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>>;
-  let formFields: FormFields;
-  let formFiller: FormFiller;
+  let formFields: LoginFormFields;
+  let formFiller: LoginFormFiller;
   let mockCredential: Credential;
   let document: Document;
 
@@ -26,7 +26,7 @@ describe('FormFiller English', () => {
     mockTriggerInputEvents = vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>();
     formFields = createMockFormFields(document);
     mockCredential = createMockCredential();
-    formFiller = new FormFiller(formFields, mockTriggerInputEvents);
+    formFiller = new LoginFormFiller(formFields, mockTriggerInputEvents);
   });
 
   describe('fillBirthdateFields with English month names', () => {
@@ -74,7 +74,7 @@ describe('FormFiller English', () => {
       expect(usernameInput).not.toBeNull();
 
       // Create form detector to find the form fields
-      const formDetector = new FormDetector(doc, usernameInput);
+      const formDetector = new LoginFormDetector(doc, usernameInput);
       const detectedFields = formDetector.getForm();
 
       // The username field should be detected due to autocomplete="username"
@@ -83,7 +83,7 @@ describe('FormFiller English', () => {
       // If the field is detected, test filling it
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
         await filler.fillFields(mockCredential);
 
         expect(usernameInput.value).toBe('testuser');
@@ -100,11 +100,11 @@ describe('FormFiller English', () => {
       const accountInput = doc.getElementById('login-account-name') as HTMLInputElement;
       const passwordInput = doc.getElementById('login-account-password') as HTMLInputElement;
 
-      const detectedFields = new FormDetector(doc, accountInput).getForm();
+      const detectedFields = new LoginFormDetector(doc, accountInput).getForm();
       expect(detectedFields).not.toBeNull();
 
       const credential: Credential = { ...mockCredential, Alias: { ...mockCredential.Alias, Email: undefined } };
-      const filler = new FormFiller(detectedFields!, vi.fn());
+      const filler = new LoginFormFiller(detectedFields!, vi.fn());
       await filler.fillFields(credential);
 
       expect(accountInput.value).toBe('testuser');

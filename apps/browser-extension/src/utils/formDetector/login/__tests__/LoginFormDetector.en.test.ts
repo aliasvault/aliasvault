@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
-import { DetectedFieldType } from '../types/FormFields';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { FormField, testField, createTestDom } from './TestUtils';
 
-describe('FormDetector English tests', () => {
+describe('LoginFormDetector English tests', () => {
   it('contains tests for English form field detection', () => {
     /**
      * This test suite uses testField() and testBirthdateFormat() helper functions
@@ -117,7 +118,7 @@ describe('FormDetector English tests', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
       const focusedElement = document.getElementById('MotPasse');
-      const formDetector = new FormDetector(document, focusedElement ?? undefined);
+      const formDetector = new LoginFormDetector(document, focusedElement ?? undefined);
       const result = formDetector.getForm();
       expect(result?.totpField).toBeNull();
     });
@@ -145,7 +146,7 @@ describe('FormDetector English tests', () => {
     it('should detect login form', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
 
@@ -154,7 +155,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('embyinput0');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form).toBeTruthy();
@@ -171,7 +172,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const fakeUsernameInput = document.querySelector('input[name="fakeusernameremembered"]');
-      const formDetector = new FormDetector(document, fakeUsernameInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, fakeUsernameInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(false);
     });
@@ -181,7 +182,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const usernameInput = document.getElementById('embyinput0');
-      const formDetector = new FormDetector(document, usernameInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, usernameInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -191,7 +192,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('embyinput1');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -206,7 +207,7 @@ describe('FormDetector English tests', () => {
     it('should detect login form with Swedish labels', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
 
@@ -215,7 +216,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('embyinput0');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form).toBeTruthy();
@@ -229,7 +230,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('embyinput1');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form).toBeTruthy();
@@ -243,7 +244,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('embyinput0');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form).toBeTruthy();
@@ -256,7 +257,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const fakeField = document.querySelector('input[name="fakeusernameremembered"]');
-      const formDetector = new FormDetector(document, fakeField as HTMLElement);
+      const formDetector = new LoginFormDetector(document, fakeField as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(false);
     });
@@ -266,7 +267,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('embyinput0');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -276,7 +277,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('embyinput1');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -298,7 +299,7 @@ describe('FormDetector English tests', () => {
     it('should detect the form as a login form', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
 
@@ -307,7 +308,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const pinInput = document.getElementById('loginPin');
-      const formDetector = new FormDetector(document, pinInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, pinInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -317,7 +318,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const pinInput = document.getElementById('loginPin');
-      const formDetector = new FormDetector(document, pinInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, pinInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form).toBeTruthy();
@@ -342,7 +343,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('Form_Email');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
 
@@ -351,7 +352,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('Form_Email');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
 
@@ -360,7 +361,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('Form_Password');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
 
@@ -369,7 +370,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('Form_Email');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form?.emailField?.id).toBe('Form_Email');
@@ -393,7 +394,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const otpInput = document.getElementById('otp');
-      const formDetector = new FormDetector(document, otpInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, otpInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form?.passwordField).toBeFalsy();
@@ -405,7 +406,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const otpInput = document.getElementById('otp');
-      const formDetector = new FormDetector(document, otpInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, otpInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form?.totpField).toBeTruthy();
@@ -418,7 +419,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const otpInput = document.getElementById('otp');
-      const formDetector = new FormDetector(document, otpInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, otpInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
     });
@@ -441,7 +442,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('ta-header-username');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
       expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Email);
@@ -460,11 +461,11 @@ describe('FormDetector English tests', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
 
-      const emailDetector = new FormDetector(document, document.getElementById(emailId) as HTMLElement);
+      const emailDetector = new LoginFormDetector(document, document.getElementById(emailId) as HTMLElement);
       expect(emailDetector.containsLoginForm()).toBe(true);
       expect(emailDetector.getDetectedFieldType()).not.toBeNull();
 
-      const passwordDetector = new FormDetector(document, document.getElementById(passwordId) as HTMLElement);
+      const passwordDetector = new LoginFormDetector(document, document.getElementById(passwordId) as HTMLElement);
       expect(passwordDetector.containsLoginForm()).toBe(true);
       expect(passwordDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
     });
@@ -481,7 +482,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const accountInput = document.getElementById('login-account-name');
-      const formDetector = new FormDetector(document, accountInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, accountInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
       expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Email);
@@ -498,7 +499,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('input84');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
       expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
     });
@@ -508,7 +509,7 @@ describe('FormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('input84');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
       const form = formDetector.getForm();
 
       expect(form?.passwordField?.id).toBe('input84');

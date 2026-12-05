@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { isAvAutofillAllowed } from '@/utils/autofill/Autofill';
 import { closestAcrossShadow, composedContains, getDeepActiveElement, getDeepElementById, getDeepEventTarget, queryAllDeep } from '@/utils/ShadowDom';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDom, FormField, testField } from './TestUtils';
 
 /**
  * Web components that render an entire login form inside a single open shadow root, instead of
- * the one-input-per-custom-element pattern covered by FormDetector.shadowdom.test.ts.
+ * the one-input-per-custom-element pattern covered by LoginFormDetector.shadowdom.test.ts.
  */
-describe('FormDetector shadow-root-hosted form tests', () => {
+describe('LoginFormDetector shadow-root-hosted form tests', () => {
   describe('Login form with its own form element inside a shadow root', () => {
     const htmlFile = 'shadow-root-1.html';
 
@@ -22,14 +22,14 @@ describe('FormDetector shadow-root-hosted form tests', () => {
       const document = createTestDom(htmlFile).window.document;
       const username = getDeepElementById(document, 'username');
 
-      expect(new FormDetector(document, username as HTMLElement).containsLoginForm()).toBe(true);
+      expect(new LoginFormDetector(document, username as HTMLElement).containsLoginForm()).toBe(true);
     });
 
     it('should classify the shadow-hosted password field as a password field', () => {
       const document = createTestDom(htmlFile).window.document;
       const password = getDeepElementById(document, 'password');
 
-      expect(new FormDetector(document, password as HTMLElement).getDetectedFieldType()).toBe('password');
+      expect(new LoginFormDetector(document, password as HTMLElement).getDetectedFieldType()).toBe('password');
     });
 
     it('should find the shadow-hosted form and its inputs from the document root', () => {
@@ -50,7 +50,7 @@ describe('FormDetector shadow-root-hosted form tests', () => {
       const document = createTestDom(htmlFile).window.document;
       const username = getDeepElementById(document, 'username');
 
-      expect(new FormDetector(document, username as HTMLElement).containsLoginForm()).toBe(true);
+      expect(new LoginFormDetector(document, username as HTMLElement).containsLoginForm()).toBe(true);
     });
   });
 
@@ -86,7 +86,7 @@ describe('FormDetector shadow-root-hosted form tests', () => {
 
       expect(input.getAttribute('name')).toBeNull();
 
-      const detector = new FormDetector(document, input);
+      const detector = new LoginFormDetector(document, input);
       expect(detector.containsLoginForm()).toBe(true);
       expect(detector.getDetectedFieldType()).toBe('username');
     });
@@ -95,7 +95,7 @@ describe('FormDetector shadow-root-hosted form tests', () => {
       const document = createTestDom(htmlFile).window.document;
       const input = shadowInputOf(document, 'login-password');
 
-      const detector = new FormDetector(document, input);
+      const detector = new LoginFormDetector(document, input);
       expect(detector.containsLoginForm()).toBe(true);
       expect(detector.getDetectedFieldType()).toBe('password');
     });
@@ -104,12 +104,12 @@ describe('FormDetector shadow-root-hosted form tests', () => {
       const document = createTestDom(htmlFile).window.document;
       const host = document.getElementById('login-username') as HTMLElement;
 
-      expect(new FormDetector(document, host).getDetectedFieldType()).toBe('username');
+      expect(new LoginFormDetector(document, host).getDetectedFieldType()).toBe('username');
     });
 
     it('should resolve fill targets to the real inputs rather than the custom element hosts', () => {
       const document = createTestDom(htmlFile).window.document;
-      const form = new FormDetector(document, shadowInputOf(document, 'login-username')).getForm();
+      const form = new LoginFormDetector(document, shadowInputOf(document, 'login-username')).getForm();
 
       // "Email or username" matches the email patterns first, so the field lands on emailField.
       expect(form?.emailField).toBe(shadowInputOf(document, 'login-username'));

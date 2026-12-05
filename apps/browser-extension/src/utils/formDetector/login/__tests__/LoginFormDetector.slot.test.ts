@@ -1,14 +1,14 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { FormField, testField } from './TestUtils';
 
-describe('FormDetector Slot-based Form tests', () => {
+describe('LoginFormDetector Slot-based Form tests', () => {
   it('contains tests for slot-based form field detection', () => {
     /**
-     * This test suite verifies that FormDetector can properly detect
+     * This test suite verifies that LoginFormDetector can properly detect
      * form fields that use slot-based labels (Web Components pattern).
      * This is common in modern web applications using custom elements.
      */
@@ -44,7 +44,7 @@ describe('FormDetector Slot-based Form tests', () => {
       const document = dom.window.document;
       const inputElement = document.getElementById('test-username');
 
-      const detector = new FormDetector(document, inputElement as HTMLElement);
+      const detector = new LoginFormDetector(document, inputElement as HTMLElement);
       const form = detector.getForm();
 
       // Since the slot contains "username", it should be detected as a username field
@@ -68,7 +68,7 @@ describe('FormDetector Slot-based Form tests', () => {
       const document = dom.window.document;
       const inputElement = document.getElementById('test-email');
 
-      const detector = new FormDetector(document, inputElement as HTMLElement);
+      const detector = new LoginFormDetector(document, inputElement as HTMLElement);
       const form = detector.getForm();
 
       expect(form?.emailField).toBe(inputElement);
@@ -95,7 +95,7 @@ describe('FormDetector Slot-based Form tests', () => {
       const document = dom.window.document;
       const inputElement = document.getElementById('test-password');
 
-      const detector = new FormDetector(document, inputElement as HTMLElement);
+      const detector = new LoginFormDetector(document, inputElement as HTMLElement);
       const form = detector.getForm();
 
       expect(form?.passwordField).toBe(inputElement);
@@ -134,25 +134,25 @@ describe('FormDetector Slot-based Form tests', () => {
 
       // Test email field detection
       const emailElement = document.getElementById('email-input');
-      const emailDetector = new FormDetector(document, emailElement as HTMLElement);
+      const emailDetector = new LoginFormDetector(document, emailElement as HTMLElement);
       const emailForm = emailDetector.getForm();
       expect(emailForm?.emailField).toBe(emailElement);
 
       // Test password field detection
       const passElement = document.getElementById('pass-input');
-      const passDetector = new FormDetector(document, passElement as HTMLElement);
+      const passDetector = new LoginFormDetector(document, passElement as HTMLElement);
       const passForm = passDetector.getForm();
       expect(passForm?.passwordField).toBe(passElement);
 
       // Test first name field detection
       const fnameElement = document.getElementById('fname-input');
-      const fnameDetector = new FormDetector(document, fnameElement as HTMLElement);
+      const fnameDetector = new LoginFormDetector(document, fnameElement as HTMLElement);
       const fnameForm = fnameDetector.getForm();
       expect(fnameForm?.firstNameField).toBe(fnameElement);
 
       // Test last name field detection
       const lnameElement = document.getElementById('lname-input');
-      const lnameDetector = new FormDetector(document, lnameElement as HTMLElement);
+      const lnameDetector = new LoginFormDetector(document, lnameElement as HTMLElement);
       const lnameForm = lnameDetector.getForm();
       expect(lnameForm?.lastNameField).toBe(lnameElement);
     });

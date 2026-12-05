@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDocument } from './TestUtils';
 
-describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
+describe('LoginFormDetector.getSuggestedServiceName (Dutch)', () => {
   it('should extract service name from title with divider and include domain', () => {
     const { document, location } = createTestDocument(
       'ING - Online Bankieren',
       'https://www.ing.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['ING', 'Bankieren', 'ing.nl']);
   });
 
@@ -19,7 +19,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'Bol.com | De winkel van ons allemaal',
       'https://www.bol.com'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Bol.com', 'bol.com']);
   });
 
@@ -28,7 +28,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'Albert Heijn Online Boodschappen',
       'https://www.ah.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Albert Heijn Online Boodschappen', 'ah.nl']);
   });
 
@@ -37,7 +37,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'Home | Welkom',
       'https://www.voorbeeld.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['voorbeeld.nl']);
   });
 
@@ -46,7 +46,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'NS - Nederlandse Spoorwegen',
       'https://www.ns.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['Nederlandse Spoorwegen', 'ns.nl']);
   });
 
@@ -55,7 +55,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'KPN / Internet & TV',
       'https://www.kpn.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['KPN', 'Internet & TV', 'kpn.nl']);
   });
 
@@ -64,7 +64,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       '',
       'https://www.voorbeeld.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['voorbeeld.nl']);
   });
 
@@ -73,7 +73,7 @@ describe('FormDetector.getSuggestedServiceName (Dutch)', () => {
       'Je in op de',
       'https://www.voorbeeld.nl'
     );
-    const suggestions = FormDetector.getSuggestedServiceName(document, location);
+    const suggestions = LoginFormDetector.getSuggestedServiceName(document, location);
     expect(suggestions).toEqual(['voorbeeld.nl']);
   });
 });

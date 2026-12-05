@@ -4,12 +4,12 @@ import { join } from 'path';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
-import { FormDetector } from '@/utils/formDetector/FormDetector';
+import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 
 /**
  * Tests for passwordless authentication forms (email-only login/signup flows)
  */
-describe('FormDetector passwordless authentication detection', () => {
+describe('LoginFormDetector passwordless authentication detection', () => {
   /**
    * Load the test HTML file
    */
@@ -18,9 +18,9 @@ describe('FormDetector passwordless authentication detection', () => {
   };
 
   /**
-   * Create a FormDetector instance
+   * Create a LoginFormDetector instance
    */
-  const createFormDetector = (htmlFile: string, elementId: string): FormDetector => {
+  const createFormDetector = (htmlFile: string, elementId: string): LoginFormDetector => {
     const html = loadTestHtml(htmlFile);
     const dom = new JSDOM(html, {
       url: 'http://localhost',
@@ -34,7 +34,7 @@ describe('FormDetector passwordless authentication detection', () => {
       throw new Error(`Element with id "${elementId}" not found in test HTML`);
     }
 
-    return new FormDetector(document, element);
+    return new LoginFormDetector(document, element);
   };
 
   describe('English passwordless signup form 1', () => {

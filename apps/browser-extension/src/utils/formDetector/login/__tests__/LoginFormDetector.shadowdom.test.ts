@@ -1,9 +1,9 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
-describe('FormDetector Shadow DOM tests', () => {
+describe('LoginFormDetector Shadow DOM tests', () => {
   it('should detect faceplate-text-input with actual shadow DOM as autofill triggerable field', () => {
     const html = `
       <form>
@@ -44,8 +44,8 @@ describe('FormDetector Shadow DOM tests', () => {
     expect(shadowInput).toBeTruthy();
     expect(shadowInput?.type).toBe('text');
 
-    // Create a FormDetector with the custom element
-    const detector = new FormDetector(document, faceplateElement as HTMLElement);
+    // Create a LoginFormDetector with the custom element
+    const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
     // Should detect it as an autofill triggerable field
     expect(detector.isAutofillTriggerableField()).toBe(true);
@@ -74,8 +74,8 @@ describe('FormDetector Shadow DOM tests', () => {
     expect(faceplateElement).toBeTruthy();
     expect(faceplateElement?.tagName.toLowerCase()).toBe('faceplate-text-input');
 
-    // Create a FormDetector with the custom element (without shadow DOM for this test)
-    const detector = new FormDetector(document, faceplateElement as HTMLElement);
+    // Create a LoginFormDetector with the custom element (without shadow DOM for this test)
+    const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
     // Should detect it as an autofill triggerable field using type attribute
     expect(detector.isAutofillTriggerableField()).toBe(true);
@@ -115,7 +115,7 @@ describe('FormDetector Shadow DOM tests', () => {
     const shadowInput = shadowRoot.querySelector('input');
     expect(shadowInput?.type).toBe('password');
 
-    const detector = new FormDetector(document, faceplateElement as HTMLElement);
+    const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
     expect(detector.isAutofillTriggerableField()).toBe(true);
   });
@@ -137,7 +137,7 @@ describe('FormDetector Shadow DOM tests', () => {
     const document = dom.window.document;
 
     const customElement = document.getElementById('email-field');
-    const detector = new FormDetector(document, customElement as HTMLElement);
+    const detector = new LoginFormDetector(document, customElement as HTMLElement);
 
     expect(detector.isAutofillTriggerableField()).toBe(true);
   });
@@ -159,7 +159,7 @@ describe('FormDetector Shadow DOM tests', () => {
     const document = dom.window.document;
 
     const customButton = document.getElementById('submit-btn');
-    const detector = new FormDetector(document, customButton as HTMLElement);
+    const detector = new LoginFormDetector(document, customButton as HTMLElement);
 
     expect(detector.isAutofillTriggerableField()).toBe(false);
   });
@@ -214,12 +214,12 @@ describe('FormDetector Shadow DOM tests', () => {
     `;
 
     // Test username field detection
-    const usernameDetector = new FormDetector(document, usernameElement as HTMLElement);
+    const usernameDetector = new LoginFormDetector(document, usernameElement as HTMLElement);
     expect(usernameDetector.containsLoginForm()).toBe(true);
     expect(usernameDetector.isAutofillTriggerableField()).toBe(true);
 
     // Test password field detection
-    const passwordDetector = new FormDetector(document, passwordElement as HTMLElement);
+    const passwordDetector = new LoginFormDetector(document, passwordElement as HTMLElement);
     expect(passwordDetector.containsLoginForm()).toBe(true);
     expect(passwordDetector.isAutofillTriggerableField()).toBe(true);
 
@@ -258,7 +258,7 @@ describe('FormDetector Shadow DOM tests', () => {
     const document = dom.window.document;
 
     const usernameElement = document.getElementById('username-field');
-    const detector = new FormDetector(document, usernameElement as HTMLElement);
+    const detector = new LoginFormDetector(document, usernameElement as HTMLElement);
 
     // Should contain login form
     expect(detector.containsLoginForm()).toBe(true);

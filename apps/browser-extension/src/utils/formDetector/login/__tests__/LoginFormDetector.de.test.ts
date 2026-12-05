@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { FormField, testField, createTestDom } from './TestUtils';
 
-describe('FormDetector German tests', () => {
+describe('LoginFormDetector German tests', () => {
   it('contains tests for German form field detection', () => {
     expect(true).toBe(true);
   });
@@ -25,7 +25,7 @@ describe('FormDetector German tests', () => {
     it('should detect the form as a login form', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
-      const formDetector = new FormDetector(document);
+      const formDetector = new LoginFormDetector(document);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
   });

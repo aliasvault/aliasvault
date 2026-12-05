@@ -1,9 +1,9 @@
 import { JSDOM } from 'jsdom';
 import { describe, it, expect } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
-describe('FormDetector - Clickjacking Protection', () => {
+describe('LoginFormDetector - Clickjacking Protection', () => {
   /**
    * Create a JSDOM document
    */
@@ -32,7 +32,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     const hiddenEmailField = document.getElementById('evil-email') as HTMLInputElement;
 
     // User clicks, but actually focuses the hidden field (clickjacking)
-    const formDetector = new FormDetector(document, hiddenEmailField);
+    const formDetector = new LoginFormDetector(document, hiddenEmailField);
 
     // Should not detect form because clicked element is invisible
     expect(formDetector.containsLoginForm()).toBe(false);
@@ -53,7 +53,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     expect(style?.display).toBe('none');
 
     // Create detector with the invisible field as clicked element
-    const formDetector = new FormDetector(document, hiddenField);
+    const formDetector = new LoginFormDetector(document, hiddenField);
 
     /*
      * Since there's no password field in this test, form detection should fail
@@ -76,7 +76,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     const style = document.defaultView?.getComputedStyle(hiddenField);
     expect(style?.visibility).toBe('hidden');
 
-    const formDetector = new FormDetector(document, hiddenField);
+    const formDetector = new LoginFormDetector(document, hiddenField);
 
     // The clickedElement should have been rejected due to being invisible
     expect(formDetector.containsLoginForm()).toBe(true); // Password field is found
@@ -91,7 +91,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     `);
 
     const visibleField = document.getElementById('visible-email') as HTMLInputElement;
-    const formDetector = new FormDetector(document, visibleField);
+    const formDetector = new LoginFormDetector(document, visibleField);
 
     expect(formDetector.containsLoginForm()).toBe(true);
   });
@@ -117,7 +117,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     const emailField = document.getElementById('transition-email') as HTMLInputElement;
 
     // Email field is visible (opacity: 1) when clicked
-    const formDetector = new FormDetector(document, emailField);
+    const formDetector = new LoginFormDetector(document, emailField);
 
     // Should detect form because clicked element is visible
     expect(formDetector.containsLoginForm()).toBe(true);
@@ -144,7 +144,7 @@ describe('FormDetector - Clickjacking Protection', () => {
     const emailField = document.getElementById('udemy-email') as HTMLInputElement;
 
     // When user focuses the field, it has opacity:0 but transition is defined
-    const formDetector = new FormDetector(document, emailField);
+    const formDetector = new LoginFormDetector(document, emailField);
 
     // Should accept the clicked element because it has opacity transition (legitimate animation)
     expect(formDetector.containsLoginForm()).toBe(true);
@@ -169,7 +169,7 @@ describe('FormDetector - Clickjacking Protection', () => {
 
     const emailField = document.getElementById('evil-email') as HTMLInputElement;
 
-    const formDetector = new FormDetector(document, emailField);
+    const formDetector = new LoginFormDetector(document, emailField);
 
     /*
      * Should reject because opacity:0 without transition = clickjacking attempt

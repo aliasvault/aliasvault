@@ -1,9 +1,9 @@
 import { JSDOM } from 'jsdom';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
-import { FormFiller } from '../FormFiller';
-import { type FormFields } from '../types/FormFields';
+import { LoginFormDetector } from '../LoginFormDetector';
+import { type LoginFormFields } from '../LoginFormFields';
+import { LoginFormFiller } from '../LoginFormFiller';
 
 import { setupTestDOM, createMockFormFields, createMockCredential, wasTriggerCalledFor, createDateSelects, createTestDom } from './TestUtils';
 
@@ -13,10 +13,10 @@ const { window } = new JSDOM('<!DOCTYPE html>');
 global.HTMLSelectElement = window.HTMLSelectElement;
 global.HTMLInputElement = window.HTMLInputElement;
 
-describe('FormFiller Dutch', () => {
+describe('LoginFormFiller Dutch', () => {
   let mockTriggerInputEvents: ReturnType<typeof vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>>;
-  let formFields: FormFields;
-  let formFiller: FormFiller;
+  let formFields: LoginFormFields;
+  let formFiller: LoginFormFiller;
   let mockCredential: Credential;
   let document: Document;
 
@@ -26,7 +26,7 @@ describe('FormFiller Dutch', () => {
     mockTriggerInputEvents = vi.fn<(element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void>();
     formFields = createMockFormFields(document);
     mockCredential = createMockCredential();
-    formFiller = new FormFiller(formFields, mockTriggerInputEvents);
+    formFiller = new LoginFormFiller(formFields, mockTriggerInputEvents);
   });
 
   describe('fillBirthdateFields with Dutch month names', () => {
@@ -77,14 +77,14 @@ describe('FormFiller Dutch', () => {
       const doc = dom.window.document;
 
       const usernameInput = doc.getElementById('login_form_user') as HTMLInputElement;
-      const formDetector = new FormDetector(doc, usernameInput);
+      const formDetector = new LoginFormDetector(doc, usernameInput);
       const detectedFields = formDetector.getForm();
 
       expect(detectedFields).not.toBeNull();
 
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
         await filler.fillFields(mockCredential);
 
         expect(usernameInput.value).toBe('testuser');
@@ -97,14 +97,14 @@ describe('FormFiller Dutch', () => {
       const doc = dom.window.document;
 
       const passwordInput = doc.getElementById('login_form_password') as HTMLInputElement;
-      const formDetector = new FormDetector(doc, passwordInput);
+      const formDetector = new LoginFormDetector(doc, passwordInput);
       const detectedFields = formDetector.getForm();
 
       expect(detectedFields).not.toBeNull();
 
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
         await filler.fillFields(mockCredential);
 
         await new Promise(resolve => setTimeout(resolve, 150));
@@ -123,14 +123,14 @@ describe('FormFiller Dutch', () => {
       const sessionNameInput = doc.getElementById('login_form_sessionName') as HTMLInputElement;
       const hiddenLocation = doc.getElementById('login_form_location') as HTMLInputElement;
 
-      const formDetector = new FormDetector(doc, usernameInput);
+      const formDetector = new LoginFormDetector(doc, usernameInput);
       const detectedFields = formDetector.getForm();
 
       expect(detectedFields).not.toBeNull();
 
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
         await filler.fillFields(mockCredential);
 
         await new Promise(resolve => setTimeout(resolve, 150));
@@ -153,14 +153,14 @@ describe('FormFiller Dutch', () => {
       const doc = dom.window.document;
 
       const usernameInput = doc.getElementById('login_form_user') as HTMLInputElement;
-      const formDetector = new FormDetector(doc, usernameInput);
+      const formDetector = new LoginFormDetector(doc, usernameInput);
       const detectedFields = formDetector.getForm();
 
       expect(detectedFields).not.toBeNull();
 
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
 
         await filler.fillFields(mockCredential);
 
@@ -174,14 +174,14 @@ describe('FormFiller Dutch', () => {
       const doc = dom.window.document;
 
       const usernameInput = doc.getElementById('login_form_user') as HTMLInputElement;
-      const formDetector = new FormDetector(doc, usernameInput);
+      const formDetector = new LoginFormDetector(doc, usernameInput);
       const detectedFields = formDetector.getForm();
 
       expect(detectedFields).not.toBeNull();
 
       if (detectedFields) {
         const triggerMock = vi.fn();
-        const filler = new FormFiller(detectedFields, triggerMock);
+        const filler = new LoginFormFiller(detectedFields, triggerMock);
         await filler.fillFields(createMockCredential());
 
         const allInputs = Array.from(doc.querySelectorAll('input[type="text"]')) as HTMLInputElement[];

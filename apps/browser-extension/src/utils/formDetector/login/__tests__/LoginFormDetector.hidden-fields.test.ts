@@ -1,18 +1,19 @@
 import { JSDOM } from 'jsdom';
 import { describe, it, expect, vi } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
-import { DetectedFieldType } from '../types/FormFields';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDom } from './TestUtils';
 
-describe('FormDetector - Various hidden field techniques', () => {
+describe('LoginFormDetector - Various hidden field techniques', () => {
   const htmlFile = 'hidden-fields-various.html';
 
   it('should detect login form with real fields', () => {
     const dom = createTestDom(htmlFile);
     const document = dom.window.document;
-    const formDetector = new FormDetector(document);
+    const formDetector = new LoginFormDetector(document);
     expect(formDetector.containsLoginForm()).toBe(true);
   });
 
@@ -21,7 +22,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -38,7 +39,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -51,7 +52,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -73,7 +74,7 @@ describe('FormDetector - Various hidden field techniques', () => {
 
     it('should treat the field as visible when the fixed box escapes the off-screen ancestor', () => {
       const document = createDocument();
-      const formDetector = new FormDetector(document, document.getElementById('password') as HTMLElement);
+      const formDetector = new LoginFormDetector(document, document.getElementById('password') as HTMLElement);
 
       expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
     });
@@ -82,7 +83,7 @@ describe('FormDetector - Various hidden field techniques', () => {
       const document = createDocument();
       // Simulate an ancestor (e.g. with a transform) that captures the fixed box; jsdom has no layout.
       vi.spyOn(document.querySelector('form')!, 'getBoundingClientRect').mockReturnValue({ left: -9999, top: 0 } as DOMRect);
-      const formDetector = new FormDetector(document, document.getElementById('password') as HTMLElement);
+      const formDetector = new LoginFormDetector(document, document.getElementById('password') as HTMLElement);
 
       expect(formDetector.getDetectedFieldType()).toBeNull();
     });
@@ -93,7 +94,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -108,7 +109,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -121,7 +122,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
     const form = formDetector.getForm();
 
     expect(form).toBeTruthy();
@@ -133,7 +134,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const fakeField = document.querySelector('input[name="fake1"]');
-    const formDetector = new FormDetector(document, fakeField as HTMLElement);
+    const formDetector = new LoginFormDetector(document, fakeField as HTMLElement);
 
     expect(formDetector.isAutofillTriggerableField()).toBe(false);
   });
@@ -143,7 +144,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const honeypotField = document.querySelector('input[name="honeypot"]');
-    const formDetector = new FormDetector(document, honeypotField as HTMLElement);
+    const formDetector = new LoginFormDetector(document, honeypotField as HTMLElement);
 
     expect(formDetector.isAutofillTriggerableField()).toBe(false);
   });
@@ -153,7 +154,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realEmail = document.getElementById('real-email');
-    const formDetector = new FormDetector(document, realEmail as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
 
     expect(formDetector.isAutofillTriggerableField()).toBe(true);
   });
@@ -163,7 +164,7 @@ describe('FormDetector - Various hidden field techniques', () => {
     const document = dom.window.document;
 
     const realPassword = document.getElementById('real-password');
-    const formDetector = new FormDetector(document, realPassword as HTMLElement);
+    const formDetector = new LoginFormDetector(document, realPassword as HTMLElement);
 
     expect(formDetector.isAutofillTriggerableField()).toBe(true);
   });

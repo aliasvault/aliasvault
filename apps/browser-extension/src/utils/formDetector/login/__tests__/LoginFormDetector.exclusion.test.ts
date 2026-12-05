@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
-import { FormDetector } from '../FormDetector';
+import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDom } from './TestUtils';
 
-describe('FormDetector - Field Exclusion Patterns', () => {
+describe('LoginFormDetector - Field Exclusion Patterns', () => {
   describe('Real-world scenario: Admin panel with search', () => {
     const htmlFile = 'exclusion-admin-panel.html';
 
@@ -13,7 +13,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const searchInput = document.getElementById('search');
-      const formDetector = new FormDetector(document, searchInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, searchInput as HTMLElement);
 
       // Should not detect as login form (this is the main use case from the user's issue)
       expect(formDetector.containsLoginForm()).toBe(false);
@@ -28,7 +28,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const tokenInput = document.getElementById('refreshTokenShort');
-      const formDetector = new FormDetector(document, tokenInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, tokenInput as HTMLElement);
 
       // Should not detect as TOTP form (token fields in settings are not TOTP codes)
       expect(formDetector.containsLoginForm()).toBe(false);
@@ -40,7 +40,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const tokenInput = document.getElementById('accessTokenLifetime');
-      const formDetector = new FormDetector(document, tokenInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, tokenInput as HTMLElement);
 
       // Should not detect as TOTP form
       expect(formDetector.containsLoginForm()).toBe(false);
@@ -56,7 +56,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const widgetInput = document.getElementById('active-input');
-      const formDetector = new FormDetector(document, widgetInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, widgetInput as HTMLElement);
 
       /*
        * The TOTP include pattern matches "token" via substring, which would otherwise
@@ -72,7 +72,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const placeholderInput = document.getElementById('placeholder-input');
-      const formDetector = new FormDetector(document, placeholderInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, placeholderInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(false);
       expect(formDetector.getDetectedFieldType()).toBeNull();
@@ -91,7 +91,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('password');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
     });
@@ -101,7 +101,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('password');
-      const formDetector = new FormDetector(document, passwordInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
       expect(formDetector.isAutofillTriggerableField()).toBe(true);
 
@@ -114,7 +114,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const uuidInput = document.getElementById('uuid');
-      const formDetector = new FormDetector(document, uuidInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, uuidInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
     });
@@ -128,7 +128,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const usernameInput = document.getElementById('username');
-      const formDetector = new FormDetector(document, usernameInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, usernameInput as HTMLElement);
 
       // Should detect as login form
       expect(formDetector.containsLoginForm()).toBe(true);
@@ -143,7 +143,7 @@ describe('FormDetector - Field Exclusion Patterns', () => {
       const document = dom.window.document;
 
       const emailInput = document.getElementById('email');
-      const formDetector = new FormDetector(document, emailInput as HTMLElement);
+      const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
 
       // Should detect as login form
       expect(formDetector.containsLoginForm()).toBe(true);
