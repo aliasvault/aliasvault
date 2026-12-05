@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import { createTestEnvironment, cleanupTestEnvironment, setGlobalWindow } from './TestUtils';
 
-describe('LoginDetector av-disable attribute', () => {
-  let detector: LoginDetector;
+describe('LoginCapture av-disable attribute', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -25,7 +25,7 @@ describe('LoginDetector av-disable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -49,7 +49,7 @@ describe('LoginDetector av-disable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -73,7 +73,7 @@ describe('LoginDetector av-disable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -97,7 +97,7 @@ describe('LoginDetector av-disable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -111,8 +111,8 @@ describe('LoginDetector av-disable attribute', () => {
   });
 });
 
-describe('LoginDetector av-enable attribute', () => {
-  let detector: LoginDetector;
+describe('LoginCapture av-enable attribute', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -134,7 +134,7 @@ describe('LoginDetector av-enable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -158,7 +158,7 @@ describe('LoginDetector av-enable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -182,7 +182,7 @@ describe('LoginDetector av-enable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -212,7 +212,7 @@ describe('LoginDetector av-enable attribute', () => {
     );
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();

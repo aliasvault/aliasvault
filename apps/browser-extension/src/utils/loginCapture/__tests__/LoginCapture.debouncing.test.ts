@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import { createTestEnvironment, cleanupTestEnvironment, setGlobalWindow } from './TestUtils';
 
-describe('LoginDetector debouncing', () => {
-  let detector: LoginDetector;
+describe('LoginCapture debouncing', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -26,7 +26,7 @@ describe('LoginDetector debouncing', () => {
     `);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -61,7 +61,7 @@ describe('LoginDetector debouncing', () => {
     `);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -96,7 +96,7 @@ describe('LoginDetector debouncing', () => {
     `);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();

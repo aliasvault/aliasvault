@@ -11,7 +11,7 @@ import { classifyCapturedLogin, handleCheckAuthStatus, handleGetEncryptionKey, s
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
-import type { PendingLoginPromptResponse, StagedLogin } from '@/utils/loginDetector';
+import type { PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
 

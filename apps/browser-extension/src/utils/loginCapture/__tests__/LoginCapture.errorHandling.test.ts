@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import { createTestEnvironment, cleanupTestEnvironment, setGlobalWindow } from './TestUtils';
 
-describe('LoginDetector error handling', () => {
-  let detector: LoginDetector;
+describe('LoginCapture error handling', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -26,7 +26,7 @@ describe('LoginDetector error handling', () => {
     `);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const errorCallback = vi.fn().mockImplementation(() => {

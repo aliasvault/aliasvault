@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import {
   createTestEnvironment,
@@ -12,8 +12,8 @@ import {
 
 import type { CapturedLogin } from '../types';
 
-describe('LoginDetector button click capture', () => {
-  let detector: LoginDetector;
+describe('LoginCapture button click capture', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -35,7 +35,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -67,7 +67,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -95,7 +95,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -123,7 +123,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -152,7 +152,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -186,7 +186,7 @@ describe('LoginDetector button click capture', () => {
       setGlobalHTMLElements(window);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -241,7 +241,7 @@ describe('LoginDetector button click capture', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();

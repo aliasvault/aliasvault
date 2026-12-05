@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import { createTestEnvironment, cleanupTestEnvironment, setGlobalWindow } from './TestUtils';
 
-describe('LoginDetector lifecycle', () => {
-  let detector: LoginDetector;
+describe('LoginCapture lifecycle', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -19,8 +19,8 @@ describe('LoginDetector lifecycle', () => {
       const { document, window } = createTestEnvironment('<html><body></body></html>');
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
-      expect(detector).toBeInstanceOf(LoginDetector);
+      detector = new LoginCapture(document);
+      expect(detector).toBeInstanceOf(LoginCapture);
     });
   });
 
@@ -29,11 +29,11 @@ describe('LoginDetector lifecycle', () => {
       const { document, window } = createTestEnvironment('<html><body></body></html>');
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
       detector.initialize(); // Second call should be no-op
 
-      expect(detector).toBeInstanceOf(LoginDetector);
+      expect(detector).toBeInstanceOf(LoginCapture);
     });
 
     it('should allow localhost (for self-hosted users)', () => {
@@ -46,7 +46,7 @@ describe('LoginDetector lifecycle', () => {
       );
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -69,7 +69,7 @@ describe('LoginDetector lifecycle', () => {
       );
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();
@@ -88,7 +88,7 @@ describe('LoginDetector lifecycle', () => {
       const { document, window } = createTestEnvironment('<html><body></body></html>');
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       const callback = vi.fn();
 
       const unsubscribe = detector.onLoginCapture(callback);
@@ -102,7 +102,7 @@ describe('LoginDetector lifecycle', () => {
       const { document, window } = createTestEnvironment('<html><body></body></html>');
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       const callback1 = vi.fn();
       const callback2 = vi.fn();
 
@@ -118,7 +118,7 @@ describe('LoginDetector lifecycle', () => {
       const { document, window } = createTestEnvironment('<html><body></body></html>');
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
       detector.destroy();
 
@@ -138,7 +138,7 @@ describe('LoginDetector lifecycle', () => {
       `);
       setGlobalWindow(window);
 
-      detector = new LoginDetector(document);
+      detector = new LoginCapture(document);
       detector.initialize();
 
       const callback = vi.fn();

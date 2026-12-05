@@ -1,6 +1,7 @@
 import { isAvAutofillAllowed, isAvSuppressSave } from '@/utils/autofill/Autofill';
 import { logFailure } from '@/utils/Diagnostics';
-import { FormDetector } from '@/utils/formDetector/FormDetector';
+import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
+import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
 import { closestAcrossShadow, getDeepEventTarget, queryAllDeep } from '@/utils/ShadowDom';
 
 import type { CapturedLogin, LoginCaptureCallback } from './types';
@@ -21,7 +22,7 @@ const USERNAME_HINT = /^(user(name)?|e-?mail|login|identifier|account)$/i;
  * Enter in an input, a form submit, and a filled password field leaving the page all count as a submission.
  * Whether the login succeeded is not decided here, see LoginFormWatcher.
  */
-export class LoginDetector {
+export class LoginCapture {
   private readonly document: Document;
   private readonly callbacks: Set<LoginCaptureCallback> = new Set();
   private isInitialized = false;
@@ -36,7 +37,7 @@ export class LoginDetector {
   private lastCapturedLogin: CapturedLogin | null = null;
 
   /**
-   * Creates a new LoginDetector instance.
+   * Creates a new LoginCapture instance.
    * @param document - The document to monitor for login submissions.
    */
   public constructor(document: Document) {
@@ -233,7 +234,7 @@ export class LoginDetector {
   private findUsername(inputs: HTMLInputElement[], passwordField: HTMLInputElement | null, form: HTMLFormElement | null): string {
     const anchor = passwordField ?? form;
     if (anchor) {
-      const fields = new FormDetector(this.document, anchor).getForm();
+      const fields = new LoginFormDetector(this.document, anchor).getForm();
       const detected = fields?.usernameField?.value || fields?.emailField?.value;
       if (detected) {
         return detected;
@@ -278,7 +279,7 @@ export class LoginDetector {
    */
   private buildCapturedLogin(username: string, password: string): CapturedLogin {
     const domain = window.location.hostname;
-    const suggestedName = FormDetector.getSuggestedServiceName(this.document, window.location)[0] || domain;
+    const suggestedName = ServiceDetectionUtility.getSuggestedServiceName(this.document, window.location)[0] || domain;
 
     return { username, password, url: window.location.href, domain, timestamp: Date.now(), suggestedName, submitted: true };
   }

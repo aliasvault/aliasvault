@@ -80,7 +80,7 @@ async function submitLoginForm(page: Page, username: string, password: string): 
   // Dismiss the autofill popup so it cannot swallow the click meant for the submit button.
   await dismissAutofillPopup(page);
 
-  // Click the submit button - this triggers the LoginDetector's button click handler
+  // Click the submit button - this triggers the LoginCapture's button click handler
   await page.click('button[type="submit"]');
 
   // The test page removes the form 500ms after the click; the prompt follows once the form has stayed away.

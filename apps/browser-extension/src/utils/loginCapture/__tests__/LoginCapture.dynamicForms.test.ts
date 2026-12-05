@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
-import { LoginDetector } from '../LoginDetector';
+import { LoginCapture } from '../LoginCapture';
 
 import {
   createTestEnvironment,
@@ -10,8 +10,8 @@ import {
   MockMutationObserver,
 } from './TestUtils';
 
-describe('LoginDetector dynamic form monitoring', () => {
-  let detector: LoginDetector;
+describe('LoginCapture dynamic form monitoring', () => {
+  let detector: LoginCapture;
 
   afterEach(() => {
     if (detector) {
@@ -28,7 +28,7 @@ describe('LoginDetector dynamic form monitoring', () => {
     setGlobalHTMLElements(window);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     const callback = vi.fn();
@@ -81,7 +81,7 @@ describe('LoginDetector dynamic form monitoring', () => {
     `);
     setGlobalWindow(window);
 
-    detector = new LoginDetector(document);
+    detector = new LoginCapture(document);
     detector.initialize();
 
     // Re-trigger form monitoring (should be no-op)
