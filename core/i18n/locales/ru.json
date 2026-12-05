@@ -214,7 +214,7 @@
     "alias": "Псевдоним",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
-    "automatic": "Automatic",
+    "automatic": "Авто",
     "back": "Назад",
     "backspace": "Удалить",
     "beforeYouContinue": "Прежде чем продолжить:",
@@ -300,7 +300,7 @@
     "lockVault": "Заблокировать хранилище",
     "loggedIn": "Вход выполнен",
     "logout": "Выйти",
-    "more": "More",
+    "more": "Ещё",
     "moreOptions": "Другие параметры",
     "never": "Никогда",
     "next": "Далее",
@@ -457,13 +457,13 @@
     "toColumn": "К"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Адрес, строка 2",
     "birthDate": "Дата рождения",
     "cardNumber": "Номер карты",
     "cardholderName": "Имя держателя карты",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Город",
+    "company": "Компания",
+    "country": "Страна",
     "cvv": "CVV-код",
     "email": "Почта",
     "expiryMonth": "Месяц окончания",
@@ -471,14 +471,14 @@
     "firstName": "Имя",
     "gender": "Пол",
     "lastName": "Фамилия",
-    "middleName": "Middle Name",
+    "middleName": "Отчество",
     "notes": "Заметки",
     "password": "Пароль",
     "phone": "Телефон",
-    "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "pin": "PIN-код",
+    "postalCode": "Индекс",
+    "state": "Регион",
+    "streetAddress": "Улица и дом",
     "username": "Логин",
     "websiteUrl": "URL веб-сайта"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Не удалось расшифровать файл. Убедитесь, что он не поврежден, и попробуйте еще раз.",
       "decryptionPasswordHint": "Это пароль, который вы создали для этого файла (.avex), а не основной пароль от вашего хранилища.",
       "decryptionPasswordLabel": "Пароль для расшифровки",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "Найдено дублей: {{count}}. Они не импортированы.",
       "encryptedFilePasswordPrompt": "Этот файл зашифрован. Введите пароль, который вы указали при создании резервной копии.",
       "existingItemsUpdateInfo": "Существующие записи ({{count}}) будут обновлены новыми данными.",
       "extractFaviconsLabel": "Загрузить иконки для сервисов с URL",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Импортировать папки",
       "importFromServiceTitle": "Импорт из {{service}}",
       "importPartialFailureWarning": "Не удалось обработать некоторые элементы ({{count}}), они будут пропущены.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "Импортировано записей: {{count}}.",
       "moreCredentials": "... и еще {{count}} записей",
       "newItemsImportInfo": "Новые записи {{count}} будут импортированы.",
       "noLogoText": "Без логотипа",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Новых записей для импорта нет.",
       "previewInstructions": "Проверьте правильность распознанных данных перед продолжением:",
       "savingCredentials": "Сохранение в хранилище... {{current}} / {{total}}",
       "serviceColumn": "Сервис",
@@ -605,13 +605,13 @@
     "addCustomField": "Добавить своё поле",
     "addField": "Добавить поле",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Добавить псевдоним",
+      "description": "Вход со случайным именем и почтой.",
       "title": "Псевдоним"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Добавить карту",
+      "description": "Номер карты, срок действия и код безопасности.",
       "title": "Банковская карта"
     },
     "deleteCustomField": "Удалить поле",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Добавить личность",
+      "description": "Имя, адрес и контакты ваши или близких.",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
-        "personal": "Personal"
+        "address": "Адрес",
+        "contact": "Контакты",
+        "personal": "Личные данные"
       },
-      "title": "Identity"
+      "title": "Личность"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Добавить вход",
+      "description": "Логин и пароль для сайта или приложения.",
       "title": "Логин"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Добавить заметку",
+      "description": "Важный текст, например коды восстановления или PIN.",
       "title": "Заметка"
     },
     "typeLabel": "Тип записи"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Примечание: в веб‑приложении очистка буфера обмена работает только в активной вкладке и произойдёт при возврате к ней.",
       "clipboardClearSecondsDescription": "Автоматически очищать буфер обмена после копирования паролей и других важных данных.",
       "clipboardClearSecondsLabel": "Очищать буфер обмена после копирования",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Формат даты",
+      "dateTimeDescription": "Как дата и время отображаются во всех приложениях AliasVault.",
+      "dateTimeTitle": "Дата и время",
       "defaultEmailDomainDescription": "Укажите домен электронной почты по умолчанию, который будет использоваться при создании новых учётных данных.",
       "defaultEmailDomainDescriptionNote": "Примечание: письма, полученные на приватные домены, защищены сквозным шифрованием и доступны только вам. Письма, отправленные на публичные домены, может прочитать любой, кто знает адрес получателя.",
       "defaultEmailDomainLabel": "Домен почты по умолчанию",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Нет настроенных приватных почтовых доменов",
       "privateDomainsLabel": "Приватные домены",
       "publicDomainsLabel": "Публичные домены",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Формат времени",
+      "timeZoneLabel": "Часовой пояс"
     },
     "globalSettings": "Глобальные настройки",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Женский",
         "male": "Мужской",
-        "other": "Other",
+        "other": "Другое",
         "random": "Случайный"
       },
       "languageDescription": "Установите язык, который будет использоваться при создании новых личностей."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Горячие клавиши",
     "language": "Язык",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Язык и регион",
+    "languageAndRegionDescription": "Язык приложения и формат даты и времени.",
     "languageSystemMessage": "Чтобы изменить язык приложения, настройте предпочтительный язык для AliasVault в настройках своего устройства.",
     "light": "Светлая",
     "lock": "Заблокировать",
@@ -1751,8 +1751,8 @@
     "yourVault": "Версия вашего хранилища:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Введите от {{min}} до {{max}} цифр",
+    "invalidDate": "Введите корректную дату ({{format}})",
     "passwordRequired": "Требуется пароль",
     "required": "Это поле является обязательным"
   },
