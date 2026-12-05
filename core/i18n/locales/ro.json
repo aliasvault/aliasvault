@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Descărcarea atașamentului a eșuat",
     "attachments": "Atașamente",
-    "automatic": "Automatic",
+    "automatic": "Automat",
     "back": "Înapoi",
     "backspace": "Spațiu",
     "beforeYouContinue": "Înainte să continui:",
@@ -300,7 +300,7 @@
     "lockVault": "Blochează seiful",
     "loggedIn": "Autentificat",
     "logout": "Deconectare",
-    "more": "More",
+    "more": "Mai multe",
     "moreOptions": "Mai multe opțiuni",
     "never": "Niciodată",
     "next": "Înainte",
@@ -457,13 +457,13 @@
     "toColumn": "Către"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Rândul 2 al adresei",
     "birthDate": "Data nașterii",
     "cardNumber": "Număr Card",
     "cardholderName": "Nume Titular",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Oraș",
+    "company": "Companie",
+    "country": "Țară",
     "cvv": "CVV",
     "email": "E-mail",
     "expiryMonth": "Lună expirare",
@@ -471,14 +471,14 @@
     "firstName": "Prenume",
     "gender": "Gen",
     "lastName": "Nume",
-    "middleName": "Middle Name",
+    "middleName": "Al doilea prenume",
     "notes": "Notițe",
     "password": "Parolă",
     "phone": "Telefon",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Cod poștal",
+    "state": "Stare",
+    "streetAddress": "Adresa străzii",
     "username": "Nume utilizator",
     "websiteUrl": "URL Website"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Decriptarea fișierului a eșuat. Verifică dacă fișierul nu este corupt și încearcă din nou.",
       "decryptionPasswordHint": "Aceasta este parola pe care ai setat-o când ai creat exportul criptat (.avex), nu parola principală a seifului.",
       "decryptionPasswordLabel": "Parolă de decriptare",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "Au fost găsite {{count}} elemente duplicate și nu vor fi importate.",
       "encryptedFilePasswordPrompt": "Acest fișier este criptat. Introdu parola pe care ai folosit-o la crearea exportului.",
       "existingItemsUpdateInfo": "{{count}} element(e) existent(e) vor fi actualizat(e) cu date noi.",
       "extractFaviconsLabel": "Extrage pictogramele pentru serviciile cu URL-uri",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Importă dosarele",
       "importFromServiceTitle": "Importă din {{service}}",
       "importPartialFailureWarning": "{{count}} element(e) nu au putut fi procesate și vor fi omise.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "S-au importat cu succes {{count}} elemente.",
       "moreCredentials": "... și încă {{count}} date de autentificare",
       "newItemsImportInfo": "{{count}} element(e) nou/noi vor fi importat(e).",
       "noLogoText": "Fără logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Nu au fost găsite elemente noi de importat.",
       "previewInstructions": "Verifică dacă următoarele date de autentificare detectate sunt corecte înainte de a continua:",
       "savingCredentials": "Se salvează datele de autentificare în seif… {{current}} / {{total}}",
       "serviceColumn": "Serviciu",
@@ -605,13 +605,13 @@
     "addCustomField": "Adaugă câmp personalizat",
     "addField": "Adaugă Câmp",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Adaugă un alias nou",
+      "description": "O autentificare cu un nume și o adresă de e-mail generate.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Adaugă un card de credit nou",
+      "description": "Numărul cardului, data expirării și codul de securitate.",
       "title": "Card de credit"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Adaugă o identitate nouă",
+      "description": "Numele, adresa și datele de contact pentru tine sau familia ta.",
       "sections": {
-        "address": "Address",
+        "address": "Adresă",
         "contact": "Contact",
         "personal": "Personal"
       },
-      "title": "Identity"
+      "title": "Identitate"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Adaugă o autentificare nouă",
+      "description": "Un nume de utilizator și o parolă pentru un site web sau o aplicație.",
       "title": "Autentificare"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Adaugă o notiță nouă",
+      "description": "Text important sau secret, cum ar fi coduri de recuperare sau coduri PIN.",
       "title": "Notiță"
     },
     "typeLabel": "Tip element"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Notă: Golirea clipboard-ului în aplicația web este posibilă doar când tab-ul este activ. Dacă părăsești tab-ul, clipboard-ul va fi golit automat când revii.",
       "clipboardClearSecondsDescription": "Golește automat conținutul clipboard-ului după copierea parolelor sau a altor date sensibile.",
       "clipboardClearSecondsLabel": "Golire automată clipboard după copiere",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Formatul datei",
+      "dateTimeDescription": "Cum sunt afișate datele și orele în toate aplicațiile AliasVault.",
+      "dateTimeTitle": "Data şi ora",
       "defaultEmailDomainDescription": "Setează domeniul de e-mail implicit care va fi utilizat la crearea noilor date de autentificare.",
       "defaultEmailDomainDescriptionNote": "Notă: E-mailurile primite pe domenii private sunt criptate end-to-end și pot fi citite doar de tine, în timp ce e-mailurile primite pe domenii publice pot fi citite de oricine cunoaște adresa de e-mail respectivă.",
       "defaultEmailDomainLabel": "Domeniu de e-mail implicit",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Niciun domeniu de e-mail privat configurat",
       "privateDomainsLabel": "Domenii private",
       "publicDomainsLabel": "Domenii publice",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Format oră",
+      "timeZoneLabel": "Fus orar"
     },
     "globalSettings": "Setări Globale",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Feminin",
         "male": "Masculin",
-        "other": "Other",
+        "other": "Altele",
         "random": "Aleatoriu"
       },
       "languageDescription": "Setează limba care va fi utilizată la generarea noilor identități."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Comenzi rapide de la tastatură",
     "language": "Limbă",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Limbă și regiune",
+    "languageAndRegionDescription": "Setează limba aplicației și modul în care sunt afișate datele și orele.",
     "languageSystemMessage": "Pentru a schimba limba aplicației, configurează limba preferată pentru AliasVault în setările dispozitivului.",
     "light": "Luminoasă",
     "lock": "Blochează",
@@ -1751,8 +1751,8 @@
     "yourVault": "Versiunea seifului tău:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Introdu între {{min}} și {{max}} cifre",
+    "invalidDate": "Introdu o dată validă ({{format}})",
     "passwordRequired": "Parola este obligatorie",
     "required": "Acest câmp este obligatoriu"
   },
