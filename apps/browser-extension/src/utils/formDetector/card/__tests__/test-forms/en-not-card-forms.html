@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Not card forms</title>
+</head>
+<body>
+    <!-- A login form whose second step asks for a security code: no card number, so no card form. -->
+    <form id="login">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text">
+        <label for="security-code">Security code</label>
+        <input id="security-code" name="security_code" type="text">
+    </form>
+
+    <!-- A gift card and a bank account number are no payment card. -->
+    <form id="gift-card">
+        <label for="giftcard-number">Gift card number</label>
+        <input id="giftcard-number" name="giftcard_number" type="text">
+        <label for="account-number">Account number</label>
+        <input id="account-number" name="accnumber" type="text">
+    </form>
+</body>
+</html>
