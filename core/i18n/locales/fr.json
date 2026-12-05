@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Échec du téléchargement de la pièce jointe",
     "attachments": "Pièces jointes",
-    "automatic": "Automatic",
+    "automatic": "Automatique",
     "back": "Retour",
     "backspace": "RetArr",
     "beforeYouContinue": "Avant de continuer :",
@@ -300,7 +300,7 @@
     "lockVault": "Verrouiller le coffre-fort",
     "loggedIn": "Connecté(e)",
     "logout": "Se déconnecter",
-    "more": "More",
+    "more": "Plus",
     "moreOptions": "Plus d'options",
     "never": "Jamais",
     "next": "Suivant",
@@ -457,13 +457,13 @@
     "toColumn": "À"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Adresse (ligne 2)",
     "birthDate": "Date de naissance",
     "cardNumber": "Numéro de la carte",
     "cardholderName": "Nom du titulaire de la carte",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Ville",
+    "company": "Société",
+    "country": "Pays",
     "cvv": "CVV",
     "email": "Email",
     "expiryMonth": "Mois d'expiration",
@@ -471,14 +471,14 @@
     "firstName": "Prénom",
     "gender": "Genre",
     "lastName": "Nom",
-    "middleName": "Middle Name",
+    "middleName": "Deuxième prénom",
     "notes": "Notes",
     "password": "Mot de passe",
     "phone": "Téléphone",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Code Postal",
+    "state": "État",
+    "streetAddress": "Adresse",
     "username": "Nom d'utilisateur",
     "websiteUrl": "URL du site"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Impossible de déchiffrer le fichier. Veuillez vérifier que le fichier n'est pas corrompu et réessayez.",
       "decryptionPasswordHint": "C'est le mot de passe que vous avez défini lors de la création de l'exportation chiffrée (fichier .avex), pas votre mot de passe maître du coffre-fort.",
       "decryptionPasswordLabel": "Mot de passe de déchiffrement",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} élément(s) dupliqué(s) ont été trouvés et ne seront pas importés.",
       "encryptedFilePasswordPrompt": "Ce fichier est chiffré. Veuillez entrer le mot de passe que vous avez utilisé lors de la création de l'exportation.",
       "existingItemsUpdateInfo": "{{count}} élément(s) existant(s) seront mis à jour avec de nouvelles données.",
       "extractFaviconsLabel": "Extraire les icônes de favoris pour les services avec des URLs",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Importer les dossiers",
       "importFromServiceTitle": "Importer depuis {{service}}",
       "importPartialFailureWarning": "{{count}} élément(s) n'ont pas pu être analysés et seront ignorés.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "{{count}} éléments importés avec succès.",
       "moreCredentials": "... et {{count}} identifiants supplémentaires",
       "newItemsImportInfo": "{{count}} nouveau(x) élément(s) seront importés.",
       "noLogoText": "Aucun logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Aucun nouvel élément n'a été trouvé à importer.",
       "previewInstructions": "Vérifiez si les identifiants détectés ci-dessous semblent corrects avant de continuer :",
       "savingCredentials": "Enregistrement des identifiants dans le coffre-fort... {{current}} / {{total}}",
       "serviceColumn": "Service",
@@ -605,13 +605,13 @@
     "addCustomField": "Ajouter un champ personnalisé",
     "addField": "Ajouter un champ",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Ajouter un nouvel alias",
+      "description": "Un login avec un nom et une adresse e-mail générés.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Ajouter une nouvelle carte bancaire",
+      "description": "Numéro de la carte, date d'expiration et code de sécurité.",
       "title": "Carte de crédit"
     },
     "deleteCustomField": "Supprimer le champ personnalisé",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Ajouter une nouvelle identité",
+      "description": "Nom, adresse et coordonnées pour vous ou votre famille.",
       "sections": {
-        "address": "Address",
+        "address": "Adresse",
         "contact": "Contact",
-        "personal": "Personal"
+        "personal": "Personnel"
       },
-      "title": "Identity"
+      "title": "Identité"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Ajouter un nouvel identifiant",
+      "description": "Un nom d'utilisateur et un mot de passe pour un site Web ou une application.",
       "title": "Se connecter"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Ajouter une nouvelle note",
+      "description": "Texte important ou secret, comme les codes de récupération ou les codes PIN.",
       "title": "Note"
     },
     "typeLabel": "Type d'élément"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Remarque : la suppression du presse-papiers dans l'application web n'est possible que lorsque l'onglet est actif. Si l'onglet perd le focus, le presse-papiers sera effacé lorsqu'il sera de retour au focus.",
       "clipboardClearSecondsDescription": "Effacer automatiquement le contenu du presse-papiers après avoir copié des mots de passe ou d'autres données sensibles.",
       "clipboardClearSecondsLabel": "Nettoyer automatiquement le presse-papiers après la copie",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Format de date",
+      "dateTimeDescription": "Comment les dates et heures sont affichées dans toutes les applications AliasVault.",
+      "dateTimeTitle": "Date et heure",
       "defaultEmailDomainDescription": "Définissez le domaine d'email par défaut qui sera utilisé lors de la création de nouveaux identifiants.",
       "defaultEmailDomainDescriptionNote": "Remarque : Les emails reçus sur des domaines privés sont chiffrés de bout en bout et ne peuvent être lus que par vous, tandis que les courriels reçus sur les domaines publics peuvent être lus par toute personne qui connaît l'adresse e-mail de réception.",
       "defaultEmailDomainLabel": "Domaine de l'email par défaut",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Aucun domaine de messagerie privé configuré",
       "privateDomainsLabel": "Domaines privés",
       "publicDomainsLabel": "Domaine public",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Format de l'heure",
+      "timeZoneLabel": "Fuseau horaire"
     },
     "globalSettings": "Paramètres généraux",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Femme",
         "male": "Homme",
-        "other": "Other",
+        "other": "Autre",
         "random": "Aléatoire"
       },
       "languageDescription": "Définissez la langue qui sera utilisée pour générer de nouvelles identités."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Raccourcis clavier",
     "language": "Langue",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Langue et région",
+    "languageAndRegionDescription": "Définir la langue de l'application et comment les dates et heures sont affichées.",
     "languageSystemMessage": "Pour modifier la langue de l'application, configurez la langue préférée pour AliasVault dans les paramètres de votre appareil.",
     "light": "Clair",
     "lock": "Verrouiller",
@@ -1751,8 +1751,8 @@
     "yourVault": "Votre version de coffre-fort :"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Veuillez entrer {{min}} à {{max}} chiffres",
+    "invalidDate": "Veuillez entrer une date valide ({{format}})",
     "passwordRequired": "Le mot de passe est requis",
     "required": "Ce champ est requis"
   },
