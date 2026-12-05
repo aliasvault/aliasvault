@@ -214,7 +214,7 @@
     "alias": "别名",
     "attachmentDownloadFailed": "下载附件失败",
     "attachments": "附件",
-    "automatic": "Automatic",
+    "automatic": "自动",
     "back": "返回",
     "backspace": "Backspace",
     "beforeYouContinue": "在继续之前：",
@@ -300,7 +300,7 @@
     "lockVault": "锁定密码库",
     "loggedIn": "已登录",
     "logout": "退出登录",
-    "more": "More",
+    "more": "更多",
     "moreOptions": "更多选项",
     "never": "从不",
     "next": "下一步",
@@ -457,13 +457,13 @@
     "toColumn": "收件人"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "地址行 2",
     "birthDate": "出生日期",
     "cardNumber": "卡号",
     "cardholderName": "持卡人姓名",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "城市",
+    "company": "公司",
+    "country": "国家/地区",
     "cvv": "CVV",
     "email": "邮箱",
     "expiryMonth": "到期月份",
@@ -471,14 +471,14 @@
     "firstName": "名",
     "gender": "性别",
     "lastName": "姓",
-    "middleName": "Middle Name",
+    "middleName": "中间名",
     "notes": "备注",
     "password": "密码",
     "phone": "手机",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "邮政编码",
+    "state": "州/省",
+    "streetAddress": "街道地址",
     "username": "用户名",
     "websiteUrl": "网站 URL"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "文件解密失败。请检查文件是否损坏，然后重试。",
       "decryptionPasswordHint": "这是您在创建加密导出文件（.avex 文件）时设置的密码，不是您的密码库主密码。",
       "decryptionPasswordLabel": "解密密码",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "发现 {{count}} 个重复项目，将不会导入。",
       "encryptedFilePasswordPrompt": "此文件已加密。请输入您创建导出文件时使用的密码。",
       "existingItemsUpdateInfo": "{{count}} 个现有项目将更新为新数据。",
       "extractFaviconsLabel": "提取具有 URL 的服务的网站图标",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "导入文件夹",
       "importFromServiceTitle": "从 {{service}} 导入",
       "importPartialFailureWarning": "{{count}} 个项目无法解析，将被跳过。",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "已成功导入 {{count}} 个项目。",
       "moreCredentials": "…还有 {{count}} 个凭证未显示",
       "newItemsImportInfo": "将导入 {{count}} 个新项目。",
       "noLogoText": "无徽标",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "未找到需要导入的新项目。",
       "previewInstructions": "在继续之前，请检查以下检测到的凭据是否正确：",
       "savingCredentials": "正在将凭据保存到密码库… {{current}} / {{total}}",
       "serviceColumn": "服务",
@@ -605,13 +605,13 @@
     "addCustomField": "添加自定义字段",
     "addField": "添加字段",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "添加新别名",
+      "description": "使用生成的姓名和电子邮件地址登录。",
       "title": "别名"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "添加新信用卡",
+      "description": "卡号、到期日期和安全码。",
       "title": "信用卡"
     },
     "deleteCustomField": "删除自定义字段",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "添加新身份",
+      "description": "您或您家人的姓名、地址和联系方式。",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
-        "personal": "Personal"
+        "address": "地址",
+        "contact": "联系方式",
+        "personal": "个人"
       },
-      "title": "Identity"
+      "title": "身份"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "添加新登录",
+      "description": "网站或应用的用户名和密码。",
       "title": "登录"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "添加新备注",
+      "description": "重要或秘密的文本，例如恢复码或 PIN 码。",
       "title": "笔记"
     },
     "typeLabel": "项目类型"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "注意：网页应用中清除剪贴板内容的操作仅在当前标签页处于激活状态时有效。若标签页失去焦点，剪贴板内容将在标签页重新获得焦点时被清除。",
       "clipboardClearSecondsDescription": "复制密码或其他敏感数据后自动清除剪贴板内容。",
       "clipboardClearSecondsLabel": "复制后自动清除剪贴板",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "日期格式",
+      "dateTimeDescription": "AliasVault 所有应用中日期和时间的显示方式。",
+      "dateTimeTitle": "日期和时间",
       "defaultEmailDomainDescription": "设置创建新凭据时将使用的默认邮件域名。",
       "defaultEmailDomainDescriptionNote": "注意：通过私有域名收到的电子邮件采用端到端加密，仅您本人可阅读；而通过公共域名收到的电子邮件，任何知晓收件电子邮件地址的人都可以阅读。",
       "defaultEmailDomainLabel": "默认邮件域名",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "未配置私密邮件域名",
       "privateDomainsLabel": "私人域名",
       "publicDomainsLabel": "公共域名",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "时间格式",
+      "timeZoneLabel": "时区"
     },
     "globalSettings": "全局设置",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "女",
         "male": "男",
-        "other": "Other",
+        "other": "其他",
         "random": "随机"
       },
       "languageDescription": "设置生成新身份将使用的语言。"
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "键盘快捷键",
     "language": "语言",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "语言和地区",
+    "languageAndRegionDescription": "设置应用语言以及日期和时间的显示方式。",
     "languageSystemMessage": "要更改应用语言，请在设备设置中配置 AliasVault 的首选语言。",
     "light": "浅色",
     "lock": "锁定",
@@ -1751,8 +1751,8 @@
     "yourVault": "您的密码库版本："
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "请输入 {{min}} 到 {{max}} 位数字",
+    "invalidDate": "请输入有效的日期（{{format}}）",
     "passwordRequired": "密码为必填项",
     "required": "此字段为必填项"
   },
