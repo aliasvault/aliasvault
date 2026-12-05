@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Error al descargar el archivo adjunto",
     "attachments": "Archivos adjuntos",
-    "automatic": "Automatic",
+    "automatic": "Automático",
     "back": "Atrás",
     "backspace": "Borrar el último carácter",
     "beforeYouContinue": "Antes de continuar:",
@@ -300,7 +300,7 @@
     "lockVault": "Bloquear bóveda",
     "loggedIn": "Sesión iniciada",
     "logout": "Cerrar sesión",
-    "more": "More",
+    "more": "Más",
     "moreOptions": "Más opciones",
     "never": "Nunca",
     "next": "Siguiente",
@@ -457,13 +457,13 @@
     "toColumn": "Para"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Dirección (línea 2)",
     "birthDate": "Fecha de nacimiento",
     "cardNumber": "Número de Tarjeta",
     "cardholderName": "Nombre titular",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Ciudad",
+    "company": "Empresa",
+    "country": "País",
     "cvv": "CVV",
     "email": "Correo",
     "expiryMonth": "Mes de expiración",
@@ -471,14 +471,14 @@
     "firstName": "Nombre",
     "gender": "Género",
     "lastName": "Apellido",
-    "middleName": "Middle Name",
+    "middleName": "Apellido",
     "notes": "Notas",
     "password": "Contraseña",
     "phone": "Teléfono",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Código postal",
+    "state": "Provincia",
+    "streetAddress": "Dirección postal",
     "username": "Nombre de usuario",
     "websiteUrl": "URL de la web"
   },
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Importar carpetas",
       "importFromServiceTitle": "Importar desde {{service}}",
       "importPartialFailureWarning": "No se pudo analizar {{count}} artículo(s) y se omitirá.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "Importados {{count}} elementos con éxito.",
       "moreCredentials": "... y {{count}} credenciales más",
       "newItemsImportInfo": "Se importará {{count}} nuevo(s) elemento(s).",
       "noLogoText": "Sin logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "No se han encontrado nuevos elementos para importar.",
       "previewInstructions": "Comprueba si las siguientes credenciales detectadas parecen correctas antes de continuar:",
       "savingCredentials": "Guardando credenciales en bóveda... {{current}} / {{total}}",
       "serviceColumn": "Servicio",
@@ -605,13 +605,13 @@
     "addCustomField": "Añadir campo personalizado",
     "addField": "Añadir campo",
     "alias": {
-      "addNew": "Add new alias",
+      "addNew": "Añadir nuevo alias",
       "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Añadir nueva tarjeta de crédito",
+      "description": "Número de tarjeta, fecha de caducidad y código de seguridad.",
       "title": "Tarjeta de crédito"
     },
     "deleteCustomField": "Eliminar campo personalizado",
@@ -632,14 +632,14 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
+      "addNew": "Añadir nueva identidad",
       "description": "Name, address and contact details for you or your family.",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
+        "address": "Dirección",
+        "contact": "Contacto",
         "personal": "Personal"
       },
-      "title": "Identity"
+      "title": "Identidad"
     },
     "login": {
       "addNew": "Add new login",
@@ -647,7 +647,7 @@
       "title": "Iniciar sesión"
     },
     "note": {
-      "addNew": "Add new note",
+      "addNew": "Añadir nueva nota",
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Nota"
     },
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Nota: Limpiar el portapapeles en la aplicación web sólo es posible cuando la pestaña está activa. Si la pestaña pierde el enfoque, el portapapeles se limpiará cuando vuelva a enfocarse.",
       "clipboardClearSecondsDescription": "Limpiar automáticamente el contenido del portapapeles después de copiar contraseñas u otros datos sensibles.",
       "clipboardClearSecondsLabel": "Auto-limpiar portapapeles después de copiar",
-      "dateFormatLabel": "Date format",
+      "dateFormatLabel": "Formato de fecha",
       "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateTimeTitle": "Fecha y hora",
       "defaultEmailDomainDescription": "Establezca el dominio de correo electrónico por defecto que se utilizará al crear nuevas credenciales.",
       "defaultEmailDomainDescriptionNote": "Nota: El correo electrónico recibido en los dominios privados está cifrado de extremo a extremo y sólo puede ser leído por usted, mientras el correo recibido en los dominios públicos puede ser leído por cualquiera que conozca la dirección de correo receptora.",
       "defaultEmailDomainLabel": "Dominio de correo por defecto",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "No hay dominios de correo privado configurados",
       "privateDomainsLabel": "Dominios privados",
       "publicDomainsLabel": "Dominios públicos",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Formato de hora",
+      "timeZoneLabel": "Zona horaria"
     },
     "globalSettings": "Ajustes globales",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Mujer",
         "male": "Hombre",
-        "other": "Other",
+        "other": "Otro",
         "random": "Aleatorio"
       },
       "languageDescription": "Establecer el idioma que se utilizará al generar nuevas identidades."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Atajos de teclado",
     "language": "Idioma",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Idioma y región",
+    "languageAndRegionDescription": "Establecer el idioma de la aplicación y cómo se muestran las fecha y hora.",
     "languageSystemMessage": "Para cambiar el idioma de la aplicación, configura el idioma preferido para AliasVault en la configuración de tu dispositivo.",
     "light": "Claro",
     "lock": "Bloquear",
@@ -1751,8 +1751,8 @@
     "yourVault": "Tu versión de bóveda:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Por favor, introduzca {{min}} a los dígitos {{max}}",
+    "invalidDate": "Por favor, introduzca una fecha válida ({{format}})",
     "passwordRequired": "Se requiere contraseña",
     "required": "Se requiere este campo"
   },
