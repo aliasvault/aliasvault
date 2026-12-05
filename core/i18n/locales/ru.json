@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Произошла неизвестная ошибка. Пожалуйста, попробуйте снова.",
     "USERNAME_ALREADY_IN_USE": "Имя пользователя уже используется.",
     "USERNAME_AVAILABLE": "Имя пользователя доступно.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "На этом сервере нельзя изменить имя пользователя.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Вы меняли имя пользователя слишком часто. Попробуйте позже.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Имя пользователя не может быть пустым или содержать пробелы.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Имя содержит недопустимые символы. Разрешены только: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Имя должно начинаться и заканчиваться буквой или цифрой.",
     "USERNAME_MISMATCH": "Имя пользователя не совпадает с текущим пользователем.",
     "USERNAME_REQUIRED": "Требуется ввести имя пользователя.",
     "USERNAME_TOO_LONG": "Имя пользователя слишком длинное: не может превышать 40 символов.",
@@ -92,6 +92,7 @@
       "credentialsRequired": "Требуется имя пользователя и пароль",
       "enterPassword": "Пожалуйста, введите пароль",
       "httpError": "Ошибка HTTP: {{status}}",
+      "httpsRequired": "Адрес сервера должен начинаться с https://. Незащищённое подключение по http:// не поддерживается.",
       "networkError": "Не удалось выполнить сетевой запрос. Пожалуйста, проверьте подключение к Интернету и повторите попытку.",
       "selfHostedServerUnreachable": "Не удалось подключиться к вашему серверу AliasVault по адресу {{apiUrl}}. Проверьте правильность адреса, доступность сервера и действительность его SSL-сертификата.",
       "serverCertificateNotTrusted": "Не удалось установить защищенное соединение с сервером AliasVault: его SSL-сертификат неверный или не доверяется устройством. Если сервер использует самоподписанный сертификат, сначала установите его и добавьте в доверенные."
@@ -213,6 +214,7 @@
     "alias": "Псевдоним",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
+    "automatic": "Авто",
     "back": "Назад",
     "backspace": "Удалить",
     "beforeYouContinue": "Прежде чем продолжить:",
@@ -227,9 +229,9 @@
     "copiedShort": "Скопировано!",
     "copyToClipboard": "Скопировать в буфер обмена",
     "create": "Создать",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Учетные записи",
+    "createAsNewItem": "Создать как новую запись",
     "customFields": "Пользовательские поля",
+    "datePlaceholder": "ГГГГ-ММ-ДД",
     "delete": "Удалить",
     "deleteItemConfirmDescription": "Вы уверены, что хотите удалить эту запись?",
     "disabled": "Отключено",
@@ -298,6 +300,7 @@
     "lockVault": "Заблокировать хранилище",
     "loggedIn": "Вход выполнен",
     "logout": "Выйти",
+    "more": "Ещё",
     "moreOptions": "Другие параметры",
     "never": "Никогда",
     "next": "Далее",
@@ -338,7 +341,6 @@
       "enable": "Выбрать несколько",
       "selectAll": "Выбрать все"
     },
-    "serviceName": "Название сервиса",
     "settings": "Настройки",
     "share": "Поделиться",
     "show": "Показать",
@@ -367,7 +369,7 @@
     },
     "twoFactorAuthentication": "Двухфакторная аутентификация",
     "unavailable": "Недоступно",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Я понимаю все риски",
     "undo": "Отменить",
     "updateApp": "Обновить приложение",
     "use": "Использовать",
@@ -396,7 +398,7 @@
     "savePrompt": {
       "neverForThisSite": "Никогда для этого сайта",
       "title": "Сохранить в AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Обновить пароль в AliasVault?"
     },
     "vaultLocked": "AliasVault заблокирован.",
     "vaultUpgradeRequired": "Требуется обновление хранилища."
@@ -455,29 +457,30 @@
     "toColumn": "К"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Дата рождения",
-      "first_name": "Имя",
-      "gender": "Пол",
-      "last_name": "Фамилия"
-    },
-    "card": {
-      "cardholder_name": "Имя держателя карты",
-      "cvv": "CVV-код",
-      "expiry_month": "Месяц окончания",
-      "expiry_year": "Год окончания",
-      "number": "Номер карты",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Почта",
-      "password": "Пароль",
-      "url": "URL веб-сайта",
-      "username": "Логин"
-    },
-    "notes": {
-      "content": "Заметки"
-    }
+    "addressLine2": "Адрес, строка 2",
+    "birthDate": "Дата рождения",
+    "cardNumber": "Номер карты",
+    "cardholderName": "Имя держателя карты",
+    "city": "Город",
+    "company": "Компания",
+    "country": "Страна",
+    "cvv": "CVV-код",
+    "email": "Почта",
+    "expiryMonth": "Месяц окончания",
+    "expiryYear": "Год окончания",
+    "firstName": "Имя",
+    "gender": "Пол",
+    "lastName": "Фамилия",
+    "middleName": "Отчество",
+    "notes": "Заметки",
+    "password": "Пароль",
+    "phone": "Телефон",
+    "pin": "PIN-код",
+    "postalCode": "Индекс",
+    "state": "Регион",
+    "streetAddress": "Улица и дом",
+    "username": "Логин",
+    "websiteUrl": "URL веб-сайта"
   },
   "importExport": {
     "exportAvexButton": "Экспортировать защищенное хранилище (.avex)",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "Не удалось расшифровать файл. Убедитесь, что он не поврежден, и попробуйте еще раз.",
       "decryptionPasswordHint": "Это пароль, который вы создали для этого файла (.avex), а не основной пароль от вашего хранилища.",
       "decryptionPasswordLabel": "Пароль для расшифровки",
-      "duplicateCredentialsWarning": "Найдено дубликатов: {{count}}. Они не будут импортированы.",
+      "duplicateCredentialsWarning": "Найдено дублей: {{count}}. Они не импортированы.",
       "encryptedFilePasswordPrompt": "Этот файл зашифрован. Введите пароль, который вы указали при создании резервной копии.",
       "existingItemsUpdateInfo": "Существующие записи ({{count}}) будут обновлены новыми данными.",
       "extractFaviconsLabel": "Загрузить иконки для сервисов с URL",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "Импортировать папки",
       "importFromServiceTitle": "Импорт из {{service}}",
       "importPartialFailureWarning": "Не удалось обработать некоторые элементы ({{count}}), они будут пропущены.",
-      "importSuccessMessage": "Импорт завершен. Добавлено записей: {{count}}.",
+      "importSuccessMessage": "Импортировано записей: {{count}}.",
       "moreCredentials": "... и еще {{count}} записей",
       "newItemsImportInfo": "Новые записи {{count}} будут импортированы.",
       "noLogoText": "Без логотипа",
-      "noNewCredentials": "Новых записей для импорта не найдено.",
+      "noNewCredentials": "Новых записей для импорта нет.",
       "previewInstructions": "Проверьте правильность распознанных данных перед продолжением:",
       "savingCredentials": "Сохранение в хранилище... {{current}} / {{total}}",
       "serviceColumn": "Сервис",
@@ -602,9 +605,13 @@
     "addCustomField": "Добавить своё поле",
     "addField": "Добавить поле",
     "alias": {
+      "addNew": "Добавить псевдоним",
+      "description": "Вход со случайным именем и почтой.",
       "title": "Псевдоним"
     },
     "creditCard": {
+      "addNew": "Добавить карту",
+      "description": "Номер карты, срок действия и код безопасности.",
       "title": "Банковская карта"
     },
     "deleteCustomField": "Удалить поле",
@@ -624,13 +631,26 @@
       "textArea": "Текстовая область",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Добавить личность",
+      "description": "Имя, адрес и контакты ваши или близких.",
+      "sections": {
+        "address": "Адрес",
+        "contact": "Контакты",
+        "personal": "Личные данные"
+      },
+      "title": "Личность"
+    },
     "login": {
+      "addNew": "Добавить вход",
+      "description": "Логин и пароль для сайта или приложения.",
       "title": "Логин"
     },
     "note": {
+      "addNew": "Добавить заметку",
+      "description": "Важный текст, например коды восстановления или PIN.",
       "title": "Заметка"
     },
-    "secureNote": "Защищенная заметка",
     "typeLabel": "Тип записи"
   },
   "items": {
@@ -643,9 +663,8 @@
       "passkeyWillBeDeleted": "Этот ключ доступа будет удален после сохранения записи.",
       "removeField": "Удалить поле",
       "savingVaultMessage": "Сохранение хранилища...",
-      "serviceNamePlaceholder": "Например, Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "При смене типа записи удалятся эти поля: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Поля будут удалены"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Поле {{number}}"
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Избегать двусмысленных символов (o, 0 и т.д.)",
     "avoidAmbiguousChars": "Избегать двусмысленных символов",
-    "birthDatePlaceholder": "ГГГГ-ММ-ДД",
     "capitalization": "Регистр",
     "cardInformation": "Данные карты",
     "changePasswordComplexity": "Изменить сложность пароля",
@@ -759,7 +777,6 @@
       "folder": "Папка",
       "folderName": "Название папки",
       "folderNamePlaceholder": "например, Работа, Личное",
-      "folderNameRequired": "Название папки обязательно",
       "modal": {
         "folderNamePlaceholder": "Введите название папки"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Ошибка при создании записи. Попробуйте еще раз или перевойдите в аккаунт.",
       "createNewAliasTitle": "Создать новый псевдоним",
-      "createNewCreditCardTitle": "Создание карты",
       "createNewLoginTitle": "Создание логина",
       "createNewNoteTitle": "Создание заметки",
       "creatingNewAliasMessage": "Создаём новый псевдоним...",
-      "namePlaceholderCard": "Например, Mastercard",
-      "namePlaceholderNote": "Например: Данные паспорта",
-      "newAliasButtonText": "+ Новый",
-      "typeCard": "Карта",
-      "typeLogin": "Логин"
+      "newAliasButtonText": "+ Новый"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Все записи удалены навсегда",
@@ -899,6 +911,7 @@
     "saveItem": "Сохранить элемент",
     "search": {
       "noResultsFoundMessage": "Ничего не найдено",
+      "searchEntireVault": "Искать по всему хранилищу",
       "searchHelpText": "Введите запрос для поиска. Это может быть название сервиса, описание или адрес электронной почты.",
       "searchTooShortMessage": "Пожалуйста, введите больше символов",
       "searchingForMessage": "Поиск \"{{search}}\"",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Хранилище успешно синхронизировано",
     "vaultUpToDate": "Хранилище актуально",
     "view": {
-      "cardSection": "Данные карты",
       "generatedItemDescription": "Ниже можно просмотреть и скопировать созданные данные. Письма на этот адрес будут автоматически появляться здесь.",
       "itemNotFoundError": "Этот объект больше не существует. Попробуйте еще раз.",
-      "loginDetailsSection": "Данные входа",
       "passkeyHelpText": "Ключи доступа создаются в расширении браузера или мобильном приложении по запросу сайта. Их нельзя изменить или создать вручную в веб-версии. Чтобы удалить ключ, перейдите в режим редактирования этой записи. Для замены или создания нового ключа следуйте инструкциям на самом сайте.",
       "storedItemDescription": "Ниже можно просмотреть и скопировать сохранённые данные входа.",
       "viewItemTitle": "Просмотр элемента"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Задайте язык по умолчанию, который будет использоваться при создании новых личностей.",
       "appLanguageDescription": "Выберите язык интерфейса приложения.",
       "appLanguageTitle": "Язык приложения",
-      "autoEmailRefreshLabel": "Автоматически обновлять список писем при получении новых",
       "clipboardClearLimitationNote": "Примечание: в веб‑приложении очистка буфера обмена работает только в активной вкладке и произойдёт при возврате к ней.",
       "clipboardClearSecondsDescription": "Автоматически очищать буфер обмена после копирования паролей и других важных данных.",
       "clipboardClearSecondsLabel": "Очищать буфер обмена после копирования",
+      "dateFormatLabel": "Формат даты",
+      "dateTimeDescription": "Как дата и время отображаются во всех приложениях AliasVault.",
+      "dateTimeTitle": "Дата и время",
       "defaultEmailDomainDescription": "Укажите домен электронной почты по умолчанию, который будет использоваться при создании новых учётных данных.",
       "defaultEmailDomainDescriptionNote": "Примечание: письма, полученные на приватные домены, защищены сквозным шифрованием и доступны только вам. Письма, отправленные на публичные домены, может прочитать любой, кто знает адрес получателя.",
       "defaultEmailDomainLabel": "Домен почты по умолчанию",
       "defaultEmailDomainLearnMore": "Узнать больше о различиях",
       "emailSettingsTitle": "Настройки почты",
-      "pageDescription": "Настройте общие параметры AliasVault.",
-      "pageTitle": "Общие настройки",
       "privateDomainsDisabledLabel": "Нет настроенных приватных почтовых доменов",
       "privateDomainsLabel": "Приватные домены",
-      "publicDomainsLabel": "Публичные домены"
+      "publicDomainsLabel": "Публичные домены",
+      "timeFormatLabel": "Формат времени",
+      "timeZoneLabel": "Часовой пояс"
     },
     "globalSettings": "Глобальные настройки",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Женский",
         "male": "Мужской",
+        "other": "Другое",
         "random": "Случайный"
       },
       "languageDescription": "Установите язык, который будет использоваться при создании новых личностей."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Горячие клавиши",
     "language": "Язык",
+    "languageAndRegion": "Язык и регион",
+    "languageAndRegionDescription": "Язык приложения и формат даты и времени.",
     "languageSystemMessage": "Чтобы изменить язык приложения, настройте предпочтительный язык для AliasVault в настройках своего устройства.",
     "light": "Светлая",
     "lock": "Заблокировать",
@@ -1462,14 +1478,14 @@
         "userNotAuthenticated": "Пользователь не авторизован"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Текущее имя",
+        "description": "Изменить имя для входа в аккаунт.",
+        "newUsername": "Новое имя",
+        "newUsernameLogin": "Теперь на всех устройствах нужно входить с новым именем.",
+        "oldUsernameFreed": "Ваше старое имя сразу освободится, и его сможет занять кто угодно.",
+        "otherDevicesSignedOut": "На других устройствах выполнен выход — войдите заново, используя новое имя пользователя.",
+        "title": "Смена имени пользователя",
+        "usernameChanged": "Имя пользователя успешно изменено на {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Аккаунт успешно удален",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Хранилище защищено только мастер-паролем. Рекомендуем включить двухфакторную аутентификацию для усиления безопасности аккаунта."
       }
     },
-    "selectLanguage": "Выбрать язык",
     "serverConfiguration": "Конфигурация сервера",
     "serverUrl": "URL-адрес сервера",
     "serverUrlHint": "Адрес вашего личного сервера AliasVault",
@@ -1613,8 +1628,7 @@
     "useDefault": "Использовать по умолчанию",
     "validation": {
       "apiUrlInvalid": "Пожалуйста, введите корректный URL-адрес API",
-      "serverUrlInvalid": "Введите корректный адрес сервера",
-      "serverUrlRequired": "Укажите адрес сервера"
+      "serverUrlInvalid": "Введите корректный адрес сервера"
     },
     "vaultUnlock": "Способ разблокировки хранилища",
     "vaultUnlockSettings": {
@@ -1693,9 +1707,9 @@
     "secretKey": "Секретный ключ",
     "secretKeyPlaceholder": "Введите секретный ключ (ввод вручную)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Добавить в существующую",
+      "confirmMessage": "Добавить код 2FA в \"{{item}}\"?",
+      "intro": "Выберите, куда сохранить этот код 2FA, или создайте новую запись."
     },
     "totpInstructions": "Если веб-сайт предлагает или требует 2FA для вашей учетной записи, скопируйте секретный ключ или URI QR-кода и вставьте его ниже.",
     "viewer": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Версия вашего хранилища:"
   },
   "validation": {
+    "digitCount": "Введите от {{min}} до {{max}} цифр",
+    "invalidDate": "Введите корректную дату ({{format}})",
     "passwordRequired": "Требуется пароль",
-    "required": "Это поле является обязательным",
-    "secretKeyRequired": "Требуется секретный ключ",
-    "serviceNameRequired": "Требуется указать название сервиса"
+    "required": "Это поле является обязательным"
   },
   "vault": {
     "checkingForVaultUpdates": "Проверка наличия обновлений в хранилище",

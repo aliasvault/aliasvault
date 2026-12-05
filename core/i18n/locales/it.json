@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Si è verificato un errore sconosciuto. Riprova.",
     "USERNAME_ALREADY_IN_USE": "Il nome utente è già in uso.",
     "USERNAME_AVAILABLE": "Nome utente disponibile.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "La modifica del tuo nome utente è disabilitata su questo server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Hai cambiato il tuo nome utente troppo spesso di recente. Riprova più tardi.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Il nome utente non può essere vuoto o contenere spazi.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Il nome utente contiene caratteri non validi. Sono ammessi solo questi caratteri: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Il nome utente deve iniziare e terminare con una lettera o un numero.",
     "USERNAME_MISMATCH": "Il nome utente non corrisponde all'utente corrente.",
     "USERNAME_REQUIRED": "È richiesto il nome utente.",
     "USERNAME_TOO_LONG": "Nome utente troppo lungo: massimo 40 caratteri.",
@@ -92,6 +92,7 @@
       "credentialsRequired": "Nome utente e password sono richiesti",
       "enterPassword": "Inserisci la password",
       "httpError": "Errore HTTP: {{status}}",
+      "httpsRequired": "L'URL del server deve iniziare con https://. Le connessioni non protette http:// non sono supportate.",
       "networkError": "Errore di rete: Controlla la tua connessione e riprova.",
       "selfHostedServerUnreachable": "Impossibile raggiungere il server AliasVault su {{apiUrl}}. Verificare che l'URL del server sia corretto, che il server sia raggiungibile e che il suo certificato SSL sia valido.",
       "serverCertificateNotTrusted": "Impossibile impostare una connessione sicura al server AliasVault: il suo certificato SSL non è valido o non è attendibile da questo dispositivo. Se il server utilizza prima un certificato autofirmato, installare e fidarsi di tale certificato su questo dispositivo."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Download allegato non riuscito",
     "attachments": "Allegati",
+    "automatic": "Automatico",
     "back": "Indietro",
     "backspace": "Backspace",
     "beforeYouContinue": "Prima di continuare:",
@@ -227,9 +229,9 @@
     "copiedShort": "Copiato!",
     "copyToClipboard": "Copia negli appunti",
     "create": "Creare",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Credenziali",
+    "createAsNewItem": "Crea come un nuovo elemento",
     "customFields": "Campi Personalizzati",
+    "datePlaceholder": "AAAA-MM-GG",
     "delete": "Elimina",
     "deleteItemConfirmDescription": "Sei sicuro di voler rimuovere questo elemento?",
     "disabled": "Disabilitato",
@@ -298,6 +300,7 @@
     "lockVault": "Blocca cassaforte",
     "loggedIn": "Accesso effettuato",
     "logout": "Esci",
+    "more": "Altro",
     "moreOptions": "Altre opzioni",
     "never": "Mai",
     "next": "Avanti",
@@ -338,7 +341,6 @@
       "enable": "Abilita selezione",
       "selectAll": "Seleziona tutti"
     },
-    "serviceName": "Nome Servizio",
     "settings": "Impostazioni",
     "share": "Condividi",
     "show": "Mostra",
@@ -367,7 +369,7 @@
     },
     "twoFactorAuthentication": "Autenticazione a due fattori",
     "unavailable": "Non disponibile",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Comprendo tutto quanto è stato indicato",
     "undo": "Annulla",
     "updateApp": "Aggiorna app",
     "use": "Usa",
@@ -396,7 +398,7 @@
     "savePrompt": {
       "neverForThisSite": "Mai per questo sito",
       "title": "Salvare su AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Aggiornare la password in AliasVault?"
     },
     "vaultLocked": "AliasVault è bloccato.",
     "vaultUpgradeRequired": "Aggiornamento della cassaforte richiesto."
@@ -455,29 +457,30 @@
     "toColumn": "A"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Data di nascita",
-      "first_name": "Nome",
-      "gender": "Genere",
-      "last_name": "Cognome"
-    },
-    "card": {
-      "cardholder_name": "Nome del titolare della carta",
-      "cvv": "CVV",
-      "expiry_month": "Mese di Scadenza",
-      "expiry_year": "Anno di Scadenza",
-      "number": "Numero della Carta",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Email",
-      "password": "Password",
-      "url": "URL Sito ",
-      "username": "Nome utente"
-    },
-    "notes": {
-      "content": "Note"
-    }
+    "addressLine2": "Indirizzo, 2a riga",
+    "birthDate": "Data di nascita",
+    "cardNumber": "Numero della Carta",
+    "cardholderName": "Nome del titolare della carta",
+    "city": "Città",
+    "company": "Azienda",
+    "country": "Paese",
+    "cvv": "CVV",
+    "email": "Email",
+    "expiryMonth": "Mese di Scadenza",
+    "expiryYear": "Anno di Scadenza",
+    "firstName": "Nome",
+    "gender": "Genere",
+    "lastName": "Cognome",
+    "middleName": "Secondo nome",
+    "notes": "Note",
+    "password": "Password",
+    "phone": "Telefono",
+    "pin": "PIN",
+    "postalCode": "Codice Postale",
+    "state": "Stato",
+    "streetAddress": "Indirizzo",
+    "username": "Nome utente",
+    "websiteUrl": "URL Sito"
   },
   "importExport": {
     "exportAvexButton": "Esporta cassaforte crittografata (.avex)",
@@ -538,7 +541,7 @@
       "moreCredentials": "... e {{count}} altre credenziali",
       "newItemsImportInfo": "{{count}} nuovi elementi saranno importati.",
       "noLogoText": "Nessun logo",
-      "noNewCredentials": "Non sono state trovate nuove credenziali da importare.",
+      "noNewCredentials": "Non sono stati trovati nuovi elementi da importare.",
       "previewInstructions": "Controlla se le seguenti credenziali rilevate siano corrette prima di continuare:",
       "savingCredentials": "Salvataggio credenziali nella cassaforte. {{current}} / {{total}}",
       "serviceColumn": "Servizio",
@@ -602,9 +605,13 @@
     "addCustomField": "Aggiungi Campo Personalizzato",
     "addField": "Aggiungi Campo",
     "alias": {
+      "addNew": "Aggiungi nuovo alias",
+      "description": "Un login con un nome generato e un indirizzo email.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Aggiungi una nuova carta di credito",
+      "description": "Numero della carta, data di scadenza e codice di sicurezza.",
       "title": "Carta di Credito"
     },
     "deleteCustomField": "Elimina campo personalizzato",
@@ -624,13 +631,26 @@
       "textArea": "Area di testo",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Aggiungi una nuova identità",
+      "description": "Nome, indirizzo e recapiti per te o la tua famiglia.",
+      "sections": {
+        "address": "Indirizzo",
+        "contact": "Contatto",
+        "personal": "Personale"
+      },
+      "title": "Identità"
+    },
     "login": {
+      "addNew": "Aggiungi nuovo login",
+      "description": "Un nome utente e una password per un sito web o un'app.",
       "title": "Accesso"
     },
     "note": {
+      "addNew": "Aggiungi nuova nota",
+      "description": "Testo importante o segreto, come codici di recupero o codici PIN.",
       "title": "Nota"
     },
-    "secureNote": "Nota Sicura",
     "typeLabel": "Tipo Elemento"
   },
   "items": {
@@ -643,9 +663,8 @@
       "passkeyWillBeDeleted": "Questa passkey verrà eliminata quando si salva questo elemento.",
       "removeField": "Rimuovere campo",
       "savingVaultMessage": "Salvataggio cassaforte...",
-      "serviceNamePlaceholder": "Ad es. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Cambiare il tipo di elemento rimuove i seguenti campi da questo elemento: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "I campi verranno rimossi"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Campo {{number}}"
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Evita caratteri ambigui (o, 0, ecc.)",
     "avoidAmbiguousChars": "Evita caratteri ambigui",
-    "birthDatePlaceholder": "AAAA-MM-GG",
     "capitalization": "Maiuscolo",
     "cardInformation": "Informazioni sulla scheda",
     "changePasswordComplexity": "Modifica complessità password",
@@ -759,7 +777,6 @@
       "folder": "Cartella",
       "folderName": "Nome Cartella",
       "folderNamePlaceholder": "Ad esempio, Lavoro, Personale",
-      "folderNameRequired": "Il nome della cartella è obbligatorio",
       "modal": {
         "folderNamePlaceholder": "Inserisci il nome della cartella"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Errore nella creazione delle nuove credenziali. Per favore riprova (più tardi) o disconnettiti e riprova.",
       "createNewAliasTitle": "Crea Nuovo Alias",
-      "createNewCreditCardTitle": "Crea Nuova Carta",
       "createNewLoginTitle": "Crea Nuovo Login",
       "createNewNoteTitle": "Crea Nuova Nota",
       "creatingNewAliasMessage": "Creazione nuovo alias...",
-      "namePlaceholderCard": "Ad es. Mastercard",
-      "namePlaceholderNote": "Ad es. Dettagli del Passaporto",
-      "newAliasButtonText": "+ Nuovo",
-      "typeCard": "Carta",
-      "typeLogin": "Accesso"
+      "newAliasButtonText": "+ Nuovo"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Tutti gli elementi sono stati eliminati definitivamente",
@@ -899,6 +911,7 @@
     "saveItem": "Salva Elemento",
     "search": {
       "noResultsFoundMessage": "Nessun risultato trovato",
+      "searchEntireVault": "Cerca nell'intera cassaforte",
       "searchHelpText": "Digita un termine da cercare, questo può essere il nome del servizio, la descrizione o l'indirizzo email.",
       "searchTooShortMessage": "Digita altri caratteri",
       "searchingForMessage": "Ricerca di \"{{search}}\"",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Cassaforte sincronizzata con successo",
     "vaultUpToDate": "Cassaforte aggiornata",
     "view": {
-      "cardSection": "Dettagli della Carta",
       "generatedItemDescription": "Qui sotto puoi visualizzare e copiare le credenziali generate per questo account. Tutte le email inviate all'indirizzo mostrato appariranno automaticamente in questa pagina.",
       "itemNotFoundError": "Questo elemento non esiste (più). Per favore riprova.",
-      "loginDetailsSection": "Dettagli di accesso",
       "passkeyHelpText": "Le passkey vengono create attraverso l'estensione del browser o applicazioni mobili quando richiesto da un sito web. Non possono essere modificate manualmente o creati tramite l'app web. Per rimuovere questa passkey, è possibile eliminarla da questa credenziale. Per sostituire o creare una nuova passkey, visitare il sito web e seguire i relativi suggerimenti.",
       "storedItemDescription": "Qui di seguito puoi visualizzare e copiare le credenziali di accesso memorizzate per questo account.",
       "viewItemTitle": "Visualizza elemento"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Imposta la lingua predefinita che verrà utilizzata per generare nuove identità.",
       "appLanguageDescription": "Imposta la lingua per l'interfaccia dell'applicazione.",
       "appLanguageTitle": "Lingua dell'Applicazione",
-      "autoEmailRefreshLabel": "Aggiorna automaticamente i contenuti delle email quando ne arrivano di nuove",
       "clipboardClearLimitationNote": "Nota: la cancellazione degli appunti è disponibile solo con la scheda attiva. Se la scheda viene disattivata, gli appunti verranno eliminati al suo ritorno in primo piano.",
       "clipboardClearSecondsDescription": "Cancella automaticamente i contenuti degli appunti dopo aver copiato le password o altri dati sensibili.",
       "clipboardClearSecondsLabel": "Pulisci automaticamente gli appunti dopo la copia",
+      "dateFormatLabel": "Formato data",
+      "dateTimeDescription": "Come le date e gli orari sono mostrati in tutte le app AliasVault.",
+      "dateTimeTitle": "Data e ora",
       "defaultEmailDomainDescription": "Imposta il dominio di posta elettronica predefinito che verrà utilizzato per la creazione di nuove credenziali.",
       "defaultEmailDomainDescriptionNote": "Nota: Le email ricevute su domini privati sono crittografate end-to-end e possono essere lette solo da te, mentre l'email ricevuta sui domini pubblici può essere letta da chiunque conosca l'indirizzo email ricevente.",
       "defaultEmailDomainLabel": "Dominio email predefinito",
       "defaultEmailDomainLearnMore": "Ulteriori informazioni sulla differenza",
       "emailSettingsTitle": "Impostazioni Email",
-      "pageDescription": "Configura le impostazioni generali di AliasVault.",
-      "pageTitle": "Impostazioni generali",
       "privateDomainsDisabledLabel": "Nessun dominio email privato configurato",
       "privateDomainsLabel": "Domini Privati",
-      "publicDomainsLabel": "Domini Pubblici"
+      "publicDomainsLabel": "Domini Pubblici",
+      "timeFormatLabel": "Formato orario",
+      "timeZoneLabel": "Fuso orario"
     },
     "globalSettings": "Impostazioni globali",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Femmina",
         "male": "Maschio",
+        "other": "Altro",
         "random": "Casuale"
       },
       "languageDescription": "Imposta la lingua usata per generare nuove identità."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Scorciatoie da tastiera",
     "language": "Lingua",
+    "languageAndRegion": "Lingua e area geografica",
+    "languageAndRegionDescription": "Imposta la lingua dell'app e come vengono visualizzate date e orari.",
     "languageSystemMessage": "Per cambiare lingua dell'app, configura la lingua preferita per AliasVault nelle impostazioni del dispositivo.",
     "light": "Chiaro",
     "lock": "Blocca",
@@ -1462,14 +1478,14 @@
         "userNotAuthenticated": "Utente non autenticato"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Nome utente Attuale",
+        "description": "Cambiare il nome utente con cui effettui il login.",
+        "newUsername": "Nuovo Nome utente",
+        "newUsernameLogin": "D'ora in poi, accedi con il tuo nuovo nome utente su ogni dispositivo.",
+        "oldUsernameFreed": "Il tuo vecchio nome utente diventa subito disponibile, in modo che chiunque possa registrarlo.",
+        "otherDevicesSignedOut": "Tutti gli altri dispositivi sono stati disconnessi. Dovrai accedere di nuovo con il tuo nuovo nome utente.",
+        "title": "Cambia nome utente",
+        "usernameChanged": "Il tuo nome utente è stato cambiato in {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Account eliminato con successo",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "La tua cassaforte è attualmente accessibile solo tramite la tua password principale. Ti consigliamo di abilitare l'autenticazione a due fattori per migliorare la sicurezza del tuo account."
       }
     },
-    "selectLanguage": "Seleziona la lingua",
     "serverConfiguration": "Configurazione del server",
     "serverUrl": "URL del server",
     "serverUrlHint": "L'indirizzo della tua istanza di AliasVault auto-ospitata",
@@ -1613,8 +1628,7 @@
     "useDefault": "Usa predefinito",
     "validation": {
       "apiUrlInvalid": "Inserisci un URL API valido",
-      "serverUrlInvalid": "Inserisci un URL valido per il server",
-      "serverUrlRequired": "L'URL del server è obbligatorio"
+      "serverUrlInvalid": "Inserisci un URL valido per il server"
     },
     "vaultUnlock": "Metodo di sblocco cassaforte",
     "vaultUnlockSettings": {
@@ -1693,9 +1707,9 @@
     "secretKey": "Chiave segreta",
     "secretKeyPlaceholder": "Inserisci la chiave segreta (inserimento manuale)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Aggiungi a un elemento esistente",
+      "confirmMessage": "Aggiungere il codice 2FA a \"{{item}}\"?",
+      "intro": "Scegli l'elemento a cui questo codice 2FA appartiene, o crea un nuovo elemento per esso."
     },
     "totpInstructions": "Se il sito web offre o richiede 2FA per il tuo account, copia la chiave segreta o l'URI del codice QR e incollala qui sotto.",
     "viewer": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Versione della tua cassaforte:"
   },
   "validation": {
+    "digitCount": "Inserisci da {{min}} a {{max}} numeri",
+    "invalidDate": "Inserisci una data valida ({{format}})",
     "passwordRequired": "La password è obbligatoria",
-    "required": "Campo obbligatorio",
-    "secretKeyRequired": "La chiave segreta è obbligatoria",
-    "serviceNameRequired": "Nome del servizio obbligatorio"
+    "required": "Campo obbligatorio"
   },
   "vault": {
     "checkingForVaultUpdates": "Controllo aggiornamenti cassaforte",

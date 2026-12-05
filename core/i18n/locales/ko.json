@@ -92,6 +92,7 @@
       "credentialsRequired": "사용자 이름과 비밀번호를 입력해야 합니다.",
       "enterPassword": "비밀번호를 입력하세요.",
       "httpError": "HTTP 오류: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "네트워크 요청에 실패했습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "에일리어스",
     "attachmentDownloadFailed": "첨부 파일을 다운로드하지 못했습니다",
     "attachments": "첨부 파일",
+    "automatic": "Automatic",
     "back": "뒤로",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "클립보드에 복사",
     "create": "생성",
     "createAsNewItem": "Create as new item",
-    "credentials": "로그인 정보",
     "customFields": "맞춤 필드",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "삭제",
     "deleteItemConfirmDescription": "이 항목을 정말 삭제하시겠습니까?",
     "disabled": "비활성화됨",
@@ -298,6 +300,7 @@
     "lockVault": "보관함 잠금",
     "loggedIn": "로그인됨",
     "logout": "로그아웃",
+    "more": "More",
     "moreOptions": "More options",
     "never": "안 함",
     "next": "다음",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "서비스 이름",
     "settings": "설정",
     "share": "Share",
     "show": "표시",
@@ -455,29 +457,30 @@
     "toColumn": "받는 사람"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "생년월일",
-      "first_name": "이름",
-      "gender": "성별",
-      "last_name": "성"
-    },
-    "card": {
-      "cardholder_name": "카드 소유자 이름",
-      "cvv": "CVV",
-      "expiry_month": "만료 월",
-      "expiry_year": "만료 연도",
-      "number": "카드 번호",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "이메일",
-      "password": "비밀번호",
-      "url": "웹사이트 URL",
-      "username": "사용자 이름"
-    },
-    "notes": {
-      "content": "메모"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "생년월일",
+    "cardNumber": "카드 번호",
+    "cardholderName": "카드 소유자 이름",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "이메일",
+    "expiryMonth": "만료 월",
+    "expiryYear": "만료 연도",
+    "firstName": "이름",
+    "gender": "성별",
+    "lastName": "성",
+    "middleName": "Middle Name",
+    "notes": "메모",
+    "password": "비밀번호",
+    "phone": "전화번호",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "사용자 이름",
+    "websiteUrl": "웹사이트 URL"
   },
   "importExport": {
     "exportAvexButton": "암호화된 보관함 내보내기(.avex)",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "파일을 복호화하지 못했습니다. 파일이 손상되지 않았는지 확인하고 다시 시도하세요.",
       "decryptionPasswordHint": "이것은 보관함 마스터 비밀번호가 아니라 암호화된 내보내기 파일(.avex 파일)을 생성할 때 설정한 비밀번호입니다.",
       "decryptionPasswordLabel": "복호화 비밀번호",
-      "duplicateCredentialsWarning": "중복된 로그인 정보 {{count}}개가 발견되어 가져오지 않습니다.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "이 파일은 암호화되어 있습니다. 내보내기 파일을 만들 때 사용한 비밀번호를 입력하세요.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "URL이 있는 서비스의 파비콘 추출",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "폴더 가져오기",
       "importFromServiceTitle": "{{service}}에서 가져오기",
       "importPartialFailureWarning": "{{count}}개의 항목을 구문 분석할 수 없어 건너뜁니다.",
-      "importSuccessMessage": "Successfully imported {{count}} credentials.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... and {{count}} more credentials",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "로고 없음",
-      "noNewCredentials": "가져올 새 로그인 정보가 없습니다.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "계속하기 전에 감지된 다음 로그인 정보가 올바른지 확인하세요:",
       "savingCredentials": "보관함에 로그인 정보 저장 중... {{current}} / {{total}}",
       "serviceColumn": "서비스",
@@ -602,9 +605,13 @@
     "addCustomField": "맞춤 필드 추가",
     "addField": "필드 추가",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "에일리어스"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "신용카드"
     },
     "deleteCustomField": "맞춤 필드 삭제",
@@ -624,13 +631,26 @@
       "textArea": "텍스트 영역",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "로그인"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "노트"
     },
-    "secureNote": "보안 메모",
     "typeLabel": "항목 유형"
   },
   "items": {
@@ -643,7 +663,6 @@
       "passkeyWillBeDeleted": "이 항목을 저장할 때 패스키가 삭제됩니다.",
       "removeField": "필드 제거",
       "savingVaultMessage": "보관함 저장 중...",
-      "serviceNamePlaceholder": "예: Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "혼동하기 쉬운 문자 제외 (o, 0 등)",
     "avoidAmbiguousChars": "혼동하기 쉬운 문자 제외",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "대소문자 설정",
     "cardInformation": "카드 정보",
     "changePasswordComplexity": "비밀번호 복잡도 변경",
@@ -759,7 +777,6 @@
       "folder": "폴더",
       "folderName": "폴더 이름",
       "folderNamePlaceholder": "예: 업무, 개인",
-      "folderNameRequired": "폴더 이름은 필수입니다",
       "modal": {
         "folderNamePlaceholder": "폴더 이름 입력"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "새 항목을 생성하는 중 오류가 발생했습니다. 잠시 후 다시 시도하거나 로그아웃 후 다시 로그인하세요.",
       "createNewAliasTitle": "새 에일리어스 생성",
-      "createNewCreditCardTitle": "새 카드 생성",
       "createNewLoginTitle": "새 로그인 정보 생성",
       "createNewNoteTitle": "새 노트 생성",
       "creatingNewAliasMessage": "새 에일리어스 생성 중...",
-      "namePlaceholderCard": "예: 마스터카드",
-      "namePlaceholderNote": "예: 여권 정보",
-      "newAliasButtonText": "+ 새로 만들기",
-      "typeCard": "카드",
-      "typeLogin": "로그인"
+      "newAliasButtonText": "+ 새로 만들기"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "모든 항목이 영구적으로 삭제되었습니다",
@@ -899,6 +911,7 @@
     "saveItem": "항목 저장",
     "search": {
       "noResultsFoundMessage": "검색 결과가 없습니다",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "검색어를 입력하세요. 서비스 이름, 설명 또는 이메일 주소로 검색할 수 있습니다.",
       "searchTooShortMessage": "더 많은 글자를 입력하세요",
       "searchingForMessage": "\"{{search}}\" 검색 중",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "보관함이 성공적으로 동기화되었습니다",
     "vaultUpToDate": "보관함이 최신 상태입니다",
     "view": {
-      "cardSection": "카드 상세 정보",
       "generatedItemDescription": "아래에서 이 항목에 대해 생성된 세부 정보를 확인하고 복사할 수 있습니다. 표시된 주소로 수신된 모든 이메일은 이 페이지에 자동으로 표시됩니다.",
       "itemNotFoundError": "이 항목은 (더 이상) 존재하지 않습니다. 다시 시도하세요.",
-      "loginDetailsSection": "로그인 정보",
       "passkeyHelpText": "패스키는 웹사이트의 요청 시 브라우저 확장 프로그램이나 모바일 앱을 통해 생성됩니다. 웹 앱에서는 직접 수정하거나 생성할 수 없습니다. 이 패스키를 삭제하려면 이 항목을 수정한 후 패스키를 삭제하세요. 패스키를 변경하거나 새로 생성하려면 해당 웹사이트를 방문하여 안내를 따르세요.",
       "storedItemDescription": "아래에서 이 항목의 저장된 로그인 정보를 확인하고 복사할 수 있습니다.",
       "viewItemTitle": "항목 보기"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "새 신원 정보를 생성할 때 사용할 기본 언어를 설정합니다.",
       "appLanguageDescription": "애플리케이션 인터페이스의 언어를 설정합니다.",
       "appLanguageTitle": "애플리케이션 언어",
-      "autoEmailRefreshLabel": "새 이메일이 도착하면 이메일 콘텐츠 자동 새로고침",
       "clipboardClearLimitationNote": "참고: 웹 앱에서 클립보드를 삭제하는 기능은 탭이 활성화되어 있을 때만 가능합니다. 탭이 포커스를 잃으면 다시 포커스를 얻었을 때 클립보드가 삭제됩니다.",
       "clipboardClearSecondsDescription": "비밀번호나 기타 민감한 데이터를 복사한 후 클립보드 내용을 자동으로 삭제합니다.",
       "clipboardClearSecondsLabel": "복사 후 클립보드 자동 삭제",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "새 계정 정보를 생성할 때 사용할 기본 이메일 도메인을 설정합니다.",
       "defaultEmailDomainDescriptionNote": "참고: 개인 도메인으로 수신된 이메일은 종단간 암호화(E2EE)되어 본인만 읽을 수 있지만, 공개 도메인으로 수신된 이메일은 수신 이메일 주소를 아는 사람이라면 누구나 읽을 수 있습니다.",
       "defaultEmailDomainLabel": "기본 이메일 도메인",
       "defaultEmailDomainLearnMore": "차이점에 대해 자세히 알아보기",
       "emailSettingsTitle": "이메일 설정",
-      "pageDescription": "AliasVault의 일반 설정을 구성합니다.",
-      "pageTitle": "일반 설정",
       "privateDomainsDisabledLabel": "구성된 개인 이메일 도메인이 없습니다",
       "privateDomainsLabel": "개인 도메인",
-      "publicDomainsLabel": "공개 도메인"
+      "publicDomainsLabel": "공개 도메인",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "전역 설정",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "여성",
         "male": "남성",
+        "other": "Other",
         "random": "무작위"
       },
       "languageDescription": "새로운 신원 정보를 생성할 때 사용할 언어를 설정합니다."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "키보드 단축키",
     "language": "언어",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "앱 언어를 변경하려면 기기 설정에서 AliasVault의 선호 언어를 구성하세요.",
     "light": "라이트",
     "lock": "잠금",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "언어 선택",
     "serverConfiguration": "서버 구성",
     "serverUrl": "서버 URL",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
@@ -1613,8 +1628,7 @@
     "useDefault": "기본값 사용",
     "validation": {
       "apiUrlInvalid": "올바른 API URL을 입력하세요",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "보관함 잠금 해제 방법",
     "vaultUnlockSettings": {
@@ -1737,10 +1751,10 @@
     "yourVault": "현재 보관함 버전:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "비밀번호는 필수입니다.",
-    "required": "필수 입력 항목입니다",
-    "secretKeyRequired": "비밀 키는 필수입니다.",
-    "serviceNameRequired": "서비스 이름을 입력해야 합니다"
+    "required": "필수 입력 항목입니다"
   },
   "vault": {
     "checkingForVaultUpdates": "보관함 업데이트 확인 중",

@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es erneut.",
     "USERNAME_ALREADY_IN_USE": "Dieser Benutzername ist bereits vergeben.",
     "USERNAME_AVAILABLE": "Der Benutzername ist verfügbar.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Das Ändern Deines Benutzernamens ist auf diesem Server deaktiviert.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Du hast Deinen Benutzernamen in der letzten Zeit zu oft geändert. Bitte versuche es später erneut.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Der Benutzername darf nicht leer sein.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Der Benutzername enthält ungültige Zeichen. Nur diese Zeichen sind erlaubt: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Der Benutzername muss mit Buchstaben oder Ziffern beginnen und enden.",
     "USERNAME_MISMATCH": "Der Benutzername stimmt nicht mit dem aktuellen Benutzer überein.",
     "USERNAME_REQUIRED": "Der Benutzername ist erforderlich.",
     "USERNAME_TOO_LONG": "Der Benutzername ist zu lang. Er darf höchstens 40 Zeichen lang sein.",
@@ -92,6 +92,7 @@
       "credentialsRequired": "Benutzername und Passwort sind erforderlich",
       "enterPassword": "Bitte gib Dein Passwort ein",
       "httpError": "HTTP-Fehler: {{status}}",
+      "httpsRequired": "Die Server-URL muss mit https:// beginnen. Ungesicherte http:// Verbindungen werden nicht unterstützt.",
       "networkError": "Netzwerkanfrage fehlgeschlagen. Bitte überprüfe Deine Internetverbindung und versuche es erneut.",
       "selfHostedServerUnreachable": "Der AliasVault-Server konnte unter {{apiUrl}} nicht erreicht werden. Bitte überprüfe, ob die Server-URL korrekt ist, ob der Server erreichbar ist und ob das SSL-Zertifikat gültig ist.",
       "serverCertificateNotTrusted": "Es konnte keine sichere Verbindung zum AliasVault-Server aufgebaut werden: Das SSL-Zertifikat ist ungültig oder wird von diesem Gerät nicht vertrauenswürdig eingestuft. Wenn Dein Server ein selbst signiertes Zertifikat verwendet, installiere es auf diesem Gerät und etabliere die Vertrauensstellung."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Herunterladen des Anhangs ist fehlgeschlagen",
     "attachments": "Anhänge",
+    "automatic": "Automatik",
     "back": "Zurück",
     "backspace": "Löschen",
     "beforeYouContinue": "Bevor Du weiter machst:",
@@ -227,9 +229,9 @@
     "copiedShort": "Kopiert!",
     "copyToClipboard": "In die Zwischenablage kopieren",
     "create": "Erstellen",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Zugangsdaten",
+    "createAsNewItem": "Neues Element erstellen",
     "customFields": "Benutzerdefinierte Felder",
+    "datePlaceholder": "JJJJ-MM-TT",
     "delete": "Löschen",
     "deleteItemConfirmDescription": "Bist Du sicher, dass Du dieses Element löschen möchtest?",
     "disabled": "Deaktiviert",
@@ -298,6 +300,7 @@
     "lockVault": "Tresor sperren",
     "loggedIn": "Angemeldet",
     "logout": "Abmelden",
+    "more": "Mehr",
     "moreOptions": "Weitere Optionen",
     "never": "Niemals",
     "next": "Nächste",
@@ -338,7 +341,6 @@
       "enable": "Auswahl aktivieren",
       "selectAll": "Alles auswählen"
     },
-    "serviceName": "Name des Dienstes",
     "settings": "Einstellungen",
     "share": "Teilen",
     "show": "Anzeigen",
@@ -367,7 +369,7 @@
     },
     "twoFactorAuthentication": "Zwei-Faktor-Authentifizierung",
     "unavailable": "Nicht verfügbar",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Ich verstehe all das",
     "undo": "Rückgängig machen",
     "updateApp": "App aktualisieren",
     "use": "Verwenden",
@@ -396,7 +398,7 @@
     "savePrompt": {
       "neverForThisSite": "Niemals für diese Webseite",
       "title": "In AliasVault speichern?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Passwort in AliasVault ändern?"
     },
     "vaultLocked": "AliasVault ist gesperrt.",
     "vaultUpgradeRequired": "Aktualisierung des Tresors erforderlich."
@@ -455,29 +457,30 @@
     "toColumn": "An"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Geburtsdatum",
-      "first_name": "Vorname",
-      "gender": "Geschlecht",
-      "last_name": "Nachname"
-    },
-    "card": {
-      "cardholder_name": "Name des Karteninhabers",
-      "cvv": "Sicherheitscode",
-      "expiry_month": "Ablaufmonat",
-      "expiry_year": "Ablaufjahr",
-      "number": "Kartennummer",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "E-Mail",
-      "password": "Passwort",
-      "url": "Website-URL",
-      "username": "Benutzername"
-    },
-    "notes": {
-      "content": "Notizen"
-    }
+    "addressLine2": "Straße Zusatzzeile",
+    "birthDate": "Geburtsdatum",
+    "cardNumber": "Kartennummer",
+    "cardholderName": "Name des Karteninhabers",
+    "city": "Stadt *",
+    "company": "Firma",
+    "country": "Land",
+    "cvv": "Sicherheitscode",
+    "email": "E-Mail",
+    "expiryMonth": "Ablaufmonat",
+    "expiryYear": "Ablaufjahr",
+    "firstName": "Vorname",
+    "gender": "Geschlecht",
+    "lastName": "Nachname",
+    "middleName": "Weitere Vornamen",
+    "notes": "Notizen",
+    "password": "Passwort",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postleitzahl",
+    "state": "Bundesland",
+    "streetAddress": "Straße",
+    "username": "Benutzername",
+    "websiteUrl": "Website-URL"
   },
   "importExport": {
     "exportAvexButton": "Als verschlüsselte Tresordatei (.avex) exportieren",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "Fehler beim Entschlüsseln der Datei. Bitte überprüfe, ob die Datei nicht beschädigt ist und versuche es erneut.",
       "decryptionPasswordHint": "Dies ist das Passwort, das Du beim Erstellen des verschlüsselten Exports (.avex Datei) gesetzt hast und nicht Dein Master-Passwort des Tresors.",
       "decryptionPasswordLabel": "Entschlüsselungspasswort",
-      "duplicateCredentialsWarning": "{{count}} doppelte Anmeldeinformation(en) wurden gefunden und werden nicht importiert.",
+      "duplicateCredentialsWarning": "{{count}} doppelte Element(e) wurden gefunden und werden nicht importiert.",
       "encryptedFilePasswordPrompt": "Diese Datei ist verschlüsselt. Bitte gib das Passwort ein, das Du beim Erstellen des Exports verwendet hast.",
       "existingItemsUpdateInfo": "{{count}} vorhandene(s) Element(e) werden mit neuen Daten aktualisiert.",
       "extractFaviconsLabel": "Favicons für Dienste mit URLs extrahieren",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "Ordner importieren",
       "importFromServiceTitle": "Aus {{service}} importieren",
       "importPartialFailureWarning": "{{count}} Einträge konnten nicht analysiert werden und werden übersprungen.",
-      "importSuccessMessage": "Es wurden erfolgreich {{count}} Zugangsdaten importiert.",
+      "importSuccessMessage": "{{count}} Elemente erfolgreich importiert.",
       "moreCredentials": "... und {{count}} weitere Anmeldeinformationen",
       "newItemsImportInfo": "{{count}} neue(s) Element(e) werden importiert.",
       "noLogoText": "Kein Logo",
-      "noNewCredentials": "Es wurden keine neuen Zugangsdaten zum Importieren gefunden.",
+      "noNewCredentials": "Es wurden keine neuen Elemente zum Importieren gefunden.",
       "previewInstructions": "Überprüfe, ob die folgenden erkannten Anmeldeinformationen korrekt sind, bevor Du fortfährst:",
       "savingCredentials": "Speichere Anmeldeinformationen in Tresor... {{current}} / {{total}}",
       "serviceColumn": "Dienst",
@@ -602,9 +605,13 @@
     "addCustomField": "Benutzerdefiniertes Feld hinzufügen",
     "addField": "Feld hinzufügen",
     "alias": {
+      "addNew": "Neues Alias hinzufügen",
+      "description": "Ein Login mit einem generierten Namen und E-Mail-Adresse.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Neue Kreditkarte hinterlegen",
+      "description": "Kartennummer, Ablaufdatum und Sicherheitscode.",
       "title": "Kreditkarte"
     },
     "deleteCustomField": "Benutzerdefiniertes Feld löschen",
@@ -624,13 +631,26 @@
       "textArea": "Mehrzeiliger Text",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Neue Identität hinzufügen",
+      "description": "Name, Adresse und Kontaktdaten für Dich oder Deine Familie.",
+      "sections": {
+        "address": "Adresse",
+        "contact": "Kontakt",
+        "personal": "Persönlich"
+      },
+      "title": "Identität"
+    },
     "login": {
+      "addNew": "Neuen Login hinzufügen",
+      "description": "Ein Benutzername und Passwort für eine Website oder App.",
       "title": "Anmeldedaten"
     },
     "note": {
+      "addNew": "Neue Notiz hinzufügen",
+      "description": "Wichtiger oder geheimer Text wie Wiederherstellungscodes oder PIN-Codes.",
       "title": "Notiz"
     },
-    "secureNote": "Sichere Notiz",
     "typeLabel": "Elementtyp"
   },
   "items": {
@@ -643,9 +663,8 @@
       "passkeyWillBeDeleted": "Dieser Passkey wird gelöscht, wenn du das Element speicherst.",
       "removeField": "Feld entfernen",
       "savingVaultMessage": "Tresor wird gespeichert...",
-      "serviceNamePlaceholder": "z. B. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Das Ändern des Elementtyps entfernt folgendes von diesem Element: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Felder werden entfernt"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Feld {{number}}"
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Mehrdeutige Zeichen (1, l, I, 0, O, etc.) vermeiden",
     "avoidAmbiguousChars": "Mehrdeutige Zeichen vermeiden",
-    "birthDatePlaceholder": "JJJJ-MM-TT",
     "capitalization": "Groß-/Kleinschreibung",
     "cardInformation": "Karteninformationen",
     "changePasswordComplexity": "Komplexität des Passworts ändern",
@@ -759,7 +777,6 @@
       "folder": "Ordner",
       "folderName": "Ordnername",
       "folderNamePlaceholder": "z. B. Arbeit, Persönlich",
-      "folderNameRequired": "Ordnername ist erforderlich",
       "modal": {
         "folderNamePlaceholder": "Ordnernamen eingeben"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Fehler beim Erstellen eines neuen Elements. Bitte versuchen Sie es erneut (später) oder melden Sie sich ab und wieder an.",
       "createNewAliasTitle": "Neuen Alias erstellen",
-      "createNewCreditCardTitle": "Neue Karte anlegen",
       "createNewLoginTitle": "Neuen Login erstellen",
       "createNewNoteTitle": "Neue Notiz erstellen",
       "creatingNewAliasMessage": "Neuen Alias erstellen...",
-      "namePlaceholderCard": "z. B. Mastercard",
-      "namePlaceholderNote": "z.B. Pass-Informationen",
-      "newAliasButtonText": "+ Neu",
-      "typeCard": "Karte",
-      "typeLogin": "Anmeldedaten"
+      "newAliasButtonText": "+ Neu"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle Elemente endgültig gelöscht",
@@ -899,6 +911,7 @@
     "saveItem": "Element speichern",
     "search": {
       "noResultsFoundMessage": "Keine Ergebnisse gefunden",
+      "searchEntireVault": "Durchsuche den gesamten Tresor",
       "searchHelpText": "Gib einen Suchbegriff ein. Dies kann der Name eines Dienstes, die Beschreibung oder die E-Mail-Adresse sein.",
       "searchTooShortMessage": "Bitte gib mehr Zeichen ein",
       "searchingForMessage": "Suche nach \"{{search}}\"",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Tresor erfolgreich synchronisiert",
     "vaultUpToDate": "Tresor ist auf dem neuesten Stand",
     "view": {
-      "cardSection": "Kartendaten",
       "generatedItemDescription": "Nachfolgend kannst Du die für dieses Konto generierten Zugangsdaten ansehen und kopieren. Alle E-Mails, die an die angegebene E-Mail-Adresse gesendet werden, erscheinen automatisch auf dieser Seite.",
       "itemNotFoundError": "Dieses Element existiert nicht mehr (mehr). Bitte versuchen Sie es erneut.",
-      "loginDetailsSection": "Logindaten",
       "passkeyHelpText": "Passkeys werden über die Browser‑Extension oder die mobilen Apps erstellt, wenn eine Website danach fragt. Sie können nicht manuell über die Web‑App erstellt oder bearbeitet werden. Um diesen Passkey zu entfernen, kannst Du ihn von diesem Zugang löschen. Um einen Passkey zu ersetzen oder neu zu erstellen, rufe die entsprechende Webseite auf und folge den dortigen Anweisungen.",
       "storedItemDescription": "Nachfolgend kannst Du die für dieses Konto gespeicherten Zugangsdaten ansehen und kopieren.",
       "viewItemTitle": "Element anzeigen"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Lege die Sprache fest, die bei der Erstellung neuer Identitäten verwendet wird.",
       "appLanguageDescription": "Lege die Sprache für die Anwendung fest.",
       "appLanguageTitle": "Sprache der Anwendung",
-      "autoEmailRefreshLabel": "E-Mail-Übersicht automatisch aktualisieren, wenn neue E-Mails eintreffen",
       "clipboardClearLimitationNote": "Hinweis: Das Löschen der Zwischenablage in der Web-App ist nur möglich, wenn die Registerkarte aktiv ist. Wenn die Registerkarte den Fokus verliert, wird die Zwischenablage gelöscht, wenn sie wieder in den Fokus rückt.",
       "clipboardClearSecondsDescription": "Zwischenablage nach dem Kopieren von Passwörtern oder anderen sensiblen Daten automatisch löschen.",
       "clipboardClearSecondsLabel": "Zwischenablage nach dem Kopieren automatisch löschen",
+      "dateFormatLabel": "Datumsformat",
+      "dateTimeDescription": "Wie Datum und Uhrzeit in allen AliasVault-Apps angezeigt werden.",
+      "dateTimeTitle": "Datum und Uhrzeit",
       "defaultEmailDomainDescription": "Lege die Standard-E-Mail-Domain fest, die beim Erstellen neuer Zugangsdaten verwendet wird.",
       "defaultEmailDomainDescriptionNote": "Hinweis: Die von privaten Domains empfangenen E-Mails sind Ende-zu-Ende verschlüsselt und können nur von Dir gelesen werden, während auf öffentlichen Domains erhaltene E-Mails von jedem gelesen werden können, der die empfangende E-Mail-Adresse kennt.",
       "defaultEmailDomainLabel": "Standard-E-Mail-Domain",
       "defaultEmailDomainLearnMore": "Erfahre mehr über den Unterschied",
       "emailSettingsTitle": "E-Mail-Einstellungen",
-      "pageDescription": "Allgemeine AliasVault-Einstellungen anpassen.",
-      "pageTitle": "Allgemeine Einstellungen",
       "privateDomainsDisabledLabel": "Keine privaten E-Mail-Domains konfiguriert",
       "privateDomainsLabel": "Private Domains",
-      "publicDomainsLabel": "Öffentliche Domains"
+      "publicDomainsLabel": "Öffentliche Domains",
+      "timeFormatLabel": "Zeitformat",
+      "timeZoneLabel": "Zeitzone"
     },
     "globalSettings": "Allgemeine Einstellungen",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Weiblich",
         "male": "Männlich",
+        "other": "Andere",
         "random": "Zufällig"
       },
       "languageDescription": "Lege die Sprache fest, die bei der Erstellung neuer Identitäten verwendet wird."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Tastaturkürzel",
     "language": "Sprache",
+    "languageAndRegion": "Sprache und Region",
+    "languageAndRegionDescription": "Lege die Sprache der App fest und wie Datum und Uhrzeit angezeigt werden.",
     "languageSystemMessage": "Um die App-Sprache zu ändern, stelle die bevorzugte Sprache für AliasVault in Deinen Geräteeinstellungen ein.",
     "light": "Hell",
     "lock": "Sperren",
@@ -1462,14 +1478,14 @@
         "userNotAuthenticated": "Benutzer nicht authentifiziert"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Aktueller Benutzername",
+        "description": "Ändern Deinen Benutzernamen mit dem Du Dich anmeldest.",
+        "newUsername": "Neuer Benutzername",
+        "newUsernameLogin": "Von nun an melde Dich mit Deinem neuen Benutzernamen auf jedem Gerät an.",
+        "oldUsernameFreed": "Dein alter Benutzername wird sofort verfügbar sein, sodass jeder ihn registrieren kann.",
+        "otherDevicesSignedOut": "Alle Deine anderen Geräte sind nun abgemeldet und müssen sich erneut mit Deinem neuen Benutzernamen anmelden.",
+        "title": "Benutzername ändern",
+        "usernameChanged": "Dein Benutzername wurde in {{username}} geändert."
       },
       "deleteAccount": {
         "accountDeleted": "Konto wurde erfolgreich gelöscht.",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Dein Tresor ist derzeit nur über Dein Master-Passwort zugänglich. Wir empfehlen, die Zwei-Faktor-Authentifizierung zu aktivieren, um die Sicherheit Deines Kontos zu erhöhen."
       }
     },
-    "selectLanguage": "Sprache auswählen",
     "serverConfiguration": "Serverkonfiguration",
     "serverUrl": "URL des Servers",
     "serverUrlHint": "Die Adresse deiner selbst gehosteten AliasVault Instanz",
@@ -1613,8 +1628,7 @@
     "useDefault": "Standard verwenden",
     "validation": {
       "apiUrlInvalid": "Bitte gib eine gültige API-URL ein",
-      "serverUrlInvalid": "Bitte gib eine gültige Server-URL ein",
-      "serverUrlRequired": "Server-URL ist erforderlich"
+      "serverUrlInvalid": "Bitte gib eine gültige Server-URL ein"
     },
     "vaultUnlock": "Methode zum Entsperren des Tresors",
     "vaultUnlockSettings": {
@@ -1693,9 +1707,9 @@
     "secretKey": "Secret-Key",
     "secretKeyPlaceholder": "Secret-Key manuell eintragen",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Zu einem existierenden Element hinzufügen",
+      "confirmMessage": "2FA-Code zu \"{{item}} \"hinzufügen?",
+      "intro": "Wähle das Element aus, zu dem dieser 2FA-Code gehört, oder erstelle ein neues Element dafür."
     },
     "totpInstructions": "Falls die Website für Dein Konto 2FA bereitstellt oder benötigt, kopiere den Secret-Key oder die QR-Code-URI und füge sie nachfolgend ein.",
     "viewer": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Version Deines Tresors:"
   },
   "validation": {
+    "digitCount": "Bitte gebe {{min}} zu {{max}} Ziffern ein",
+    "invalidDate": "Bitte gebe ein gültiges Datum ein ({{format}})",
     "passwordRequired": "Das Passwort ist erforderlich",
-    "required": "Dieses Feld ist ein Pflichtfeld",
-    "secretKeyRequired": "Der Geheim-Schlüssel ist erforderlich",
-    "serviceNameRequired": "Name des Dienstes ist erforderlich"
+    "required": "Dieses Feld ist ein Pflichtfeld"
   },
   "vault": {
     "checkingForVaultUpdates": "Prüfe auf Tresor-Änderungen",

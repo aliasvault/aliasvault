@@ -92,6 +92,7 @@
       "credentialsRequired": "Utilizador e senha são obrigatórios",
       "enterPassword": "Por favor insira a sua senha",
       "httpError": "Erro HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "A conexão falhou. Por favor verifique a sua conexão com a internet e tente novamente.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Falha ao transferir anexo",
     "attachments": "Anexos",
+    "automatic": "Automatic",
     "back": "Voltar",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Copiar para a área de transferência",
     "create": "Criar",
     "createAsNewItem": "Create as new item",
-    "credentials": "Credenciais",
     "customFields": "Campos Personalizados",
+    "datePlaceholder": "AAAA-MM-DD",
     "delete": "Eliminar",
     "deleteItemConfirmDescription": "Tem certeza que deseja eliminar este item?",
     "disabled": "Desativado",
@@ -298,6 +300,7 @@
     "lockVault": "Bloquear cofre",
     "loggedIn": "Logado",
     "logout": "Sair",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Nunca",
     "next": "Avançar",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Nome do Serviço",
     "settings": "Configurações",
     "share": "Share",
     "show": "Mostrar",
@@ -455,29 +457,30 @@
     "toColumn": "Para"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Data de Nascimento",
-      "first_name": "Primeiro Nome",
-      "gender": "Género",
-      "last_name": "Apelido"
-    },
-    "card": {
-      "cardholder_name": "Nome do Titular do Cartão",
-      "cvv": "CVV",
-      "expiry_month": "Mês de Expiração",
-      "expiry_year": "Ano de Expiração",
-      "number": "Número do Cartão",
-      "pin": "Senha"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Senha",
-      "url": "URL do Website",
-      "username": "Utilizador"
-    },
-    "notes": {
-      "content": "Notas"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Data de Nascimento",
+    "cardNumber": "Número do Cartão",
+    "cardholderName": "Nome do Titular do Cartão",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Mês de Expiração",
+    "expiryYear": "Ano de Expiração",
+    "firstName": "Primeiro Nome",
+    "gender": "Género",
+    "lastName": "Apelido",
+    "middleName": "Middle Name",
+    "notes": "Notas",
+    "password": "Senha",
+    "phone": "Telefone",
+    "pin": "Senha",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Utilizador",
+    "websiteUrl": "URL do Website"
   },
   "importExport": {
     "exportAvexButton": "Exportar cofre criptografado (.avex)",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "Falha ao descodificar o arquivo. Por favor, confirme que o arquivo não está corrompido e tente novamente.",
       "decryptionPasswordHint": "Esta é a senha que configurou ao criar esta exportação criptografada (arquivo .avex), não a senha mestra do cofre.",
       "decryptionPasswordLabel": "Senha de Descodificação",
-      "duplicateCredentialsWarning": "{{count}} credencial(is) duplicada(s) foram encontradas e não serão importadas.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Este arquivo está criptografado. Por favor, insira a senha que utilizou ao criar a exportação.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Extrair ícones de favorito dos serviços com URLs",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "Importar pastas",
       "importFromServiceTitle": "Importar de {{service}}",
       "importPartialFailureWarning": "{{count}} item(ns) não foram processados e serão pulados.",
-      "importSuccessMessage": "{{count}} credenciais importadas com sucesso.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... e mais {{count}} credenciais",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Sem logo",
-      "noNewCredentials": "Nenhuma credencial foi encontrada para importar.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Verifique se as seguintes credenciais encontradas parecem corretas antes de continuar:",
       "savingCredentials": "Salvando credenciais para o cofre... {{current}} / {{total}}",
       "serviceColumn": "Serviço",
@@ -602,9 +605,13 @@
     "addCustomField": "Adicionar Campo Personalizado",
     "addField": "Adicionar Campo",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Cartão de Crédito"
     },
     "deleteCustomField": "Delete custom field",
@@ -624,13 +631,26 @@
       "textArea": "Área de Texto",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Login"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Nota"
     },
-    "secureNote": "Nota Segura",
     "typeLabel": "Tipo do Item"
   },
   "items": {
@@ -643,7 +663,6 @@
       "passkeyWillBeDeleted": "Este passkey será eliminada quando guardar este item.",
       "removeField": "Remover campo",
       "savingVaultMessage": "A salvar cofre...",
-      "serviceNamePlaceholder": "Ex.: Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Evitar caracteres ambíguos (o, 0, etc.)",
     "avoidAmbiguousChars": "Evitar Caracteres Ambíguos",
-    "birthDatePlaceholder": "AAAA-MM-DD",
     "capitalization": "Capitalization",
     "cardInformation": "Informações do Cartão",
     "changePasswordComplexity": "Alterar complexidade de senha",
@@ -759,7 +777,6 @@
       "folder": "Pasta",
       "folderName": "Nome da Pasta",
       "folderNamePlaceholder": "ex.: Trabalho, Pessoal",
-      "folderNameRequired": "Nome da pasta é obrigatório",
       "modal": {
         "folderNamePlaceholder": "Insira o nome da pasta"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Erro ao criar um item. Por favor, tente novamente (mais tarde), ou saia e entre novamente.",
       "createNewAliasTitle": "Criar Novo Alias",
-      "createNewCreditCardTitle": "Criar Novo Cartão",
       "createNewLoginTitle": "Criar Novo Login",
       "createNewNoteTitle": "Criar Nova Nota",
       "creatingNewAliasMessage": "Criando novo alias...",
-      "namePlaceholderCard": "Ex.: Mastercard",
-      "namePlaceholderNote": "Ex.: Detalhes do Passaporte",
-      "newAliasButtonText": "+ Novo",
-      "typeCard": "Cartão",
-      "typeLogin": "Login"
+      "newAliasButtonText": "+ Novo"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Todos os itens foram permanentemente eliminados",
@@ -899,6 +911,7 @@
     "saveItem": "Guardar Item",
     "search": {
       "noResultsFoundMessage": "Nenhum resultado encontrado",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Insira um termo para pesquisar, que pode ser o nome do serviço, descrição ou endereço de e-mail.",
       "searchTooShortMessage": "Por favor, insira mais caracteres",
       "searchingForMessage": "A pesquisar por \"{{search}}\"",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Cofre sincronizado com sucesso",
     "vaultUpToDate": "Cofre está atualizado",
     "view": {
-      "cardSection": "Detalhes do Cartão",
       "generatedItemDescription": "Abaixo, pode ver e copiar os detalhes gerados para este item. Todos os e-mails enviados para o endereço mostrado aparecerá automaticamente nesta página.",
       "itemNotFoundError": "Este item não existe (mais). Por favor, tente novamente.",
-      "loginDetailsSection": "Detalhes de login",
       "passkeyHelpText": "Passkeys são criadas através da extensão do navegador ou aplicações  móveis quando solicitado por um website. Eles não podem ser editados ou criados manualmente pela aplicação web. Para remover este passkey, utilize o botão de eliminar abaixo. Para trocar ou criar um novo passkey, visite o website e siga as instruções.",
       "storedItemDescription": "Abaixo você pode visualizar e copiar os dados de login para este item.",
       "viewItemTitle": "Visualizar item"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Configure o idioma padrão que será utilizado ao gerar novas identidades.",
       "appLanguageDescription": "Configure o idioma da interface da aplicação.",
       "appLanguageTitle": "Idioma da Aplicação",
-      "autoEmailRefreshLabel": "Atualização automática de conteúdo de e-mails quando novos e-mails chegarem",
       "clipboardClearLimitationNote": "Nota: limpar a área de transferência nas aplicações web é possível apenas quando o separador estiver ativo. Se o separador não estiver ativo a área de transferência será limpa quando voltar a estar ativa.",
       "clipboardClearSecondsDescription": "Limpar conteúdo da área de transferência automaticamente após copiar senhas ou outros dados sensíveis.",
       "clipboardClearSecondsLabel": "Limpar área de transferência automaticamente após copiar",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Configure o domínio de e-mail que será utilizado ao criar novas credenciais.",
       "defaultEmailDomainDescriptionNote": "Nota: E-mails recebidos em domínios privados são criptografados de ponta a ponta, e só podem ser lidos por você, enquanto e-mails recebidos em domínios públicos podem ser lidos por qualquer um que saiba o endereço de e-mail.",
       "defaultEmailDomainLabel": "Domínio de e-mail padrão",
       "defaultEmailDomainLearnMore": "Saiba mais sobre as diferenças",
       "emailSettingsTitle": "Configurações de E-mail",
-      "pageDescription": "Configure as configurações gerais do AliasVault.",
-      "pageTitle": "Configurações gerais",
       "privateDomainsDisabledLabel": "Nenhum domínio privado de e-mail configurado",
       "privateDomainsLabel": "Domínios Privados",
-      "publicDomainsLabel": "Domínios Públicos"
+      "publicDomainsLabel": "Domínios Públicos",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Configurações Gerais",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Feminino",
         "male": "Masculino",
+        "other": "Other",
         "random": "Aleatório"
       },
       "languageDescription": "Defina o idioma que será utilizado ao gerar novas identidades."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Atalhos do Teclado",
     "language": "Idioma",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Para mudar o idioma da aplicação, configure o idioma preferido para o AliasVault nas configurações do seu dispositivo.",
     "light": "Claro",
     "lock": "Bloquear",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Selecionar Idioma",
     "serverConfiguration": "Configurações do Servidor",
     "serverUrl": "URL do servidor",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
@@ -1613,8 +1628,7 @@
     "useDefault": "Utilizar padrão",
     "validation": {
       "apiUrlInvalid": "Por favor, insira um URL de API válido",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Método de Desbloqueio do Cofre",
     "vaultUnlockSettings": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Versão do seu cofre:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Senha é obrigatória",
-    "required": "Este campo é obrigatório",
-    "secretKeyRequired": "Chave secreta é obrigatória",
-    "serviceNameRequired": "Nome do serviço é obrigatório"
+    "required": "Este campo é obrigatório"
   },
   "vault": {
     "checkingForVaultUpdates": "A verificar atualizações do cofre",

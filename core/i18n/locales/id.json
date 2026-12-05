@@ -92,6 +92,7 @@
       "credentialsRequired": "Nama Pengguna dan Kata Sandi diperlukan",
       "enterPassword": "Silakan masukkan kata sandi Anda",
       "httpError": "Kesalahan HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Permintaan jaringan gagal. Silakan periksa koneksi internet Anda dan coba lagi.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Gagal mengunduh lampiran",
     "attachments": "Lampiran",
+    "automatic": "Automatic",
     "back": "Kembali",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Salin ke papan klip",
     "create": "Buat",
     "createAsNewItem": "Create as new item",
-    "credentials": "Kredensial",
     "customFields": "Kolom khusus",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "Hapus",
     "deleteItemConfirmDescription": "Apakah Anda yakin Anda ingin menghapus item ini?",
     "disabled": "Dinonaktifkan",
@@ -298,6 +300,7 @@
     "lockVault": "Kunci brankas",
     "loggedIn": "Sudah masuk",
     "logout": "Keluar",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Jangan pernah",
     "next": "Berikutnya",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Nama Layanan",
     "settings": "Pengaturan",
     "share": "Share",
     "show": "Tampilkan",
@@ -455,29 +457,30 @@
     "toColumn": "Kepada"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Tanggal Lahir",
-      "first_name": "Nama Depan",
-      "gender": "Jenis kelamin",
-      "last_name": "Nama Belakang"
-    },
-    "card": {
-      "cardholder_name": "Nama Pemilik Kartu",
-      "cvv": "CVV",
-      "expiry_month": "Bulan Kedaluwarsa",
-      "expiry_year": "Tahun Kedaluwarsa",
-      "number": "Nomor kartu",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Email",
-      "password": "Kata sandi",
-      "url": "URL situs web",
-      "username": "Nama Pengguna"
-    },
-    "notes": {
-      "content": "Catatan"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Tanggal Lahir",
+    "cardNumber": "Nomor kartu",
+    "cardholderName": "Nama Pemilik Kartu",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "Email",
+    "expiryMonth": "Bulan Kedaluwarsa",
+    "expiryYear": "Tahun Kedaluwarsa",
+    "firstName": "Nama Depan",
+    "gender": "Jenis kelamin",
+    "lastName": "Nama Belakang",
+    "middleName": "Middle Name",
+    "notes": "Catatan",
+    "password": "Kata sandi",
+    "phone": "Telepon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Nama Pengguna",
+    "websiteUrl": "URL situs web"
   },
   "importExport": {
     "exportAvexButton": "Ekspor brankas yang terenkripsi (.avux)",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "Gagal mendekripsi berkas. Silakan periksa apakah berkas tersebut tidak rusak, lalu coba lagi.",
       "decryptionPasswordHint": "Ini adalah kata sandi yang Anda tetapkan saat membuat ekspor terenkripsi (berkas .avex), bukan kata sandi utama brankas Anda.",
       "decryptionPasswordLabel": "Kata Sandi Dekripsi",
-      "duplicateCredentialsWarning": "{{count}} kredensial duplikat telah ditemukan dan tidak akan diimpor.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Berkas ini telah dienkripsi. Silakan masukkan kata sandi yang Anda gunakan saat membuat ekspor tersebut.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Ekstrak favicon untuk layanan yang memiliki URL",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "Impor folder",
       "importFromServiceTitle": "Impor dari {{service}}",
       "importPartialFailureWarning": "{{count}} item tidak dapat diproses dan akan dilewati.",
-      "importSuccessMessage": "Kredensial {{count}} telah berhasil diimpor.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... dan {{count}} kredensial lainnya",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Tidak ada logo",
-      "noNewCredentials": "Tidak ditemukan kredensial baru yang dapat diimpor.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Pastikan kredensial yang terdeteksi berikut ini sudah benar sebelum melanjutkan:",
       "savingCredentials": "Menyimpan kredensial ke vault... {{current}} / {{total}}",
       "serviceColumn": "Layanan",
@@ -602,9 +605,13 @@
     "addCustomField": "Tambah Kolom Khusus",
     "addField": "Tambah kolom",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Add new credit card",
+      "description": "Card number, expiry date and security code.",
       "title": "Kartu kredit"
     },
     "deleteCustomField": "Hapus kolom kustom",
@@ -624,13 +631,26 @@
       "textArea": "Area teks",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Masuk"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Catatan"
     },
-    "secureNote": "Catatan Aman",
     "typeLabel": "Tipe Item"
   },
   "items": {
@@ -643,7 +663,6 @@
       "passkeyWillBeDeleted": "Kunci akses ini akan dihapus saat Anda menyimpan item ini.",
       "removeField": "Hapus kolom",
       "savingVaultMessage": "Menyimpan brankas...",
-      "serviceNamePlaceholder": "Misalnya, Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Hindari karakter yang ambigu (o, 0, dll.)",
     "avoidAmbiguousChars": "Hindari Karakter Ambigu",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "Kapitalisasi",
     "cardInformation": "Informasi kartu",
     "changePasswordComplexity": "Ubah kompleksitas kata sandi",
@@ -759,7 +777,6 @@
       "folder": "Folder",
       "folderName": "Nama Folder",
       "folderNamePlaceholder": "e.g., Kerja, Personal",
-      "folderNameRequired": "Nama Folder diperlukan",
       "modal": {
         "folderNamePlaceholder": "Masukkan nama folder"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Terjadi kesalahan saat membuat item baru. Silakan coba lagi (nanti) atau keluar dan masuk kembali.",
       "createNewAliasTitle": "Buat Alias Baru",
-      "createNewCreditCardTitle": "Buat Kartu baru",
       "createNewLoginTitle": "Buat Login Baru",
       "createNewNoteTitle": "Buat Catatan baru",
       "creatingNewAliasMessage": "Buat alias baru...",
-      "namePlaceholderCard": "Misalnya, Mastercard",
-      "namePlaceholderNote": "Misalnya, Passport Details",
-      "newAliasButtonText": "+ Baru",
-      "typeCard": "Kartu",
-      "typeLogin": "Masuk"
+      "newAliasButtonText": "+ Baru"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Semua item dihapus secara permanen",
@@ -899,6 +911,7 @@
     "saveItem": "Simpan Item",
     "search": {
       "noResultsFoundMessage": "Tidak ada yang ditemukan",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Ketik istilah yang ingin Anda cari; bisa berupa nama layanan, deskripsi, atau alamat email.",
       "searchTooShortMessage": "Silakan ketik lebih banyak karakter",
       "searchingForMessage": "Mencari “{{search}}”",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Brankas berhasil tersinkronisasi",
     "vaultUpToDate": "Brankas sudah diperbarui",
     "view": {
-      "cardSection": "Rincian kartu",
       "generatedItemDescription": "Di bawah ini Anda dapat melihat dan menyalin rincian yang telah dihasilkan untuk item ini. Setiap email yang dikirim ke alamat yang tertera akan secara otomatis muncul di halaman ini.",
       "itemNotFoundError": "Barang ini tidak ada (lagi). Silakan coba lagi.",
-      "loginDetailsSection": "Rincian Login",
       "passkeyHelpText": "Kunci akses dibuat melalui ekstensi browser atau aplikasi seluler saat diminta oleh sebuah situs web. Kunci akses tersebut tidak dapat diedit atau dibuat secara manual melalui aplikasi web. Untuk menghapus kunci akses ini, edit entri ini dan hapus kunci aksesnya. Untuk mengganti atau membuat kunci akses baru, kunjungi situs web tersebut dan ikuti petunjuk yang diberikan.",
       "storedItemDescription": "Di bawah ini, Anda dapat melihat dan menyalin detail login yang tersimpan untuk item ini.",
       "viewItemTitle": "Lihat item"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Tentukan bahasa default yang akan digunakan saat membuat identitas baru.",
       "appLanguageDescription": "Tentukan bahasa untuk antarmuka aplikasi.",
       "appLanguageTitle": "Bahasa Aplikasi",
-      "autoEmailRefreshLabel": "Perbarui konten email secara otomatis saat ada email baru yang masuk",
       "clipboardClearLimitationNote": "Catatan: Mengosongkan clipboard di aplikasi web hanya dapat dilakukan saat tab tersebut aktif. Jika tab kehilangan fokus, clipboard akan dikosongkan saat tab tersebut kembali menjadi fokus.",
       "clipboardClearSecondsDescription": "Hapus isi clipboard secara otomatis setelah menyalin kata sandi atau data sensitif lainnya.",
       "clipboardClearSecondsLabel": "Hapus isi papan klip secara otomatis setelah menyalin",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Tentukan domain email default yang akan digunakan saat membuat kredensial baru.",
       "defaultEmailDomainDescriptionNote": "Catatan: Email yang diterima di domain pribadi dienkripsi dari ujung ke ujung dan hanya dapat dibaca oleh Anda, sedangkan email yang diterima di domain publik dapat dibaca oleh siapa saja yang mengetahui alamat email penerima.",
       "defaultEmailDomainLabel": "Domain Email Default",
       "defaultEmailDomainLearnMore": "Pelajari lebih lanjut tentang perbedaannya",
       "emailSettingsTitle": "Pengaturan Email",
-      "pageDescription": "Konfigurasikan pengaturan umum AliasVault.",
-      "pageTitle": "Pengaturan umum",
       "privateDomainsDisabledLabel": "Belum ada domain email pribadi yang dikonfigurasi",
       "privateDomainsLabel": "Domain Pribadi",
-      "publicDomainsLabel": "Domain publik"
+      "publicDomainsLabel": "Domain publik",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Pengaturan Global",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Perempuan",
         "male": "Laki-laki",
+        "other": "Other",
         "random": "Acak"
       },
       "languageDescription": "Tentukan bahasa yang akan digunakan saat membuat identitas baru."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Pintasan Keyboard",
     "language": "Bahasa",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Untuk mengubah bahasa aplikasi, atur bahasa pilihan untuk AliasVault di pengaturan perangkat Anda.",
     "light": "Terang",
     "lock": "Kunci",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Pilih Bahasa",
     "serverConfiguration": "Konfigurasi Server",
     "serverUrl": "URL Server",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
@@ -1613,8 +1628,7 @@
     "useDefault": "Gunakan default",
     "validation": {
       "apiUrlInvalid": "Silakan masukkan URL API yang valid",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Metode buka Vault",
     "vaultUnlockSettings": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Versi brankas Anda:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Kata sandi diperlukan",
-    "required": "Bagian ini perlu diisi",
-    "secretKeyRequired": "Kunci Rahasia diperlukan",
-    "serviceNameRequired": "Nama layanan diperlukan"
+    "required": "Bagian ini perlu diisi"
   },
   "vault": {
     "checkingForVaultUpdates": "Memeriksa pembaruan brankas",

@@ -92,6 +92,7 @@
       "credentialsRequired": "Tá ainm úsáideora agus pasfhocal ag teastáil",
       "enterPassword": "Cuir isteach do phasfhocal le do thoil",
       "httpError": "Earráid HTTP: {{status}}",
+      "httpsRequired": "Caithfidh URL an fhreastalaí tosú le https://. Ní thacaítear le naisc neamhshláana http://.",
       "networkError": "Theip ar an iarratas líonra. Seiceáil do nasc idirlín agus déan iarracht eile.",
       "selfHostedServerUnreachable": "Níorbh fhéidir teagmháil a dhéanamh le do fhreastalaí AliasVault ag {{apiUrl}}. Deimhnigh, le do thoil, go bhfuil URL an fhreastalaí ceart, go bhfuil an freastalaí inrochtana, agus go bhfuil a theastas SSL bailí.",
       "serverCertificateNotTrusted": "Níorbh fhéidir nasc slán a bhunú le freastalaí AliasVault: tá a dheimhniú SSL neamhbhailí nó níl muinín ag an ngléas seo as. Má úsáideann do fhreastalaí deimhniú atá sínithe ag an bhfreastalaí féin, suiteáil an deimhniú sin ar an ngléas seo ar dtús agus tabhair muinín dó."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Theip ar an gceangaltán a íoslódáil",
     "attachments": "Ceangaltáin",
+    "automatic": "Uathoibríoch",
     "back": "Ar ais",
     "backspace": "Cúlspás",
     "beforeYouContinue": "Sula leanann tú ar aghaidh:",
@@ -227,9 +229,9 @@
     "copiedShort": "Cóipeáilte!",
     "copyToClipboard": "Cóipeáil chuig an ghearrthaisce",
     "create": "Cruthaigh",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Dintiúir",
+    "createAsNewItem": "Cruthaigh mar mhír nua",
     "customFields": "Réimsí Saincheaptha",
+    "datePlaceholder": "BBBB-MM-LL",
     "delete": "Scrios",
     "deleteItemConfirmDescription": "An bhfuil tú cinnte gur mian leat an mhír seo a scriosadh?",
     "disabled": "Díchumasaithe",
@@ -298,6 +300,7 @@
     "lockVault": "Glasáil cruinneachán",
     "loggedIn": "Logáilte isteach",
     "logout": "Logáil Amach",
+    "more": "Tuilleadh",
     "moreOptions": "Tuilleadh roghanna",
     "never": "Choíche",
     "next": "Ar Aghaidh",
@@ -338,7 +341,6 @@
       "enable": "Cumasaigh roghnú",
       "selectAll": "Roghnaigh gach rud"
     },
-    "serviceName": "Ainm na Seirbhíse",
     "settings": "Socruithe",
     "share": "Comhroinn",
     "show": "Taispeáin",
@@ -396,7 +398,7 @@
     "savePrompt": {
       "neverForThisSite": "Choíche don suíomh seo",
       "title": "Sábháil chuig AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Nuashonraigh an focal faire in AliasVault?"
     },
     "vaultLocked": "Tá AliasVault faoi ghlas.",
     "vaultUpgradeRequired": "Tá uasghrádú ar an cruinneachán ag teastáil."
@@ -455,29 +457,30 @@
     "toColumn": "Chuig"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Dáta Breithe",
-      "first_name": "Céad Ainm",
-      "gender": "Inscne",
-      "last_name": "Sloinne"
-    },
-    "card": {
-      "cardholder_name": "Ainm Shealbhóir Cárta",
-      "cvv": "CVV",
-      "expiry_month": "Mí Éaga",
-      "expiry_year": "Bliain Éaga",
-      "number": "Uimhir Cárta",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "Ríomhphost",
-      "password": "Pasfhocal",
-      "url": "URL an tsuímh ghréasáin",
-      "username": "Ainm úsáideora"
-    },
-    "notes": {
-      "content": "Nótaí"
-    }
+    "addressLine2": "Líne Seoladh 2",
+    "birthDate": "Dáta Breithe",
+    "cardNumber": "Uimhir Cárta",
+    "cardholderName": "Ainm Shealbhóir Cárta",
+    "city": "Cathair",
+    "company": "Comhlacht",
+    "country": "Tír",
+    "cvv": "CVV",
+    "email": "Ríomhphost",
+    "expiryMonth": "Mí Éaga",
+    "expiryYear": "Bliain Éaga",
+    "firstName": "Céad Ainm",
+    "gender": "Inscne",
+    "lastName": "Sloinne",
+    "middleName": "Ainm Láir",
+    "notes": "Nótaí",
+    "password": "Pasfhocal",
+    "phone": "Fón",
+    "pin": "UAP",
+    "postalCode": "Cód Poist",
+    "state": "Stát",
+    "streetAddress": "Seoladh Sráide",
+    "username": "Ainm úsáideora",
+    "websiteUrl": "URL an tsuímh ghréasáin"
   },
   "importExport": {
     "exportAvexButton": "Easpórtáil cruinneachán criptithe (.avex)",
@@ -516,7 +519,7 @@
       "decryptionErrorGeneric": "Theip ar an gcomhad a dhíchriptiú. Seiceáil le do thoil nach bhfuil an comhad truaillithe agus déan iarracht arís.",
       "decryptionPasswordHint": "Seo an focal faire a shocraigh tú agus an t-easpórtáil chriptithe (comhad .avex) á cruthú agat, ní do phríomhfhocal faire cruinneacháin.",
       "decryptionPasswordLabel": "Pasfhocal Díchriptithe",
-      "duplicateCredentialsWarning": "Fuarthas {{count}} dintiúir(í) dhúblacha agus ní dhéanfar iad a allmhairiú.",
+      "duplicateCredentialsWarning": "Aimsíodh {{count}} mír dhúblach; ní allmhaireofar iad.",
       "encryptedFilePasswordPrompt": "Tá an comhad seo criptithe. Cuir isteach an focal faire a d'úsáid tú agus an t-easpórtáil á cruthú agat.",
       "existingItemsUpdateInfo": "Déanfar {{count}} mír atá ann cheana a nuashonrú le sonraí nua.",
       "extractFaviconsLabel": "Bain deilbhíní favic do sheirbhísí le URLanna",
@@ -534,11 +537,11 @@
       "importFoldersLabel": "Iompórtáil fillteáin",
       "importFromServiceTitle": "Iompórtáil ó {{service}}",
       "importPartialFailureWarning": "Níorbh fhéidir {{count}} mír(eanna) a pharsáil agus scipeálfar iad.",
-      "importSuccessMessage": "Dintiúir {{count}} allmhairithe go rathúil.",
+      "importSuccessMessage": "Iompórtáladh {{count}} mír go rathúil.",
       "moreCredentials": "... agus {{count}} dintiúir eile",
       "newItemsImportInfo": "Iompórtálfar {{count}} mír nua.",
       "noLogoText": "Gan lógó",
-      "noNewCredentials": "Ní bhfuarthas aon dintiúir nua le hallmhairiú.",
+      "noNewCredentials": "Níor aimsíodh aon mhíreanna nua le hiompórtáil.",
       "previewInstructions": "Seiceáil an bhfuil cuma cheart ar na dintiúir braite seo a leanas sula leanann tú ar aghaidh:",
       "savingCredentials": "Sábháil dintiúir chuig an cruinneachán... {{current}} / {{total}}",
       "serviceColumn": "Service",
@@ -602,9 +605,13 @@
     "addCustomField": "Cuir Réimse Saincheaptha leis",
     "addField": "Cuir Réimse leis",
     "alias": {
+      "addNew": "Cuir ailias nua leis",
+      "description": "Logáil isteach le hainm agus seoladh ríomhphoist a gineadh.",
       "title": "Alias"
     },
     "creditCard": {
+      "addNew": "Cuir cárta creidmheasa nua leis",
+      "description": "Uimhir an chárta, dáta éaga agus cód slándála.",
       "title": "Cárta Creidmheasa"
     },
     "deleteCustomField": "Scrios réimse saincheaptha",
@@ -624,13 +631,26 @@
       "textArea": "Limistéar Téacs",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Cuir céannacht nua leis",
+      "description": "Ainm, seoladh agus sonraí teagmhála duit féin nó do do theaghlach.",
+      "sections": {
+        "address": "Seoladh",
+        "contact": "Teagmháil",
+        "personal": "Pearsanta"
+      },
+      "title": "Aitheantas"
+    },
     "login": {
+      "addNew": "Cuir logáil isteach nua leis",
+      "description": "Ainm úsáideora agus pasfhocal le haghaidh suíomh gréasáin nó aip.",
       "title": "Logáil Isteach"
     },
     "note": {
+      "addNew": "Cuir nóta nua leis",
+      "description": "Téacs tábhachtach nó rúnda, ar nós cóid aisghabhála nó cóid PIN.",
       "title": "Nóta"
     },
-    "secureNote": "Nóta Slán",
     "typeLabel": "Cineál Mír"
   },
   "items": {
@@ -643,9 +663,8 @@
       "passkeyWillBeDeleted": "Scriosfar an eochair phas seo nuair a shábhálfaidh tú an mhír seo.",
       "removeField": "Bain réimse",
       "savingVaultMessage": "Ag sábháil an cruinneachán...",
-      "serviceNamePlaceholder": "M.sh. Facebook",
-      "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
-      "typeChangeRemovesFieldsTitle": "Fields will be removed"
+      "typeChangeRemovesFields": "Má athraítear an cineál míre, baintear na nithe seo a leanas den mhír seo: {{fields}}",
+      "typeChangeRemovesFieldsTitle": "Bainfear réimsí amach"
     },
     "addFieldMenu": {
       "defaultFieldLabel": "Réimse {{number}}"
@@ -676,7 +695,6 @@
     },
     "avoidAmbiguousCharacters": "Seachain carachtair débhríoch (o, 0, srl.)",
     "avoidAmbiguousChars": "Seachain Carachtair Débhríocha",
-    "birthDatePlaceholder": "BBBB-MM-LL",
     "capitalization": "Caipitliú",
     "cardInformation": "Eolas Cárta",
     "changePasswordComplexity": "Athrú ar chastacht pasfhocal",
@@ -759,7 +777,6 @@
       "folder": "Fillteán",
       "folderName": "Ainm an Fhillteáin",
       "folderNamePlaceholder": "m.sh., Obair, Pearsanta",
-      "folderNameRequired": "Tá ainm fillteáin ag teastáil",
       "modal": {
         "folderNamePlaceholder": "Cuir isteach ainm an fhillteáin"
       },
@@ -866,15 +883,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Earráid ag cruthú míre nua. Déan iarracht arís (níos déanaí) nó logáil amach agus isteach arís.",
       "createNewAliasTitle": "Cruthaigh Leasainm Nua",
-      "createNewCreditCardTitle": "Cruthaigh Cárta Nua",
       "createNewLoginTitle": "Cruthaigh Logáil Isteach Nua",
       "createNewNoteTitle": "Cruthaigh Nóta Nua",
       "creatingNewAliasMessage": "Ag cruthú leasainm nua...",
-      "namePlaceholderCard": "M.sh. Mastercard",
-      "namePlaceholderNote": "M.sh. Sonraí Pas",
-      "newAliasButtonText": "+ Nua",
-      "typeCard": "Cárta",
-      "typeLogin": "Logáil Isteach"
+      "newAliasButtonText": "+ Nua"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Gach earra scriosta go buan",
@@ -899,6 +911,7 @@
     "saveItem": "Sábháil Mír",
     "search": {
       "noResultsFoundMessage": "Níor aimsíodh aon torthaí",
+      "searchEntireVault": "Cuardaigh an cruinneachán ar fad",
       "searchHelpText": "Clóscríobh téarma le cuardach, d'fhéadfadh ainm na seirbhíse, cur síos nó seoladh ríomhphoist a bheith i gceist leis seo.",
       "searchTooShortMessage": "Clóscríobh níos mó carachtair le do thoil",
       "searchingForMessage": "Ag cuardach \"{{search}}\"",
@@ -983,10 +996,8 @@
     "vaultSyncedSuccessfully": "Sioncronaíodh an cruinneachán go rathúil",
     "vaultUpToDate": "Tá an cruinneachán cothrom le dáta",
     "view": {
-      "cardSection": "Sonraí Cárta",
       "generatedItemDescription": "Thíos is féidir leat na sonraí a ghintear don mhír seo a fheiceáil agus a chóipeáil. Aon ríomhphoist a sheoltar chuig an seoladh a thaispeántar, beidh siad le feiceáil go huathoibríoch ar an leathanach seo.",
       "itemNotFoundError": "Níl an mhír seo ann (a thuilleadh). Déan iarracht arís.",
-      "loginDetailsSection": "Sonraí logála isteach",
       "passkeyHelpText": "Cruthaítear pasfhocail tríd an síneadh brabhsálaí nó aipeanna soghluaiste nuair a iarrann suíomh Gréasáin ort iad a dhéanamh. Ní féidir iad a chur in eagar de láimh ná a chruthú tríd an aip ghréasáin. Chun an pasfhocail seo a bhaint, cuir an mhír seo in eagar agus scrios an pasfhocail. Chun pasfhocail nua a athsholáthar nó a chruthú, tabhair cuairt ar an suíomh Gréasáin agus lean a leideanna.",
       "storedItemDescription": "Thíos is féidir leat na sonraí logála isteach stóráilte don mhír seo a fheiceáil agus a chóipeáil.",
       "viewItemTitle": "Féach ar an mír"
@@ -1293,20 +1304,22 @@
       "aliasGenerationLanguageDescription": "Socraigh an teanga réamhshocraithe a úsáidfear agus féiniúlachtaí nua á nginiúint.",
       "appLanguageDescription": "Socraigh an teanga le haghaidh comhéadan an fheidhmchláir.",
       "appLanguageTitle": "Teanga Feidhmchláir",
-      "autoEmailRefreshLabel": "Athnuachan uathoibríoch ar ábhar ríomhphoist nuair a thagann cinn nua",
       "clipboardClearLimitationNote": "Tabhair faoi deara: ní féidir an gearrthaisce a ghlanadh san aip gréasáin ach amháin nuair a bhíonn an cluaisín gníomhach. Má chailleann an cluaisín fócas, déanfar an gearrthaisce a ghlanadh nuair a thagann sé ar ais i bhfócas.",
       "clipboardClearSecondsDescription": "Glan go huathoibríoch inneachar na gearrthaisce tar éis pasfhocail nó sonraí íogaire eile a chóipeáil.",
       "clipboardClearSecondsLabel": "Glan go huathoibríoch tar éis é a chóipeáil",
+      "dateFormatLabel": "Formáid dáta",
+      "dateTimeDescription": "An chaoi a dtaispeántar dátaí agus amanna i ngach aip AliasVault.",
+      "dateTimeTitle": "Dáta agus am",
       "defaultEmailDomainDescription": "Socraigh an fearann ​​ríomhphoist réamhshocraithe a úsáidfear agus dintiúir nua á gcruthú.",
       "defaultEmailDomainDescriptionNote": "Nóta: Tá ríomhphoist a fhaightear ar fhearainn phríobháideacha criptithe ó cheann ceann agus ní féidir ach leatsa iad a léamh, ach is féidir le duine ar bith a bhfuil a fhios aige cé hé an seoladh ríomhphoist a fhaigheann iad ríomhphoist a léamh.",
       "defaultEmailDomainLabel": "Fearann ​​ríomhphoist réamhshocraithe",
       "defaultEmailDomainLearnMore": "Foghlaim tuilleadh faoin difríocht",
       "emailSettingsTitle": "Socruithe Ríomhphoist",
-      "pageDescription": "Cumraigh socruithe ginearálta AliasVault.",
-      "pageTitle": "Socruithe ginearálta",
       "privateDomainsDisabledLabel": "Níl aon fhearainn ríomhphoist phríobháideacha cumraithe",
       "privateDomainsLabel": "Fearainn Phríobháideacha",
-      "publicDomainsLabel": "Fearainn Phoiblí"
+      "publicDomainsLabel": "Fearainn Phoiblí",
+      "timeFormatLabel": "Formáid ama",
+      "timeZoneLabel": "Crios ama"
     },
     "globalSettings": "Socruithe Domhanda",
     "groups": {
@@ -1326,6 +1339,7 @@
       "genderOptions": {
         "female": "Baineann",
         "male": "Fireann",
+        "other": "Eile",
         "random": "Randamach"
       },
       "languageDescription": "Socraigh an teanga a úsáidfear agus céannachtaí nua á nginiúint."
@@ -1346,6 +1360,8 @@
     },
     "keyboardShortcuts": "Aicearraí Méarchláir",
     "language": "Teanga",
+    "languageAndRegion": "Teanga agus réigiún",
+    "languageAndRegionDescription": "Socraigh teanga an aip agus an chaoi a dtaispeántar dátaí agus amanna.",
     "languageSystemMessage": "Chun teanga an aip a athrú, cumraigh an teanga is fearr leat do AliasVault i socruithe do ghléis.",
     "light": "Solas",
     "lock": "Glasáil",
@@ -1552,7 +1568,6 @@
         "notEnabledWarning": "Ní féidir rochtain a fháil ar do chiste faoi láthair ach amháin trí do phríomhfhocal faire a úsáid. Molaimid duit fíordheimhniú dhá fhachtóir a chumasú chun slándáil do chuntais a fheabhsú."
       }
     },
-    "selectLanguage": "Roghnaigh Teanga",
     "serverConfiguration": "Cumraíocht Freastalaí",
     "serverUrl": "URL an fhreastalaí",
     "serverUrlHint": "Seoladh do shampla AliasVault atá á óstáil agat féin",
@@ -1613,8 +1628,7 @@
     "useDefault": "Úsáid réamhshocraithe",
     "validation": {
       "apiUrlInvalid": "Cuir isteach URL bailí API",
-      "serverUrlInvalid": "Cuir isteach URL freastalaí bailí, le do thoil",
-      "serverUrlRequired": "Tá URL an fhreastalaí ag teastáil"
+      "serverUrlInvalid": "Cuir isteach URL freastalaí bailí, le do thoil"
     },
     "vaultUnlock": "Modh Díghlasála Cruinneachán",
     "vaultUnlockSettings": {
@@ -1693,9 +1707,9 @@
     "secretKey": "Eochair Rúnda",
     "secretKeyPlaceholder": "Cuir isteach eochair rúnda (iontráil láimhe)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Cuir le mír atá ann cheana",
+      "confirmMessage": "Cuir an cód 2FA le \"{{item}}\"?",
+      "intro": "Roghnaigh an mhír a bhaineann leis an gcód 2FA seo, nó cruthaigh mír nua dó."
     },
     "totpInstructions": "Má thairgeann an suíomh Gréasáin 2FA do do chuntas nó má éilíonn sé é, cóipeáil an eochair rúnda nó an cód QR URI agus greamaigh thíos é.",
     "viewer": {
@@ -1737,10 +1751,10 @@
     "yourVault": "Do leagan cruinneachán:"
   },
   "validation": {
+    "digitCount": "Cuir isteach idir {{min}} agus {{max}} digit",
+    "invalidDate": "Cuir isteach dáta bailí, le do thoil ({{format}})",
     "passwordRequired": "Tá pasfhocal ag teastáil",
-    "required": "Tá an réimse seo riachtanach",
-    "secretKeyRequired": "Tá eochair rúnda ag teastáil",
-    "serviceNameRequired": "Tá ainm na seirbhíse riachtanach"
+    "required": "Tá an réimse seo riachtanach"
   },
   "vault": {
     "checkingForVaultUpdates": "Ag seiceáil le haghaidh nuashonruithe cruinneacháin",
