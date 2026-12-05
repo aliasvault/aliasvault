@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Herunterladen des Anhangs ist fehlgeschlagen",
     "attachments": "Anhänge",
-    "automatic": "Automatic",
+    "automatic": "Automatik",
     "back": "Zurück",
     "backspace": "Löschen",
     "beforeYouContinue": "Bevor Du weiter machst:",
@@ -300,7 +300,7 @@
     "lockVault": "Tresor sperren",
     "loggedIn": "Angemeldet",
     "logout": "Abmelden",
-    "more": "More",
+    "more": "Mehr",
     "moreOptions": "Weitere Optionen",
     "never": "Niemals",
     "next": "Nächste",
@@ -457,13 +457,13 @@
     "toColumn": "An"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Straße Zusatzzeile",
     "birthDate": "Geburtsdatum",
     "cardNumber": "Kartennummer",
     "cardholderName": "Name des Karteninhabers",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Stadt *",
+    "company": "Firma",
+    "country": "Land",
     "cvv": "Sicherheitscode",
     "email": "E-Mail",
     "expiryMonth": "Ablaufmonat",
@@ -471,14 +471,14 @@
     "firstName": "Vorname",
     "gender": "Geschlecht",
     "lastName": "Nachname",
-    "middleName": "Middle Name",
+    "middleName": "Weitere Vornamen",
     "notes": "Notizen",
     "password": "Passwort",
     "phone": "Telefon",
     "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Postleitzahl",
+    "state": "Bundesland",
+    "streetAddress": "Straße",
     "username": "Benutzername",
     "websiteUrl": "Website-URL"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Fehler beim Entschlüsseln der Datei. Bitte überprüfe, ob die Datei nicht beschädigt ist und versuche es erneut.",
       "decryptionPasswordHint": "Dies ist das Passwort, das Du beim Erstellen des verschlüsselten Exports (.avex Datei) gesetzt hast und nicht Dein Master-Passwort des Tresors.",
       "decryptionPasswordLabel": "Entschlüsselungspasswort",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} doppelte Element(e) wurden gefunden und werden nicht importiert.",
       "encryptedFilePasswordPrompt": "Diese Datei ist verschlüsselt. Bitte gib das Passwort ein, das Du beim Erstellen des Exports verwendet hast.",
       "existingItemsUpdateInfo": "{{count}} vorhandene(s) Element(e) werden mit neuen Daten aktualisiert.",
       "extractFaviconsLabel": "Favicons für Dienste mit URLs extrahieren",
@@ -537,7 +537,7 @@
       "importFoldersLabel": "Ordner importieren",
       "importFromServiceTitle": "Aus {{service}} importieren",
       "importPartialFailureWarning": "{{count}} Einträge konnten nicht analysiert werden und werden übersprungen.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "{{count}} Elemente erfolgreich importiert.",
       "moreCredentials": "... und {{count}} weitere Anmeldeinformationen",
       "newItemsImportInfo": "{{count}} neue(s) Element(e) werden importiert.",
       "noLogoText": "Kein Logo",
@@ -606,7 +606,7 @@
     "addField": "Feld hinzufügen",
     "alias": {
       "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "description": "Ein Login mit einem generierten Namen und E-Mail-Adresse.",
       "title": "Alias"
     },
     "creditCard": {
@@ -633,13 +633,13 @@
     },
     "identity": {
       "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "description": "Name, Adresse und Kontaktdaten für Dich oder Deine Familie.",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
+        "address": "Adresse",
+        "contact": "Kontakt",
         "personal": "Personal"
       },
-      "title": "Identity"
+      "title": "Identität"
     },
     "login": {
       "addNew": "Add new login",
