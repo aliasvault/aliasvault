@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Downloaden van bijlage mislukt",
     "attachments": "Bijlagen",
-    "automatic": "Automatic",
+    "automatic": "Automatisch",
     "back": "Terug",
     "backspace": "Backspace",
     "beforeYouContinue": "Voordat je verdergaat:",
@@ -300,7 +300,7 @@
     "lockVault": "Kluis vergrendelen",
     "loggedIn": "Ingelogd",
     "logout": "Uitloggen",
-    "more": "More",
+    "more": "Meer",
     "moreOptions": "Meer opties",
     "never": "Nooit",
     "next": "Volgende",
@@ -457,13 +457,13 @@
     "toColumn": "Naar"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Adresregel 2",
     "birthDate": "Geboortedatum",
     "cardNumber": "Kaartnummer",
     "cardholderName": "Naam kaarthouder",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Stad",
+    "company": "Bedrijf",
+    "country": "Land",
     "cvv": "CVC",
     "email": "E-mail",
     "expiryMonth": "Vervalmaand",
@@ -471,14 +471,14 @@
     "firstName": "Voornaam",
     "gender": "Geslacht",
     "lastName": "Achternaam",
-    "middleName": "Middle Name",
+    "middleName": "Tweede voornaam",
     "notes": "Notities",
     "password": "Wachtwoord",
     "phone": "Telefoon",
     "pin": "Pincode",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Postcode",
+    "state": "Staat/provincie",
+    "streetAddress": "Adres",
     "username": "Gebruikersnaam",
     "websiteUrl": "Website-URL"
   },
@@ -519,7 +519,7 @@
       "decryptionErrorGeneric": "Het decrypten van het bestand is mislukt. Controleer of het bestand niet beschadigd is en probeer het opnieuw.",
       "decryptionPasswordHint": "Dit is het wachtwoord dat je hebt ingesteld bij het maken van de versleutelde export (.avex bestand), niet het hoofdwachtwoord van je vault.",
       "decryptionPasswordLabel": "Decryptie wachtwoord",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} dubbele item(s) gevonden die niet worden geïmporteerd.",
       "encryptedFilePasswordPrompt": "Dit bestand is versleuteld. Voer het wachtwoord in dat je hebt gebruikt bij het maken van de export.",
       "existingItemsUpdateInfo": "{{count}} bestaande item(s) worden bijgewerkt met nieuwe gegevens.",
       "extractFaviconsLabel": "Favicons ophalen voor services met URLs",
@@ -537,11 +537,11 @@
       "importFoldersLabel": "Importeer mappen",
       "importFromServiceTitle": "Importeren van {{service}}",
       "importPartialFailureWarning": "{{count}} item(s) konden niet worden verwerkt en zullen worden overgeslagen.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "{{count}} items succesvol geïmporteerd.",
       "moreCredentials": "... en {{count}} meer credentials",
       "newItemsImportInfo": "{{count}} nieuwe item(s) worden geïmporteerd.",
       "noLogoText": "Geen logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Geen nieuwe items gevonden om te importeren.",
       "previewInstructions": "Controleer of de volgende gedetecteerde credentials correct zijn voordat je verdergaat:",
       "savingCredentials": "Gegevens worden opgeslagen in vault... {{current}} / {{total}}",
       "serviceColumn": "Service",
@@ -605,13 +605,13 @@
     "addCustomField": "Aangepast veld toevoegen",
     "addField": "Veld toevoegen",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Nieuwe alias toevoegen",
+      "description": "Een login met een gegenereerde naam en e-mailadres.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Nieuwe creditcard toevoegen",
+      "description": "Kaartnummer, vervaldatum en beveiligingscode.",
       "title": "Creditcard"
     },
     "deleteCustomField": "Aangepast veld verwijderen",
@@ -632,17 +632,17 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Nieuwe identiteit toevoegen",
+      "description": "Naam, adres en contactgegevens voor jou of je familie.",
       "sections": {
-        "address": "Address",
+        "address": "Adres",
         "contact": "Contact",
-        "personal": "Personal"
+        "personal": "Persoonlijk"
       },
-      "title": "Identity"
+      "title": "Identiteit"
     },
     "login": {
-      "addNew": "Add new login",
+      "addNew": "Nieuwe login toevoegen",
       "description": "A username and password for a website or app.",
       "title": "Login"
     },
