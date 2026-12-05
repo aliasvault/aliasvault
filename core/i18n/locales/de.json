@@ -541,7 +541,7 @@
       "moreCredentials": "... und {{count}} weitere Anmeldeinformationen",
       "newItemsImportInfo": "{{count}} neue(s) Element(e) werden importiert.",
       "noLogoText": "Kein Logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Es wurden keine neuen Elemente zum Importieren gefunden.",
       "previewInstructions": "Überprüfe, ob die folgenden erkannten Anmeldeinformationen korrekt sind, bevor Du fortfährst:",
       "savingCredentials": "Speichere Anmeldeinformationen in Tresor... {{current}} / {{total}}",
       "serviceColumn": "Dienst",
@@ -605,13 +605,13 @@
     "addCustomField": "Benutzerdefiniertes Feld hinzufügen",
     "addField": "Feld hinzufügen",
     "alias": {
-      "addNew": "Add new alias",
+      "addNew": "Neues Alias hinzufügen",
       "description": "Ein Login mit einem generierten Namen und E-Mail-Adresse.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
+      "addNew": "Neue Kreditkarte hinterlegen",
+      "description": "Kartennummer, Ablaufdatum und Sicherheitscode.",
       "title": "Kreditkarte"
     },
     "deleteCustomField": "Benutzerdefiniertes Feld löschen",
@@ -632,23 +632,23 @@
       "url": "URL"
     },
     "identity": {
-      "addNew": "Add new identity",
+      "addNew": "Neue Identität hinzufügen",
       "description": "Name, Adresse und Kontaktdaten für Dich oder Deine Familie.",
       "sections": {
         "address": "Adresse",
         "contact": "Kontakt",
-        "personal": "Personal"
+        "personal": "Persönlich"
       },
       "title": "Identität"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Neuen Login hinzufügen",
+      "description": "Ein Benutzername und Passwort für eine Website oder App.",
       "title": "Anmeldedaten"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Neue Notiz hinzufügen",
+      "description": "Wichtiger oder geheimer Text wie Wiederherstellungscodes oder PIN-Codes.",
       "title": "Notiz"
     },
     "typeLabel": "Elementtyp"
@@ -1307,9 +1307,9 @@
       "clipboardClearLimitationNote": "Hinweis: Das Löschen der Zwischenablage in der Web-App ist nur möglich, wenn die Registerkarte aktiv ist. Wenn die Registerkarte den Fokus verliert, wird die Zwischenablage gelöscht, wenn sie wieder in den Fokus rückt.",
       "clipboardClearSecondsDescription": "Zwischenablage nach dem Kopieren von Passwörtern oder anderen sensiblen Daten automatisch löschen.",
       "clipboardClearSecondsLabel": "Zwischenablage nach dem Kopieren automatisch löschen",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Datumsformat",
+      "dateTimeDescription": "Wie Datum und Uhrzeit in allen AliasVault-Apps angezeigt werden.",
+      "dateTimeTitle": "Datum und Uhrzeit",
       "defaultEmailDomainDescription": "Lege die Standard-E-Mail-Domain fest, die beim Erstellen neuer Zugangsdaten verwendet wird.",
       "defaultEmailDomainDescriptionNote": "Hinweis: Die von privaten Domains empfangenen E-Mails sind Ende-zu-Ende verschlüsselt und können nur von Dir gelesen werden, während auf öffentlichen Domains erhaltene E-Mails von jedem gelesen werden können, der die empfangende E-Mail-Adresse kennt.",
       "defaultEmailDomainLabel": "Standard-E-Mail-Domain",
@@ -1318,8 +1318,8 @@
       "privateDomainsDisabledLabel": "Keine privaten E-Mail-Domains konfiguriert",
       "privateDomainsLabel": "Private Domains",
       "publicDomainsLabel": "Öffentliche Domains",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Zeitformat",
+      "timeZoneLabel": "Zeitzone"
     },
     "globalSettings": "Allgemeine Einstellungen",
     "groups": {
@@ -1339,7 +1339,7 @@
       "genderOptions": {
         "female": "Weiblich",
         "male": "Männlich",
-        "other": "Other",
+        "other": "Andere",
         "random": "Zufällig"
       },
       "languageDescription": "Lege die Sprache fest, die bei der Erstellung neuer Identitäten verwendet wird."
@@ -1360,8 +1360,8 @@
     },
     "keyboardShortcuts": "Tastaturkürzel",
     "language": "Sprache",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Sprache und Region",
+    "languageAndRegionDescription": "Lege die Sprache der App fest und wie Datum und Uhrzeit angezeigt werden.",
     "languageSystemMessage": "Um die App-Sprache zu ändern, stelle die bevorzugte Sprache für AliasVault in Deinen Geräteeinstellungen ein.",
     "light": "Hell",
     "lock": "Sperren",
@@ -1751,8 +1751,8 @@
     "yourVault": "Version Deines Tresors:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Bitte gebe {{min}} zu {{max}} Ziffern ein",
+    "invalidDate": "Bitte gebe ein gültiges Datum ein ({{format}})",
     "passwordRequired": "Das Passwort ist erforderlich",
     "required": "Dieses Feld ist ein Pflichtfeld"
   },
