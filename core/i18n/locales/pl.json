@@ -379,6 +379,7 @@
     "yes": "Tak"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Wypełnij ten login tylko wtedy, gdy sam go wybrałeś i zaufałeś tej witrynie.",
       "fillOn": "Zamierzasz wypełnić login na {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autouzupełnianie uwierzytelniania dwuskładnikowego",
     "autofillWithAliasVault": "Autouzupełnianie nazwy użytkownika/hasła",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Zamknij wyskakujące okienko",
     "generateRandomPassword": "Wygeneruj losowe hasło (skopiuj do schowka)",
     "hideFor1Hour": "Ukryj na 1 godzinę (bieżąca strona)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Karta płatnicza"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Usuń własne pole",
     "editCustomField": "Edytuj własne pola",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Pokaż element"
     },
     "viewHistory": "Pokaż historię",
-    "welcomeDescription": "Aby skorzystać z rozszerzenia przeglądarki AliasVault, przejdź do strony internetowej i użyj okienka autozupelniania, aby utworzyć nowa tożsamość.",
     "welcomeTitle": "Witamy w AliasVault!",
     "wordCount": "Słowa"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Włącz czyszczenie schowka w tle",
     "blockScreenshots": "Blokuj wykonywanie zrzutów ekranu",
     "blockScreenshotsDescription": "Blokuje zrzuty ekranu i nagrywania ekranu aplikacji.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Usuń wszystkie wyłączone witryny",
     "clipboardClear": "Wyczyść schowek",
     "clipboardClear10Seconds": "Wyczyść po 10 sekundach",
@@ -1518,6 +1525,7 @@
       },
       "description": "Zarządzaj ustawieniami bezpieczeństwa swojego konta i sejfu.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Potwierdź wyłączenie uwierzytelniania dwuskładnikowego (2FA)",
         "failedToDisable2Fa": "Nie udało się wyłączyć uwierzytelniania dwuskładnikowego (2FA).",
         "pageDescription": "Wyłączenie uwierzytelniania dwuskładnikowego oznacza, że będziesz mógł zalogować się tylko za pomocą hasła.",
