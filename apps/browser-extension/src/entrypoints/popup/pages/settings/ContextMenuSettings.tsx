@@ -36,7 +36,7 @@ const ContextMenuSettings: React.FC = () => {
     const newContextMenuEnabled = !isContextMenuEnabled;
 
     await LocalPreferencesService.setGlobalContextMenuEnabled(newContextMenuEnabled);
-    await sendMessage('TOGGLE_CONTEXT_MENU', { enabled: newContextMenuEnabled });
+    await sendMessage('CONTEXT_MENU_TOGGLE', { enabled: newContextMenuEnabled });
 
     setIsContextMenuEnabled(newContextMenuEnabled);
   };

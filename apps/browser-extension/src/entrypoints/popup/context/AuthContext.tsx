@@ -87,7 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const clearAuthForced = useCallback(async (errorMessage?: string) : Promise<void> => {
     // Clear session data: tokens, ephemeral data and the vault itself
-    await sendMessage('CLEAR_SESSION');
+    await sendMessage('AUTH_CLEAR_SESSION');
 
     // Clear in-memory database reference
     dbContext?.clearDatabase();
@@ -108,7 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const clearAuthUserInitiated = useCallback(async (errorMessage?: string) : Promise<void> => {
     // Clear local vault data explicitly.
-    await sendMessage('CLEAR_VAULT_DATA');
+    await sendMessage('VAULT_CLEAR_DATA');
 
     // Run the parent forced logout which clears everything else.
     await clearAuthForced(errorMessage);

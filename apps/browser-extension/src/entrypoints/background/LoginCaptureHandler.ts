@@ -71,7 +71,7 @@ async function deliver(login: PendingLogin, sender: LoginCaptureSender, response
   }
 
   const target = { tabId: sender.tabId, frameId: 0 };
-  const push = response.prompt ? sendMessage('SHOW_SAVE_PROMPT', response.prompt, target) : sendMessage('HIDE_SAVE_PROMPT', undefined, target);
+  const push = response.prompt ? sendMessage('LOGIN_CAPTURE_SHOW_PROMPT', response.prompt, target) : sendMessage('LOGIN_CAPTURE_HIDE_PROMPT', undefined, target);
   push.catch(error => logFailure('[AliasVault] Could not reach the top frame for the save prompt', error));
   return { prompt: null };
 }

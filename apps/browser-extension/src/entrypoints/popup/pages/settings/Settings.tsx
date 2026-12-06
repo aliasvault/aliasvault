@@ -140,7 +140,7 @@ const Settings: React.FC = () => {
    * Handle lock vault.
    */
   const handleLock = async () : Promise<void> => {
-    await sendMessage('LOCK_VAULT');
+    await sendMessage('VAULT_LOCK');
 
     // Navigate to unlock page
     navigate('/unlock');

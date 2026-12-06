@@ -101,7 +101,7 @@ export type ConditionalPasskeyOption = {
 };
 
 /**
- * Response for GET_MATCHING_PASSKEYS: the passkeys available for an rpId.
+ * Response for AUTOFILL_PASSKEY_GET_MATCHING: the passkeys available for an rpId.
  */
 export type MatchingPasskeysResponse = {
   success: boolean;
@@ -110,7 +110,7 @@ export type MatchingPasskeysResponse = {
 };
 
 /**
- * Response for WEBAUTHN_GET_ASSERTION: the signed assertion or an error.
+ * Response for AUTOFILL_PASSKEY_GET_ASSERTION: the signed assertion or an error.
  */
 export type WebAuthnAssertionResponse = {
   success: boolean;

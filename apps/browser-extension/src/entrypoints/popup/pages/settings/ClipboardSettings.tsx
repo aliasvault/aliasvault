@@ -35,7 +35,7 @@ const ClipboardSettings: React.FC = () => {
    */
   const setClipboardClearTimeout = async (timeout: number) : Promise<void> => {
     await LocalPreferencesService.setClipboardClearTimeout(timeout);
-    await sendMessage('SET_CLIPBOARD_CLEAR_TIMEOUT', timeout);
+    await sendMessage('CLIPBOARD_SET_CLEAR_TIMEOUT', timeout);
     setClipboardTimeout(timeout);
   };
 

@@ -102,7 +102,7 @@ const Reinitialize: React.FC = () => {
     // Clear stored navigation data since we're using fresh URL matching
     await Promise.all([
       NavigationStateService.clearNavigationState(),
-      sendMessage('CLEAR_PERSISTED_FORM_VALUES'),
+      sendMessage('POPUP_CLEAR_PERSISTED_FORM_VALUES'),
     ]);
 
     // Save current tab URL for future tab-switch detection
@@ -202,7 +202,7 @@ const Reinitialize: React.FC = () => {
       if (inlineUnlock) {
         if (!hasInitialized.current) {
           hasInitialized.current = true;
-          await sendMessage('START_VAULT_SYNC');
+          await sendMessage('VAULT_START_SYNC');
         }
         window.close();
         return;

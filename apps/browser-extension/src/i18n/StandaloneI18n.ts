@@ -27,7 +27,7 @@ const isContentScript = typeof location !== 'undefined' && location.origin !== n
 export async function getCurrentLanguage(): Promise<string> {
   try {
     if (isContentScript) {
-      return await sendMessage('GET_LANGUAGE');
+      return await sendMessage('CONTENT_GET_LANGUAGE');
     }
 
     const langFromStorage = await storage.getItem(StorageKeys.LANGUAGE) as string;

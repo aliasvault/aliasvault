@@ -159,7 +159,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
       }
 
       // Send to background script to handle
-      const result = await sendMessage('WEBAUTHN_CREATE', {
+      const result = await sendMessage('AUTOFILL_PASSKEY_CREATE', {
         publicKey,
         origin
       });
@@ -256,7 +256,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
 
         const matching = hidden
           ? null
-          : await sendMessage('GET_MATCHING_PASSKEYS', { rpId, allowCredentialIds });
+          : await sendMessage('AUTOFILL_PASSKEY_GET_MATCHING', { rpId, allowCredentialIds });
         const passkeys = (matching && matching.success && !matching.locked && matching.passkeys.length > 0)
           ? matching.passkeys
           : [];
@@ -299,7 +299,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
       }
 
       // Send to background script to handle (opens the passkey modal popup)
-      const result = await sendMessage('WEBAUTHN_GET', {
+      const result = await sendMessage('AUTOFILL_PASSKEY_GET', {
         publicKey,
         origin
       });
@@ -361,7 +361,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
  */
 export async function isWebAuthnInterceptionEnabled(): Promise<boolean> {
   try {
-    const response = await sendMessage('GET_WEBAUTHN_SETTINGS', {
+    const response = await sendMessage('AUTOFILL_PASSKEY_GET_SETTINGS', {
       url: window.location.href
     });
     return response.enabled ?? false;

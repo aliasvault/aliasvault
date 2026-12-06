@@ -188,9 +188,9 @@ export function openAutofillPopup(input: HTMLInputElement, container: HTMLElemen
     }
 
     // Load autofill matching mode setting to send to background for filtering
-    const { matchingMode } = await sendMessage('GET_CONTENT_SETTINGS');
+    const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
 
-    const response = await sendMessage('GET_FILTERED_ITEMS', {
+    const response = await sendMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', {
       pageTitle: document.title,
       matchingMode: matchingMode,
       includeRecentlySelected: true // Enable for multi-step login autofill
@@ -201,7 +201,7 @@ export function openAutofillPopup(input: HTMLInputElement, container: HTMLElemen
     } else {
       // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
       if (!forceShow) {
-        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('GET_CONTENT_SETTINGS');
+        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
         if (dismissUntil && Date.now() < dismissUntil) {
           // User has dismissed the popup, don't show it again
           removeExistingPopup(container);
@@ -248,9 +248,9 @@ export function openTotpPopup(input: HTMLInputElement, container: HTMLElement, f
       return;
     }
 
-    const { matchingMode } = await sendMessage('GET_CONTENT_SETTINGS');
+    const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
 
-    const response = await sendMessage('GET_ITEMS_WITH_TOTP', {
+    const response = await sendMessage('AUTOFILL_TOTP_GET_ITEMS', {
       pageTitle: document.title,
       matchingMode: matchingMode
     });
@@ -260,7 +260,7 @@ export function openTotpPopup(input: HTMLInputElement, container: HTMLElement, f
     } else {
       // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
       if (!forceShow) {
-        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('GET_CONTENT_SETTINGS');
+        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
         if (dismissUntil && Date.now() < dismissUntil) {
           // User has dismissed the popup, don't show it again
           removeExistingPopup(container);
@@ -334,7 +334,7 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
       updateTotpPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
     } else {
       // Search in TOTP items only
-      const response = await sendMessage('SEARCH_ITEMS_WITH_TOTP', {
+      const response = await sendMessage('AUTOFILL_TOTP_SEARCH_ITEMS', {
         searchTerm: searchTerm
       });
 
@@ -493,7 +493,7 @@ function updateTotpPopupContent(items: AutofillItemSummary[], itemList: HTMLElem
      */
     const fetchCodes = async (): Promise<void> => {
       const startedAt = Date.now();
-      const response = await sendMessage('GET_TOTP_CODES', { items: refs });
+      const response = await sendMessage('AUTOFILL_TOTP_GET_CODES', { items: refs });
       codes = response.success && response.codes ? response.codes : {};
       fetchedSteps = Object.fromEntries(Object.entries(codes).map(([key, preview]) => [key, Math.floor(startedAt / 1000 / preview.Period)]));
     };
@@ -930,7 +930,7 @@ export async function createAutofillPopup(input: HTMLInputElement, items: Autofi
     const position = getCreatePopupPosition(e);
 
     const serviceInfo = ServiceDetectionUtility.getServiceInfo(document, window.location);
-    sendMessage('OPEN_POPUP_CREATE_CREDENTIAL', {
+    sendMessage('POPUP_OPEN_CREATE_CREDENTIAL', {
       itemTitle: serviceInfo.suggestedNames[0] || '',
       currentUrl: serviceInfo.currentUrl,
       elementIdentifier: input.id,
@@ -1134,7 +1134,7 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
    */
   const handleUnlockClick = () : void => {
     pendingUnlockResume = { input, popupType, expiresAt: Date.now() + UNLOCK_RESUME_WINDOW_MS };
-    sendMessage('OPEN_POPUP');
+    sendMessage('POPUP_OPEN');
     removeExistingPopup(rootContainer);
   }
 
@@ -1238,7 +1238,7 @@ async function handleSearchInput(searchInput: HTMLInputElement, initialItems: Au
     await updatePopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
   } else {
     // Search in full vault with search term
-    const response = await sendMessage('GET_SEARCH_ITEMS', {
+    const response = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', {
       searchTerm: searchTerm
     });
 
@@ -1296,7 +1296,7 @@ function createPopoutIcon(item: ItemRef, rootContainer: HTMLElement): HTMLElemen
 
   addReliableClickHandler(popoutIcon, (e) => {
     e.stopPropagation(); // Don't trigger the row's primary action.
-    sendMessage('OPEN_POPUP_WITH_ITEM', { itemId: item.Id, manifestId: item.ManifestId });
+    sendMessage('POPUP_OPEN_WITH_ITEM', { itemId: item.Id, manifestId: item.ManifestId });
     removeExistingPopup(rootContainer);
   });
 
@@ -1374,7 +1374,7 @@ async function createPasskeySection(rootContainer: HTMLElement): Promise<{ list:
 
     addReliableClickHandler(itemInfo, () => {
       // Explicit user action - keep the vault from auto-locking mid-assertion.
-      sendMessage('RESET_AUTO_LOCK_TIMER').catch(() => {
+      sendMessage('AUTO_LOCK_RESET_TIMER').catch(() => {
         // Ignore: background may be asleep.
       });
       void completeConditionalWithPasskey(option.id, option.manifestId);
@@ -1482,14 +1482,14 @@ function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, r
  * Disable auto-popup for current site
  */
 export async function disableAutoShowPopup(temporary: boolean = false): Promise<void> {
-  await sendMessage('DISABLE_AUTOFILL_FOR_SITE', { temporary });
+  await sendMessage('CONTENT_DISABLE_AUTOFILL_FOR_SITE', { temporary });
 }
 
 /**
  * Dismiss vault locked popup for 4 hours if user is logged in, or for 7 days if user is not logged in.
  */
 export async function dismissVaultLockedPopup(): Promise<void> {
-  await sendMessage('DISMISS_VAULT_LOCKED_POPUP');
+  await sendMessage('CONTENT_DISMISS_VAULT_LOCKED_POPUP');
 }
 
 /**
@@ -1565,7 +1565,7 @@ export async function createUpgradeRequiredPopup(input: HTMLInputElement, rootCo
    * Handle upgrade click.
    */
   const handleUpgradeClick = () : void => {
-    sendMessage('OPEN_POPUP');
+    sendMessage('POPUP_OPEN');
     removeExistingPopup(rootContainer);
   }
 

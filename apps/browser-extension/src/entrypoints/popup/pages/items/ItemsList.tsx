@@ -467,7 +467,7 @@ const ItemsList: React.FC = () => {
    * Sync, then reopen the stored vault so the folders show what changed on the server.
    */
   const syncAndReload = useCallback(async (): Promise<void> => {
-    await sendMessage('FULL_VAULT_SYNC', {});
+    await sendMessage('VAULT_FULL_SYNC', {});
     await dbContext.loadStoredDatabase();
   }, [dbContext]);
 

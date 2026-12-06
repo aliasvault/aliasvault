@@ -75,7 +75,7 @@ const AutofillPasskeyCreate: React.FC = () => {
       if (requestId) {
         try {
           // Fetch the full request data from background
-          const data = await sendMessage('GET_REQUEST_DATA', { requestId }) as unknown as PendingPasskeyCreateRequest;
+          const data = await sendMessage('AUTOFILL_PASSKEY_GET_REQUEST', { requestId }) as unknown as PendingPasskeyCreateRequest;
           if (data && data.type === 'create') {
             setRequest(data);
 
@@ -479,7 +479,7 @@ const AutofillPasskeyCreate: React.FC = () => {
        * Send response back to background
        * The background script will close the window (Safari-compatible)
        */
-      await sendMessage('PASSKEY_POPUP_RESPONSE', {
+      await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
         requestId: request.requestId,
         credential: flattenedCredential
       });
@@ -531,7 +531,7 @@ const AutofillPasskeyCreate: React.FC = () => {
      * Tell background to use native implementation
      * The background script will close the window (Safari-compatible)
      */
-    await sendMessage('PASSKEY_POPUP_RESPONSE', {
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
       requestId: request.requestId,
       fallback: true
     });
@@ -549,7 +549,7 @@ const AutofillPasskeyCreate: React.FC = () => {
      * Tell background user cancelled
      * The background script will close the window (Safari-compatible)
      */
-    await sendMessage('PASSKEY_POPUP_RESPONSE', {
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
       requestId: request.requestId,
       cancelled: true
     });

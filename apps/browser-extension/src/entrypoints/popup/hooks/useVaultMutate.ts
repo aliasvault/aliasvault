@@ -59,7 +59,7 @@ export function useVaultMutate(): {
 
     try {
       // Export and encrypt the updated vault
-      const encryptionKey = await sendMessage('GET_ENCRYPTION_KEY') as string;
+      const encryptionKey = await sendMessage('AUTH_GET_ENCRYPTION_KEY') as string;
       const encryptedVaultBlob = await encryptVaultBlobBase64(sqliteClient.exportToBytes(), encryptionKey);
 
       // Store the updated vault locally, mark dirty, increment mutation sequence.
@@ -101,7 +101,7 @@ export function useVaultMutate(): {
          * Get sync state from background - includes both isDirty flag
          * and isSyncInProgress status from the background script
          */
-        const syncState = await sendMessage('GET_SYNC_STATE');
+        const syncState = await sendMessage('VAULT_GET_SYNC_STATE');
         consecutiveFailures = 0;
 
         /*
@@ -166,7 +166,7 @@ export function useVaultMutate(): {
      *
      * After sending message, we start polling to detect completion.
      */
-    void sendMessage('FULL_VAULT_SYNC', {}).then(async (syncResult) => {
+    void sendMessage('VAULT_FULL_SYNC', {}).then(async (syncResult) => {
       if (!silent && !syncResult.success && hasSyncError(syncResult)) {
         /*
          * Permanent failure (e.g. HTTP 413 vault too large). Stop polling and clear the upload

@@ -686,7 +686,7 @@ const ItemAddEdit: React.FC = () => {
 
     try {
       // Send only the item reference, to the frame the flow started in.
-      await sendMessage('AUTOFILL_CREATED_ITEM', {
+      await sendMessage('AUTOFILL_LOGIN_CREATED_ITEM', {
         item: { Id: savedItem.Id, ManifestId: savedItem.ManifestId },
         elementIdentifier: fillBackElementIdentifier ?? undefined
       }, { tabId, frameId });

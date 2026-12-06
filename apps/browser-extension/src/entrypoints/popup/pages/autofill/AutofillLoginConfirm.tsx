@@ -36,7 +36,7 @@ const AutofillLoginConfirm: React.FC = () => {
   const requestId = new URLSearchParams(location.search).get('requestId') ?? '';
 
   useEffect(() => {
-    sendMessage('GET_AUTOFILL_CONFIRMATION', { requestId })
+    sendMessage('AUTOFILL_LOGIN_GET_CONFIRMATION', { requestId })
       .then(setConfirmation)
       .catch(() => setConfirmation(null))
       .finally(() => {
@@ -49,7 +49,7 @@ const AutofillLoginConfirm: React.FC = () => {
    * Send the answer to the background, which fills or not and closes this window.
    */
   const answer = (value: AutofillConfirmAnswer): void => {
-    sendMessage('RESOLVE_AUTOFILL_CONFIRMATION', { requestId, answer: value })
+    sendMessage('AUTOFILL_LOGIN_RESOLVE_CONFIRMATION', { requestId, answer: value })
       .then((response) => {
         if (!response.success) {
           // The request is gone (answered elsewhere, or the background restarted): nothing left to decide.
