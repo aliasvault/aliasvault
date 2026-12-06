@@ -1,13 +1,16 @@
 import { ItemTypeIconSvgs } from '@aliasvault/models/icons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import Button from '@/entrypoints/popup/components/Button';
+import { useApp } from '@/entrypoints/popup/context/AppContext';
+import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useClickGuard } from '@/entrypoints/popup/hooks/useClickGuard';
 import { BOLD_MARK, withBoldValue } from '@/entrypoints/popup/utils/BoldValue';
 
+import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { CardFillPrompt } from '@/utils/types/messaging/CardFill';
 
@@ -15,17 +18,31 @@ import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 
 /**
  * Lets the user pick the card to fill into a payment form, in a window the page cannot cover or click through.
+ * A locked vault goes to the unlock or login page first, which returns here afterwards; closing the window cancels.
  */
 const AutofillCard: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isLoggedIn } = useApp();
   const { setIsInitialLoading } = useLoading();
+  const { dbInitialized, dbAvailable } = useDb();
   const [prompt, setPrompt] = useState<CardFillPrompt | null>(null);
   const [loaded, setLoaded] = useState(false);
   const guard = useClickGuard();
   const requestId = new URLSearchParams(location.search).get('requestId') ?? '';
+  const isLocked = dbInitialized && !dbAvailable;
 
   useEffect(() => {
+    if (!dbInitialized) {
+      return;
+    }
+
+    if (isLocked) {
+      void LocalPreferencesService.setPendingRedirectUrl(`${location.pathname}${location.search}`).then(() => navigate(isLoggedIn ? '/unlock' : '/login', { replace: true }));
+      return;
+    }
+
     sendMessage('AUTOFILL_CARD_GET_PROMPT', { requestId })
       .then(setPrompt)
       .catch(() => setPrompt(null))
@@ -33,7 +50,7 @@ const AutofillCard: React.FC = () => {
         setLoaded(true);
         setIsInitialLoading(false);
       });
-  }, [requestId, setIsInitialLoading]);
+  }, [requestId, dbInitialized, isLocked, isLoggedIn, location.pathname, location.search, navigate, setIsInitialLoading]);
 
   /**
    * Send the picked card (or null to cancel) to the background, which fills it and closes this window.
@@ -49,7 +66,7 @@ const AutofillCard: React.FC = () => {
       .catch(() => window.close());
   };
 
-  if (!loaded) {
+  if (!loaded || isLocked) {
     return null;
   }
 

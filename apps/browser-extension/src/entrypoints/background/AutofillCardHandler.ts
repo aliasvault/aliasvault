@@ -39,7 +39,7 @@ type ApprovedCardFill = {
 /** How long the other frames of a payment form can collect an approved card. */
 const APPROVAL_TTL_MS = 5000;
 
-const cardPrompt = new WindowPrompt<CardFillPrompt, ItemRef | null>('/autofill/card', null);
+const cardPrompt = new WindowPrompt<Omit<CardFillPrompt, 'cards'>, ItemRef | null>('/autofill/card', null);
 
 /** The last approved card fill per tab. */
 const approvedFills = new Map<number, ApprovedCardFill>();
@@ -87,35 +87,33 @@ function toCardFillData(item: Item): CardFillData {
 }
 
 /**
+ * The card items of the vault, last used first.
+ */
+async function getCards(): Promise<Item[]> {
+  return sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.CreditCard), CredentialSortOrder.RecentlyUsedFirst);
+}
+
+/**
  * Let the user pick a card for the sender's payment form in an extension window, and hand the picked card to that frame.
+ * A locked vault is unlocked in that same window.
  */
 export async function handleRequestCardFill(sender: CardFillSender): Promise<CardFillResponse> {
-  if (!await handleGetEncryptionKey()) {
-    return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
-  }
-
   const frameUrl = secureFrameUrl(sender.frameUrl);
   if (!frameUrl || sender.tabId === undefined) {
     return { success: false, cancelled: true };
   }
 
   try {
-    const cards = sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.CreditCard), CredentialSortOrder.RecentlyUsedFirst);
     const pageHost = hostOf(sender.tabUrl) || frameUrl.hostname;
-
-    const picked = await cardPrompt.ask({
-      pageHost,
-      frameHost: frameUrl.hostname !== pageHost ? frameUrl.hostname : undefined,
-      cards: cards.map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item) })),
-    }, sender.tabId);
+    const picked = await cardPrompt.ask({ pageHost, frameHost: frameUrl.hostname !== pageHost ? frameUrl.hostname : undefined }, sender.tabId);
 
     // The vault may have been locked while the window was open.
     if (!picked || !await handleGetEncryptionKey()) {
       return { success: false, cancelled: true };
     }
 
-    const item = (await createVaultSqliteClient()).items.getById(picked);
-    if (!item || item.ItemType !== ItemTypes.CreditCard) {
+    const item = (await getCards()).find((card) => isSameItem(card, picked));
+    if (!item) {
       return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
     }
 
@@ -159,18 +157,29 @@ export function handleGetApprovedCardFill(sender: CardFillSender): CardFillRespo
 }
 
 /**
- * What the card picker window shows, or null for an unknown or answered request.
+ * What the card picker window shows, or null for an unknown or answered request or a locked vault. The cards are read when
+ * the window asks, so a window that was opened while the vault was locked gets them after the unlock.
  */
-export function handleGetCardFillPrompt(data: { requestId: string }): CardFillPrompt | null {
-  return cardPrompt.getDetails(data.requestId);
+export async function handleGetCardFillPrompt(data: { requestId: string }): Promise<CardFillPrompt | null> {
+  const details = cardPrompt.getDetails(data.requestId);
+  if (!details || !await handleGetEncryptionKey()) {
+    return null;
+  }
+
+  try {
+    const cards = (await getCards()).map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item) }));
+    return { ...details, cards };
+  } catch (error) {
+    logFailure('Error reading cards', error);
+    return null;
+  }
 }
 
 /**
  * Take the picked card (or null for cancel) from the card picker window and close it.
  */
 export async function handleResolveCardFillPrompt(data: { requestId: string; item: ItemRef | null }): Promise<BoolResponse> {
-  const listed = data.item ? cardPrompt.getDetails(data.requestId)?.cards.find((card) => isSameItem(card, data.item!)) : undefined;
-  return { success: await cardPrompt.settle(data.requestId, listed ? { Id: listed.Id, ManifestId: listed.ManifestId } : null) };
+  return { success: await cardPrompt.settle(data.requestId, data.item ? { Id: data.item.Id, ManifestId: data.item.ManifestId } : null) };
 }
 
 /**

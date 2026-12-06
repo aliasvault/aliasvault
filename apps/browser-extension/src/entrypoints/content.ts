@@ -45,6 +45,8 @@ const POPUP_RUNTIME: Record<PopupType, {
   openOnFocus: boolean;
   /** Checks whether anything on this page would fill the field; left out for cards, which are not tied to a website. */
   matchMessage?: PageMatchMessage;
+  /** Whether `open` shows an extension window that unlocks a locked vault itself, instead of the in-page "vault locked" popup. */
+  unlocksInWindow?: boolean;
 }> = {
   credentials: {
     open: openAutofillPopup,
@@ -66,6 +68,7 @@ const POPUP_RUNTIME: Record<PopupType, {
     /** Resolves true when the user has credit card autofill enabled. */
     enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).cardPopupEnabled,
     openOnFocus: false,
+    unlocksInWindow: true,
   },
 };
 
@@ -492,7 +495,7 @@ export default defineContentScript({
             // Check auth status and pending migrations in a single call
             const authStatus = await sendMessage('AUTH_GET_STATUS');
 
-            if (authStatus.isVaultLocked) {
+            if (authStatus.isVaultLocked && !POPUP_RUNTIME[popupType].unlocksInWindow) {
               // Check if the user has dismissed the vault locked popup
               const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
               if (dismissUntil && Date.now() < dismissUntil) {
