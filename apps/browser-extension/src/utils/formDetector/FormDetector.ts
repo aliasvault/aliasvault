@@ -4,6 +4,9 @@ import { CombinedFieldExclusionPatterns, type FieldPatternEntry, includeTerms } 
 import { DetectedFieldType, type FormFields } from '@/utils/formDetector/FormFields';
 import { closestAcrossShadow, collectShadowRoots, getComposedParentElement, getQueryRoot } from '@/utils/ShadowDom';
 
+/** Most inputs a form can have and still be scanned; a bigger one is no login or 2FA form, and scanning it slows the page down. */
+const MAX_FORM_INPUTS = 200;
+
 /**
  * Base class for the detector of a specific form autofill type (e.g. login, card): contains common logic that all form detectors use.
  */
@@ -109,6 +112,13 @@ export abstract class FormDetector<TFields extends FormFields> {
    */
   protected getFormWrapper(): HTMLElement | null {
     return closestAcrossShadow(this.clickedElement, 'form, [role="dialog"]');
+  }
+
+  /**
+   * Whether the form (or the whole page without one) has too many inputs to scan.
+   */
+  protected hasTooManyInputs(wrapper: HTMLElement | null): boolean {
+    return (wrapper ?? this.document.body).querySelectorAll('input').length > MAX_FORM_INPUTS;
   }
 
   /**

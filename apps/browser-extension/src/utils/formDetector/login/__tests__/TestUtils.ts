@@ -26,8 +26,7 @@ export enum FormField {
   Gender = 'gender',
   GenderMale = 'genderMale',
   GenderFemale = 'genderFemale',
-  GenderOther = 'genderOther',
-  Totp = 'totp'
+  GenderOther = 'genderOther'
 }
 
 export const { createTestDom, setupFormTest, testField, testDetectedFieldType } = createFormTestUtils<LoginFormFields, FormField>({
@@ -83,8 +82,7 @@ export const createMockFormFields = (document: Document): LoginFormFields => ({
   genderField: {
     type: 'select',
     field: document.createElement('select')
-  },
-  totpField: null
+  }
 });
 
 /**

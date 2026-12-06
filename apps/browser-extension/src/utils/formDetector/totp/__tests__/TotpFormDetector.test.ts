@@ -4,13 +4,15 @@ import { join } from 'path';
 import { JSDOM } from 'jsdom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
-import { findSplitTotpInputs } from '@/utils/formDetector/login/SplitTotpInputs';
+import { findSplitTotpInputs } from '@/utils/formDetector/totp/SplitTotpInputs';
+import { TotpFormDetector } from '@/utils/formDetector/totp/TotpFormDetector';
 
 import { FormField, testField, createTestDom } from './TestUtils';
 
-describe('LoginFormDetector TOTP tests', () => {
+describe('TotpFormDetector tests', () => {
   it('contains tests for TOTP field detection', () => {
     /**
      * This test suite uses testField() helper function
@@ -84,7 +86,6 @@ describe('LoginFormDetector TOTP tests', () => {
   describe('English TOTP form 11 detection (Microsoft Entra ID 2FA)', () => {
     const htmlFile = 'en-totp-form11.html';
     let document: Document;
-    let formDetector: LoginFormDetector;
 
     beforeEach(() => {
       const dom = createTestDom(htmlFile);
@@ -97,16 +98,12 @@ describe('LoginFormDetector TOTP tests', () => {
       const totpInput = document.getElementById('idTxtBx_SAOTCC_OTC') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      formDetector = new LoginFormDetector(document, totpInput);
-
-      const detectedType = formDetector.getDetectedFieldType();
+      const detectedType = detectFieldType(document, totpInput);
       expect(detectedType).toBe(DetectedFieldType.Totp);
     });
 
     it('should find the TOTP field when searching from form', () => {
-      formDetector = new LoginFormDetector(document, document.body);
-
-      const form = formDetector.getForm();
+      const form = new TotpFormDetector(document, document.body).getForm();
       expect(form?.totpField).toBeTruthy();
       expect(form?.totpField?.id).toBe('idTxtBx_SAOTCC_OTC');
     });
@@ -116,19 +113,11 @@ describe('LoginFormDetector TOTP tests', () => {
       expect(totpInput.maxLength).toBe(6);
       expect(totpInput.type).toBe('tel');
     });
-
-    it('should recognize form contains login fields for TOTP', () => {
-      formDetector = new LoginFormDetector(document, document.body);
-
-      const containsLogin = formDetector.containsLoginForm();
-      expect(containsLogin).toBe(true);
-    });
   });
 
   describe('English TOTP form 12 detection (2FA Code with authenticator)', () => {
     const htmlFile = 'en-totp-form12.html';
     let document: Document;
-    let formDetector: LoginFormDetector;
 
     beforeEach(() => {
       const dom = createTestDom(htmlFile);
@@ -141,16 +130,12 @@ describe('LoginFormDetector TOTP tests', () => {
       const totpInput = document.getElementById('code') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      formDetector = new LoginFormDetector(document, totpInput);
-
-      const detectedType = formDetector.getDetectedFieldType();
+      const detectedType = detectFieldType(document, totpInput);
       expect(detectedType).toBe(DetectedFieldType.Totp);
     });
 
     it('should find the TOTP field when searching from form', () => {
-      formDetector = new LoginFormDetector(document, document.body);
-
-      const form = formDetector.getForm();
+      const form = new TotpFormDetector(document, document.body).getForm();
       expect(form?.totpField).toBeTruthy();
       expect(form?.totpField?.id).toBe('code');
     });
@@ -159,7 +144,6 @@ describe('LoginFormDetector TOTP tests', () => {
   describe('English TOTP form 13 detection (nic.vi - generic name="key" maxlength=6)', () => {
     const htmlFile = 'en-totp-form13.html';
     let document: Document;
-    let formDetector: LoginFormDetector;
 
     beforeEach(() => {
       const dom = createTestDom(htmlFile);
@@ -172,16 +156,12 @@ describe('LoginFormDetector TOTP tests', () => {
       const totpInput = document.getElementById('key') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      formDetector = new LoginFormDetector(document, totpInput);
-
-      const detectedType = formDetector.getDetectedFieldType();
+      const detectedType = detectFieldType(document, totpInput);
       expect(detectedType).toBe(DetectedFieldType.Totp);
     });
 
     it('should find the TOTP field when searching from form', () => {
-      formDetector = new LoginFormDetector(document, document.body);
-
-      const form = formDetector.getForm();
+      const form = new TotpFormDetector(document, document.body).getForm();
       expect(form?.totpField).toBeTruthy();
       expect(form?.totpField?.id).toBe('key');
     });
@@ -190,7 +170,6 @@ describe('LoginFormDetector TOTP tests', () => {
   describe('English TOTP form 14 detection (2FA field sharing classes with login fields)', () => {
     const htmlFile = 'en-totp-form14.html';
     let document: Document;
-    let formDetector: LoginFormDetector;
 
     beforeEach(() => {
       const dom = createTestDom(htmlFile);
@@ -208,9 +187,7 @@ describe('LoginFormDetector TOTP tests', () => {
       const totpInput = document.getElementById('totp') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      formDetector = new LoginFormDetector(document, totpInput);
-
-      const detectedType = formDetector.getDetectedFieldType();
+      const detectedType = detectFieldType(document, totpInput);
       expect(detectedType).toBe(DetectedFieldType.Totp);
     });
 
@@ -218,16 +195,12 @@ describe('LoginFormDetector TOTP tests', () => {
       const usernameInput = document.getElementById('username') as HTMLInputElement;
       expect(usernameInput).toBeTruthy();
 
-      formDetector = new LoginFormDetector(document, usernameInput);
-
-      const detectedType = formDetector.getDetectedFieldType();
+      const detectedType = detectFieldType(document, usernameInput);
       expect(detectedType).toBe(DetectedFieldType.Username);
     });
 
     it('should recognize the form as a login form', () => {
-      formDetector = new LoginFormDetector(document, document.body);
-
-      expect(formDetector.containsLoginForm()).toBe(true);
+      expect(new LoginFormDetector(document, document.body).containsLoginForm()).toBe(true);
     });
   });
 
@@ -245,7 +218,7 @@ describe('LoginFormDetector TOTP tests', () => {
     it('should detect every box as TOTP, not only the first', () => {
       for (let i = 1; i <= 6; i++) {
         const box = document.getElementById(`pincode-${i}`) as HTMLInputElement;
-        expect(new LoginFormDetector(document, box).getDetectedFieldType()).toBe(DetectedFieldType.Totp);
+        expect(detectFieldType(document, box)).toBe(DetectedFieldType.Totp);
       }
     });
 
@@ -276,17 +249,16 @@ describe('LoginFormDetector TOTP tests', () => {
       document = createTestDom(htmlFile).window.document;
     });
 
-    testField(FormField.Password, passwordId, htmlFile);
     testField(FormField.Totp, totpId, htmlFile);
 
     it('should detect the password field as password even though its id contains "totp"', () => {
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
-      expect(new LoginFormDetector(document, passwordInput).getDetectedFieldType()).toBe(DetectedFieldType.Password);
+      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Password);
     });
 
     it('should detect the code field as TOTP', () => {
       const totpInput = document.getElementById(totpId) as HTMLInputElement;
-      expect(new LoginFormDetector(document, totpInput).getDetectedFieldType()).toBe(DetectedFieldType.Totp);
+      expect(detectFieldType(document, totpInput)).toBe(DetectedFieldType.Totp);
     });
 
     it('should keep both detections after the original autocomplete moved to data-av-autocomplete', () => {
@@ -297,14 +269,13 @@ describe('LoginFormDetector TOTP tests', () => {
 
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
       const totpInput = document.getElementById(totpId) as HTMLInputElement;
-      expect(new LoginFormDetector(document, passwordInput).getDetectedFieldType()).toBe(DetectedFieldType.Password);
-      expect(new LoginFormDetector(document, totpInput).getDetectedFieldType()).toBe(DetectedFieldType.Totp);
+      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Password);
+      expect(detectFieldType(document, totpInput)).toBe(DetectedFieldType.Totp);
     });
 
     it('should find both fields when searching from the form', () => {
-      const form = new LoginFormDetector(document, document.body).getForm();
-      expect(form?.passwordField?.id).toBe(passwordId);
-      expect(form?.totpField?.id).toBe(totpId);
+      expect(new LoginFormDetector(document, document.getElementById(passwordId)!).getForm()?.passwordField?.id).toBe(passwordId);
+      expect(new TotpFormDetector(document, document.body).getForm().totpField?.id).toBe(totpId);
     });
   });
 
@@ -338,9 +309,7 @@ describe('LoginFormDetector TOTP tests', () => {
         throw new Error('Focus element not found in test HTML');
       }
 
-      // Create a new form detector with the focused element
-      const formDetector = new LoginFormDetector(document, focusedElement);
-      const result = formDetector.getForm();
+      const result = new TotpFormDetector(document, focusedElement).getForm();
 
       /*
        * The form should NOT be detected at all (null) or at least totpField should be null
@@ -365,9 +334,7 @@ describe('LoginFormDetector TOTP tests', () => {
         throw new Error('Focus element not found in test HTML');
       }
 
-      // Create a new form detector with the focused element
-      const formDetector = new LoginFormDetector(document, focusedElement);
-      const result = formDetector.getForm();
+      const result = new TotpFormDetector(document, focusedElement).getForm();
 
       // The form should not be detected as TOTP because it's a Dutch email verification form
       expect(result?.totpField).toBeNull();
@@ -389,9 +356,7 @@ describe('LoginFormDetector TOTP tests', () => {
         throw new Error('Focus element not found in test HTML');
       }
 
-      // Create a new form detector with the focused element
-      const formDetector = new LoginFormDetector(document, focusedElement);
-      const result = formDetector.getForm();
+      const result = new TotpFormDetector(document, focusedElement).getForm();
 
       /*
        * The form should NOT be detected as TOTP because it's an email code verification form

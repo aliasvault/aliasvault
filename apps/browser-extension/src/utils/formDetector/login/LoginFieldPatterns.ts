@@ -22,7 +22,6 @@ export type LoginFieldPatterns = {
     birthDateDay: FieldPatternEntry;
     birthDateMonth: FieldPatternEntry;
     birthDateYear: FieldPatternEntry;
-    totp: FieldPatternEntry;
 }
 
 /**
@@ -35,22 +34,12 @@ export type GenderOptionPatterns = {
 }
 
 /**
- * Type for email verification context patterns. These patterns are used to detect if a form
- * is for email verification (not TOTP/2FA). Each pattern should detect common phrases
- * found in email verification flows (specifically in links/buttons).
- */
-export type EmailVerificationPatterns = {
-    resendCode: RegExp[];
-    changeEmail: RegExp[];
-}
-
-/**
  * English field patterns to detect English form fields.
  *
  * Each entry has an `include` list (terms that match the field type) and an
  * optional `exclude` list (terms that veto a match for this field type only).
- * Excludes are matched with whole-word semantics — useful for narrowing broad
- * include terms (e.g. TOTP's "token" matches "test-tokenfield" widgets).
+ * Excludes are matched with whole-word semantics, to narrow broad include terms
+ * (e.g. the password entry ignores fields named after a one-time code).
  */
 export const EnglishLoginFieldPatterns: LoginFieldPatterns = {
   username: { include: { specific: ['username', 'login', 'identifier', 'user'] }, autocomplete: ['username'], describedByIds: ['username'] },
@@ -69,19 +58,7 @@ export const EnglishLoginFieldPatterns: LoginFieldPatterns = {
   gender: { include: { specific: ['gender', 'sex'] } },
   birthDateDay: { include: { specific: ['-day', 'birthdate_d', 'birthdayday', '_day', 'day'] } },
   birthDateMonth: { include: { specific: ['-month', 'birthdate_m', 'birthdaymonth', '_month', 'month'] } },
-  birthDateYear: { include: { specific: ['-year', 'birthdate_y', 'birthdayyear', '_year', 'year'] } },
-  totp: {
-    include: {
-      // specific: strong terms that can clearly identify a TOTP field on their own.
-      specific: ['totp', 'otp', 'one-time', 'onetime', 'six-digit', 'digit-code', 'authenticator', 'authentication', '2fa', 'twofa', 'two-factor', 'mfa', 'security-code', 'auth-code', 'pin-code', 'pincode', 'google_code', 'verification-code', 'verificationcode', 'tfa', 'tfacode', 'second-factor', 'one time password'],
-      /*
-       * generic: terms too weak to match on their own (can create false positives), but can be used for additional context matching.
-       */
-      generic: ['token', 'code', 'passcode']
-    },
-    // exclude: whole-word terms that if found negate the TOTP match.
-    exclude: ['test', 'password', 'pwd']
-  }
+  birthDateYear: { include: { specific: ['-year', 'birthdate_y', 'birthdayyear', '_year', 'year'] } }
 };
 
 /**
@@ -91,25 +68,6 @@ export const EnglishGenderOptionPatterns: GenderOptionPatterns = {
   male: ['male', 'man', 'm', 'gender1', 'mr', 'mr.'],
   female: ['female', 'woman', 'f', 'gender2', 'mrs', 'mrs.', 'ms', 'ms.'],
   other: ['other', 'diverse', 'non-binary', 'nonbinary', 'non binary', 'custom', 'prefer not', 'unknown', 'gender3']
-};
-
-/**
- * English email verification patterns. These are used to detect email verification forms
- * (not TOTP/2FA forms) by analyzing link/button text in the form context.
- */
-export const EnglishEmailVerificationPatterns: EmailVerificationPatterns = {
-  resendCode: [
-    /resend/i,
-    /re-send/i,
-    /send\s+again/i,
-    /send\s+code\s+again/i
-  ],
-  changeEmail: [
-    /different\s+email/i,
-    /change\s+email/i,
-    /update\s+email/i,
-    /use\s+another\s+email/i
-  ]
 };
 
 /**
@@ -127,11 +85,7 @@ export const DutchLoginFieldPatterns: LoginFieldPatterns = {
   gender: { include: { specific: ['geslacht', 'aanhef'] } },
   birthDateDay: { include: { specific: ['dag'] } },
   birthDateMonth: { include: { specific: ['maand'] } },
-  birthDateYear: { include: { specific: ['jaar'] } },
-  totp: {
-    include: { specific: ['verificatiecode', 'eenmalig', 'authenticatie', 'tweefactor', 'beveiligingscode'] },
-    exclude: ['wachtwoord']
-  }
+  birthDateYear: { include: { specific: ['jaar'] } }
 };
 
 /**
@@ -141,25 +95,6 @@ export const DutchGenderOptionPatterns: GenderOptionPatterns = {
   male: ['man', 'mannelijk', 'heer'],
   female: ['vrouw', 'vrouwelijk', 'mevrouw'],
   other: ['anders', 'iets', 'overig', 'onbekend']
-};
-
-/**
- * Dutch email verification patterns. These are used to detect email verification forms
- * (not TOTP/2FA forms) by analyzing link/button text in the form context.
- */
-export const DutchEmailVerificationPatterns: EmailVerificationPatterns = {
-  resendCode: [
-    /opnieuw\s+verzenden/i,
-    /verstuur\s+opnieuw/i,
-    /code\s+opnieuw/i,
-    /opnieuw\s+versturen/i
-  ],
-  changeEmail: [
-    /ander\s+e-?mail/i,
-    /wijzig\s+e-?mail/i,
-    /e-?mail\s+wijzigen/i,
-    /ander\s+e-?mailadres/i
-  ]
 };
 
 /**
@@ -188,8 +123,7 @@ export const CombinedLoginFieldPatterns: LoginFieldPatterns = {
   gender: mergeEntries(EnglishLoginFieldPatterns.gender, DutchLoginFieldPatterns.gender),
   birthDateDay: mergeEntries(EnglishLoginFieldPatterns.birthDateDay, DutchLoginFieldPatterns.birthDateDay),
   birthDateMonth: mergeEntries(EnglishLoginFieldPatterns.birthDateMonth, DutchLoginFieldPatterns.birthDateMonth),
-  birthDateYear: mergeEntries(EnglishLoginFieldPatterns.birthDateYear, DutchLoginFieldPatterns.birthDateYear),
-  totp: mergeEntries(EnglishLoginFieldPatterns.totp, DutchLoginFieldPatterns.totp)
+  birthDateYear: mergeEntries(EnglishLoginFieldPatterns.birthDateYear, DutchLoginFieldPatterns.birthDateYear)
 };
 
 /**
@@ -199,19 +133,4 @@ export const CombinedGenderOptionPatterns: GenderOptionPatterns = {
   male: [...new Set([...EnglishGenderOptionPatterns.male, ...DutchGenderOptionPatterns.male])],
   female: [...new Set([...EnglishGenderOptionPatterns.female, ...DutchGenderOptionPatterns.female])],
   other: [...new Set([...EnglishGenderOptionPatterns.other, ...DutchGenderOptionPatterns.other])]
-};
-
-/**
- * Combined email verification patterns from all supported languages. These are used to detect
- * email verification forms (not TOTP/2FA forms) by analyzing link/button text in the form context.
- */
-export const CombinedEmailVerificationPatterns: EmailVerificationPatterns = {
-  resendCode: [
-    ...EnglishEmailVerificationPatterns.resendCode,
-    ...DutchEmailVerificationPatterns.resendCode
-  ],
-  changeEmail: [
-    ...EnglishEmailVerificationPatterns.changeEmail,
-    ...DutchEmailVerificationPatterns.changeEmail
-  ]
 };
