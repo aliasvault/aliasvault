@@ -379,6 +379,7 @@
     "yes": "Da"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Completează această autentificare doar dacă ai ales-o tu și ai încredere în acest site.",
       "fillOn": "Ești pe cale să completezi datele de autentificare pe {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Completare automată 2FA",
     "autofillWithAliasVault": "Completează automat numele de utilizator/parola",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Închide fereastra",
     "generateRandomPassword": "Generează o parolă aleatorie (copiază în clipboard)",
     "hideFor1Hour": "Ascunde pentru 1 oră (site-ul curent)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Adaugă un card de credit nou",
-      "description": "Numărul cardului, data expirării și codul de securitate.",
-      "title": "Card de credit"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
     "editCustomField": "Editează câmpul personalizat",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Vizualizare element"
     },
     "viewHistory": "Vezi istoric",
-    "welcomeDescription": "Pentru a utiliza extensia de browser AliasVault: accesează un site web și folosește fereastra pop-up de completare automată AliasVault pentru a crea noi date de autentificare.",
     "welcomeTitle": "Bun venit în AliasVault!",
     "wordCount": "Cuvinte"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Activează ștergerea clipboard-ului în fundal",
     "blockScreenshots": "Blochează capturile de ecran",
     "blockScreenshotsDescription": "Blochează capturile de ecran și înregistrările de ecran ale aplicației.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Șterge toate site-urile dezactivate",
     "clipboardClear": "Golește clipboardul",
     "clipboardClear10Seconds": "După 10 secunde",
@@ -1518,6 +1525,7 @@
       },
       "description": "Gestionează setările de securitate ale contului și seifului.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Confirmă dezactivarea autentificării cu doi factori",
         "failedToDisable2Fa": "Dezactivarea autentificării cu doi factori a eșuat.",
         "pageDescription": "Dezactivarea autentificării cu doi factori înseamnă că te vei putea autentifica folosind doar parola.",
