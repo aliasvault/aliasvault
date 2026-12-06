@@ -379,6 +379,7 @@
     "yes": "Oui"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Ne remplissez ce login que si vous l'avez choisi vous-même et faites confiance à ce site.",
       "fillOn": "Vous êtes sur le point de remplir une connexion sur {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Remplissage automatique 2FA",
     "autofillWithAliasVault": "Saisie automatique du nom d'utilisateur/mot de passe",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Fermer le pop-up",
     "generateRandomPassword": "Générer un mot de passe aléatoire (copier dans le presse-papier)",
     "hideFor1Hour": "Cacher pendant 1 heure (site actuel)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Ajouter une nouvelle carte bancaire",
-      "description": "Numéro de la carte, date d'expiration et code de sécurité.",
-      "title": "Carte de crédit"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Supprimer le champ personnalisé",
     "editCustomField": "Modifier le champ personnalisé",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Afficher l’élément"
     },
     "viewHistory": "Voir l'historique",
-    "welcomeDescription": "Pour utiliser l'extension de navigateur AliasVault : accédez à un site web et utilisez la fenêtre de saisie automatique AliasVault pour créer un nouvel identifiant.",
     "welcomeTitle": "Bienvenue dans AliasVault !",
     "wordCount": "Mots"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Activer le nettoyage du presse-papier en arrière-plan",
     "blockScreenshots": "Bloquer les captures d'écran",
     "blockScreenshotsDescription": "Bloque les captures d'écran et les enregistrements d'écran de l'application.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Effacer tous les sites désactivés",
     "clipboardClear": "Effacer le presse-papiers",
     "clipboardClear10Seconds": "Effacer après 10 secondes",
@@ -1518,6 +1525,7 @@
       },
       "description": "Gérer les paramètres de sécurité de votre compte et de votre coffre-fort.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Confirmer la désactivation de l'authentification à deux facteurs",
         "failedToDisable2Fa": "Échec de la désactivation de l'authentification à deux facteurs.",
         "pageDescription": "Désactiver l'authentification à deux facteurs signifie que vous ne pourrez vous connecter qu'avec votre mot de passe.",
