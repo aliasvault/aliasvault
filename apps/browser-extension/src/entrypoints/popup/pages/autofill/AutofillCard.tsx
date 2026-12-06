@@ -1,6 +1,6 @@
 import { ItemTypeIconSvgs } from '@aliasvault/models/icons';
 import { ItemTypes } from '@aliasvault/models/vault';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -34,6 +34,7 @@ const AutofillCard: React.FC = () => {
   const [prompt, setPrompt] = useState<CardFillPrompt | null>(null);
   const [loaded, setLoaded] = useState(false);
   const guard = useClickGuard();
+  const firstCardRef = useRef<HTMLButtonElement>(null);
   const requestId = new URLSearchParams(location.search).get('requestId') ?? '';
   const isLocked = dbInitialized && !dbAvailable;
 
@@ -55,6 +56,11 @@ const AutofillCard: React.FC = () => {
         setIsInitialLoading(false);
       });
   }, [requestId, dbInitialized, isLocked, isLoggedIn, location.pathname, location.search, navigate, setIsInitialLoading]);
+
+  // Focus the last used card, so Enter fills it.
+  useEffect(() => {
+    firstCardRef.current?.focus();
+  }, [prompt]);
 
   /**
    * Send the picked card (or null to cancel) to the background, which fills it and closes this window.
@@ -104,9 +110,10 @@ const AutofillCard: React.FC = () => {
         {prompt.cards.length === 0 && (
           <ItemTypeEmptyState itemType={ItemTypes.CreditCard} onCreate={() => navigate(`/items/add?type=${ItemTypes.CreditCard}`, { state: FROM_DEDICATED_WINDOW_STATE })} />
         )}
-        {prompt.cards.map((card) => (
+        {prompt.cards.map((card, index) => (
           <button
             key={`${card.ManifestId}:${card.Id}`}
+            ref={index === 0 ? firstCardRef : undefined}
             type="button"
             onClick={guard(() => answer({ Id: card.Id, ManifestId: card.ManifestId }))}
             className="w-full p-3 rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-800 flex items-center gap-3 text-left hover:border-primary-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
