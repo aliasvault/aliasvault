@@ -379,6 +379,7 @@
     "yes": "Igen"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Kétlépcsős kitöltés",
     "autofillWithAliasVault": "Felhasználónév/jelszó kitöltése",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Felugró ablak figyelmen kívül hagyása",
     "generateRandomPassword": "Véletlenszerű jelszó generálása (vágólapra másolás)",
     "hideFor1Hour": "Elrejtés 1 órára (jelenlegi oldal)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Bankkártya"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
     "editCustomField": "Edit Custom Field",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Eleme megtekintése"
     },
     "viewHistory": "Előzmények megtekintése",
-    "welcomeDescription": "Az AliasVault böngésző bővítmény kezeléséhez navigáljon egy oldalra, és használja az AliasVault kitöltés felugró panelt az új bejegyzés létrehozásához.",
     "welcomeTitle": "Üdvözöljük az AliasVault-ban!",
     "wordCount": "Szavak"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Háttér vágólap tisztítás bekapcsolása",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Minden kikapcsolt oldal visszaállítása",
     "clipboardClear": "Vágólap ürítése",
     "clipboardClear10Seconds": "Ürítés 10 mp után",
@@ -1518,6 +1525,7 @@
       },
       "description": "Kezelje a fiókját, és széf biztonsági beállításait.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Kétlépcsős hitelesítő kikapcsolásának jóváhagyása",
         "failedToDisable2Fa": "A kétlépcsős hitelesítőt nem sikerült kikapcsolni.",
         "pageDescription": "Ha kikapcsolja a kétlépcsős hitelesítőt, akkor elégséges lesz a jelszavai a is a belépéshez.",
