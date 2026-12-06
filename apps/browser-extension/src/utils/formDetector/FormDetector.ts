@@ -1,10 +1,10 @@
 import { devLog } from '@/utils/devLogger/DevLogger';
-import { describeElement, getDescribingHosts, getFieldTexts, getNearbyLabelTexts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
+import { describeElement, getDescribingHosts, getFieldTexts, getLabelForText, getNearbyLabelTexts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
 import { CombinedFieldExclusionPatterns, type FieldPatternEntry, includeTerms } from '@/utils/formDetector/FieldPatterns';
 import { DetectedFieldType, type FormFields } from '@/utils/formDetector/FormFields';
-import { closestAcrossShadow, collectShadowRoots, getComposedParentElement, getQueryRoot } from '@/utils/ShadowDom';
+import { closestAcrossShadow, collectShadowRoots, getComposedParentElement } from '@/utils/ShadowDom';
 
-/** Most inputs a form can have and still be scanned; a bigger one is no login or 2FA form, and scanning it slows the page down. */
+/** Most inputs a form can have and still be scanned; a bigger one is no form we fill, and scanning it slows the page down. */
 const MAX_FORM_INPUTS = 200;
 
 /**
@@ -21,7 +21,13 @@ export abstract class FormDetector<TFields extends FormFields> {
   private readonly shadowRootCache: Map<Document | HTMLElement, ShadowRoot[]> = new Map();
 
   /** Which element/check caused the last isElementVisible() call to return false (devLog diagnostics). */
-  protected lastHiddenReason: string | null = null;
+  private lastHiddenReason: string | null = null;
+
+  /** Cached result of detectForm(). */
+  private detectedForm: TFields | undefined;
+
+  /** The field type this detector claims. */
+  protected abstract readonly fieldType: DetectedFieldType;
 
   /** Autocomplete tokens that name a field this detector fills, so the search/filter exclusions never drop it. */
   protected abstract readonly explicitAutocompleteTokens: string[];
@@ -56,8 +62,8 @@ export abstract class FormDetector<TFields extends FormFields> {
       } else {
         devLog('[FormDetector] Clicked element rejected as hidden:', describeElement(clickedElement),
           !parentVisible
-            ? `— failing check: ${this.lastHiddenReason ?? 'unknown'}`
-            : `— element itself hidden (display=${style?.display}, visibility=${style?.visibility})`);
+            ? `- failing check: ${this.lastHiddenReason ?? 'unknown'}`
+            : `- element itself hidden (display=${style?.display}, visibility=${style?.visibility})`);
         this.clickedElement = null;
       }
     } else {
@@ -71,14 +77,50 @@ export abstract class FormDetector<TFields extends FormFields> {
   public abstract getForm(): TFields | null;
 
   /**
-   * The type of the clicked field, or null when it is not a field this detector fills.
+   * This detector's field type when the clicked element is a field it fills, else null. A type stored on the field by an
+   * earlier detection is used as-is.
    */
-  public abstract getDetectedFieldType(): DetectedFieldType | null;
+  public getDetectedFieldType(): DetectedFieldType | null {
+    if (!this.clickedElement) {
+      return null;
+    }
+
+    const storedFieldType = this.getStoredFieldType();
+    if (storedFieldType) {
+      if (storedFieldType !== this.fieldType) {
+        return null;
+      }
+      devLog('[FormDetector] getDetectedFieldType:', storedFieldType, '(stored data-av-field-type)');
+      return this.fieldType;
+    }
+
+    return this.claimsClickedField() ? this.fieldType : null;
+  }
+
+  /**
+   * Whether the clicked element is a field this detector fills. Only asked for a clicked element without a stored field type.
+   */
+  protected abstract claimsClickedField(): boolean;
 
   /**
    * Detect the fields of this form type in the given wrapper, or in the whole document without one.
    */
   protected abstract detectFormFields(wrapper: HTMLElement | null): TFields;
+
+  /**
+   * The fields of the form around the clicked element, or of the whole document without one; detected once per detector.
+   */
+  protected detectForm(): TFields {
+    this.detectedForm ??= this.detectFormFields(this.getFormWrapper());
+    return this.detectedForm;
+  }
+
+  /**
+   * Whether field searches reject fields with opacity 0. Not once the user clicked a field: its form may still be fading in.
+   */
+  protected get checksOpacity(): boolean {
+    return this.clickedElement === null;
+  }
 
   /**
    * The elements that stand for the clicked field: the element itself, the input it wraps and the hosts that describe that input.
@@ -94,7 +136,7 @@ export abstract class FormDetector<TFields extends FormFields> {
   /**
    * The field type stored on the clicked field (or the input it wraps) by an earlier detection, if any.
    */
-  protected getStoredFieldType(): DetectedFieldType | null {
+  private getStoredFieldType(): DetectedFieldType | null {
     if (!this.clickedElement) {
       return null;
     }
@@ -133,7 +175,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * @param pattern - The pattern to search for (lowercase).
    * @returns True if the pattern matches as a whole word/compound word.
    */
-  protected matchesWordBoundary(text: string, pattern: string): boolean {
+  private matchesWordBoundary(text: string, pattern: string): boolean {
     /*
      * Word boundaries: start of string, space, hyphen, underscore, or transition from lowercase to uppercase
      * Pattern must be:
@@ -156,58 +198,20 @@ export abstract class FormDetector<TFields extends FormFields> {
    * @param input - The input element to check.
    * @returns True if the field matches exclusion patterns and should be excluded from autofill.
    */
-  protected matchesExclusionPatterns(input: HTMLInputElement): boolean {
+  private matchesExclusionPatterns(input: HTMLInputElement): boolean {
     /*
      * Explicit credential signals outrank any exclusion patterns, and should not be excluded from autofill.
      */
-    if ((input.type ?? input.getAttribute('type') ?? '').toLowerCase() === 'password') {
-      return false;
-    }
-
-    const autocomplete = (input.getAttribute('data-av-autocomplete') ?? input.getAttribute('autocomplete'))?.toLowerCase() ?? '';
-    if (autocomplete.split(/\s+/).some(token => this.explicitAutocompleteTokens.includes(token))) {
+    if ((input.type ?? input.getAttribute('type') ?? '').toLowerCase() === 'password' || this.hasExplicitAutocomplete(input)) {
       return false;
     }
 
     /*
-     * Collect text attributes to check. The `class` attribute is intentionally
-     * excluded: utility-CSS frameworks (Tailwind, DaisyUI, etc.) routinely emit
-     * tokens like `duration-100`, `outline-none`, `bg-base-100` whose
-     * word-boundary parts collide with generic exclusion words ("duration",
-     * "access", "settings", ...).
+     * The `class` attribute is intentionally not checked: utility-CSS frameworks (Tailwind, DaisyUI, etc.) routinely emit
+     * tokens like `duration-100`, `outline-none`, `bg-base-100` whose word-boundary parts collide with generic exclusion
+     * words ("duration", "access", "settings", ...).
      */
-    const attributesToCheck = [
-      input.id,
-      input.getAttribute('name'),
-      input.getAttribute('placeholder'),
-      input.getAttribute('aria-label')
-    ]
-      .map(a => a?.toLowerCase() ?? '')
-      .filter(a => a.length > 0);
-
-    // Also check associated labels
-    if (input.id || input.getAttribute('name')) {
-      const label = getQueryRoot(input).querySelector(`label[for="${input.id || input.getAttribute('name')}"]`);
-      if (label) {
-        attributesToCheck.push(label.textContent?.toLowerCase() ?? '');
-      }
-    }
-
-    const allExclusionPatterns = this.exclusionPatterns;
-
-    /*
-     * Check if any attribute contains any exclusion pattern
-     * Use whole-word or compound-word matching to avoid false positives
-     */
-    for (const attr of attributesToCheck) {
-      for (const pattern of allExclusionPatterns) {
-        if (this.matchesWordBoundary(attr, pattern)) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    return this.getNamingTexts(input).some(text => this.exclusionPatterns.some(pattern => this.matchesWordBoundary(text, pattern)));
   }
 
   /**
@@ -222,31 +226,32 @@ export abstract class FormDetector<TFields extends FormFields> {
       return false;
     }
 
-    const attributesToCheck = [
-      input.id,
-      input.getAttribute('name'),
-      input.getAttribute('placeholder'),
-      input.getAttribute('class'),
-      input.getAttribute('aria-label')
-    ]
-      .map(a => a?.toLowerCase() ?? '')
-      .filter(a => a.length > 0);
-
-    if (input.id || input.getAttribute('name')) {
-      const label = getQueryRoot(input).querySelector(`label[for="${input.id || input.getAttribute('name')}"]`);
-      if (label) {
-        attributesToCheck.push(label.textContent?.toLowerCase() ?? '');
-      }
-    }
-
+    const texts = [...this.getNamingTexts(input), input.getAttribute('class')?.toLowerCase() ?? ''];
     const includes = includeTerms(entry);
-    return attributesToCheck.some(attr => this.lastWordMatchEnd(attr, entry.exclude!) > this.lastWordMatchEnd(attr, includes));
+    return texts.some(text => this.lastWordMatchEnd(text, entry.exclude!) > this.lastWordMatchEnd(text, includes));
+  }
+
+  /**
+   * The lowercased texts that name a field for the exclusion checks: its id, name, placeholder, aria-label and `<label for>` text.
+   */
+  private getNamingTexts(input: HTMLElement): string[] {
+    return [input.id, input.getAttribute('name'), input.getAttribute('placeholder'), input.getAttribute('aria-label'), getLabelForText(input)]
+      .map(text => text?.toLowerCase() ?? '')
+      .filter(text => text.length > 0);
+  }
+
+  /**
+   * Whether the field, or a host that describes it, carries one of this detector's explicit autocomplete tokens.
+   */
+  protected hasExplicitAutocomplete(field: HTMLElement): boolean {
+    const tokens = readFieldAttribute(field, getDescribingHosts(field), 'data-av-autocomplete', 'autocomplete').split(/\s+/);
+    return tokens.some(token => this.explicitAutocompleteTokens.includes(token));
   }
 
   /**
    * End position of the last whole-word match (any non-alphanumeric is a boundary) of the patterns in the text, or -1 when none matches.
    */
-  protected lastWordMatchEnd(text: string, patterns: string[]): number {
+  private lastWordMatchEnd(text: string, patterns: string[]): number {
     let lastEnd = -1;
     for (const pattern of patterns) {
       const regex = new RegExp(`(?<![a-z0-9])${pattern}(?![a-z0-9])`, 'g');
@@ -348,7 +353,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * @param element The element to check (could be a custom element or regular input)
    * @returns The actual input element, or the original element if no nested input is found
    */
-  protected getActualInputElement(element: HTMLElement): HTMLElement {
+  private getActualInputElement(element: HTMLElement): HTMLElement {
     // If it's already an input, return it
     if (element.tagName.toLowerCase() === 'input') {
       return element;
@@ -378,7 +383,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * @param root - The root to scan.
    * @returns The reachable shadow roots.
    */
-  protected getShadowRoots(root: Document | HTMLElement): ShadowRoot[] {
+  private getShadowRoots(root: Document | HTMLElement): ShadowRoot[] {
     let shadowRoots = this.shadowRootCache.get(root);
     if (!shadowRoots) {
       shadowRoots = collectShadowRoots(root);
@@ -408,7 +413,7 @@ export abstract class FormDetector<TFields extends FormFields> {
     if (checkOpacity && this.visibilityCache.has(element)) {
       const cached = this.visibilityCache.get(element)!;
       if (!cached) {
-        this.lastHiddenReason = `${describeElement(element)} — cached hidden result from earlier check`;
+        this.lastHiddenReason = `${describeElement(element)} - cached hidden result from earlier check`;
       }
       return cached;
     }
@@ -437,7 +442,7 @@ export abstract class FormDetector<TFields extends FormFields> {
 
         // Check for display:none
         if (style.display === 'none') {
-          this.lastHiddenReason = `${describeElement(current)} — display:none`;
+          this.lastHiddenReason = `${describeElement(current)} - display:none`;
           // Cache and return false for this element and all its parents
           let parent: HTMLElement | null = current;
           while (parent) {
@@ -451,7 +456,7 @@ export abstract class FormDetector<TFields extends FormFields> {
 
         // Check for visibility:hidden
         if (style.visibility === 'hidden') {
-          this.lastHiddenReason = `${describeElement(current)} — visibility:hidden`;
+          this.lastHiddenReason = `${describeElement(current)} - visibility:hidden`;
           // Cache and return false for this element and all its parents
           let parent: HTMLElement | null = current;
           while (parent) {
@@ -465,7 +470,7 @@ export abstract class FormDetector<TFields extends FormFields> {
 
         // Check opacity:0 only when checkOpacity is true (allows transition animations otherwise)
         if (checkOpacity && parseFloat(style.opacity) === 0) {
-          this.lastHiddenReason = `${describeElement(current)} — opacity:0`;
+          this.lastHiddenReason = `${describeElement(current)} - opacity:0`;
           // Cache and return false for this element and all its parents
           let parent: HTMLElement | null = current;
           while (parent) {
@@ -495,7 +500,7 @@ export abstract class FormDetector<TFields extends FormFields> {
           // Only reject if both bounding rect is 0x0 AND has explicit zero-sizing styles
           if (rect.width === 0 && rect.height === 0 &&
               (height === 0 || width === 0 || maxHeight === 0 || maxWidth === 0)) {
-            this.lastHiddenReason = `${describeElement(current)} — zero-size input (rect 0x0 with explicit zero sizing)`;
+            this.lastHiddenReason = `${describeElement(current)} - zero-size input (rect 0x0 with explicit zero sizing)`;
             if (checkOpacity) {
               this.visibilityCache.set(current, false);
             }
@@ -513,7 +518,7 @@ export abstract class FormDetector<TFields extends FormFields> {
 
           // If positioned far off-screen (more than 5000px away)
           if (left < -5000 || top < -5000) {
-            this.lastHiddenReason = `${describeElement(current)} — positioned off-screen (position=${style.position}, left=${style.left}, top=${style.top})`;
+            this.lastHiddenReason = `${describeElement(current)} - positioned off-screen (position=${style.position}, left=${style.left}, top=${style.top})`;
             let parent: HTMLElement | null = current;
             while (parent) {
               if (checkOpacity) {
@@ -537,7 +542,7 @@ export abstract class FormDetector<TFields extends FormFields> {
           if (clipMatch) {
             const [, top, right, bottom, left] = clipMatch.map(Number);
             if (top === 0 && right === 0 && bottom === 0 && left === 0) {
-              this.lastHiddenReason = `${describeElement(current)} — clip:rect(0,0,0,0)`;
+              this.lastHiddenReason = `${describeElement(current)} - clip:rect(0,0,0,0)`;
               let parent: HTMLElement | null = current;
               while (parent) {
                 if (checkOpacity) {
@@ -579,21 +584,15 @@ export abstract class FormDetector<TFields extends FormFields> {
   }
 
   /**
-   * Find all input/select elements matching patterns and types, ordered by best match.
+   * Find all input/select elements in the form (or the whole document without one) matching the entry and types, best match first.
    */
-  protected findAllInputFields(
-    form: HTMLFormElement | null,
-    entry: FieldPatternEntry,
-    types: string[],
-    excludeElements: HTMLInputElement[] = [],
-    checkVisibility: boolean = true
-  ): HTMLInputElement[] {
+  protected findAllInputFields(form: HTMLElement | null, entry: FieldPatternEntry, types: string[], excludeElements: HTMLInputElement[] = []): HTMLInputElement[] {
     /*
      * Search the normal DOM plus every open shadow root below it. Web components frequently render
      * the real fields inside their shadow root, where a plain querySelectorAll never reaches.
      * The roots are collected once and reused for both queries below.
      */
-    const searchRoot: Document | HTMLFormElement = form ?? this.document;
+    const searchRoot: Document | HTMLElement = form ?? this.document;
     const searchRoots: (Document | ShadowRoot | HTMLElement)[] = [searchRoot, ...this.getShadowRoots(searchRoot)];
 
     // Query for standard input elements, select elements, and elements with type attributes
@@ -616,7 +615,7 @@ export abstract class FormDetector<TFields extends FormFields> {
       if (excludeElements.includes(input as HTMLInputElement)) {
         continue;
       }
-      const score = this.scoreField(input, entry, types, checkVisibility);
+      const score = this.scoreField(input, entry, types, this.checksOpacity);
       if (score !== null) {
         matches.push({ input: input as HTMLInputElement, score });
       }
@@ -638,7 +637,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * Score how well a candidate matches the entry: -2 for a direct autocomplete or aria-describedby match, -1 for an input of the
    * entry's own type, otherwise the index of the first include term found in its texts (lower is better). Null when it does not match.
    */
-  private scoreField(input: HTMLElement, entry: FieldPatternEntry, types: string[], checkVisibility: boolean): number | null {
+  private scoreField(input: HTMLElement, entry: FieldPatternEntry, types: string[], checkOpacity: boolean): number | null {
     const patterns = includeTerms(entry);
 
     /*
@@ -664,17 +663,8 @@ export abstract class FormDetector<TFields extends FormFields> {
       return null;
     }
 
-    // When user clicks a field, skip opacity checks to support transition animations
-    if (checkVisibility) {
-      const isVisible = this.isElementVisible(input, true);
-      if (!isVisible) {
-        return null;
-      }
-    } else {
-      const isVisible = this.isElementVisible(input, false);
-      if (!isVisible) {
-        return null;
-      }
+    if (!this.isElementVisible(input, checkOpacity)) {
+      return null;
     }
 
     // Get type from either the element's type property or its type attribute
@@ -757,16 +747,10 @@ export abstract class FormDetector<TFields extends FormFields> {
   }
 
   /**
-   * Find a single input/select element based on common patterns in its attributes.
+   * Find the input/select element in the form (or the whole document without one) that best matches the entry and types.
    */
-  protected findInputField(
-    form: HTMLFormElement | null,
-    entry: FieldPatternEntry,
-    types: string[],
-    excludeElements: HTMLInputElement[] = [],
-    checkVisibility: boolean = true
-  ): HTMLInputElement | null {
-    const all = this.findAllInputFields(form, entry, types, excludeElements, checkVisibility);
+  protected findInputField(form: HTMLElement | null, entry: FieldPatternEntry, types: string[], excludeElements: HTMLInputElement[] = []): HTMLInputElement | null {
+    const all = this.findAllInputFields(form, entry, types, excludeElements);
 
     // Filter out parent-child duplicates and fields overlapping with excludeElements
     const filtered = this.filterOutNestedDuplicates(all, excludeElements);
@@ -779,6 +763,17 @@ export abstract class FormDetector<TFields extends FormFields> {
       }
     }
     return filtered.length > 0 ? filtered[0] : null;
+  }
+
+  /**
+   * Find a field like findInputField, skipping the fields in `claimed`, and add it to them.
+   */
+  protected claimField(form: HTMLElement | null, entry: FieldPatternEntry, types: string[], claimed: HTMLInputElement[]): HTMLInputElement | null {
+    const field = this.findInputField(form, entry, types, claimed);
+    if (field) {
+      claimed.push(field);
+    }
+    return field;
   }
 
   /**

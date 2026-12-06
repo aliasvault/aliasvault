@@ -4,6 +4,7 @@ import { join } from 'path';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 
 /**
@@ -52,13 +53,13 @@ describe('LoginFormDetector passwordless authentication detection', () => {
 
     it('should detect email field as autofill triggerable', () => {
       const detector = createFormDetector(htmlFile, 'form-group--3');
-      expect(detector.isAutofillTriggerableField()).toBe(true);
+      expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should NOT detect full name field as autofill triggerable (not a username/email/password field)', () => {
       const detector = createFormDetector(htmlFile, 'form-group--1');
       // Full name is not an autofill triggerable field (only username, email, password, and totp are)
-      expect(detector.isAutofillTriggerableField()).toBe(false);
+      expect(detector.getDetectedFieldType()).toBeNull();
     });
 
     it('should get form fields correctly', () => {
@@ -84,7 +85,7 @@ describe('LoginFormDetector passwordless authentication detection', () => {
 
     it('should detect email field as autofill triggerable', () => {
       const detector = createFormDetector(htmlFile, 'form-group--1');
-      expect(detector.isAutofillTriggerableField()).toBe(true);
+      expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should get form fields correctly', () => {

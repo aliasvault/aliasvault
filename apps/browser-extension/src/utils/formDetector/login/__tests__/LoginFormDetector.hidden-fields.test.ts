@@ -136,7 +136,7 @@ describe('LoginFormDetector - Various hidden field techniques', () => {
     const fakeField = document.querySelector('input[name="fake1"]');
     const formDetector = new LoginFormDetector(document, fakeField as HTMLElement);
 
-    expect(formDetector.isAutofillTriggerableField()).toBe(false);
+    expect(formDetector.getDetectedFieldType()).toBeNull();
   });
 
   it('should not trigger autofill on honeypot field', () => {
@@ -146,7 +146,7 @@ describe('LoginFormDetector - Various hidden field techniques', () => {
     const honeypotField = document.querySelector('input[name="honeypot"]');
     const formDetector = new LoginFormDetector(document, honeypotField as HTMLElement);
 
-    expect(formDetector.isAutofillTriggerableField()).toBe(false);
+    expect(formDetector.getDetectedFieldType()).toBeNull();
   });
 
   it('should trigger autofill on real email field', () => {
@@ -156,7 +156,7 @@ describe('LoginFormDetector - Various hidden field techniques', () => {
     const realEmail = document.getElementById('real-email');
     const formDetector = new LoginFormDetector(document, realEmail as HTMLElement);
 
-    expect(formDetector.isAutofillTriggerableField()).toBe(true);
+    expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 
   it('should trigger autofill on real password field', () => {
@@ -166,6 +166,6 @@ describe('LoginFormDetector - Various hidden field techniques', () => {
     const realPassword = document.getElementById('real-password');
     const formDetector = new LoginFormDetector(document, realPassword as HTMLElement);
 
-    expect(formDetector.isAutofillTriggerableField()).toBe(true);
+    expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 });

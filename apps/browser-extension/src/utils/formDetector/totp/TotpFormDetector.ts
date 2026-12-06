@@ -13,34 +13,28 @@ import { type TotpFormFields } from './TotpFormFields';
  * Detects the one-time code field of a 2FA form, which can be a single input or a group of one-digit boxes.
  */
 export class TotpFormDetector extends FormDetector<TotpFormFields> {
-  protected readonly explicitAutocompleteTokens = ['one-time-code'];
+  protected readonly fieldType = DetectedFieldType.Totp;
 
-  /** The 2FA field the clicked element belongs to, once looked up (null when it is none). */
-  private clickedTotpField: HTMLInputElement | null | undefined;
+  protected readonly explicitAutocompleteTokens = ['one-time-code'];
 
   /**
    * The 2FA field of the form around the clicked element, or of the whole document without one.
    */
   public getForm(): TotpFormFields {
-    return this.detectFormFields(this.getFormWrapper());
+    return this.detectForm();
   }
 
   /**
-   * {@link DetectedFieldType.Totp} when the clicked element is the 2FA field or one box of it.
+   * Whether the clicked element is the 2FA field or one box of it.
    */
-  public getDetectedFieldType(): DetectedFieldType | null {
-    if (!this.clickedElement || this.hasTooManyInputs(this.getFormWrapper())) {
-      return null;
-    }
-
-    const storedFieldType = this.getStoredFieldType();
-    if (storedFieldType) {
-      return storedFieldType === DetectedFieldType.Totp ? DetectedFieldType.Totp : null;
+  protected claimsClickedField(): boolean {
+    if (this.hasTooManyInputs(this.getFormWrapper())) {
+      return false;
     }
 
     const totpField = this.getClickedTotpField();
-    devLog('[TotpFormDetector] getDetectedFieldType:', totpField ? 'totp' : 'null', '—', describeElement(this.clickedElement));
-    return totpField ? DetectedFieldType.Totp : null;
+    devLog('[TotpFormDetector] getDetectedFieldType:', totpField ? 'totp' : 'null', '-', describeElement(this.clickedElement));
+    return totpField !== null;
   }
 
   /**
@@ -55,38 +49,30 @@ export class TotpFormDetector extends FormDetector<TotpFormFields> {
    * Create a form entry.
    */
   protected detectFormFields(wrapper: HTMLElement | null): TotpFormFields {
-    return { form: wrapper as HTMLFormElement, totpField: this.findTotpField(wrapper as HTMLFormElement | null) };
+    return { form: wrapper as HTMLFormElement, totpField: this.findTotpField(wrapper) };
   }
 
   /**
    * The 2FA field when the clicked element is it or a box of its split group, else null.
    */
   private getClickedTotpField(): HTMLInputElement | null {
-    if (this.clickedTotpField === undefined) {
-      const totpField = this.findTotpField(this.getFormWrapper() as HTMLFormElement | null);
-      const isClicked = totpField !== null && this.getClickedElements().some(el => el === totpField || (el.tagName === 'INPUT' && isInSameSplitTotpGroup(el as HTMLInputElement, totpField)));
-      this.clickedTotpField = isClicked ? totpField : null;
-    }
-    return this.clickedTotpField;
+    const totpField = this.detectForm().totpField;
+    const isClicked = totpField !== null && this.getClickedElements().some(el => el === totpField || (el.tagName === 'INPUT' && isInSameSplitTotpGroup(el as HTMLInputElement, totpField)));
+    return isClicked ? totpField : null;
   }
 
   /**
    * Find a TOTP/2FA input field in the form.
    * Uses pattern matching and heuristics specific to TOTP fields.
    */
-  public findTotpField(form: HTMLFormElement | null, excludeElements: HTMLInputElement[] = []): HTMLInputElement | null {
+  public findTotpField(form: HTMLElement | null, excludeElements: HTMLInputElement[] = []): HTMLInputElement | null {
     // Check if this is an email verification form (not TOTP/2FA)
     if (this.isEmailVerificationForm()) {
       return null;
     }
 
     // First try pattern-based detection
-    const candidates = this.findAllInputFields(
-      form,
-      CombinedTotpFieldPattern,
-      ['text', 'number', 'password'],
-      excludeElements
-    );
+    const candidates = this.findAllInputFields(form, CombinedTotpFieldPattern, ['text', 'number', 'password'], excludeElements);
 
     // Filter out parent-child duplicates
     const filteredCandidates = this.filterOutNestedDuplicates(candidates);
@@ -101,7 +87,7 @@ export class TotpFormDetector extends FormDetector<TotpFormFields> {
       : queryAllDeep<HTMLInputElement>(this.document, 'input');
 
     for (const input of allInputs) {
-      if (!this.isElementVisible(input)) {
+      if (!this.isElementVisible(input, this.checksOpacity)) {
         continue;
       }
 
@@ -113,9 +99,7 @@ export class TotpFormDetector extends FormDetector<TotpFormFields> {
         continue;
       }
 
-      // Check for autocomplete="one-time-code"
-      const autocomplete = (input.getAttribute('data-av-autocomplete') ?? input.getAttribute('autocomplete'))?.toLowerCase() ?? '';
-      if (autocomplete === 'one-time-code') {
+      if (this.hasExplicitAutocomplete(input)) {
         return input;
       }
 

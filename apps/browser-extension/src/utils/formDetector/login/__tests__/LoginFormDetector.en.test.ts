@@ -173,7 +173,7 @@ describe('LoginFormDetector English tests', () => {
       const fakeUsernameInput = document.querySelector('input[name="fakeusernameremembered"]');
       const formDetector = new LoginFormDetector(document, fakeUsernameInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(false);
+      expect(formDetector.getDetectedFieldType()).toBeNull();
     });
 
     it('should detect real username field when clicked', () => {
@@ -183,7 +183,7 @@ describe('LoginFormDetector English tests', () => {
       const usernameInput = document.getElementById('embyinput0');
       const formDetector = new LoginFormDetector(document, usernameInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should detect real password field when clicked', () => {
@@ -193,7 +193,7 @@ describe('LoginFormDetector English tests', () => {
       const passwordInput = document.getElementById('embyinput1');
       const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
   });
 
@@ -258,7 +258,7 @@ describe('LoginFormDetector English tests', () => {
       const fakeField = document.querySelector('input[name="fakeusernameremembered"]');
       const formDetector = new LoginFormDetector(document, fakeField as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(false);
+      expect(formDetector.getDetectedFieldType()).toBeNull();
     });
 
     it('should trigger autofill on real Swedish email field', () => {
@@ -268,7 +268,7 @@ describe('LoginFormDetector English tests', () => {
       const emailInput = document.getElementById('embyinput0');
       const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should trigger autofill on real Swedish password field', () => {
@@ -278,7 +278,7 @@ describe('LoginFormDetector English tests', () => {
       const passwordInput = document.getElementById('embyinput1');
       const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
   });
 
@@ -309,7 +309,7 @@ describe('LoginFormDetector English tests', () => {
       const pinInput = document.getElementById('loginPin');
       const formDetector = new LoginFormDetector(document, pinInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should expose the type="password" field as the primary password field', () => {
@@ -352,7 +352,7 @@ describe('LoginFormDetector English tests', () => {
 
       const emailInput = document.getElementById('Form_Email');
       const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should trigger autofill when clicking the password field', () => {
@@ -361,7 +361,7 @@ describe('LoginFormDetector English tests', () => {
 
       const passwordInput = document.getElementById('Form_Password');
       const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should not autofill the hidden honeypot/system fields', () => {

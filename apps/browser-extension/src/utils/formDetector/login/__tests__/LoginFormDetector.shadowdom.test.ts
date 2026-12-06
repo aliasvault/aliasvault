@@ -1,6 +1,8 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+
 import { LoginFormDetector } from '../LoginFormDetector';
 
 describe('LoginFormDetector Shadow DOM tests', () => {
@@ -48,7 +50,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
     // Should detect it as an autofill triggerable field
-    expect(detector.isAutofillTriggerableField()).toBe(true);
+    expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 
   it('should detect faceplate-text-input with type attribute fallback as autofill triggerable field', () => {
@@ -78,7 +80,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
     // Should detect it as an autofill triggerable field using type attribute
-    expect(detector.isAutofillTriggerableField()).toBe(true);
+    expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 
   it('should detect faceplate-text-input with password shadow DOM as triggerable field', () => {
@@ -117,7 +119,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
 
     const detector = new LoginFormDetector(document, faceplateElement as HTMLElement);
 
-    expect(detector.isAutofillTriggerableField()).toBe(true);
+    expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 
   it('should detect custom element with email type as triggerable field', () => {
@@ -139,7 +141,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     const customElement = document.getElementById('email-field');
     const detector = new LoginFormDetector(document, customElement as HTMLElement);
 
-    expect(detector.isAutofillTriggerableField()).toBe(true);
+    expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
   });
 
   it('should not detect non-input custom elements as triggerable fields', () => {
@@ -161,7 +163,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     const customButton = document.getElementById('submit-btn');
     const detector = new LoginFormDetector(document, customButton as HTMLElement);
 
-    expect(detector.isAutofillTriggerableField()).toBe(false);
+    expect(detector.getDetectedFieldType()).toBeNull();
   });
 
   it('should handle real Reddit-like login form with shadow DOM', () => {
@@ -216,12 +218,12 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     // Test username field detection
     const usernameDetector = new LoginFormDetector(document, usernameElement as HTMLElement);
     expect(usernameDetector.containsLoginForm()).toBe(true);
-    expect(usernameDetector.isAutofillTriggerableField()).toBe(true);
+    expect(usernameDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
 
     // Test password field detection
     const passwordDetector = new LoginFormDetector(document, passwordElement as HTMLElement);
     expect(passwordDetector.containsLoginForm()).toBe(true);
-    expect(passwordDetector.isAutofillTriggerableField()).toBe(true);
+    expect(passwordDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
 
     // Test form extraction
     const form = usernameDetector.getForm();
@@ -264,7 +266,7 @@ describe('LoginFormDetector Shadow DOM tests', () => {
     expect(detector.containsLoginForm()).toBe(true);
 
     // Should detect the field as triggerable
-    expect(detector.isAutofillTriggerableField()).toBe(true);
+    expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
 
     // Should be able to get form
     const form = detector.getForm();
