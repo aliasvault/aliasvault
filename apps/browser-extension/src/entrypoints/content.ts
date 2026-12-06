@@ -29,7 +29,7 @@ setPlatform(extensionPlatform);
 /**
  * Background messages that list the stored items matching the current page; each takes `{ pageTitle, matchingMode }` and returns `ItemsResponse`.
  */
-type PageMatchMessage = 'GET_FILTERED_ITEMS' | 'GET_ITEMS_WITH_TOTP';
+type PageMatchMessage = 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS' | 'AUTOFILL_TOTP_GET_ITEMS';
 
 /**
  * Content-side runtime for each popup type: how to open the popup and whether
@@ -49,22 +49,22 @@ const POPUP_RUNTIME: Record<PopupType, {
   credentials: {
     open: openAutofillPopup,
     /** Resolves true when the user has the credential autofill popup enabled. */
-    enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).credentialPopupEnabled,
+    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).credentialPopupEnabled,
     openOnFocus: true,
-    matchMessage: 'GET_FILTERED_ITEMS',
+    matchMessage: 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS',
   },
   totp: {
     open: openTotpPopup,
     /** Resolves true when the user has the TOTP autofill popup enabled. */
-    enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).totpPopupEnabled,
+    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).totpPopupEnabled,
     openOnFocus: true,
-    matchMessage: 'GET_ITEMS_WITH_TOTP',
+    matchMessage: 'AUTOFILL_TOTP_GET_ITEMS',
   },
   card: {
     /** Opens the card picker window. */
     open: (input) => void fillCard(input),
     /** Resolves true when the user has credit card autofill enabled. */
-    enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).cardPopupEnabled,
+    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).cardPopupEnabled,
     openOnFocus: false,
   },
 };
@@ -318,7 +318,7 @@ export default defineContentScript({
         });
 
         // Listen for messages from the background script
-        onMessage('OPEN_AUTOFILL_POPUP', async ({ data }) => {
+        onMessage('AUTOFILL_OPEN_POPUP', async ({ data }) => {
           const { elementIdentifier, popupType } = data;
 
           if (!elementIdentifier) {
@@ -347,7 +347,7 @@ export default defineContentScript({
          * item" flow). Autofill it back into the page form, mirroring the inline quick-create UX. Only
          * the item's reference arrives; the fill data is fetched like for any pick, with this frame as sender.
          */
-        onMessage('AUTOFILL_CREATED_ITEM', async ({ data }) => {
+        onMessage('AUTOFILL_LOGIN_CREATED_ITEM', async ({ data }) => {
           const { item, elementIdentifier } = data;
 
           if (!item?.Id || !item.ManifestId) {
@@ -384,7 +384,7 @@ export default defineContentScript({
         });
 
         // Another frame of this tab's payment form got a card; ask the background for this frame's share.
-        onMessage('CARD_FILL_APPROVED', () => {
+        onMessage('AUTOFILL_CARD_APPROVED', () => {
           if (!ctx.isInvalid) {
             void fillApprovedCard();
           }
@@ -422,7 +422,7 @@ export default defineContentScript({
             return false;
           }
           try {
-            const { matchingMode } = await sendMessage('GET_CONTENT_SETTINGS');
+            const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
             const response = await sendMessage(matchMessage, {
               pageTitle: document.title,
               matchingMode,
@@ -438,7 +438,7 @@ export default defineContentScript({
          * @returns True if site allows autofill, false if site has disabled it
          */
         async function isSiteAllowed(): Promise<boolean> {
-          return (await sendMessage('GET_CONTENT_SETTINGS')).siteAutofillAllowed;
+          return (await sendMessage('CONTENT_GET_SETTINGS')).siteAutofillAllowed;
         }
 
         /**
@@ -490,11 +490,11 @@ export default defineContentScript({
         async function showPopupWithAuthCheck(inputElement: HTMLInputElement, container: HTMLElement, popupType: PopupType = DEFAULT_POPUP_TYPE, forceShow: boolean = false) : Promise<void> {
           try {
             // Check auth status and pending migrations in a single call
-            const authStatus = await sendMessage('CHECK_AUTH_STATUS');
+            const authStatus = await sendMessage('AUTH_GET_STATUS');
 
             if (authStatus.isVaultLocked) {
               // Check if the user has dismissed the vault locked popup
-              const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('GET_CONTENT_SETTINGS');
+              const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
               if (dismissUntil && Date.now() < dismissUntil) {
                 // User has dismissed the popup, don't show it again
                 return;

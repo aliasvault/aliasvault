@@ -32,7 +32,7 @@ export const ClipboardCountdownBar: React.FC = () => {
 
   useEffect(() => {
     // Request current countdown state on mount
-    sendMessage('GET_CLIPBOARD_COUNTDOWN_STATE').then((countdownState) => {
+    sendMessage('CLIPBOARD_GET_COUNTDOWN_STATE').then((countdownState) => {
       if (countdownState && countdownState.remaining > 0) {
         currentCountdownIdRef.current = countdownState.id;
         setIsVisible(true);

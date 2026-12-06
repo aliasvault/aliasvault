@@ -99,7 +99,7 @@ describe('ConditionalPasskey bridge', () => {
     const found = await refreshConditionalPasskeyOptions();
 
     expect(found).toBe(true);
-    expect(sendMessageMock).toHaveBeenCalledWith('GET_MATCHING_PASSKEYS', {
+    expect(sendMessageMock).toHaveBeenCalledWith('AUTOFILL_PASSKEY_GET_MATCHING', {
       rpId: 'example.com',
       allowCredentialIds: undefined
     });
@@ -145,7 +145,7 @@ describe('ConditionalPasskey bridge', () => {
     const result = await completeConditionalWithPasskey('pk-1', 'manifest-1');
 
     expect(result).toBe(true);
-    expect(sendMessageMock).toHaveBeenCalledWith('WEBAUTHN_GET_ASSERTION', {
+    expect(sendMessageMock).toHaveBeenCalledWith('AUTOFILL_PASSKEY_GET_ASSERTION', {
       passkeyId: 'pk-1',
       manifestId: 'manifest-1',
       origin: 'https://example.com',

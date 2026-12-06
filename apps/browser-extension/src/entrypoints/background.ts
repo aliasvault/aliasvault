@@ -5,13 +5,14 @@
 import '@/platform/ClientServices';
 
 import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
-import { handleGetAutofillConfirmation, handleResolveAutofillConfirmation } from '@/entrypoints/background/AutofillConfirmHandler';
+import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt, type CardFillSender } from '@/entrypoints/background/AutofillCardHandler';
+import { handleGetAutofillConfirmation, handleResolveAutofillConfirmation } from '@/entrypoints/background/AutofillLoginConfirmHandler';
+import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
 import { handleResetAutoLockTimer, handlePopupHeartbeat, handleSetAutoLockTimeout, initializeAutoLockAlarm, handleAutoLockAlarm } from '@/entrypoints/background/AutolockTimeoutHandler';
 import { handleClipboardCopied, handleSetClipboardClearTimeout, handleGetClipboardCountdownState } from '@/entrypoints/background/ClipboardClearHandler';
 import { handleDisableAutofillForSite, handleDismissVaultLockedPopup, handleGetContentSettings, handleGetLanguage, restrictContentScriptStorage } from '@/entrypoints/background/ContentSettingsHandler';
 import { setupContextMenus } from '@/entrypoints/background/ContextMenu';
 import { handleDismissPendingLogin, handleGetPendingLoginPrompt, handleReportLoginFormState, handleSavePendingLogin, handleStageLoginCapture, type LoginCaptureSender } from '@/entrypoints/background/LoginCaptureHandler';
-import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/PasskeyHandler';
 import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, handleToggleContextMenu } from '@/entrypoints/background/PopupMessageHandler';
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
@@ -37,6 +38,7 @@ type WebAuthnMessageSender = {
   origin?: string;
   url?: string;
   tab?: {
+    id?: number;
     url?: string;
   };
 };
@@ -155,6 +157,13 @@ function getAutofillSender(sender: { url?: string; frameId?: number; tab?: { id?
 }
 
 /**
+ * Tab, frame and URLs of a card fill message, from the browser-supplied sender.
+ */
+function getCardFillSender(sender: { url?: string; frameId?: number; tab?: { id?: number; url?: string } }): CardFillSender {
+  return { tabId: sender.tab?.id, frameId: sender.frameId ?? 0, frameUrl: getAutofillSender(sender).pageUrl, tabUrl: sender.tab?.url ?? null };
+}
+
+/**
  * Host of the content-script frame that sent a message, from the browser-supplied sender.
  */
 function getSenderHostname(sender: { url?: string; frameId?: number; tab?: { id?: number; url?: string } }): string | null {
@@ -187,7 +196,7 @@ function handleValidatedWebAuthnCreate(data: WebAuthnBridgeRequest, sender: WebA
   return withTrustedWebAuthnSender(
     sender,
     (ctx) => isValidWebAuthnRequest('create', data, ctx),
-    (ctx) => handleWebAuthnCreate({ ...data, origin: ctx.origin }),
+    (ctx) => handleWebAuthnCreate({ ...data, origin: ctx.origin }, sender.tab?.id),
     { fallback: true }
   );
 }
@@ -200,7 +209,7 @@ function handleValidatedWebAuthnGet(data: WebAuthnBridgeRequest, sender: WebAuth
   return withTrustedWebAuthnSender(
     sender,
     (ctx) => isValidWebAuthnRequest('get', data, ctx),
-    (ctx) => handleWebAuthnGet({ ...data, origin: ctx.origin }),
+    (ctx) => handleWebAuthnGet({ ...data, origin: ctx.origin }, sender.tab?.id),
     { fallback: true }
   );
 }
@@ -281,7 +290,7 @@ export default defineBackground({
         });
         const elementIdentifier = results[0]?.result;
         if (elementIdentifier) {
-          sendMessage('OPEN_AUTOFILL_POPUP', { elementIdentifier }, tab.id);
+          sendMessage('AUTOFILL_OPEN_POPUP', { elementIdentifier }, tab.id);
         }
       } catch (error) {
         logFailure('Error handling show-autofill-popup command', error);
@@ -291,14 +300,14 @@ export default defineBackground({
     /*
      * Listen for messages via @webext-core/messaging.
      */
-    onMessage('CHECK_AUTH_STATUS', () => handleCheckAuthStatus());
+    onMessage('AUTH_GET_STATUS', () => handleCheckAuthStatus());
 
-    onExtensionPageMessage('GET_ENCRYPTION_KEY', () => handleGetEncryptionKey());
-    onExtensionPageMessage('GET_UNLOCK_KEY_DERIVATION_PARAMS', () => handleGetUnlockKeyDerivationParams());
-    onMessage('GET_FILTERED_ITEMS', ({ data, sender }) => handleGetFilteredItems(data, getAutofillSender(sender)));
-    onMessage('GET_SEARCH_ITEMS', ({ data }) => handleGetSearchItems(data));
+    onExtensionPageMessage('AUTH_GET_ENCRYPTION_KEY', () => handleGetEncryptionKey());
+    onExtensionPageMessage('AUTH_GET_UNLOCK_KEY_DERIVATION_PARAMS', () => handleGetUnlockKeyDerivationParams());
+    onMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', ({ data, sender }) => handleGetFilteredItems(data, getAutofillSender(sender)));
+    onMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', ({ data }) => handleGetSearchItems(data));
 
-    onExtensionPageMessage('STORE_ACCOUNT_KEY', async ({ data }) => {
+    onExtensionPageMessage('AUTH_STORE_ACCOUNT_KEY', async ({ data }) => {
       const result = await handleStoreAccountKey(data);
       /*
        * Storing the Account Key means the vault just became unlocked; let content scripts
@@ -309,7 +318,7 @@ export default defineBackground({
       }
       return result;
     });
-    onExtensionPageMessage('STORE_UNLOCK_KEY_DERIVATION_PARAMS', ({ data }) => handleStoreUnlockKeyDerivationParams(data));
+    onExtensionPageMessage('AUTH_STORE_UNLOCK_KEY_DERIVATION_PARAMS', ({ data }) => handleStoreUnlockKeyDerivationParams(data));
 
     // Login and unlock run in the background so they complete when the popup closes mid-flow.
     onExtensionPageMessage('AUTH_LOGIN', ({ data }) => handleLoginWithPassword(data));
@@ -319,16 +328,16 @@ export default defineBackground({
     onExtensionPageMessage('AUTH_UNLOCK_PIN', ({ data }) => handleUnlockWithPin(data));
     onExtensionPageMessage('AUTH_AWAIT_PENDING', () => handleAwaitPendingAuth());
 
-    onExtensionPageMessage('STORE_ENCRYPTED_VAULT', ({ data }) => handleStoreEncryptedVaultChunk(data));
-    onExtensionPageMessage('GET_SYNC_STATE', () => handleGetSyncState());
+    onExtensionPageMessage('VAULT_STORE_ENCRYPTED', ({ data }) => handleStoreEncryptedVaultChunk(data));
+    onExtensionPageMessage('VAULT_GET_SYNC_STATE', () => handleGetSyncState());
 
-    onExtensionPageMessage('FULL_VAULT_SYNC', ({ data }) => handleFullVaultSync(data));
-    onExtensionPageMessage('START_VAULT_SYNC', () => {
+    onExtensionPageMessage('VAULT_FULL_SYNC', ({ data }) => handleFullVaultSync(data));
+    onExtensionPageMessage('VAULT_START_SYNC', () => {
       void handleFullVaultSync().catch(error => logFailure('Background vault sync failed', error));
       return { success: true };
     });
-    onExtensionPageMessage('GET_VAULT_MIGRATION_STATUS', () => handleGetVaultMigrationStatus());
-    onExtensionPageMessage('MIGRATE_VAULT_MANIFEST', () => handleMigrateVaultManifest());
+    onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetVaultMigrationStatus());
+    onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateVaultManifest());
     onExtensionPageMessage('GROUP_CREATE_VAULT', ({ data }) => handleGroupCreateVault(data));
     onExtensionPageMessage('GROUP_UPDATE_VAULT', ({ data }) => handleGroupUpdateVault(data));
     onExtensionPageMessage('GROUP_INVITE_MEMBER', ({ data }) => handleGroupInviteMember(data));
@@ -336,76 +345,83 @@ export default defineBackground({
     onExtensionPageMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', ({ data }) => handleGroupInviteMemberByFingerprint(data));
     onExtensionPageMessage('GROUP_ACCEPT_MANIFEST_INVITATION', ({ data }) => handleGroupAcceptManifestInvitation(data));
     onExtensionPageMessage('EMAIL_CLAIM_TRANSFER', ({ data }) => handleEmailClaimTransfer(data));
-    onExtensionPageMessage('LOCK_VAULT', () => handleLockVault());
-    onExtensionPageMessage('CLEAR_SESSION', () => handleClearSession());
-    onExtensionPageMessage('CLEAR_VAULT_DATA', () => handleClearVaultData());
+    onExtensionPageMessage('VAULT_LOCK', () => handleLockVault());
+    onExtensionPageMessage('AUTH_CLEAR_SESSION', () => handleClearSession());
+    onExtensionPageMessage('VAULT_CLEAR_DATA', () => handleClearVaultData());
 
-    onMessage('OPEN_POPUP', () => handleOpenPopup());
-    onMessage('OPEN_POPUP_WITH_ITEM', ({ data }) => handlePopupWithItem(data));
-    onMessage('OPEN_POPUP_CREATE_CREDENTIAL', ({ data, sender }) => handleOpenPopupCreateCredential(data, sender));
-    onExtensionPageMessage('TOGGLE_CONTEXT_MENU', ({ data }) => handleToggleContextMenu(data));
+    onMessage('POPUP_OPEN', () => handleOpenPopup());
+    onMessage('POPUP_OPEN_WITH_ITEM', ({ data }) => handlePopupWithItem(data));
+    onMessage('POPUP_OPEN_CREATE_CREDENTIAL', ({ data, sender }) => handleOpenPopupCreateCredential(data, sender));
+    onExtensionPageMessage('CONTEXT_MENU_TOGGLE', ({ data }) => handleToggleContextMenu(data));
 
-    onExtensionPageMessage('PERSIST_FORM_VALUES', ({ data }) => handlePersistFormValues(data));
-    onExtensionPageMessage('GET_PERSISTED_FORM_VALUES', () => handleGetPersistedFormValues());
-    onExtensionPageMessage('CLEAR_PERSISTED_FORM_VALUES', () => handleClearPersistedFormValues());
+    onExtensionPageMessage('POPUP_PERSIST_FORM_VALUES', ({ data }) => handlePersistFormValues(data));
+    onExtensionPageMessage('POPUP_GET_PERSISTED_FORM_VALUES', () => handleGetPersistedFormValues());
+    onExtensionPageMessage('POPUP_CLEAR_PERSISTED_FORM_VALUES', () => handleClearPersistedFormValues());
 
     // Save prompt: logins captured on a page, held per tab until the user answers
-    onMessage('STAGE_LOGIN_CAPTURE', ({ data, sender }) => handleStageLoginCapture(data, getLoginCaptureSender(sender)));
-    onMessage('REPORT_LOGIN_FORM_STATE', ({ data, sender }) => handleReportLoginFormState(data, getLoginCaptureSender(sender)));
-    onMessage('GET_PENDING_LOGIN_PROMPT', ({ sender }) => handleGetPendingLoginPrompt(getLoginCaptureSender(sender)));
-    onMessage('SAVE_PENDING_LOGIN', ({ data, sender }) => handleSavePendingLogin(data, getLoginCaptureSender(sender)));
-    onMessage('DISMISS_PENDING_LOGIN', ({ data, sender }) => handleDismissPendingLogin(data, getLoginCaptureSender(sender)));
+    onMessage('LOGIN_CAPTURE_STAGE', ({ data, sender }) => handleStageLoginCapture(data, getLoginCaptureSender(sender)));
+    onMessage('LOGIN_CAPTURE_REPORT_FORM_STATE', ({ data, sender }) => handleReportLoginFormState(data, getLoginCaptureSender(sender)));
+    onMessage('LOGIN_CAPTURE_GET_PROMPT', ({ sender }) => handleGetPendingLoginPrompt(getLoginCaptureSender(sender)));
+    onMessage('LOGIN_CAPTURE_SAVE', ({ data, sender }) => handleSavePendingLogin(data, getLoginCaptureSender(sender)));
+    onMessage('LOGIN_CAPTURE_DISMISS', ({ data, sender }) => handleDismissPendingLogin(data, getLoginCaptureSender(sender)));
     browser.tabs.onRemoved.addListener(tabId => void clearPendingLogin(tabId));
 
     // Local preferences for content scripts, which cannot read storage.local themselves
-    onMessage('GET_CONTENT_SETTINGS', ({ sender }) => handleGetContentSettings(getSenderHostname(sender)));
-    onMessage('DISABLE_AUTOFILL_FOR_SITE', ({ data, sender }) => handleDisableAutofillForSite(getSenderHostname(sender), data.temporary));
-    onMessage('DISMISS_VAULT_LOCKED_POPUP', () => handleDismissVaultLockedPopup());
-    onMessage('GET_LANGUAGE', () => handleGetLanguage());
+    onMessage('CONTENT_GET_SETTINGS', ({ sender }) => handleGetContentSettings(getSenderHostname(sender)));
+    onMessage('CONTENT_DISABLE_AUTOFILL_FOR_SITE', ({ data, sender }) => handleDisableAutofillForSite(getSenderHostname(sender), data.temporary));
+    onMessage('CONTENT_DISMISS_VAULT_LOCKED_POPUP', () => handleDismissVaultLockedPopup());
+    onMessage('CONTENT_GET_LANGUAGE', () => handleGetLanguage());
 
     // TOTP autofill messages
-    onMessage('GET_ITEMS_WITH_TOTP', ({ data, sender }) => handleGetItemsWithTotp(data, getAutofillSender(sender)));
-    onMessage('SEARCH_ITEMS_WITH_TOTP', ({ data }) => handleSearchItemsWithTotp(data));
-    onMessage('GET_TOTP_CODES', ({ data }) => handleGetTotpCodes(data));
-    onMessage('GENERATE_TOTP_CODE', ({ data, sender }) => handleGenerateTotpCode(data, getAutofillSender(sender)));
+    onMessage('AUTOFILL_TOTP_GET_ITEMS', ({ data, sender }) => handleGetItemsWithTotp(data, getAutofillSender(sender)));
+    onMessage('AUTOFILL_TOTP_SEARCH_ITEMS', ({ data }) => handleSearchItemsWithTotp(data));
+    onMessage('AUTOFILL_TOTP_GET_CODES', ({ data }) => handleGetTotpCodes(data));
+    onMessage('AUTOFILL_TOTP_GENERATE_CODE', ({ data, sender }) => handleGenerateTotpCode(data, getAutofillSender(sender)));
 
     // Fill data for the one item picked in the in-page popup; records the pick (recently selected, usage)
-    onMessage('GET_AUTOFILL_CREDENTIAL', ({ data, sender }) => handleGetAutofillCredential(data, getAutofillSender(sender)));
-    onExtensionPageMessage('GET_AUTOFILL_CONFIRMATION', ({ data }) => handleGetAutofillConfirmation(data));
-    onExtensionPageMessage('RESOLVE_AUTOFILL_CONFIRMATION', ({ data }) => handleResolveAutofillConfirmation(data));
+    onMessage('AUTOFILL_LOGIN_GET_CREDENTIAL', ({ data, sender }) => handleGetAutofillCredential(data, getAutofillSender(sender)));
+    onExtensionPageMessage('AUTOFILL_LOGIN_GET_CONFIRMATION', ({ data }) => handleGetAutofillConfirmation(data));
+    onExtensionPageMessage('AUTOFILL_LOGIN_RESOLVE_CONFIRMATION', ({ data }) => handleResolveAutofillConfirmation(data));
+
+    // Card autofill: the page asks, the user picks the card in an extension window
+    onMessage('AUTOFILL_CARD_REQUEST', ({ sender }) => handleRequestCardFill(getCardFillSender(sender)));
+    onMessage('AUTOFILL_CARD_GET_APPROVED', ({ sender }) => handleGetApprovedCardFill(getCardFillSender(sender)));
+    onExtensionPageMessage('AUTOFILL_CARD_GET_PROMPT', ({ data }) => handleGetCardFillPrompt(data));
+    onExtensionPageMessage('AUTOFILL_CARD_RESOLVE_PROMPT', ({ data }) => handleResolveCardFillPrompt(data));
+    browser.tabs.onRemoved.addListener(clearApprovedCardFill);
 
     // Record item usage (last used + counts) into the Stats data bucket; autofill from content scripts is recorded by the background
-    onExtensionPageMessage('RECORD_ITEM_USAGE', ({ data }) => handleRecordItemUsage(data));
+    onExtensionPageMessage('VAULT_RECORD_ITEM_USAGE', ({ data }) => handleRecordItemUsage(data));
 
     // Two-factor authentication state persistence
-    onExtensionPageMessage('GET_TWO_FACTOR_STATE', () => handleGetTwoFactorPrompt());
-    onExtensionPageMessage('CLEAR_TWO_FACTOR_STATE', () => handleClearTwoFactorState());
+    onExtensionPageMessage('AUTH_GET_TWO_FACTOR_STATE', () => handleGetTwoFactorPrompt());
+    onExtensionPageMessage('AUTH_CLEAR_TWO_FACTOR_STATE', () => handleClearTwoFactorState());
 
     // Clipboard management messages
     onMessage('CLIPBOARD_COPIED', () => handleClipboardCopied());
-    onExtensionPageMessage('SET_CLIPBOARD_CLEAR_TIMEOUT', ({ data }) => handleSetClipboardClearTimeout(data));
-    onExtensionPageMessage('GET_CLIPBOARD_COUNTDOWN_STATE', () => handleGetClipboardCountdownState());
+    onExtensionPageMessage('CLIPBOARD_SET_CLEAR_TIMEOUT', ({ data }) => handleSetClipboardClearTimeout(data));
+    onExtensionPageMessage('CLIPBOARD_GET_COUNTDOWN_STATE', () => handleGetClipboardCountdownState());
 
     // Auto-lock management messages
-    onMessage('RESET_AUTO_LOCK_TIMER', () => handleResetAutoLockTimer());
-    onExtensionPageMessage('SET_AUTO_LOCK_TIMEOUT', ({ data }) => handleSetAutoLockTimeout(data));
+    onMessage('AUTO_LOCK_RESET_TIMER', () => handleResetAutoLockTimer());
+    onExtensionPageMessage('AUTO_LOCK_SET_TIMEOUT', ({ data }) => handleSetAutoLockTimeout(data));
     onExtensionPageMessage('POPUP_HEARTBEAT', () => handlePopupHeartbeat());
 
     // Passkey/WebAuthn settings
-    onMessage('GET_WEBAUTHN_SETTINGS', ({ data }) => handleGetWebAuthnSettings(data));
+    onMessage('AUTOFILL_PASSKEY_GET_SETTINGS', ({ data }) => handleGetWebAuthnSettings(data));
 
     // WebAuthn ceremony bridge (navigator.credentials.create/get interception)
-    onMessage('WEBAUTHN_CREATE', ({ data, sender }) => handleValidatedWebAuthnCreate(data, sender));
-    onMessage('WEBAUTHN_GET', ({ data, sender }) => handleValidatedWebAuthnGet(data, sender));
-    onMessage('WEBAUTHN_GET_ASSERTION', ({ data, sender }) => handleValidatedWebAuthnGetAssertion(data, sender));
+    onMessage('AUTOFILL_PASSKEY_CREATE', ({ data, sender }) => handleValidatedWebAuthnCreate(data, sender));
+    onMessage('AUTOFILL_PASSKEY_GET', ({ data, sender }) => handleValidatedWebAuthnGet(data, sender));
+    onMessage('AUTOFILL_PASSKEY_GET_ASSERTION', ({ data, sender }) => handleValidatedWebAuthnGetAssertion(data, sender));
 
     // Inline conditional passkey autofill
-    onMessage('GET_MATCHING_PASSKEYS', ({ data, sender }) => handleValidatedGetMatchingPasskeys(data, sender));
+    onMessage('AUTOFILL_PASSKEY_GET_MATCHING', ({ data, sender }) => handleValidatedGetMatchingPasskeys(data, sender));
 
     // Passkey popup request/response flow
-    onExtensionPageMessage('GET_REQUEST_DATA', ({ data }) => handleGetRequestData(data));
-    onExtensionPageMessage('PASSKEY_POPUP_RESPONSE', ({ data }) => handlePasskeyPopupResponse(data));
-    onExtensionPageMessage('DISMISS_PASSKEY_LOCKED_POPUP', () => handleDismissPasskeyLockedPopup());
+    onExtensionPageMessage('AUTOFILL_PASSKEY_GET_REQUEST', ({ data }) => handleGetRequestData(data));
+    onExtensionPageMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', ({ data }) => handlePasskeyPopupResponse(data));
+    onExtensionPageMessage('AUTOFILL_PASSKEY_DISMISS_LOCKED_POPUP', () => handleDismissPasskeyLockedPopup());
 
     /*
      * Async setup (context menus, alarm restoration) runs in a fire-and-forget

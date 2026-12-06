@@ -162,7 +162,7 @@ const Login: React.FC = () => {
        */
       if (!twoFactorStateRestoreAttempted) {
         twoFactorStateRestoreAttempted = true;
-        const savedState = await sendMessage('GET_TWO_FACTOR_STATE');
+        const savedState = await sendMessage('AUTH_GET_TWO_FACTOR_STATE');
         if (savedState) {
           // Restore the 2FA step, the background keeps what it needs to finish the login.
           setCredentials({ username: savedState.username, password: '' });
@@ -327,7 +327,7 @@ const Login: React.FC = () => {
                 type="button"
                 onClick={async () => {
                   // Clear persisted 2FA state
-                  await sendMessage('CLEAR_TWO_FACTOR_STATE');
+                  await sendMessage('AUTH_CLEAR_TWO_FACTOR_STATE');
                   // Reset the form
                   setCredentials({
                     username: '',

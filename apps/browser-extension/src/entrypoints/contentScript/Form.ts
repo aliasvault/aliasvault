@@ -114,7 +114,7 @@ export function validateInputField(element: Element | null): { isValid: boolean;
 export async function fillItem(item: ItemRef, input: HTMLInputElement, confirm = false): Promise<void> {
   let filled = false;
   await fillForm(input, async () => {
-    const response = await sendMessage('GET_AUTOFILL_CREDENTIAL', { itemId: item.Id, manifestId: item.ManifestId, confirm });
+    const response = await sendMessage('AUTOFILL_LOGIN_GET_CREDENTIAL', { itemId: item.Id, manifestId: item.ManifestId, confirm });
     if (!response.success || !response.credential) {
       if (!response.cancelled) {
         logFailure('Failed to get autofill credential', response.error);
@@ -144,7 +144,7 @@ async function fillForm(input: HTMLInputElement, getCredential: () => Promise<Cr
   hidePopupFor(300);
 
   // Reset auto-lock timer when autofilling
-  sendMessage('RESET_AUTO_LOCK_TIMER').catch(() => {
+  sendMessage('AUTO_LOCK_RESET_TIMER').catch(() => {
     // Ignore errors as background script might not be ready
   });
 
@@ -177,13 +177,13 @@ export async function fillCard(input: HTMLInputElement): Promise<void> {
   }
 
   hidePopupFor(300);
-  sendMessage('RESET_AUTO_LOCK_TIMER').catch(() => {
+  sendMessage('AUTO_LOCK_RESET_TIMER').catch(() => {
     // Ignore errors as background script might not be ready
   });
 
   cardFillPending = true;
   try {
-    const response = await sendMessage('REQUEST_CARD_FILL');
+    const response = await sendMessage('AUTOFILL_CARD_REQUEST');
     if (!response.success || !response.card) {
       if (!response.cancelled) {
         logFailure('Failed to get card fill data', response.error);
@@ -208,7 +208,7 @@ export async function fillApprovedCard(): Promise<void> {
     return;
   }
 
-  const response = await sendMessage('GET_APPROVED_CARD_FILL');
+  const response = await sendMessage('AUTOFILL_CARD_GET_APPROVED');
   if (response.success && response.card) {
     await new CardFormFiller(form, triggerInputEvents).fillFields(response.card);
   }
@@ -351,7 +351,7 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
 
     // A card is picked in a separate extension window.
     if (fieldType === DetectedFieldType.Card) {
-      if ((await sendMessage('CHECK_AUTH_STATUS')).isVaultLocked) {
+      if ((await sendMessage('AUTH_GET_STATUS')).isVaultLocked) {
         await createVaultLockedPopup(actualInput, container, 'card');
       } else {
         void fillCard(actualInput);
@@ -484,12 +484,12 @@ export async function fillTotpCode(item: ItemRef, input: HTMLInputElement, confi
   hidePopupFor(300);
 
   // Reset auto-lock timer when autofilling
-  sendMessage('RESET_AUTO_LOCK_TIMER').catch(() => {
+  sendMessage('AUTO_LOCK_RESET_TIMER').catch(() => {
     // Ignore errors as background script might not be ready
   });
 
   // Generate TOTP code via background, which also records the pick
-  const response = await sendMessage('GENERATE_TOTP_CODE', { itemId: item.Id, manifestId: item.ManifestId, autofill: true, confirm });
+  const response = await sendMessage('AUTOFILL_TOTP_GENERATE_CODE', { itemId: item.Id, manifestId: item.ManifestId, autofill: true, confirm });
 
   if (!response.success || !response.code) {
     if (!response.cancelled) {

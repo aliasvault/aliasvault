@@ -10,12 +10,12 @@ import type { ItemRef } from '@aliasvault/client/database/ItemRef';
  */
 export async function copyTotpToClipboardIfEnabled(item: ItemRef): Promise<void> {
   try {
-    if (!(await sendMessage('GET_CONTENT_SETTINGS')).autoCopyTotpOnAutofill) {
+    if (!(await sendMessage('CONTENT_GET_SETTINGS')).autoCopyTotpOnAutofill) {
       return;
     }
 
     // Generate TOTP code via background
-    const response = await sendMessage('GENERATE_TOTP_CODE', { itemId: item.Id, manifestId: item.ManifestId });
+    const response = await sendMessage('AUTOFILL_TOTP_GENERATE_CODE', { itemId: item.Id, manifestId: item.ManifestId });
 
     if (!response.success || !response.code) {
       return;

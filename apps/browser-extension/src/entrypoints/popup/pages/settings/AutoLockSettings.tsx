@@ -37,7 +37,7 @@ const AutoLockSettings: React.FC = () => {
   const setAutoLockTimeoutSetting = async (timeout: number) : Promise<void> => {
     setAutoLockTimeout(timeout);
     await LocalPreferencesService.setAutoLockTimeout(timeout);
-    await sendMessage('SET_AUTO_LOCK_TIMEOUT', timeout);
+    await sendMessage('AUTO_LOCK_SET_TIMEOUT', timeout);
   };
 
   return (

@@ -73,7 +73,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
    * @param failureMessage - the message to show when it failed.
    */
   const syncVault = async (failureMessage: string): Promise<void> => {
-    if (!(await sendMessage('FULL_VAULT_SYNC', {})).success) {
+    if (!(await sendMessage('VAULT_FULL_SYNC', {})).success) {
       throw new SharingOperationError(failureMessage);
     }
   };

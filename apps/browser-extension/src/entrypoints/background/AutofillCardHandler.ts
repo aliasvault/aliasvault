@@ -124,7 +124,7 @@ export async function handleRequestCardFill(sender: CardFillSender): Promise<Car
     void handleRecordItemUsage({ itemId: item.Id, manifestId: item.ManifestId, action: 'autofill' });
 
     // Tell the other frames of the tab that a card was approved.
-    sendMessage('CARD_FILL_APPROVED', undefined, sender.tabId).catch(() => {
+    sendMessage('AUTOFILL_CARD_APPROVED', undefined, sender.tabId).catch(() => {
       // No other frame is listening.
     });
 

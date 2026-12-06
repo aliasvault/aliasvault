@@ -167,7 +167,7 @@ export function handleContextMenuClick(info: Browser.contextMenus.OnClickData, t
       const elementIdentifier = results[0]?.result;
       if (elementIdentifier) {
         // Send message to content script with proper tab targeting
-        sendMessage('OPEN_AUTOFILL_POPUP', { elementIdentifier, popupType }, tab.id);
+        sendMessage('AUTOFILL_OPEN_POPUP', { elementIdentifier, popupType }, tab.id);
       }
     });
   }

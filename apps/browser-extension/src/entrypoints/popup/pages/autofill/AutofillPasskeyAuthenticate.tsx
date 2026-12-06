@@ -57,7 +57,7 @@ const AutofillPasskeyAuthenticate: React.FC = () => {
       if (requestId) {
         try {
           // Fetch the full request data from background
-          const data = await sendMessage('GET_REQUEST_DATA', { requestId }) as unknown as PendingPasskeyGetRequest;
+          const data = await sendMessage('AUTOFILL_PASSKEY_GET_REQUEST', { requestId }) as unknown as PendingPasskeyGetRequest;
 
           if (data && data.type === 'get') {
             setRequest(data);
@@ -139,7 +139,7 @@ const AutofillPasskeyAuthenticate: React.FC = () => {
       const credential = await buildPasskeyAssertion(dbContext.sqliteClient, request, selected.id, selected.manifestId);
 
       // Signing an assertion is a use of the item the passkey belongs to.
-      sendMessage('RECORD_ITEM_USAGE', { itemId: selected.itemId, manifestId: selected.manifestId, action: 'passkey' }).catch(() => {
+      sendMessage('VAULT_RECORD_ITEM_USAGE', { itemId: selected.itemId, manifestId: selected.manifestId, action: 'passkey' }).catch(() => {
         // Ignore errors
       });
 
@@ -150,7 +150,7 @@ const AutofillPasskeyAuthenticate: React.FC = () => {
        * Send response back
        * The background script will close the window (Safari-compatible)
        */
-      await sendMessage('PASSKEY_POPUP_RESPONSE', {
+      await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
         requestId: request.requestId,
         credential
       });
@@ -186,7 +186,7 @@ const AutofillPasskeyAuthenticate: React.FC = () => {
      * Tell background to use native implementation
      * The background script will close the window (Safari-compatible)
      */
-    await sendMessage('PASSKEY_POPUP_RESPONSE', {
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
       requestId: request.requestId,
       fallback: true
     });
@@ -204,7 +204,7 @@ const AutofillPasskeyAuthenticate: React.FC = () => {
      * Tell background user cancelled
      * The background script will close the window (Safari-compatible)
      */
-    await sendMessage('PASSKEY_POPUP_RESPONSE', {
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', {
       requestId: request.requestId,
       cancelled: true
     });

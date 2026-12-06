@@ -85,7 +85,7 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
        */
       onSave: async (serviceName) => {
         try {
-          const result = await sendMessage('SAVE_PENDING_LOGIN', { serviceName });
+          const result = await sendMessage('LOGIN_CAPTURE_SAVE', { serviceName });
           return result.success ? null : result.error ?? await t('common.errors.unknownErrorTryAgain');
         } catch (error) {
           logFailure('[AliasVault] Error saving login', error);
@@ -95,11 +95,11 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
       /**
        * Turn the prompt off for this site.
        */
-      onNeverSave: () => void sendMessage('DISMISS_PENDING_LOGIN', { never: true }).catch(error => logFailure('[AliasVault] Error blocking the save prompt for a site', error)),
+      onNeverSave: () => void sendMessage('LOGIN_CAPTURE_DISMISS', { never: true }).catch(error => logFailure('[AliasVault] Error blocking the save prompt for a site', error)),
       /**
        * Drop the pending login.
        */
-      onDismiss: () => void sendMessage('DISMISS_PENDING_LOGIN', { never: false }).catch(error => logFailure('[AliasVault] Error dismissing the save prompt', error)),
+      onDismiss: () => void sendMessage('LOGIN_CAPTURE_DISMISS', { never: false }).catch(error => logFailure('[AliasVault] Error dismissing the save prompt', error)),
     });
   };
 
@@ -108,7 +108,7 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
    */
   const report = async (loginFormPresent: boolean): Promise<void> => {
     try {
-      await apply(await sendMessage('REPORT_LOGIN_FORM_STATE', { loginFormPresent, documentLoadedAt: performance.timeOrigin }));
+      await apply(await sendMessage('LOGIN_CAPTURE_REPORT_FORM_STATE', { loginFormPresent, documentLoadedAt: performance.timeOrigin }));
     } catch (error) {
       logFailure('[AliasVault] Error reporting the login form state', error);
     }
@@ -119,18 +119,18 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
    */
   const stage = async (login: CapturedLogin): Promise<void> => {
     try {
-      await sendMessage('STAGE_LOGIN_CAPTURE', { ...login, filledItem: login.username ? getFilledVaultItem(login.username) : null });
+      await sendMessage('LOGIN_CAPTURE_STAGE', { ...login, filledItem: login.username ? getFilledVaultItem(login.username) : null });
     } catch (error) {
       logFailure('[AliasVault] Error storing a captured login', error);
     }
   };
 
   if (isTopFrame) {
-    onMessage('SHOW_SAVE_PROMPT', ({ data }) => void apply({ prompt: data }));
-    onMessage('HIDE_SAVE_PROMPT', () => removeSavePrompt());
+    onMessage('LOGIN_CAPTURE_SHOW_PROMPT', ({ data }) => void apply({ prompt: data }));
+    onMessage('LOGIN_CAPTURE_HIDE_PROMPT', () => removeSavePrompt());
 
     // A prompt the user has not answered yet comes back on every page load, before the page has settled.
-    void sendMessage('GET_PENDING_LOGIN_PROMPT').then(apply).catch(error => logFailure('[AliasVault] Error restoring the save prompt', error));
+    void sendMessage('LOGIN_CAPTURE_GET_PROMPT').then(apply).catch(error => logFailure('[AliasVault] Error restoring the save prompt', error));
   }
 
   if (!await waitForBody() || host.isInvalid()) {

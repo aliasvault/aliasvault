@@ -26,7 +26,7 @@ const AutofillCard: React.FC = () => {
   const requestId = new URLSearchParams(location.search).get('requestId') ?? '';
 
   useEffect(() => {
-    sendMessage('GET_CARD_FILL_PROMPT', { requestId })
+    sendMessage('AUTOFILL_CARD_GET_PROMPT', { requestId })
       .then(setPrompt)
       .catch(() => setPrompt(null))
       .finally(() => {
@@ -39,7 +39,7 @@ const AutofillCard: React.FC = () => {
    * Send the picked card (or null to cancel) to the background, which fills it and closes this window.
    */
   const answer = (item: ItemRef | null): void => {
-    sendMessage('RESOLVE_CARD_FILL_PROMPT', { requestId, item })
+    sendMessage('AUTOFILL_CARD_RESOLVE_PROMPT', { requestId, item })
       .then((response) => {
         if (!response.success) {
           // The request is gone (answered elsewhere, or the background restarted): nothing left to decide.

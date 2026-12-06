@@ -75,7 +75,7 @@ export async function refreshConditionalPasskeyOptions(): Promise<boolean> {
     return false;
   }
 
-  const matching = await sendMessage('GET_MATCHING_PASSKEYS', {
+  const matching = await sendMessage('AUTOFILL_PASSKEY_GET_MATCHING', {
     rpId: request.rpId,
     allowCredentialIds: request.allowCredentialIds
   });
@@ -151,7 +151,7 @@ export async function completeConditionalWithPasskey(passkeyId: string, manifest
   pendingRequest = null;
 
   try {
-    const result = await sendMessage('WEBAUTHN_GET_ASSERTION', {
+    const result = await sendMessage('AUTOFILL_PASSKEY_GET_ASSERTION', {
       passkeyId,
       manifestId,
       origin: request.origin,

@@ -37,7 +37,7 @@ const AutofillPasskeyVaultLocked: React.FC<AutofillPasskeyVaultLockedProps> = ({
     const fetchRequestData = async (): Promise<void> => {
       const requestId = new URLSearchParams(location.search).get('requestId');
       if (requestId) {
-        setRequest(await sendMessage('GET_REQUEST_DATA', { requestId }) as unknown as PendingPasskeyRequest | null);
+        setRequest(await sendMessage('AUTOFILL_PASSKEY_GET_REQUEST', { requestId }) as unknown as PendingPasskeyRequest | null);
       }
       setIsInitialLoading(false);
     };
@@ -64,10 +64,10 @@ const AutofillPasskeyVaultLocked: React.FC<AutofillPasskeyVaultLockedProps> = ({
     if (choice === 'always') {
       await LocalPreferencesService.addPasskeyDisabledSite(await extractDomain(request.origin));
     } else if (choice === 'untilLogin') {
-      await sendMessage('DISMISS_PASSKEY_LOCKED_POPUP');
+      await sendMessage('AUTOFILL_PASSKEY_DISMISS_LOCKED_POPUP');
     }
 
-    await sendMessage('PASSKEY_POPUP_RESPONSE', { requestId: request.requestId, fallback: true });
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', { requestId: request.requestId, fallback: true });
   };
 
   /**
@@ -90,7 +90,7 @@ const AutofillPasskeyVaultLocked: React.FC<AutofillPasskeyVaultLockedProps> = ({
       return;
     }
 
-    await sendMessage('PASSKEY_POPUP_RESPONSE', { requestId: request.requestId, cancelled: true });
+    await sendMessage('AUTOFILL_PASSKEY_POPUP_RESPONSE', { requestId: request.requestId, cancelled: true });
   };
 
   if (!request) {

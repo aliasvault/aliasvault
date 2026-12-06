@@ -121,7 +121,7 @@ const useFormPersistence = <T>({
       data: formData,
     };
 
-    const promise = sendMessage('PERSIST_FORM_VALUES', JSON.stringify(persistedData));
+    const promise = sendMessage('POPUP_PERSIST_FORM_VALUES', JSON.stringify(persistedData));
     inFlightPersists.current.add(promise);
     try {
       await promise;
@@ -143,7 +143,7 @@ const useFormPersistence = <T>({
       return false;
     }
 
-    const persistedData = await sendMessage('GET_PERSISTED_FORM_VALUES') as string | null;
+    const persistedData = await sendMessage('POPUP_GET_PERSISTED_FORM_VALUES') as string | null;
 
     try {
       if (!persistedData) {
@@ -181,7 +181,7 @@ const useFormPersistence = <T>({
     if (inFlightPersists.current.size > 0) {
       await Promise.allSettled(Array.from(inFlightPersists.current));
     }
-    await sendMessage('CLEAR_PERSISTED_FORM_VALUES');
+    await sendMessage('POPUP_CLEAR_PERSISTED_FORM_VALUES');
   }, []);
 
   /**

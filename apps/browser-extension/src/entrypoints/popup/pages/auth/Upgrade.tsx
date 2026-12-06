@@ -160,7 +160,7 @@ const Upgrade: React.FC = () => {
     setKind(migrationKind);
     setStage('upgrading');
 
-    const result = await sendMessage('MIGRATE_VAULT_MANIFEST');
+    const result = await sendMessage('VAULT_MIGRATE_MANIFEST');
 
     if (!result.success) {
       // Back to the consent screen, where the same button retries and the error says why it has to.
@@ -201,7 +201,7 @@ const Upgrade: React.FC = () => {
    * Ask the background what the manifest migration would do, and either prompt the user or run it.
    */
   const startManifestUpgrade = useCallback(async (): Promise<void> => {
-    const pending = await sendMessage('GET_VAULT_MIGRATION_STATUS');
+    const pending = await sendMessage('VAULT_GET_MIGRATION_STATUS');
 
     if (pending === VaultMigrationKind.StorageFormatUpgrade) {
       setKind(UpgradeKind.StorageFormat);

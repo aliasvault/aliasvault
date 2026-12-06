@@ -273,12 +273,12 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
    *
    * The popup reads and decrypts the stored vault itself instead of receiving it from the background: a runtime message
    * is capped at 64 MiB in Chrome, which a large vault exceeds. Only the key comes from the background, which stays the
-   * single writer of the stored vault (see STORE_ENCRYPTED_VAULT).
+   * single writer of the stored vault (see VAULT_STORE_ENCRYPTED).
    */
   const loadStoredDatabase = useCallback(async (): Promise<SqliteClient | null> => {
     try {
       // Short timeout so an unresponsive service worker fails fast instead of keeping the popup open indefinitely.
-      const encryptionKey = await withTimeout(sendMessage('GET_ENCRYPTION_KEY'), BACKGROUND_RESPONSE_TIMEOUT_MS, AppErrorCode.BACKGROUND_UNRESPONSIVE, 'common.errors.backgroundUnresponsive');
+      const encryptionKey = await withTimeout(sendMessage('AUTH_GET_ENCRYPTION_KEY'), BACKGROUND_RESPONSE_TIMEOUT_MS, AppErrorCode.BACKGROUND_UNRESPONSIVE, 'common.errors.backgroundUnresponsive');
 
       let encryptedVault: string | null;
       try {
@@ -397,14 +397,14 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
      * ignores the storage event triggered by this same flow.
      */
     markOwnAccountKey(accountKey);
-    await sendMessage('STORE_ACCOUNT_KEY', accountKey);
+    await sendMessage('AUTH_STORE_ACCOUNT_KEY', accountKey);
   }, []);
 
   /**
    * Store encryption key derivation params in background worker.
    */
   const storeUnlockKeyDerivationParams = useCallback(async (params: UnlockKeyDerivationParams) : Promise<void> => {
-    await sendMessage('STORE_UNLOCK_KEY_DERIVATION_PARAMS', params);
+    await sendMessage('AUTH_STORE_UNLOCK_KEY_DERIVATION_PARAMS', params);
   }, []);
 
   const runLocalVaultWrite = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
