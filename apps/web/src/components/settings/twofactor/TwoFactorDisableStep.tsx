@@ -75,6 +75,7 @@ const TwoFactorDisableStep: React.FC = () => {
   return (
     <Card>
       <SectionTitle className="mb-4">{t('settings.securitySettings.disable2fa.pageTitle')}</SectionTitle>
+      <p className="mb-3 text-sm text-gray-600 dark:text-gray-400">{t('settings.securitySettings.disable2fa.codeHint')}</p>
       <form onSubmit={disableTwoFactor} className="space-y-3 max-w-sm" av-enable="true" av-suppress-save="true">
         <InputTextField id="disableCode" value={code} onValueChange={setCode} placeholder={t('settings.securitySettings.enable2fa.verificationCodePlaceholder')} autoComplete="one-time-code" required />
         <div className="flex flex-wrap gap-2">
