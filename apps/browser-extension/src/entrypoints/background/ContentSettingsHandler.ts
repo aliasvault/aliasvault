@@ -42,9 +42,10 @@ export async function restrictContentScriptStorage(): Promise<void> {
  * @param hostname - Host of the sending frame, or null when unknown.
  */
 export async function handleGetContentSettings(hostname: string | null): Promise<ContentSettings> {
-  const [credentialPopupEnabled, totpPopupEnabled, autoCopyTotpOnAutofill, matchingMode, vaultLockedDismissUntil, disabledSites, temporaryDisabledSites] = await Promise.all([
+  const [credentialPopupEnabled, totpPopupEnabled, cardPopupEnabled, autoCopyTotpOnAutofill, matchingMode, vaultLockedDismissUntil, disabledSites, temporaryDisabledSites] = await Promise.all([
     LocalPreferencesService.getGlobalAutofillPopupEnabled(),
     LocalPreferencesService.getTotpAutofillEnabled(),
+    LocalPreferencesService.getCardAutofillEnabled(),
     LocalPreferencesService.getAutoCopyTotpOnAutofill(),
     LocalPreferencesService.getAutofillMatchingMode(),
     LocalPreferencesService.getVaultLockedDismissUntil(),
@@ -55,7 +56,7 @@ export async function handleGetContentSettings(hostname: string | null): Promise
   const temporaryDisabledUntil = hostname ? temporaryDisabledSites[hostname] : undefined;
   const siteAutofillAllowed = hostname === null || (!disabledSites.includes(hostname) && !(temporaryDisabledUntil && Date.now() < temporaryDisabledUntil));
 
-  return { credentialPopupEnabled, totpPopupEnabled, autoCopyTotpOnAutofill, matchingMode, vaultLockedDismissUntil, siteAutofillAllowed };
+  return { credentialPopupEnabled, totpPopupEnabled, cardPopupEnabled, autoCopyTotpOnAutofill, matchingMode, vaultLockedDismissUntil, siteAutofillAllowed };
 }
 
 /**

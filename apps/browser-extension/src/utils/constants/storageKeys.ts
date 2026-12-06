@@ -71,6 +71,8 @@ export const StorageKeys = {
   PASSKEY_LOCKED_DISMISS_UNTIL: 'local:aliasvault_passkey_locked_dismiss_until',
   /** Whether TOTP codes are autofilled. */
   TOTP_AUTOFILL_ENABLED: 'local:aliasvault_totp_autofill_enabled',
+  /** Whether focusing a credit card field offers card autofill. */
+  CARD_AUTOFILL_ENABLED: 'local:aliasvault_card_autofill_enabled',
   /** Whether the TOTP code is copied to the clipboard on autofill. */
   AUTO_COPY_TOTP_ON_AUTOFILL: 'local:aliasvault_auto_copy_totp_on_autofill',
   /** How item URLs are matched against the current page. */
@@ -152,6 +154,7 @@ export const LOCAL_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.VAULT_LOCKED_DISMISS_UNTIL,
   StorageKeys.PASSKEY_LOCKED_DISMISS_UNTIL,
   StorageKeys.TOTP_AUTOFILL_ENABLED,
+  StorageKeys.CARD_AUTOFILL_ENABLED,
   StorageKeys.AUTO_COPY_TOTP_ON_AUTOFILL,
   StorageKeys.AUTOFILL_MATCHING_MODE,
   StorageKeys.CUSTOM_EMAIL_HISTORY,

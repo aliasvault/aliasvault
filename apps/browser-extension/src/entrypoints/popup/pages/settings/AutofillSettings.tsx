@@ -20,6 +20,7 @@ type AutofillSettingsType = {
   temporaryDisabledUrls: Record<string, number>;
   isGloballyEnabled: boolean;
   totpAutofillEnabled: boolean;
+  cardAutofillEnabled: boolean;
   autoCopyTotpOnAutofill: boolean;
 }
 
@@ -44,6 +45,7 @@ const AutofillSettings: React.FC = () => {
     temporaryDisabledUrls: {},
     isGloballyEnabled: true,
     totpAutofillEnabled: true,
+    cardAutofillEnabled: true,
     autoCopyTotpOnAutofill: true
   });
   const [autofillMatchingMode, setAutofillMatchingMode] = useState<AutofillMatchingMode>(AutofillMatchingMode.DEFAULT);
@@ -63,6 +65,7 @@ const AutofillSettings: React.FC = () => {
     const temporaryDisabledUrls = await LocalPreferencesService.getTemporaryDisabledSites();
     const isGloballyEnabled = await LocalPreferencesService.getGlobalAutofillPopupEnabled();
     const totpAutofillEnabled = await LocalPreferencesService.getTotpAutofillEnabled();
+    const cardAutofillEnabled = await LocalPreferencesService.getCardAutofillEnabled();
     const autoCopyTotpOnAutofill = await LocalPreferencesService.getAutoCopyTotpOnAutofill();
 
     // Clean up expired temporary disables
@@ -92,6 +95,7 @@ const AutofillSettings: React.FC = () => {
       temporaryDisabledUrls: cleanedTemporaryDisabledUrls,
       isGloballyEnabled,
       totpAutofillEnabled,
+      cardAutofillEnabled,
       autoCopyTotpOnAutofill
     });
     setIsLoaded(true);
@@ -142,6 +146,15 @@ const AutofillSettings: React.FC = () => {
       ...prev,
       totpAutofillEnabled: newTotpAutofillEnabled
     }));
+  };
+
+  /**
+   * Toggle credit card autofill.
+   */
+  const toggleCardAutofill = async () : Promise<void> => {
+    const cardAutofillEnabled = !settings.cardAutofillEnabled;
+    await LocalPreferencesService.setCardAutofillEnabled(cardAutofillEnabled);
+    setSettings(prev => ({ ...prev, cardAutofillEnabled }));
   };
 
   /**
@@ -260,6 +273,12 @@ const AutofillSettings: React.FC = () => {
           description={t('settings.autoCopyTotpOnAutofillDescription')}
           checked={settings.autoCopyTotpOnAutofill}
           onChange={toggleAutoCopyTotpOnAutofill}
+        />
+        <SettingsToggleRow
+          label={t('settings.cardAutofill')}
+          description={t('settings.cardAutofillDescription')}
+          checked={settings.cardAutofillEnabled}
+          onChange={toggleCardAutofill}
         />
 
         {/* Disabled sites list */}

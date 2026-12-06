@@ -441,6 +441,21 @@ export const LocalPreferencesService = {
   },
 
   /**
+   * Get whether focusing a credit card field offers card autofill. Defaults to true.
+   */
+  async getCardAutofillEnabled(): Promise<boolean> {
+    const value = await storage.getItem(StorageKeys.CARD_AUTOFILL_ENABLED) as boolean | null;
+    return value !== false;
+  },
+
+  /**
+   * Set whether focusing a credit card field offers card autofill.
+   */
+  async setCardAutofillEnabled(enabled: boolean): Promise<void> {
+    await storage.setItem(StorageKeys.CARD_AUTOFILL_ENABLED, enabled);
+  },
+
+  /**
    * Get whether to automatically copy TOTP code to clipboard after autofill.
    * @returns Whether to auto-copy TOTP. Defaults to true (enabled by default).
    */
