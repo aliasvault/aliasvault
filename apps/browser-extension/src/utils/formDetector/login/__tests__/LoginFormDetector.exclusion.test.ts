@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+
 import { LoginFormDetector } from '../LoginFormDetector';
 
 import { createTestDom } from './TestUtils';
@@ -103,7 +105,7 @@ describe('LoginFormDetector - Field Exclusion Patterns', () => {
       const passwordInput = document.getElementById('password');
       const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
 
       const form = formDetector.getForm();
       expect(form?.passwordField).toBe(passwordInput);

@@ -115,6 +115,17 @@ export function getFieldTexts(input: HTMLElement, describingHosts: HTMLElement[]
 }
 
 /**
+ * The lowercased text of the `<label for>` that points at the field's id (or name), or '' without one.
+ */
+export function getLabelForText(input: HTMLElement): string {
+  const key = input.id || input.getAttribute('name');
+  if (!key) {
+    return '';
+  }
+  return getQueryRoot(input).querySelector(`label[for="${key}"]`)?.textContent?.toLowerCase() ?? '';
+}
+
+/**
  * Label texts near the field that are not tied to it: slotted labels below its parents, a sibling with a label class, the first
  * label up the tree and the neighbouring table cell. Too loose for a dense form, where they pick up the label of the field next to it.
  */
