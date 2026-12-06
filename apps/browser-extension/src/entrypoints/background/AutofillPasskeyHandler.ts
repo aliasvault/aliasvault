@@ -1,5 +1,5 @@
 /**
- * PasskeyHandler - Handles passkey popup management in background
+ * Handles the passkey requests of a page: the create and sign-in windows, and the passkeys for the inline dropdown.
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -8,6 +8,7 @@ import { extractDomain } from '@aliasvault/client/rust/RustCore';
 
 import { getVaultLockedDismissUntil } from '@/entrypoints/background/ContentSettingsHandler';
 import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
+import { WindowPrompt } from '@/entrypoints/background/WindowPrompt';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -28,20 +29,14 @@ import type {
   WebAuthnAssertionResponse
 } from '@/utils/passkey/PasskeyTypes';
 
-import { browser } from '#imports';
+/** A passkey request as the window keeps it; the request id is added when the window reads it. */
+type PasskeyPromptDetails = Omit<PendingPasskeyCreateRequest, 'requestId'> | Omit<PendingPasskeyGetRequest, 'requestId'>;
 
-// Pending popup requests
-const pendingRequests = new Map<string, {
-  resolve: (value: any) => void;
-  reject: (error: any) => void;
-  /**
-   * Store window ID in order to close the popup window from background script later.
-   */
-  windowId?: number;
-}>();
+/** What the page gets back from the passkey window. */
+type PasskeyPromptAnswer = Omit<PasskeyPopupResponse, 'requestId'>;
 
-// Store request data temporarily (to avoid URL length limits)
-const pendingRequestData = new Map<string, PendingPasskeyRequest>();
+const createPrompt = new WindowPrompt<PasskeyPromptDetails, PasskeyPromptAnswer>('/autofill/passkey-create', { cancelled: true });
+const getPrompt = new WindowPrompt<PasskeyPromptDetails, PasskeyPromptAnswer>('/autofill/passkey-authenticate', { cancelled: true });
 
 /**
  * Handle WebAuthn settings request
@@ -84,135 +79,27 @@ export async function handleDismissPasskeyLockedPopup(): Promise<void> {
 }
 
 /**
- * Handle WebAuthn create (registration) request
+ * Ask the user in an extension window to create a passkey for the page.
  */
-export async function handleWebAuthnCreate(data: any): Promise<any> {
+export async function handleWebAuthnCreate(data: any, tabId: number | undefined): Promise<PasskeyPromptAnswer> {
   if (await isLockedPromptDismissed()) {
     return { fallback: true };
   }
 
   const { publicKey, origin } = data as WebAuthnCreateRequest;
-  const requestId = Math.random().toString(36).substr(2, 9);
-
-  // Store request data temporarily (to avoid URL length limits)
-  const requestData: PendingPasskeyCreateRequest = {
-    type: 'create',
-    requestId,
-    origin,
-    publicKey: publicKey as WebAuthnCreationPayload
-  };
-  pendingRequestData.set(requestId, requestData);
-
-  // Create popup using main popup with hash navigation - only pass requestId
-  const popupUrl = browser.runtime.getURL('/popup.html') + '#/passkeys/create?' + new URLSearchParams({
-    requestId
-  }).toString();
-
-  try {
-    const popup = await browser.windows.create({
-      url: popupUrl,
-      type: 'popup',
-      width: 450,
-      height: 600,
-      focused: true
-    });
-
-    if (!popup) {
-      throw new Error('Failed to open the passkey popup window');
-    }
-
-    // Wait for response from popup
-    return new Promise((resolve, reject) => {
-      pendingRequests.set(requestId, { resolve, reject, windowId: popup.id });
-
-      // Clean up if popup is closed without response
-      const checkClosed = setInterval(async () => {
-        try {
-          if (popup.id) {
-            const _window = await browser.windows.get(popup.id);
-            // Window still exists, continue waiting
-          }
-        } catch {
-          // Window no longer exists
-          clearInterval(checkClosed);
-          if (pendingRequests.has(requestId)) {
-            pendingRequests.delete(requestId);
-            pendingRequestData.delete(requestId);
-            resolve({ cancelled: true });
-          }
-        }
-      }, 1000);
-    });
-  } catch {
-    return { error: 'Failed to create popup window' };
-  }
+  return createPrompt.ask({ type: 'create', origin, publicKey: publicKey as WebAuthnCreationPayload }, tabId);
 }
 
 /**
- * Handle WebAuthn get (authentication) request
- * Note: Passkey retrieval is now handled in the popup via SqliteClient
+ * Ask the user in an extension window to sign in to the page with a passkey; the window reads the passkeys from the vault itself.
  */
-export async function handleWebAuthnGet(data: any): Promise<any> {
+export async function handleWebAuthnGet(data: any, tabId: number | undefined): Promise<PasskeyPromptAnswer> {
   if (await isLockedPromptDismissed()) {
     return { fallback: true };
   }
 
   const { publicKey, origin } = data as WebAuthnGetRequest;
-  const requestId = Math.random().toString(36).substr(2, 9);
-
-  // Store request data temporarily (to avoid URL length limits)
-  const requestData: PendingPasskeyGetRequest = {
-    type: 'get',
-    requestId,
-    origin,
-    publicKey: publicKey as WebAuthnPublicKeyGetPayload,
-    passkeys: [] // Will be populated by the popup from vault
-  };
-  pendingRequestData.set(requestId, requestData);
-
-  // Create popup using main popup with hash navigation - only pass requestId
-  const popupUrl = browser.runtime.getURL('/popup.html') + '#/passkeys/authenticate?' + new URLSearchParams({
-    requestId
-  }).toString();
-
-  try {
-    const popup = await browser.windows.create({
-      url: popupUrl,
-      type: 'popup',
-      width: 450,
-      height: 600,
-      focused: true
-    });
-
-    if (!popup) {
-      throw new Error('Failed to open the passkey popup window');
-    }
-
-    // Wait for response from popup
-    return new Promise((resolve, reject) => {
-      pendingRequests.set(requestId, { resolve, reject, windowId: popup.id });
-
-      // Clean up if popup is closed without response
-      const checkClosed = setInterval(async () => {
-        try {
-          if (popup.id) {
-            const _window = await browser.windows.get(popup.id);
-            // Window still exists, continue waiting
-          }
-        } catch {
-          // Window no longer exists
-          clearInterval(checkClosed);
-          if (pendingRequests.has(requestId)) {
-            pendingRequests.delete(requestId);
-            pendingRequestData.delete(requestId);
-            resolve({ cancelled: true });
-          }
-        }
-      }, 1000);
-    });
-  } catch {
-    return { error: 'Failed to create popup window' };
-  }
+  return getPrompt.ask({ type: 'get', origin, publicKey: publicKey as WebAuthnPublicKeyGetPayload, passkeys: [] }, tabId);
 }
 
 /**
@@ -280,52 +167,25 @@ export async function handleWebAuthnGetAssertion(
 }
 
 /**
- * Handle response from passkey popup
+ * Take the answer from a passkey window and close it: the credential, a fallback to the browser, or a cancel.
  */
 export async function handlePasskeyPopupResponse(data: any): Promise<{ success: boolean }> {
   const { requestId, credential, fallback, cancelled } = data as PasskeyPopupResponse;
-  const request = pendingRequests.get(requestId);
-
-  if (!request) {
-    return { success: false };
+  let answer: PasskeyPromptAnswer = { cancelled: true };
+  if (!cancelled && fallback) {
+    answer = { fallback: true };
+  } else if (!cancelled && credential) {
+    answer = { credential };
   }
 
-  /**
-   * Close the popup window from background script to ensure it always works.
-   * Calling window.close() from the popup does not work in all browsers.
-   */
-  if (request.windowId) {
-    try {
-      await browser.windows.remove(request.windowId);
-    } catch (error) {
-      // Window might already be closed, ignore error
-      console.debug('Failed to close popup window:', error);
-    }
-  }
-
-  // Clean up both maps
-  pendingRequests.delete(requestId);
-  pendingRequestData.delete(requestId);
-
-  if (cancelled) {
-    request.resolve({ cancelled: true });
-  } else if (fallback) {
-    request.resolve({ fallback: true });
-  } else if (credential) {
-    request.resolve({ credential });
-  } else {
-    request.resolve({ cancelled: true });
-  }
-
-  return { success: true };
+  return { success: await createPrompt.settle(requestId, answer) || await getPrompt.settle(requestId, answer) };
 }
 
 /**
- * Get request data by request ID
+ * The request a passkey window shows, or null for an unknown or answered request.
  */
 export async function handleGetRequestData(data: any): Promise<PendingPasskeyRequest | null> {
   const { requestId } = data as { requestId: string };
-  const requestData = pendingRequestData.get(requestId);
-  return requestData || null;
+  const details = createPrompt.getDetails(requestId) ?? getPrompt.getDetails(requestId);
+  return details ? { ...details, requestId } : null;
 }
-

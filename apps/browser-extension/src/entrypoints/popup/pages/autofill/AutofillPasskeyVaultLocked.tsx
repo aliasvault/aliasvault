@@ -14,14 +14,14 @@ import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { PendingPasskeyRequest } from '@/utils/passkey/PasskeyTypes';
 
-type PasskeyVaultLockedProps = {
+type AutofillPasskeyVaultLockedProps = {
   subtitle: string;
 };
 
 /**
  * Passkey popup view while the vault is locked or the user is logged out: unlock or log in, use the browser passkey, or cancel.
  */
-const PasskeyVaultLocked: React.FC<PasskeyVaultLockedProps> = ({ subtitle }) => {
+const AutofillPasskeyVaultLocked: React.FC<AutofillPasskeyVaultLockedProps> = ({ subtitle }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -142,4 +142,4 @@ const PasskeyVaultLocked: React.FC<PasskeyVaultLockedProps> = ({ subtitle }) => 
   );
 };
 
-export default PasskeyVaultLocked;
+export default AutofillPasskeyVaultLocked;

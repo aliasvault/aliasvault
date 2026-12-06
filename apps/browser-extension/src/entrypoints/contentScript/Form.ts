@@ -1,14 +1,17 @@
-import { openAutofillPopup, openTotpPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
+import { createVaultLockedPopup, openAutofillPopup, openTotpPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
 import { placeUiForInput } from '@/entrypoints/contentScript/TopLayer';
 
 import { LOGO_MARK_SVG } from '@/utils/constants/logo';
 import { logFailure } from '@/utils/Diagnostics';
-import { FormDetector } from '@/utils/formDetector/FormDetector';
-import { FormFiller } from '@/utils/formDetector/FormFiller';
-import { findSplitTotpInputs, isSplitTotpBox } from '@/utils/formDetector/SplitTotpInputs';
-import { DetectedFieldType } from '@/utils/formDetector/types/FormFields';
+import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
+import { CardFormFiller } from '@/utils/formDetector/card/CardFormFiller';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
+import { LoginFormFiller } from '@/utils/formDetector/login/LoginFormFiller';
+import { findSplitTotpInputs, isSplitTotpBox } from '@/utils/formDetector/login/SplitTotpInputs';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ClickValidator } from '@/utils/security/ClickValidator';
+import { isFieldUnobstructed } from '@/utils/security/FieldObstruction';
 import { copyTotpToClipboardIfEnabled } from '@/utils/TotpClipboard';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
@@ -145,7 +148,7 @@ async function fillForm(input: HTMLInputElement, getCredential: () => Promise<Cr
     // Ignore errors as background script might not be ready
   });
 
-  const formDetector = new FormDetector(document, input);
+  const formDetector = new LoginFormDetector(document, input);
   const form = formDetector.getForm();
 
   if (!form) {
@@ -158,8 +161,57 @@ async function fillForm(input: HTMLInputElement, getCredential: () => Promise<Cr
     return;
   }
 
-  const formFiller = new FormFiller(form, triggerInputEvents);
+  const formFiller = new LoginFormFiller(form, triggerInputEvents);
   await formFiller.fillFields(credential);
+}
+
+/** Whether this frame is waiting for the user to pick a card. */
+let cardFillPending = false;
+
+/**
+ * Ask the background to let the user pick a card in an extension window, and fill the card form of `input` with it.
+ */
+export async function fillCard(input: HTMLInputElement): Promise<void> {
+  if (cardFillPending || !getCardFields(new CardFormDetector(document, input).getForm()).some(isFieldUnobstructed)) {
+    return;
+  }
+
+  hidePopupFor(300);
+  sendMessage('RESET_AUTO_LOCK_TIMER').catch(() => {
+    // Ignore errors as background script might not be ready
+  });
+
+  cardFillPending = true;
+  try {
+    const response = await sendMessage('REQUEST_CARD_FILL');
+    if (!response.success || !response.card) {
+      if (!response.cancelled) {
+        logFailure('Failed to get card fill data', response.error);
+      }
+      return;
+    }
+
+    // The page may have changed while the window was open, so the fields are looked up again.
+    const form = new CardFormDetector(document, input.isConnected ? input : undefined).getForm();
+    await new CardFormFiller(form, triggerInputEvents).fillFields(response.card);
+  } finally {
+    cardFillPending = false;
+  }
+}
+
+/**
+ * Fill this frame's card fields with its share of a card the user just approved from another frame of the payment form.
+ */
+export async function fillApprovedCard(): Promise<void> {
+  const form = new CardFormDetector(document).getForm();
+  if (!getCardFields(form).some(isFieldUnobstructed)) {
+    return;
+  }
+
+  const response = await sendMessage('GET_APPROVED_CARD_FILL');
+  if (response.success && response.card) {
+    await new CardFormFiller(form, triggerInputEvents).fillFields(response.card);
+  }
 }
 
 /**
@@ -296,6 +348,16 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
     }
 
     setTimeout(() => actualInput.focus(), 0);
+
+    // A card is picked in a separate extension window.
+    if (fieldType === DetectedFieldType.Card) {
+      if ((await sendMessage('CHECK_AUTH_STATUS')).isVaultLocked) {
+        await createVaultLockedPopup(actualInput, container, 'card');
+      } else {
+        void fillCard(actualInput);
+      }
+      return;
+    }
 
     /*
      * Toggle the popup: if it's already open, close it; otherwise open it.
