@@ -191,12 +191,12 @@ describe('TotpFormDetector tests', () => {
       expect(detectedType).toBe(DetectedFieldType.Totp);
     });
 
-    it('should still detect the username field in the same form as username', () => {
+    it('should still detect the username field in the same form as a login field', () => {
       const usernameInput = document.getElementById('username') as HTMLInputElement;
       expect(usernameInput).toBeTruthy();
 
       const detectedType = detectFieldType(document, usernameInput);
-      expect(detectedType).toBe(DetectedFieldType.Username);
+      expect(detectedType).toBe(DetectedFieldType.Login);
     });
 
     it('should recognize the form as a login form', () => {
@@ -251,9 +251,9 @@ describe('TotpFormDetector tests', () => {
 
     testField(FormField.Totp, totpId, htmlFile);
 
-    it('should detect the password field as password even though its id contains "totp"', () => {
+    it('should detect the password field as a login field even though its id contains "totp"', () => {
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
-      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Password);
+      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Login);
     });
 
     it('should detect the code field as TOTP', () => {
@@ -269,7 +269,7 @@ describe('TotpFormDetector tests', () => {
 
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
       const totpInput = document.getElementById(totpId) as HTMLInputElement;
-      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Password);
+      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Login);
       expect(detectFieldType(document, totpInput)).toBe(DetectedFieldType.Totp);
     });
 

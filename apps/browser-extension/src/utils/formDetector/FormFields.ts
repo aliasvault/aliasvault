@@ -1,11 +1,8 @@
 /**
- * Detected field type for autofill trigger fields.
- * Used to determine which popup to show and how to handle the field.
+ * The form type that claims an autofill trigger field; decides which popup the field opens.
  */
 export enum DetectedFieldType {
-  Username = 'username',
-  Password = 'password',
-  Email = 'email',
+  Login = 'login',
   Totp = 'totp',
   Card = 'card'
 }

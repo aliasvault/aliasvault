@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { isAvAutofillAllowed } from '@/utils/autofill/Autofill';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { closestAcrossShadow, composedContains, getDeepActiveElement, getDeepElementById, getDeepEventTarget, queryAllDeep } from '@/utils/ShadowDom';
 
 import { LoginFormDetector } from '../LoginFormDetector';
@@ -25,11 +26,11 @@ describe('LoginFormDetector shadow-root-hosted form tests', () => {
       expect(new LoginFormDetector(document, username as HTMLElement).containsLoginForm()).toBe(true);
     });
 
-    it('should classify the shadow-hosted password field as a password field', () => {
+    it('should classify the shadow-hosted password field as a login field', () => {
       const document = createTestDom(htmlFile).window.document;
       const password = getDeepElementById(document, 'password');
 
-      expect(new LoginFormDetector(document, password as HTMLElement).getDetectedFieldType()).toBe('password');
+      expect(new LoginFormDetector(document, password as HTMLElement).getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should find the shadow-hosted form and its inputs from the document root', () => {
@@ -88,7 +89,7 @@ describe('LoginFormDetector shadow-root-hosted form tests', () => {
 
       const detector = new LoginFormDetector(document, input);
       expect(detector.containsLoginForm()).toBe(true);
-      expect(detector.getDetectedFieldType()).toBe('username');
+      expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should classify the shadow-rendered password field from its host metadata', () => {
@@ -97,14 +98,14 @@ describe('LoginFormDetector shadow-root-hosted form tests', () => {
 
       const detector = new LoginFormDetector(document, input);
       expect(detector.containsLoginForm()).toBe(true);
-      expect(detector.getDetectedFieldType()).toBe('password');
+      expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should still classify the field when the host itself is the clicked element', () => {
       const document = createTestDom(htmlFile).window.document;
       const host = document.getElementById('login-username') as HTMLElement;
 
-      expect(new LoginFormDetector(document, host).getDetectedFieldType()).toBe('username');
+      expect(new LoginFormDetector(document, host).getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should resolve fill targets to the real inputs rather than the custom element hosts', () => {

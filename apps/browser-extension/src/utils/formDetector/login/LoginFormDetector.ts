@@ -9,9 +9,6 @@ import { getQueryRoot } from "@/utils/ShadowDom";
 import { CombinedGenderOptionPatterns, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
 import { type LoginFormFields } from "./LoginFormFields";
 
-/** The field types a login form fills. */
-const LOGIN_FIELD_TYPES = [DetectedFieldType.Username, DetectedFieldType.Password, DetectedFieldType.Email];
-
 /**
  * Detects login and registration forms: the credential fields and the alias identity fields. The 2FA code field of a login
  * form is the {@link TotpFormDetector}'s: no login field may claim it.
@@ -410,7 +407,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
   }
 
   /**
-   * The login field type of the clicked element, or null when it is no login field: outside a login form, or the 2FA field.
+   * {@link DetectedFieldType.Login} when the clicked element is a username, password or email field of a login form; null for the 2FA field.
    * A field type stored on the element by an earlier detection is used as-is.
    */
   public getDetectedFieldType(): DetectedFieldType | null {
@@ -427,7 +424,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     const storedFieldType = this.getStoredFieldType();
     if (storedFieldType) {
       devLog('[FormDetector] getDetectedFieldType:', storedFieldType, '(stored data-av-field-type)');
-      return LOGIN_FIELD_TYPES.includes(storedFieldType) ? storedFieldType : null;
+      return storedFieldType === DetectedFieldType.Login ? DetectedFieldType.Login : null;
     }
 
     // A 2FA field that carries an unambiguous signal of its own outranks the credential field types.
@@ -452,7 +449,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     const usernameFields = this.findAllInputFields(formWrapper as HTMLFormElement | null, CombinedLoginFieldPatterns.username, ['text'], [], checkVisibility);
     if (usernameFields.some(input => elementsToCheck.includes(input))) {
       devLog('[FormDetector] getDetectedFieldType: username —', describeElement(this.clickedElement));
-      return DetectedFieldType.Username;
+      return DetectedFieldType.Login;
     }
 
     // Check if any of the elements is a password field
@@ -460,14 +457,14 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     if ((passwordField.primary && elementsToCheck.includes(passwordField.primary)) ||
         (passwordField.confirm && elementsToCheck.includes(passwordField.confirm))) {
       devLog('[FormDetector] getDetectedFieldType: password —', describeElement(this.clickedElement));
-      return DetectedFieldType.Password;
+      return DetectedFieldType.Login;
     }
 
     // Check if any of the elements is an email field
     const emailFields = this.findAllInputFields(formWrapper as HTMLFormElement | null, CombinedLoginFieldPatterns.email, ['text', 'email'], [], checkVisibility);
     if (emailFields.some(input => elementsToCheck.includes(input))) {
       devLog('[FormDetector] getDetectedFieldType: email —', describeElement(this.clickedElement));
-      return DetectedFieldType.Email;
+      return DetectedFieldType.Login;
     }
 
     devLog('[FormDetector] getDetectedFieldType: null — clicked element', describeElement(this.clickedElement),

@@ -245,8 +245,8 @@ describe('LoginFormDetector Dutch tests', () => {
       const doc = createTestDom(htmlFile).window.document;
       const { usernameInput, passwordInput } = getInputs(doc);
 
-      expect(new LoginFormDetector(doc, usernameInput).getDetectedFieldType()).toBe(DetectedFieldType.Username);
-      expect(new LoginFormDetector(doc, passwordInput).getDetectedFieldType()).toBe(DetectedFieldType.Password);
+      expect(new LoginFormDetector(doc, usernameInput).getDetectedFieldType()).toBe(DetectedFieldType.Login);
+      expect(new LoginFormDetector(doc, passwordInput).getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should detect both fields for filling', () => {

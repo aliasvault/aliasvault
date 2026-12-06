@@ -441,7 +441,7 @@ describe('LoginFormDetector English tests', () => {
       const formDetector = new LoginFormDetector(document, emailInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
-      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Email);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
   });
 
@@ -463,7 +463,7 @@ describe('LoginFormDetector English tests', () => {
 
       const passwordDetector = new LoginFormDetector(document, document.getElementById(passwordId) as HTMLElement);
       expect(passwordDetector.containsLoginForm()).toBe(true);
-      expect(passwordDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
+      expect(passwordDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
   });
 
@@ -481,7 +481,7 @@ describe('LoginFormDetector English tests', () => {
       const formDetector = new LoginFormDetector(document, accountInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
-      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Email);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
   });
 
@@ -497,7 +497,7 @@ describe('LoginFormDetector English tests', () => {
       const passwordInput = document.getElementById('input84');
       const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
 
-      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should not detect a TOTP field in the form', () => {
@@ -508,7 +508,7 @@ describe('LoginFormDetector English tests', () => {
       const form = new LoginFormDetector(document, passwordInput as HTMLElement).getForm();
 
       expect(form?.passwordField?.id).toBe('input84');
-      expect(detectFieldType(document, passwordInput as HTMLElement)).toBe(DetectedFieldType.Password);
+      expect(detectFieldType(document, passwordInput as HTMLElement)).toBe(DetectedFieldType.Login);
     });
   });
 
