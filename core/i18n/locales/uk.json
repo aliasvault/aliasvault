@@ -379,6 +379,7 @@
     "yes": "Так"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Закрити спливаюче вікно",
     "generateRandomPassword": "Згенерувати випадковий пароль (скопіювати в буфер обміну)",
     "hideFor1Hour": "Сховати протягом 1 години (поточний сайт)",
@@ -610,9 +616,9 @@
       "title": "Псевдонім"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Credit Card"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
     "editCustomField": "Edit Custom Field",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "View item"
     },
     "viewHistory": "View history",
-    "welcomeDescription": "Щоб скористатися розширенням браузера AliasVault: перейдіть на вебсайт і скористайтеся спливаючим вікном автозаповнення AliasVault, щоб створити нові облікові дані.",
     "welcomeTitle": "Ласкаво просимо до AliasVult!",
     "wordCount": "Words"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Увімкнути очищення буфера обміну у фоновому режимі",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Очистити буфер обміну",
     "clipboardClear10Seconds": "Очистити після 10 секунд",
@@ -1518,6 +1525,7 @@
       },
       "description": "Керуйте налаштуваннями безпеки свого облікового запису та сховища.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Підтвердити вимкнення двофакторної автентифікації",
         "failedToDisable2Fa": "Не вдалося вимкнути двофакторну автентифікацію.",
         "pageDescription": "Вимкнення двофакторної автентифікації означає, що ви зможете входити в систему, використовуючи лише свій пароль.",
