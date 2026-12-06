@@ -379,6 +379,7 @@
     "yes": "Да"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Заполняйте эти данные для входа, только если вы выбрали их сами и доверяете этому сайту.",
       "fillOn": "Заполнение данных для входа на {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Заполнить код 2FA",
     "autofillWithAliasVault": "Заполнить логин/пароль",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Закрыть окно",
     "generateRandomPassword": "Сгенерировать случайный пароль (скопировать в буфер обмена)",
     "hideFor1Hour": "Скрыть на 1 час (текущий сайт)",
@@ -610,9 +616,9 @@
       "title": "Псевдоним"
     },
     "creditCard": {
-      "addNew": "Добавить карту",
-      "description": "Номер карты, срок действия и код безопасности.",
-      "title": "Банковская карта"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Удалить поле",
     "editCustomField": "Редактировать поле",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Просмотр элемента"
     },
     "viewHistory": "Посмотреть историю",
-    "welcomeDescription": "Чтобы использовать браузерное расширение AliasVault: перейдите на сайт и используйте всплывающее окно автозаполнения AliasVault для создания новых учетных данных.",
     "welcomeTitle": "Добро пожаловать в AliasVault!",
     "wordCount": "Слова"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Включить очистку фонового буфера обмена",
     "blockScreenshots": "Запретить снимки экрана",
     "blockScreenshotsDescription": "Запрещает снимки экрана и запись экрана приложения.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Очистить список исключений",
     "clipboardClear": "Очистить буфер обмена",
     "clipboardClear10Seconds": "Очистка через 10 секунд",
@@ -1518,6 +1525,7 @@
       },
       "description": "Управляйте своей учетной записью и настройками безопасности хранилища.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Подтвердить отключение двухфакторной аутентификации",
         "failedToDisable2Fa": "Не удалось отключить двухфакторную аутентификацию.",
         "pageDescription": "Отключение двухфакторной аутентификации означает, что вы сможете войти в систему, используя только свой пароль.",
