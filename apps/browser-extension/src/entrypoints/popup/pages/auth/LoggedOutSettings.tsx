@@ -14,7 +14,7 @@ import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
  */
 const LoggedOutSettings: React.FC = () => {
   const { t } = useTranslation();
-  const [isGloballyEnabled, setIsGloballyEnabled] = useState<boolean>(true);
+  const [isAutofillEnabled, setIsAutofillEnabled] = useState<boolean>(true);
   const [isPasskeyProviderEnabled, setIsPasskeyProviderEnabled] = useState<boolean>(true);
   const { setIsInitialLoading } = useLoading();
 
@@ -23,16 +23,15 @@ const LoggedOutSettings: React.FC = () => {
      * Load the stored settings from the storage.
      */
     const loadStoredSettings = async () : Promise<void> => {
-      const globallyEnabled = await LocalPreferencesService.getGlobalAutofillPopupEnabled();
+      const [loginEnabled, totpEnabled, cardEnabled] = await Promise.all([
+        LocalPreferencesService.getGlobalAutofillPopupEnabled(),
+        LocalPreferencesService.getTotpAutofillEnabled(),
+        LocalPreferencesService.getCardAutofillEnabled(),
+      ]);
       const dismissUntil = await LocalPreferencesService.getVaultLockedDismissUntil();
       const passkeyDismissed = Date.now() < await LocalPreferencesService.getPasskeyLockedDismissUntil();
       setIsPasskeyProviderEnabled(!passkeyDismissed && await LocalPreferencesService.getPasskeyProviderEnabled());
-
-      if (dismissUntil) {
-        setIsGloballyEnabled(false);
-      } else {
-        setIsGloballyEnabled(globallyEnabled);
-      }
+      setIsAutofillEnabled(!dismissUntil && (loginEnabled || totpEnabled || cardEnabled));
       setIsInitialLoading(false);
     };
 
@@ -40,20 +39,24 @@ const LoggedOutSettings: React.FC = () => {
   }, [setIsInitialLoading]);
 
   /**
-   * Toggle global popup.
+   * Turn login, TOTP and card autofill on or off together.
    */
-  const toggleGlobalPopup = async () : Promise<void> => {
-    const newGloballyEnabled = !isGloballyEnabled;
+  const toggleAutofill = async () : Promise<void> => {
+    const enabled = !isAutofillEnabled;
 
-    await LocalPreferencesService.setGlobalAutofillPopupEnabled(newGloballyEnabled);
+    await Promise.all([
+      LocalPreferencesService.setGlobalAutofillPopupEnabled(enabled),
+      LocalPreferencesService.setTotpAutofillEnabled(enabled),
+      LocalPreferencesService.setCardAutofillEnabled(enabled),
+    ]);
 
-    if (newGloballyEnabled) {
+    if (enabled) {
       // Reset all disabled sites when enabling globally
       await LocalPreferencesService.setDisabledSites([]);
       await LocalPreferencesService.setVaultLockedDismissUntil(0);
     }
 
-    setIsGloballyEnabled(newGloballyEnabled);
+    setIsAutofillEnabled(enabled);
   };
 
   /**
@@ -73,7 +76,7 @@ const LoggedOutSettings: React.FC = () => {
   return (
     <div id="logged-out-settings" className="space-y-6">
       <SettingsGroup title={t('settings.autofill')}>
-        <SettingsToggleRow id="autofill-toggle" label={t('settings.groups.autofill')} checked={isGloballyEnabled} onChange={toggleGlobalPopup} />
+        <SettingsToggleRow id="autofill-toggle" label={t('settings.groups.autofill')} checked={isAutofillEnabled} onChange={toggleAutofill} />
         <SettingsToggleRow id="passkeys-toggle" label={t('common.passkeys')} checked={isPasskeyProviderEnabled} onChange={togglePasskeyProvider} />
       </SettingsGroup>
 

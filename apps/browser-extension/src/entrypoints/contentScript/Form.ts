@@ -1,4 +1,4 @@
-import { createVaultLockedPopup, openAutofillPopup, openTotpPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
+import { openAutofillPopup, openTotpPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
 import { placeUiForInput } from '@/entrypoints/contentScript/TopLayer';
 
 import { LOGO_MARK_SVG } from '@/utils/constants/logo';
@@ -349,13 +349,9 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
 
     setTimeout(() => actualInput.focus(), 0);
 
-    // A card is picked in a separate extension window.
+    // A card is picked in a separate extension window, which also asks to unlock a locked vault.
     if (fieldType === DetectedFieldType.Card) {
-      if ((await sendMessage('AUTH_GET_STATUS')).isVaultLocked) {
-        await createVaultLockedPopup(actualInput, container, 'card');
-      } else {
-        void fillCard(actualInput);
-      }
+      void fillCard(actualInput);
       return;
     }
 
