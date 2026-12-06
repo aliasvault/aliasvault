@@ -337,8 +337,8 @@
     "selectItemMessage": "Selecteer een item om de details te bekijken",
     "selection": {
       "count": "{{count}} geselecteerd",
-      "disable": "Schakel selectie uit",
-      "enable": "Schakel selectie in",
+      "disable": "Selectie uitschakelen",
+      "enable": "Selectie inschakelen",
       "selectAll": "Alles selecteren"
     },
     "settings": "Instellingen",
@@ -939,7 +939,7 @@
     "separator": "Scheidingsteken",
     "serviceUrl": "Service-URL",
     "sort": {
-      "dateCreated": "Datum aangemaakt",
+      "dateCreated": "Aanmaakdatum",
       "groups": {
         "last30Days": "Afgelopen 30 dagen",
         "last7Days": "Afgelopen 7 dagen",
@@ -1056,7 +1056,7 @@
     "autofillVaultLocked": "Vault vergrendeld",
     "biometricStoreKeySubtitle": "Authenticeer om je encryptiesleutel veilig op te slaan in de Android Keystore. Hiermee kun je vervolgens veilig inloggen op je vault.",
     "biometricStoreKeyTitle": "Encryption key opslaan",
-    "biometricUnlockVaultSubtitle": "Verifieer om toegang te krijgen tot je vault",
+    "biometricUnlockVaultSubtitle": "Authenriceren voor toegang tot je vault",
     "checkingConnection": "Verbinding controleren",
     "chooseUsernameMessage": "Deze website vereist mogelijk je gebruikersnaam of e-mailadres om in te loggen",
     "commonCopy": "Kopiëren",
