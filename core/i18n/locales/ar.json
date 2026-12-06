@@ -379,6 +379,7 @@
     "yes": "نعم"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "املأ بيانات تسجيل الدخول هذه فقط إذا كنت قد اخترتها بنفسك وتثق بهذا الموقع.",
       "fillOn": "أنت على وشك ملء بيانات تسجيل دخول على {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "الملء التلقائي 2FA",
     "autofillWithAliasVault": "الملء التلقائي لاسم المستخدم/كلمة المرور",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "تجاهل النافذة المنبثقة",
     "generateRandomPassword": "توليد كلمة مرور عشوائية (نسخ إلى الحافظة)",
     "hideFor1Hour": "إخفاء لمدة ساعة واحدة (الموقع الحالي)",
@@ -610,9 +616,9 @@
       "title": "الاسم المستعار"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "بطاقة ائتمان"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "حذف حقل مخصص",
     "editCustomField": "تعديل حقل مخصص",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "عرض العنصر"
     },
     "viewHistory": "عرض المحفوظات",
-    "welcomeDescription": "لاستخدام إضافة متصفح AliasVault: انتقل إلى موقع ويب واستخدم نافذة الملء التلقائي في AliasVault لإنشاء بيانات اعتماد جديدة.",
     "welcomeTitle": "مرحبًا بك في AliasVault!",
     "wordCount": "كلمات"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "تفعيل مسح الحافظة في الخلفية",
     "blockScreenshots": "حظر لقطات الشاشة",
     "blockScreenshotsDescription": "يحظر لقطات الشاشة وتسجيلات الشاشة للتطبيق.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "مسح جميع المواقع المعطلة",
     "clipboardClear": "مسح الحافظة",
     "clipboardClear10Seconds": "المسح بعد 10 ثوانٍ",
@@ -1518,6 +1525,7 @@
       },
       "description": "إدارة إعدادات أمان حسابك وخزنتك.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "تأكيد تعطيل المصادقة الثنائية",
         "failedToDisable2Fa": "تعذّر تعطيل المصادقة الثنائية.",
         "pageDescription": "يعني تعطيل المصادقة الثنائية أنك ستتمكن من تسجيل الدخول باستخدام كلمة المرور فقط.",
