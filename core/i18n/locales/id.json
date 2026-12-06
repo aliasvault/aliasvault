@@ -379,6 +379,7 @@
     "yes": "Ya"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Pengisian Otomatis 2FA",
     "autofillWithAliasVault": "Isi otomatis nama pengguna/kata sandi",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Tutup jendela pop-up",
     "generateRandomPassword": "Buat password acak (salin ke clipboard)",
     "hideFor1Hour": "Sembunyikan selama 1 jam (situs ini)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Kartu kredit"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Hapus kolom kustom",
     "editCustomField": "Ubah Kolom Khusus",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Lihat item"
     },
     "viewHistory": "Lihat Riwayat",
-    "welcomeDescription": "Untuk menggunakan ekstensi browser AliasVault: buka sebuah situs web dan gunakan jendela pop-up pengisian otomatis AliasVault untuk membuat kredensial baru.",
     "welcomeTitle": "Selamat datang di AliasVault!",
     "wordCount": "Kata-kata"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Aktifkan Pembersihan Papan Klip di Latar Belakang",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Hapus semua situs yang dinonaktifkan",
     "clipboardClear": "Bersihkan Clipboard",
     "clipboardClear10Seconds": "Kosongkan setelah 10 detik",
@@ -1518,6 +1525,7 @@
       },
       "description": "Kelola pengaturan keamanan akun dan brankas Anda.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Konfirmasi penonaktifan Autentikasi dua faktor",
         "failedToDisable2Fa": "Gagal menonaktifkan otentikasi dua faktor.",
         "pageDescription": "Menonaktifkan otentikasi dua faktor berarti Anda dapat masuk hanya dengan menggunakan kata sandi Anda.",
