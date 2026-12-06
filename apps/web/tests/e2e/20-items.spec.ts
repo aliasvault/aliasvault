@@ -230,7 +230,7 @@ test.describe('20. Items', () => {
       await page.locator('#topBarQuickCreateButton').click();
       await page.locator('#quickIdentityType_more').click();
       await expect(page.locator('#itemTypePicker')).toBeVisible();
-      await expect(page.locator('#select-item-type-CreditCard')).toContainText('Card number, expiry date and security code');
+      await expect(page.locator('#select-item-type-CreditCard')).toContainText('A credit or debit card with its number, expiry date and security code');
       await page.locator('#select-item-type-Identity').click();
       await expect(page.locator('#identity-first-name')).toBeVisible();
       await page.locator('#service-name').fill('Me');
