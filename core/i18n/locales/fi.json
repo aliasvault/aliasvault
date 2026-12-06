@@ -379,6 +379,7 @@
     "yes": "Kyllä"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Hylkää ponnahdusikkuna",
     "generateRandomPassword": "Luo sattumanvarainen salasana (kopioi leikepöydälle)",
     "hideFor1Hour": "Piilota tunnin ajan (nykyinen sivusto)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Luottokortti"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
     "editCustomField": "Edit Custom Field",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Näytä tieto"
     },
     "viewHistory": "View history",
-    "welcomeDescription": "Käyttääksesi AliasVault-selainlaajennusta, siirry jollekin verkkosivustolle ja käytä AliasVaultin automaattisen täytön ponnahdusikkunaa luodaksesi uuden tunnistetiedon.",
     "welcomeTitle": "Tervetuloa AliasVaultiin!",
     "wordCount": "Words"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Ota Taustan leikepöydän tyhjennys käyttöön",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Tyhjennä leikepöytä",
     "clipboardClear10Seconds": "Tyhjennä 10 sekunnin jälkeen",
@@ -1518,6 +1525,7 @@
       },
       "description": "Hallitse tilisi ja holvin suojausasetuksia.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Vahvista kaksivaiheisen todennuksen poisto käytöstä",
         "failedToDisable2Fa": "Kaksivaiheisen todennuksen poistaminen käytöstä epäonnistui.",
         "pageDescription": "Kaksivaiheisen todennuksen poistaminen käytöstä tarkoittaa sitä, että voit kirjautua sisään vain salasanalla.",
