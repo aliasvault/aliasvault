@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
-import { AUTH_FLOW_PATHS, DEDICATED_WINDOW_PATHS } from '@/entrypoints/popup/utils/routes';
+import { AUTH_FLOW_PATHS, DEDICATED_WINDOW_PATHS, isFromDedicatedWindow } from '@/entrypoints/popup/utils/routes';
 
 import type { NavigationStackState } from '@/utils/NavigationStack';
 import { createNavigationStack, seedNavigationStack, trackNavigation } from '@/utils/NavigationStack';
@@ -61,7 +61,7 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     ];
 
     // Only store the page if we're fully initialized and don't need auth
-    if (!isFullyInitialized || requiresAuth || notAllowedPaths.includes(location.pathname)) {
+    if (!isFullyInitialized || requiresAuth || notAllowedPaths.includes(location.pathname) || isFromDedicatedWindow(location.state)) {
       return;
     }
 

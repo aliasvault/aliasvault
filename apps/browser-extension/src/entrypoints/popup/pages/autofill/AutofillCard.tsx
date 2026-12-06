@@ -1,14 +1,17 @@
 import { ItemTypeIconSvgs } from '@aliasvault/models/icons';
+import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import Button from '@/entrypoints/popup/components/Button';
+import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmptyState';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useClickGuard } from '@/entrypoints/popup/hooks/useClickGuard';
 import { BOLD_MARK, withBoldValue } from '@/entrypoints/popup/utils/BoldValue';
+import { FROM_DEDICATED_WINDOW_STATE } from '@/entrypoints/popup/utils/routes';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
@@ -19,6 +22,7 @@ import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 /**
  * Lets the user pick the card to fill into a payment form, in a window the page cannot cover or click through.
  * A locked vault goes to the unlock or login page first, which returns here afterwards; closing the window cancels.
+ * Without cards it offers to add one, after which the add page returns here.
  */
 const AutofillCard: React.FC = () => {
   const { t } = useTranslation();
@@ -97,7 +101,9 @@ const AutofillCard: React.FC = () => {
       )}
 
       <div className="space-y-2 min-h-0 overflow-y-auto p-0.5">
-        {prompt.cards.length === 0 && <p className="text-sm text-gray-600 dark:text-gray-400 text-center">{t('content.noMatchesFound')}</p>}
+        {prompt.cards.length === 0 && (
+          <ItemTypeEmptyState itemType={ItemTypes.CreditCard} onCreate={() => navigate(`/items/add?type=${ItemTypes.CreditCard}`, { state: FROM_DEDICATED_WINDOW_STATE })} />
+        )}
         {prompt.cards.map((card) => (
           <button
             key={`${card.ManifestId}:${card.Id}`}

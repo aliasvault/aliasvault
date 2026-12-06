@@ -1,4 +1,3 @@
-import { resolveClientUrl } from '@aliasvault/client/platform/ServerUrl';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
@@ -19,13 +18,13 @@ import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsConte
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
+import { openWebApp } from '@/entrypoints/popup/utils/ApiUrlUtility';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 
-import { StorageKeys } from '@/utils/constants/storageKeys';
 import { logFailure } from '@/utils/Diagnostics';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
-import { browser, storage } from "#imports";
+import { browser } from "#imports";
 
 /**
  * Settings page component.
@@ -44,14 +43,6 @@ const Settings: React.FC = () => {
   const navigationType = useNavigationType();
   useListScrollRestore({ key: 'settings', isReady: true, canRestore: navigationType === 'POP', rowsRef: pageRef });
 
-  /**
-   * Open the client tab.
-   */
-  const openClientTab = async () : Promise<void> => {
-    const clientUrl = resolveClientUrl(await storage.getItem(StorageKeys.API_URL) as string | null, await storage.getItem(StorageKeys.CLIENT_URL) as string | null);
-    window.open(clientUrl, '_blank');
-  };
-
   // Set header buttons on mount and clear on unmount
   useEffect((): (() => void) => {
     const headerButtonsJSX = (
@@ -66,7 +57,7 @@ const Settings: React.FC = () => {
           </>
         )}
         <HeaderButton
-          onClick={openClientTab}
+          onClick={() => void openWebApp()}
           title={t('settings.openWebApp')}
           iconType={HeaderIconType.EXTERNAL_LINK}
         />
