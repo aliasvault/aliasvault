@@ -1,8 +1,7 @@
 import { splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
 import { Gender } from "@aliasvault/models/identity";
 
-import { FormFiller } from "@/utils/formDetector/FormFiller";
-import { monthOptionTexts } from "@/utils/formDetector/SelectOptions";
+import { FormFiller, monthOptionTexts } from "@/utils/formDetector/FormFiller";
 
 import { CombinedGenderOptionPatterns } from "./LoginFieldPatterns";
 import { type LoginFormFields } from "./LoginFormFields";

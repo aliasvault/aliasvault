@@ -1,5 +1,4 @@
-import { FormFiller } from '@/utils/formDetector/FormFiller';
-import { monthOptionTexts } from '@/utils/formDetector/SelectOptions';
+import { FormFiller, monthOptionTexts } from '@/utils/formDetector/FormFiller';
 import type { CardFillData } from '@/utils/types/messaging/CardFill';
 
 import { getCardFields } from './CardFormDetector';
