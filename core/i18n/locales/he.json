@@ -379,6 +379,7 @@
     "yes": "כן"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "התעלמות מחלונית",
     "generateRandomPassword": "יצירת סיסמה אקראית (העתקה ללוח הגזירים)",
     "hideFor1Hour": "הסתרה למשך שעה (האתר הנוכחי)",
@@ -610,9 +616,9 @@
       "title": "כינוי"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "כרטיס אשראי"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "מחיקת שדה מותאם אישית",
     "editCustomField": "עריכת שדה מותאם אישית",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "הצגת פריט"
     },
     "viewHistory": "הצגת ההיסטוריה",
-    "welcomeDescription": "כדי להשתמש בהרחבת הדפדפן של AliasVault: יש לנווט לאתר ולהשתמש בחלונית ההשלמה האוטומטית של AliasVault כדי ליצור פרטי גישה חדשים.",
     "welcomeTitle": "ברוך בואך ל־AliasVault!",
     "wordCount": "מילים"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "הפעלת פינוי לוח הגזירים ברקע",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "איפוס כל האתרים המושבתים",
     "clipboardClear": "פינוי לוח הגזירים",
     "clipboardClear10Seconds": "לפנות אחרי 10 שניות",
@@ -1518,6 +1525,7 @@
       },
       "description": "ניהול הגדרות האבטחה של החשבון והכספת שלך.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "אישור כיבוי אימות דו־שלבי",
         "failedToDisable2Fa": "כיבוי אימות דו־שלבי נכשל.",
         "pageDescription": "השבתת אימות דו־שלבי תגרור לכך שאפשר יהיה להיכנס עם הסיסמה שלך בלבד.",
