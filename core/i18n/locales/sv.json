@@ -379,6 +379,7 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofyll 2FA",
     "autofillWithAliasVault": "Autofyll användarnamn och lösenord",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Stäng popup-fönster",
     "generateRandomPassword": "Generera slumpmässigt lösenord (kopiera till urklipp)",
     "hideFor1Hour": "Dölj i 1 timme (den här webbplatsen)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Kreditkort"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Radera anpassat fält",
     "editCustomField": "Redigera anpassat fält",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Visa objekt"
     },
     "viewHistory": "Visa historik",
-    "welcomeDescription": "För att använda webbläsartillägget AliasVault: navigera till en webbplats och använd AliasVault-autofyllrutan för att skapa en ny inloggningsuppgift.",
     "welcomeTitle": "Välkommen till AliasVault!",
     "wordCount": "Ord"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Aktivera rensning av urklipp i bakgrunden",
     "blockScreenshots": "Blockera skärmdumpar",
     "blockScreenshotsDescription": "Blockerar skärmbilder och skärminspelningar av appen.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Rensa alla inaktiverade sajter",
     "clipboardClear": "Rensa urklipp",
     "clipboardClear10Seconds": "Rensa efter 10 sekunder",
@@ -1518,6 +1525,7 @@
       },
       "description": "Hantera dina säkerhetsinställningar för konto och valv.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Bekräfta inaktivering av tvåfaktorsautentisering",
         "failedToDisable2Fa": "Det gick inte att inaktivera tvåfaktorsautentisering.",
         "pageDescription": "Inaktivering av tvåfaktorsautentisering innebär att du endast behöver logga in med ditt lösenord.",
