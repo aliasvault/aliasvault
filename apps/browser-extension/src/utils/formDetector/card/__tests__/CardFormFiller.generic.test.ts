@@ -86,6 +86,7 @@ describe('CardFormFiller', () => {
       expect(format({ placeholder: 'MM / YY' })).toBe('03 / 29');
       expect(format({ placeholder: 'MM/YYYY' })).toBe('03/2029');
       expect(format({ placeholder: 'MM-JJ' })).toBe('03-29');
+      expect(format({ placeholder: 'MM/JJJJ' })).toBe('03/2029');
       expect(format({ maxlength: '4' })).toBe('0329');
       expect(format({ maxlength: '7' })).toBe('03/2029');
     });

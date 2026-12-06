@@ -1,8 +1,15 @@
+import { CombinedDateLetters } from '@/utils/formDetector/FieldPatterns';
 import { FormFiller, monthOptionTexts } from '@/utils/formDetector/FormFiller';
 import type { CardFillData } from '@/utils/types/messaging/CardFill';
 
 import { getCardFields } from './CardFormDetector';
 import { type CardFormFields } from './CardFormFields';
+
+/** A four-letter year in an expiry hint, as "yyyy" or "jjjj". */
+const FOUR_DIGIT_YEAR_HINT = new RegExp(`[${CombinedDateLetters.year}]{4}`);
+
+/** The separator between month and year in an expiry hint, as the "/" of "mm/yy" or "mm/jj". */
+const EXPIRY_SEPARATOR_HINT = new RegExp(`[${CombinedDateLetters.month}\\d]\\s*([/\\-.])\\s*[${CombinedDateLetters.year}\\d]`);
 
 /**
  * The value for a combined expiry field.
@@ -10,8 +17,8 @@ import { type CardFormFields } from './CardFormFields';
 export function formatExpiry(field: HTMLInputElement, month: string, year: string): string {
   const placeholder = (field.getAttribute('placeholder') ?? '').toLowerCase();
   const maxLength = field.maxLength > 0 ? field.maxLength : null;
-  const fourDigitYear = /(y{4}|j{4})/.test(placeholder) || maxLength === 6 || (maxLength === 7 && !/\s/.test(placeholder));
-  const separator = maxLength === 4 || maxLength === 6 ? '' : placeholder.match(/[mM\d]\s*([/\-.])\s*[yYjJ\d]/)?.[1] ?? '/';
+  const fourDigitYear = FOUR_DIGIT_YEAR_HINT.test(placeholder) || maxLength === 6 || (maxLength === 7 && !/\s/.test(placeholder));
+  const separator = maxLength === 4 || maxLength === 6 ? '' : placeholder.match(EXPIRY_SEPARATOR_HINT)?.[1] ?? '/';
   const spaced = separator !== '' && new RegExp(`\\s\\${separator}\\s`).test(placeholder);
   return `${month}${spaced ? ` ${separator} ` : separator}${fourDigitYear ? year : year.slice(-2)}`;
 }
