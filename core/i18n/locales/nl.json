@@ -284,8 +284,8 @@
     "generate": "Genereren",
     "goToVault": "Ga naar de kluis",
     "help": "Hulp",
-    "hide": "Verberg",
-    "hideDetails": "Verberg details",
+    "hide": "Verbergen",
+    "hideDetails": "Details verbergen",
     "hidePassword": "Wachtwoord verbergen",
     "highRiskAction": "Dit is een zeer riskante actie.",
     "home": "Home",
@@ -379,6 +379,7 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Vul deze login alleen in als je deze zelf hebt gekozen en deze website vertrouwt.",
       "fillOn": "Je staat op het punt een inlognaam in te vullen op {{host}}.",
@@ -386,9 +387,14 @@
     },
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill gebruikersnaam/wachtwoord",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Pop-up sluiten",
     "generateRandomPassword": "Willekeurig wachtwoord genereren (kopiëren naar klembord)",
-    "hideFor1Hour": "Verberg voor 1 uur (huidige site)",
+    "hideFor1Hour": "1 uur verbergen (huidige site)",
     "hidePermanently": "Permanent verbergen (huidige site)",
     "loginWithPasskey": "Log in met passkey",
     "new": "Nieuw",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Nieuwe creditcard toevoegen",
-      "description": "Kaartnummer, vervaldatum en beveiligingscode.",
-      "title": "Creditcard"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Aangepast veld verwijderen",
     "editCustomField": "Aangepast veld bewerken",
@@ -870,7 +876,7 @@
       "passwordLengthLabel": "Wachtwoordlengte: {{length}}",
       "previewLabel": "Voorbeeld",
       "saveGloballyButton": "Globaal opslaan",
-      "settingsUpdatedMessage": "Wachtwoordgenerator instellingen zijn globaal bijgewerkt.",
+      "settingsUpdatedMessage": "Instellingen voor de wachtwoordgenerator zijn globaal bijgewerkt.",
       "useJustOnceButton": "Eenmalig gebruiken"
     },
     "passwordTypeDiceware": "Wachtwoordzin",
@@ -907,7 +913,7 @@
       "restore": "Herstel",
       "title": "Recent verwijderd"
     },
-    "salt": "Zout",
+    "salt": "Toevoeging",
     "saveItem": "Item opslaan",
     "search": {
       "noResultsFoundMessage": "Geen resultaten gevonden",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Item weergeven"
     },
     "viewHistory": "Toon geschiedenis",
-    "welcomeDescription": "Om de AliasVault browser extensie te gebruiken: navigeer naar een website en gebruik de AliasVault autofill popup om nieuwe credentials aan te maken.",
     "welcomeTitle": "Welkom bij AliasVault!",
     "wordCount": "Woorden"
   },
@@ -1190,12 +1195,12 @@
       "contactSupport": "Contact support",
       "documentation": "Documentatie",
       "privacyPolicy": "Privacybeleid",
-      "reportIssue": "Meld een probleem",
+      "reportIssue": "Een probleem melden",
       "sourceCode": "Broncode",
       "title": "Over",
       "website": "Website"
     },
-    "accountSecurity": "Account beveiliging",
+    "accountSecurity": "Accountbeveiliging",
     "advancedOptions": "Geavanceerde opties",
     "androidAutofillSettings": {
       "buttonTip": "Als bovenstaande knop niet werkt, dan zou deze geblokkeerd kunnen worden vanwege beveiligingsinstellingen. Open in dit geval handmatig Android Instellingen → Algemeen → Wachtwoorden en Automatisch invullen.",
@@ -1204,13 +1209,13 @@
       "openAutofillSettings": "Open Autofill-instellingen",
       "showSearchText": "Toon zoektekst",
       "showSearchTextDescription": "Toon de zoektekst die AliasVault ontvangt van Android om te zoeken naar overeenkomende credentials",
-      "step1": "1. Open Android Instellingen via de onderstaande knop en verander de \"Autofill preferred service\" naar \"AliasVault\"",
+      "step1": "1. Open Android Instellingen via de onderstaande knop en verander de \"Voorkeursservice\" voor wachtwoorden naar \"AliasVault\"",
       "step2": "2. Sommige apps, bijvoorbeeld Google Chrome, vereisen handmatige configuratie om third-party apps toe te staan voor autofill. De meeste apps zouden echter standaard met autofill moeten werken.",
       "trustedApps": "Vertrouwde apps",
       "trustedAppsDescription": "Apps die je hebt toegestaan om wachtwoorden en passkeys op te vragen uit je vault, ook al kon AliasVault ze niet automatisch verifiëren. Verwijder een app om er opnieuw om gevraagd te worden."
     },
     "apiUrlHint": "De API endpoint URL (meestal client URL + /api)",
-    "appVersion": "App versie",
+    "appVersion": "App-versie",
     "appearance": "Uiterlijk",
     "apps": {
       "browserExtensionsDescription": "De AliasVault browserextensie stelt je in staat om bestaande inloggegevens automatisch in te vullen op elke website. Het stelt je ook in staat om nieuwe aliassen te genereren tijdens registratie, ontvangen e-mails op al je aliassen te bekijken, en je aliassen en identiteiten te bekijken.",
@@ -1241,7 +1246,7 @@
     },
     "autoLockTimeoutDescription": "Vergrendel de vault automatisch na inactiviteit",
     "autoLockTimeoutHelp": "De vault zal alleen vergrendelen na de opgegeven periode van inactiviteit (geen automatisch invullen of extensie geopend). De vault wordt altijd vergrendeld wanneer de browser wordt afgesloten, ongeacht deze instelling.",
-    "autofill": "Autofill & passkeys",
+    "autofill": "Autofill & Passkey's",
     "autofillMatching": "Autofill matching",
     "autofillMatchingDefault": "URL + subdomein + naam wildcard",
     "autofillMatchingMode": "Autofill matching modus",
@@ -1257,8 +1262,10 @@
     "batteryOptimizationDisabled": "Achtergrond klembord wissen ingeschakeld",
     "batteryOptimizationHelpDescription": "Batterij optimalisatie van Android voorkomt dat de app op de achtergrond taken uit kan voeren. Het uitschakelen van deze batterij optimalisatie voor AliasVault zorgt ervoor dat het wissen van het klembord zo nauwkeurig mogelijk werkt.",
     "batteryOptimizationHelpTitle": "Achtergrond klembord wissen inschakelen",
-    "blockScreenshots": "Blokkeer schermafbeeldingen",
+    "blockScreenshots": "Schermopnames blokkeren",
     "blockScreenshotsDescription": "Blokkeert schermafbeeldingen en schermopnames van de app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Alle uitgeschakelde sites wissen",
     "clipboardClear": "Klembord wissen",
     "clipboardClear10Seconds": "Wis na 10 seconden",
@@ -1328,12 +1335,12 @@
       "generators": "Generators",
       "screenPrivacy": "Scherm privacy"
     },
-    "hideAppContents": "Verberg App inhoud",
+    "hideAppContents": "App-inhoud verbergen",
     "hideAppContentsDescription": "Verbergt de inhoud van de app in de app switcher.",
-    "identityGenerator": "Identiteit generator",
+    "identityGenerator": "Identiteitgenerator",
     "identityGeneratorSettings": {
-      "ageRangeDescription": "Stel de standaard leeftijdsrange in voor het genereren van nieuwe identiteiten.",
-      "ageRangeSection": "Leeftijdsrange",
+      "ageRangeDescription": "Stel de standaard leeftijdsbereik in voor het genereren van nieuwe identiteiten.",
+      "ageRangeSection": "Leeftijdsbereik",
       "description": "Configureer de standaardtaal en geslachtsvoorkeur voor het genereren van nieuwe identiteiten.",
       "genderDescription": "Stel de geslachtsvoorkeur in voor het genereren van nieuwe identiteiten.",
       "genderOptions": {
@@ -1372,7 +1379,7 @@
       "description": "Toon een melding om inloggegevens op te slaan wanneer je inlogt op een website.",
       "title": "Inloggegevens opslaan"
     },
-    "openSettings": "Open Instellingen",
+    "openSettings": "Instellingen openen",
     "openWebApp": "Web-app openen",
     "passkeySettings": "Passkey-instellingen",
     "passwordConfirm": {
@@ -1381,8 +1388,8 @@
     "passwordGenerator": "Wachtwoordgenerator",
     "passwordGeneratorSettings": {
       "configureButton": "Configureren",
-      "description": "Configureer de standaard wachtwoord generator instellingen voor nieuw aangemaakte items, inclusief de lengte van het wachtwoord, tekensets, en de wachtwoordzin.",
-      "passwordGeneratorSettingsLabel": "Standaard wachtwoord generator instellingen"
+      "description": "Configureer de standaard instellingen voor de wachtwoordgenerator voor nieuw aangemaakte items, inclusief de lengte van het wachtwoord, tekensets, en de wachtwoordzin.",
+      "passwordGeneratorSettingsLabel": "Standaard instellingen wachtwoordgenerator"
     },
     "qrScanner": {
       "mobileLogin": {
@@ -1396,7 +1403,7 @@
         "selectCode": "Tik op het getal dat wordt weergegeven op het andere apparaat",
         "successDescription": "Succesvol ingelogd op het andere apparaat."
       },
-      "scanningMessage": "Scan AliasVault QR-code",
+      "scanningMessage": "AliasVault QR-code scannen",
       "title": "QR-code scanner"
     },
     "resetAllSiteSettings": "Alle site-specifieke instellingen resetten",
@@ -1518,6 +1525,7 @@
       },
       "description": "Beheer je account en vault beveiligingsinstellingen.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Bevestig tweestapsverificatie uitschakelen",
         "failedToDisable2Fa": "Tweestapsverificatie uitschakelen mislukt.",
         "pageDescription": "Als je tweestapsverificatie uitschakelt, kun je inloggen en toegang krijgen tot je vault met alleen je wachtwoord.",
@@ -1571,7 +1579,7 @@
     "serverConfiguration": "Serverconfiguratie",
     "serverUrl": "Server-URL",
     "serverUrlHint": "Het adres van de eigen gehoste AliasVault",
-    "serverVersion": "Server versie",
+    "serverVersion": "Server-versie",
     "sessionsAndLogs": "Sessies & logbestanden",
     "sessionsAndLogsDescription": "Zie waar je bent ingelogd en bekijk de recente aanmeldpogingen.",
     "siteSpecificSettings": "Site-specifieke Instellingen",
@@ -1645,7 +1653,7 @@
       "featureRequiresPasscode": "Deze functie vereist een toegangscode om te kunnen worden ingeschakeld op uw apparaat.",
       "keystoreAndroid": "Android Sleutelopslag",
       "keystoreIOS": "iOS Sleutelhanger",
-      "passwordHelp": "Voer je volledige hoofdwachtwoord opnieuw in om je vault te ontgrendelen. Dit is altijd ingeschakeld als fallback optie.",
+      "passwordHelp": "Voer het hoofdwachtwoord opnieuw in om de vault te ontgrendelen. Dit is altijd ingeschakeld als terugvaloptie.",
       "pin": "Pincode",
       "pinDescription": "Gebruik een eigen pincode om je vault sneller te ontgrendelen.",
       "pinDisabled": "Pincode is uitgeschakeld",
@@ -1703,7 +1711,7 @@
     "parameterSummary": "{{algorithm}} · {{digits}} digits · {{period}}s",
     "period": "Tijdstap",
     "saveToViewCode": "Opslaan om code te bekijken",
-    "scanQrCode": "Scan QR code",
+    "scanQrCode": "QR-code scannen",
     "secretKey": "Secret key",
     "secretKeyPlaceholder": "Voer geheime sleutel in (handmatige invoer)",
     "setup": {
@@ -1748,7 +1756,7 @@
     "versionInformation": "Versie-informatie",
     "whatsNew": "Wat is er nieuw",
     "whatsNewDescription": "Een upgrade is vereist vanwege de volgende wijzigingen:",
-    "yourVault": "Jouw vault versie:"
+    "yourVault": "Jouw vault-versie:"
   },
   "validation": {
     "digitCount": "Voer {{min}} tot {{max}} cijfers in",
