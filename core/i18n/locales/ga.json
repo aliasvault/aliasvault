@@ -379,6 +379,7 @@
     "yes": "Tá"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Ná líon isteach na sonraí logála seo ach amháin má roghnaigh tú iad tú féin agus má tá muinín agat as an suíomh gréasáin seo.",
       "fillOn": "Tá tú ar tí sonraí logála a líonadh ar {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Líonadh uathoibríoch 2FA",
     "autofillWithAliasVault": "Ainm úsáideora/pasfhocal uathlíonta",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Díbhe aníos",
     "generateRandomPassword": "Gin pasfhocal randamach (cóipeáil chuig an ghearrthaisce)",
     "hideFor1Hour": "Folaigh ar feadh 1 uair an chloig (suíomh reatha)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Cuir cárta creidmheasa nua leis",
-      "description": "Uimhir an chárta, dáta éaga agus cód slándála.",
-      "title": "Cárta Creidmheasa"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Scrios réimse saincheaptha",
     "editCustomField": "Cuir Réimse Saincheaptha in Eagar",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Féach ar an mír"
     },
     "viewHistory": "Féach ar an stair",
-    "welcomeDescription": "Chun síneadh brabhsálaí AliasVault a úsáid: nascleanúint chuig suíomh Gréasáin agus bain úsáid as an bhfuinneog aníos uathlíonta AliasVault chun dintiúir nua a chruthú.",
     "welcomeTitle": "Fáilte go AliasVault!",
     "wordCount": "Focail"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Cumasaigh Glanadh an Ghearrthaisce Cúlra",
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
     "clipboardClear10Seconds": "Glan tar éis 10 soicind",
@@ -1518,6 +1525,7 @@
       },
       "description": "Bainistigh do shocruithe slándála chuntais agus cruinneacháin.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Deimhnigh Fíordheimhniú Dhá Fhachtóir a Dhíchumasú",
         "failedToDisable2Fa": "Theip ar fhíordheimhniú dhá fhachtóir a dhíchumasú.",
         "pageDescription": "Má dhíchumasaítear fíordheimhniú dhá fhachtóir beidh tú in ann logáil isteach le do phasfhocal amháin.",
