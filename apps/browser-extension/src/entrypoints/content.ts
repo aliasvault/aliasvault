@@ -5,7 +5,7 @@
 import { setPlatform } from '@aliasvault/client/platform';
 
 import { CONDITIONAL_PASSKEYS_UPDATED_EVENT, hasPendingConditionalRequest, refreshConditionalPasskeyOptions } from '@/entrypoints/contentScript/ConditionalPasskey';
-import { fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
+import { fillApprovedCard, fillCard, fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
 import { initializeLoginCapture } from '@/entrypoints/contentScript/LoginCapture';
 import { consumeUnlockResume, getLastAutofillInput, openAutofillPopup, openTotpPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
 import contentStyles from '@/entrypoints/contentScript/style.css?inline';
@@ -15,7 +15,9 @@ import { isAvAutofillAllowed, isAvSuppressSave } from '@/utils/autofill/Autofill
 import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, type PopupType } from '@/utils/autofill/PopupTypes';
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
-import { FormDetector } from '@/utils/formDetector/FormDetector';
+import { CardFormDetector } from '@/utils/formDetector/card/CardFormDetector';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 
@@ -27,6 +29,11 @@ import { defineContentScript, createShadowRootUi } from '#imports';
 setPlatform(extensionPlatform);
 
 /**
+ * Background messages that list the stored items matching the current page; each takes `{ pageTitle, matchingMode }` and returns `ItemsResponse`.
+ */
+type PageMatchMessage = 'GET_FILTERED_ITEMS' | 'GET_ITEMS_WITH_TOTP';
+
+/**
  * Content-side runtime for each popup type: how to open the popup and whether
  * its feature toggle is enabled. Keyed by the shared {@link PopupType} so the
  * compiler enforces that every popup type has an opener + toggle wired up.
@@ -34,24 +41,44 @@ setPlatform(extensionPlatform);
  * Add a new entry here when adding a new popup type to {@link POPUP_TYPES}.
  */
 const POPUP_RUNTIME: Record<PopupType, {
-  open: (input: HTMLInputElement, container: HTMLElement) => void;
+  /** `requested` is true when the user asked for it (icon, context menu, shortcut) instead of only focusing the field. */
+  open: (input: HTMLInputElement, container: HTMLElement, requested: boolean) => void;
   enabled: () => Promise<boolean>;
-  /** Background message used to ask whether any stored entry would fill this field type. */
-  matchMessage: 'GET_FILTERED_ITEMS' | 'GET_ITEMS_WITH_TOTP';
+  /** Checks whether anything on this page would fill the field; left out for cards, which are not tied to a website. */
+  matchMessage?: PageMatchMessage;
 }> = {
   credentials: {
-    open: openAutofillPopup,
+    /** Opens the in-page list of matching logins. */
+    open: (input, container) => openAutofillPopup(input, container),
     /** Resolves true when the user has the credential autofill popup enabled. */
     enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).credentialPopupEnabled,
     matchMessage: 'GET_FILTERED_ITEMS',
   },
   totp: {
-    open: openTotpPopup,
+    /** Opens the in-page list of matching 2FA codes. */
+    open: (input, container) => openTotpPopup(input, container),
     /** Resolves true when the user has the TOTP autofill popup enabled. */
     enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).totpPopupEnabled,
     matchMessage: 'GET_ITEMS_WITH_TOTP',
   },
+  card: {
+    /** Focus only shows the icon; the card picker window opens when the user asks for it. */
+    open: (input, _container, requested) => {
+      if (requested) {
+        void fillCard(input);
+      }
+    },
+    /** Resolves true when the user has credit card autofill enabled. */
+    enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).cardPopupEnabled,
+  },
 };
+
+/**
+ * Whether focusing `input` offers card autofill.
+ */
+function isCardField(input: HTMLElement): boolean {
+  return new CardFormDetector(document, input).getDetectedFieldType() === DetectedFieldType.Card;
+}
 
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
@@ -209,14 +236,19 @@ export default defineContentScript({
             }
             inputElement.setAttribute('autocomplete', 'off');
 
-            const formDetector = new FormDetector(document, inputElement);
-            if (!formDetector.containsLoginForm()) {
-              devLog('[Autofill] focusin skipped: no login form detected around', inputElement);
-              return;
-            }
+            let detectedFieldType: DetectedFieldType | null = null;
+            if (isCardField(inputElement)) {
+              detectedFieldType = DetectedFieldType.Card;
+            } else {
+              const formDetector = new LoginFormDetector(document, inputElement);
+              if (!formDetector.containsLoginForm()) {
+                devLog('[Autofill] focusin skipped: no login form detected around', inputElement);
+                return;
+              }
 
-            // Only show popup for autofill-triggerable fields
-            const detectedFieldType = formDetector.getDetectedFieldType();
+              // Only show popup for autofill-triggerable fields
+              detectedFieldType = formDetector.getDetectedFieldType();
+            }
             if (!detectedFieldType) {
               devLog('[Autofill] focusin skipped: field did not classify as an autofill-triggerable type', inputElement);
               return;
@@ -250,6 +282,11 @@ export default defineContentScript({
             inputElement.setAttribute('data-av-field-type', detectedFieldType);
 
             injectIcon(inputElement, container, detectedFieldType);
+
+            // A card field only gets the icon: no popup on focus.
+            if (detectedFieldType === DetectedFieldType.Card) {
+              return;
+            }
 
             // Only show popup if debounce time has passed
             if (popupDebounceTimeHasPassed()) {
@@ -370,6 +407,13 @@ export default defineContentScript({
           return { success: true };
         });
 
+        // Another frame of this tab's payment form got a card; ask the background for this frame's share.
+        onMessage('CARD_FILL_APPROVED', () => {
+          if (!ctx.isInvalid) {
+            void fillApprovedCard();
+          }
+        });
+
         /*
          * When the vault is unlocked, reopen the autofill popup the user unlocked from, and re-query any pending
          * conditional passkey requests.
@@ -397,9 +441,13 @@ export default defineContentScript({
          * to decide whether the popup should appear at all.
          */
         async function hasMatchForCurrentUrl(popupType: PopupType): Promise<boolean> {
+          const { matchMessage } = POPUP_RUNTIME[popupType];
+          if (!matchMessage) {
+            return false;
+          }
           try {
             const { matchingMode } = await sendMessage('GET_CONTENT_SETTINGS');
-            const response = await sendMessage(POPUP_RUNTIME[popupType].matchMessage, {
+            const response = await sendMessage(matchMessage, {
               pageTitle: document.title,
               matchingMode,
             });
@@ -427,7 +475,17 @@ export default defineContentScript({
             return;
           }
 
-          const formDetector = new FormDetector(document, inputElement);
+          if (isCardField(inputElement)) {
+            if (forceShow || (await isSiteAllowed() && await POPUP_RUNTIME.card.enabled())) {
+              injectIcon(inputElement, container, DetectedFieldType.Card);
+            }
+            if (forceShow) {
+              await showPopupWithAuthCheck(inputElement, container, 'card', true);
+            }
+            return;
+          }
+
+          const formDetector = new LoginFormDetector(document, inputElement);
           if (!formDetector.containsLoginForm()) {
             devLog('[Autofill] showPopupForElement skipped: no login form detected around', inputElement);
             return;
@@ -516,13 +574,13 @@ export default defineContentScript({
              */
             const runtime = POPUP_RUNTIME[popupType];
             if (forceShow || await runtime.enabled()) {
-              runtime.open(inputElement, container);
+              runtime.open(inputElement, container, forceShow);
             }
             // If disabled, don't show any popup (user can rely on clipboard auto-copy for TOTP)
           } catch (error) {
             logFailure('[AliasVault] Error checking vault status', error);
             // Fall back to normal autofill popup if check fails
-            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container);
+            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container, forceShow);
           }
         }
       },

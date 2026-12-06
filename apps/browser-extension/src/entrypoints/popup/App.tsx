@@ -17,7 +17,10 @@ import ServerAdvancedSettings from '@/entrypoints/popup/pages/auth/ServerAdvance
 import ServerSettings from '@/entrypoints/popup/pages/auth/ServerSettings';
 import Unlock from '@/entrypoints/popup/pages/auth/Unlock';
 import Upgrade from '@/entrypoints/popup/pages/auth/Upgrade';
-import AutofillConfirm from '@/entrypoints/popup/pages/autofill/AutofillConfirm';
+import AutofillCard from '@/entrypoints/popup/pages/autofill/AutofillCard';
+import AutofillLoginConfirm from '@/entrypoints/popup/pages/autofill/AutofillLoginConfirm';
+import AutofillPasskeyAuthenticate from '@/entrypoints/popup/pages/autofill/AutofillPasskeyAuthenticate';
+import AutofillPasskeyCreate from '@/entrypoints/popup/pages/autofill/AutofillPasskeyCreate';
 import EmailDetails from '@/entrypoints/popup/pages/emails/EmailDetails';
 import EmailsList from '@/entrypoints/popup/pages/emails/EmailsList';
 import Index from '@/entrypoints/popup/pages/Index';
@@ -27,8 +30,6 @@ import ItemMerge from '@/entrypoints/popup/pages/items/ItemMerge';
 import ItemsList from '@/entrypoints/popup/pages/items/ItemsList';
 import ItemTypeSelector from '@/entrypoints/popup/pages/items/ItemTypeSelector';
 import RecentlyDeleted from '@/entrypoints/popup/pages/items/RecentlyDeleted';
-import PasskeyAuthenticate from '@/entrypoints/popup/pages/passkeys/PasskeyAuthenticate';
-import PasskeyCreate from '@/entrypoints/popup/pages/passkeys/PasskeyCreate';
 import Reinitialize from '@/entrypoints/popup/pages/Reinitialize';
 import AboutSettings from '@/entrypoints/popup/pages/settings/AboutSettings';
 import AppearanceSettings from '@/entrypoints/popup/pages/settings/AppearanceSettings';
@@ -213,9 +214,10 @@ const App: React.FC = () => {
     { path: '/items/:manifestId/:id/edit', element: <ItemAddEdit />, showBackButton: true },
     { path: '/items/:manifestId/:id/merge', element: <ItemMerge />, showBackButton: true },
     { path: '/items/:manifestId/:id', element: <ItemDetails />, showBackButton: true },
-    { path: '/autofill/confirm', element: <AutofillConfirm />, layout: LayoutType.DEDICATED_WINDOW },
-    { path: '/passkeys/create', element: <PasskeyCreate />, layout: LayoutType.DEDICATED_WINDOW },
-    { path: '/passkeys/authenticate', element: <PasskeyAuthenticate />, layout: LayoutType.DEDICATED_WINDOW },
+    { path: '/autofill/login-confirm', element: <AutofillLoginConfirm />, layout: LayoutType.DEDICATED_WINDOW },
+    { path: '/autofill/card', element: <AutofillCard />, layout: LayoutType.DEDICATED_WINDOW },
+    { path: '/autofill/passkey-create', element: <AutofillPasskeyCreate />, layout: LayoutType.DEDICATED_WINDOW },
+    { path: '/autofill/passkey-authenticate', element: <AutofillPasskeyAuthenticate />, layout: LayoutType.DEDICATED_WINDOW },
     { path: '/emails', element: <EmailsList />, showBackButton: false },
     { path: '/emails/:id', element: <EmailDetails />, showBackButton: true, title: t('emails.title') },
     { path: '/settings', element: <Settings />, showBackButton: false },

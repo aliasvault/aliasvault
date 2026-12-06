@@ -2,7 +2,7 @@
  * Autofill popup type registry.
  */
 
-import { DetectedFieldType } from '@/utils/formDetector/types/FormFields';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 
 export type PopupTypeConfig = {
   /**
@@ -22,6 +22,10 @@ export const POPUP_TYPES = {
   totp: {
     fieldType: DetectedFieldType.Totp,
     titleKey: 'content.autofillTotp',
+  },
+  card: {
+    fieldType: DetectedFieldType.Card,
+    titleKey: 'content.autofillCard',
   },
 } as const satisfies Record<string, PopupTypeConfig>;
 

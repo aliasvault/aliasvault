@@ -18,7 +18,7 @@ import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
-import PasskeyVaultLocked from '@/entrypoints/popup/pages/passkeys/PasskeyVaultLocked';
+import AutofillPasskeyVaultLocked from '@/entrypoints/popup/pages/autofill/AutofillPasskeyVaultLocked';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -30,9 +30,9 @@ import type { CreateRequest, PasskeyCreateCredentialResponse, PendingPasskeyCrea
 import type { Item, Passkey } from '@aliasvault/models/vault';
 
 /**
- * PasskeyCreate
+ * Lets the user create a passkey for the page, in a window the page cannot cover or click through.
  */
-const PasskeyCreate: React.FC = () => {
+const AutofillPasskeyCreate: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const { setIsInitialLoading } = useLoading();
@@ -486,7 +486,7 @@ const PasskeyCreate: React.FC = () => {
 
       setLocalLoading(false);
     } catch (error) {
-      logFailure('PasskeyCreate: Error creating passkey', error);
+      logFailure('AutofillPasskeyCreate: Error creating passkey', error);
 
       /*
        * Always clear the loading overlay; otherwise it stays up and hides the error,
@@ -556,7 +556,7 @@ const PasskeyCreate: React.FC = () => {
   };
 
   if (isLocked) {
-    return <PasskeyVaultLocked subtitle={t('passkeys.create.createFor')} />;
+    return <AutofillPasskeyVaultLocked subtitle={t('passkeys.create.createFor')} />;
   }
 
   if (!request) {
@@ -815,4 +815,4 @@ const PasskeyCreate: React.FC = () => {
   );
 };
 
-export default PasskeyCreate;
+export default AutofillPasskeyCreate;

@@ -9,7 +9,7 @@ import PasskeyBypassDialog from '@/entrypoints/popup/components/Dialogs/PasskeyB
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
-import PasskeyVaultLocked from '@/entrypoints/popup/pages/passkeys/PasskeyVaultLocked';
+import AutofillPasskeyVaultLocked from '@/entrypoints/popup/pages/autofill/AutofillPasskeyVaultLocked';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -20,9 +20,9 @@ import type { PendingPasskeyGetRequest } from '@/utils/passkey/PasskeyTypes';
 import { copyTotpToClipboardIfEnabled } from '@/utils/TotpClipboard';
 
 /**
- * PasskeyAuthenticate
+ * Lets the user sign in to the page with a passkey, in a window the page cannot cover or click through.
  */
-const PasskeyAuthenticate: React.FC = () => {
+const AutofillPasskeyAuthenticate: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const { setIsInitialLoading } = useLoading();
@@ -155,7 +155,7 @@ const PasskeyAuthenticate: React.FC = () => {
         credential
       });
     } catch (error) {
-      logFailure('PasskeyAuthenticate: Error during authentication', error);
+      logFailure('AutofillPasskeyAuthenticate: Error during authentication', error);
       setLoading(false);
       setError(t('common.errors.unknownError'));
     }
@@ -211,7 +211,7 @@ const PasskeyAuthenticate: React.FC = () => {
   };
 
   if (isLocked) {
-    return <PasskeyVaultLocked subtitle={t('passkeys.authenticate.signInFor')} />;
+    return <AutofillPasskeyVaultLocked subtitle={t('passkeys.authenticate.signInFor')} />;
   }
 
   if (!request) {
@@ -306,4 +306,4 @@ const PasskeyAuthenticate: React.FC = () => {
   );
 };
 
-export default PasskeyAuthenticate;
+export default AutofillPasskeyAuthenticate;

@@ -13,7 +13,8 @@ export const AUTH_FLOW_PATHS: readonly string[] = [
  * Routes of the windows the background opens for one request which handle a locked vault themselves.
  */
 export const DEDICATED_WINDOW_PATHS: readonly string[] = [
-  '/passkeys/create',
-  '/passkeys/authenticate',
-  '/autofill/confirm',
+  '/autofill/passkey-create',
+  '/autofill/passkey-authenticate',
+  '/autofill/login-confirm',
+  '/autofill/card',
 ];

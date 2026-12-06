@@ -24,7 +24,7 @@ import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
 import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
-import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillConfirmHandler';
+import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillLoginConfirmHandler';
 import { clearAllSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
 
