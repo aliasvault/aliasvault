@@ -379,6 +379,7 @@
     "yes": "예"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "2단계 인증 자동 완성",
     "autofillWithAliasVault": "사용자 이름/비밀번호 자동 완성",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "팝업 닫기",
     "generateRandomPassword": "랜덤 비밀번호 생성 (클립보드에 복사)",
     "hideFor1Hour": "1시간 동안 숨기기 (현재 사이트)",
@@ -610,9 +616,9 @@
       "title": "에일리어스"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "신용카드"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "맞춤 필드 삭제",
     "editCustomField": "맞춤 필드 수정",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "항목 보기"
     },
     "viewHistory": "기록 보기",
-    "welcomeDescription": "AliasVault 브라우저 확장 프로그램을 사용하려면 웹사이트로 이동한 후 AliasVault 자동 완성 팝업을 사용하여 새 로그인 정보를 생성하세요.",
     "welcomeTitle": "AliasVault에 오신 것을 환영합니다!",
     "wordCount": "단어 수"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "백그라운드 클립보드 지우기 활성화",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "비활성화된 사이트 모두 지우기",
     "clipboardClear": "클립보드 지우기",
     "clipboardClear10Seconds": "10초 후 지우기",
@@ -1518,6 +1525,7 @@
       },
       "description": "계정 및 보관함 보안 설정을 관리합니다.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "2단계 인증 비활성화 확인",
         "failedToDisable2Fa": "2단계 인증을 비활성화하지 못했습니다.",
         "pageDescription": "2단계 인증을 비활성화하면 비밀번호만으로 로그인할 수 있게 됩니다.",
