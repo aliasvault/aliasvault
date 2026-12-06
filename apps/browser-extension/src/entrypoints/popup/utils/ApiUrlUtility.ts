@@ -1,4 +1,5 @@
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
+import { resolveClientUrl } from '@aliasvault/client/platform/ServerUrl';
 import { useCallback, useState } from 'react';
 
 import { StorageKeys } from '@/utils/constants/storageKeys';
@@ -45,3 +46,10 @@ export const useApiUrl = (): {
     getDisplayUrl,
   };
 };
+
+/**
+ * Open the web app of the configured server in a new tab.
+ */
+export async function openWebApp(): Promise<void> {
+  window.open(resolveClientUrl(await storage.getItem(StorageKeys.API_URL) as string | null, await storage.getItem(StorageKeys.CLIENT_URL) as string | null), '_blank');
+}

@@ -8,6 +8,7 @@ import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -44,6 +45,7 @@ import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswor
 import { useSharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/entrypoints/popup/hooks/useVaultRefresh';
+import { openWebApp } from '@/entrypoints/popup/utils/ApiUrlUtility';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
 
@@ -1106,14 +1108,24 @@ const ItemsList: React.FC = () => {
       {items.length === 0 ? (
         <>
           {invitationPills.length > 0 && <div className="flex flex-wrap items-center gap-2 mb-4">{invitationPills}</div>}
-          <div className="text-gray-500 dark:text-gray-400 space-y-2 mb-10">
-            <p>
-              {t('items.welcomeTitle')}
-            </p>
-            <p>
-              {t('items.welcomeDescription')}
-            </p>
-          </div>
+          {/* Empty vault: import in the web app, or create an item by hand. */}
+          {typeEmptyState ?? (
+            <div className="mb-10">
+              <div className="text-center text-sm text-gray-600 dark:text-gray-400">
+                <p className="mb-3">{t('settings.importWebNote')}</p>
+                <button type="button" onClick={() => void openWebApp()} className="inline-flex items-center gap-1 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors">
+                  {t('settings.openWebApp')}
+                  <Icon name="external-link" className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex items-center my-4 text-sm">
+                <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
+                <span className="px-3 text-gray-500 dark:text-gray-400">{t('common.or')}</span>
+                <div className="flex-1 h-px bg-gray-200 dark:bg-gray-700" />
+              </div>
+              <ItemTypeEmptyState itemType={ItemTypes.Login} onCreate={() => handleAddItem(ItemTypes.Login)} />
+            </div>
+          )}
         </>
       ) : sortedItems.length === 0 && folders.length === 0 && !hasItemsInFoldersOnly && !currentFolderId ? (
         <div className="text-gray-500 dark:text-gray-400 space-y-3 mb-10">

@@ -49,6 +49,7 @@ import useFormPersistence from '@/entrypoints/popup/hooks/useFormPersistence';
 import useItemLogo from '@/entrypoints/popup/hooks/useItemLogo';
 import useServiceDetection from '@/entrypoints/popup/hooks/useServiceDetection';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
+import { isFromDedicatedWindow } from '@/entrypoints/popup/utils/routes';
 
 import { logExpected, logFailure } from '@/utils/Diagnostics';
 import { itemRoute } from '@/utils/ItemRoute';
@@ -841,6 +842,12 @@ const ItemAddEdit: React.FC = () => {
        * credential back into the originating tab and close this window instead of navigating.
        */
       if (await fillBackAndCloseWindow(savedItem)) {
+        return;
+      }
+
+      // Created from a dedicated window (the card picker's "Add new card"): go back to it, where the new item is listed.
+      if (!isEditMode && isFromDedicatedWindow(location.state)) {
+        navigate(-1);
         return;
       }
 
