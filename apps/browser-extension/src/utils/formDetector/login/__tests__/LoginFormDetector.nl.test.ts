@@ -258,7 +258,6 @@ describe('LoginFormDetector Dutch tests', () => {
       // The label "E-mailadres of gebruikersnaam" takes either value, so email or username detection both fill it.
       expect(detectedFields?.usernameField ?? detectedFields?.emailField).toBe(usernameInput);
       expect(detectedFields?.passwordField).toBe(passwordInput);
-      expect(detectedFields?.totpField).toBeNull();
     });
 
     it('should not detect the open autofill popup of the extension as a field', () => {

@@ -15,9 +15,7 @@ import { isAvAutofillAllowed, isAvSuppressSave } from '@/utils/autofill/Autofill
 import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, type PopupType } from '@/utils/autofill/PopupTypes';
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
-import { CardFormDetector } from '@/utils/formDetector/card/CardFormDetector';
-import { DetectedFieldType } from '@/utils/formDetector/FormFields';
-import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
+import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 
@@ -41,44 +39,35 @@ type PageMatchMessage = 'GET_FILTERED_ITEMS' | 'GET_ITEMS_WITH_TOTP';
  * Add a new entry here when adding a new popup type to {@link POPUP_TYPES}.
  */
 const POPUP_RUNTIME: Record<PopupType, {
-  /** `requested` is true when the user asked for it (icon, context menu, shortcut) instead of only focusing the field. */
-  open: (input: HTMLInputElement, container: HTMLElement, requested: boolean) => void;
+  open: (input: HTMLInputElement, container: HTMLElement) => void;
   enabled: () => Promise<boolean>;
+  /** Whether focusing the field opens the popup; otherwise focus only shows the icon, and the popup opens when the user asks for it. */
+  openOnFocus: boolean;
   /** Checks whether anything on this page would fill the field; left out for cards, which are not tied to a website. */
   matchMessage?: PageMatchMessage;
 }> = {
   credentials: {
-    /** Opens the in-page list of matching logins. */
-    open: (input, container) => openAutofillPopup(input, container),
+    open: openAutofillPopup,
     /** Resolves true when the user has the credential autofill popup enabled. */
     enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).credentialPopupEnabled,
+    openOnFocus: true,
     matchMessage: 'GET_FILTERED_ITEMS',
   },
   totp: {
-    /** Opens the in-page list of matching 2FA codes. */
-    open: (input, container) => openTotpPopup(input, container),
+    open: openTotpPopup,
     /** Resolves true when the user has the TOTP autofill popup enabled. */
     enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).totpPopupEnabled,
+    openOnFocus: true,
     matchMessage: 'GET_ITEMS_WITH_TOTP',
   },
   card: {
-    /** Focus only shows the icon; the card picker window opens when the user asks for it. */
-    open: (input, _container, requested) => {
-      if (requested) {
-        void fillCard(input);
-      }
-    },
+    /** Opens the card picker window. */
+    open: (input) => void fillCard(input),
     /** Resolves true when the user has credit card autofill enabled. */
     enabled: async () => (await sendMessage('GET_CONTENT_SETTINGS')).cardPopupEnabled,
+    openOnFocus: false,
   },
 };
-
-/**
- * Whether focusing `input` offers card autofill.
- */
-function isCardField(input: HTMLElement): boolean {
-  return new CardFormDetector(document, input).getDetectedFieldType() === DetectedFieldType.Card;
-}
 
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
@@ -236,19 +225,7 @@ export default defineContentScript({
             }
             inputElement.setAttribute('autocomplete', 'off');
 
-            let detectedFieldType: DetectedFieldType | null = null;
-            if (isCardField(inputElement)) {
-              detectedFieldType = DetectedFieldType.Card;
-            } else {
-              const formDetector = new LoginFormDetector(document, inputElement);
-              if (!formDetector.containsLoginForm()) {
-                devLog('[Autofill] focusin skipped: no login form detected around', inputElement);
-                return;
-              }
-
-              // Only show popup for autofill-triggerable fields
-              detectedFieldType = formDetector.getDetectedFieldType();
-            }
+            const detectedFieldType = detectFieldType(document, inputElement);
             if (!detectedFieldType) {
               devLog('[Autofill] focusin skipped: field did not classify as an autofill-triggerable type', inputElement);
               return;
@@ -283,8 +260,7 @@ export default defineContentScript({
 
             injectIcon(inputElement, container, detectedFieldType);
 
-            // A card field only gets the icon: no popup on focus.
-            if (detectedFieldType === DetectedFieldType.Card) {
+            if (!POPUP_RUNTIME[popupType].openOnFocus) {
               return;
             }
 
@@ -466,7 +442,8 @@ export default defineContentScript({
         }
 
         /**
-         * Show popup for element.
+         * Show the icon and popup for an element. `forceShow` is an explicit request (keyboard shortcut), which skips the site
+         * and feature checks and opens the credentials popup for a field no form type claims.
          */
         async function showPopupForElement(element: Element, forceShow: boolean = false) : Promise<void> {
           const { isValid, inputElement } = validateInputField(element);
@@ -475,54 +452,30 @@ export default defineContentScript({
             return;
           }
 
-          if (isCardField(inputElement)) {
-            if (forceShow || (await isSiteAllowed() && await POPUP_RUNTIME.card.enabled())) {
-              injectIcon(inputElement, container, DetectedFieldType.Card);
-            }
-            if (forceShow) {
-              await showPopupWithAuthCheck(inputElement, container, 'card', true);
-            }
+          const detectedFieldType = detectFieldType(document, inputElement);
+          if (!detectedFieldType && !forceShow) {
+            devLog('[Autofill] showPopupForElement skipped: field did not classify as an autofill-triggerable type', inputElement);
             return;
           }
 
-          const formDetector = new LoginFormDetector(document, inputElement);
-          if (!formDetector.containsLoginForm()) {
-            devLog('[Autofill] showPopupForElement skipped: no login form detected around', inputElement);
-            return;
-          }
-
-          const detectedFieldType = formDetector.getDetectedFieldType();
           const popupType = popupTypeForFieldType(detectedFieldType);
+          const runtime = POPUP_RUNTIME[popupType];
 
           /*
-           * av-suppress-save respects forceShow (e.g. explicit OPEN_AUTOFILL_POPUP from context menu)
-           * but otherwise hides the popup unless a stored entry actually matches this field type
+           * av-suppress-save respects forceShow but otherwise hides the popup unless a stored entry actually matches this field type
            * (credential for the credentials popup, credential-with-TOTP for the TOTP popup).
            */
           if (!forceShow && isAvSuppressSave(inputElement) && !await hasMatchForCurrentUrl(popupType)) {
             return;
           }
 
-          /**
-           * By default we check if the site allows autofill and if the field is autofill-triggerable
-           * but if forceShow is true, we show the popup regardless.
-           */
-          const canShowPopup = forceShow || (await isSiteAllowed() && formDetector.isAutofillTriggerableField());
-
-          if (!canShowPopup) {
-            devLog('[Autofill] showPopupForElement skipped: site disabled or field not autofill-triggerable', inputElement);
+          if (!forceShow && !(await isSiteAllowed() && await runtime.enabled())) {
+            devLog(`[Autofill] showPopupForElement skipped: site disabled or ${popupType} popup disabled`, inputElement);
+            return;
           }
 
-          if (canShowPopup) {
-            /*
-             * Check the per-popup-type feature toggle (credential vs TOTP, etc.), unless the
-             * popup was explicitly requested (keyboard shortcut / context menu = force show).
-             */
-            if (!forceShow && !await POPUP_RUNTIME[popupType].enabled()) {
-              return;
-            }
-
-            injectIcon(inputElement, container, detectedFieldType ?? undefined);
+          injectIcon(inputElement, container, detectedFieldType ?? undefined);
+          if (forceShow || runtime.openOnFocus) {
             await showPopupWithAuthCheck(inputElement, container, popupType, forceShow);
           }
         }
@@ -574,13 +527,13 @@ export default defineContentScript({
              */
             const runtime = POPUP_RUNTIME[popupType];
             if (forceShow || await runtime.enabled()) {
-              runtime.open(inputElement, container, forceShow);
+              runtime.open(inputElement, container);
             }
             // If disabled, don't show any popup (user can rely on clipboard auto-copy for TOTP)
           } catch (error) {
             logFailure('[AliasVault] Error checking vault status', error);
             // Fall back to normal autofill popup if check fails
-            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container, forceShow);
+            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container);
           }
         }
       },

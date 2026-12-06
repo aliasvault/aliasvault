@@ -34,7 +34,4 @@ export type LoginFormFields = FormFields & {
         other: HTMLInputElement | null;
       };
     };
-
-    // TOTP/2FA field for one-time codes
-    totpField: HTMLInputElement | null;
 };

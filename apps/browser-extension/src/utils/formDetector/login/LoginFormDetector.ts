@@ -1,19 +1,26 @@
 import { devLog } from "@/utils/devLogger/DevLogger";
 import { describeElement } from "@/utils/formDetector/FieldDescription";
-import { includeTerms, specificIncludeTerms } from "@/utils/formDetector/FieldPatterns";
+import { includeTerms } from "@/utils/formDetector/FieldPatterns";
 import { FormDetector } from "@/utils/formDetector/FormDetector";
 import { DetectedFieldType } from "@/utils/formDetector/FormFields";
-import { getComposedParentElement, getQueryRoot, queryAllDeep } from "@/utils/ShadowDom";
+import { TotpFormDetector } from "@/utils/formDetector/totp/TotpFormDetector";
+import { getQueryRoot } from "@/utils/ShadowDom";
 
-import { CombinedEmailVerificationPatterns, CombinedGenderOptionPatterns, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
+import { CombinedGenderOptionPatterns, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
 import { type LoginFormFields } from "./LoginFormFields";
-import { isInSameSplitTotpGroup } from "./SplitTotpInputs";
+
+/** The field types a login form fills. */
+const LOGIN_FIELD_TYPES = [DetectedFieldType.Username, DetectedFieldType.Password, DetectedFieldType.Email];
 
 /**
- * Detects login and registration forms: credentials, 2FA codes and the alias identity fields.
+ * Detects login and registration forms: the credential fields and the alias identity fields. The 2FA code field of a login
+ * form is the {@link TotpFormDetector}'s: no login field may claim it.
  */
 export class LoginFormDetector extends FormDetector<LoginFormFields> {
-  protected readonly explicitAutocompleteTokens = ['username', 'email', 'current-password', 'new-password', 'one-time-code'];
+  protected readonly explicitAutocompleteTokens = ['username', 'email', 'current-password', 'new-password'];
+
+  /** The 2FA detector for the same clicked element, once needed. */
+  private totpDetectorInstance: TotpFormDetector | null = null;
 
   /**
    * Detect login forms on the page based on the clicked element.
@@ -37,30 +44,17 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
       formWrapper = this.document.body as HTMLElement;
     }
 
-    /**
-     * Sanity check: if form contains more than 150 inputs, don't process as this is likely not a login form.
-     * This is a simple way to prevent processing large forms that are not login forms and making the browser page unresponsive.
-     */
-    const inputCount = formWrapper.querySelectorAll('input').length;
-
-    if (inputCount > 200) {
-      devLog('[FormDetector] containsLoginForm: false — wrapper', describeElement(formWrapper), `has ${inputCount} inputs (>200 sanity limit)`);
+    if (this.hasTooManyInputs(formWrapper)) {
+      devLog('[FormDetector] containsLoginForm: false — wrapper', describeElement(formWrapper), 'has too many inputs to be a login form');
       return false;
     }
 
-    // Check if the wrapper contains a password, likely username field, or TOTP field before processing.
+    // Check if the wrapper contains a password or likely username field before processing.
     const hasPasswordField = this.containsPasswordField(formWrapper);
     const hasUsernameOrEmailField = this.containsLikelyUsernameOrEmailField(formWrapper);
-    const hasTotpField = this.containsTotpField(formWrapper);
 
-    devLog('[FormDetector] containsLoginForm: wrapper', describeElement(formWrapper),
-      `password=${hasPasswordField} usernameOrEmail=${hasUsernameOrEmailField} totp=${hasTotpField}`);
-
-    if (hasPasswordField || hasUsernameOrEmailField || hasTotpField) {
-      return true;
-    }
-
-    return false;
+    devLog('[FormDetector] containsLoginForm: wrapper', describeElement(formWrapper), `password=${hasPasswordField} usernameOrEmail=${hasUsernameOrEmailField}`);
+    return hasPasswordField || hasUsernameOrEmailField;
   }
 
   /**
@@ -353,196 +347,6 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
   }
 
   /**
-   * Check if a form contains a TOTP/2FA field.
-   */
-  private containsTotpField(wrapper: HTMLElement): boolean {
-    const totpField = this.findTotpField(wrapper as HTMLFormElement | null);
-    return totpField !== null && this.isElementVisible(totpField);
-  }
-
-  /**
-   * Check if the form context indicates this is an email verification form.
-   * Email verification forms should not be treated as TOTP/2FA forms.
-   *
-   * This method uses localized heuristics to avoid false positives from unrelated page content.
-   * It looks for specific patterns that distinguish email verification from TOTP/2FA authentication.
-   */
-  private isEmailVerificationForm(): boolean {
-    if (!this.clickedElement) {
-      return false;
-    }
-
-    /*
-     * Search upward from the clicked element to find visible text and links
-     * This gives us a localized context without needing to scan the entire page
-     */
-    let searchRoot: HTMLElement = this.clickedElement;
-    let depth = 0;
-
-    // Go up to find a reasonable container (max 15 levels).
-    let searchParent = getComposedParentElement(searchRoot) as HTMLElement | null;
-    while (searchParent && depth < 15) {
-      searchRoot = searchParent;
-      searchParent = getComposedParentElement(searchRoot) as HTMLElement | null;
-      depth++;
-
-      // Stop if we found a form, dialog, or main container
-      if (searchRoot.tagName === 'FORM' ||
-          searchRoot.getAttribute('role') === 'dialog' ||
-          searchRoot.tagName === 'MAIN' ||
-          searchRoot.id ||
-          searchRoot.className.includes('container')) {
-        break;
-      }
-    }
-
-    // Get text content and links from this localized area
-    const contextText = searchRoot.textContent || '';
-    const links = Array.from(searchRoot.querySelectorAll('a, button'));
-    const linkTexts = links.map(link => link.textContent?.toLowerCase() || '');
-    const allLinkText = linkTexts.join(' ');
-
-    /*
-     * Check for email address pattern (including masked like "user@***.com")
-     * Email verification forms typically display the email address
-     * Pattern: something @ something . something (allows masked emails with asterisks)
-     */
-    const hasEmailPattern = /[a-z0-9*.\-_]+@[a-z0-9*.-]+\.[a-z*]{2,}/i.test(contextText);
-
-    if (!hasEmailPattern) {
-      // No email shown = not email verification
-      return false;
-    }
-
-    // Check for "resend code" links using language-aware patterns (common in email verification, rare in TOTP)
-    const hasResend = CombinedEmailVerificationPatterns.resendCode.some(pattern => pattern.test(allLinkText));
-
-    // Check for "change/update email" options using language-aware patterns
-    const hasChangeEmail = CombinedEmailVerificationPatterns.changeEmail.some(pattern => pattern.test(allLinkText));
-
-    // Email verification = shows email AND has resend OR change email option
-    return hasEmailPattern && (hasResend || hasChangeEmail);
-  }
-
-  /**
-   * Find a TOTP/2FA input field in the form.
-   * Uses pattern matching and heuristics specific to TOTP fields.
-   */
-  private findTotpField(form: HTMLFormElement | null, excludeElements: HTMLInputElement[] = []): HTMLInputElement | null {
-    // Check if this is an email verification form (not TOTP/2FA)
-    if (this.isEmailVerificationForm()) {
-      return null;
-    }
-
-    // First try pattern-based detection
-    const candidates = this.findAllInputFields(
-      form,
-      CombinedLoginFieldPatterns.totp,
-      ['text', 'number', 'password'],
-      excludeElements
-    );
-
-    // Filter out parent-child duplicates
-    const filteredCandidates = this.filterOutNestedDuplicates(candidates);
-
-    if (filteredCandidates.length > 0) {
-      return filteredCandidates[0];
-    }
-
-    // Additional heuristics for TOTP fields that may not match patterns
-    const allInputs = form
-      ? Array.from(form.querySelectorAll<HTMLInputElement>('input'))
-      : queryAllDeep<HTMLInputElement>(this.document, 'input');
-
-    for (const input of allInputs) {
-      if (!this.isElementVisible(input)) {
-        continue;
-      }
-
-      /*
-       * Apply the TOTP entry's exclude list to the heuristic fallback too
-       * (e.g. don't classify a "test-tokenfield" widget as TOTP).
-       */
-      if (this.matchesEntryExclude(input, CombinedLoginFieldPatterns.totp)) {
-        continue;
-      }
-
-      // Check for autocomplete="one-time-code"
-      const autocomplete = (input.getAttribute('data-av-autocomplete') ?? input.getAttribute('autocomplete'))?.toLowerCase() ?? '';
-      if (autocomplete === 'one-time-code') {
-        return input;
-      }
-
-      // Check for maxLength=6 combined with inputmode="numeric"
-      const maxLength = input.maxLength;
-      const inputMode = input.getAttribute('inputmode');
-      if (maxLength === 6 && inputMode === 'numeric') {
-        return input;
-      }
-
-      // Check for type="tel" with maxLength=6 (common for 2FA codes like Entra ID)
-      const inputType = input.type?.toLowerCase();
-      if (inputType === 'tel' && maxLength === 6) {
-        return input;
-      }
-
-      // Check for numeric pattern attribute with length constraint
-      const pattern = input.getAttribute('pattern');
-      if (pattern && (/^\[0-9\]/.test(pattern) || /^\\d/.test(pattern)) && (maxLength === 6 || maxLength === 1)) {
-        return input;
-      }
-
-      // Check for maxLength=1 with inputmode="numeric" (split TOTP inputs)
-      if (maxLength === 1 && inputMode === 'numeric') {
-        return input;
-      }
-
-      /*
-       * Check for a 6-character code field whose own attributes give no 2FA signal
-       * but whose surrounding form context clearly identifies a two-factor challenge. 
-       * The strong context patterns keep this from matching unrelated short fields (zip/coupon/PIN inputs).
-       */
-      if (maxLength === 6 &&
-          (inputType === 'text' || inputType === 'tel' || inputType === 'number') &&
-          this.hasTotpFormContext(input)) {
-        return input;
-      }
-    }
-
-    return null;
-  }
-
-  /**
-   * Check whether the form context surrounding an input clearly indicates a two-factor
-   * challenge. Walks up a bounded number of ancestors collecting identifying attributes
-   * (id/name/class) and nearby heading/legend text, then searches it for the TOTP field
-   * patterns. Only the `specific` TOTP terms are used (generic ones like "code"/"token"
-   * are skipped) so this fires on an unambiguous 2FA signal; used to classify short code
-   * fields that carry no 2FA signal of their own.
-   */
-  private hasTotpFormContext(input: HTMLInputElement): boolean {
-    const parts: string[] = [];
-    let node: HTMLElement | null = input;
-    let depth = 0;
-
-    while (node && depth < 8) {
-      parts.push(node.id);
-      parts.push(node.getAttribute('name') ?? '');
-      parts.push(node.getAttribute('class') ?? '');
-
-      // Capture heading/legend text that sits as a direct child at this level.
-      const headings = node.querySelectorAll(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6, :scope > legend');
-      headings.forEach(heading => parts.push(heading.textContent ?? ''));
-
-      node = node.parentElement;
-      depth++;
-    }
-
-    const context = parts.join(' ').toLowerCase();
-    return specificIncludeTerms(CombinedLoginFieldPatterns.totp).some(pattern => context.includes(pattern));
-  }
-
-  /**
    * Check if a form contains a likely username or email field.
    * Skips visibility checks when user clicked a field to support transition animations.
    */
@@ -606,10 +410,8 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
   }
 
   /**
-   * Get the detected field type for the clicked element.
-   * Returns a DetectedFieldType enum value if detected, null otherwise.
-   * First checks for our custom data-av-field-type attribute (set on previous interactions),
-   * then falls back to full field detection.
+   * The login field type of the clicked element, or null when it is no login field: outside a login form, or the 2FA field.
+   * A field type stored on the element by an earlier detection is used as-is.
    */
   public getDetectedFieldType(): DetectedFieldType | null {
     if (!this.clickedElement) {
@@ -617,11 +419,21 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
       return null;
     }
 
+    if (!this.containsLoginForm()) {
+      return null;
+    }
+
     // First check if we already detected and stored the field type
     const storedFieldType = this.getStoredFieldType();
     if (storedFieldType) {
       devLog('[FormDetector] getDetectedFieldType:', storedFieldType, '(stored data-av-field-type)');
-      return storedFieldType;
+      return LOGIN_FIELD_TYPES.includes(storedFieldType) ? storedFieldType : null;
+    }
+
+    // A 2FA field that carries an unambiguous signal of its own outranks the credential field types.
+    if (this.totpDetector.isSpecificTotpField()) {
+      devLog('[FormDetector] getDetectedFieldType: null — clicked element is a 2FA field', describeElement(this.clickedElement));
+      return null;
     }
 
     // Fall back to full field detection
@@ -635,15 +447,6 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
      * since the user clearly can see and interact with the field
      */
     const checkVisibility = false;
-
-    const totpField = this.findTotpField(formWrapper as HTMLFormElement | null);
-    const isTotpField = totpField !== null && elementsToCheck.some(el => el === totpField || (el?.tagName === 'INPUT' && isInSameSplitTotpGroup(el as HTMLInputElement, totpField)));
-
-    // A 2FA field that carries an unambiguous signal of its own is classified before the credential field types.
-    if (isTotpField && this.hasTotpFormContext(totpField)) {
-      devLog('[FormDetector] getDetectedFieldType: totp (specific signal) —', describeElement(this.clickedElement));
-      return DetectedFieldType.Totp;
-    }
 
     // Check if any of the elements is a username field
     const usernameFields = this.findAllInputFields(formWrapper as HTMLFormElement | null, CombinedLoginFieldPatterns.username, ['text'], [], checkVisibility);
@@ -667,18 +470,11 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
       return DetectedFieldType.Email;
     }
 
-    // Check if any of the elements is a TOTP field
-    if (isTotpField) {
-      devLog('[FormDetector] getDetectedFieldType: totp —', describeElement(this.clickedElement));
-      return DetectedFieldType.Totp;
-    }
-
     devLog('[FormDetector] getDetectedFieldType: null — clicked element', describeElement(this.clickedElement),
-      'matched no field type. Candidates in wrapper', describeElement(formWrapper),
+      'matched no login field type. Candidates in wrapper', describeElement(formWrapper),
       `— username: [${usernameFields.map(f => describeElement(f)).join(', ')}],`,
       `password: [${[passwordField.primary, passwordField.confirm].filter(Boolean).map(f => describeElement(f)).join(', ')}],`,
-      `email: [${emailFields.map(f => describeElement(f)).join(', ')}],`,
-      `totp: [${totpField ? describeElement(totpField) : ''}]`);
+      `email: [${emailFields.map(f => describeElement(f)).join(', ')}]`);
     return null;
   }
 
@@ -713,7 +509,8 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
       detectedFields.push(passwordFields.confirm);
     }
     
-    const totpField = this.findTotpField(wrapper as HTMLFormElement | null, detectedFields);
+    // The 2FA field is the TOTP detector's: keep it out of the fields found below.
+    const totpField = this.totpDetector.findTotpField(wrapper as HTMLFormElement | null, detectedFields);
     if (totpField) {
       detectedFields.push(totpField);
     }
@@ -778,8 +575,15 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
       firstNameField,
       lastNameField,
       birthdateField,
-      genderField,
-      totpField
+      genderField
     };
+  }
+
+  /**
+   * The 2FA detector for the same clicked element.
+   */
+  private get totpDetector(): TotpFormDetector {
+    this.totpDetectorInstance ??= new TotpFormDetector(this.document, this.clickedElement ?? undefined);
+    return this.totpDetectorInstance;
   }
 }

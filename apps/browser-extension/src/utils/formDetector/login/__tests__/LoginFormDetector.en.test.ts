@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { TotpFormDetector } from '@/utils/formDetector/totp/TotpFormDetector';
 
 import { LoginFormDetector } from '../LoginFormDetector';
 
@@ -115,12 +117,9 @@ describe('LoginFormDetector English tests', () => {
     testField(FormField.Password, 'MotPasse', htmlFile);
 
     it('should not misclassify the password field as TOTP', () => {
-      const dom = createTestDom(htmlFile);
-      const document = dom.window.document;
-      const focusedElement = document.getElementById('MotPasse');
-      const formDetector = new LoginFormDetector(document, focusedElement ?? undefined);
-      const result = formDetector.getForm();
-      expect(result?.totpField).toBeNull();
+      const document = createTestDom(htmlFile).window.document;
+      const passwordInput = document.getElementById('MotPasse')!;
+      expect(new LoginFormDetector(document, passwordInput).getForm()?.passwordField).toBe(passwordInput);
     });
   });
 
@@ -406,12 +405,10 @@ describe('LoginFormDetector English tests', () => {
       const document = dom.window.document;
 
       const otpInput = document.getElementById('otp');
-      const formDetector = new LoginFormDetector(document, otpInput as HTMLElement);
-      const form = formDetector.getForm();
+      const form = new TotpFormDetector(document, otpInput as HTMLElement).getForm();
 
-      expect(form?.totpField).toBeTruthy();
-      expect(form?.totpField?.id).toBe('otp');
-      expect(form?.totpField?.type).toBe('password');
+      expect(form.totpField?.id).toBe('otp');
+      expect(form.totpField?.type).toBe('password');
     });
 
     it('should trigger autofill when clicking the masked OTP field', () => {
@@ -419,9 +416,8 @@ describe('LoginFormDetector English tests', () => {
       const document = dom.window.document;
 
       const otpInput = document.getElementById('otp');
-      const formDetector = new LoginFormDetector(document, otpInput as HTMLElement);
 
-      expect(formDetector.isAutofillTriggerableField()).toBe(true);
+      expect(detectFieldType(document, otpInput as HTMLElement)).toBe(DetectedFieldType.Totp);
     });
   });
 
@@ -509,11 +505,10 @@ describe('LoginFormDetector English tests', () => {
       const document = dom.window.document;
 
       const passwordInput = document.getElementById('input84');
-      const formDetector = new LoginFormDetector(document, passwordInput as HTMLElement);
-      const form = formDetector.getForm();
+      const form = new LoginFormDetector(document, passwordInput as HTMLElement).getForm();
 
       expect(form?.passwordField?.id).toBe('input84');
-      expect(form?.totpField).toBeFalsy();
+      expect(detectFieldType(document, passwordInput as HTMLElement)).toBe(DetectedFieldType.Password);
     });
   });
 

@@ -8,7 +8,7 @@ import { CardFormFiller } from '@/utils/formDetector/card/CardFormFiller';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { LoginFormFiller } from '@/utils/formDetector/login/LoginFormFiller';
-import { findSplitTotpInputs, isSplitTotpBox } from '@/utils/formDetector/login/SplitTotpInputs';
+import { findSplitTotpInputs, isSplitTotpBox } from '@/utils/formDetector/totp/SplitTotpInputs';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ClickValidator } from '@/utils/security/ClickValidator';
 import { isFieldUnobstructed } from '@/utils/security/FieldObstruction';
