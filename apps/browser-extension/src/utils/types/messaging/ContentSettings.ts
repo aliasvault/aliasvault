@@ -6,6 +6,7 @@ import type { AutofillMatchingMode } from '@aliasvault/client/rust/RustCore';
 export type ContentSettings = {
   credentialPopupEnabled: boolean;
   totpPopupEnabled: boolean;
+  cardPopupEnabled: boolean;
   autoCopyTotpOnAutofill: boolean;
   matchingMode: AutofillMatchingMode;
   vaultLockedDismissUntil: number;
