@@ -1,5 +1,8 @@
+import { FORM_LANGUAGES } from '@/utils/formDetector/languages';
+
 /*
- * Pattern types and vocabulary shared by every form type. Vocabulary of one form type lives in its own folder (login/, card/).
+ * Pattern types shared by every form type, and the words of all languages that every form type uses. The words themselves live
+ * in languages/, one folder per language.
  */
 
 /**
@@ -47,61 +50,33 @@ export function specificIncludeTerms(entry: FieldPatternEntry): string[] {
 }
 
 /**
- * Type for date option patterns. These patterns are used to detect individual date options (select) in the form.
- * Each array in months must contain exactly 12 elements representing the months in a specific language.
+ * The words of one language for one field type: the terms that mark the field, and the terms that veto a match.
+ */
+export type FieldWords = Pick<FieldPatternEntry, 'include' | 'exclude'>;
+
+/**
+ * The language-neutral signals of a field type: autocomplete tokens, input type and aria-describedby ids.
+ */
+export type FieldSignals = Omit<FieldPatternEntry, 'include' | 'exclude'>;
+
+/**
+ * Type for date option patterns. Each array in months holds the 12 month names of one language.
  */
 export type DateOptionPatterns = {
     months: string[][];
 }
 
 /**
- * Type for field exclusion patterns. These patterns are used to exclude fields from autofill detection.
- * Fields matching these patterns should not trigger the autofill popup, even if they match
- * other field patterns (like username or email).
+ * Type for field exclusion patterns: words that mark a field as one that must never be filled, such as a search box.
  */
 export type FieldExclusionPatterns = string[];
 
 /**
- * English date option patterns. These are used to detect the month name in the date field.
+ * The given words without duplicates, in their first order.
  */
-export const EnglishDateOptionPatterns: DateOptionPatterns = {
-  months: [
-    ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
-  ],
-};
-
-/**
- * English field exclusion patterns. These patterns identify fields that should NOT trigger autofill,
- * such as search boxes, filters, and configuration fields. These are commonly found in admin panels,
- * data tables, settings pages, and navigation areas where autofill would be inappropriate.
- */
-export const EnglishFieldExclusionPatterns: FieldExclusionPatterns = [
-  // Search and filter fields
-  'search', 'find', 'lookup', 'searchbox', 'search-box', 'searchfield', 'search-field', 'searchinput', 'search-input', 'searchquery', 'search-query',
-  'filter', 'filterable', 'filterinput', 'filter-input', 'filterfield', 'filter-field', 'filterbox', 'filter-box',
-  // Settings and configuration fields
-  'setting', 'settings', 'config', 'configuration', 'timeout', 'duration', 'interval', 'refresh', 'access'
-];
-
-/**
- * Dutch field exclusion patterns. These patterns identify fields that should NOT trigger autofill.
- */
-export const DutchFieldExclusionPatterns: FieldExclusionPatterns = [
-  // Search and filter fields
-  'zoeken', 'zoek', 'zoekveld', 'zoek-veld', 'zoekinput', 'zoek-input', 'zoekbox', 'zoek-box',
-  'filter', 'filteren', 'filterveld', 'filter-veld', 'filterinput', 'filter-input',
-  // Settings and configuration fields
-  'instelling', 'instellingen', 'configuratie', 'timeout', 'interval',
-];
-
-/**
- * Dutch date option patterns. These are used to detect the month name in the date field.
- */
-export const DutchDateOptionPatterns: DateOptionPatterns = {
-  months: [
-    ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
-  ],
-};
+export function uniqueWords(words: string[]): string[] {
+  return [...new Set(words)];
+}
 
 /**
  * Merge per-field-type entries from one or more languages, deduping each list while preserving original order.
@@ -133,23 +108,31 @@ export function mergeEntries(...entries: FieldPatternEntry[]): FieldPatternEntry
 }
 
 /**
- * Combined date option patterns which includes all supported languages.
- * Each array in months must contain exactly 12 elements representing the months in a specific language.
- * These are used to detect the month name in the date field.
+ * One entry per field type: the words of every language merged in language order, plus the field type's language-neutral signals.
+ */
+export function combineFieldWords<K extends string>(languages: Record<K, FieldWords>[], signals: Partial<Record<K, FieldSignals>> = {}): Record<K, FieldPatternEntry> {
+  const keys = Object.keys(languages[0]) as K[];
+  return Object.fromEntries(keys.map(key => [key, { ...mergeEntries(...languages.map(words => words[key])), ...signals[key] }])) as Record<K, FieldPatternEntry>;
+}
+
+/**
+ * The month names of every supported language, used to pick the option of a month select.
  */
 export const CombinedDateOptionPatterns: DateOptionPatterns = {
-  months: [
-    ...EnglishDateOptionPatterns.months,
-    ...DutchDateOptionPatterns.months
-  ],
+  months: FORM_LANGUAGES.map(language => language.common.months),
 };
 
 /**
- * Combined field exclusion patterns from all supported languages. These patterns identify fields
- * that should NOT trigger autofill, regardless of whether they match other field patterns.
- * This prevents false positives on search boxes and filters commonly found
- * in admin panels, data tables, and navigation areas.
+ * The letters any supported language writes for each date part in a date format hint ("dd-mm-yyyy", "tt.mm.jjjj"), for use in a
+ * regex character class.
  */
-export const CombinedFieldExclusionPatterns: FieldExclusionPatterns = [
-  ...new Set([...EnglishFieldExclusionPatterns, ...DutchFieldExclusionPatterns])
-];
+export const CombinedDateLetters = {
+  day: uniqueWords(FORM_LANGUAGES.map(language => language.common.dateLetters.day)).join(''),
+  month: uniqueWords(FORM_LANGUAGES.map(language => language.common.dateLetters.month)).join(''),
+  year: uniqueWords(FORM_LANGUAGES.map(language => language.common.dateLetters.year)).join(''),
+};
+
+/**
+ * Words of every supported language that mark a field as one that is never filled, such as a search box or a settings field.
+ */
+export const CombinedFieldExclusionPatterns: FieldExclusionPatterns = uniqueWords(FORM_LANGUAGES.flatMap(language => language.common.fieldExclusions));

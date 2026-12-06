@@ -1,12 +1,49 @@
 import { devLog } from "@/utils/devLogger/DevLogger";
 import { describeElement, getLabelForText } from "@/utils/formDetector/FieldDescription";
-import { includeTerms } from "@/utils/formDetector/FieldPatterns";
+import { CombinedDateLetters, includeTerms } from "@/utils/formDetector/FieldPatterns";
 import { FormDetector } from "@/utils/formDetector/FormDetector";
 import { DetectedFieldType } from "@/utils/formDetector/FormFields";
 import { TotpFormDetector } from "@/utils/formDetector/totp/TotpFormDetector";
 
-import { CombinedGenderOptionPatterns, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
+import { CombinedGenderOptionPatterns, CombinedLoginContainerHints, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
 import { type LoginFormFields } from "./LoginFormFields";
+
+/** Elements whose id or class marks them as the container of a login form. */
+const LOGIN_CONTAINER_SELECTOR = CombinedLoginContainerHints.flatMap(hint => [`[id*="${hint}"]`, `[class*="${hint}"]`]).join(', ');
+
+/** Radio buttons whose name marks them as a gender choice. */
+const GENDER_RADIO_SELECTOR = includeTerms(CombinedLoginFieldPatterns.gender).map(term => `input[type="radio"][name*="${term}"]`).join(', ');
+
+/** The format a birthdate field without a format hint gets. */
+const DEFAULT_DATE_FORMAT = 'yyyy-mm-dd';
+
+const { day: DAY, month: MONTH, year: YEAR } = CombinedDateLetters;
+
+/** Date format hints ("dd-mm-yyyy", "tt.mm.jjjj") with the order of the date parts they stand for; the hint's separator is kept. */
+const DATE_FORMAT_HINTS: [RegExp, string[]][] = [
+  [new RegExp(`[${DAY}]{2}([-/.])[${MONTH}]{2}[-/.][${YEAR}]{2}`), ['dd', 'mm', 'yyyy']],
+  [new RegExp(`[${MONTH}]{2}([-/.])[${DAY}]{2}[-/.][${YEAR}]{2}`), ['mm', 'dd', 'yyyy']],
+  [new RegExp(`[${YEAR}]{2}([-/.])[${MONTH}]{2}[-/.][${DAY}]{2}`), ['yyyy', 'mm', 'dd']],
+];
+
+/** Shorter date format hints, for a placeholder that only shows day and month. */
+const DATE_PLACEHOLDER_HINTS: [RegExp, string[]][] = [
+  [new RegExp(`[${DAY}]{2}([-/.])[${MONTH}]{2}`), ['dd', 'mm', 'yyyy']],
+  [new RegExp(`[${MONTH}]{2}([-/.])[${DAY}]{2}`), ['mm', 'dd', 'yyyy']],
+];
+
+/**
+ * The date format ("dd.mm.yyyy") of the first hint found in the text, or null without one.
+ */
+function matchDateFormat(text: string, hints: [RegExp, string[]][]): string | null {
+  for (const [regex, parts] of hints) {
+    const match = regex.exec(text);
+    if (match) {
+      return parts.join(match[1]);
+    }
+  }
+  return null;
+}
 
 /**
  * Detects login and registration forms: the credential fields and the alias identity fields. The 2FA code field of a login
@@ -33,7 +70,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
        * Try in order: <form>, custom form elements (like faceplate-form), or keep the dialog.
        */
       const standardForm = formWrapper.querySelector('form') as HTMLElement | null;
-      const customFormElement = formWrapper.querySelector('[id*="login"], [id*="register"], [class*="auth"], [class*="login"], [class*="register"]') as HTMLElement | null;
+      const customFormElement = formWrapper.querySelector(LOGIN_CONTAINER_SELECTOR) as HTMLElement | null;
 
       formWrapper = standardForm ?? customFormElement ?? formWrapper;
     }
@@ -140,58 +177,9 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
   private findBirthdateFields(form: HTMLElement | null, excludeElements: HTMLInputElement[] = []): LoginFormFields['birthdateField'] {
     // First try to find a single date input
     const singleDateField = this.findInputField(form, CombinedLoginFieldPatterns.birthdate, ['date', 'text'], excludeElements);
-
-    // Detect date format by searching all text content in the form
-    let format = 'yyyy-mm-dd'; // default format
-    if (form && singleDateField) {
-      // Get the parent container
-      const container = singleDateField.closest('div');
-      if (container) {
-        // Collect text from all relevant elements
-        const elements = [
-          ...Array.from(container.getElementsByTagName('label')),
-          ...Array.from(container.getElementsByTagName('span')),
-          container
-        ];
-
-        const allText = elements
-          .map(el => el.textContent?.toLowerCase() ?? '')
-          .join(' ')
-          // Normalize different types of spaces and separators
-          .replace(/[\s\u00A0]/g, '')
-          // Don't replace separators yet to detect the preferred one
-          .toLowerCase();
-
-        // Check for date format patterns with either slash or dash
-        if (/dd[-/]mm[-/]jj/i.test(allText) || /dd[-/]mm[-/]yyyy/i.test(allText)) {
-          // Determine separator style from the matched pattern
-          format = allText.includes('/') ? 'dd/mm/yyyy' : 'dd-mm-yyyy';
-        } else if (/mm[-/]dd[-/]yyyy/i.test(allText)) {
-          format = allText.includes('/') ? 'mm/dd/yyyy' : 'mm-dd-yyyy';
-        } else if (/yyyy[-/]mm[-/]dd/i.test(allText)) {
-          format = allText.includes('/') ? 'yyyy/mm/dd' : 'yyyy-mm-dd';
-        }
-
-        // Check placeholder as fallback
-        if (format === 'yyyy-mm-dd' && singleDateField.placeholder) {
-          const placeholder = singleDateField.placeholder.toLowerCase();
-          if (/dd[-/]mm/i.test(placeholder)) {
-            format = placeholder.includes('/') ? 'dd/mm/yyyy' : 'dd-mm-yyyy';
-          } else if (/mm[-/]dd/i.test(placeholder)) {
-            format = placeholder.includes('/') ? 'mm/dd/yyyy' : 'mm-dd-yyyy';
-          }
-        }
-      }
-    }
-
     if (singleDateField) {
-      return {
-        single: singleDateField,
-        format,
-        day: null,
-        month: null,
-        year: null
-      };
+      const format = form ? this.detectDateFormat(singleDateField) : DEFAULT_DATE_FORMAT;
+      return { single: singleDateField, format, day: null, month: null, year: null };
     }
 
     // Look for separate day/month/year fields
@@ -199,13 +187,22 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     const monthField = this.findInputField(form, CombinedLoginFieldPatterns.birthDateMonth, ['text', 'number', 'select'], excludeElements);
     const yearField = this.findInputField(form, CombinedLoginFieldPatterns.birthDateYear, ['text', 'number', 'select'], excludeElements);
 
-    return {
-      single: null,
-      format: 'yyyy-mm-dd', // Default format for separate fields
-      day: dayField,
-      month: monthField,
-      year: yearField
-    };
+    return { single: null, format: DEFAULT_DATE_FORMAT, day: dayField, month: monthField, year: yearField };
+  }
+
+  /**
+   * The format of a single date field, from the format hint in the text around it or else in its placeholder.
+   */
+  private detectDateFormat(field: HTMLInputElement): string {
+    const container = field.closest('div');
+    if (!container) {
+      return DEFAULT_DATE_FORMAT;
+    }
+
+    const elements = [...Array.from(container.getElementsByTagName('label')), ...Array.from(container.getElementsByTagName('span')), container];
+    const text = elements.map(element => element.textContent ?? '').join(' ').toLowerCase().replace(/[\s\u00A0]/g, '');
+    const placeholder = field.placeholder.toLowerCase().replace(/\s/g, '');
+    return matchDateFormat(text, DATE_FORMAT_HINTS) ?? matchDateFormat(placeholder, DATE_PLACEHOLDER_HINTS) ?? DEFAULT_DATE_FORMAT;
   }
 
   /**
@@ -222,9 +219,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     }
 
     // Try to find radio buttons
-    const radioButtons = form
-      ? form.querySelectorAll<HTMLInputElement>('input[type="radio"][name*="gender"], input[type="radio"][name*="sex"]')
-      : null;
+    const radioButtons = form ? form.querySelectorAll<HTMLInputElement>(GENDER_RADIO_SELECTOR) : null;
 
     if (radioButtons && radioButtons.length > 0) {
       /**

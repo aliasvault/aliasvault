@@ -1,5 +1,6 @@
 import { isAvAutofillAllowed, isAvSuppressSave } from '@/utils/autofill/Autofill';
 import { logFailure } from '@/utils/Diagnostics';
+import { CombinedUsernameInputNames } from '@/utils/formDetector/login/LoginFieldPatterns';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
 import { closestAcrossShadow, getDeepEventTarget, queryAllDeep } from '@/utils/ShadowDom';
@@ -11,9 +12,6 @@ const SUBMIT_BUTTON_SELECTOR = 'button, input[type="submit"], input[type="button
 
 /** Input types that can hold a username or email. */
 const USERNAME_INPUT_TYPES = ['text', 'email', 'tel'];
-
-/** Attribute values that mark an input as holding the account name, also when the input is hidden. */
-const USERNAME_HINT = /^(user(name)?|e-?mail|login|identifier|account)$/i;
 
 /**
  * Detects logins the user submits and extracts the credentials.
@@ -253,7 +251,7 @@ export class LoginCapture {
     }
 
     // The password step of a multi-step login often carries the username in a hidden input.
-    const hidden = inputs.find(input => input !== passwordField && input.value && input.type !== 'password' && (input.autocomplete === 'username' || USERNAME_HINT.test(input.name) || USERNAME_HINT.test(input.id)));
+    const hidden = inputs.find(input => input !== passwordField && input.value && input.type !== 'password' && (input.autocomplete === 'username' || [input.name, input.id].some(name => CombinedUsernameInputNames.includes(name.toLowerCase()))));
     return hidden?.value ?? '';
   }
 

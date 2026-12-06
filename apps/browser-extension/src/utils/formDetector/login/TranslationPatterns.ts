@@ -74,12 +74,3 @@ export const TranslationUsernamePatterns: string[] = extractPatternsFromTranslat
  */
 export const TranslationPasswordPatterns: string[] = extractPatternsFromTranslations('common.password');
 
-/**
- * Combined patterns that include both translation-based and hardcoded patterns
- * This ensures we catch fields in all supported languages
- */
-export const AllLanguagePatterns = {
-  email: TranslationEmailPatterns,
-  username: TranslationUsernamePatterns,
-  password: TranslationPasswordPatterns
-};

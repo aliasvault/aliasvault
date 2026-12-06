@@ -18,7 +18,7 @@ export type LoginFormFields = FormFields & {
     // Birthdate fields can be either a single field or multiple fields
     birthdateField: {
       single: HTMLInputElement | null;
-      format: string; // 'yyyy-mm-dd' | 'dd-mm-yyyy' | 'mm-dd-yyyy'
+      format: string; // the parts dd, mm and yyyy in the field's order and separator, such as 'dd.mm.yyyy'
       day: HTMLInputElement | null;
       month: HTMLInputElement | null;
       year: HTMLInputElement | null;

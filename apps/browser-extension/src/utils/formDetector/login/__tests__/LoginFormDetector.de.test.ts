@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LoginFormDetector } from '../LoginFormDetector';
 
-import { FormField, testField, createTestDom } from './TestUtils';
+import { FormField, testBirthdateFormat, testField, createTestDom } from './TestUtils';
 
 describe('LoginFormDetector German tests', () => {
   it('contains tests for German form field detection', () => {
@@ -28,5 +28,21 @@ describe('LoginFormDetector German tests', () => {
       const formDetector = new LoginFormDetector(document);
       expect(formDetector.containsLoginForm()).toBe(true);
     });
+  });
+
+  describe('German registration form 1 detection', () => {
+    const htmlFile = 'de-registration-form1.html';
+
+    testField(FormField.Username, 'benutzername', htmlFile);
+    testField(FormField.Email, 'email', htmlFile);
+    testField(FormField.Password, 'passwort', htmlFile);
+    testField(FormField.PasswordConfirm, 'passwort2', htmlFile);
+    testField(FormField.FirstName, 'vorname', htmlFile);
+    testField(FormField.LastName, 'nachname', htmlFile);
+    testField(FormField.BirthDate, 'geburtsdatum', htmlFile);
+    testBirthdateFormat('dd.mm.yyyy', htmlFile, 'geburtsdatum');
+    testField(FormField.GenderMale, 'geschlecht-m', htmlFile);
+    testField(FormField.GenderFemale, 'geschlecht-w', htmlFile);
+    testField(FormField.GenderOther, 'geschlecht-d', htmlFile);
   });
 });

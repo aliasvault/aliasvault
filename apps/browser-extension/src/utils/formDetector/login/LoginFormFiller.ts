@@ -309,21 +309,10 @@ export class LoginFormFiller extends FormFiller<LoginFormFields, Credential> {
   }
 
   /**
-   * Format the date string based on the format of the birthdate field.
-   * @param day The day of the birthdate.
-   * @param month The month of the birthdate.
-   * @param year The year of the birthdate.
-   * @returns The formatted date string.
+   * The date in the format of the birthdate field, such as "dd.mm.yyyy".
    */
   private formatDateString(day: string, month: string, year: string): string {
-    switch (this.form.birthdateField.format) {
-      case 'dd/mm/yyyy': return `${day}/${month}/${year}`;
-      case 'mm/dd/yyyy': return `${month}/${day}/${year}`;
-      case 'dd-mm-yyyy': return `${day}-${month}-${year}`;
-      case 'mm-dd-yyyy': return `${month}-${day}-${year}`;
-      case 'yyyy-mm-dd':
-      default: return `${year}-${month}-${day}`;
-    }
+    return this.form.birthdateField.format.replace('yyyy', year).replace('mm', month).replace('dd', day);
   }
 
   /**
