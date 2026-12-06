@@ -379,6 +379,7 @@
     "yes": "Sim"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autopreencher 2FA",
     "autofillWithAliasVault": "Autopreencher nome de utilizador/senha",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Ignorar pop-up",
     "generateRandomPassword": "Gerar senha aleatória (copiar para a área de transferência)",
     "hideFor1Hour": "Esconder por 1 hora (site atual)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Cartão de Crédito"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
     "editCustomField": "Edit Custom Field",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Visualizar item"
     },
     "viewHistory": "Visualizar histórico",
-    "welcomeDescription": "Para utilizar a extensão de navegador do AliasVault: navegue para um site e utilize o pop-up de preenchimento automático do AliasVault para criar uma credencial.",
     "welcomeTitle": "Boas-vindas ao AliasVault!",
     "wordCount": "Words"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Ativar Limpeza de Área de Transferência no Background",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Limpar todos os sites desativados",
     "clipboardClear": "Limpar área de transferência",
     "clipboardClear10Seconds": "Limpar após 10 segundos",
@@ -1518,6 +1525,7 @@
       },
       "description": "Gere as configurações da sua conta e de segurança do seu cofre.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Confirmar Desativar a Autenticação de Dois Fatores",
         "failedToDisable2Fa": "Falha ao desativar autenticação de dois fatores.",
         "pageDescription": "Desativar a autenticação de dois fatores significa que poderá fazer login apenas com a sua senha.",
