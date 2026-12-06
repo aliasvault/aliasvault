@@ -379,6 +379,7 @@
     "yes": "Yes"
   },
   "content": {
+    "autofillCard": "Autofill credit card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
       "fillOn": "You are about to fill a login on {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Dismiss popup",
     "generateRandomPassword": "Generate random password (copy to clipboard)",
     "hideFor1Hour": "Hide for 1 hour (current site)",
@@ -1259,6 +1265,8 @@
     "batteryOptimizationHelpTitle": "Enable Background Clipboard Clearing",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "cardAutofill": "Credit card autofill",
+    "cardAutofillDescription": "Show autofill popup when credit card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Clear Clipboard",
     "clipboardClear10Seconds": "Clear after 10 seconds",
@@ -1518,6 +1526,7 @@
       },
       "description": "Manage your account and vault security settings.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Confirm Disable Two-Factor Authentication",
         "failedToDisable2Fa": "Failed to disable two-factor authentication.",
         "pageDescription": "Disabling two-factor authentication means you will be able to login with only your password.",
