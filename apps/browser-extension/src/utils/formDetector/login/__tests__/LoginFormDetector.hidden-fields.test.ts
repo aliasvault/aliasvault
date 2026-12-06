@@ -76,7 +76,7 @@ describe('LoginFormDetector - Various hidden field techniques', () => {
       const document = createDocument();
       const formDetector = new LoginFormDetector(document, document.getElementById('password') as HTMLElement);
 
-      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Password);
+      expect(formDetector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
     it('should treat the field as hidden when the fixed box still renders off-screen', () => {

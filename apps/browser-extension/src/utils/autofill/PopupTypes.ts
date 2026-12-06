@@ -5,18 +5,15 @@
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 
 export type PopupTypeConfig = {
-  /**
-   * The DetectedFieldType this popup is responsible for. `undefined` means
-   * the default credentials popup, which handles any non-specialized field.
-   */
-  fieldType: DetectedFieldType | undefined;
+  /** The DetectedFieldType this popup is responsible for. */
+  fieldType: DetectedFieldType;
   /** i18n key for the context-menu label. */
   titleKey: string;
 };
 
 export const POPUP_TYPES = {
   credentials: {
-    fieldType: undefined,
+    fieldType: DetectedFieldType.Login,
     titleKey: 'content.autofillWithAliasVault',
   },
   totp: {
@@ -31,7 +28,7 @@ export const POPUP_TYPES = {
 
 export type PopupType = keyof typeof POPUP_TYPES;
 
-/** Default popup type when no detected field type matches a specialized popup. */
+/** The popup type used when none is given or the field has no detected type. */
 export const DEFAULT_POPUP_TYPE: PopupType = 'credentials';
 
 /** Runtime guard: narrow a wire-format string to a known popup type. */
@@ -42,7 +39,7 @@ export function isPopupType(value: string | undefined): value is PopupType {
 /** Reverse lookup: detected field type -> popup type (falls back to default). */
 export function popupTypeForFieldType(fieldType: DetectedFieldType | null | undefined): PopupType {
   for (const [type, config] of Object.entries(POPUP_TYPES) as [PopupType, PopupTypeConfig][]) {
-    if (config.fieldType !== undefined && config.fieldType === fieldType) {
+    if (config.fieldType === fieldType) {
       return type;
     }
   }

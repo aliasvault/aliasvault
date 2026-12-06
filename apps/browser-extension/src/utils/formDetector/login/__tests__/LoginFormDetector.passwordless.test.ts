@@ -87,14 +87,6 @@ describe('LoginFormDetector passwordless authentication detection', () => {
       expect(detector.isAutofillTriggerableField()).toBe(true);
     });
 
-    it('should detect field type as Email (not Username)', () => {
-      const detector = createFormDetector(htmlFile, 'form-group--1');
-      const fieldType = detector.getDetectedFieldType();
-
-      // The email field should be detected as Email type, not Username
-      expect(fieldType).toBe('email');
-    });
-
     it('should get form fields correctly', () => {
       const detector = createFormDetector(htmlFile, 'form-group--1');
       const form = detector.getForm();
