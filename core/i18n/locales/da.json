@@ -379,6 +379,7 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Udfyld kun dette login, hvis du selv valgte det og stoler på denne hjemmeside.",
       "fillOn": "Du er ved at udfylde et login på {{host}}.",
@@ -386,6 +387,11 @@
     },
     "autofillTotp": "Autofyld 2FA",
     "autofillWithAliasVault": "Autoudfyld brugernavn/adgangskode",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Luk popup",
     "generateRandomPassword": "Generer tilfældig adgangskode (kopier til udklipsholder)",
     "hideFor1Hour": "Skjul i 1 time (nuværende side)",
@@ -610,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new credit card",
-      "description": "Card number, expiry date and security code.",
-      "title": "Kreditkort"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Slet brugerdefineret felt",
     "editCustomField": "Rediger brugerdefineret felt",
@@ -1003,7 +1009,6 @@
       "viewItemTitle": "Vis element"
     },
     "viewHistory": "Vis historik",
-    "welcomeDescription": "For at bruge AliasVault-browserudvidelsen: Gå til et websted og brug AliasVault-autofyld-popup'en til at oprette en ny logonoplysning.",
     "welcomeTitle": "Velkommen til AliasVault!",
     "wordCount": "Ord"
   },
@@ -1259,6 +1264,8 @@
     "batteryOptimizationHelpTitle": "Aktiver rydning af udklipsholder i baggrunden",
     "blockScreenshots": "Bloker Skærmfotos",
     "blockScreenshotsDescription": "Blokerer skærmbilleder og skærmoptagelser af appen.",
+    "cardAutofill": "Card autofill",
+    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Ryd alle deaktiverede websteder",
     "clipboardClear": "Ryd udklipsholder",
     "clipboardClear10Seconds": "Ryd efter 10 sekunder",
@@ -1518,6 +1525,7 @@
       },
       "description": "Administrer dine konto- og boks-sikkerhedsindstillinger.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Bekræft deaktivering af tofaktorautentificering",
         "failedToDisable2Fa": "Kunne ikke deaktivere tofaktorautentificering.",
         "pageDescription": "Deaktivering af tofaktorautentificering betyder, at du vil kunne logge ind med kun din adgangskode.",
