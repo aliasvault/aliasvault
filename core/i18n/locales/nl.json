@@ -379,7 +379,7 @@
     "yes": "Ja"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Kaart automatisch invullen",
     "autofillConfirm": {
       "description": "Vul deze login alleen in als je deze zelf hebt gekozen en deze website vertrouwt.",
       "fillOn": "Je staat op het punt een inlognaam in te vullen op {{host}}.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill gebruikersnaam/wachtwoord",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Kies de kaart om in te vullen op {{host}}.",
+      "frameNotice": "Het betaalformulier op deze pagina wordt verstrekt door {{host}}.",
+      "warning": "Ga alleen verder als je dit zelf hebt gestart en deze website vertrouwt."
     },
     "dismissPopup": "Pop-up sluiten",
     "generateRandomPassword": "Willekeurig wachtwoord genereren (kopiëren naar klembord)",
@@ -616,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Nieuwe betaalkaart toevoegen",
+      "description": "Een creditcard of debitcard met zijn nummer, vervaldatum en beveiligingscode.",
+      "title": "Betaalkaart"
     },
     "deleteCustomField": "Aangepast veld verwijderen",
     "editCustomField": "Aangepast veld bewerken",
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Achtergrond klembord wissen inschakelen",
     "blockScreenshots": "Schermopnames blokkeren",
     "blockScreenshotsDescription": "Blokkeert schermafbeeldingen en schermopnames van de app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Betaalkaart automatisch invullen",
+    "cardAutofillDescription": "Pop-up voor automatisch invullen tonen wanneer velden voor een betaalkaart worden gedetecteerd",
     "clearAllDisabledSites": "Alle uitgeschakelde sites wissen",
     "clipboardClear": "Klembord wissen",
     "clipboardClear10Seconds": "Wis na 10 seconden",
@@ -1525,7 +1525,7 @@
       },
       "description": "Beheer je account en vault beveiligingsinstellingen.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Voer een code in van je authenticator-app, of een van de herstelcodes die je nog niet hebt gebruikt.",
         "confirmDisableButton": "Bevestig tweestapsverificatie uitschakelen",
         "failedToDisable2Fa": "Tweestapsverificatie uitschakelen mislukt.",
         "pageDescription": "Als je tweestapsverificatie uitschakelt, kun je inloggen en toegang krijgen tot je vault met alleen je wachtwoord.",
