@@ -121,6 +121,21 @@ export class WebApp {
   }
 
   /**
+   * Switch the open new-login form from the username to the email field.
+   */
+  public async switchLoginToEmail(): Promise<void> {
+    await this.page.locator('#login-identifier-email').click();
+  }
+
+  /**
+   * Add the login's missing username or email field from the login section's "+" menu.
+   */
+  public async addLoginField(field: 'username' | 'email'): Promise<void> {
+    await this.page.locator('#add-field-menu-Login').click();
+    await this.page.locator(`#add-field-login-${field}`).click();
+  }
+
+  /**
    * Open the vault list via the top menu; a full page load (goto, reload) would lock the vault.
    */
   public async openVault(): Promise<void> {

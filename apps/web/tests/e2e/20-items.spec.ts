@@ -260,4 +260,61 @@ test.describe('20. Items', () => {
       await expect(page.locator('.credential-card', { hasText: 'Me' }).getByText('Jane Doe')).toBeVisible();
     });
   });
+
+  test('20.8 should pick the identifier of a new login with the switcher, and add the other one from the "+" menu', async ({ app }) => {
+    const { page } = app;
+
+    await test.step('create an identity with an email', async () => {
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#quickIdentityType_more').click();
+      await page.locator('#select-item-type-Identity').click();
+      await page.locator('#service-name').fill('Me');
+      await page.locator('#identity-first-name').fill('Jane');
+      await page.locator('#identity-email').fill('jane@example.com');
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item created successfully')).toBeVisible();
+    });
+
+    await test.step('a new login starts on the username under the switcher, and "+ Email" adds the email next to it', async () => {
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#serviceName').fill('Shop');
+      await page.locator('#quickIdentitySubmit').click();
+      await expect(page.locator('#username')).toBeVisible();
+      await expect(page.locator('#email')).toHaveCount(0);
+      await app.addLoginField('email');
+      await expect(page.locator('#login-identifier-username')).toHaveCount(0);
+      await page.locator('#username').fill('jane');
+      await page.getByRole('button', { name: 'jane@example.com' }).click();
+      await expect(page.locator('#email')).toHaveValue('jane@example.com');
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item created successfully')).toBeVisible();
+    });
+
+    await test.step('on another new login, Alias generates an address and Email offers the identity email', async () => {
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#serviceName').fill('Shop two');
+      await page.locator('#quickIdentitySubmit').click();
+      await page.locator('#login-identifier-alias').click();
+      await expect(page.locator('#email')).not.toHaveValue('');
+      await expect(page.locator('#username')).toHaveCount(0);
+      await page.locator('#login-identifier-email').click();
+      await page.getByRole('button', { name: 'jane@example.com' }).click();
+      await expect(page.locator('#email')).toHaveValue('jane@example.com');
+      await expect(page.getByRole('button', { name: 'jane@example.com' })).toHaveCount(0);
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item created successfully')).toBeVisible();
+    });
+
+    await test.step('editing shows the email as a plain field, and "+ Username" adds the username next to it', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await expect(page.locator('#email')).toHaveValue('jane@example.com');
+      await expect(page.locator('#login-identifier-username')).toHaveCount(0);
+      await expect(page.locator('#username')).toHaveCount(0);
+      await app.addLoginField('username');
+      await page.locator('#username').fill('jane');
+      await expect(page.locator('#add-field-menu-Login')).toHaveCount(0);
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible();
+    });
+  });
 });

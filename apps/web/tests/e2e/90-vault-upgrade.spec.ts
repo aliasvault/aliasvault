@@ -267,7 +267,7 @@ test.describe('90. Vault upgrades', () => {
       await page.locator('#topBarQuickCreateButton').click();
       await page.locator('#serviceName').fill('Mail test');
       await page.locator('#quickIdentitySubmit').click();
-      await page.getByRole('button', { name: 'Email', exact: true }).click();
+      await app.switchLoginToEmail();
       await page.locator('#email').fill(address);
       await app.saveItemButton().click();
       await expect(page.getByText('Item created successfully')).toBeVisible();

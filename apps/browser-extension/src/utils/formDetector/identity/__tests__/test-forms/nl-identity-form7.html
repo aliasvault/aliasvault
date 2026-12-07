@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Bezorgadres</title>
+    <style>.hidden { display: none; }</style>
+</head>
+<body>
+    <div class="shippingaddress-page">
+        <!-- Every postal code, house number and addition input has the class "js-trigger-address-complete", which holds the word "address". -->
+        <form action="/checkout/shipping" method="post" id="dwfrm_orderaddressfull" class="form js-validate-form" data-formtype="orderaddressfull" novalidate="novalidate">
+            <div class="form-wrapper" data-formgroup-id="orderaddressfull">
+                <div class="form-group-wrapper" data-country-id="NL">
+                    <fieldset class="form-row">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <div class="inner inner-full animated-label required" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text required js-validation-firstname" type="text" id="dwfrm_orderaddressfull_addressFields_name_firstname_NL" name="dwfrm_orderaddressfull_addressFields_name_firstname" value="" autocomplete="given-name" placeholder="" aria-required="true" aria-describedby="dwfrm_orderaddressfull_addressFields_name_firstname_NL-error">
+                            </div>
+                            <span id="dwfrm_orderaddressfull_addressFields_name_firstname_NL-error" class="error" style="display: none;"></span>
+                        </div>
+                        <div class="inner inner-full animated-label no-padding">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text js-validation-infixname" type="text" id="dwfrm_orderaddressfull_addressFields_name_infixname_NL" name="dwfrm_orderaddressfull_addressFields_name_infixname" value="" autocomplete="additional-name" placeholder="tussenv. (optioneel)">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-row">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <div class="inner inner-full animated-label required" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text required js-validation-lastname" type="text" id="dwfrm_orderaddressfull_addressFields_name_lastname_NL" name="dwfrm_orderaddressfull_addressFields_name_lastname" value="" autocomplete="family-name" placeholder="" aria-required="true">
+                            </div>
+                        </div>
+                        <div class="inner inner-full no-padding animated-label required" aria-required="true">
+                            <label for="dwfrm_orderaddressfull_email_email_NL" class="active"><span class="label">e-mailadres*</span></label>
+                            <div class="input-wrap password-field js-email-field">
+                                <div class="input-wrap--inner">
+                                    <span class="input-icon email-icon" aria-hidden="true"></span>
+                                    <input class="input-text required" type="email" id="dwfrm_orderaddressfull_email_email_NL" name="dwfrm_orderaddressfull_email_email" value="" autocomplete="email" placeholder="" aria-required="true">
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-row">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <div class="inner inner-full animated-label">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text phone simple-length" type="tel" id="dwfrm_orderaddressfull_addressFields_phone_NL" name="dwfrm_orderaddressfull_addressFields_phone" value="" minlength="9" maxlength="13" autocomplete="tel-national" placeholder="">
+                            </div>
+                            <div class="form-caption"><span>zo kunnen we je sneller bereiken als er iets is met je bestelling</span></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-row form-row-postal js-form-row-postal">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <div class="inner zip-fixed half-size animated-label required" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text required js-trigger-address-complete js-postal" type="text" id="dwfrm_orderaddressfull_addressFields_postal_NL" name="dwfrm_orderaddressfull_addressFields_postal" value="" placeholder="postcode*" aria-required="true" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="inner half-size required animated-label" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text js-trigger-address-complete js-house-number required simple-length" type="number" id="dwfrm_orderaddressfull_addressFields_houseNumber_NL" name="dwfrm_orderaddressfull_addressFields_houseNumber" value="" min="0" inputmode="numeric" pattern="[0-9]*" maxlength="5" max="99999" autocomplete="off" placeholder="" aria-required="true">
+                            </div>
+                        </div>
+                        <div class="inner inner-full animated-label no-padding">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text js-trigger-address-complete js-suite optional" type="text" id="dwfrm_orderaddressfull_addressFields_suite_NL" name="dwfrm_orderaddressfull_addressFields_suite" value="" autocomplete="off" placeholder="toev. (optioneel)">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-row form-row-street-city js-form-row-street-city">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <div class="inner half-size animated-label">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text js-street-name required simple-length" type="text" id="dwfrm_orderaddressfull_addressFields_streetName_NL" name="dwfrm_orderaddressfull_addressFields_streetName" value="" placeholder="straat" aria-required="true">
+                            </div>
+                        </div>
+                        <div class="inner half-size no-padding animated-label required" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text required js-city simple-length" type="text" id="dwfrm_orderaddressfull_addressFields_city_NL" name="dwfrm_orderaddressfull_addressFields_city" value="" minlength="1" maxlength="40" placeholder="plaats" aria-required="true">
+                            </div>
+                        </div>
+                        <div class="inner hidden required" aria-required="true">
+                            <div class="field-wrapper error-wrap">
+                                <input class="input-text required js-address-1 simple-length" type="text" id="dwfrm_orderaddressfull_addressFields_address1_NL" name="dwfrm_orderaddressfull_addressFields_address1" value="" maxlength="60" aria-required="true">
+                            </div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-row hidden">
+                        <legend class="visually-hidden">orderaddressfull</legend>
+                        <input type="hidden" id="dwfrm_orderaddressfull_addressFields_addressid_NL" name="dwfrm_orderaddressfull_addressFields_addressid" value="">
+                        <input type="hidden" id="dwfrm_orderaddressfull_addressFields_title_NL" name="dwfrm_orderaddressfull_addressFields_title" value="">
+                    </fieldset>
+                    <input type="hidden" id="dwfrm_orderaddressfull_shipmentID_NL" name="dwfrm_orderaddressfull_shipmentID" value="STORE">
+                </div>
+                <div class="hidden js-hidden-source">
+                    <div class="js-address-error visually-hidden">
+                        <span class="error">We herkennen de combinatie van je postcode en huisnummer niet. Wil je deze controleren?</span>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="csrf_token" value="test-token">
+            <button class="btn js-order-address-submit" type="submit" name="dwfrm_orderaddressfull_submit">gegevens gebruiken</button>
+        </form>
+    </div>
+</body>
+</html>
