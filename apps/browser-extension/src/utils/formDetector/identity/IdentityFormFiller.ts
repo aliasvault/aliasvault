@@ -4,23 +4,60 @@ import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 import { getIdentityFields } from './IdentityFormDetector';
 import { type IdentityFormFields } from './IdentityFormFields';
 
-/** A street with its house number behind it, as "Kerkstraat 12A" or "Hauptstraße 5-7". */
-const TRAILING_HOUSE_NUMBER = /^(.*?\D)\s+(\d+)\s*[-/]?\s*([a-z0-9]{0,6})$/i;
+/** Street lines longer than this are not split. */
+const MAX_STREET_LINE_LENGTH = 200;
 
-/** A street with its house number in front, as "12B Baker Street". */
-const LEADING_HOUSE_NUMBER = /^(\d+)\s*([a-z]?)\s+(.+)$/i;
+/** A street followed by its house number, such as "Kerkstraat 12A" or "Hauptstraße 5-7". */
+const TRAILING_HOUSE_NUMBER = /^(.*?\D) ((\d+) ?(?:[-/] ?)?([a-z0-9]{0,6}))$/i;
+
+/** A house number followed by its street, such as "12 Main Street" or "221B Baker Street". */
+const LEADING_HOUSE_NUMBER = /^((\d+) ?([a-z]?)) (.+)$/i;
+
+/** Countries where the house number comes before the street name, such as "12 Main Street". */
+const NUMBER_FIRST_COUNTRIES = new Set(['US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'FR', 'LU', 'MC', 'ZA', 'SG', 'MY', 'PH', 'IN']);
 
 /**
- * The parts of a street address line for a form with a separate house number field, or null when the line has no house number.
+ * A street line split into street name and house number, for a form that asks for them separately.
  */
-export function splitStreetAddress(line: string): { street: string; number: string; addition: string } | null {
-  const trimmed = line.trim();
-  const trailing = TRAILING_HOUSE_NUMBER.exec(trimmed);
-  if (trailing) {
-    return { street: trailing[1].trim().replace(/,$/, ''), number: trailing[2], addition: trailing[3] };
+export type StreetAddressParts = {
+  street: string;
+  /** Only the digits of the house number, such as "12". */
+  number: string;
+  /** Whatever follows the digits, such as "A" for "12A" or "7" for "5-7". */
+  addition: string;
+  /** The full house number as the user wrote it, such as "12A" or "12/3", for a form without an addition field. */
+  house: string;
+};
+
+/**
+ * Split a line where the house number follows the street.
+ */
+function splitTrailingHouseNumber(line: string): StreetAddressParts | null {
+  const match = TRAILING_HOUSE_NUMBER.exec(line);
+  return match ? { street: match[1].replace(/,$/, ''), number: match[3], addition: match[4], house: match[2] } : null;
+}
+
+/**
+ * Split a line where the house number comes before the street.
+ */
+function splitLeadingHouseNumber(line: string): StreetAddressParts | null {
+  const match = LEADING_HOUSE_NUMBER.exec(line);
+  return match ? { street: match[4], number: match[2], addition: match[3], house: match[1] } : null;
+}
+
+/**
+ * Split a street line into street name and house number, or return null when it has no house number.
+ * The country decides whether a number before or after the street is tried first.
+ */
+export function splitStreetAddress(line: string, countryCode?: string): StreetAddressParts | null {
+  const normalized = line.trim().replace(/\s+/g, ' ');
+  if (normalized.length > MAX_STREET_LINE_LENGTH) {
+    return null;
   }
-  const leading = LEADING_HOUSE_NUMBER.exec(trimmed);
-  return leading ? { street: leading[3], number: leading[1], addition: leading[2] } : null;
+  if (countryCode && NUMBER_FIRST_COUNTRIES.has(countryCode.toUpperCase())) {
+    return splitLeadingHouseNumber(normalized) ?? splitTrailingHouseNumber(normalized);
+  }
+  return splitTrailingHouseNumber(normalized) ?? splitLeadingHouseNumber(normalized);
 }
 
 /**
@@ -91,11 +128,11 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     const { addressLine1Field, addressLine2Field, houseNumberField, houseNumberAdditionField } = this.form;
     const { addressLine1, addressLine2 } = identity;
 
-    const split = houseNumberField && addressLine1 ? splitStreetAddress(addressLine1) : null;
+    const split = houseNumberField && addressLine1 ? splitStreetAddress(addressLine1, identity.countryCode) : null;
     if (split) {
-      const separator = /^\d/.test(split.addition) ? '-' : '';
+      // A number input rejects "12A", so it only gets the digits.
       fill(addressLine1Field, split.street);
-      fill(houseNumberField, houseNumberAdditionField ? split.number : `${split.number}${separator}${split.addition}`);
+      fill(houseNumberField, houseNumberAdditionField || houseNumberField?.type === 'number' ? split.number : split.house);
       fill(houseNumberAdditionField, split.addition);
     } else {
       // Without a second address line field, both lines go into the first.
