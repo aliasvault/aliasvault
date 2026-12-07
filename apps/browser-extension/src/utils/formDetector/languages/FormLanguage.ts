@@ -1,7 +1,8 @@
 import type { CardFieldKey } from '@/utils/formDetector/card/CardFieldPatterns';
 import type { FieldWords } from '@/utils/formDetector/FieldPatterns';
-import type { GenderOptionPatterns, IdentityFieldKey, PersonFieldKey } from '@/utils/formDetector/identity/IdentityFieldPatterns';
+import type { IdentityFieldKey } from '@/utils/formDetector/identity/IdentityFieldPatterns';
 import type { LoginFieldKey } from '@/utils/formDetector/login/LoginFieldPatterns';
+import type { GenderOptionPatterns, PersonFieldKey } from '@/utils/formDetector/shared/PersonFieldPatterns';
 import type { EmailVerificationPatterns } from '@/utils/formDetector/totp/TotpFieldPatterns';
 
 /*

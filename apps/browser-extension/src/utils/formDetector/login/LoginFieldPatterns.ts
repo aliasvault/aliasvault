@@ -1,6 +1,6 @@
 import { combineFieldWords, type FieldPatternEntry, type FieldSignals, mergeEntries, uniqueWords } from '@/utils/formDetector/FieldPatterns';
-import { CombinedPersonFieldPatterns, type PersonFieldKey } from '@/utils/formDetector/identity/IdentityFieldPatterns';
 import { FORM_LANGUAGES } from '@/utils/formDetector/languages';
+import { CombinedPersonFieldPatterns, type PersonFieldKey } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
 import { TranslationEmailPatterns, TranslationPasswordPatterns, TranslationUsernamePatterns } from './TranslationPatterns';
 

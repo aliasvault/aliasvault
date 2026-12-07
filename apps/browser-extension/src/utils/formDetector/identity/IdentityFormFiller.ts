@@ -3,27 +3,15 @@ import { isFieldScrolledOutOfView, isFieldUnobstructed } from '@/utils/security/
 import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 
 import { getIdentityFields } from './IdentityFormDetector';
-import { type GenderChoice, type IdentityFormFields } from './IdentityFormFields';
+import { type IdentityFormFields } from './IdentityFormFields';
 
-import type { Gender } from '@aliasvault/models/identity';
-
-/**
- * Click a page element the way a user does, with the pointer and mouse events before the click that custom dropdowns listen to.
- */
-function clickElement(element: HTMLElement): void {
-  const view = element.ownerDocument.defaultView;
-  if (view) {
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
-      element.dispatchEvent(new view.MouseEvent(type, { bubbles: true, cancelable: true, view }));
-    }
-  }
-  element.click();
-}
+/** The pause after each filled field, in which the page can react to it. */
+const FIELD_FILL_DELAY_MS = 25;
 
 /** Street lines longer than this are not split. */
 const MAX_STREET_LINE_LENGTH = 200;
 
-/** A street followed by its house number, such as "Kerkstraat 12A" or "Hauptstraße 5-7". */
+/** A street followed by its house number, as many European addresses write it, such as "Main Street 12A" or "Main Street 5-7". */
 const TRAILING_HOUSE_NUMBER = /^(.*?\D) ((\d+) ?(?:[-/] ?)?([a-z0-9]{0,6}))$/i;
 
 /** A house number followed by its street, such as "12 Main Street" or "221B Baker Street". */
@@ -99,13 +87,23 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
   public async fillFields(identity: IdentityFillData): Promise<void> {
     const securityResults = await this.validateFormSecurity();
     const form = this.form;
+    const steps: { element: HTMLElement; run: () => void }[] = [];
 
     /**
-     * Fill one field when it exists, has a value and passed the security check.
+     * Whether the field takes a value from the fill: it passed the security check and the page lets the user edit it.
+     */
+    const isFillable = (field: HTMLInputElement): boolean => !field.disabled && !field.readOnly && securityResults.get(field) !== false;
+
+    /**
+     * Queue one field when it exists, has a value and is fillable.
      */
     const fill = (field: HTMLInputElement | null, value: string | undefined, optionTexts?: string[]): void => {
-      if (field && value && securityResults.get(field) !== false) {
-        this.fillSelectOrInput(field, value, optionTexts);
+      if (field && value && isFillable(field)) {
+        steps.push({
+          element: field,
+          /** Fill the field. */
+          run: () => this.fillSelectOrInput(field, value, optionTexts),
+        });
       }
     };
 
@@ -129,8 +127,41 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     fill(form.stateField, identity.state);
     this.fillCountry(identity, fill);
 
-    if (form.genderField && securityResults.get(form.genderField.control) !== false) {
-      this.fillGender(form.genderField, identity.gender);
+    const birthdateFields = [form.birthdateField.single, form.birthdateField.day, form.birthdateField.month, form.birthdateField.year].filter((field): field is HTMLInputElement => field !== null);
+    if (identity.birthDate && birthdateFields.length > 0 && birthdateFields.every(isFillable)) {
+      steps.push({
+        element: birthdateFields[0],
+        /** Fill the birth date fields. */
+        run: () => this.fillBirthdate(form.birthdateField, identity.birthDate),
+      });
+    }
+    const genderField = form.genderField;
+    if (genderField && securityResults.get(genderField.control) !== false) {
+      steps.push({
+        element: genderField.control,
+        /** Pick the gender option. */
+        run: () => this.fillGender(genderField, identity.gender),
+      });
+    }
+
+    // Top to bottom like a user, one field at a time, so the page can react in between (a postcode lookup that clears the street).
+    steps.sort((a, b) => (a.element.compareDocumentPosition(b.element) & a.element.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    for (const step of steps) {
+      step.run();
+      await new Promise(resolve => setTimeout(resolve, FIELD_FILL_DELAY_MS));
+    }
+  }
+
+  /**
+   * Fill a field, then blur it the way leaving it does, so a page that checks its fields on blur sees the value (and drops a
+   * "this field is required" message). The field the user is in keeps its focus.
+   */
+  protected override fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts?: string[]): void {
+    super.fillSelectOrInput(element, value, optionTexts);
+    const view = element.ownerDocument.defaultView;
+    if (view && element.ownerDocument.activeElement !== element) {
+      element.dispatchEvent(new view.FocusEvent('blur'));
+      element.dispatchEvent(new view.FocusEvent('focusout', { bubbles: true }));
     }
   }
 
@@ -139,36 +170,6 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
    */
   protected getAllFormFields(): HTMLElement[] {
     return [...getIdentityFields(this.form), ...(this.form.genderField ? [this.form.genderField.control] : [])];
-  }
-
-  /**
-   * Pick the option of the gender or title choice that stands for the gender; a gender without such an option picks nothing.
-   */
-  private fillGender(choice: GenderChoice, gender: Gender | undefined): void {
-    const option = gender ? choice.options[gender] : undefined;
-    if (!option) {
-      return;
-    }
-
-    switch (choice.kind) {
-      case 'select': {
-        const select = choice.control as HTMLSelectElement;
-        select.value = (option as HTMLOptionElement).value;
-        this.triggerInputEvents(select);
-        break;
-      }
-      case 'radio':
-        (option as HTMLInputElement).checked = true;
-        this.triggerInputEvents(option as HTMLInputElement);
-        break;
-      case 'listbox':
-        // A custom dropdown takes a pick the way a user makes it: open it, then click the option.
-        if (choice.control.getAttribute('aria-expanded') !== 'true') {
-          clickElement(choice.control);
-        }
-        clickElement(option);
-        break;
-    }
   }
 
   /**

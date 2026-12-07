@@ -55,6 +55,7 @@ export const createMockFormFields = (document: Document): IdentityFormFields => 
   cityField: document.createElement('input'),
   stateField: document.createElement('input'),
   countryField: document.createElement('input'),
+  birthdateField: { single: document.createElement('input'), format: 'dd-mm-yyyy', day: null, month: null, year: null },
   genderField: null
 });
 
@@ -63,6 +64,7 @@ export const createMockFormFields = (document: Document): IdentityFormFields => 
  */
 export const createMockIdentity = (): IdentityFillData => ({
   gender: Gender.Female,
+  birthDate: '1990-02-01',
   firstName: 'Jane',
   lastName: 'Doe',
   company: 'Example Inc.',

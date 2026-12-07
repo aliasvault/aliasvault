@@ -180,10 +180,7 @@ describe('LoginFormFiller', () => {
       femaleOption.text = 'Female';
       selectElement.add(femaleOption);
 
-      formFields.genderField = {
-        type: 'select',
-        field: selectElement
-      };
+      formFields.genderField = { kind: 'select', control: selectElement, options: { [Gender.Male]: maleOption, [Gender.Female]: femaleOption } };
 
       await formFiller.fillFields(mockCredential);
 
@@ -193,17 +190,14 @@ describe('LoginFormFiller', () => {
 
     it('should fill the other option of a gender select for gender Other', async () => {
       const selectElement = document.createElement('select');
-      for (const [value, text] of [['f', 'Female'], ['m', 'Male'], ['nb', 'Non-binary']]) {
+      const options = [Gender.Female, Gender.Male, Gender.Other].map((gender, index) => {
         const option = document.createElement('option');
-        option.value = value;
-        option.text = text;
+        [option.value, option.text] = [['f', 'Female'], ['m', 'Male'], ['nb', 'Non-binary']][index];
         selectElement.add(option);
-      }
+        return [gender, option];
+      });
 
-      formFields.genderField = {
-        type: 'select',
-        field: selectElement
-      };
+      formFields.genderField = { kind: 'select', control: selectElement, options: Object.fromEntries(options) };
       mockCredential.Alias.Gender = Gender.Other;
 
       await formFiller.fillFields(mockCredential);
@@ -217,15 +211,7 @@ describe('LoginFormFiller', () => {
       const femaleRadio = document.createElement('input');
       femaleRadio.type = 'radio';
 
-      formFields.genderField = {
-        type: 'radio',
-        field: null,
-        radioButtons: {
-          male: maleRadio,
-          female: femaleRadio,
-          other: null
-        }
-      };
+      formFields.genderField = { kind: 'radio', control: maleRadio, options: { [Gender.Male]: maleRadio, [Gender.Female]: femaleRadio } };
 
       await formFiller.fillFields(mockCredential);
 

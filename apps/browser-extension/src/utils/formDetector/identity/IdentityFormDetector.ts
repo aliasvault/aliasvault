@@ -1,17 +1,26 @@
-import { Gender } from '@aliasvault/models/identity';
-
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
 import { describeElement, getDescribingHosts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
 import { CombinedFieldExclusionPatterns, type FieldPatternEntry } from '@/utils/formDetector/FieldPatterns';
 import { FormDetector } from '@/utils/formDetector/FormDetector';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { type BirthdateFields, DEFAULT_DATE_FORMAT } from '@/utils/formDetector/shared/BirthdateFields';
+import { CombinedBirthdateFieldPatterns, CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
-import { CombinedGenderOptionPatterns, CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns } from './IdentityFieldPatterns';
-import { type GenderChoice, type IdentityFormFields } from './IdentityFormFields';
+import { CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns } from './IdentityFieldPatterns';
+import { type IdentityFormFields } from './IdentityFormFields';
 
 /** The name of an input field in {@link IdentityFormFields}. */
-type IdentityFieldName = Exclude<keyof IdentityFormFields, 'form' | 'genderField'>;
+type IdentityFieldName = Exclude<keyof IdentityFormFields, 'form' | 'genderField' | 'birthdateField'>;
+
+/** The fields of a form found by {@link IdentityFormDetector.claimFields}. */
+type ClaimedFields = Omit<IdentityFormFields, 'form' | 'genderField'>;
+
+/** Birthdate fields that were not found. */
+const NO_BIRTHDATE_FIELDS: BirthdateFields = { single: null, format: DEFAULT_DATE_FORMAT, day: null, month: null, year: null };
+
+/** How many levels above its form a checkout may keep its other forms, such as an email form next to the address form. */
+const MAX_CHECKOUT_FORM_DEPTH = 3;
 
 /** Input types a house number or postal code input can have. */
 const NUMERIC_INPUT_TYPES = ['text', 'tel', 'number'];
@@ -59,41 +68,21 @@ function isAddressForm(names: IdentityFieldName[]): boolean {
   return distinct.size >= 3 && (distinct.has('postalCodeField') || distinct.has('addressLine1Field'));
 }
 
-/**
- * An option text as the gender words are compared: lower case, single spaces and no full stop at the end ("Dhr." is "dhr").
- */
-function normalizeOptionText(text: string): string {
-  return text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, '');
-}
-
-/** The words of each gender option, normalized. */
-const GENDER_OPTION_WORDS: [Gender, Set<string>][] = [
-  [Gender.Male, new Set(CombinedGenderOptionPatterns.male.map(normalizeOptionText))],
-  [Gender.Female, new Set(CombinedGenderOptionPatterns.female.map(normalizeOptionText))],
-  [Gender.Other, new Set(CombinedGenderOptionPatterns.other.map(normalizeOptionText))],
-];
-
-/**
- * The option that stands for each gender, by one of its texts, or null when there is no male and female option: then the
- * options are no gender or title choice.
- */
-function genderOptions(options: [HTMLElement, (string | null | undefined)[]][]): GenderChoice['options'] | null {
-  const byGender: GenderChoice['options'] = {};
-  for (const [element, texts] of options) {
-    const normalized = texts.filter((text): text is string => !!text).map(normalizeOptionText);
-    const gender = GENDER_OPTION_WORDS.find(([, words]) => normalized.some(text => words.has(text)))?.[0];
-    if (gender && !byGender[gender]) {
-      byGender[gender] = element;
-    }
-  }
-  return byGender[Gender.Male] && byGender[Gender.Female] ? byGender : null;
-}
+/** The first name words without the generic "name", to tell a first name field marked as a full name. */
+const FIRST_NAME_WORDS: FieldPatternEntry = { include: { specific: CombinedIdentityFieldPatterns.firstName.include.specific } };
 
 /**
  * The inputs and selects among and inside the elements.
  */
 function inputsIn(elements: Element[]): HTMLInputElement[] {
   return elements.flatMap(element => [element, ...Array.from(element.querySelectorAll('input, select'))]).filter(element => element.matches('input, select')) as HTMLInputElement[];
+}
+
+/**
+ * The input fields found by {@link IdentityFormDetector.claimFields}.
+ */
+function claimedInputs(fields: ClaimedFields): HTMLInputElement[] {
+  return IDENTITY_FIELD_SEARCHES.map(([name]) => fields[name]).filter((field): field is HTMLInputElement => field !== null);
 }
 
 /**
@@ -165,13 +154,29 @@ function autocompleteFieldName(element: HTMLElement): IdentityFieldName | null {
 }
 
 /**
- * The identity fields found in a form.
+ * Whether a field whose autocomplete token names the field `named` (or none) may be the field `name`. Dutch shops often mark
+ * the house number as address line 2, so the house number words win over that token.
+ */
+function isClaimableAs(named: IdentityFieldName | null, name: IdentityFieldName): boolean {
+  return named === null || named === name || (named === 'addressLine2Field' && (name === 'houseNumberField' || name === 'houseNumberAdditionField'));
+}
+
+/**
+ * The field the autocomplete token of each element names, read once for the many searches of one scan.
+ */
+function autocompleteFieldNames(elements: HTMLInputElement[]): Map<HTMLInputElement, IdentityFieldName | null> {
+  return new Map(elements.map(element => [element, autocompleteFieldName(element)]));
+}
+
+/**
+ * The identity fields found in a form, the birthdate fields included.
  */
 export function getIdentityFields(form: IdentityFormFields | null): HTMLInputElement[] {
   if (!form) {
     return [];
   }
-  return IDENTITY_FIELD_SEARCHES.map(([name]) => form[name]).filter((field): field is HTMLInputElement => field !== null);
+  const { single, day, month, year } = form.birthdateField;
+  return [...IDENTITY_FIELD_SEARCHES.map(([name]) => form[name]), single, day, month, year].filter((field): field is HTMLInputElement => field !== null);
 }
 
 /**
@@ -186,6 +191,9 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
 
   /** The email and name fields, which an alias fills too. */
   protected override readonly sharedFields: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'middleNameField', 'lastNameField'];
+
+  /** The form around the clicked element, once found. */
+  private checkoutWrapper: HTMLElement | null | undefined;
 
   /**
    * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, it has a
@@ -214,6 +222,31 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   public isTriggerField(): boolean {
     const clickedField = this.getClickedField();
     return IDENTITY_TRIGGER_FIELDS.some(name => name === clickedField);
+  }
+
+  /**
+   * The form around the clicked element. A checkout that splits its email field and its address over forms next to each other
+   * is one form here, so its email field offers the identity and is filled with the address.
+   */
+  protected override getFormWrapper(): HTMLElement | null {
+    if (this.checkoutWrapper !== undefined) {
+      return this.checkoutWrapper;
+    }
+
+    const form = super.getFormWrapper();
+    this.checkoutWrapper = form;
+    let ancestor = form?.parentElement ?? null;
+    for (let level = 0; ancestor && level < MAX_CHECKOUT_FORM_DEPTH; level++, ancestor = ancestor.parentElement) {
+      if (ancestor.querySelectorAll('form').length > 1) {
+        // Next to a login form, the email field is the login's.
+        const isCheckout = !ancestor.querySelector('input[type="password"]') && !this.hasTooManyInputs(ancestor);
+        if (isCheckout && isAddressForm(this.classifyFields(ancestor, []).map(field => field.name))) {
+          this.checkoutWrapper = ancestor;
+        }
+        break;
+      }
+    }
+    return this.checkoutWrapper;
   }
 
   /**
@@ -246,7 +279,8 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     const cardFields: HTMLInputElement[] = cardDetector.containsCardForm() ? getCardFields(cardDetector.getForm()) : [];
     const split = splitSections(wrapper ?? this.document.body, this.classifyFields(wrapper, cardFields));
     if (!split) {
-      return { form: wrapper as HTMLFormElement, ...this.claimFields(wrapper, cardFields), genderField: this.findGenderChoice(wrapper, () => true) };
+      const fields = this.claimFields(wrapper, cardFields);
+      return { form: wrapper as HTMLFormElement, ...fields, genderField: this.findGenderChoice(wrapper, CombinedPersonFieldPatterns.gender, [...cardFields, ...claimedInputs(fields)]) };
     }
 
     const clickedElements = this.getClickedElements();
@@ -261,74 +295,50 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
       for (const [name] of IDENTITY_FIELD_SEARCHES) {
         fields[name] ??= outside[name];
       }
+      if (fields.birthdateField === NO_BIRTHDATE_FIELDS) {
+        fields.birthdateField = outside.birthdateField;
+      }
     }
 
     /**
      * Whether the element is in the clicked section; the elements outside every section are in the first one.
      */
     const isInSection = (element: Element): boolean => section.some(child => child.contains(element)) || (isFirstSection && !split.sections.flat().some(child => child.contains(element)));
-    return { form: wrapper as HTMLFormElement, ...fields, genderField: this.findGenderChoice(wrapper, isInSection) };
+    const genderField = this.findGenderChoice(wrapper, CombinedPersonFieldPatterns.gender, [...cardFields, ...claimedInputs(fields)], isInSection);
+    return { form: wrapper as HTMLFormElement, ...fields, genderField };
   }
 
   /**
-   * The gender or title choice among the elements `isAllowed` accepts: a select, a group of radio buttons or a custom dropdown
-   * (a button with a listbox) whose options hold a male and a female option, such as "Dhr." and "Mevr.".
+   * The identity fields in `root`, found in the order of {@link IDENTITY_FIELD_SEARCHES} and never reused, skipping `excluded`
+   * and the fields whose autocomplete token names another field. A second email field is no address field. The birthdate is
+   * one date field, or day, month and year fields together.
    */
-  private findGenderChoice(root: HTMLElement | null, isAllowed: (element: Element) => boolean): GenderChoice | null {
-    const scope = root ?? this.document.body;
-
-    /**
-     * Whether the element is in the section and visible.
-     */
-    const isCandidate = (element: HTMLElement): boolean => isAllowed(element) && this.isElementVisible(element, false);
-
-    for (const select of Array.from(scope.querySelectorAll('select')).filter(isCandidate)) {
-      const options = genderOptions(Array.from(select.options).map(option => [option, [option.text, option.value]]));
-      if (options) {
-        return { kind: 'select', control: select, options };
-      }
-    }
-
-    const radioGroups = new Map<string, HTMLInputElement[]>();
-    for (const radio of Array.from(scope.querySelectorAll<HTMLInputElement>('input[type="radio"]'))) {
-      // Styled radio buttons are often hidden behind their label.
-      if (isAllowed(radio) && [radio, ...Array.from(radio.labels ?? [])].some(element => this.isElementVisible(element, false))) {
-        radioGroups.set(radio.name, [...(radioGroups.get(radio.name) ?? []), radio]);
-      }
-    }
-    for (const radios of radioGroups.values()) {
-      const options = genderOptions(radios.map(radio => [radio, [radio.value, ...Array.from(radio.labels ?? []).map(label => label.textContent)]]));
-      if (options) {
-        return { kind: 'radio', control: radios[0], options };
-      }
-    }
-
-    for (const control of Array.from(scope.querySelectorAll<HTMLElement>('[aria-haspopup="listbox"], [role="combobox"]')).filter(isCandidate)) {
-      const listboxId = control.getAttribute('aria-controls') ?? control.getAttribute('aria-owns');
-      const listbox = (listboxId ? this.document.getElementById(listboxId) : null) ?? control.parentElement?.querySelector('[role="listbox"]');
-      const options = listbox ? genderOptions(Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]')).map(option => [option, [option.getAttribute('title'), option.textContent]])) : null;
-      if (options) {
-        return { kind: 'listbox', control, options };
-      }
-    }
-    return null;
-  }
-
-  /**
-   * The identity fields in `root`, found in the order of {@link IDENTITY_FIELD_SEARCHES} and never reused, skipping `excluded`.
-   * A second email field is no address field.
-   */
-  private claimFields(root: HTMLElement | null, excluded: HTMLInputElement[]): Record<IdentityFieldName, HTMLInputElement | null> {
+  private claimFields(root: HTMLElement | null, excluded: HTMLInputElement[]): ClaimedFields {
     const claimed = [...excluded];
-    const fields = {} as Record<IdentityFieldName, HTMLInputElement | null>;
+    const namedBy = autocompleteFieldNames(inputsIn([root ?? this.document.body]));
+    const fields = {} as ClaimedFields;
     for (const [name, entry, types] of IDENTITY_FIELD_SEARCHES) {
-      fields[name] = this.claimField(root, entry, types, claimed);
+      const field = this.findInputField(root, entry, types, [...claimed, ...Array.from(namedBy.keys()).filter(input => !isClaimableAs(namedBy.get(input) ?? null, name))]);
+      fields[name] = field;
+      if (field) {
+        claimed.push(field);
+      }
       if (name === 'emailField') {
         claimed.push(...this.findAllInputFields(root, entry, types, claimed));
       }
     }
 
-    // An addition field without a house number field that names the house number too ("Huisnummer en toevoeging") is the house number.
+    const birthdate = this.findBirthdateFields(root, CombinedBirthdateFieldPatterns, claimed);
+    fields.birthdateField = birthdate.single || (birthdate.day && birthdate.month && birthdate.year) ? birthdate : NO_BIRTHDATE_FIELDS;
+
+    // A first name field marked as a full name ("name") next to a last name field is the first name.
+    const fullName = fields.fullNameField;
+    if (fullName && fields.lastNameField && !fields.firstNameField && this.matchesEntry(fullName, FIRST_NAME_WORDS, ['text'])) {
+      fields.firstNameField = fullName;
+      fields.fullNameField = null;
+    }
+
+    // An addition field without a house number field that names the house number too ("House number and addition") is the house number.
     const addition = fields.houseNumberAdditionField;
     if (addition && !fields.houseNumberField && this.matchesEntry(addition, CombinedIdentityFieldPatterns.houseNumber, NUMERIC_INPUT_TYPES)) {
       fields.houseNumberField = addition;
@@ -344,9 +354,9 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   private classifyFields(wrapper: HTMLElement | null, excluded: HTMLInputElement[]): ClassifiedField[] {
     const classified: ClassifiedField[] = [];
     const taken = [...excluded];
+    const namedBy = autocompleteFieldNames(inputsIn([wrapper ?? this.document.body]));
     for (const [name, entry, types] of IDENTITY_FIELD_SEARCHES) {
-      const fields = this.filterOutNestedDuplicates(this.findAllInputFields(wrapper, entry, types, taken), taken)
-        .filter(field => [name, null].includes(autocompleteFieldName(field)));
+      const fields = this.filterOutNestedDuplicates(this.findAllInputFields(wrapper, entry, types, taken), taken).filter(field => isClaimableAs(namedBy.get(field) ?? autocompleteFieldName(field), name));
       taken.push(...fields);
       classified.push(...fields.map(element => ({ element, name })));
     }

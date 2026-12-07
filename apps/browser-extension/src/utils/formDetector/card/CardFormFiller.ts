@@ -5,7 +5,7 @@ import type { CardFillData } from '@/utils/types/messaging/CardFill';
 import { getCardFields } from './CardFormDetector';
 import { type CardFormFields } from './CardFormFields';
 
-/** A four-letter year in an expiry hint, as "yyyy" or "jjjj". */
+/** A four-letter year in an expiry hint, such as "yyyy", in the year letter of any supported language. */
 const FOUR_DIGIT_YEAR_HINT = new RegExp(`[${CombinedDateLetters.year}]{4}`);
 
 /** The separator between month and year in an expiry hint, as the "/" of "mm/yy" or "mm/jj". */

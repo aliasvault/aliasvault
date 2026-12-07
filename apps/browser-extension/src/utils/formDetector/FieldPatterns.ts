@@ -123,8 +123,8 @@ export const CombinedDateOptionPatterns: DateOptionPatterns = {
 };
 
 /**
- * The letters any supported language writes for each date part in a date format hint ("dd-mm-yyyy", "tt.mm.jjjj"), for use in a
- * regex character class.
+ * The letters any supported language writes for each date part in a date format hint, such as the "d", "m" and "y" of
+ * "dd-mm-yyyy" (other languages use their own letters), for use in a regex character class.
  */
 export const CombinedDateLetters = {
   day: uniqueWords(FORM_LANGUAGES.map(language => language.common.dateLetters.day)).join(''),

@@ -40,10 +40,10 @@ export const { createTestDom, setupFormTest, testField, testDetectedFieldType } 
     [FormField.BirthDay]: ['birthdateField', 'day'],
     [FormField.BirthMonth]: ['birthdateField', 'month'],
     [FormField.BirthYear]: ['birthdateField', 'year'],
-    [FormField.Gender]: ['genderField', 'field'],
-    [FormField.GenderMale]: ['genderField', 'radioButtons', 'male'],
-    [FormField.GenderFemale]: ['genderField', 'radioButtons', 'female'],
-    [FormField.GenderOther]: ['genderField', 'radioButtons', 'other'],
+    [FormField.Gender]: ['genderField', 'control'],
+    [FormField.GenderMale]: ['genderField', 'options', Gender.Male],
+    [FormField.GenderFemale]: ['genderField', 'options', Gender.Female],
+    [FormField.GenderOther]: ['genderField', 'options', Gender.Other],
   },
 });
 
@@ -79,10 +79,7 @@ export const createMockFormFields = (document: Document): LoginFormFields => ({
     month: null,
     year: null
   },
-  genderField: {
-    type: 'select',
-    field: document.createElement('select')
-  }
+  genderField: null
 });
 
 /**

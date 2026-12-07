@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Afrekenen</title>
+</head>
+<body>
+    <div class="grid gap-6 grid-cols-1 lg:grid-cols-3">
+        <div class="area-main space-y-6">
+            <fieldset id="guest-details">
+                <legend class="section-title"><h2>Contactinformatie</h2></legend>
+                <div><p class="pb-4">Vaste klant? <a href="#login">Inloggen</a> of <a href="#account">Account aanmaken</a></p></div>
+                <form id="guest_details" novalidate>
+                    <div class="checkout-form-elements grid grid-cols-12 gap-x-3">
+                        <div class="col-span-12 space-y-1 field-wrapper field-type-email field field-reserved field-email_address">
+                            <div class="field required field-wrapper-inner">
+                                <label for="guest_details-email_address" class="label label-email_address"><span>E-mailadres</span></label>
+                                <div class="group input-group flex gap-4">
+                                    <div class="form-input-addon inline-flex gap-2 items-center"></div>
+                                    <input class="form-input w-full grow email" autocomplete="email" type="email" data-form="guest_details" data-attribute="email_address" required id="guest_details-email_address" name="email_address">
+                                </div>
+                                <p class="form-hint-text mt-2">We sturen de bevestiging van de bestelling hiernaar toe.</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </fieldset>
+
+            <fieldset id="shipping-details">
+                <legend class="section-title"><h2>Verzendadres</h2></legend>
+                <div>
+                    <form id="shipping" class="space-y-2 address-form" novalidate>
+                        <div class="grid grid-cols-12 gap-x-3 gap-y-4">
+                            <div class="col-span-12 field-wrapper field-type-text field field-reserved field-firstname md:col-span-6">
+                                <div class="field required field-wrapper-inner">
+                                    <label for="shipping-firstname" class="label label-firstname"><span>Voornaam</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <input class="form-input w-full grow text firstname address-attribute" type="text" data-form="shipping" data-attribute="firstname" required id="shipping-firstname" name="firstname" autocomplete="given-name">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-text field field-reserved field-lastname md:col-span-6">
+                                <div class="field required field-wrapper-inner">
+                                    <label for="shipping-lastname" class="label label-lastname"><span>Achternaam</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <input class="form-input w-full grow text lastname address-attribute" type="text" data-form="shipping" data-attribute="lastname" required id="shipping-lastname" name="lastname" autocomplete="family-name">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-text field field-reserved field-postcode md:col-span-12">
+                                <div class="field required field-wrapper-inner">
+                                    <label for="shipping-postcode" class="label label-postcode"><span>Postcode</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <input class="form-input w-full grow text postcode address-attribute" placeholder="1234AB" type="text" data-form="shipping" data-attribute="postcode" required id="shipping-postcode" name="postcode" autocomplete="postal-code">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 group group-street field-wrapper field-type-text field field-reserved field-alias-street field-street.1 md:col-span-12">
+                                <div class="field required field-wrapper-inner">
+                                    <label for="shipping-street.1" class="label label-street.1"><span>Huisnummer en toevoeging</span></label>
+                                    <div class="flex items-center gap-4">
+                                        <input class="block w-full form-input grow renderer-text text street address-attribute" autocomplete="address-line2" type="text" data-form="shipping" data-attribute="street.1" required id="shipping-street.1" name="street">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 field-reserved hidden field-wrapper field-type-checkbox" style="display: none">
+                                <input class="field checkbox renderer-checkbox postcodenl_manual_mode hidden" type="checkbox" data-form="shipping" data-attribute="postcodenl_manual_mode" id="shipping-postcodenl_manual_mode" name="postcodenl_manual_mode">
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-select field field-reserved field-country_id md:col-span-12">
+                                <div class="field required field-wrapper-inner">
+                                    <label for="shipping-country_id" class="label label-country_id"><span>Land</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <select class="block w-full form-select select country_id address-attribute" data-form="shipping" data-attribute="country_id" required id="shipping-country_id" name="country_id" autocomplete="country">
+                                            <option value="NL">Nederland</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-checkbox field field-reserved field-aac_validated_display">
+                                <input class="field checkbox renderer-checkbox aac_validated_display hidden" style="display: none" type="checkbox" data-form="shipping" data-attribute="aac_validated_display" id="shipping-aac_validated_display" name="aac_validated_display">
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-tel field field-reserved field-telephone md:col-span-6">
+                                <div class="field field-wrapper-inner">
+                                    <label for="shipping-telephone" class="label label-telephone"><span>Telefoonnummer</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <input class="form-input w-full grow tel telephone address-attribute" type="tel" data-form="shipping" data-attribute="telephone" id="shipping-telephone" name="telephone" autocomplete="tel">
+                                    </div>
+                                    <p class="form-hint-text mt-2">Voor vragen over de aflevering.</p>
+                                </div>
+                            </div>
+                            <div class="col-span-12 field-wrapper field-type-text field field-reserved field-company md:col-span-6">
+                                <div class="field field-wrapper-inner">
+                                    <label for="shipping-company" class="label label-company"><span>Bedrijf</span></label>
+                                    <div class="group input-group flex gap-4">
+                                        <input class="form-input w-full grow text company address-attribute" type="text" data-form="shipping" data-attribute="company" id="shipping-company" name="company" autocomplete="organization">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </fieldset>
+
+            <fieldset id="billing-details">
+                <legend class="section-title"><h2>Factuuradres</h2></legend>
+                <div class="space-y-1">
+                    <div><!-- Billing address placeholder --></div>
+                    <div>
+                        <label class="inline-flex items-center gap-x-2.5 mb-0">
+                            <input id="billing-as-shipping" name="billing-as-shipping" type="checkbox" class="form-checkbox">
+                            <span>Factuur- en verzendadres zijn hetzelfde</span>
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="area-center space-y-6">
+            <fieldset id="shipping-section">
+                <legend class="section-title"><h2>Verzendmethodes</h2></legend>
+                <div id="shipping-methods">
+                    <div id="shipping-method-list" class="flex flex-col space-y-2">
+                        <label class="flex items-center gap-x-2.5"><input type="radio" id="shipping-method-servicepoint" name="shipping-method-option" class="form-radio" value="servicepoint"><span>Servicepunt</span></label>
+                        <label class="flex items-center gap-x-2.5"><input type="radio" id="shipping-method-flatrate" name="shipping-method-option" class="form-radio" value="flatrate"><span>Verzendkosten</span></label>
+                    </div>
+                </div>
+                <input type="hidden" id="servicepoint-id-input" value="">
+            </fieldset>
+            <fieldset id="payment-section">
+                <legend class="section-title"><h2>Betaalmethode</h2></legend>
+                <div id="payment-method-list" class="space-y-2">
+                    <label class="flex items-center gap-x-2.5"><input type="radio" id="payment-method-ideal" name="payment-method-option" class="form-radio" value="ideal"><span>iDEAL</span></label>
+                    <label class="flex items-center gap-x-2.5"><input type="radio" id="payment-method-creditcard" name="payment-method-option" class="form-radio" value="creditcard"><span>Credit Card</span></label>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="area-right checkout-summary space-y-6">
+            <div id="quote-summary" class="space-y-6">
+                <h2>Overzicht van bestelling</h2>
+                <div id="checkout-coupon-code-details" class="coupon-code" style="display: none;">
+                    <label><span class="sr-only">Discount code</span><input type="text" class="form-input w-full" placeholder="Voer kortingscode in"></label>
+                </div>
+                <div class="border-t pt-4">
+                    <label class="block text-sm" for="order-comment">Notities bestelling (optioneel)</label>
+                    <textarea id="order-comment" rows="4" class="w-full" maxlength="250"></textarea>
+                </div>
+            </div>
+            <fieldset id="quote-actions">
+                <legend class="section-title"><h2>Algemene Voorwaarden</h2></legend>
+                <div class="flex gap-x-4">
+                    <input type="checkbox" class="form-checkbox flex-none" id="agreement_11" value="1" required>
+                    <label for="agreement_11">Ik ga akkoord met de algemene voorwaarden en heb mijn bestelling en gegevens gecontroleerd.</label>
+                </div>
+            </fieldset>
+            <nav class="checkout-nav" aria-label="Checkout Main">
+                <button type="button" class="btn btn-primary btn-place-order">Afrekenen</button>
+            </nav>
+        </div>
+    </div>
+</body>
+</html>
