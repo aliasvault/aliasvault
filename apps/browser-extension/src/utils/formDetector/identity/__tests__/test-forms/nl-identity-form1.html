@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Afrekenen</title>
+</head>
+<body>
+    <!-- Checkout with contact fields above a delivery address and a separate invoice address, in one form. -->
+    <form id="checkout" action="/afrekenen" method="post">
+        <div id="contact">
+            <label for="email">E-mailadres</label>
+            <input id="email" name="email" type="email">
+            <label for="phone">Telefoonnummer</label>
+            <input id="phone" name="phone" type="tel">
+        </div>
+
+        <fieldset id="delivery">
+            <legend>Bezorgadres</legend>
+            <label for="d-first">Voornaam</label>
+            <input id="d-first" name="delivery[firstName]" type="text">
+            <label for="d-last">Achternaam</label>
+            <input id="d-last" name="delivery[lastName]" type="text">
+            <label for="d-zip">Postcode</label>
+            <input id="d-zip" name="delivery[postalCode]" type="text">
+            <label for="d-nr">Huisnummer</label>
+            <input id="d-nr" name="delivery[houseNumber]" type="text">
+            <label for="d-add">Toevoeging</label>
+            <input id="d-add" name="delivery[addition]" type="text">
+            <label for="d-street">Straat</label>
+            <input id="d-street" name="delivery[street]" type="text">
+            <label for="d-city">Plaats</label>
+            <input id="d-city" name="delivery[city]" type="text">
+        </fieldset>
+
+        <label><input id="same-address" name="sameAddress" type="checkbox"> Mijn factuuradres is hetzelfde als mijn bezorgadres</label>
+
+        <fieldset id="invoice">
+            <legend>Factuuradres</legend>
+            <label for="i-first">Voornaam</label>
+            <input id="i-first" name="invoice[firstName]" type="text">
+            <label for="i-last">Achternaam</label>
+            <input id="i-last" name="invoice[lastName]" type="text">
+            <label for="i-company">Bedrijfsnaam</label>
+            <input id="i-company" name="invoice[company]" type="text">
+            <label for="i-zip">Postcode</label>
+            <input id="i-zip" name="invoice[postalCode]" type="text">
+            <label for="i-nr">Huisnummer</label>
+            <input id="i-nr" name="invoice[houseNumber]" type="text">
+            <label for="i-add">Toevoeging</label>
+            <input id="i-add" name="invoice[addition]" type="text">
+            <label for="i-street">Straat</label>
+            <input id="i-street" name="invoice[street]" type="text">
+            <label for="i-city">Plaats</label>
+            <input id="i-city" name="invoice[city]" type="text">
+        </fieldset>
+
+        <button type="submit">Naar betalen</button>
+    </form>
+</body>
+</html>

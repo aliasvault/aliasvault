@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Afrekenen</title>
+</head>
+<body>
+    <!--
+        Webshop checkout form.
+    -->
+    <div class="checkout_checkoutPageRow">
+        <div class="CheckoutForm_addressSection" data-qaid="checkout-form">
+            <h4 class="Heading_headingh4" aria-level="2">Verzendgegevens</h4>
+            <div class="DeliveryAddressForm_deliveryDetailsForm" data-qaid="delivery-details-form">
+                <div class="DeliveryAddressForm_deliveryDetailsFormShippingInfo" data-qaid="shipping-to-label">
+                    <p class="Paragraph_paragraph" role="status"><span>Je laat verzenden naar: </span><span>Nederland</span></p>
+                    <button class="BasicButton_customButtonLink" type="button"><span>Verzenden naar een ander land?</span></button>
+                </div>
+                <form class="Form_form">
+                    <div class="Form_formColumns">
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_0_-label" for="id-_r_0_" class="TextFieldLabel_textFieldLabel"><span>Email address</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="email" id="id-_r_0_" aria-required="true" type="text" value="" name="EmailAddress" autocomplete="email" aria-describedby="id-_r_1_">
+                                </div>
+                                <div id="id-_r_1_"></div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer DeliveryAddressForm_deliveryDetailsFormGenderField">
+                            <div class="Dropdown_dropdownContainer" data-testid="dropdown" data-qaid="gender">
+                                <div class="Dropdown_dropdownLabelContainer">
+                                    <label id="id-_r_3_-label" class="TextFieldLabel_textFieldLabel"><span>Titel</span><span aria-hidden="true">*</span></label>
+                                </div>
+                                <div class="Dropdown_dropdownInputWrapper">
+                                    <div id="id-_r_3_" aria-labelledby="id-_r_3_-label" aria-haspopup="listbox" aria-expanded="false" role="button" tabindex="0" class="Dropdown_dropdownField" aria-disabled="false"></div>
+                                    <div class="Dropdown_dropdownMenu">
+                                        <ul id="listbox-_r_b_" role="listbox" aria-labelledby="id-_r_3_-label" class="OptionsList_optionsList" hidden aria-hidden="true">
+                                            <li title="Dhr." id="dropdown-item-M" tabindex="0" role="option" aria-selected="false"><div title="Dhr.">Dhr.</div></li>
+                                            <li title="Mevr." id="dropdown-item-F" tabindex="0" role="option" aria-selected="false"><div title="Mevr.">Mevr.</div></li>
+                                            <li title="Zeg ik liever niet" id="dropdown-item-O" tabindex="0" role="option" aria-selected="false"><div title="Zeg ik liever niet">Zeg ik liever niet</div></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_f_-label" for="id-_r_f_" class="TextFieldLabel_textFieldLabel"><span>Voornaam</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="first-name" id="id-_r_f_" aria-required="true" type="text" value="" name="FirstName" autocomplete="given-name">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_i_-label" for="id-_r_i_" class="TextFieldLabel_textFieldLabel"><span>Achternaam</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="last-name" id="id-_r_i_" aria-required="true" type="text" value="" name="LastName" autocomplete="family-name">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer DeliveryAddressForm_deliveryDetailsFormSeparatorField">
+                            <div data-qaid="phone-container" class="PhoneNumberInput_phoneNumberInputContainer" role="group" aria-labelledby="id-_r_m_-label">
+                                <div class="Dropdown_dropdownContainer" data-testid="dropdown">
+                                    <div class="Dropdown_dropdownLabelContainer">
+                                        <label id="id-_r_m_-label" for="id-_r_l_" class="TextFieldLabel_textFieldLabel"><span>Telefoonnummer</span><span aria-hidden="true">*</span></label>
+                                        <div class="FormElementMessage_formElementMessageInfo" role="status" id="id-_r_r_" aria-live="polite">
+                                            <p class="Paragraph_paragraph">Voor het geval we contact met je willen opnemen over je bestelling</p>
+                                        </div>
+                                    </div>
+                                    <div class="Dropdown_dropdownInputWrapper PhoneNumberInput_phoneNumberInputWrapper">
+                                        <div id="id-_r_m_" aria-label="Country code, Nederland +31" aria-describedby=" id-_r_r_" aria-haspopup="listbox" aria-expanded="false" role="button" tabindex="0" class="Dropdown_dropdownField" aria-disabled="false">
+                                            <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"><p class="Paragraph_paragraph">+31</p></div></div>
+                                        </div>
+                                        <div class="Dropdown_dropdownMenu">
+                                            <div class="DropdownList_dropdownListContainer" hidden>
+                                                <div class="DropdownList_dropdownOptionsWrapper">
+                                                    <div data-testid="input-container" class="Input_inputContainer ListedOptions_listedOptionsInputContainer">
+                                                        <div class="Input_inputFieldWrapper">
+                                                            <input role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listbox-_r_11_" tabindex="0" placeholder="Land zoeken" class="Input_inputField Input_inputFieldSearch" id="id-_r_12_" type="text" value="" name="id-_r_12_" aria-label="Land zoeken">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <ul id="listbox-_r_11_" role="listbox" aria-labelledby="id-_r_m_" class="OptionsList_optionsList">
+                                                    <li title="België" id="dropdown-item-BE" tabindex="0" role="option" aria-selected="false"><p>+32</p><div title="België">België</div></li>
+                                                    <li title="Duitsland" id="dropdown-item-DE" tabindex="0" role="option" aria-selected="false"><p>+49</p><div title="Duitsland">Duitsland</div></li>
+                                                    <li title="Nederland" id="dropdown-item-NL" tabindex="0" role="option" aria-selected="true"><p>+31</p><div title="Nederland">Nederland</div></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div data-testid="input-container" class="Input_inputContainer">
+                                            <div class="Input_inputFieldWrapper">
+                                                <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                                <input aria-labelledby="id-_r_m_-label" aria-describedby="id-_r_n_" maxlength="11" inputmode="tel" tabindex="0" placeholder="" class="Input_inputField" data-testid="phone-input" data-qaid="phone" id="id-_r_l_" aria-required="true" type="tel" value="" name="PhoneNumber" autocomplete="tel-national">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span id="id-_r_n_" hidden>+31</span>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_1a_-label" for="id-_r_1a_" class="TextFieldLabel_textFieldLabel"><span>Postcode</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="zip-code" id="id-_r_1a_" aria-required="true" type="text" value="" name="ZipCode" autocomplete="postal-code">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_1d_-label" for="id-_r_1d_" class="TextFieldLabel_textFieldLabel"><span>Huisnummer en toevoeging</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="house-number" id="id-_r_1d_" aria-required="true" type="text" value="" name="HouseNumber" autocomplete="address-line2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_1g_-label" for="id-_r_1g_" class="TextFieldLabel_textFieldLabel"><span>Straat</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="street" id="id-_r_1g_" aria-required="true" type="text" value="" name="street" autocomplete="address-line1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="FormField_columnFieldContainer">
+                            <div data-testid="input-container" class="Input_inputContainer">
+                                <label id="id-_r_1j_-label" for="id-_r_1j_" class="TextFieldLabel_textFieldLabel"><span>Stad</span><span aria-hidden="true">*</span></label>
+                                <div class="Input_inputFieldWrapper">
+                                    <div class="FieldPrefixSection_fieldPrefixSection"><div class="FieldPrefixSection_fieldPrefixSectionPreTextContainer"></div></div>
+                                    <input tabindex="0" placeholder="" class="Input_inputField" data-qaid="city" id="id-_r_1j_" aria-required="true" type="text" value="" name="City" autocomplete="address-level2">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="FieldIsRequiredLabel_fieldIsRequiredLabel" data-qaid="field-required-label">* Dit veld is verplicht.</p>
+                </form>
+            </div>
+            <div data-qaid="billing-address-form" class="BillingAddressForm_billingForm" role="region" aria-label="Factuuradres">
+                <h4 class="Heading_headingh4" aria-level="2">Factuuradres</h4>
+                <div data-testid="checkbox" class="Checkbox_root">
+                    <label class="Checkbox_label" for="id-_r_1m_" data-qaid="billing-address-checkbox">
+                        <div class="Checkbox_inputContainer"><input data-testid="billing-address-checkbox" aria-checked="true" class="Checkbox_input" id="id-_r_1m_" type="checkbox" checked></div>
+                        <div class="Checkbox_textContainer"><span>Gebruik het bovenstaande adres als factuuradres</span></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="SubmitAddresses_submitAddresses">
+            <button class="BasicButton_customButtonPrimary" type="button" data-qaid="address-submit"><span></span><span>Gegevens opslaan &amp; doorgaan</span></button>
+        </div>
+    </div>
+</body>
+</html>

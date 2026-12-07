@@ -3,6 +3,7 @@ import { CredentialSortOrder } from '@aliasvault/client/database/repositories/Se
 import { countryCode, countryName } from '@aliasvault/client/items/fieldRules/CountryRules';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
+import { Gender } from '@aliasvault/models/identity';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
 import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
@@ -27,8 +28,10 @@ async function toIdentityFillData(item: Item): Promise<IdentityFillData> {
   const country = value(FieldKey.IdentityCountry);
   const code = countryCode(country) ?? undefined;
   const countryNames = code ? [countryName(code, 'en'), countryName(code, await getCurrentLanguage())] : [country];
+  const gender = Object.values(Gender).find(option => option.toLowerCase() === value(FieldKey.IdentityGender)?.toLowerCase());
 
   return {
+    gender,
     firstName: value(FieldKey.IdentityFirstName),
     middleName: value(FieldKey.IdentityMiddleName),
     lastName: value(FieldKey.IdentityLastName),

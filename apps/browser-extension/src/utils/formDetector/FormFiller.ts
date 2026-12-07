@@ -74,6 +74,13 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
   protected abstract getAllFormFields(): HTMLElement[];
 
   /**
+   * Whether a field passes the per-field check: in the viewport and not covered by another element.
+   */
+  protected isFieldSafe(field: HTMLElement): boolean {
+    return isFieldUnobstructed(field);
+  }
+
+  /**
    * Detect potential decoy forms (multiple forms with similar fields). No form type has decoys unless it says so.
    */
   protected detectDecoyForms(): boolean {
@@ -136,7 +143,7 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
       // 3. Check individual form field obstruction and positioning
       const formFields = this.getAllFormFields();
       for (const field of formFields) {
-        const isFieldSecure = isFieldUnobstructed(field);
+        const isFieldSecure = this.isFieldSafe(field);
         results.set(field, isFieldSecure);
 
         if (!isFieldSecure) {
