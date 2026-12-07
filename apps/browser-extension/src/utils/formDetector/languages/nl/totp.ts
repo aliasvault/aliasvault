@@ -8,7 +8,7 @@ export const totp: TotpFormWords = {
     include: {
       specific: ['verificatiecode', 'eenmalig', 'authenticatie', 'tweefactor', 'beveiligingscode'],
     },
-    exclude: ['wachtwoord'],
+    exclude: ['wachtwoord', 'postcode'],
   },
 
   emailVerification: {

@@ -10,7 +10,7 @@ import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector'
 import { findSplitTotpInputs } from '@/utils/formDetector/totp/SplitTotpInputs';
 import { TotpFormDetector } from '@/utils/formDetector/totp/TotpFormDetector';
 
-import { FormField, testField, createTestDom } from './TestUtils';
+import { FormField, testField, testDetectedFieldType, createTestDom } from './TestUtils';
 
 describe('TotpFormDetector tests', () => {
   it('contains tests for TOTP field detection', () => {
@@ -289,6 +289,21 @@ describe('TotpFormDetector tests', () => {
       const document = createTestDom('en-totp-form7.html').window.document;
       const boxes = findSplitTotpInputs(document.getElementById('riot-mfa-3') as HTMLInputElement, 6);
       expect(boxes?.map(box => box.id)).toEqual(['riot-mfa-0', 'riot-mfa-1', 'riot-mfa-2', 'riot-mfa-3', 'riot-mfa-4', 'riot-mfa-5']);
+    });
+  });
+
+  describe('Postal code fields are no 2FA fields (postal-code-forms.html)', () => {
+    const htmlFile = 'postal-code-forms.html';
+
+    testDetectedFieldType('shipment_address_post_code', htmlFile, null);
+    testDetectedFieldType('zip-code', htmlFile, null);
+    testDetectedFieldType('postal-code', htmlFile, null);
+    testDetectedFieldType('code', htmlFile, DetectedFieldType.Totp);
+
+    it('should not take the postal code field for a 2FA field with identity autofill turned off', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const field = document.getElementById('shipment_address_post_code') as HTMLElement;
+      expect(detectFieldTypes(document, field, [DetectedFieldType.Identity])).not.toContain(DetectedFieldType.Totp);
     });
   });
 

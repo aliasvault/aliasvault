@@ -244,17 +244,23 @@ export abstract class FormDetector<TFields extends FormFields> {
    * Check if an input matches a field-type-specific exclusion pattern (e.g. TOTP "test").
    * Whole-word matching is used so a pattern like "test" doesn't reject "latest".
    *
-   * When an attribute holds both include and exclude terms, the one that comes last decides: 
-   * so "request_totp_form_password" is handled as a password field and not a 2FA field.
+   * When an attribute holds both include and exclude terms, the one that comes last decides: so "request_totp_form_password" is
+   * handled as a password field and not a 2FA field. When both end at the same place, the longer one decides: "postal code" is
+   * no 2FA "code", while "one time password" stays a 2FA field over the excluded "password".
    */
   protected matchesEntryExclude(input: HTMLInputElement, entry: FieldPatternEntry): boolean {
     if (!entry.exclude || entry.exclude.length === 0) {
       return false;
     }
 
-    const texts = [...this.getNamingTexts(input), input.getAttribute('class')?.toLowerCase() ?? ''];
+    const autocomplete = readFieldAttribute(input, getDescribingHosts(input), 'data-av-autocomplete', 'autocomplete');
+    const texts = [...this.getNamingTexts(input), input.getAttribute('class')?.toLowerCase() ?? '', autocomplete];
     const includes = includeTerms(entry);
-    return texts.some(text => this.lastWordMatchEnd(text, entry.exclude!) > this.lastWordMatchEnd(text, includes));
+    return texts.some(text => {
+      const exclude = this.lastWordMatch(text, entry.exclude!);
+      const include = this.lastWordMatch(text, includes);
+      return exclude.end > include.end || (exclude.end === include.end && exclude.end >= 0 && exclude.start < include.start);
+    });
   }
 
   /**
@@ -275,17 +281,21 @@ export abstract class FormDetector<TFields extends FormFields> {
   }
 
   /**
-   * End position of the last whole-word match (any non-alphanumeric is a boundary) of the patterns in the text, or -1 when none matches.
+   * The last whole-word match (any non-alphanumeric is a boundary) of the patterns in the text, the longest one when several end
+   * there, or -1 for both when none matches.
    */
-  private lastWordMatchEnd(text: string, patterns: string[]): number {
-    let lastEnd = -1;
+  private lastWordMatch(text: string, patterns: string[]): { start: number; end: number } {
+    let last = { start: -1, end: -1 };
     for (const pattern of patterns) {
       const regex = new RegExp(`(?<![a-z0-9])${pattern}(?![a-z0-9])`, 'g');
       for (const match of text.matchAll(regex)) {
-        lastEnd = Math.max(lastEnd, match.index + match[0].length);
+        const end = match.index + match[0].length;
+        if (end > last.end || (end === last.end && match.index < last.start)) {
+          last = { start: match.index, end };
+        }
       }
     }
-    return lastEnd;
+    return last;
   }
 
   /**

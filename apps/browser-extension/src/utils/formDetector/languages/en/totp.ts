@@ -15,8 +15,11 @@ export const totp: TotpFormWords = {
       // Terms too weak to match on their own, only used together with other context.
       generic: ['token', 'code', 'passcode'],
     },
-    // "test" keeps "test-tokenfield" widgets from matching "token".
-    exclude: ['test', 'password', 'pwd'],
+    // "test" keeps "test-tokenfield" widgets from matching "token"; a postal or ZIP code is no 2FA "code".
+    exclude: [
+      'test', 'password', 'pwd', 'postcode', 'post code', 'post-code', 'post_code', 'postal code', 'postal-code', 'postal_code', 'postalcode',
+      'zip code', 'zip-code', 'zip_code', 'zipcode',
+    ],
   },
 
   emailVerification: {
