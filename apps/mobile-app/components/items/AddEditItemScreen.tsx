@@ -7,6 +7,10 @@ import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
+import {
+  addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, isLoginIdentifierRemovable, isLoginIdentifierShown, showsLoginIdentifierSwitcher,
+  type LoginIdentifierMode, type LoginIdentifierState,
+} from '@aliasvault/client/items/LoginIdentifierFields';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldKey, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -35,6 +39,8 @@ import { AdvancedPasswordField } from '@/components/form/AdvancedPasswordField';
 import { DateField } from '@/components/form/DateField';
 import { DraggableCustomFieldsList, type CustomFieldDefinition } from '@/components/form/DraggableCustomFieldsList';
 import { EmailDomainField, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/components/form/EmailDomainField';
+import { IdentityEmailSuggestions } from '@/components/form/IdentityEmailSuggestions';
+import { LoginIdentifierSwitcher } from '@/components/form/LoginIdentifierSwitcher';
 import { FormField } from '@/components/form/FormField';
 import { FormSection } from '@/components/form/FormSection';
 import { HiddenField } from '@/components/form/HiddenField';
@@ -123,6 +129,10 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [folders, setFolders] = useState<Folder[]>([]);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [identityEmails, setIdentityEmails] = useState<string[]>([]);
+  const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
+  // Bumped when a suggestion fills the email, so the email field detects its mode from the new value again.
+  const [emailFieldKey, setEmailFieldKey] = useState(0);
   const aliasGeneratedRef = useRef(false);
   const typeSwitchStashRef = useRef<Record<string, FormFieldValue>>({});
   // Set when an existing item without alias identity values is switched to the alias type, so the identity gets generated
@@ -196,6 +206,11 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     if (!item) {
       return false;
     }
+    // The login identifier rules decide a login's username and email
+    const identifierShown = isLoginIdentifierShown(item.ItemType, field.FieldKey, loginIdentifiers);
+    if (identifierShown !== null) {
+      return identifierShown;
+    }
     if (manuallyAddedFields.has(field.FieldKey)) {
       return true;
     }
@@ -207,7 +222,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       return true; // Custom fields are always shown
     }
     return isFieldShownByDefault(systemField, item.ItemType);
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, loginIdentifiers]);
 
   /**
    * Primary fields (like URL) that should be shown in the name block.
@@ -445,6 +460,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         existingCustomFields.sort((a, b) => a.displayOrder - b.displayOrder);
         setCustomFields(existingCustomFields);
         setInitiallyVisibleFields(fieldsWithValues);
+        setLoginIdentifiers(initialLoginIdentifiers((initialValues[FieldKey.LoginUsername] as string) ?? '', (initialValues[FieldKey.LoginEmail] as string) ?? '', false));
 
         // Load attachments for this item
         const itemAttachments = await dbContext.sqliteClient!.items.getAttachmentsForItem(existingItem);
@@ -497,6 +513,13 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         setEmailDomains(await dbContext.getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS);
       } catch (err) {
         console.error('Error loading email domains:', err);
+      }
+
+      // The emails of the two most used identities, which an empty login email field offers to fill in.
+      try {
+        setIdentityEmails(await dbContext.sqliteClient!.items.getMostUsedIdentityEmails(2));
+      } catch (err) {
+        console.error('Error loading identity emails:', err);
       }
 
       if (isEditMode) {
@@ -604,6 +627,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       if (isEditMode) {
         setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
       }
+      setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? '', !isEditMode));
     }
 
     // Reset alias generated flag, so empty alias fields will be filled (again) if they are shown by the new type
@@ -624,9 +648,25 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
    * Handle adding an optional system field.
    */
   const handleAddOptionalField = useCallback((fieldKey: string): void => {
-    setManuallyAddedFields(prev => new Set(prev).add(fieldKey));
+    if (item && isLoginIdentifierField(item.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: true }));
+    } else {
+      setManuallyAddedFields(prev => new Set(prev).add(fieldKey));
+    }
     setHasUnsavedChanges(true);
-  }, []);
+  }, [item]);
+
+  /**
+   * Show the login field the switcher picked: both are cleared, and Alias generates an address.
+   */
+  const handleSelectIdentifierMode = useCallback((mode: LoginIdentifierMode): void => {
+    setLoginIdentifiers(prev => ({ ...prev, primary: identifierOfMode(mode), both: false }));
+    setFieldValues(prev => ({ ...prev, [FieldKey.LoginUsername]: '', [FieldKey.LoginEmail]: '' }));
+    setHasUnsavedChanges(true);
+    if (mode === 'alias') {
+      void handleGenerateRandomEmail();
+    }
+  }, [handleGenerateRandomEmail]);
 
   /**
    * Handle removing an optional field.
@@ -642,8 +682,12 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       delete newValues[fieldKey];
       return newValues;
     });
+    // A removed username or email leaves the other one
+    if (item && isLoginIdentifierField(item.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: false }));
+    }
     setHasUnsavedChanges(true);
-  }, []);
+  }, [item]);
 
   /**
    * Add custom field handler.
@@ -1061,16 +1105,26 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         // Default to email mode (free text) for Login items, alias mode (domain chooser) for Alias items
         const defaultEmailMode = item?.ItemType === ItemTypes.Login;
         return (
-          <EmailDomainField
-            value={stringValue}
-            onChange={(val) => handleFieldChange(fieldKey, val)}
-            domains={emailDomains}
-            label={label}
-            onRemove={onRemove}
-            testID={testID}
-            defaultEmailMode={defaultEmailMode}
-            onGenerateAlias={aliasFieldsShownByDefault ? handleGenerateAliasEmail : handleGenerateRandomEmail}
-          />
+          <View>
+            <EmailDomainField
+              key={emailFieldKey}
+              value={stringValue}
+              onChange={(val) => handleFieldChange(fieldKey, val)}
+              domains={emailDomains}
+              label={label}
+              onRemove={onRemove}
+              testID={testID}
+              defaultEmailMode={defaultEmailMode}
+              onGenerateAlias={aliasFieldsShownByDefault ? handleGenerateAliasEmail : handleGenerateRandomEmail}
+              onSelectUsername={item && showsLoginIdentifierSwitcher(item.ItemType, fieldKey, loginIdentifiers) ? (): void => handleSelectIdentifierMode('username') : undefined}
+            />
+            {item?.ItemType === ItemTypes.Login && !stringValue.trim() && (
+              <IdentityEmailSuggestions emails={identityEmails} onSelect={(email) => {
+                handleFieldChange(fieldKey, email);
+                setEmailFieldKey(key => key + 1);
+              }} />
+            )}
+          </View>
         );
       }
 
@@ -1092,18 +1146,27 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       default:
         // Use username field with regenerate button for login.username
         if (fieldKey === 'login.username') {
+          // The one identifier field of a new login carries the "Username / Email / Alias" switcher as its label
+          const showsSwitcher = item ? showsLoginIdentifierSwitcher(item.ItemType, fieldKey, loginIdentifiers) : false;
           return (
-            <FormField
-              value={stringValue}
-              onChangeText={(val) => handleFieldChange(fieldKey, val)}
-              label={label}
-              buttons={[{
-                icon: "refresh",
-                onPress: generateRandomUsername
-              }]}
-              onRemove={onRemove}
-              testID={testID}
-            />
+            <View>
+              {showsSwitcher && (
+                <View style={styles.identifierSwitcher}>
+                  <LoginIdentifierSwitcher active="username" onSelect={handleSelectIdentifierMode} />
+                </View>
+              )}
+              <FormField
+                value={stringValue}
+                onChangeText={(val) => handleFieldChange(fieldKey, val)}
+                label={showsSwitcher ? '' : label}
+                buttons={[{
+                  icon: "refresh",
+                  onPress: generateRandomUsername
+                }]}
+                onRemove={onRemove}
+                testID={testID}
+              />
+            </View>
           );
         }
         return (
@@ -1117,7 +1180,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
           />
         );
     }
-  }, [fieldValues, fieldErrors, handleFieldChange, isPasswordVisible, isEditMode, aliasFieldsShownByDefault, generateRandomUsername, handleGenerateAliasEmail, handleGenerateRandomEmail, t, getFieldTestId, item?.ItemType, emailDomains, passwordSettings]);
+  }, [fieldValues, fieldErrors, handleFieldChange, isPasswordVisible, isEditMode, aliasFieldsShownByDefault, generateRandomUsername, handleGenerateAliasEmail, handleGenerateRandomEmail, t, getFieldTestId, item?.ItemType, emailDomains, passwordSettings, emailFieldKey, identityEmails, item, loginIdentifiers, handleSelectIdentifierMode]);
 
   const styles = StyleSheet.create({
     container: {
@@ -1141,6 +1204,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     },
     headerRightButton: {
       paddingHorizontal: 8,
+    },
+    identifierSwitcher: {
+      marginBottom: 4,
     },
     headerRightButtonDisabled: {
       opacity: 0.5,
@@ -1421,10 +1487,15 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             {itemSections.map(({ category, titleKey, fields }) => {
               const visibleFields = fields.filter(field => shouldShowField(field));
 
-              // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
-              const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
+              /*
+               * Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu.
+               * A login's username and email follow the login identifier rules: the missing one is in the "+" menu.
+               */
+              const addableIdentifier = addableLoginIdentifier(item.ItemType, loginIdentifiers);
+              const sectionOptionalFields = getSectionOptionalFields(item.ItemType, category);
+              const addableFields = fields.filter(field => (isLoginIdentifierField(item.ItemType, field.FieldKey) ? field.FieldKey === addableIdentifier : sectionOptionalFields.includes(field)) && !shouldShowField(field));
               const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
-              const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
+              const menuFields = addableFields.filter(field => !highlightedFields.includes(field));
 
               // Don't render category section if no visible fields and no add button
               if (visibleFields.length === 0 && addableFields.length === 0) {
@@ -1474,8 +1545,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                   }
                 >
                   {visibleFields.map(field => {
-                    const canRemoveField = item && manuallyAddedFields.has(field.FieldKey) &&
-                      !isFieldShownByDefault(field, item.ItemType);
+                    const canRemoveField = isLoginIdentifierRemovable(item.ItemType, field.FieldKey, loginIdentifiers) ?? (manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType));
 
                     return (
                       <View key={field.FieldKey}>

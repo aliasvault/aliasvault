@@ -85,6 +85,9 @@ export function handleOpenPopupCreateCredential(message: any, sender?: any, send
     if (elementIdentifier) {
       hashParams.set('elementIdentifier', String(elementIdentifier));
     }
+    if (message.loginIdentifier === 'username' || message.loginIdentifier === 'email') {
+      hashParams.set('loginIdentifier', message.loginIdentifier);
+    }
 
     // A new login on a website where an identity was just filled starts with that identity's email and a generated password.
     const recentIdentity = message.itemType === ItemTypes.Login ? await getRecentIdentityFill(senderPageUrl) : null;

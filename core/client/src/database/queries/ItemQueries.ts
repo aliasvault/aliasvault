@@ -352,6 +352,24 @@ export class ItemQueries {
       AND i.DeletedAt IS NULL`;
 
   /**
+   * The emails of the active identities (type and field key bound), most used first over all devices, then last used first.
+   */
+  public static readonly GET_IDENTITY_EMAILS_BY_USE = `
+    SELECT TRIM(fv.Value) as Email
+    FROM Items i
+    INNER JOIN FieldValues fv ON fv.ItemId = i.Id AND fv.ManifestId = i.ManifestId
+    WHERE i.ItemType = ?
+      AND fv.FieldKey = ?
+      AND fv.IsDeleted = 0
+      AND TRIM(fv.Value) != ''
+      AND i.IsDeleted = 0
+      AND i.DeletedAt IS NULL
+      AND i.ArchivedAt IS NULL
+    ORDER BY (SELECT COALESCE(SUM(st.UseCount), 0) FROM ItemStats st WHERE st.Id = i.Id AND st.ManifestId = i.ManifestId AND st.IsDeleted = 0) DESC,
+      ${ItemQueries.LAST_USED_AT} DESC,
+      i.CreatedAt ASC`;
+
+  /**
    * Look up an item (reference + name) by an email address stored in any of its login email fields.
    */
   public static readonly GET_ITEM_BY_EMAIL = `

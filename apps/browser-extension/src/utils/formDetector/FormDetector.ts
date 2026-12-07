@@ -237,7 +237,15 @@ export abstract class FormDetector<TFields extends FormFields> {
      * tokens like `duration-100`, `outline-none`, `bg-base-100` whose word-boundary parts collide with generic exclusion
      * words ("duration", "access", "settings", ...).
      */
-    return this.getNamingTexts(input).some(text => this.exclusionPatterns.some(pattern => this.matchesWordBoundary(text, pattern)));
+    const patterns = this.exclusionPatternsFor(input);
+    return this.getNamingTexts(input).some(text => patterns.some(pattern => this.matchesWordBoundary(text, pattern)));
+  }
+
+  /**
+   * The exclusion words that apply to the input; a detector can drop words that its input type outranks.
+   */
+  protected exclusionPatternsFor(_input: HTMLInputElement): string[] {
+    return this.exclusionPatterns;
   }
 
   /**

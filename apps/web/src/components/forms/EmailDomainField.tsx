@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import LoginIdentifierSwitcher from '@/components/forms/LoginIdentifierSwitcher';
 import Icon from '@/components/shared/Icon';
 import ToggleChip from '@/components/shared/ToggleChip';
 import type { VaultMetadata } from '@/vault/VaultStore';
@@ -25,12 +26,13 @@ type EmailDomainFieldProps = {
   defaultToEmailMode?: boolean;
   /** Generate an alias email, on the given domain when set (the domain the user picked) or else the default domain. */
   onGenerateAlias?: (domain?: string) => void;
+  onSelectUsername?: () => void;
 };
 
 /**
  * Email input that switches between a free text email and an alias email (which shows a domain picker element).
  */
-const EmailDomainField: React.FC<EmailDomainFieldProps> = ({ id, value, onChange, domains, error = null, required = false, onRemove, defaultToEmailMode = false, onGenerateAlias }) => {
+const EmailDomainField: React.FC<EmailDomainFieldProps> = ({ id, value, onChange, domains, error = null, required = false, onRemove, defaultToEmailMode = false, onGenerateAlias, onSelectUsername }) => {
   const { t } = useTranslation();
   const publicDomains = domains.publicEmailDomains;
   const hiddenPrivateDomains = domains.hiddenPrivateEmailDomains;
@@ -166,16 +168,28 @@ const EmailDomainField: React.FC<EmailDomainFieldProps> = ({ id, value, onChange
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center">
-            <div className="flex items-center">
-              <button type="button" disabled={isCustomDomain} className={isCustomDomain ? 'text-sm font-medium text-primary-600 dark:text-primary-400' : 'text-sm font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer transition-colors'} onClick={toggleToEmailMode}>
-                {t('common.email')}
-              </button>
-              <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
-              <button type="button" disabled={!isCustomDomain} className={!isCustomDomain ? 'text-sm font-medium text-primary-600 dark:text-primary-400' : 'text-sm font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer transition-colors'} onClick={toggleToAliasMode}>
-                {t('common.alias')}
-              </button>
-              {required && <span className="text-red-500 ml-1">*</span>}
-            </div>
+            {onSelectUsername ? (
+              <LoginIdentifierSwitcher active={isCustomDomain ? 'email' : 'alias'} onSelect={mode => {
+                if (mode === 'username') {
+                  onSelectUsername();
+                } else if (mode === 'email') {
+                  toggleToEmailMode();
+                } else {
+                  toggleToAliasMode();
+                }
+              }} />
+            ) : (
+              <div className="flex items-center">
+                <button type="button" disabled={isCustomDomain} className={isCustomDomain ? 'text-sm font-medium text-primary-600 dark:text-primary-400' : 'text-sm font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer transition-colors'} onClick={toggleToEmailMode}>
+                  {t('common.email')}
+                </button>
+                <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
+                <button type="button" disabled={!isCustomDomain} className={!isCustomDomain ? 'text-sm font-medium text-primary-600 dark:text-primary-400' : 'text-sm font-medium text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer transition-colors'} onClick={toggleToAliasMode}>
+                  {t('common.alias')}
+                </button>
+                {required && <span className="text-red-500 ml-1">*</span>}
+              </div>
+            )}
           </div>
           {onRemove && (
             <button type="button" onClick={onRemove} className="w-5 h-5 flex items-center justify-center text-gray-300 hover:text-red-400 dark:text-gray-500 dark:hover:text-red-400 transition-colors" title={t('common.delete')}>

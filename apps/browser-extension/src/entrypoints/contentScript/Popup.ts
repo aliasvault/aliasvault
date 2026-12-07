@@ -20,6 +20,7 @@ import { completeConditionalWithPasskey, getConditionalPasskeyOptions, hasPendin
 import { placeUiForInput } from './TopLayer';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
 
 /**
  * The input element the autofill popup was most recently shown for. Used as a fallback fill
@@ -1286,6 +1287,26 @@ function createSearchInput(placeholder: string): HTMLInputElement {
 }
 
 /**
+ * The login field the page asks for around the input: the clicked username or email field, else the one of the two its form has.
+ * Undefined when the form has both or neither.
+ */
+function expectedLoginIdentifier(input: HTMLInputElement): LoginIdentifier | undefined {
+  const detector = new LoginFormDetector(document, input);
+  const clickedField = detector.getClickedField();
+  if (clickedField === 'usernameField') {
+    return 'username';
+  }
+  if (clickedField === 'emailField' || clickedField === 'emailConfirmField') {
+    return 'email';
+  }
+  const form = detector.getForm();
+  if (form?.usernameField && !form.emailField) {
+    return 'username';
+  }
+  return form?.emailField && !form.usernameField ? 'email' : undefined;
+}
+
+/**
  * Create the "New" button of an autofill popup, which opens the create-item window. The item created there is filled back
  * into the form of `input` on save.
  * @param itemType - The type the window starts with, or a function that picks it at the time of the click.
@@ -1326,6 +1347,7 @@ function createNewItemButton(input: HTMLInputElement, rootContainer: HTMLElement
       itemTitle: serviceInfo?.suggestedNames[0] || '',
       currentUrl: serviceInfo?.currentUrl,
       itemType: type,
+      loginIdentifier: type === ItemTypes.Login ? expectedLoginIdentifier(input) : undefined,
       elementIdentifier: input.id,
       left: position?.left,
       top: position?.top

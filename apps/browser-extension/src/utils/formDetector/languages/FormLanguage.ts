@@ -50,8 +50,10 @@ export type IdentityFormWords = {
   genderOptions: GenderOptionPatterns;
   /** The words of each address and contact field. */
   fields: Record<IdentityFieldKey, FieldWords>;
-  /** Words that mark a field as something an identity never fills, such as a username or a discount code. */
+  /** Words that mark a field as something an identity never fills, such as a discount code. */
   exclusions: string[];
+  /** Words of a username field, which an identity never fills unless it is an email input (some checkouts name their email field "username"). */
+  usernameExclusions: string[];
   /** Words that mark a field with "mail" in its name as no email field, such as a mailing address. */
   emailExclusions: string[];
 };

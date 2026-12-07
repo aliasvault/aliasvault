@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import LoginIdentifierSwitcher from '@/entrypoints/popup/components/Forms/LoginIdentifierSwitcher';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 /**
@@ -51,6 +52,10 @@ type EmailDomainFieldProps = {
    * Callback when the email/alias mode changes. Required when using controlled mode (isEmailMode prop).
    */
   onEmailModeChange?: (isEmailMode: boolean) => void;
+  /**
+   * When set, the label row is the "Username / Email / Alias" switcher, and picking Username calls this.
+   */
+  onSelectUsername?: () => void;
 }
 
 /**
@@ -67,7 +72,8 @@ const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
   onRemove,
   onGenerateAlias,
   isEmailMode,
-  onEmailModeChange
+  onEmailModeChange,
+  onSelectUsername
 }) => {
   const { t } = useTranslation();
   const { publicEmailDomains, privateEmailDomains, hiddenPrivateEmailDomains } = domains;
@@ -334,32 +340,44 @@ const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center">
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={isCustomDomain ? undefined : toggleCustomDomain}
-              className={`text-sm font-medium transition-colors ${
-                isCustomDomain
-                  ? 'text-primary-600 dark:text-primary-400'
-                  : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer'
-              }`}
-            >
-              {t('common.email')}
-            </button>
-            <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
-            <button
-              type="button"
-              onClick={!isCustomDomain ? undefined : handleGenerateAliasClick}
-              className={`text-sm font-medium transition-colors ${
-                !isCustomDomain
-                  ? 'text-primary-600 dark:text-primary-400'
-                  : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer'
-              }`}
-            >
-              {t('common.alias')}
-            </button>
-            {required && <span className="text-red-500 ml-1">*</span>}
-          </div>
+          {onSelectUsername ? (
+            <LoginIdentifierSwitcher active={isCustomDomain ? 'email' : 'alias'} onSelect={(mode) => {
+              if (mode === 'username') {
+                onSelectUsername();
+              } else if (mode === 'email') {
+                toggleCustomDomain();
+              } else {
+                handleGenerateAliasClick();
+              }
+            }} />
+          ) : (
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={isCustomDomain ? undefined : toggleCustomDomain}
+                className={`text-sm font-medium transition-colors ${
+                  isCustomDomain
+                    ? 'text-primary-600 dark:text-primary-400'
+                    : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer'
+                }`}
+              >
+                {t('common.email')}
+              </button>
+              <span className="mx-2 text-gray-400 dark:text-gray-500">/</span>
+              <button
+                type="button"
+                onClick={!isCustomDomain ? undefined : handleGenerateAliasClick}
+                className={`text-sm font-medium transition-colors ${
+                  !isCustomDomain
+                    ? 'text-primary-600 dark:text-primary-400'
+                    : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer'
+                }`}
+              >
+                {t('common.alias')}
+              </button>
+              {required && <span className="text-red-500 ml-1">*</span>}
+            </div>
+          )}
         </div>
         {onRemove && (
           <button
