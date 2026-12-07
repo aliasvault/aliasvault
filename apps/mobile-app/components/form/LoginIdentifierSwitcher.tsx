@@ -18,7 +18,7 @@ const MODES: { mode: LoginIdentifierMode; labelKey: 'common.username' | 'common.
 ];
 
 /**
- * The "Username / Email / Alias" label row of a new login's identifier field, which picks the field the login is known by.
+ * The "Username / Email / Alias" label row of a login's one identifier field, which picks the field the login is known by.
  */
 export const LoginIdentifierSwitcher: React.FC<LoginIdentifierSwitcherProps> = ({ active, onSelect }) => {
   const { t } = useTranslation();

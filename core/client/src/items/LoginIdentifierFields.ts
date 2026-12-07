@@ -3,9 +3,9 @@ import { FieldKey, ItemTypes } from '@aliasvault/models/vault';
 import type { ItemType } from '@aliasvault/models/vault';
 
 /*
- * A login is usually known by a username or by an email. A new login shows one of the two under a "Username / Email / Alias"
- * switcher (Email and Alias are the two modes of the email field); an existing login shows the fields it has as plain fields.
- * Either way the "+" menu in the section header adds the missing one, after which both show as plain fields.
+ * A login is usually known by a username or by an email. A login with one of the two, new or existing, shows it under a
+ * "Username / Email / Alias" switcher (Email and Alias are the two modes of the email field). The "+" menu in the section header
+ * adds the missing one, after which both show as plain fields.
  */
 
 /**
@@ -19,16 +19,15 @@ export type LoginIdentifier = 'username' | 'email';
 export type LoginIdentifierMode = 'username' | 'email' | 'alias';
 
 /**
- * The identifier fields of a login form: the one that shows, whether both show, and whether the form uses the switcher (new items).
+ * The identifier fields of a login form: the one that shows under the switcher, and whether both show instead.
  */
 export type LoginIdentifierState = {
   primary: LoginIdentifier;
   both: boolean;
-  switcher: boolean;
 };
 
 /** The state of a new login: the username under the switcher. */
-export const DEFAULT_LOGIN_IDENTIFIERS: LoginIdentifierState = { primary: 'username', both: false, switcher: true };
+export const DEFAULT_LOGIN_IDENTIFIERS: LoginIdentifierState = { primary: 'username', both: false };
 
 /**
  * The field key of an identifier.
@@ -46,19 +45,28 @@ export function isLoginIdentifierField(itemType: ItemType, fieldKey: string): bo
 
 /**
  * The state a login form opens with: both fields when both have a value, the email when only it has one, else the username.
- * @param isNew - Whether the item is new, which gives it the switcher.
  */
-export function initialLoginIdentifiers(username: string, email: string, isNew: boolean): LoginIdentifierState {
+export function initialLoginIdentifiers(username: string, email: string): LoginIdentifierState {
   const hasUsername = username.trim() !== '';
   const hasEmail = email.trim() !== '';
-  return { primary: hasEmail && !hasUsername ? 'email' : 'username', both: hasUsername && hasEmail, switcher: isNew };
+  return { primary: hasEmail && !hasUsername ? 'email' : 'username', both: hasUsername && hasEmail };
 }
 
 /**
- * Whether a login's username or email field is on the form; null for other fields and item types, which the form decides itself.
+ * How a login's username or email field shows: on the form, with the switcher as its label, and with a remove button.
  */
-export function isLoginIdentifierShown(itemType: ItemType, fieldKey: string, state: LoginIdentifierState): boolean | null {
-  return isLoginIdentifierField(itemType, fieldKey) ? state.both || fieldKeyOf(state.primary) === fieldKey : null;
+export type LoginIdentifierFieldView = { shown: boolean; switcher: boolean; removable: boolean };
+
+/**
+ * How a login's username or email field shows: the one under the switcher, or both as plain fields with the second one
+ * removable. Null for other fields and item types, which the form decides itself.
+ */
+export function loginIdentifierField(itemType: ItemType, fieldKey: string, state: LoginIdentifierState): LoginIdentifierFieldView | null {
+  if (!isLoginIdentifierField(itemType, fieldKey)) {
+    return null;
+  }
+  const isPrimary = fieldKeyOf(state.primary) === fieldKey;
+  return { shown: state.both || isPrimary, switcher: !state.both && isPrimary, removable: state.both && !isPrimary };
 }
 
 /**
@@ -69,17 +77,20 @@ export function addableLoginIdentifier(itemType: ItemType, state: LoginIdentifie
 }
 
 /**
- * Whether the field carries the switcher: the one identifier field of a new login.
+ * The username and email after a switcher pick of `mode`: the value that shows moves to the picked field, so a pick drops
+ * nothing the user typed or saved. Alias starts empty, as the form then generates an address.
  */
-export function showsLoginIdentifierSwitcher(itemType: ItemType, fieldKey: string, state: LoginIdentifierState): boolean {
-  return isLoginIdentifierField(itemType, fieldKey) && state.switcher && !state.both && fieldKeyOf(state.primary) === fieldKey;
-}
-
-/**
- * Whether a login's identifier field can be removed (the second one, next to the other); null for other fields and item types.
- */
-export function isLoginIdentifierRemovable(itemType: ItemType, fieldKey: string, state: LoginIdentifierState): boolean | null {
-  return isLoginIdentifierField(itemType, fieldKey) ? state.both && fieldKeyOf(state.primary) !== fieldKey : null;
+export function switchedLoginIdentifierValues(
+  state: LoginIdentifierState,
+  mode: LoginIdentifierMode,
+  username: string,
+  email: string,
+): { username: string; email: string } {
+  const shown = state.primary === 'username' ? username : email;
+  if (mode === 'alias') {
+    return { username: '', email: '' };
+  }
+  return mode === 'username' ? { username: shown, email: '' } : { username: '', email: shown };
 }
 
 /**

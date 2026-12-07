@@ -266,7 +266,7 @@ export class ItemRepository extends BaseRepository {
   }
 
   /**
-   * The distinct emails of the identities, most used identity first, to suggest for the email of a new login.
+   * The distinct emails of the identities, most used identity first, to suggest for the email of a login.
    * @param limit - The maximum number of emails
    * @returns The emails, compared case-insensitively
    */
