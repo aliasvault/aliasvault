@@ -1,7 +1,7 @@
 /**
  * The frame an autofill message for an item that is not tied to a website (card, identity) came from, as reported by the browser.
  */
-export type AutofillFrameSender = {
+export type FrameSender = {
   tabId?: number;
   frameId: number;
   frameUrl: string | null;

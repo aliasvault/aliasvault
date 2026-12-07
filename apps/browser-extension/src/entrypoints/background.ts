@@ -6,7 +6,6 @@ import '@/platform/ClientServices';
 
 import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
 import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt } from '@/entrypoints/background/AutofillCardHandler';
-import type { AutofillFrameSender } from '@/entrypoints/background/AutofillFrameSender';
 import { handleGetIdentityFill, handleGetIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
 import { handleGetAutofillConfirmation, handleResolveAutofillConfirmation } from '@/entrypoints/background/AutofillLoginConfirmHandler';
 import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
@@ -14,6 +13,7 @@ import { handleResetAutoLockTimer, handlePopupHeartbeat, handleSetAutoLockTimeou
 import { handleClipboardCopied, handleSetClipboardClearTimeout, handleGetClipboardCountdownState } from '@/entrypoints/background/ClipboardClearHandler';
 import { handleDisableAutofillForSite, handleDismissVaultLockedPopup, handleGetContentSettings, handleGetLanguage, restrictContentScriptStorage } from '@/entrypoints/background/ContentSettingsHandler';
 import { setupContextMenus } from '@/entrypoints/background/ContextMenu';
+import type { FrameSender } from '@/entrypoints/background/FrameSender';
 import { handleDismissPendingLogin, handleGetPendingLoginPrompt, handleReportLoginFormState, handleSavePendingLogin, handleStageLoginCapture, type LoginCaptureSender } from '@/entrypoints/background/LoginCaptureHandler';
 import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, handleToggleContextMenu } from '@/entrypoints/background/PopupMessageHandler';
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
@@ -161,7 +161,7 @@ function getAutofillSender(sender: { url?: string; frameId?: number; tab?: { id?
 /**
  * Tab, frame and URLs of a card or identity fill message, from the browser-supplied sender.
  */
-function getAutofillFrameSender(sender: { url?: string; frameId?: number; tab?: { id?: number; url?: string } }): AutofillFrameSender {
+function getFrameSender(sender: { url?: string; frameId?: number; tab?: { id?: number; url?: string } }): FrameSender {
   return { tabId: sender.tab?.id, frameId: sender.frameId ?? 0, frameUrl: getAutofillSender(sender).pageUrl, tabUrl: sender.tab?.url ?? null };
 }
 
@@ -386,15 +386,15 @@ export default defineBackground({
     onExtensionPageMessage('AUTOFILL_LOGIN_RESOLVE_CONFIRMATION', ({ data }) => handleResolveAutofillConfirmation(data));
 
     // Card autofill: the page asks, the user picks the card in an extension window
-    onMessage('AUTOFILL_CARD_REQUEST', ({ sender }) => handleRequestCardFill(getAutofillFrameSender(sender)));
-    onMessage('AUTOFILL_CARD_GET_APPROVED', ({ sender }) => handleGetApprovedCardFill(getAutofillFrameSender(sender)));
+    onMessage('AUTOFILL_CARD_REQUEST', ({ sender }) => handleRequestCardFill(getFrameSender(sender)));
+    onMessage('AUTOFILL_CARD_GET_APPROVED', ({ sender }) => handleGetApprovedCardFill(getFrameSender(sender)));
     onExtensionPageMessage('AUTOFILL_CARD_GET_PROMPT', ({ data }) => handleGetCardFillPrompt(data));
     onExtensionPageMessage('AUTOFILL_CARD_RESOLVE_PROMPT', ({ data }) => handleResolveCardFillPrompt(data));
     browser.tabs.onRemoved.addListener(clearApprovedCardFill);
 
     // Identity autofill: the in-page popup lists the identities, the picked one is handed to the asking frame
     onMessage('AUTOFILL_IDENTITY_GET_ITEMS', () => handleGetIdentityItems());
-    onMessage('AUTOFILL_IDENTITY_GET_FILL', ({ data, sender }) => handleGetIdentityFill(data, getAutofillFrameSender(sender)));
+    onMessage('AUTOFILL_IDENTITY_GET_FILL', ({ data, sender }) => handleGetIdentityFill(data, getFrameSender(sender)));
 
     // Record item usage (last used + counts) into the Stats data bucket; autofill from content scripts is recorded by the background
     onExtensionPageMessage('VAULT_RECORD_ITEM_USAGE', ({ data }) => handleRecordItemUsage(data));
