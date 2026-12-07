@@ -43,11 +43,11 @@
       "headerNameInvalid": "Kein gültiger HTTP-Header-Name.",
       "headerNameReserved": "AliasVault sendet diesen HTTP-Header bereits.",
       "headerValue": "Header-Wert",
-      "selfHosted": "Selbstgehostet",
+      "selfHosted": "Selbst gehostet",
       "version": "Version: {{version}}"
     },
     "notFound": {
-      "goHome": "Zum Start zurück gehen",
+      "goHome": "Zum Start zurückgehen",
       "message": "Diese Seite wurde verschoben oder gelöscht.",
       "title": "Seite konnte nicht gefunden werden"
     },
@@ -379,7 +379,7 @@
     "yes": "Ja"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Autofill Karte",
     "autofillConfirm": {
       "description": "Fülle diesen Login nur aus, wenn Du ihn selbst ausgewählt hast und dieser Website vertraust.",
       "fillOn": "Du bist dabei, einen Login auf {{host}} auszufüllen.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill Benutzername/Passwort",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Wähle die Karte aus, mit deren Daten Du {{host}} ausfüllen möchtest.",
+      "frameNotice": "Das Zahlungsformular auf dieser Seite wird von {{host}} bereitgestellt.",
+      "warning": "Fahre nur fort, wenn Du den Vorgang selbst gestartet hast und dieser Website vertraust."
     },
     "dismissPopup": "Popup schließen",
     "generateRandomPassword": "Zufälliges Passwort erzeugen (wird in die Zwischenablage kopiert)",
@@ -616,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Neue Karte hinzufügen",
+      "description": "Eine Kredit- oder Debitkarte mit Nummer, Ablaufdatum und Sicherheitscode.",
+      "title": "Karte"
     },
     "deleteCustomField": "Benutzerdefiniertes Feld löschen",
     "editCustomField": "Benutzerdefiniertes Feld bearbeiten",
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Löschen der Zwischenablage im Hintergrund aktivieren",
     "blockScreenshots": "Bildschirmfotos unterbinden",
     "blockScreenshotsDescription": "Blockiert Screenshots und Bildschirmaufzeichnungen der App.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Karten-Autofill",
+    "cardAutofillDescription": "Zeige das Autofill-Popup wenn Karten-Felder erkannt wurden",
     "clearAllDisabledSites": "List der deaktivierten Webseiten leeren",
     "clipboardClear": "Zwischenablage leeren",
     "clipboardClear10Seconds": "Nach 10 Sekunden löschen",
@@ -1525,7 +1525,7 @@
       },
       "description": "Verwalte Deine Sicherheitseinstellungen für Dein Konto und den Tresor.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Gebe einen Code aus Deiner Authentifizierungs-App oder einen Deiner Wiederherstellungscodes ein, den Du noch nicht verwendet hast.",
         "confirmDisableButton": "Bitte bestätige die Deaktivierung der Zwei-Faktor-Authentifizierung",
         "failedToDisable2Fa": "Deaktivierung der Zwei-Faktor-Authentifizierung fehlgeschlagen.",
         "pageDescription": "Durch das Deaktivieren der Zwei-Faktor-Authentifizierung kannst Du Dich ausschließlich mit Deinem Passwort anmelden.",
