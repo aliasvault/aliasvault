@@ -16,6 +16,9 @@ export type GenderChoice = {
 /** Option texts with more words than this are a sentence, not a gender. */
 const MAX_OPTION_WORDS = 3;
 
+/** A choice with more options than this is a list such as countries, whose codes "MR" and "MW" read as titles. */
+const MAX_CHOICE_OPTIONS = 20;
+
 /**
  * An option text as the gender words are compared: lower case, single spaces and no full stop at the end ("Mr." is "mr").
  */
@@ -42,9 +45,12 @@ function optionTextGender(text: string): Gender | null {
 
 /**
  * The option that stands for each gender, by the first of its texts that names one, or null when there is no male and female
- * option: then the options are no gender or title choice.
+ * option or too many options: then the options are no gender or title choice.
  */
 export function genderOptions(options: [HTMLElement, (string | null | undefined)[]][]): GenderChoice['options'] | null {
+  if (options.length > MAX_CHOICE_OPTIONS) {
+    return null;
+  }
   const byGender: GenderChoice['options'] = {};
   for (const [element, texts] of options) {
     const gender = texts.filter((text): text is string => !!text).map(optionTextGender).find(found => found !== null);
