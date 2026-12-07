@@ -354,7 +354,7 @@ export default defineBackground({
 
     onMessage('POPUP_OPEN', () => handleOpenPopup());
     onMessage('POPUP_OPEN_WITH_ITEM', ({ data }) => handlePopupWithItem(data));
-    onMessage('POPUP_OPEN_CREATE_CREDENTIAL', ({ data, sender }) => handleOpenPopupCreateCredential(data, sender));
+    onMessage('POPUP_OPEN_CREATE_CREDENTIAL', ({ data, sender }) => handleOpenPopupCreateCredential(data, sender, getAutofillSender(sender).pageUrl));
     onExtensionPageMessage('CONTEXT_MENU_TOGGLE', ({ data }) => handleToggleContextMenu(data));
 
     onExtensionPageMessage('POPUP_PERSIST_FORM_VALUES', ({ data }) => handlePersistFormValues(data));

@@ -35,6 +35,8 @@ export const StorageKeys = {
   RECENTLY_SELECTED_ITEM: 'session:aliasvault_recently_selected_item',
   /** Logins captured on a page that wait for the save prompt, keyed by tab id. */
   PENDING_LOGIN_CAPTURES: 'session:pendingLoginCaptures',
+  /** The identity most recently filled into a page, which prefills a new login on the same website. */
+  RECENT_IDENTITY_FILL: 'session:aliasvault_recent_identity_fill',
 
   /*
    * -- App preferences --
@@ -132,6 +134,7 @@ export const VAULT_LOCK_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.PERSISTED_FORM_VALUES,
   StorageKeys.RECENTLY_SELECTED_ITEM,
   StorageKeys.PENDING_LOGIN_CAPTURES,
+  StorageKeys.RECENT_IDENTITY_FILL,
 ];
 
 /** Session keys cleared on logout. */
