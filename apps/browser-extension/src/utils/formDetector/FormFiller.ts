@@ -1,8 +1,14 @@
+import { splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
+
 import { logFailure } from '@/utils/Diagnostics';
 import { CombinedDateOptionPatterns } from '@/utils/formDetector/FieldPatterns';
 import { type FormFields } from '@/utils/formDetector/FormFields';
+import { type BirthdateFields } from '@/utils/formDetector/shared/BirthdateFields';
+import { type GenderChoice } from '@/utils/formDetector/shared/GenderFields';
 import { ClickValidator } from '@/utils/security/ClickValidator';
 import { isFieldUnobstructed } from '@/utils/security/FieldObstruction';
+
+import type { Gender } from '@aliasvault/models/identity';
 
 /**
  * The texts a month select may use for `month` (1 to 12): its number with and without a leading zero, and its full and
@@ -30,6 +36,19 @@ function findSelectOption(select: HTMLSelectElement, wanted: string[]): HTMLOpti
 
   const options = Array.from(select.options);
   return options.find((option) => matches(option.text)) ?? options.find((option) => matches(option.value));
+}
+
+/**
+ * Click a page element the way a user does, with the pointer and mouse events before the click that custom controls listen to.
+ */
+function clickElement(element: HTMLElement): void {
+  const view = element.ownerDocument.defaultView;
+  if (view) {
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
+      element.dispatchEvent(new view.MouseEvent(type, { bubbles: true, cancelable: true, view }));
+    }
+  }
+  element.click();
 }
 
 /**
@@ -197,6 +216,74 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
      * This handles standard HTML input/select/textarea elements.
      */
     element.value = value;
+  }
+
+  /**
+   * Pick the option of the gender or title choice that stands for the gender, or write the gender into its text field. A gender
+   * without such an option picks nothing.
+   */
+  protected fillGender(choice: GenderChoice, gender: Gender | undefined): void {
+    if (!gender) {
+      return;
+    }
+    if (choice.kind === 'text') {
+      this.fillSelectOrInput(choice.control as HTMLInputElement, gender);
+      return;
+    }
+
+    const option = choice.options[gender];
+    if (!option) {
+      return;
+    }
+    switch (choice.kind) {
+      case 'select': {
+        const select = choice.control as HTMLSelectElement;
+        select.value = (option as HTMLOptionElement).value;
+        this.triggerInputEvents(select);
+        break;
+      }
+      case 'radio':
+        (option as HTMLInputElement).checked = true;
+        this.triggerInputEvents(option as HTMLInputElement);
+        break;
+      case 'customRadio':
+        clickElement(option);
+        break;
+      case 'listbox':
+        // A custom dropdown takes a pick the way a user makes it: open it, then click the option.
+        if (choice.control.getAttribute('aria-expanded') !== 'true') {
+          clickElement(choice.control);
+        }
+        clickElement(option);
+        break;
+    }
+  }
+
+  /**
+   * Fill the birthdate fields with an ISO date ("1990-02-01"): the single field in its format, else the day, month and year fields.
+   */
+  protected fillBirthdate(fields: BirthdateFields, isoDate: string | undefined): void {
+    // The date is split as text: new Date() gives the day before in some time zones.
+    const { year, month, day } = splitIsoDate(isoDate);
+    if (!year || !month || !day) {
+      return;
+    }
+
+    const dayText = day.padStart(2, '0');
+    const monthText = month.padStart(2, '0');
+    if (fields.single) {
+      this.fillSelectOrInput(fields.single, fields.format.replace('yyyy', year).replace('mm', monthText).replace('dd', dayText));
+      return;
+    }
+    if (fields.day) {
+      this.fillSelectOrInput(fields.day, dayText, [dayText, Number(day).toString()]);
+    }
+    if (fields.month) {
+      this.fillSelectOrInput(fields.month, monthText, monthOptionTexts(Number(month)));
+    }
+    if (fields.year) {
+      this.fillSelectOrInput(fields.year, year);
+    }
   }
 
   /**

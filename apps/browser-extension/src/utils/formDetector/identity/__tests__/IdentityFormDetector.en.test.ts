@@ -73,7 +73,7 @@ describe('IdentityFormDetector English tests', () => {
   });
 
   describe('A first name field named only by its label', () => {
-    // The bare word "name" in another field (here the middle name) must not win the first name over the label "Voornaam".
+    // The bare word "name" in another field (here the middle name) must not win the first name over its label ("First name" in Dutch).
     it('should still be a name field an alias fills', () => {
       const { document } = new JSDOM(`<form>
         <label for="f1">Voornaam</label><input id="f1" name="field1" type="text">

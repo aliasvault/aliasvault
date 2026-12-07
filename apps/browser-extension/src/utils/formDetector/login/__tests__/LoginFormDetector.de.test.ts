@@ -13,7 +13,7 @@ describe('LoginFormDetector German tests', () => {
     const htmlFile = 'de-login-form1.html';
 
     /*
-     * The visible label "Benutzername:" sits at the wrapper level with
+     * The visible label ("Username:" in German) sits at the wrapper level with
      * for="username" while the actual input id is "input-17". The label that
      * does match (for="input-17") is nested deeper but contains only empty
      * <slot> elements. Detection must look past the empty nested label to

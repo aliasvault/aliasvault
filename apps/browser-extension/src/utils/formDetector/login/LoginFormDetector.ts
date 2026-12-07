@@ -1,9 +1,8 @@
 import { devLog } from "@/utils/devLogger/DevLogger";
 import { describeElement, getLabelForText } from "@/utils/formDetector/FieldDescription";
-import { CombinedDateLetters, includeTerms } from "@/utils/formDetector/FieldPatterns";
+import { includeTerms } from "@/utils/formDetector/FieldPatterns";
 import { FormDetector } from "@/utils/formDetector/FormDetector";
 import { DetectedFieldType } from "@/utils/formDetector/FormFields";
-import { CombinedGenderOptionPatterns } from "@/utils/formDetector/identity/IdentityFieldPatterns";
 import { TotpFormDetector } from "@/utils/formDetector/totp/TotpFormDetector";
 
 import { CombinedLoginContainerHints, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
@@ -12,42 +11,8 @@ import { type LoginFormFields } from "./LoginFormFields";
 /** Elements whose id or class marks them as the container of a login form. */
 const LOGIN_CONTAINER_SELECTOR = CombinedLoginContainerHints.flatMap(hint => [`[id*="${hint}"]`, `[class*="${hint}"]`]).join(', ');
 
-/** Radio buttons whose name marks them as a gender choice. */
-const GENDER_RADIO_SELECTOR = includeTerms(CombinedLoginFieldPatterns.gender).map(term => `input[type="radio"][name*="${term}"]`).join(', ');
-
 /** The name fields of a registration form, which only an alias fills. */
 export const LOGIN_NAME_FIELDS: (keyof LoginFormFields)[] = ['fullNameField', 'firstNameField', 'lastNameField'];
-
-/** The format a birthdate field without a format hint gets. */
-const DEFAULT_DATE_FORMAT = 'yyyy-mm-dd';
-
-const { day: DAY, month: MONTH, year: YEAR } = CombinedDateLetters;
-
-/** Date format hints ("dd-mm-yyyy", "tt.mm.jjjj") with the order of the date parts they stand for; the hint's separator is kept. */
-const DATE_FORMAT_HINTS: [RegExp, string[]][] = [
-  [new RegExp(`[${DAY}]{2}([-/.])[${MONTH}]{2}[-/.][${YEAR}]{2}`), ['dd', 'mm', 'yyyy']],
-  [new RegExp(`[${MONTH}]{2}([-/.])[${DAY}]{2}[-/.][${YEAR}]{2}`), ['mm', 'dd', 'yyyy']],
-  [new RegExp(`[${YEAR}]{2}([-/.])[${MONTH}]{2}[-/.][${DAY}]{2}`), ['yyyy', 'mm', 'dd']],
-];
-
-/** Shorter date format hints, for a placeholder that only shows day and month. */
-const DATE_PLACEHOLDER_HINTS: [RegExp, string[]][] = [
-  [new RegExp(`[${DAY}]{2}([-/.])[${MONTH}]{2}`), ['dd', 'mm', 'yyyy']],
-  [new RegExp(`[${MONTH}]{2}([-/.])[${DAY}]{2}`), ['mm', 'dd', 'yyyy']],
-];
-
-/**
- * The date format ("dd.mm.yyyy") of the first hint found in the text, or null without one.
- */
-function matchDateFormat(text: string, hints: [RegExp, string[]][]): string | null {
-  for (const [regex, parts] of hints) {
-    const match = regex.exec(text);
-    if (match) {
-      return parts.join(match[1]);
-    }
-  }
-  return null;
-}
 
 /**
  * Detects login and registration forms: the credential fields and the alias identity fields. The 2FA code field of a login
@@ -120,7 +85,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
 
     /*
      * Filter out fields that are more likely to be username fields.
-     * Some forms have labels like "Username / Email" or "Gebruikersnaam / e-mailadres"
+     * Some forms have labels like "Username / Email" (or the same in another language)
      * which can match both patterns. We need to check if the label contains BOTH
      * username and email keywords to determine if this is a dual-purpose field.
      */
@@ -175,103 +140,6 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     return {
       primary: primaryEmail,
       confirm: confirmEmail
-    };
-  }
-
-  /**
-   * Find the birthdate fields in the form.
-   */
-  private findBirthdateFields(form: HTMLElement | null, excludeElements: HTMLInputElement[] = []): LoginFormFields['birthdateField'] {
-    // First try to find a single date input
-    const singleDateField = this.findInputField(form, CombinedLoginFieldPatterns.birthdate, ['date', 'text'], excludeElements);
-    if (singleDateField) {
-      const format = form ? this.detectDateFormat(singleDateField) : DEFAULT_DATE_FORMAT;
-      return { single: singleDateField, format, day: null, month: null, year: null };
-    }
-
-    // Look for separate day/month/year fields
-    const dayField = this.findInputField(form, CombinedLoginFieldPatterns.birthDateDay, ['text', 'number', 'select'], excludeElements);
-    const monthField = this.findInputField(form, CombinedLoginFieldPatterns.birthDateMonth, ['text', 'number', 'select'], excludeElements);
-    const yearField = this.findInputField(form, CombinedLoginFieldPatterns.birthDateYear, ['text', 'number', 'select'], excludeElements);
-
-    return { single: null, format: DEFAULT_DATE_FORMAT, day: dayField, month: monthField, year: yearField };
-  }
-
-  /**
-   * The format of a single date field, from the format hint in the text around it or else in its placeholder.
-   */
-  private detectDateFormat(field: HTMLInputElement): string {
-    const container = field.closest('div');
-    if (!container) {
-      return DEFAULT_DATE_FORMAT;
-    }
-
-    const elements = [...Array.from(container.getElementsByTagName('label')), ...Array.from(container.getElementsByTagName('span')), container];
-    const text = elements.map(element => element.textContent ?? '').join(' ').toLowerCase().replace(/[\s\u00A0]/g, '');
-    const placeholder = field.placeholder.toLowerCase().replace(/\s/g, '');
-    return matchDateFormat(text, DATE_FORMAT_HINTS) ?? matchDateFormat(placeholder, DATE_PLACEHOLDER_HINTS) ?? DEFAULT_DATE_FORMAT;
-  }
-
-  /**
-   * Find the gender field in the form.
-   */
-  private findGenderField(form: HTMLElement | null, excludeElements: HTMLInputElement[] = []): LoginFormFields['genderField'] {
-    const genderField = this.findInputField(form, CombinedLoginFieldPatterns.gender, ['select'], excludeElements);
-
-    if (genderField?.tagName.toLowerCase() === 'select') {
-      return {
-        type: 'select',
-        field: genderField
-      };
-    }
-
-    // Try to find radio buttons
-    const radioButtons = form ? form.querySelectorAll<HTMLInputElement>(GENDER_RADIO_SELECTOR) : null;
-
-    if (radioButtons && radioButtons.length > 0) {
-      /**
-       * Find a radio button by patterns.
-       */
-      const findRadioByPatterns = (patterns: string[], isOther: boolean = false) : HTMLInputElement | null => {
-        return Array.from(radioButtons).find(radio => {
-          const attributes = [
-            radio.value,
-            radio.id,
-            radio.name,
-            radio.labels?.[0]?.textContent ?? ''
-          ].map(attr => attr?.toLowerCase() ?? '');
-
-          // For "other" patterns, skip if it matches male or female patterns
-          if (isOther && (
-            CombinedGenderOptionPatterns.male.some(pattern => attributes.some(attr => attr.includes(pattern))) ||
-            CombinedGenderOptionPatterns.female.some(pattern => attributes.some(attr => attr.includes(pattern)))
-          )) {
-            return false;
-          }
-
-          return patterns.some(pattern =>
-            attributes.some(attr => attr.includes(pattern))
-          );
-        }) ?? null;
-      };
-
-      return {
-        type: 'radio',
-        field: null, // Set to null since we're providing specific mappings
-        radioButtons: {
-          male: findRadioByPatterns(CombinedGenderOptionPatterns.male),
-          female: findRadioByPatterns(CombinedGenderOptionPatterns.female),
-          other: findRadioByPatterns(CombinedGenderOptionPatterns.other)
-        }
-      };
-    }
-
-    // Fall back to regular text input
-    const textField = this.findInputField(form, CombinedLoginFieldPatterns.gender, ['text'], excludeElements);
-
-    return {
-      type: 'text',
-      field: textField
     };
   }
 
@@ -379,11 +247,11 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     const isLikelyLoginForm = usernameField && passwordFields.primary && !emailFields.primary && !emailFields.confirm && !passwordFields.confirm;
     const firstNameField = isLikelyLoginForm ? null : this.claimField(wrapper, CombinedLoginFieldPatterns.firstName, ['text'], claimed);
 
-    const birthdateField = this.findBirthdateFields(wrapper, claimed);
+    const birthdateField = this.findBirthdateFields(wrapper, CombinedLoginFieldPatterns, claimed);
     claim(birthdateField.single, birthdateField.day, birthdateField.month, birthdateField.year);
 
-    const genderField = this.findGenderField(wrapper, claimed);
-    claim(genderField.field);
+    const genderField = this.findGenderChoice(wrapper, CombinedLoginFieldPatterns.gender, claimed);
+    claim(genderField?.kind === 'select' || genderField?.kind === 'text' ? genderField.control as HTMLInputElement : null);
 
     return {
       form: wrapper as HTMLFormElement,

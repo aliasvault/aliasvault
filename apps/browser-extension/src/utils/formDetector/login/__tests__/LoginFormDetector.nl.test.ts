@@ -1,10 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { Gender } from '@aliasvault/models/identity';
+import { JSDOM } from 'jsdom';
+import { describe, it, expect, vi } from 'vitest';
 
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 
 import { LoginFormDetector } from '../LoginFormDetector';
+import { LoginFormFiller } from '../LoginFormFiller';
 
-import { FormField, testField, testBirthdateFormat, createTestDom } from './TestUtils';
+import { FormField, testField, testBirthdateFormat, createTestDom, createMockCredential } from './TestUtils';
 
 describe('LoginFormDetector Dutch tests', () => {
   it('contains tests for Dutch form field detection', () => {
@@ -255,7 +258,7 @@ describe('LoginFormDetector Dutch tests', () => {
 
       const detectedFields = new LoginFormDetector(doc, usernameInput).getForm();
 
-      // The label "E-mailadres of gebruikersnaam" takes either value, so email or username detection both fill it.
+      // The label ("Email address or username" in Dutch) takes either value, so email or username detection both fill it.
       expect(detectedFields?.usernameField ?? detectedFields?.emailField).toBe(usernameInput);
       expect(detectedFields?.passwordField).toBe(passwordInput);
     });
@@ -274,6 +277,31 @@ describe('LoginFormDetector Dutch tests', () => {
       expect(detectedFields?.usernameField ?? detectedFields?.emailField).toBe(usernameInput);
       expect(detectedFields?.usernameField).not.toBe(popupHost);
       expect(detectedFields?.passwordField).toBe(passwordInput);
+    });
+  });
+
+  describe('A registration form with custom radio buttons for the salutation', () => {
+    // The buttons with role="radio" are what the user sees; the hidden native radios only carry the value.
+    it('should click the custom radio button of the alias gender', async () => {
+      const { document } = new JSDOM(`<form>
+        <div role="radiogroup" aria-label="Aanhef">
+          ${['FEMALE:Mevrouw', 'MALE:De heer'].map(option => option.split(':')).map(([value, label]) => `<button type="button" role="radio" aria-checked="false" value="${value}" id="${value}" title="${label}"></button><input type="radio" aria-hidden="true" tabindex="-1" style="position: absolute; opacity: 0" name="salutation" value="${value}"><label for="${value}">${label}</label>`).join('')}
+        </div>
+        <label for="email">E-mailadres</label><input type="email" id="email" name="email">
+        <label for="password">Wachtwoord</label><input type="password" id="password" name="password" autocomplete="new-password">
+      </form>`, { url: 'https://example.com/' }).window;
+      const clicked: string[] = [];
+      document.addEventListener('click', event => clicked.push((event.target as HTMLElement).id));
+
+      const form = new LoginFormDetector(document, document.getElementById('email') as HTMLElement).getForm();
+      expect(form?.genderField?.kind).toBe('customRadio');
+
+      // A gender stored in lower case is still the gender, not "other".
+      const credential = createMockCredential();
+      credential.Alias.Gender = 'female';
+      await new LoginFormFiller(form!, vi.fn()).fillFields(credential);
+      expect(clicked).toEqual(['FEMALE']);
+      expect(form?.genderField?.options[Gender.Male]?.id).toBe('MALE');
     });
   });
 });

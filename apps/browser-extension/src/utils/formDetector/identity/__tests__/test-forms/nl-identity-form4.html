@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Registreren</title>
+</head>
+<body>
+    <form class="grid gap-6">
+        <div role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+        <section class="grid gap-3">
+            <h2>Hoe mogen we je noemen?</h2>
+            <div>
+                <div role="radiogroup" aria-required="false" aria-orientation="horizontal" dir="ltr" class="flex flex-row flex-wrap gap-6" aria-label="Aanhef" tabindex="0">
+                    <div class="grid">
+                        <button type="button" role="radio" aria-checked="false" data-state="unchecked" value="FEMALE" class="peer size-8" title="Mevrouw" id="FEMALE" tabindex="0"></button>
+                        <input type="radio" aria-hidden="true" tabindex="-1" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 32px; height: 32px;" name="salutation" value="FEMALE">
+                        <label class="self-center" for="FEMALE">Mevrouw</label>
+                    </div>
+                    <div class="grid">
+                        <button type="button" role="radio" aria-checked="false" data-state="unchecked" value="MALE" class="peer size-8" title="De heer" id="MALE" tabindex="-1"></button>
+                        <input type="radio" aria-hidden="true" tabindex="-1" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 32px; height: 32px;" name="salutation" value="MALE">
+                        <label class="self-center" for="MALE">De heer</label>
+                    </div>
+                    <div class="grid">
+                        <button type="button" role="radio" aria-checked="false" data-state="unchecked" value="UNKNOWN" class="peer size-8" title="Liever geen van beiden" id="UNKNOWN" tabindex="-1"></button>
+                        <input type="radio" aria-hidden="true" tabindex="-1" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 32px; height: 32px;" name="salutation" value="UNKNOWN">
+                        <label class="self-center" for="UNKNOWN">Liever geen van beiden</label>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 grid gap-3">
+                <div class="flex w-full flex-col gap-1">
+                    <div class="group rounded-2 border-1 px-4">
+                        <div class="grid">
+                            <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_1sel6_" placeholder=" " autocomplete="name" tabindex="0" aria-labelledby="react-aria-_R_1sel6H1_" name="firstName" value="">
+                            <label class="col-2 row-1" for="react-aria-_R_1sel6_" id="react-aria-_R_1sel6H1_">Voornaam</label>
+                            <span class="col-3"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex w-full flex-col gap-1">
+                    <div class="group rounded-2 border-1 px-4">
+                        <div class="grid">
+                            <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_2sel6_" placeholder=" " tabindex="0" aria-labelledby="react-aria-_R_2sel6H1_" name="infix" value="">
+                            <label class="col-2 row-1" for="react-aria-_R_2sel6_" id="react-aria-_R_2sel6H1_">Tussenvoegsel</label>
+                            <span class="col-3"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex w-full flex-col gap-1">
+                    <div class="group rounded-2 border-1 px-4">
+                        <div class="grid">
+                            <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_3sel6_" placeholder=" " autocomplete="family-name" tabindex="0" aria-labelledby="react-aria-_R_3sel6H1_" name="lastName" value="">
+                            <label class="col-2 row-1" for="react-aria-_R_3sel6_" id="react-aria-_R_3sel6H1_">Achternaam</label>
+                            <span class="col-3"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <input aria-hidden="true" hidden readonly name="userLocation" value="NL">
+        <fieldset class="min-w-none">
+            <legend>Waar woon je?</legend>
+            <div>
+                <div dir="ltr" data-orientation="horizontal">
+                    <div role="tablist" aria-orientation="horizontal" aria-label="Selecteer je land" tabindex="0">
+                        <button type="button" role="tab" aria-selected="true" aria-controls="radix-_R_4ql6_-content-NL" data-state="active" id="radix-_R_4ql6_-trigger-NL" tabindex="-1"><div><span aria-label="NL"></span><div>Nederland</div></div></button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="radix-_R_4ql6_-content-BE" data-state="inactive" id="radix-_R_4ql6_-trigger-BE" tabindex="-1"><div><span aria-label="BE"></span><div>België</div></div></button>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="radix-_R_4ql6_-content-WORLD" data-state="inactive" id="radix-_R_4ql6_-trigger-WORLD" tabindex="-1"><div><span aria-label="GLOBE"></span><div>Wereld</div></div></button>
+                    </div>
+                    <div data-state="active" role="tabpanel" aria-labelledby="radix-_R_4ql6_-trigger-NL" id="radix-_R_4ql6_-content-NL" tabindex="0">
+                        <div class="mt-3 grid gap-3">
+                            <div class="flex w-full flex-col gap-1">
+                                <div class="group rounded-2 border-1 px-4">
+                                    <div class="grid">
+                                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_9cql6_" placeholder=" " autocomplete="postal-code" tabindex="0" aria-labelledby="react-aria-_R_9cql6H1_" name="NLpostalCode" value="">
+                                        <label class="col-2 row-1" for="react-aria-_R_9cql6_" id="react-aria-_R_9cql6H1_">Postcode</label>
+                                        <span class="col-3"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex w-full flex-col gap-1">
+                                <div class="group rounded-2 border-1 px-4">
+                                    <div class="grid">
+                                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_dcql6_" placeholder=" " tabindex="0" aria-labelledby="react-aria-_R_dcql6H1_" name="NLstreetNumber" value="">
+                                        <label class="col-2 row-1" for="react-aria-_R_dcql6_" id="react-aria-_R_dcql6H1_">Huisnummer</label>
+                                        <span class="col-3"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex w-full flex-col gap-1">
+                                <div class="group rounded-2 border-1 px-4">
+                                    <div class="grid">
+                                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_hcql6_" placeholder=" " disabled tabindex="0" aria-labelledby="react-aria-_R_hcql6H1_" name="NLstreet" value="">
+                                        <label class="col-2 row-1" for="react-aria-_R_hcql6_" id="react-aria-_R_hcql6H1_">Straatnaam</label>
+                                        <span class="col-3"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex w-full flex-col gap-1">
+                                <div class="group rounded-2 border-1 px-4">
+                                    <div class="grid">
+                                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_lcql6_" placeholder=" " disabled tabindex="0" aria-labelledby="react-aria-_R_lcql6H1_" name="NLcity" value="">
+                                        <label class="col-2 row-1" for="react-aria-_R_lcql6_" id="react-aria-_R_lcql6H1_">Plaats</label>
+                                        <span class="col-3"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-state="inactive" role="tabpanel" aria-labelledby="radix-_R_4ql6_-trigger-BE" hidden id="radix-_R_4ql6_-content-BE" tabindex="0"></div>
+                    <div data-state="inactive" role="tabpanel" aria-labelledby="radix-_R_4ql6_-trigger-WORLD" hidden id="radix-_R_4ql6_-content-WORLD" tabindex="0"></div>
+                </div>
+            </div>
+        </fieldset>
+        <section class="grid gap-3">
+            <h2>Nog wat informatie</h2>
+            <div class="flex w-full flex-col gap-1">
+                <div class="group rounded-2 border-1 px-4">
+                    <div class="grid">
+                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_4ul6_" placeholder=" " autocomplete="tel" tabindex="0" aria-labelledby="react-aria-_R_4ul6H1_" name="phone" value="">
+                        <label class="col-2 row-1" for="react-aria-_R_4ul6_" id="react-aria-_R_4ul6H1_">Telefoonnummer</label>
+                        <span class="col-3"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex w-full flex-col gap-1">
+                <div class="group rounded-2 border-1 px-4">
+                    <div class="grid">
+                        <input class="col-2 row-2 w-full" type="text" id="react-aria-_R_6ul6_" placeholder=" " autocomplete="bday" tabindex="0" aria-labelledby="react-aria-_R_6ul6H1_" name="birthday" value="">
+                        <label class="col-2 row-1" for="react-aria-_R_6ul6_" id="react-aria-_R_6ul6H1_">Geboortedatum (optioneel)</label>
+                        <span class="col-3"></span>
+                    </div>
+                </div>
+                <div class="flex gap-3"><span class="text-neutral-text-medium">dd-mm-jjjj</span></div>
+            </div>
+        </section>
+        <section class="grid gap-3">
+            <h2>Inloggegevens</h2>
+            <div class="flex w-full flex-col gap-1">
+                <div class="group rounded-2 border-1 px-4">
+                    <div class="grid">
+                        <input class="col-2 row-2 w-full" type="email" id="react-aria-_R_52l6_" placeholder=" " autocomplete="email" tabindex="0" aria-labelledby="react-aria-_R_52l6H1_" name="email" value="">
+                        <label class="col-2 row-1" for="react-aria-_R_52l6_" id="react-aria-_R_52l6H1_">Email</label>
+                        <span class="col-3"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex w-full flex-col gap-1">
+                <div class="group rounded-2 border-1 px-4">
+                    <div class="grid">
+                        <input class="col-2 row-2 w-full" type="password" id="react-aria-_R_72l6_" placeholder=" " autocomplete="new-password" tabindex="0" aria-labelledby="react-aria-_R_72l6H1_" name="password" value="">
+                        <label class="col-2 row-1" for="react-aria-_R_72l6_" id="react-aria-_R_72l6H1_">Wachtwoord</label>
+                        <span class="col-3"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="grid gap-3">
+            <h2>Nieuwsbrief</h2>
+            <div class="inline-grid">
+                <button type="button" role="checkbox" aria-checked="true" data-state="checked" value="true" id="purchaseNewsletter" class="peer size-8"></button>
+                <input type="checkbox" aria-hidden="true" tabindex="-1" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 32px; height: 32px;" name="purchaseNewsletter" checked value="true">
+                <label for="purchaseNewsletter"><div><span class="block">Persoonlijke aanbevelingen</span><span>Informatie en aanbevelingen die passen bij jouw eerdere bestellingen.</span></div></label>
+            </div>
+            <div class="inline-grid">
+                <button type="button" role="checkbox" aria-checked="false" data-state="unchecked" value="false" id="recommendationNewsletter" class="peer size-8"></button>
+                <input type="checkbox" aria-hidden="true" tabindex="-1" style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 32px; height: 32px;" name="recommendationNewsletter" value="false">
+                <label for="recommendationNewsletter"><div><span class="block">Acties en inspiratie</span><span>Voordeel- en winacties en aanbevelingen op basis van wat je bekijkt en koopt.</span></div></label>
+            </div>
+        </section>
+        <div class="grid gap-2">
+            <button type="submit" tabindex="0">Registreer</button>
+            <p>Op het gebruik van een klantaccount zijn de <a href="#voorwaarden">klantaccountvoorwaarden</a> van toepassing.</p>
+        </div>
+    </form>
+</body>
+</html>

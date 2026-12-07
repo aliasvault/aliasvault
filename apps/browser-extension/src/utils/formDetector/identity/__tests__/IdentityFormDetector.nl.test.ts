@@ -2,6 +2,8 @@ import { Gender } from '@aliasvault/models/identity';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { type IdentityFormFields } from '@/utils/formDetector/identity/IdentityFormFields';
 import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
@@ -26,7 +28,7 @@ describe('IdentityFormDetector Dutch tests', () => {
       expect(new IdentityFormDetector(document, document.getElementById('id-_r_f_') as HTMLElement).getForm().countryField).toBeNull();
     });
 
-    // "Huisnummer en toevoeging" holds the house number with its addition, so it gets "12A" and the street field the street alone.
+    // The combined house number and addition field gets "12A", and the street field the street alone.
     it('should fill the house number with its addition and the street without it', async () => {
       const document = createTestDom(htmlFile).window.document;
       const form = new IdentityFormDetector(document, document.getElementById('id-_r_f_') as HTMLElement).getForm();
@@ -39,7 +41,7 @@ describe('IdentityFormDetector Dutch tests', () => {
       expect(['id-_r_f_', 'id-_r_i_', 'id-_r_1a_', 'id-_r_1d_', 'id-_r_1g_', 'id-_r_1j_'].map(value)).toEqual(['Jane', 'Doe', '1234 AB', '12A', 'Kerkstraat', 'Amsterdam']);
     });
 
-    // The title is a custom dropdown: a button with a listbox of "Dhr.", "Mevr." and "Zeg ik liever niet". The country code dropdown is no title.
+    // The title is a custom dropdown: a button with a listbox of "Mr.", "Mrs." and "Prefer not to say" (in Dutch). The country code list is no title.
     it('should detect the title dropdown with its option for each gender', () => {
       const document = createTestDom(htmlFile).window.document;
       const genderField = new IdentityFormDetector(document, document.getElementById('id-_r_f_') as HTMLElement).getForm().genderField;
@@ -57,6 +59,77 @@ describe('IdentityFormDetector Dutch tests', () => {
       const form = new IdentityFormDetector(document, document.getElementById('id-_r_f_') as HTMLElement).getForm();
       await new IdentityFormFiller(form, vi.fn()).fillFields(createMockIdentity());
       expect(clicked).toEqual(['id-_r_3_', 'dropdown-item-F']);
+    });
+  });
+
+  describe('Dutch identity form 4 detection (registration with custom radio buttons and a birth date)', () => {
+    const htmlFile = 'nl-identity-form4.html';
+
+    testField(FormField.FirstName, 'react-aria-_R_1sel6_', htmlFile);
+    testField(FormField.MiddleName, 'react-aria-_R_2sel6_', htmlFile);
+    testField(FormField.LastName, 'react-aria-_R_3sel6_', htmlFile);
+    testField(FormField.PostalCode, 'react-aria-_R_9cql6_', htmlFile);
+    testField(FormField.HouseNumber, 'react-aria-_R_dcql6_', htmlFile);
+    testField(FormField.Phone, 'react-aria-_R_4ul6_', htmlFile);
+    testField(FormField.Email, 'react-aria-_R_52l6_', htmlFile);
+
+    it('should detect the birth date field with the format of its hint', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const { birthdateField } = new IdentityFormDetector(document, document.getElementById('react-aria-_R_1sel6_') as HTMLElement).getForm();
+      expect(birthdateField.single?.id).toBe('react-aria-_R_6ul6_');
+      expect(birthdateField.format).toBe('dd-mm-yyyy');
+    });
+
+    // The native radios are hidden copies that only carry the value; the buttons with role="radio" are what the user sees.
+    it('should detect the custom radio buttons as the salutation', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const genderField = new IdentityFormDetector(document, document.getElementById('react-aria-_R_1sel6_') as HTMLElement).getForm().genderField;
+      expect(genderField?.kind).toBe('customRadio');
+      expect(genderField?.options[Gender.Female]?.id).toBe('FEMALE');
+      expect(genderField?.options[Gender.Male]?.id).toBe('MALE');
+    });
+
+    it('should fill the form, click the salutation and leave the disabled street and city alone', async () => {
+      const document = createTestDom(htmlFile).window.document;
+      const clicked: string[] = [];
+      document.addEventListener('click', event => clicked.push((event.target as HTMLElement).id));
+      const form = new IdentityFormDetector(document, document.getElementById('react-aria-_R_1sel6_') as HTMLElement).getForm();
+      await new IdentityFormFiller(form, vi.fn()).fillFields(createMockIdentity());
+
+      /**
+       * The value of the input with the given id.
+       */
+      const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
+      const ids = ['react-aria-_R_1sel6_', 'react-aria-_R_3sel6_', 'react-aria-_R_9cql6_', 'react-aria-_R_dcql6_', 'react-aria-_R_hcql6_', 'react-aria-_R_lcql6_', 'react-aria-_R_4ul6_', 'react-aria-_R_6ul6_', 'react-aria-_R_52l6_'];
+      expect(ids.map(value)).toEqual(['Jane', 'Doe', '1234 AB', '12A', '', '', '+31612345678', '01-02-1990', 'jane@example.com']);
+      expect(clicked).toEqual(['FEMALE']);
+    });
+  });
+
+  describe('Dutch identity form 5 detection (email and address in separate forms)', () => {
+    const htmlFile = 'nl-identity-form5.html';
+
+    // Every shipping field has the class "address-attribute"; the autocomplete tokens tell which field each one is.
+    it('should detect the email of the form next to the address with the address fields', () => {
+      const document = createTestDom(htmlFile).window.document;
+      for (const clickedId of ['guest_details-email_address', 'shipping-firstname']) {
+        const form = new IdentityFormDetector(document, document.getElementById(clickedId) as HTMLElement).getForm();
+        expect(Object.fromEntries(Object.entries(form).filter(([name, field]) => name.endsWith('Field') && field instanceof document.defaultView!.HTMLElement).map(([name, field]) => [name, (field as HTMLElement).id]))).toEqual({
+          emailField: 'guest_details-email_address',
+          firstNameField: 'shipping-firstname',
+          lastNameField: 'shipping-lastname',
+          postalCodeField: 'shipping-postcode',
+          houseNumberField: 'shipping-street.1',
+          countryField: 'shipping-country_id',
+          phoneField: 'shipping-telephone',
+          companyField: 'shipping-company',
+        });
+      }
+    });
+
+    it.each([['guest_details-email_address'], ['shipping-firstname'], ['shipping-lastname']])('should offer an identity and an alias on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
     });
   });
 

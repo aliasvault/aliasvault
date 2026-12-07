@@ -5,6 +5,7 @@ import type { Gender } from '@aliasvault/models/identity';
  */
 export type IdentityFillData = {
   gender?: Gender;
+  birthDate?: string;
   firstName?: string;
   middleName?: string;
   lastName?: string;

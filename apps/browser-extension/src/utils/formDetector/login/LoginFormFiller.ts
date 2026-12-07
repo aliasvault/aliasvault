@@ -1,17 +1,10 @@
-import { splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
-import { Gender } from "@aliasvault/models/identity";
+import { toGender } from "@aliasvault/models/identity";
 
-import { FormFiller, monthOptionTexts } from "@/utils/formDetector/FormFiller";
-import { CombinedGenderOptionPatterns } from "@/utils/formDetector/identity/IdentityFieldPatterns";
+import { FormFiller } from "@/utils/formDetector/FormFiller";
 
 import { type LoginFormFields } from "./LoginFormFields";
 
 import type { Credential } from "@aliasvault/models/vault";
-
-/**
- * The year, month (1-12) and day of a birth date.
- */
-type BirthDateParts = { year: number; month: number; day: number };
 
 /**
  * Fills a login or registration form with a credential.
@@ -33,8 +26,10 @@ export class LoginFormFiller extends FormFiller<LoginFormFields, Credential> {
     await this.fillBasicFields(credential, securityResults);
     await this.fillPasswordFields(credential, securityResults);
 
-    this.fillBirthdateFields(credential);
-    this.fillGenderFields(credential);
+    this.fillBirthdate(this.form.birthdateField, credential.Alias.BirthDate);
+    if (this.form.genderField) {
+      this.fillGender(this.form.genderField, toGender(credential.Alias.Gender));
+    }
   }
 
   /**
@@ -272,192 +267,5 @@ export class LoginFormFiller extends FormFiller<LoginFormFields, Credential> {
     if (field.value !== text) {
       field.value = text;
     }
-  }
-
-  /**
-   * Fill the birthdate fields of the form.
-   * @param credential The credential to fill the form with.
-   */
-  private fillBirthdateFields(credential: Credential): void {
-    // We don't use new Date() here on purpose: as in some local time zones it gives the day before.
-    const { year, month, day } = splitIsoDate(credential.Alias.BirthDate);
-    if (!year) {
-      return;
-    }
-
-    const birthDate: BirthDateParts = { year: Number(year), month: Number(month), day: Number(day) };
-
-    if (this.form.birthdateField.single) {
-      this.fillSingleBirthdateField(birthDate);
-    } else {
-      this.fillSeparateBirthdateFields(birthDate);
-    }
-  }
-
-  /**
-   * Fill the single birthdate field.
-   * @param birthDate The birthdate to fill the form with.
-   */
-  private fillSingleBirthdateField(birthDate: BirthDateParts): void {
-    const day = birthDate.day.toString().padStart(2, '0');
-    const month = birthDate.month.toString().padStart(2, '0');
-    const year = birthDate.year.toString();
-
-    const formattedDate = this.formatDateString(day, month, year);
-    this.form.birthdateField.single!.value = formattedDate;
-    this.triggerInputEvents(this.form.birthdateField.single!);
-  }
-
-  /**
-   * The date in the format of the birthdate field, such as "dd.mm.yyyy".
-   */
-  private formatDateString(day: string, month: string, year: string): string {
-    return this.form.birthdateField.format.replace('yyyy', year).replace('mm', month).replace('dd', day);
-  }
-
-  /**
-   * Fill the separate birthdate fields.
-   * @param birthDate The birthdate to fill the form with.
-   */
-  private fillSeparateBirthdateFields(birthDate: BirthDateParts): void {
-    this.fillDayField(birthDate);
-    this.fillMonthField(birthDate);
-    this.fillYearField(birthDate);
-  }
-
-  /**
-   * Fill the day field.
-   * @param birthDate The birthdate to fill the form with.
-   */
-  private fillDayField(birthDate: BirthDateParts): void {
-    if (!this.form.birthdateField.day) {
-      return;
-    }
-
-    const dayValue = birthDate.day.toString().padStart(2, '0');
-    this.fillSelectOrInput(this.form.birthdateField.day, dayValue, [dayValue, birthDate.day.toString()]);
-  }
-
-  /**
-   * Fill the month field.
-   * @param birthDate The birthdate to fill the form with.
-   */
-  private fillMonthField(birthDate: BirthDateParts): void {
-    if (!this.form.birthdateField.month) {
-      return;
-    }
-
-    this.fillSelectOrInput(this.form.birthdateField.month, birthDate.month.toString().padStart(2, '0'), monthOptionTexts(birthDate.month));
-  }
-
-  /**
-   * Fill the year field.
-   * @param birthDate The birthdate to fill the form with.
-   */
-  private fillYearField(birthDate: BirthDateParts): void {
-    if (!this.form.birthdateField.year) {
-      return;
-    }
-
-    this.fillSelectOrInput(this.form.birthdateField.year, birthDate.year.toString());
-  }
-
-  /**
-   * Fill the gender fields of the form.
-   * @param credential The credential to fill the form with.
-   */
-  private fillGenderFields(credential: Credential): void {
-    switch (this.form.genderField.type) {
-      case 'select':
-        this.fillGenderSelect(credential.Alias.Gender as Gender | undefined);
-        break;
-      case 'radio':
-        this.fillGenderRadio(credential.Alias.Gender as Gender | undefined);
-        break;
-      case 'text':
-        this.fillGenderText(credential.Alias.Gender as Gender | undefined);
-        break;
-    }
-  }
-
-  /**
-   * Fill the gender select field.
-   * @param gender The gender to fill the form with.
-   */
-  private fillGenderSelect(gender: Gender | undefined): void {
-    if (!this.form.genderField.field || !gender) {
-      return;
-    }
-
-    const selectElement = this.form.genderField.field as HTMLSelectElement;
-    const options = Array.from(selectElement.options);
-    const genderValues = this.getGenderOptionPatterns(gender);
-
-    const genderOption = options.find(opt =>
-      genderValues.includes(opt.value.toLowerCase()) ||
-      genderValues.includes(opt.text.toLowerCase())
-    );
-
-    if (genderOption) {
-      selectElement.value = genderOption.value;
-      this.triggerInputEvents(selectElement);
-    }
-  }
-
-  /**
-   * The select option texts and values that match a gender; any unknown gender matches the "other" options.
-   * @param gender The gender to match.
-   */
-  private getGenderOptionPatterns(gender: Gender): string[] {
-    switch (gender) {
-      case Gender.Male:
-        return CombinedGenderOptionPatterns.male;
-      case Gender.Female:
-        return CombinedGenderOptionPatterns.female;
-      default:
-        return CombinedGenderOptionPatterns.other;
-    }
-  }
-
-  /**
-   * Fill the gender radio fields.
-   * @param gender The gender to fill the form with.
-   */
-  private fillGenderRadio(gender: Gender | undefined): void {
-    const radioButtons = this.form.genderField.radioButtons;
-    if (!radioButtons || !gender) {
-      return;
-    }
-
-    let selectedRadio: HTMLInputElement | null = null;
-
-    if (gender === Gender.Male && radioButtons.male) {
-      radioButtons.male.checked = true;
-      selectedRadio = radioButtons.male;
-    } else if (gender === Gender.Female && radioButtons.female) {
-      radioButtons.female.checked = true;
-      selectedRadio = radioButtons.female;
-    } else if (gender === Gender.Other && radioButtons.other) {
-      radioButtons.other.checked = true;
-      selectedRadio = radioButtons.other;
-    }
-
-    if (selectedRadio) {
-      this.triggerInputEvents(selectedRadio);
-    }
-  }
-
-  /**
-   * Fill the gender text field.
-   * @param gender The gender to fill the form with.
-   */
-  private fillGenderText(gender: Gender | undefined): void {
-    if (!this.form.genderField.field || !gender) {
-      return;
-    }
-
-    const inputElement = this.form.genderField.field as HTMLInputElement;
-    inputElement.value = gender;
-    this.triggerInputEvents(inputElement);
   }
 }
