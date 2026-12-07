@@ -6,6 +6,7 @@ import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
+import { type AutofillFrameSender, hostOf, secureFrameUrl } from '@/entrypoints/background/AutofillFrameSender';
 import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 import { WindowPrompt } from '@/entrypoints/background/WindowPrompt';
 
@@ -15,16 +16,6 @@ import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { CardFillData, CardFillPrompt, CardFillResponse } from '@/utils/types/messaging/CardFill';
 
 import { t } from '@/i18n/StandaloneI18n';
-
-/**
- * The frame a card fill message came from, as reported by the browser.
- */
-export type CardFillSender = {
-  tabId?: number;
-  frameId: number;
-  frameUrl: string | null;
-  tabUrl: string | null;
-};
 
 /**
  * A card the user approved for a tab.
@@ -43,30 +34,6 @@ const cardPrompt = new WindowPrompt<Omit<CardFillPrompt, 'cards'>, ItemRef | nul
 
 /** The last approved card fill per tab. */
 const approvedFills = new Map<number, ApprovedCardFill>();
-
-/**
- * The URL of a frame a card may be filled into: https, or a loopback host for local development.
- */
-function secureFrameUrl(frameUrl: string | null): URL | null {
-  try {
-    const url = frameUrl ? new URL(frameUrl) : null;
-    const isLoopback = url !== null && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
-    return url && (url.protocol === 'https:' || isLoopback) ? url : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The host of a URL, or '' when it does not parse.
- */
-function hostOf(url: string | null): string {
-  try {
-    return url ? new URL(url).hostname : '';
-  } catch {
-    return '';
-  }
-}
 
 /**
  * The fill values of a card item, in the stored formats (digits only, month 01-12, four digit year).
@@ -97,7 +64,7 @@ async function getCards(): Promise<Item[]> {
  * Let the user pick a card for the sender's payment form in an extension window, and hand the picked card to that frame.
  * A locked vault is unlocked in that same window.
  */
-export async function handleRequestCardFill(sender: CardFillSender): Promise<CardFillResponse> {
+export async function handleRequestCardFill(sender: AutofillFrameSender): Promise<CardFillResponse> {
   const frameUrl = secureFrameUrl(sender.frameUrl);
   if (!frameUrl || sender.tabId === undefined) {
     return { success: false, cancelled: true };
@@ -137,7 +104,7 @@ export async function handleRequestCardFill(sender: CardFillSender): Promise<Car
  * Hand a just approved card to another frame of the same tab: all of it to a frame of the origin that asked, the cardholder
  * name and expiry to the top frame, nothing to any other frame.
  */
-export function handleGetApprovedCardFill(sender: CardFillSender): CardFillResponse {
+export function handleGetApprovedCardFill(sender: AutofillFrameSender): CardFillResponse {
   const approved = sender.tabId !== undefined ? approvedFills.get(sender.tabId) : undefined;
   const frameUrl = secureFrameUrl(sender.frameUrl);
   if (!approved || !frameUrl || Date.now() > approved.expiresAt || sender.frameId === approved.frameId) {
