@@ -1,5 +1,6 @@
 import { FormFiller } from '@/utils/formDetector/FormFiller';
 import { isFieldScrolledOutOfView, isFieldUnobstructed } from '@/utils/security/FieldObstruction';
+import { getDeepActiveElement } from '@/utils/ShadowDom';
 import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 
 import { getIdentityFields } from './IdentityFormDetector';
@@ -123,9 +124,12 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     fill(form.companyField, identity.company);
     fill(form.phoneField, identity.phone);
 
-    // An email the user already entered (or filled from an alias) is kept.
+    // An email the user already entered (or filled from an alias) is kept, and repeated in an empty confirmation field.
     if (form.emailField && form.emailField.value === '') {
       fill(form.emailField, identity.email);
+    }
+    if (form.emailConfirmField && form.emailConfirmField.value === '') {
+      fill(form.emailConfirmField, form.emailField?.value || identity.email);
     }
 
     this.fillStreetAddress(identity, fill);
@@ -153,20 +157,49 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
 
     // Top to bottom like a user, one field at a time, so the page can react in between (a postcode lookup that clears the street).
     steps.sort((a, b) => (a.element.compareDocumentPosition(b.element) & a.element.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const ownerDocument = steps[0]?.element.ownerDocument;
+    const focusedBefore = ownerDocument ? getDeepActiveElement(ownerDocument) as HTMLElement | null : null;
     for (const step of steps) {
       step.run();
       await new Promise(resolve => setTimeout(resolve, FIELD_FILL_DELAY_MS));
     }
+
+    // The field the user started from gets its focus back.
+    if (ownerDocument?.hasFocus() && focusedBefore?.isConnected && focusedBefore !== ownerDocument.body) {
+      focusedBefore.focus({ preventScroll: true });
+    }
   }
 
   /**
-   * Fill a field, then blur it the way leaving it does, so a page that checks its fields on blur sees the value (and drops a
-   * "this field is required" message). The field the user is in keeps its focus.
+   * Fill a field the way the user does: focus it, type and leave it, so a page that reacts to focus, keys or blur (such as a
+   * postcode lookup, or a "this field is required" message) sees the value. Without page focus (the fill was confirmed in an
+   * extension window) the field gets the blur events only.
    */
   protected override fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts?: string[]): void {
+    const document = element.ownerDocument;
+    const view = document.defaultView;
+    if (document.hasFocus()) {
+      element.focus({ preventScroll: true });
+    }
+    const isFocused = document.activeElement === element;
+
+    /**
+     * Dispatch a key event for the last character of the value, the key a user types last.
+     */
+    const dispatchKey = (type: 'keydown' | 'keypress' | 'keyup'): void => {
+      if (view && element.tagName === 'INPUT') {
+        element.dispatchEvent(new view.KeyboardEvent(type, { key: value.slice(-1), bubbles: true, cancelable: true, composed: true }));
+      }
+    };
+
+    dispatchKey('keydown');
+    dispatchKey('keypress');
     super.fillSelectOrInput(element, value, optionTexts);
-    const view = element.ownerDocument.defaultView;
-    if (view && element.ownerDocument.activeElement !== element) {
+    dispatchKey('keyup');
+
+    if (isFocused) {
+      element.blur();
+    } else if (view) {
       element.dispatchEvent(new view.FocusEvent('blur'));
       element.dispatchEvent(new view.FocusEvent('focusout', { bubbles: true }));
     }
@@ -212,6 +245,12 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
   private fillCountry(identity: IdentityFillData, fill: (field: HTMLInputElement | null, value: string | undefined, optionTexts?: string[]) => void): void {
     const pageName = identity.countryCode ? pageLanguageCountryName(identity.countryCode) : null;
     const names = [pageName, ...(identity.countryNames ?? [])].filter((name): name is string => !!name);
-    fill(this.form.countryField, names[0] ?? identity.countryCode, [identity.countryCode, ...names].filter((text): text is string => !!text));
+    const texts = [identity.countryCode, ...names].filter((text): text is string => !!text);
+
+    // A country that is already set is left alone: some checkouts reset the address, or fail, when the country is set again.
+    if (this.form.countryField && this.holdsValue(this.form.countryField, texts)) {
+      return;
+    }
+    fill(this.form.countryField, names[0] ?? identity.countryCode, texts);
   }
 }

@@ -46,6 +46,7 @@ export const createMockFormFields = (document: Document): IdentityFormFields => 
   lastNameField: document.createElement('input'),
   companyField: document.createElement('input'),
   emailField: document.createElement('input'),
+  emailConfirmField: null,
   phoneField: document.createElement('input'),
   addressLine1Field: document.createElement('input'),
   addressLine2Field: document.createElement('input'),

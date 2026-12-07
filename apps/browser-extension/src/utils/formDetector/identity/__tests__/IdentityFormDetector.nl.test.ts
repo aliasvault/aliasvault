@@ -297,6 +297,45 @@ describe('IdentityFormDetector Dutch tests', () => {
     });
   });
 
+  describe('Dutch identity form 12 detection (birth date in a tel input with a "DD.MM.JJJJ" hint)', () => {
+    const htmlFile = 'nl-identity-form12.html';
+
+    it('should fill the birth date in the format of its hint, and the gender', async () => {
+      const document = createTestDom(htmlFile).window.document;
+      const form = new IdentityFormDetector(document, document.getElementById('_r_26_') as HTMLElement).getForm();
+      expect(form.birthdateField.single?.id).toBe('_r_2d_');
+      expect(form.birthdateField.format).toBe('dd.mm.yyyy');
+      await new IdentityFormFiller(form, vi.fn()).fillFields(createMockIdentity());
+      expect((document.getElementById('_r_2d_') as HTMLInputElement).value).toBe('01.02.1990');
+      expect((document.querySelector('input[name="gender"][value="f"]') as HTMLInputElement).checked).toBe(true);
+    });
+
+    // The street and city come from a lookup that starts on the user's typing in the postcode and house number fields.
+    it('should focus, type and leave each field like a user, and give the focus back', async () => {
+      const document = createTestDom(htmlFile).window.document;
+
+      /**
+       * The page has the focus, as after a pick in the popup.
+       */
+      document.hasFocus = (): boolean => true;
+      const firstName = document.getElementById('_r_26_') as HTMLInputElement;
+      const postcode = document.getElementById('_r_28_') as HTMLInputElement;
+      const events: string[] = [];
+      for (const type of ['focus', 'keydown', 'keypress', 'keyup', 'blur']) {
+        postcode.addEventListener(type, () => events.push(type));
+      }
+
+      /**
+       * Note the input events of the postcode field.
+       */
+      const triggerInputEvents = vi.fn((element: HTMLElement) => element === postcode && events.push('input'));
+      firstName.focus();
+      await new IdentityFormFiller(new IdentityFormDetector(document, firstName).getForm(), triggerInputEvents).fillFields(createMockIdentity());
+      expect(events).toEqual(['focus', 'keydown', 'keypress', 'input', 'keyup', 'blur']);
+      expect(document.activeElement).toBe(firstName);
+    });
+  });
+
   describe('Gender and title choices', () => {
     /**
      * The gender choice of an address form with the given title control, focused on its first name field.

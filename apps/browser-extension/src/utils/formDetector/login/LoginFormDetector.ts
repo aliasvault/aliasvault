@@ -25,7 +25,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     .flatMap(entry => entry.autocomplete ?? []);
 
   /** The email and name fields, which an identity fills too. */
-  protected override readonly sharedFields: (keyof LoginFormFields)[] = ['emailField', ...LOGIN_NAME_FIELDS];
+  protected override readonly sharedFields: (keyof LoginFormFields)[] = ['emailField', 'emailConfirmField', ...LOGIN_NAME_FIELDS];
 
   /** The 2FA detector for the same clicked element, once needed. */
   private totpDetectorInstance: TotpFormDetector | null = null;
@@ -127,20 +127,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     });
 
     const primaryEmail = emailFieldsWithoutUsernamePriority[0] ?? null;
-
-    /*
-     * Find confirmation email field if primary exists
-     * and ensure it's not the same as the primary email field.
-     */
-    const confirmEmailFields = primaryEmail ? this.findAllInputFields(form, CombinedLoginFieldPatterns.emailConfirm, ['text', 'email'], [primaryEmail]) : [];
-
-    const filteredConfirmFields = this.filterOutNestedDuplicates(confirmEmailFields);
-    const confirmEmail = filteredConfirmFields[0] ?? null;
-
-    return {
-      primary: primaryEmail,
-      confirm: confirmEmail
-    };
+    return { primary: primaryEmail, confirm: this.findEmailConfirmField(form, primaryEmail, CombinedLoginFieldPatterns.emailConfirm) };
   }
 
   /**
