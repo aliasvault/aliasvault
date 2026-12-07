@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Checkout</title>
+</head>
+<body>
+<div class="slide-in-menu-content-holder ">
+  <div>
+    <h2 class="field-margin">* indicates required field</h2>
+    <div class="cc-card-input-section" style="padding: 24px 0px 6px;">
+      <div class="rds rds-input-payment ">
+        <div class="cc-input-row card-number-row">
+          <div class="input-wrap card-number">
+            <img class="icon-credit-card " alt="Credit Card" width="100%" src="/images/default-cc-icon.svg">
+            <div class="rds rds-input-text error error">
+              <input class="undefined" id="cc-number" placeholder="Card number *" maxlength="19" inputmode="numeric" autocomplete="cc-number" type="text" name="cc-number" autofocus="">
+              <div class="label-wrap" id="cc-number-label-wrap"><label for="cc-number" data-content="Card number *" tabindex="-1"><span class="hidden-label">Card number *</span></label></div>
+              <button tabindex="-1" aria-label="clear" class="" id="cc-number-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+              <div id="cc-number-validation-text" class="rds-input-validation-text error-text">Enter your card number</div>
+              <div id="cc-number-helper-text" class="rds-input-helper-text"></div>
+            </div>
+          </div>
+        </div>
+        <div class="cc-input-row expdate-cvc-row">
+          <div class="input-wrap exp-date">
+            <div class="rds rds-input-text ">
+              <input class="undefined" id="cc-exp" placeholder="MM/YY *" maxlength="5" inputmode="numeric" autocomplete="cc-exp" type="text" name="cc-exp">
+              <div class="label-wrap" id="cc-exp-label-wrap"><label for="cc-exp" data-content="MM/YY *" tabindex="-1"><span class="hidden-label">MM/YY *</span></label></div>
+              <button tabindex="-1" aria-label="clear" class="hide" id="cc-exp-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+              <div id="cc-exp-validation-text" class="rds-input-validation-text error-text"></div>
+              <div id="cc-exp-helper-text" class="rds-input-helper-text"></div>
+            </div>
+          </div>
+          <div class="input-wrap cvc-code">
+            <div class="rds rds-input-text ">
+              <input class="undefined" id="cc-cvc" placeholder="CVC *" maxlength="4" inputmode="numeric" autocomplete="off" type="text" name="cc-cvc">
+              <div class="label-wrap" id="cc-cvc-label-wrap"><label for="cc-cvc" data-content="CVC *" tabindex="-1"><span class="hidden-label">CVC *</span></label></div>
+              <button tabindex="-1" aria-label="clear" class="hide" id="cc-cvc-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+              <div id="cc-cvc-validation-text" class="rds-input-validation-text error-text"></div>
+              <div id="cc-cvc-helper-text" class="rds-input-helper-text"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="address-margin">Billing Address</h2>
+    <div class="address-form">
+      <div class="rds-input-helper-text require-field"></div>
+      <div>
+        <div class="rds rds-input-text ">
+          <input class="undefined" id="new_firstName" placeholder="First name*" autocomplete="given-name" type="text" value="Test" name="firstName">
+          <div class="label-wrap" id="new_firstName-label-wrap"><label for="new_firstName" data-content="First name*" tabindex="-1"><span class="hidden-label">First name*</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="" id="new_firstName-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_firstName-validation-text" class="rds-input-validation-text error-text"></div>
+          <div id="new_firstName-helper-text" class="rds-input-helper-text"></div>
+        </div>
+      </div>
+      <div>
+        <div class="rds rds-input-text ">
+          <input class="undefined" id="new_lastNameOrSurname" placeholder="Last name*" autocomplete="family-name" type="text" value="test" name="lastNameOrSurname">
+          <div class="label-wrap" id="new_lastNameOrSurname-label-wrap"><label for="new_lastNameOrSurname" data-content="Last name*" tabindex="-1"><span class="hidden-label">Last name*</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="" id="new_lastNameOrSurname-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_lastNameOrSurname-validation-text" class="rds-input-validation-text error-text"></div>
+          <div id="new_lastNameOrSurname-helper-text" class="rds-input-helper-text"></div>
+        </div>
+      </div>
+      <div>
+        <div id="" class="rds-autocomplete search-input-container" style="width: 100%;">
+          <div class="rds rds-input-text hide-arrow">
+            <input class="undefined" id="c45d53b3-0187-4edc-ad47-7f1f1688a224" placeholder="Street address" type="text" value="24 Main Street" name="address1">
+            <div class="label-wrap" id="c45d53b3-0187-4edc-ad47-7f1f1688a224-label-wrap"><label for="c45d53b3-0187-4edc-ad47-7f1f1688a224" data-content="Street address" tabindex="-1"><span class="hidden-label">Street address</span></label></div>
+            <button tabindex="-1" aria-label="clear" class="" id="c45d53b3-0187-4edc-ad47-7f1f1688a224-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+            <div id="c45d53b3-0187-4edc-ad47-7f1f1688a224-validation-text" class="rds-input-validation-text error-text"></div>
+            <div id="c45d53b3-0187-4edc-ad47-7f1f1688a224-helper-text" class="rds-input-helper-text"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="rds rds-input-text">
+          <input class="undefined" id="new_address2" placeholder="Address 2 (optional)" autocomplete="address-line2" type="text" value="Apt 2B" name="address2">
+          <div class="label-wrap" id="new_address2-label-wrap"><label for="new_address2" data-content="Address 2 (optional)" tabindex="-1"><span class="hidden-label">Address 2 (optional)</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="" id="new_address2-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_address2-validation-text" class="rds-input-validation-text error-text"></div>
+          <div id="new_address2-helper-text" class="rds-input-helper-text">e.g. Apt, Suite, Floor, etc.</div>
+        </div>
+      </div>
+      <div>
+        <div class="rds rds-input-text ">
+          <input class="undefined" id="new_cityOrTown" placeholder="City*" autocomplete="locality" type="text" value="Newark" name="cityOrTown">
+          <div class="label-wrap" id="new_cityOrTown-label-wrap"><label for="new_cityOrTown" data-content="City*" tabindex="-1"><span class="hidden-label">City*</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="" id="new_cityOrTown-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_cityOrTown-validation-text" class="rds-input-validation-text error-text"></div>
+          <div id="new_cityOrTown-helper-text" class="rds-input-helper-text"></div>
+        </div>
+      </div>
+      <div class="dropdown-section">
+        <div class="rds rds-select-menu us-states ">
+          <select id="new_stateOrProvince" name="stateOrProvince"><option value="" disabled=""></option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District Of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select>
+          <label for="new_stateOrProvince" class="floating-label floating-label-active">State</label>
+          <div class="rds-input-validation-text error-text"></div>
+          <div class="rds-input-helper-text"></div>
+        </div>
+        <div class="rds rds-input-text zip-code ">
+          <input class="undefined" id="new_postalOrZipCode" placeholder="ZIP code*" maxlength="10" pattern="\d*" inputmode="numeric" autocomplete="postal-code" value="10960" name="postalOrZipCode">
+          <div class="label-wrap" id="new_postalOrZipCode-label-wrap"><label for="new_postalOrZipCode" data-content="ZIP code*" tabindex="-1"><span class="hidden-label">ZIP code*</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="" id="new_postalOrZipCode-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_postalOrZipCode-validation-text" class="rds-input-validation-text error-text"></div>
+          <div id="new_postalOrZipCode-helper-text" class="rds-input-helper-text"></div>
+        </div>
+      </div>
+      <div>
+        <div class="rds rds-input-text phone-number error">
+          <input class="undefined placeholder-shown" id="new_phoneNumbers" placeholder="Phone number*" maxlength="14" pattern="\d*" inputmode="numeric" autocomplete="off" type="tel" value="" name="phoneNumbers">
+          <div class="label-wrap" id="new_phoneNumbers-label-wrap"><label for="new_phoneNumbers" data-content="Phone number*" tabindex="-1"><span class="hidden-label">Phone number*</span></label></div>
+          <button tabindex="-1" aria-label="clear" class="hide" id="new_phoneNumbers-clear-btn"><i class="fa-icon fa-regular fa-xmark" aria-label="clear" style="padding: 0px;"></i></button>
+          <div id="new_phoneNumbers-validation-text" class="rds-input-validation-text error-text">Please enter a 10-digit phone number.</div>
+          <div id="new_phoneNumbers-helper-text" class="rds-input-helper-text">Used only to contact you about your order</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

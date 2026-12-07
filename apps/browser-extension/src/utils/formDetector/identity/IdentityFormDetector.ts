@@ -411,14 +411,20 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   /**
    * The identity fields in `root`, found in the order of {@link IDENTITY_FIELD_SEARCHES} and never reused, skipping `excluded`
    * and the fields whose autocomplete token names another field. A second email field is no address field. The birthdate is
-   * one date field, or day, month and year fields together.
+   * one date field, or day, month and year fields together. The clicked field always gets the first field it matches.
    */
   private claimFields(root: HTMLElement | null, excluded: HTMLInputElement[]): ClaimedFields {
     const claimed = [...excluded];
     const namedBy = autocompleteFieldNames(inputsIn([root ?? this.document.body]));
+
+    /**
+     * The fields whose autocomplete token names another field than `name`.
+     */
+    const namedOtherwise = (name: IdentityFieldName): HTMLInputElement[] => Array.from(namedBy.keys()).filter(input => !isClaimableAs(namedBy.get(input) ?? null, name));
+
     const fields = {} as ClaimedFields;
     for (const [name, entry, types] of IDENTITY_FIELD_SEARCHES) {
-      const field = this.findInputField(root, entry, types, [...claimed, ...Array.from(namedBy.keys()).filter(input => !isClaimableAs(namedBy.get(input) ?? null, name))]);
+      const field = this.findInputField(root, entry, types, [...claimed, ...namedOtherwise(name)]);
       fields[name] = field;
       if (field) {
         claimed.push(field);
@@ -445,6 +451,16 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     if (addition && !fields.houseNumberField && this.matchesEntry(addition, CombinedIdentityFieldPatterns.houseNumber, NUMERIC_INPUT_TYPES)) {
       fields.houseNumberField = addition;
       fields.houseNumberAdditionField = null;
+    }
+
+    // Without a form around them, a field elsewhere on the page (an account phone) can win; a match among the other fields replaces it.
+    for (const [name, entry, types] of IDENTITY_FIELD_SEARCHES) {
+      const winner = fields[name];
+      const others = winner ? commonAncestor(claimedInputs(fields).filter(field => field !== winner)) : null;
+      if (winner && others && !others.contains(winner)) {
+        const taken = [...excluded, ...claimedInputs(fields), birthdate.single, birthdate.day, birthdate.month, birthdate.year].filter((field): field is HTMLInputElement => field !== null);
+        fields[name] = this.findInputField(others as HTMLElement, entry, types, [...taken, ...namedOtherwise(name)]) ?? winner;
+      }
     }
     return fields;
   }
