@@ -6,7 +6,7 @@ import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
-import { type AutofillFrameSender, hostOf, secureFrameUrl } from '@/entrypoints/background/AutofillFrameSender';
+import { type FrameSender, hostOf, secureFrameUrl } from '@/entrypoints/background/FrameSender';
 import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 import { WindowPrompt } from '@/entrypoints/background/WindowPrompt';
 
@@ -64,7 +64,7 @@ async function getCards(): Promise<Item[]> {
  * Let the user pick a card for the sender's payment form in an extension window, and hand the picked card to that frame.
  * A locked vault is unlocked in that same window.
  */
-export async function handleRequestCardFill(sender: AutofillFrameSender): Promise<CardFillResponse> {
+export async function handleRequestCardFill(sender: FrameSender): Promise<CardFillResponse> {
   const frameUrl = secureFrameUrl(sender.frameUrl);
   if (!frameUrl || sender.tabId === undefined) {
     return { success: false, cancelled: true };
@@ -104,7 +104,7 @@ export async function handleRequestCardFill(sender: AutofillFrameSender): Promis
  * Hand a just approved card to another frame of the same tab: all of it to a frame of the origin that asked, the cardholder
  * name and expiry to the top frame, nothing to any other frame.
  */
-export function handleGetApprovedCardFill(sender: AutofillFrameSender): CardFillResponse {
+export function handleGetApprovedCardFill(sender: FrameSender): CardFillResponse {
   const approved = sender.tabId !== undefined ? approvedFills.get(sender.tabId) : undefined;
   const frameUrl = secureFrameUrl(sender.frameUrl);
   if (!approved || !frameUrl || Date.now() > approved.expiresAt || sender.frameId === approved.frameId) {
