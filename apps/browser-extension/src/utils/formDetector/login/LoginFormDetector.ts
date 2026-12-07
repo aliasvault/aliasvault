@@ -15,6 +15,9 @@ const LOGIN_CONTAINER_SELECTOR = CombinedLoginContainerHints.flatMap(hint => [`[
 /** Radio buttons whose name marks them as a gender choice. */
 const GENDER_RADIO_SELECTOR = includeTerms(CombinedLoginFieldPatterns.gender).map(term => `input[type="radio"][name*="${term}"]`).join(', ');
 
+/** The name fields of a registration form, which only an alias fills. */
+export const LOGIN_NAME_FIELDS: (keyof LoginFormFields)[] = ['fullNameField', 'firstNameField', 'lastNameField'];
+
 /** The format a birthdate field without a format hint gets. */
 const DEFAULT_DATE_FORMAT = 'yyyy-mm-dd';
 
@@ -55,6 +58,9 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
 
   protected readonly explicitAutocompleteTokens = [CombinedLoginFieldPatterns.username, CombinedLoginFieldPatterns.email, CombinedLoginFieldPatterns.password]
     .flatMap(entry => entry.autocomplete ?? []);
+
+  /** The email and name fields, which an identity fills too. */
+  protected override readonly sharedFields: (keyof LoginFormFields)[] = ['emailField', ...LOGIN_NAME_FIELDS];
 
   /** The 2FA detector for the same clicked element, once needed. */
   private totpDetectorInstance: TotpFormDetector | null = null;
@@ -293,7 +299,7 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
   }
 
   /**
-   * Whether the clicked element is a username, password or email field of a login form. The 2FA field is never one.
+   * Whether the clicked element is a username, password, email or name field of a login or registration form. The 2FA field is never one.
    */
   protected claimsClickedField(): boolean {
     if (!this.containsLoginForm()) {
@@ -324,6 +330,12 @@ export class LoginFormDetector extends FormDetector<LoginFormFields> {
     const emailFields = this.findAllInputFields(formWrapper, CombinedLoginFieldPatterns.email, ['text', 'email']);
     if (emailFields.some(input => clickedElements.includes(input))) {
       devLog('[LoginFormDetector] getDetectedFieldType: email -', describeElement(this.clickedElement));
+      return true;
+    }
+
+    const clickedField = this.getClickedField();
+    if (LOGIN_NAME_FIELDS.some(name => name === clickedField)) {
+      devLog('[LoginFormDetector] getDetectedFieldType: name -', describeElement(this.clickedElement));
       return true;
     }
 

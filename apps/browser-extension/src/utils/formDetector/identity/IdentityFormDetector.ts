@@ -57,6 +57,9 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
 
   protected override readonly exclusionPatterns = [...CombinedFieldExclusionPatterns, ...CombinedIdentityFieldExclusionPatterns];
 
+  /** The email and name fields, which an alias fills too. */
+  protected override readonly sharedFields: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'middleNameField', 'lastNameField'];
+
   /**
    * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, or it has a
    * postal code field next to a street or city field. A form with only name fields is a registration form, which an alias fills.
@@ -77,7 +80,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
-   * Whether the clicked element is a name, address or phone field of an address form. The email field stays a login field.
+   * Whether the clicked element is a name, email, address or phone field of an address form.
    */
   protected claimsClickedField(): boolean {
     if (this.hasTooManyInputs(this.getFormWrapper())) {
@@ -86,13 +89,12 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
 
     // Quick check on the clicked field alone first: most focused fields are no identity field, and the full form scan is far more costly.
     const clickedElements = this.getClickedElements();
-    const triggerSearches = IDENTITY_FIELD_SEARCHES.filter(([name]) => name !== 'emailField');
-    if (!clickedElements.some(element => triggerSearches.some(([, entry, types]) => this.matchesEntry(element, entry, types)))) {
+    if (!clickedElements.some(element => IDENTITY_FIELD_SEARCHES.some(([, entry, types]) => this.matchesEntry(element, entry, types)))) {
       return false;
     }
 
     const form = this.getForm();
-    const isIdentityField = getIdentityFields(form).some(field => field !== form.emailField && clickedElements.includes(field)) && this.containsIdentityForm();
+    const isIdentityField = getIdentityFields(form).some(field => clickedElements.includes(field)) && this.containsIdentityForm();
     devLog('[IdentityFormDetector] getDetectedFieldType:', isIdentityField ? 'identity' : 'null', '-', describeElement(this.clickedElement));
     return isIdentityField;
   }

@@ -1,4 +1,5 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
+import { getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getTotpRemainingSeconds } from '@aliasvault/client/items/TotpUtility';
 import { createUiIconElement, ItemTypeIconSvgs, uiIconSvg, type ItemTypeIconKey } from '@aliasvault/models/icons';
 import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
@@ -6,6 +7,7 @@ import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 import { fillIdentity, fillItem, fillTotpCode } from '@/entrypoints/contentScript/Form';
 
 import { DEFAULT_POPUP_TYPE, type PopupType } from '@/utils/autofill/PopupTypes';
+import { LOGIN_NAME_FIELDS, LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { sendMessage, type TotpCodePreview } from '@/utils/messaging/ExtensionMessaging';
 import { ClickValidator } from '@/utils/security/ClickValidator';
 import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
@@ -40,12 +42,12 @@ const UNLOCK_RESUME_WINDOW_MS = 5 * 60 * 1000;
 /**
  * The field whose "vault locked" popup the user clicked, to reopen its autofill popup once the vault is unlocked.
  */
-let pendingUnlockResume: { input: HTMLInputElement; popupType: PopupType; expiresAt: number } | null = null;
+let pendingUnlockResume: { input: HTMLInputElement; popupTypes: PopupType[]; expiresAt: number } | null = null;
 
 /**
  * Take the field to reopen the autofill popup for after an unlock, or null when there is none (or it is gone).
  */
-export function consumeUnlockResume(): { input: HTMLInputElement; popupType: PopupType } | null {
+export function consumeUnlockResume(): { input: HTMLInputElement; popupTypes: PopupType[] } | null {
   const resume = pendingUnlockResume;
   pendingUnlockResume = null;
   if (!resume || Date.now() > resume.expiresAt || isAnchorGone(resume.input)) {
@@ -155,12 +157,104 @@ function isAnchorGone(input: HTMLInputElement): boolean {
 }
 
 /**
- * Open (or refresh) the autofill popup including check if vault is locked.
+ * One list of the autofill popup, such as the logins or the identities that can fill the clicked field.
+ */
+type AutofillTab = {
+  /** The pill label, with the number of items when there are any. */
+  label: string;
+  /** The rows to show for the search term, which is empty without a search. */
+  rows: (searchTerm: string) => Promise<HTMLElement[]>;
+  /** The type "New" creates, or null for a list without the search and action row. */
+  newItemType: ItemType | null;
+  /** An extra class of the list element while this tab is shown. */
+  listClass?: string;
+};
+
+/**
+ * The label of a tab, with the number of items when there are any.
+ */
+function tabLabel(text: string, count: number): string {
+  return count > 0 ? `${text} (${count})` : text;
+}
+
+/**
+ * The tabs of the login form type: the logins of this website, after the passkeys a pending passkey request can use.
+ * Null when the vault is locked.
+ */
+async function loadLoginTabs(input: HTMLInputElement, rootContainer: HTMLElement): Promise<AutofillTab[] | null> {
+  // Only an alias has a name to fill into a name field.
+  const clickedField = new LoginFormDetector(document, input).getClickedField();
+  const isNameField = LOGIN_NAME_FIELDS.some(name => name === clickedField);
+  const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
+  const response = await sendMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', { pageTitle: document.title, matchingMode, includeRecentlySelected: true, onlyAliases: isNameField });
+  if (!response.success) {
+    return null;
+  }
+
+  const items = response.items ?? [];
+  const noMatchesText = await t('content.noMatchesFound');
+  const loginTab: AutofillTab = {
+    label: tabLabel(await t(isNameField ? 'common.alias' : 'items.title'), items.length),
+    /**
+     * The logins of this website, or the logins in the whole vault that match the search term.
+     */
+    rows: async (searchTerm) => {
+      if (searchTerm !== '') {
+        const searchResponse = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', { searchTerm });
+        if (searchResponse.success) {
+          return createItemList(searchResponse.items ?? [], input, rootContainer, noMatchesText);
+        }
+      }
+      return createItemList(items, input, rootContainer, noMatchesText, response.recentlySelected);
+    },
+    newItemType: isNameField ? ItemTypes.Alias : ItemTypes.Login,
+  };
+
+  const passkeyTab = await createPasskeyTab(rootContainer);
+  return passkeyTab ? [passkeyTab, loginTab] : [loginTab];
+}
+
+/**
+ * The identity tab, or null when the vault is locked. Every identity is listed, so a search filters them in place.
+ */
+async function loadIdentityTabs(input: HTMLInputElement, rootContainer: HTMLElement): Promise<AutofillTab[] | null> {
+  const response = await sendMessage('AUTOFILL_IDENTITY_GET_ITEMS');
+  if (!response.success) {
+    return null;
+  }
+
+  const identities = response.items ?? [];
+  const noMatchesText = await t('content.noMatchesFound');
+  return [{
+    label: tabLabel(await t('itemTypes.identity.title'), identities.length),
+    /**
+     * The identities whose name or details hold the search term.
+     */
+    rows: async (searchTerm): Promise<HTMLElement[]> => {
+      const shown = identities.filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm.toLowerCase()));
+      return createItemList(shown, input, rootContainer, noMatchesText, null, fillIdentity);
+    },
+    newItemType: ItemTypes.Identity,
+  }];
+}
+
+/**
+ * The popup types whose items the autofill popup lists, each with the loader of its tabs, in the order of the tabs.
+ */
+const TAB_LOADERS: [PopupType, (input: HTMLInputElement, rootContainer: HTMLElement) => Promise<AutofillTab[] | null>][] = [
+  ['credentials', loadLoginTabs],
+  ['identity', loadIdentityTabs],
+];
+
+/**
+ * Open (or refresh) the autofill popup with a tab for each popup type that can fill the field, or the "vault locked" popup
+ * when the vault is locked. The 2FA popup and the card window are opened on their own.
  * @param input - The input element that triggered the popup
  * @param container - The container element
+ * @param popupTypes - The popup types that can fill the field; without a login or identity type the popup lists the logins.
  * @param forceShow - If true, always show the popup even if dismissed (for manual icon clicks)
  */
-export function openLoginAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
+export function openListAutofillPopup(input: HTMLInputElement, container: HTMLElement, popupTypes: PopupType[], forceShow: boolean = false) : void {
   if (isAnchorGone(input)) {
     return;
   }
@@ -173,8 +267,7 @@ export function openLoginAutofillPopup(input: HTMLInputElement, container: HTMLE
   const handleEnterKey = (e: KeyboardEvent) : void => {
     if (e.key === 'Enter') {
       removeExistingPopup(container);
-      // Remove the event listener to clean up
-      document.body.removeEventListener('keydown', handleEnterKey);
+      document.removeEventListener('keydown', handleEnterKey);
     }
   };
 
@@ -188,30 +281,25 @@ export function openLoginAutofillPopup(input: HTMLInputElement, container: HTMLE
       return;
     }
 
-    // Load autofill matching mode setting to send to background for filtering
-    const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
+    const loaders = TAB_LOADERS.filter(([popupType]) => popupTypes.includes(popupType));
+    const loadedTabs = await Promise.all((loaders.length > 0 ? loaders : TAB_LOADERS.slice(0, 1)).map(([, load]) => load(input, container)));
 
-    const response = await sendMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', {
-      pageTitle: document.title,
-      matchingMode: matchingMode,
-      includeRecentlySelected: true // Enable for multi-step login autofill
-    });
-
-    if (response.success) {
-      await createLoginAutofillPopup(input, response.items, container, response.recentlySelected);
-    } else {
-      // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
-      if (!forceShow) {
+    const tabs: AutofillTab[] = [];
+    for (const typeTabs of loadedTabs) {
+      if (!typeTabs) {
+        // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
         const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
-        if (dismissUntil && Date.now() < dismissUntil) {
-          // User has dismissed the popup, don't show it again
+        if (!forceShow && dismissUntil && Date.now() < dismissUntil) {
           removeExistingPopup(container);
           return;
         }
+        await createVaultLockedPopup(input, container, popupTypes);
+        return;
       }
-
-      await createVaultLockedPopup(input, container);
+      tabs.push(...typeTabs);
     }
+
+    await createListAutofillPopup(input, tabs, container);
   })();
 }
 
@@ -269,182 +357,9 @@ export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLEl
         }
       }
 
-      await createVaultLockedPopup(input, container, 'totp');
+      await createVaultLockedPopup(input, container, ['totp']);
     }
   })();
-}
-
-/**
- * Open the identity autofill popup for a name or address field, or the "vault locked" popup when the vault is locked.
- * @param input - The input element that triggered the popup
- * @param container - The container element
- * @param forceShow - If true, always show the popup even if dismissed (for manual icon clicks)
- */
-export function openIdentityAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
-  if (isAnchorGone(input)) {
-    return;
-  }
-
-  createLoadingPopup(input, '', container);
-
-  /**
-   * Handle the Enter key.
-   */
-  const handleEnterKey = (e: KeyboardEvent) : void => {
-    if (e.key === 'Enter') {
-      removeExistingPopup(container);
-      document.removeEventListener('keydown', handleEnterKey);
-    }
-  };
-
-  document.addEventListener('keydown', handleEnterKey);
-
-  (async () : Promise<void> => {
-    // The background only hands an identity to a frame with a URL of its own.
-    if (!getCurrentAutofillFrameUrl()) {
-      removeExistingPopup(container);
-      return;
-    }
-
-    /*
-     * A name field is also filled by an alias of this website, so the aliases that match the page are listed next to the
-     * identities, unless login autofill is turned off.
-     */
-    const { matchingMode, credentialPopupEnabled } = await sendMessage('CONTENT_GET_SETTINGS');
-    const [response, aliasResponse] = await Promise.all([
-      sendMessage('AUTOFILL_IDENTITY_GET_ITEMS'),
-      credentialPopupEnabled
-        ? sendMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', { pageTitle: document.title, matchingMode, includeRecentlySelected: true, onlyItemsWithAliasName: true })
-        : null,
-    ]);
-
-    if (response.success) {
-      const aliases = aliasResponse?.success ? aliasResponse.items ?? [] : [];
-      await createIdentityAutofillPopup(input, response.items ?? [], aliases, container, aliasResponse?.recentlySelected);
-    } else {
-      // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
-      if (!forceShow) {
-        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
-        if (dismissUntil && Date.now() < dismissUntil) {
-          removeExistingPopup(container);
-          return;
-        }
-      }
-
-      await createVaultLockedPopup(input, container, 'identity');
-    }
-  })();
-}
-
-/**
- * Create the identity autofill popup: the list of identities to fill the form of `input` with. The list shows names only,
- * the values of an identity stay in the background until the user picks it. When aliases of this website can fill the name
- * fields too, they come first and the identities sit behind a second tab; picking an alias fills the form like the standard login popup does.
- */
-async function createIdentityAutofillPopup(input: HTMLInputElement, identities: AutofillItemSummary[], aliases: AutofillItemSummary[], rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
-  // Remember the input so an identity created in the full popup window can be filled back here.
-  lastAutofillInput = input;
-
-  const newText = await t('content.new');
-  const searchPlaceholder = await t('items.searchPlaceholder');
-  const noMatchesText = await t('content.noMatchesFound');
-  const hideFor1HourText = await t('content.hideFor1Hour');
-  const hidePermanentlyText = await t('content.hidePermanently');
-  const aliasText = await t('common.alias');
-  const identityText = await t('itemTypes.identity.title');
-
-  if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
-    return;
-  }
-
-  const popup = createBasePopup(input, rootContainer);
-
-  const itemList = document.createElement('div');
-  itemList.id = 'aliasvault-credential-list';
-  itemList.className = 'av-credential-list';
-  popup.appendChild(itemList);
-
-  const searchInput = createSearchInput(searchPlaceholder);
-  let showingAliases = aliases.length > 0;
-
-  /**
-   * Show the aliases or the identities, narrowed down to the search term. Every item is already loaded, so the search filters in place.
-   */
-  const showItems = (): void => {
-    const searchTerm = searchInput.value.trim().toLowerCase();
-    const shown = (showingAliases ? aliases : identities).filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm));
-    const elements = showingAliases
-      ? createItemList(shown, input, rootContainer, noMatchesText, recentlySelected)
-      : createItemList(shown, input, rootContainer, noMatchesText, null, fillIdentity);
-    itemList.replaceChildren(...elements);
-  };
-  searchInput.addEventListener('input', showItems);
-
-  // With both aliases and identities to pick from, a pill nav at the top switches between them.
-  if (aliases.length > 0 && identities.length > 0) {
-    const pillNav = document.createElement('div');
-    pillNav.className = 'av-pill-nav';
-    const aliasesPill = createViewSwitchPill(`${aliasText} (${aliases.length})`);
-    const identitiesPill = createViewSwitchPill(`${identityText} (${identities.length})`);
-    pillNav.appendChild(aliasesPill);
-    pillNav.appendChild(identitiesPill);
-    popup.insertBefore(pillNav, itemList);
-
-    /**
-     * Highlight the pill of the current view.
-     */
-    const applyView = (): void => {
-      aliasesPill.classList.toggle('av-pill-active', showingAliases);
-      identitiesPill.classList.toggle('av-pill-active', !showingAliases);
-    };
-
-    for (const [pill, selectsAliases] of [[aliasesPill, true], [identitiesPill, false]] as const) {
-      pill.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      });
-      pill.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        showingAliases = selectsAliases;
-        applyView();
-        showItems();
-      });
-    }
-    applyView();
-  }
-
-  showItems();
-
-  const divider = document.createElement('div');
-  divider.className = 'av-divider';
-  popup.appendChild(divider);
-
-  // The same action row as the login popup: search, new and close.
-  const actionContainer = document.createElement('div');
-  actionContainer.className = 'av-action-container';
-  actionContainer.appendChild(searchInput);
-  actionContainer.appendChild(createNewItemButton(input, rootContainer, newText, ItemTypes.Identity));
-  actionContainer.appendChild(createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText));
-  popup.appendChild(actionContainer);
-
-  /**
-   * Handle clicking outside the popup.
-   */
-  const handleClickOutside = (event: MouseEvent) : void => {
-    const popupElement = rootContainer.querySelector('#aliasvault-credential-popup');
-    if (!popupElement) {
-      document.removeEventListener('mousedown', handleClickOutside);
-      return;
-    }
-
-    if (!isClickInsidePopupUi(event, popupElement, input)) {
-      removeExistingPopup(rootContainer);
-    }
-  };
-
-  document.addEventListener('mousedown', handleClickOutside);
 }
 
 /**
@@ -885,30 +800,6 @@ export function createLoadingPopup(input: HTMLInputElement, message: string, roo
 }
 
 /**
- * Update the item list content in the popup.
- *
- * @param items - The items to display.
- * @param itemList - The item list element.
- * @param input - The input element that triggered the popup. Required when filling items to know which form to fill.
- */
-export async function updateLoginAutofillPopupContent(items: AutofillItemSummary[], itemList: HTMLElement | null, input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : Promise<void> {
-  if (!itemList) {
-    itemList = document.getElementById('aliasvault-credential-list') as HTMLElement;
-  }
-
-  if (!itemList) {
-    return;
-  }
-
-  // Clear existing content
-  itemList.innerHTML = '';
-
-  // Add items using the shared function
-  const itemElements = createItemList(items, input, rootContainer, noMatchesText, recentlySelected);
-  itemElements.forEach(element => itemList.appendChild(element));
-}
-
-/**
  * Build a small history-arrow SVG badge indicating this item was the most recently
  * autofilled on this site, so the user can quickly spot it among multiple matches.
  */
@@ -945,18 +836,17 @@ export function removeExistingPopup(container: HTMLElement) : void {
 }
 
 /**
- * Create auto-fill popup
+ * Create the autofill popup with the given tabs. With more than one, a pill nav at the top switches between them, and "New"
+ * creates an item of the type of the tab that is shown.
  */
-export async function createLoginAutofillPopup(input: HTMLInputElement, items: AutofillItemSummary[] | undefined, rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
-  // Remember the input so a credential created in the full popup window can be filled back here.
+async function createListAutofillPopup(input: HTMLInputElement, tabs: AutofillTab[], rootContainer: HTMLElement) : Promise<void> {
+  // Remember the input so an item created in the full popup window can be filled back here.
   lastAutofillInput = input;
 
-  // Get all translations first
   const newText = await t('content.new');
   const searchPlaceholder = await t('items.searchPlaceholder');
   const hideFor1HourText = await t('content.hideFor1Hour');
   const hidePermanentlyText = await t('content.hidePermanently');
-  const noMatchesText = await t('content.noMatchesFound');
 
   if (isAnchorGone(input)) {
     removeExistingPopup(rootContainer);
@@ -965,98 +855,55 @@ export async function createLoginAutofillPopup(input: HTMLInputElement, items: A
 
   const popup = createBasePopup(input, rootContainer);
 
-  /*
-   * Conditional passkey autofill: when a page has a pending conditional get() request and we
-   * hold matching passkeys, the popup gains a persistent pill nav switching between a passkey
-   * view and the credential view.
-   */
-  const passkeySection = await createPasskeySection(rootContainer);
+  const itemList = document.createElement('div');
+  itemList.id = 'aliasvault-credential-list';
+  popup.appendChild(itemList);
 
-  // Create credential list container with ID
-  const credentialList = document.createElement('div');
-  credentialList.id = 'aliasvault-credential-list';
-  credentialList.className = 'av-credential-list';
-  popup.appendChild(credentialList);
-
-  // Add initial items (already filtered by background script, which only returns items with something to fill)
-  if (!items) {
-    items = [];
-  }
-
-  await updateLoginAutofillPopupContent(items, credentialList, input, rootContainer, noMatchesText, recentlySelected);
-
-  // Add divider
   const divider = document.createElement('div');
   divider.className = 'av-divider';
   popup.appendChild(divider);
 
-  // Add action buttons container
+  const searchInput = createSearchInput(searchPlaceholder);
+  let activeTab = tabs[0];
+  let showRun = 0;
+
+  /**
+   * Show the rows of the active tab for the search term.
+   */
+  const showRows = async (): Promise<void> => {
+    const run = ++showRun;
+    const rows = await activeTab.rows(searchInput.value.trim());
+
+    // A newer search or a switch to another tab may have started while this one ran.
+    if (run === showRun) {
+      itemList.replaceChildren(...rows);
+    }
+  };
+  searchInput.addEventListener('input', () => void showRows());
+
   const actionContainer = document.createElement('div');
   actionContainer.className = 'av-action-container';
-
-  const createButton = createNewItemButton(input, rootContainer, newText, ItemTypes.Login);
-
-  // Create search input with native placeholder.
-  const searchInput = createSearchInput(searchPlaceholder);
-
-  // Handle search input.
-  let searchTimeout: NodeJS.Timeout | null = null;
-  searchInput.addEventListener('input', async () => {
-    await handleSearchInput(searchInput, items, rootContainer, searchTimeout, credentialList, input, noMatchesText, recentlySelected);
-  });
-
-  const closeButton = createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText);
-
   actionContainer.appendChild(searchInput);
-  actionContainer.appendChild(createButton);
-  actionContainer.appendChild(closeButton);
+  actionContainer.appendChild(createNewItemButton(input, rootContainer, newText, () => activeTab.newItemType ?? ItemTypes.Login));
+  actionContainer.appendChild(createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText));
   popup.appendChild(actionContainer);
 
-  /*
-   * When passkeys are offered, show the pill nav and the passkey section.
+  /**
+   * Show the active tab: its rows, and the search and action row when it has them.
    */
-  if (passkeySection) {
-    const credentialsText = await t('items.title');
-    const passkeysText = await t('common.passkeys');
-    const credentialsLabel = items.length > 0 ? `${credentialsText} (${items.length})` : credentialsText;
-    const passkeysLabel = `${passkeysText} (${passkeySection.count})`;
+  const applyTab = (): void => {
+    const display = activeTab.newItemType ? '' : 'none';
+    divider.style.display = display;
+    actionContainer.style.display = display;
+    itemList.className = ['av-credential-list', activeTab.listClass].filter(Boolean).join(' ');
+    void showRows();
+  };
 
-    // Build the segmented pill nav and pin it to the very top of the popup.
+  if (tabs.length > 1) {
     const pillNav = document.createElement('div');
     pillNav.className = 'av-pill-nav';
-    const passkeysPill = createViewSwitchPill(passkeysLabel);
-    const credentialsPill = createViewSwitchPill(credentialsLabel);
-    pillNav.appendChild(passkeysPill);
-    pillNav.appendChild(credentialsPill);
-    popup.insertBefore(pillNav, popup.firstChild);
-    popup.insertBefore(passkeySection.list, credentialList);
-
-    const whenPasskeysShown = [passkeySection.list];
-    const whenCredentialsShown = [credentialList, divider, actionContainer];
-    let showingPasskeys = true;
-
-    /**
-     * Apply the current view: highlight the active pill and show only that view's elements.
-     */
-    const applyView = (): void => {
-      passkeysPill.classList.toggle('av-pill-active', showingPasskeys);
-      credentialsPill.classList.toggle('av-pill-active', !showingPasskeys);
-      whenPasskeysShown.forEach((element) => {
-        element.style.display = showingPasskeys ? '' : 'none';
-      });
-      whenCredentialsShown.forEach((element) => {
-        element.style.display = showingPasskeys ? 'none' : '';
-      });
-      if (!showingPasskeys) {
-        // Focus the search field so the user can immediately filter the revealed list.
-        searchInput.focus();
-      }
-    };
-
-    /**
-     * Add click handlers to the pill nav so clicking it selects its view (passkeys or credentials).
-     */
-    const wirePill = (pill: HTMLElement, selectsPasskeys: boolean): void => {
+    const pills = tabs.map((tab) => {
+      const pill = createViewSwitchPill(tab.label);
       pill.addEventListener('mousedown', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -1064,48 +911,52 @@ export async function createLoginAutofillPopup(input: HTMLInputElement, items: A
       pill.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        showingPasskeys = selectsPasskeys;
-        applyView();
+        activeTab = tab;
+        pills.forEach((other, index) => other.classList.toggle('av-pill-active', tabs[index] === tab));
+        applyTab();
+        if (tab.newItemType) {
+          // Focus the search field so the user can immediately filter the revealed list.
+          searchInput.focus();
+        }
       });
-    };
-    wirePill(passkeysPill, true);
-    wirePill(credentialsPill, false);
-
-    // Default to the passkey view: if the user has a passkey, that's the likely choice.
-    applyView();
+      pillNav.appendChild(pill);
+      return pill;
+    });
+    pills[0].classList.add('av-pill-active');
+    popup.insertBefore(pillNav, itemList);
   }
+
+  applyTab();
 
   /**
    * Handle clicking outside the popup.
    */
   const handleClickOutside = (event: MouseEvent) : void => {
-    const popup = rootContainer.querySelector('#aliasvault-credential-popup');
-    // If popup doesn't exist, remove the listener
-    if (!popup) {
+    const popupElement = rootContainer.querySelector('#aliasvault-credential-popup');
+    if (!popupElement) {
       document.removeEventListener('mousedown', handleClickOutside);
       return;
     }
 
     // Check if the click is outside the popup and outside the input/icon UI.
-    if (!isClickInsidePopupUi(event, popup, input)) {
+    if (!isClickInsidePopupUi(event, popupElement, input)) {
       removeExistingPopup(rootContainer);
     }
   };
 
-  // Add the event listener for clicking outside
   document.addEventListener('mousedown', handleClickOutside);
-  rootContainer.appendChild(popup);
 }
 
 /**
  * Create vault locked popup.
+ * @param popupTypes - The popup types to reopen once the user unlocked the vault from this popup.
  */
-export async function createVaultLockedPopup(input: HTMLInputElement, rootContainer: HTMLElement, popupType: PopupType = DEFAULT_POPUP_TYPE): Promise<void> {
+export async function createVaultLockedPopup(input: HTMLInputElement, rootContainer: HTMLElement, popupTypes: PopupType[] = [DEFAULT_POPUP_TYPE]): Promise<void> {
   /**
    * Handle unlock click: open the unlock window, and reopen this field's autofill popup once the vault is unlocked.
    */
   const handleUnlockClick = () : void => {
-    pendingUnlockResume = { input, popupType, expiresAt: Date.now() + UNLOCK_RESUME_WINDOW_MS };
+    pendingUnlockResume = { input, popupTypes, expiresAt: Date.now() + UNLOCK_RESUME_WINDOW_MS };
     sendMessage('POPUP_OPEN');
     removeExistingPopup(rootContainer);
   }
@@ -1186,45 +1037,6 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
 }
 
 /**
- * Handle popup search input - searches entire vault when user types.
- * When empty, shows the initially URL-filtered items.
- * When user types, searches ALL items in vault (not just the pre-filtered set).
- *
- * @param searchInput - The search input element
- * @param initialItems - The initially URL-filtered items to show when search is empty
- * @param rootContainer - The root container element
- * @param searchTimeout - Timeout for debouncing search
- * @param itemList - The item list element to update
- * @param input - The input field that triggered the popup
- * @param noMatchesText - Text to show when no matches found
- */
-async function handleSearchInput(searchInput: HTMLInputElement, initialItems: AutofillItemSummary[], rootContainer: HTMLElement, searchTimeout: NodeJS.Timeout | null, itemList: HTMLElement | null, input: HTMLInputElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : Promise<void> {
-  if (searchTimeout) {
-    clearTimeout(searchTimeout);
-  }
-
-  const searchTerm = searchInput.value.trim();
-
-  if (searchTerm === '') {
-    // If search is empty, show the initially URL-filtered items with the recently-used star restored
-    await updateLoginAutofillPopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
-  } else {
-    // Search in full vault with search term
-    const response = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', {
-      searchTerm: searchTerm
-    });
-
-    if (response.success && response.items) {
-      // Search results don't carry prioritization, so don't highlight any item
-      await updateLoginAutofillPopupContent(response.items, itemList, input, rootContainer, noMatchesText);
-    } else {
-      // On error, fallback to showing initial filtered items
-      await updateLoginAutofillPopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
-    }
-  }
-}
-
-/**
  * Build small passkey badge icon shown next to a service name to mark that the entry is (or has) a passkey.
  */
 function createPasskeyBadgeIcon(): SVGSVGElement {
@@ -1276,11 +1088,10 @@ function createPopoutIcon(item: ItemRef, rootContainer: HTMLElement): HTMLElemen
 }
 
 /**
- * Build passkey side of the autofill popup: a short hint line that makes the passkey view 
- * recognisably different from the credential view, the scrollable list of passkey sign-in rows, 
- * and the passkey count (for the pill-nav label).
+ * Build the passkey tab of the autofill popup when a pending passkey request can use a passkey: a short hint line that makes
+ * it recognisably different from the logins, then the passkey sign-in rows. It has no search or "New".
  */
-async function createPasskeySection(rootContainer: HTMLElement): Promise<{ list: HTMLElement; count: number } | null> {
+async function createPasskeyTab(rootContainer: HTMLElement): Promise<AutofillTab | null> {
   if (!hasPendingConditionalRequest()) {
     return null;
   }
@@ -1290,20 +1101,11 @@ async function createPasskeySection(rootContainer: HTMLElement): Promise<{ list:
     return null;
   }
 
-  /*
-   * Reuse the credential-list scroll styling but cap the height so at most ~3 passkeys are
-   * visible before the list scrolls, leaving room for the view-switch toggle below.
-   */
-  const list = document.createElement('div');
-  list.className = 'av-credential-list av-passkey-list';
-
-  /*
-   * Hint caption as the first row inside the scroll area, so it scrolls away with the list.
-   */
+  // Hint caption as the first row inside the scroll area, so it scrolls away with the list.
   const hint = document.createElement('div');
   hint.className = 'av-passkey-hint';
   hint.textContent = await t('content.loginWithPasskey');
-  list.appendChild(hint);
+  const rows: HTMLElement[] = [hint];
 
   options.forEach((option) => {
     const itemElement = document.createElement('div');
@@ -1353,16 +1155,24 @@ async function createPasskeySection(rootContainer: HTMLElement): Promise<{ list:
       removeExistingPopup(rootContainer);
     });
 
-    list.appendChild(itemElement);
+    rows.push(itemElement);
   });
 
-  return { list, count: options.length };
+  return {
+    label: tabLabel(await t('common.passkeys'), options.length),
+    /**
+     * The hint and the passkey rows; the tab has no search.
+     */
+    rows: async () => rows,
+    newItemType: null,
+    // Caps the height so at most ~3 passkeys are visible before the list scrolls, leaving room for the pills.
+    listClass: 'av-passkey-list',
+  };
 }
 
 /**
- * Build a single segment button for the passkey/credentials pill nav shown at the top of the
- * autofill popup when conditional passkeys are offered (e.g. "Passkeys (2)" or
- * "Credentials (3)"). The caller marks the active segment via the `av-pill-active` class.
+ * Build a single segment button for the pill nav at the top of the autofill popup, such as "Passkeys (2)" or "Identity (1)".
+ * The caller marks the active segment via the `av-pill-active` class.
  *
  * @param label - The segment text, including the match count.
  */

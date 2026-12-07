@@ -12,7 +12,8 @@ export const identity: IdentityFormWords = {
     },
     firstName: {
       include: {
-        specific: ['voornaam', 'naam'],
+        specific: ['voornaam'],
+        generic: ['naam'],
       },
     },
     lastName: {

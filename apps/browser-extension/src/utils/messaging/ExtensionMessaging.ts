@@ -83,7 +83,7 @@ export interface IExtensionMessageProtocol {
   AUTOFILL_IDENTITY_GET_ITEMS(): ItemsResponse;
   AUTOFILL_LOGIN_CREATED_ITEM(data: { item: ItemRef; itemType: ItemType; elementIdentifier?: string }): BoolResponse;
   AUTOFILL_LOGIN_GET_CREDENTIAL(data: { itemId: string; manifestId: string; confirm?: boolean }): { success: boolean; credential?: Credential; confirmedByUser?: boolean; error?: string; cancelled?: boolean };
-  AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean; onlyItemsWithAliasName?: boolean }): ItemsResponse;
+  AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean; onlyAliases?: boolean }): ItemsResponse;
   AUTOFILL_LOGIN_SEARCH_ITEMS(data: { searchTerm: string }): ItemsResponse;
   AUTOFILL_OPEN_POPUP(data: { elementIdentifier: string; popupType?: string }): BoolResponse;
   AUTOFILL_PASSKEY_CREATE(data: any): any;

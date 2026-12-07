@@ -12,7 +12,8 @@ export const identity: IdentityFormWords = {
     },
     firstName: {
       include: {
-        specific: ['firstname', 'first-name', 'first_name', 'fname', 'name', 'given-name'],
+        specific: ['firstname', 'first-name', 'first_name', 'fname', 'given-name'],
+        generic: ['name'],
       },
     },
     lastName: {
