@@ -1,8 +1,9 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
 import { getTotpRemainingSeconds } from '@aliasvault/client/items/TotpUtility';
 import { createUiIconElement, ItemTypeIconSvgs, uiIconSvg, type ItemTypeIconKey } from '@aliasvault/models/icons';
+import { ItemTypes, type ItemType } from '@aliasvault/models/vault';
 
-import { fillItem, fillTotpCode } from '@/entrypoints/contentScript/Form';
+import { fillIdentity, fillItem, fillTotpCode } from '@/entrypoints/contentScript/Form';
 
 import { DEFAULT_POPUP_TYPE, type PopupType } from '@/utils/autofill/PopupTypes';
 import { sendMessage, type TotpCodePreview } from '@/utils/messaging/ExtensionMessaging';
@@ -159,7 +160,7 @@ function isAnchorGone(input: HTMLInputElement): boolean {
  * @param container - The container element
  * @param forceShow - If true, always show the popup even if dismissed (for manual icon clicks)
  */
-export function openAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
+export function openLoginAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
   if (isAnchorGone(input)) {
     return;
   }
@@ -197,7 +198,7 @@ export function openAutofillPopup(input: HTMLInputElement, container: HTMLElemen
     });
 
     if (response.success) {
-      await createAutofillPopup(input, response.items, container, response.recentlySelected);
+      await createLoginAutofillPopup(input, response.items, container, response.recentlySelected);
     } else {
       // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
       if (!forceShow) {
@@ -221,7 +222,7 @@ export function openAutofillPopup(input: HTMLInputElement, container: HTMLElemen
  * @param container - The container element
  * @param forceShow - If true, always show the popup even if dismissed (for manual icon clicks)
  */
-export function openTotpPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
+export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
   if (isAnchorGone(input)) {
     return;
   }
@@ -256,7 +257,7 @@ export function openTotpPopup(input: HTMLInputElement, container: HTMLElement, f
     });
 
     if (response.success) {
-      await createTotpPopup(input, response.items, container, response.recentlySelected);
+      await createTotpAutofillPopup(input, response.items, container, response.recentlySelected);
     } else {
       // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
       if (!forceShow) {
@@ -274,10 +275,183 @@ export function openTotpPopup(input: HTMLInputElement, container: HTMLElement, f
 }
 
 /**
+ * Open the identity autofill popup for a name or address field, or the "vault locked" popup when the vault is locked.
+ * @param input - The input element that triggered the popup
+ * @param container - The container element
+ * @param forceShow - If true, always show the popup even if dismissed (for manual icon clicks)
+ */
+export function openIdentityAutofillPopup(input: HTMLInputElement, container: HTMLElement, forceShow: boolean = false) : void {
+  if (isAnchorGone(input)) {
+    return;
+  }
+
+  createLoadingPopup(input, '', container);
+
+  /**
+   * Handle the Enter key.
+   */
+  const handleEnterKey = (e: KeyboardEvent) : void => {
+    if (e.key === 'Enter') {
+      removeExistingPopup(container);
+      document.removeEventListener('keydown', handleEnterKey);
+    }
+  };
+
+  document.addEventListener('keydown', handleEnterKey);
+
+  (async () : Promise<void> => {
+    // The background only hands an identity to a frame with a URL of its own.
+    if (!getCurrentAutofillFrameUrl()) {
+      removeExistingPopup(container);
+      return;
+    }
+
+    /*
+     * A name field is also filled by an alias of this website, so the aliases that match the page are listed next to the
+     * identities, unless login autofill is turned off.
+     */
+    const { matchingMode, credentialPopupEnabled } = await sendMessage('CONTENT_GET_SETTINGS');
+    const [response, aliasResponse] = await Promise.all([
+      sendMessage('AUTOFILL_IDENTITY_GET_ITEMS'),
+      credentialPopupEnabled
+        ? sendMessage('AUTOFILL_LOGIN_GET_FILTERED_ITEMS', { pageTitle: document.title, matchingMode, includeRecentlySelected: true, onlyItemsWithAliasName: true })
+        : null,
+    ]);
+
+    if (response.success) {
+      const aliases = aliasResponse?.success ? aliasResponse.items ?? [] : [];
+      await createIdentityAutofillPopup(input, response.items ?? [], aliases, container, aliasResponse?.recentlySelected);
+    } else {
+      // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
+      if (!forceShow) {
+        const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
+        if (dismissUntil && Date.now() < dismissUntil) {
+          removeExistingPopup(container);
+          return;
+        }
+      }
+
+      await createVaultLockedPopup(input, container, 'identity');
+    }
+  })();
+}
+
+/**
+ * Create the identity autofill popup: the list of identities to fill the form of `input` with. The list shows names only,
+ * the values of an identity stay in the background until the user picks it. When aliases of this website can fill the name
+ * fields too, they come first and the identities sit behind a second tab; picking an alias fills the form like the standard login popup does.
+ */
+async function createIdentityAutofillPopup(input: HTMLInputElement, identities: AutofillItemSummary[], aliases: AutofillItemSummary[], rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
+  // Remember the input so an identity created in the full popup window can be filled back here.
+  lastAutofillInput = input;
+
+  const newText = await t('content.new');
+  const searchPlaceholder = await t('items.searchPlaceholder');
+  const noMatchesText = await t('content.noMatchesFound');
+  const hideFor1HourText = await t('content.hideFor1Hour');
+  const hidePermanentlyText = await t('content.hidePermanently');
+  const aliasText = await t('common.alias');
+  const identityText = await t('common.identity');
+
+  if (isAnchorGone(input)) {
+    removeExistingPopup(rootContainer);
+    return;
+  }
+
+  const popup = createBasePopup(input, rootContainer);
+
+  const itemList = document.createElement('div');
+  itemList.id = 'aliasvault-credential-list';
+  itemList.className = 'av-credential-list';
+  popup.appendChild(itemList);
+
+  const searchInput = createSearchInput(searchPlaceholder);
+  let showingAliases = aliases.length > 0;
+
+  /**
+   * Show the aliases or the identities, narrowed down to the search term. Every item is already loaded, so the search filters in place.
+   */
+  const showItems = (): void => {
+    const searchTerm = searchInput.value.trim().toLowerCase();
+    const shown = (showingAliases ? aliases : identities).filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm));
+    const elements = showingAliases
+      ? createItemList(shown, input, rootContainer, noMatchesText, recentlySelected)
+      : createItemList(shown, input, rootContainer, noMatchesText, null, fillIdentity);
+    itemList.replaceChildren(...elements);
+  };
+  searchInput.addEventListener('input', showItems);
+
+  // With both aliases and identities to pick from, a pill nav at the top switches between them.
+  if (aliases.length > 0 && identities.length > 0) {
+    const pillNav = document.createElement('div');
+    pillNav.className = 'av-pill-nav';
+    const aliasesPill = createViewSwitchPill(`${aliasText} (${aliases.length})`);
+    const identitiesPill = createViewSwitchPill(`${identityText} (${identities.length})`);
+    pillNav.appendChild(aliasesPill);
+    pillNav.appendChild(identitiesPill);
+    popup.insertBefore(pillNav, itemList);
+
+    /**
+     * Highlight the pill of the current view.
+     */
+    const applyView = (): void => {
+      aliasesPill.classList.toggle('av-pill-active', showingAliases);
+      identitiesPill.classList.toggle('av-pill-active', !showingAliases);
+    };
+
+    for (const [pill, selectsAliases] of [[aliasesPill, true], [identitiesPill, false]] as const) {
+      pill.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showingAliases = selectsAliases;
+        applyView();
+        showItems();
+      });
+    }
+    applyView();
+  }
+
+  showItems();
+
+  const divider = document.createElement('div');
+  divider.className = 'av-divider';
+  popup.appendChild(divider);
+
+  // The same action row as the login popup: search, new and close.
+  const actionContainer = document.createElement('div');
+  actionContainer.className = 'av-action-container';
+  actionContainer.appendChild(searchInput);
+  actionContainer.appendChild(createNewItemButton(input, rootContainer, newText, ItemTypes.Identity));
+  actionContainer.appendChild(createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText));
+  popup.appendChild(actionContainer);
+
+  /**
+   * Handle clicking outside the popup.
+   */
+  const handleClickOutside = (event: MouseEvent) : void => {
+    const popupElement = rootContainer.querySelector('#aliasvault-credential-popup');
+    if (!popupElement) {
+      document.removeEventListener('mousedown', handleClickOutside);
+      return;
+    }
+
+    if (!isClickInsidePopupUi(event, popupElement, input)) {
+      removeExistingPopup(rootContainer);
+    }
+  };
+
+  document.addEventListener('mousedown', handleClickOutside);
+}
+
+/**
  * Create TOTP autofill popup showing items with 2FA codes.
  * Matches the styling of the regular autofill popup.
  */
-async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSummary[] | undefined, rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
+async function createTotpAutofillPopup(input: HTMLInputElement, items: AutofillItemSummary[] | undefined, rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
   const searchPlaceholder = await t('items.searchPlaceholder');
   const hideFor1HourText = await t('content.hideFor1Hour');
   const hidePermanentlyText = await t('content.hidePermanently');
@@ -301,7 +475,7 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
     items = [];
   }
 
-  updateTotpPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
+  updateTotpAutofillPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
 
   // Add divider
   const divider = document.createElement('div');
@@ -313,12 +487,7 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
   actionContainer.className = 'av-action-container';
 
   // Create search input with native placeholder
-  const searchInput = document.createElement('input');
-  searchInput.type = 'text';
-  searchInput.placeholder = searchPlaceholder;
-  searchInput.dataset.avDisable = 'true';
-  searchInput.id = 'aliasvault-search-input';
-  searchInput.className = 'av-search-input';
+  const searchInput = createSearchInput(searchPlaceholder);
 
   // Handle search input - search only TOTP items
   let searchTimeout: NodeJS.Timeout | null = null;
@@ -331,7 +500,7 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
 
     if (searchTerm === '') {
       // If search is empty, show the initially URL-filtered items
-      updateTotpPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
+      updateTotpAutofillPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
     } else {
       // Search in TOTP items only
       const response = await sendMessage('AUTOFILL_TOTP_SEARCH_ITEMS', {
@@ -340,89 +509,15 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
 
       if (response.success && response.items) {
         // Search results don't carry prioritization, so don't highlight any item
-        updateTotpPopupContent(response.items, credentialList, input, rootContainer, noTotpItemsText);
+        updateTotpAutofillPopupContent(response.items, credentialList, input, rootContainer, noTotpItemsText);
       } else {
         // On error, fallback to showing initial filtered items
-        updateTotpPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
+        updateTotpAutofillPopupContent(items, credentialList, input, rootContainer, noTotpItemsText, recentlySelected);
       }
     }
   });
 
-  // Close button (matches regular autofill popup)
-  const closeButton = document.createElement('button');
-  closeButton.className = 'av-button av-button-close';
-  closeButton.innerHTML = `
-    ${uiIconSvg('x', { class: 'av-icon' })}
-  `;
-
-  /**
-   * Handle close button click - show context menu for hide options
-   */
-  const handleCloseClick = (e: Event): void => {
-    e.stopPropagation();
-    const rect = closeButton.getBoundingClientRect();
-    const contextMenu = document.createElement('div');
-    contextMenu.className = 'av-context-menu';
-    contextMenu.style.position = 'fixed';
-    contextMenu.style.left = `${rect.left}px`;
-    contextMenu.style.top = `${rect.bottom + 4}px`;
-    contextMenu.innerHTML = `
-      <button class="av-context-menu-item" data-action="temporary">
-        ${uiIconSvg('clock', { class: 'av-icon' })}
-        ${hideFor1HourText}
-      </button>
-      <button class="av-context-menu-item" data-action="permanent">
-        ${uiIconSvg('x', { class: 'av-icon' })}
-        ${hidePermanentlyText}
-      </button>
-    `;
-
-    // Remove any existing context menu
-    const existingMenu = document.querySelector('.av-context-menu');
-    if (existingMenu) {
-      existingMenu.remove();
-    }
-
-    // Add the new context menu
-    popup.appendChild(contextMenu);
-
-    /**
-     * Handle clicks on context menu items
-     */
-    const handleContextMenuClick = (e: Event): void => {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-
-      const target = e.target as HTMLElement;
-      const menuItem = target.closest('.av-context-menu-item') as HTMLElement;
-      if (!menuItem) {
-        // Clicked outside the menu, close everything
-        contextMenu.remove();
-        removeExistingPopup(rootContainer);
-        document.removeEventListener('click', handleContextMenuClick);
-        return;
-      }
-
-      const action = menuItem.dataset.action;
-      if (action === 'temporary') {
-        disableAutoShowPopup(true);
-      } else if (action === 'permanent') {
-        disableAutoShowPopup(false);
-      }
-      contextMenu.remove();
-      removeExistingPopup(rootContainer);
-      document.removeEventListener('click', handleContextMenuClick);
-    };
-
-    // Add click listener to handle menu item clicks
-    addReliableClickHandler(contextMenu, handleContextMenuClick);
-  };
-
-  // Add click handlers with security validation
-  addReliableClickHandler(closeButton, (e: Event) => {
-    handleCloseClick(e);
-  });
+  const closeButton = createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText);
 
   actionContainer.appendChild(searchInput);
   actionContainer.appendChild(closeButton);
@@ -459,7 +554,7 @@ async function createTotpPopup(input: HTMLInputElement, items: AutofillItemSumma
  * @param rootContainer - The root container element.
  * @param noMatchesText - Text to show when no items match.
  */
-function updateTotpPopupContent(items: AutofillItemSummary[], itemList: HTMLElement | null, input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : void {
+function updateTotpAutofillPopupContent(items: AutofillItemSummary[], itemList: HTMLElement | null, input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : void {
   if (!itemList) {
     itemList = document.getElementById('aliasvault-credential-list') as HTMLElement;
   }
@@ -796,7 +891,7 @@ export function createLoadingPopup(input: HTMLInputElement, message: string, roo
  * @param itemList - The item list element.
  * @param input - The input element that triggered the popup. Required when filling items to know which form to fill.
  */
-export async function updatePopupContent(items: AutofillItemSummary[], itemList: HTMLElement | null, input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : Promise<void> {
+export async function updateLoginAutofillPopupContent(items: AutofillItemSummary[], itemList: HTMLElement | null, input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null) : Promise<void> {
   if (!itemList) {
     itemList = document.getElementById('aliasvault-credential-list') as HTMLElement;
   }
@@ -852,7 +947,7 @@ export function removeExistingPopup(container: HTMLElement) : void {
 /**
  * Create auto-fill popup
  */
-export async function createAutofillPopup(input: HTMLInputElement, items: AutofillItemSummary[] | undefined, rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
+export async function createLoginAutofillPopup(input: HTMLInputElement, items: AutofillItemSummary[] | undefined, rootContainer: HTMLElement, recentlySelected?: ItemRef | null) : Promise<void> {
   // Remember the input so a credential created in the full popup window can be filled back here.
   lastAutofillInput = input;
 
@@ -888,7 +983,7 @@ export async function createAutofillPopup(input: HTMLInputElement, items: Autofi
     items = [];
   }
 
-  await updatePopupContent(items, credentialList, input, rootContainer, noMatchesText, recentlySelected);
+  await updateLoginAutofillPopupContent(items, credentialList, input, rootContainer, noMatchesText, recentlySelected);
 
   // Add divider
   const divider = document.createElement('div');
@@ -899,58 +994,10 @@ export async function createAutofillPopup(input: HTMLInputElement, items: Autofi
   const actionContainer = document.createElement('div');
   actionContainer.className = 'av-action-container';
 
-  // Create New button
-  const createButton = document.createElement('button');
-  createButton.className = 'av-button av-button-primary';
-  createButton.innerHTML = `
-    ${uiIconSvg('plus', { class: 'av-icon' })}
-    ${newText}
-  `;
-
-  /**
-   * Handle create button click: open the full create-item popup (defaults to Login) prefilled with
-   * the detected service name + page URL. The user can switch to an Alias (or any type) there using
-   * the normal UI, and the created credential is autofilled back into this page on save.
-   */
-  const handleCreateClick = (e: Event) : void => {
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-
-    // Ensure the field has a stable id so the created credential can be filled back into it.
-    if (!input.id) {
-      input.id = `aliasvault-input-${Math.random().toString(36).substring(2, 11)}`;
-    }
-
-    /*
-     * Position the create-credential window near the click so it opens in the user's line of focus
-     * instead of the screen corner. Mouse screen coordinates are clamped so the whole window stays
-     * on-screen; falls back to the browser default when no pointer position is available (keyboard).
-     */
-    const position = getCreatePopupPosition(e);
-
-    const serviceInfo = ServiceDetectionUtility.getServiceInfo(document, window.location);
-    sendMessage('POPUP_OPEN_CREATE_CREDENTIAL', {
-      itemTitle: serviceInfo.suggestedNames[0] || '',
-      currentUrl: serviceInfo.currentUrl,
-      elementIdentifier: input.id,
-      left: position?.left,
-      top: position?.top
-    });
-
-    removeExistingPopup(rootContainer);
-  };
-
-  // Add click listener with capture and prevent removal and security validation.
-  addReliableClickHandler(createButton, handleCreateClick);
+  const createButton = createNewItemButton(input, rootContainer, newText, ItemTypes.Login);
 
   // Create search input with native placeholder.
-  const searchInput = document.createElement('input');
-  searchInput.type = 'text';
-  searchInput.placeholder = searchPlaceholder;
-  searchInput.dataset.avDisable = 'true';
-  searchInput.id = 'aliasvault-search-input';
-  searchInput.className = 'av-search-input';
+  const searchInput = createSearchInput(searchPlaceholder);
 
   // Handle search input.
   let searchTimeout: NodeJS.Timeout | null = null;
@@ -958,82 +1005,7 @@ export async function createAutofillPopup(input: HTMLInputElement, items: Autofi
     await handleSearchInput(searchInput, items, rootContainer, searchTimeout, credentialList, input, noMatchesText, recentlySelected);
   });
 
-  // Close button
-  const closeButton = document.createElement('button');
-  closeButton.className = 'av-button av-button-close';
-  closeButton.innerHTML = `
-    ${uiIconSvg('x', { class: 'av-icon' })}
-  `;
-
-  /**
-   * Handle close button click
-   */
-  const handleCloseClick = (e: Event): void => {
-    e.stopPropagation();
-    const rect = closeButton.getBoundingClientRect();
-    const contextMenu = document.createElement('div');
-    contextMenu.className = 'av-context-menu';
-    contextMenu.style.position = 'fixed';
-    contextMenu.style.left = `${rect.left}px`;
-    contextMenu.style.top = `${rect.bottom + 4}px`;
-    contextMenu.innerHTML = `
-      <button class="av-context-menu-item" data-action="temporary">
-        ${uiIconSvg('clock', { class: 'av-icon' })}
-        ${hideFor1HourText}
-      </button>
-      <button class="av-context-menu-item" data-action="permanent">
-        ${uiIconSvg('x', { class: 'av-icon' })}
-        ${hidePermanentlyText}
-      </button>
-    `;
-
-    // Remove any existing context menu
-    const existingMenu = document.querySelector('.av-context-menu');
-    if (existingMenu) {
-      existingMenu.remove();
-    }
-
-    // Add the new context menu
-    popup.appendChild(contextMenu);
-
-    /**
-     * Handle clicks on context menu items
-     * @param e - The click event
-     */
-    const handleContextMenuClick = (e: Event): void => {
-      e.preventDefault();
-      e.stopPropagation();
-      e.stopImmediatePropagation();
-
-      const target = e.target as HTMLElement;
-      const menuItem = target.closest('.av-context-menu-item') as HTMLElement;
-      if (!menuItem) {
-        // Clicked outside the menu, close everything
-        contextMenu.remove();
-        removeExistingPopup(rootContainer);
-        document.removeEventListener('click', handleContextMenuClick);
-        return;
-      }
-
-      const action = menuItem.dataset.action;
-      if (action === 'temporary') {
-        disableAutoShowPopup(true);
-      } else if (action === 'permanent') {
-        disableAutoShowPopup(false);
-      }
-      contextMenu.remove();
-      removeExistingPopup(rootContainer);
-      document.removeEventListener('click', handleContextMenuClick);
-    };
-
-    // Add click listener to handle menu item clicks
-    addReliableClickHandler(contextMenu, handleContextMenuClick);
-  };
-
-  // Add click handlers with security validation
-  addReliableClickHandler(closeButton, (e: Event) => {
-    handleCloseClick(e);
-  });
+  const closeButton = createCloseButton(popup, rootContainer, hideFor1HourText, hidePermanentlyText);
 
   actionContainer.appendChild(searchInput);
   actionContainer.appendChild(createButton);
@@ -1235,7 +1207,7 @@ async function handleSearchInput(searchInput: HTMLInputElement, initialItems: Au
 
   if (searchTerm === '') {
     // If search is empty, show the initially URL-filtered items with the recently-used star restored
-    await updatePopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
+    await updateLoginAutofillPopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
   } else {
     // Search in full vault with search term
     const response = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', {
@@ -1244,10 +1216,10 @@ async function handleSearchInput(searchInput: HTMLInputElement, initialItems: Au
 
     if (response.success && response.items) {
       // Search results don't carry prioritization, so don't highlight any item
-      await updatePopupContent(response.items, itemList, input, rootContainer, noMatchesText);
+      await updateLoginAutofillPopupContent(response.items, itemList, input, rootContainer, noMatchesText);
     } else {
       // On error, fallback to showing initial filtered items
-      await updatePopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
+      await updateLoginAutofillPopupContent(initialItems, itemList, input, rootContainer, noMatchesText, recentlySelected);
     }
   }
 }
@@ -1407,8 +1379,9 @@ function createViewSwitchPill(label: string): HTMLButtonElement {
  *
  * @param items - The items to display.
  * @param input - The input element that triggered the popup. Required when filling items to know which form to fill.
+ * @param fill - Fills the picked item into the form of `input`; a login fill unless the popup lists another item type.
  */
-function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null): HTMLElement[] {
+function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, rootContainer: HTMLElement, noMatchesText?: string, recentlySelected?: ItemRef | null, fill: (item: ItemRef, input: HTMLInputElement, confirm: boolean) => Promise<void> = fillItem): HTMLElement[] {
   const elements: HTMLElement[] = [];
 
   if (items.length > 0) {
@@ -1461,7 +1434,7 @@ function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, r
        * Fill the picked item; `confirm` has the background ask in an extension window first.
        */
       const pickItem = (confirm: boolean): void => {
-        fillItem(item, input, confirm);
+        void fill(item, input, confirm);
         removeExistingPopup(rootContainer);
       };
       addReliableClickHandler(itemInfo, () => pickItem(false), () => pickItem(true));
@@ -1476,6 +1449,155 @@ function createItemList(items: AutofillItemSummary[], input: HTMLInputElement, r
   }
 
   return elements;
+}
+
+/**
+ * Create the search input of an autofill popup.
+ */
+function createSearchInput(placeholder: string): HTMLInputElement {
+  const searchInput = document.createElement('input');
+  searchInput.type = 'text';
+  searchInput.placeholder = placeholder;
+  searchInput.dataset.avDisable = 'true';
+  searchInput.id = 'aliasvault-search-input';
+  searchInput.className = 'av-search-input';
+  return searchInput;
+}
+
+/**
+ * Create the "New" button of an autofill popup, which opens the create-item window. The item created there is filled back
+ * into the form of `input` on save.
+ * @param itemType - The type the window starts with; a Login is prefilled with the detected service name and page URL.
+ */
+function createNewItemButton(input: HTMLInputElement, rootContainer: HTMLElement, newText: string, itemType: ItemType): HTMLButtonElement {
+  const createButton = document.createElement('button');
+  createButton.className = 'av-button av-button-primary';
+  createButton.innerHTML = `
+    ${uiIconSvg('plus', { class: 'av-icon' })}
+    ${newText}
+  `;
+
+  /**
+   * Handle create button click: open the full create-item popup. The user can switch to another type there using
+   * the normal UI, and the created item is autofilled back into this page on save.
+   */
+  const handleCreateClick = (e: Event) : void => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    // Ensure the field has a stable id so the created item can be filled back into it.
+    if (!input.id) {
+      input.id = `aliasvault-input-${Math.random().toString(36).substring(2, 11)}`;
+    }
+
+    /*
+     * Position the create-item window near the click so it opens in the user's line of focus
+     * instead of the screen corner. Mouse screen coordinates are clamped so the whole window stays
+     * on-screen; falls back to the browser default when no pointer position is available (keyboard).
+     */
+    const position = getCreatePopupPosition(e);
+
+    // Only a login is named after the website and tied to its URL.
+    const serviceInfo = itemType === ItemTypes.Login ? ServiceDetectionUtility.getServiceInfo(document, window.location) : null;
+    sendMessage('POPUP_OPEN_CREATE_CREDENTIAL', {
+      itemTitle: serviceInfo?.suggestedNames[0] || '',
+      currentUrl: serviceInfo?.currentUrl,
+      itemType,
+      elementIdentifier: input.id,
+      left: position?.left,
+      top: position?.top
+    });
+
+    removeExistingPopup(rootContainer);
+  };
+
+  // Add click listener with capture and prevent removal and security validation.
+  addReliableClickHandler(createButton, handleCreateClick);
+
+  return createButton;
+}
+
+/**
+ * Create the close button of an autofill popup, which offers to hide the popup on this site for an hour or permanently.
+ */
+function createCloseButton(popup: HTMLElement, rootContainer: HTMLElement, hideFor1HourText: string, hidePermanentlyText: string): HTMLButtonElement {
+  const closeButton = document.createElement('button');
+  closeButton.className = 'av-button av-button-close';
+  closeButton.innerHTML = `
+    ${uiIconSvg('x', { class: 'av-icon' })}
+  `;
+
+  /**
+   * Handle close button click - show context menu for hide options
+   */
+  const handleCloseClick = (e: Event): void => {
+    e.stopPropagation();
+    const rect = closeButton.getBoundingClientRect();
+    const contextMenu = document.createElement('div');
+    contextMenu.className = 'av-context-menu';
+    contextMenu.style.position = 'fixed';
+    contextMenu.style.left = `${rect.left}px`;
+    contextMenu.style.top = `${rect.bottom + 4}px`;
+    contextMenu.innerHTML = `
+      <button class="av-context-menu-item" data-action="temporary">
+        ${uiIconSvg('clock', { class: 'av-icon' })}
+        ${hideFor1HourText}
+      </button>
+      <button class="av-context-menu-item" data-action="permanent">
+        ${uiIconSvg('x', { class: 'av-icon' })}
+        ${hidePermanentlyText}
+      </button>
+    `;
+
+    // Remove any existing context menu
+    const existingMenu = document.querySelector('.av-context-menu');
+    if (existingMenu) {
+      existingMenu.remove();
+    }
+
+    // Add the new context menu
+    popup.appendChild(contextMenu);
+
+    /**
+     * Handle clicks on context menu items
+     */
+    const handleContextMenuClick = (e: Event): void => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      const target = e.target as HTMLElement;
+      const menuItem = target.closest('.av-context-menu-item') as HTMLElement;
+      if (!menuItem) {
+        // Clicked outside the menu, close everything
+        contextMenu.remove();
+        removeExistingPopup(rootContainer);
+        document.removeEventListener('click', handleContextMenuClick);
+        return;
+      }
+
+      const action = menuItem.dataset.action;
+      if (action === 'temporary') {
+        disableAutoShowPopup(true);
+      } else if (action === 'permanent') {
+        disableAutoShowPopup(false);
+      }
+      contextMenu.remove();
+      removeExistingPopup(rootContainer);
+      document.removeEventListener('click', handleContextMenuClick);
+    };
+
+    // Add click listener to handle menu item clicks
+    addReliableClickHandler(contextMenu, handleContextMenuClick);
+  };
+
+  // Add click handlers with security validation
+  addReliableClickHandler(closeButton, (e: Event) => {
+    handleCloseClick(e);
+  });
+
+  return closeButton;
 }
 
 /**

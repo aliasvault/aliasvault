@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { isItemType } from '@aliasvault/models/vault';
+
 import { setupContextMenus } from '@/entrypoints/background/ContextMenu';
 
 import { itemRoute } from '@/utils/ItemRoute';
@@ -45,6 +47,10 @@ export function handlePopupWithItem(message: { itemId: string; manifestId: strin
  */
 export function handleOpenPopupCreateCredential(message: any, sender?: any) : Promise<BoolResponse> {
   return (async () : Promise<BoolResponse> => {
+    if (!isItemType(message.itemType)) {
+      return { success: false };
+    }
+
     const itemTitle = message.itemTitle || '';
     const currentUrl = message.currentUrl || '';
     const sourceTabId = sender?.tab?.id;
@@ -58,6 +64,7 @@ export function handleOpenPopupCreateCredential(message: any, sender?: any) : Pr
     await LocalPreferencesService.setSkipFormRestore(true);
 
     const hashParams = new URLSearchParams();
+    hashParams.set('type', message.itemType);
     if (itemTitle) {
       hashParams.set('itemTitle', itemTitle);
     }
@@ -67,9 +74,6 @@ export function handleOpenPopupCreateCredential(message: any, sender?: any) : Pr
     if (currentUrl) {
       hashParams.set('currentUrl', currentUrl);
     }
-    // Default to Login type for quick create from content script
-    hashParams.set('type', 'Login');
-
     if (sourceTabId !== undefined && sourceTabId !== null) {
       hashParams.set('sourceTabId', String(sourceTabId));
     }

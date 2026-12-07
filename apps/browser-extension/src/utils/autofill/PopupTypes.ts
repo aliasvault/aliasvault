@@ -24,6 +24,10 @@ export const POPUP_TYPES = {
     fieldType: DetectedFieldType.Card,
     titleKey: 'content.autofillCard',
   },
+  identity: {
+    fieldType: DetectedFieldType.Identity,
+    titleKey: 'content.autofillIdentity',
+  },
 } as const satisfies Record<string, PopupTypeConfig>;
 
 export type PopupType = keyof typeof POPUP_TYPES;

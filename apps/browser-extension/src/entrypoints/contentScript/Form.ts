@@ -1,4 +1,4 @@
-import { openAutofillPopup, openTotpPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
+import { openIdentityAutofillPopup, openLoginAutofillPopup, openTotpAutofillPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
 import { placeUiForInput } from '@/entrypoints/contentScript/TopLayer';
 
 import { LOGO_MARK_SVG } from '@/utils/constants/logo';
@@ -6,6 +6,8 @@ import { logFailure } from '@/utils/Diagnostics';
 import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
 import { CardFormFiller } from '@/utils/formDetector/card/CardFormFiller';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
+import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { LoginFormFiller } from '@/utils/formDetector/login/LoginFormFiller';
 import { findSplitTotpInputs, isSplitTotpBox } from '@/utils/formDetector/totp/SplitTotpInputs';
@@ -215,6 +217,35 @@ export async function fillApprovedCard(): Promise<void> {
 }
 
 /**
+ * Fill the identity the user picked in the identity popup into the name and address form of `input`.
+ *
+ * @param item - The identity to fill.
+ * @param input - The input element that triggered the popup.
+ * @param confirm - Ask in an extension window first, for a pick the page may have covered or hidden.
+ */
+export async function fillIdentity(item: ItemRef, input: HTMLInputElement, confirm = false): Promise<void> {
+  hidePopupFor(300);
+  sendMessage('AUTO_LOCK_RESET_TIMER').catch(() => {
+    // Ignore errors as background script might not be ready
+  });
+
+  const response = await sendMessage('AUTOFILL_IDENTITY_GET_FILL', { itemId: item.Id, manifestId: item.ManifestId, confirm });
+  if (!response.success || !response.identity) {
+    if (!response.cancelled) {
+      logFailure('Failed to get identity fill data', response.error);
+    }
+    return;
+  }
+
+  // The page may have changed while a confirmation window was open: the fields are looked up again, and a field that is gone fills nothing.
+  if (!input.isConnected) {
+    return;
+  }
+  const form = new IdentityFormDetector(document, input).getForm();
+  await new IdentityFormFiller(form, triggerInputEvents).fillFields(response.identity);
+}
+
+/**
  * Find the actual visible input element, either the element itself or a child input.
  * Certain websites use custom input element wrappers that not only contain the input but
  * also other elements like labels, icons, etc. As we want to position the icon relative to the actual
@@ -369,9 +400,11 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
        * Pass forceShow=true since this is a manual user action (icon click).
        */
       if (fieldType === DetectedFieldType.Totp) {
-        openTotpPopup(actualInput, container, true);
+        openTotpAutofillPopup(actualInput, container, true);
+      } else if (fieldType === DetectedFieldType.Identity) {
+        openIdentityAutofillPopup(actualInput, container, true);
       } else {
-        openAutofillPopup(actualInput, container, true);
+        openLoginAutofillPopup(actualInput, container, true);
       }
     }
   });

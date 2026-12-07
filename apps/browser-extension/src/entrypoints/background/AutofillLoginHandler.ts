@@ -240,11 +240,12 @@ function filterItemsBySearchTerm(items: Item[], searchTerm: string): Item[] {
 /**
  * Get the fillable items matching the sender's page (for autofill), as summaries.
  *
- * @param message - Filtering parameters: pageTitle, matchingMode, includeRecentlySelected, and requireAliasName for only the items that fill a name field
+ * @param message - Filtering parameters: pageTitle, matchingMode, includeRecentlySelected, and onlyItemsWithAliasName to list only the items
+ * that can fill a name field (the identity popup's alias tab)
  * @param sender - The sending frame; its URL is what items are matched against.
  */
 export async function handleGetFilteredItems(
-  message: { pageTitle: string, matchingMode?: string, includeRecentlySelected?: boolean, requireAliasName?: boolean },
+  message: { pageTitle: string, matchingMode?: string, includeRecentlySelected?: boolean, onlyItemsWithAliasName?: boolean },
   sender: AutofillSender
 ) : Promise<ItemsResponse> {
   const encryptionKey = await handleGetEncryptionKey();
@@ -260,7 +261,7 @@ export async function handleGetFilteredItems(
     }
 
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm).filter((item) => !message.requireAliasName || hasAliasName(item));
+    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm).filter((item) => !message.onlyItemsWithAliasName || hasAliasName(item));
     const filteredItems = await filterItemsByUrl(allItems, sender.pageUrl, message.pageTitle, message.matchingMode);
 
     // Prioritize recently selected item for multi-step login flows (opt-in only)
