@@ -305,12 +305,18 @@ test.describe('20. Items', () => {
       await expect(page.getByText('Item created successfully')).toBeVisible();
     });
 
-    await test.step('editing shows the email as a plain field, and "+ Username" adds the username next to it', async () => {
+    await test.step('editing shows the email under the switcher, and "+ Username" adds the username next to it', async () => {
       await page.getByRole('link', { name: 'Edit item' }).click();
       await expect(page.locator('#email')).toHaveValue('jane@example.com');
-      await expect(page.locator('#login-identifier-username')).toHaveCount(0);
+      await expect(page.locator('#login-identifier-username')).toBeVisible();
       await expect(page.locator('#username')).toHaveCount(0);
+      await page.locator('#login-identifier-username').click();
+      await expect(page.locator('#username')).toHaveValue('jane@example.com');
+      await expect(page.locator('#email')).toHaveCount(0);
+      await page.locator('#login-identifier-email').click();
+      await expect(page.locator('#email')).toHaveValue('jane@example.com');
       await app.addLoginField('username');
+      await expect(page.locator('#login-identifier-username')).toHaveCount(0);
       await page.locator('#username').fill('jane');
       await expect(page.locator('#add-field-menu-Login')).toHaveCount(0);
       await app.saveItemButton().click();

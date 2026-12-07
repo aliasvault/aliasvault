@@ -8,10 +8,7 @@ import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
-import {
-  addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, isLoginIdentifierRemovable, isLoginIdentifierShown, showsLoginIdentifierSwitcher,
-  type LoginIdentifierMode, type LoginIdentifierState
-} from '@aliasvault/client/items/LoginIdentifierFields';
+import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -314,9 +311,9 @@ const ItemAddEdit: React.FC = () => {
       return false;
     }
     // The login identifier rules decide a login's username and email
-    const identifierShown = isLoginIdentifierShown(item.ItemType, field.FieldKey, loginIdentifiers);
-    if (identifierShown !== null) {
-      return identifierShown;
+    const identifier = loginIdentifierField(item.ItemType, field.FieldKey, loginIdentifiers);
+    if (identifier) {
+      return identifier.shown;
     }
     // Check if manually added
     if (manuallyAddedFields.has(field.FieldKey)) {
@@ -420,7 +417,7 @@ const ItemAddEdit: React.FC = () => {
         // A login created from a page field starts on the field the page asks for: a username or an email.
         const pageIdentifier = loginIdentifierParam === 'username' || loginIdentifierParam === 'email' ? loginIdentifierParam : null;
         if (effectiveType === ItemTypes.Login && pageIdentifier) {
-          setLoginIdentifiers({ primary: pageIdentifier, both: false, switcher: true });
+          setLoginIdentifiers({ primary: pageIdentifier, both: false });
         }
 
         /*
@@ -440,7 +437,7 @@ const ItemAddEdit: React.FC = () => {
                 ...(!prev[FieldKey.LoginPassword] ? { [FieldKey.LoginPassword]: password } : {}),
               }));
               if (email) {
-                setLoginIdentifiers({ primary: 'email', both: false, switcher: true });
+                setLoginIdentifiers({ primary: 'email', both: false });
                 setIsLoginEmailInEmailMode(true);
               }
               setShowPassword(true);
@@ -520,7 +517,7 @@ const ItemAddEdit: React.FC = () => {
         existingCustomFields.sort((a, b) => a.displayOrder - b.displayOrder);
         setCustomFields(existingCustomFields);
         setInitiallyVisibleFields(fieldsWithValues);
-        setLoginIdentifiers(initialLoginIdentifiers((initialValues[FieldKey.LoginUsername] as string) ?? '', (initialValues[FieldKey.LoginEmail] as string) ?? '', false));
+        setLoginIdentifiers(initialLoginIdentifiers((initialValues[FieldKey.LoginUsername] as string) ?? '', (initialValues[FieldKey.LoginEmail] as string) ?? ''));
 
         // Load TOTP codes for this item
         const itemTotpCodes = sqliteClient.items.getTotpCodesForItem(result);
@@ -1057,7 +1054,7 @@ const ItemAddEdit: React.FC = () => {
       };
       setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
       setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
-      setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? '', !isEditMode));
+      setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? ''));
     }
 
     // Reset alias generated flag, so empty alias fields will be filled (again) if they are shown by the new type
@@ -1139,16 +1136,20 @@ const ItemAddEdit: React.FC = () => {
   }, [item]);
 
   /**
-   * Show the login field the switcher picked: both are cleared, and Alias generates an address.
+   * Show the login field the switcher picked, with the value that showed; Alias generates an address.
    */
   const handleSelectIdentifierMode = useCallback((mode: LoginIdentifierMode): void => {
     setLoginIdentifiers(prev => ({ ...prev, primary: identifierOfMode(mode), both: false }));
-    setFieldValues(prev => ({ ...prev, [FieldKey.LoginUsername]: '', [FieldKey.LoginEmail]: '' }));
+    setFieldValues(prev => {
+      const username = (prev[FieldKey.LoginUsername] as string) ?? '';
+      const values = switchedLoginIdentifierValues(loginIdentifiers, mode, username, (prev[FieldKey.LoginEmail] as string) ?? '');
+      return { ...prev, [FieldKey.LoginUsername]: values.username, [FieldKey.LoginEmail]: values.email };
+    });
     setIsLoginEmailInEmailMode(mode !== 'alias');
     if (mode === 'alias') {
       void handleGenerateRandomEmail();
     }
-  }, [handleGenerateRandomEmail]);
+  }, [handleGenerateRandomEmail, loginIdentifiers]);
 
   /**
    * Optional sections (non-field-based) for the AddFieldMenu.
@@ -1358,7 +1359,7 @@ const ItemAddEdit: React.FC = () => {
               onGenerateAlias={aliasFieldsShownByDefault ? handleGenerateAliasEmail : handleGenerateRandomEmail}
               isEmailMode={isLoginEmailInEmailMode}
               onEmailModeChange={setIsLoginEmailInEmailMode}
-              onSelectUsername={itemType && showsLoginIdentifierSwitcher(itemType, fieldKey, loginIdentifiers) ? (): void => handleSelectIdentifierMode('username') : undefined}
+              onSelectUsername={itemType && loginIdentifierField(itemType, fieldKey, loginIdentifiers)?.switcher ? (): void => handleSelectIdentifierMode('username') : undefined}
             />
             {itemType === ItemTypes.Login && !stringValue.trim() && (
               <IdentityEmailSuggestions emails={identityEmails} onSelect={(email) => {
@@ -1384,7 +1385,7 @@ const ItemAddEdit: React.FC = () => {
               onChange={(value) => handleFieldChange(fieldKey, value)}
               onRegenerate={generateRandomUsername}
               onRemove={onRemove}
-              labelElement={itemType && showsLoginIdentifierSwitcher(itemType, fieldKey, loginIdentifiers) ? <LoginIdentifierSwitcher active="username" onSelect={handleSelectIdentifierMode} /> : undefined}
+              labelElement={itemType && loginIdentifierField(itemType, fieldKey, loginIdentifiers)?.switcher ? <LoginIdentifierSwitcher active="username" onSelect={handleSelectIdentifierMode} /> : undefined}
             />
           );
         }
@@ -1543,7 +1544,7 @@ const ItemAddEdit: React.FC = () => {
           >
             {visibleFields.map(field => {
               // Check if this is an optional field that can be removed (manually added, not shown by default)
-              const canRemoveField = isLoginIdentifierRemovable(item.ItemType, field.FieldKey, loginIdentifiers) ?? (manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType));
+              const canRemoveField = loginIdentifierField(item.ItemType, field.FieldKey, loginIdentifiers)?.removable ?? (manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType));
 
               return (
                 <React.Fragment key={field.FieldKey}>
