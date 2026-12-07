@@ -11,6 +11,10 @@ interface IUsernameFieldProps {
   placeholder?: string;
   error?: string;
   onRegenerate: () => void;
+  /** Shown instead of the label, such as the login identifier switcher. */
+  labelElement?: React.ReactNode;
+  /** When set, an X in the label row removes the field. */
+  onRemove?: () => void;
 }
 
 /**
@@ -23,7 +27,9 @@ const UsernameField: React.FC<IUsernameFieldProps> = ({
   onChange,
   placeholder,
   error,
-  onRegenerate
+  onRegenerate,
+  labelElement,
+  onRemove
 }) => {
   const { t } = useTranslation();
 
@@ -38,9 +44,18 @@ const UsernameField: React.FC<IUsernameFieldProps> = ({
   return (
     <div className="space-y-2">
       {/* Label */}
-      <label htmlFor={id} className="block text-sm font-medium text-gray-900 dark:text-white">
-        {label}
-      </label>
+      <div className="flex items-center justify-between">
+        {labelElement ?? (
+          <label htmlFor={id} className="block text-sm font-medium text-gray-900 dark:text-white">
+            {label}
+          </label>
+        )}
+        {onRemove && (
+          <button type="button" onClick={onRemove} className="w-5 h-5 flex items-center justify-center text-gray-300 hover:text-red-400 dark:text-gray-500 dark:hover:text-red-400 transition-colors" title={t('common.delete')}>
+            <Icon name="x" className="w-4 h-4" />
+          </button>
+        )}
+      </div>
 
       {/* Username Input with Button */}
       <div className="flex">

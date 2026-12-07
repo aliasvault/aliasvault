@@ -119,7 +119,7 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     IsHidden: false,
     IsMultiValue: false,
     ApplicableToTypes: {
-      Login: { ShowByDefault: false, Highlighted: true },
+      Login: { ShowByDefault: false },
       Alias: { ShowByDefault: true }
     },
     EnableHistory: true,

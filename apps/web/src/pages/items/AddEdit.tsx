@@ -3,6 +3,10 @@ import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
+import {
+  addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, isLoginIdentifierRemovable, isLoginIdentifierShown, showsLoginIdentifierSwitcher,
+  type LoginIdentifierMode, type LoginIdentifierState,
+} from '@aliasvault/client/items/LoginIdentifierFields';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -18,6 +22,8 @@ import EditSelectFormRow from '@/components/forms/EditSelectFormRow';
 import EditUsernameFormRow from '@/components/forms/EditUsernameFormRow';
 import EmailDomainField, { EMPTY_EMAIL_DOMAINS } from '@/components/forms/EmailDomainField';
 import FormInput from '@/components/forms/FormInput';
+import IdentityEmailSuggestions from '@/components/forms/IdentityEmailSuggestions';
+import LoginIdentifierSwitcher from '@/components/forms/LoginIdentifierSwitcher';
 import MultiValueFormRow from '@/components/forms/MultiValueFormRow';
 import RemovableSection from '@/components/forms/RemovableSection';
 import AddFieldButton from '@/components/items/AddFieldButton';
@@ -112,6 +118,9 @@ const ItemAddEditForm: React.FC = () => {
   const [showAttachments, setShowAttachments] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [identityEmails, setIdentityEmails] = useState<string[]>([]);
+  const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
+  const [emailFieldKey, setEmailFieldKey] = useState(0);
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
   const [nameError, setNameError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -188,6 +197,7 @@ const ItemAddEditForm: React.FC = () => {
     };
     setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
     setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
+    setLoginIdentifiers(prev => initialLoginIdentifiers(getFieldValue(next, FieldKey.LoginUsername), getFieldValue(next, FieldKey.LoginEmail), prev.switcher));
 
     if (newType === ItemTypes.Alias && !hasAliasValues(next)) {
       next = await generateRandomAlias(next);
@@ -212,10 +222,12 @@ const ItemAddEditForm: React.FC = () => {
       typeSwitchStash.current = {};
       setManuallyAddedFields(new Set());
       setInitiallyVisibleFields(new Set());
+      setLoginIdentifiers(DEFAULT_LOGIN_IDENTIFIERS);
       setPasskeyMarkedForDeletion(false);
       setNameError('');
       const allFolders = client.folders.getAll();
       setEmailDomains(await vaultStore.getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS);
+      setIdentityEmails(client.items.getMostUsedIdentityEmails(2));
 
       if (editMode) {
         if (!manifestId) {
@@ -242,6 +254,7 @@ const ItemAddEditForm: React.FC = () => {
         originalTotpCodeIds.current = loaded.TotpCodes.map(c => c.Id);
         originalAttachmentIds.current = loaded.Attachments.map(a => a.Id);
         setInitiallyVisibleFields(new Set(getSystemFieldsForItemType(loaded.ItemType).filter(f => hasFieldValue(loaded, f.FieldKey)).map(f => f.FieldKey)));
+        setLoginIdentifiers(initialLoginIdentifiers(getFieldValue(loaded, FieldKey.LoginUsername), getFieldValue(loaded, FieldKey.LoginEmail), false));
         setShow2FA(loaded.TotpCodes.length > 0);
         setShowAttachments(loaded.Attachments.length > 0);
         const crumbs = loaded.FolderId ? buildFolderBreadcrumbs({ Id: loaded.FolderId, ManifestId: loaded.ManifestId }, allFolders) : [];
@@ -311,12 +324,16 @@ const ItemAddEditForm: React.FC = () => {
 
   /**
    * Whether a system field is on the form: it applies to the type and was added, was there on load, has a value or
-   * shows by default.
+   * shows by default. The login identifier rules decide a login's username and email.
    */
   const shouldShowField = (fieldKey: string): boolean => {
     const definition = getSystemField(fieldKey);
     if (!definition || !fieldAppliesToType(definition, edit.ItemType)) {
       return false;
+    }
+    const identifierShown = isLoginIdentifierShown(edit.ItemType, fieldKey, loginIdentifiers);
+    if (identifierShown !== null) {
+      return identifierShown;
     }
     if (manuallyAddedFields.has(fieldKey) || initiallyVisibleFields.has(fieldKey) || hasFieldValue(edit, fieldKey)) {
       return true;
@@ -328,6 +345,10 @@ const ItemAddEditForm: React.FC = () => {
    * Whether a field is optional for the type and can be removed.
    */
   const canRemoveField = (fieldKey: string): boolean => {
+    const identifierRemovable = isLoginIdentifierRemovable(edit.ItemType, fieldKey, loginIdentifiers);
+    if (identifierRemovable !== null) {
+      return identifierRemovable;
+    }
     const definition = getSystemField(fieldKey);
     const config = definition ? getFieldConfigForType(definition, edit.ItemType) : undefined;
     return config !== undefined && !config.ShowByDefault;
@@ -336,9 +357,15 @@ const ItemAddEditForm: React.FC = () => {
   const visibleFieldKeys = new Set(getSystemFieldsForItemType(edit.ItemType).filter(f => shouldShowField(f.FieldKey)).map(f => f.FieldKey));
 
   /**
-   * Show an optional field.
+   * Show an optional field; on an existing login, the missing username or email shows next to the other one.
    */
-  const addOptionalField = (fieldKey: string): void => setManuallyAddedFields(prev => new Set([...prev, fieldKey]));
+  const addOptionalField = (fieldKey: string): void => {
+    if (isLoginIdentifierField(edit.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: true }));
+      return;
+    }
+    setManuallyAddedFields(prev => new Set([...prev, fieldKey]));
+  };
 
   /**
    * Hide an optional field and clear it.
@@ -346,6 +373,9 @@ const ItemAddEditForm: React.FC = () => {
   const removeOptionalField = (fieldKey: string): void => {
     setManuallyAddedFields(prev => new Set([...prev].filter(k => k !== fieldKey)));
     setInitiallyVisibleFields(prev => new Set([...prev].filter(k => k !== fieldKey)));
+    if (isLoginIdentifierField(edit.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: false }));
+    }
     update(current => setFieldValue(current, fieldKey, ''));
   };
 
@@ -406,6 +436,17 @@ const ItemAddEditForm: React.FC = () => {
     }
     const email = edit.ItemType === ItemTypes.Alias ? await generateAliasEmail(dbContext.sqliteClient, edit, domain) : await generateRandomEmail(dbContext.sqliteClient, domain);
     update(current => setFieldValue(current, FieldKey.LoginEmail, email));
+  };
+
+  /**
+   * Show the login field the switcher picked: both are cleared, and Alias generates an address.
+   */
+  const selectIdentifierMode = (mode: LoginIdentifierMode): void => {
+    setLoginIdentifiers(prev => ({ ...prev, primary: identifierOfMode(mode), both: false }));
+    update(current => setFieldValue(setFieldValue(current, FieldKey.LoginUsername, ''), FieldKey.LoginEmail, ''));
+    if (mode === 'alias') {
+      void onGenerateEmail();
+    }
   };
 
   /**
@@ -477,19 +518,37 @@ const ItemAddEditForm: React.FC = () => {
   );
 
   const emailField = (
-    <EmailDomainField
-      id="email"
-      value={getFieldValue(edit, FieldKey.LoginEmail)}
-      onChange={value => update(current => setFieldValue(current, FieldKey.LoginEmail, value))}
-      domains={emailDomains}
-      defaultToEmailMode={edit.ItemType === ItemTypes.Login}
-      onRemove={!passkey && canRemoveField(FieldKey.LoginEmail) ? (): void => removeOptionalField(FieldKey.LoginEmail) : undefined}
-      onGenerateAlias={domain => void onGenerateEmail(domain)}
-    />
+    <>
+      <EmailDomainField
+        key={emailFieldKey}
+        id="email"
+        value={getFieldValue(edit, FieldKey.LoginEmail)}
+        onChange={value => update(current => setFieldValue(current, FieldKey.LoginEmail, value))}
+        domains={emailDomains}
+        defaultToEmailMode={edit.ItemType === ItemTypes.Login}
+        onRemove={!passkey && canRemoveField(FieldKey.LoginEmail) ? (): void => removeOptionalField(FieldKey.LoginEmail) : undefined}
+        onGenerateAlias={domain => void onGenerateEmail(domain)}
+        onSelectUsername={showsLoginIdentifierSwitcher(edit.ItemType, FieldKey.LoginEmail, loginIdentifiers) ? (): void => selectIdentifierMode('username') : undefined}
+      />
+      {edit.ItemType === ItemTypes.Login && !hasFieldValue(edit, FieldKey.LoginEmail) && (
+        <IdentityEmailSuggestions emails={identityEmails} onSelect={email => {
+          update(current => setFieldValue(current, FieldKey.LoginEmail, email));
+          setEmailFieldKey(key => key + 1);
+        }} />
+      )}
+    </>
   );
 
   const usernameField = (
-    <EditUsernameFormRow id="username" label={t('common.username')} value={getFieldValue(edit, FieldKey.LoginUsername)} onChange={value => update(current => setFieldValue(current, FieldKey.LoginUsername, value))} onGenerateNewUsername={() => void onGenerateUsername()} />
+    <EditUsernameFormRow
+      id="username"
+      label={t('common.username')}
+      value={getFieldValue(edit, FieldKey.LoginUsername)}
+      onChange={value => update(current => setFieldValue(current, FieldKey.LoginUsername, value))}
+      onGenerateNewUsername={() => void onGenerateUsername()}
+      labelElement={showsLoginIdentifierSwitcher(edit.ItemType, FieldKey.LoginUsername, loginIdentifiers) ? <LoginIdentifierSwitcher active="username" onSelect={selectIdentifierMode} /> : undefined}
+      onRemove={canRemoveField(FieldKey.LoginUsername) ? (): void => removeOptionalField(FieldKey.LoginUsername) : undefined}
+    />
   );
 
   const passwordField = (
@@ -555,12 +614,16 @@ const ItemAddEditForm: React.FC = () => {
    * A section title with a "+ label" button for each highlighted optional field that is not on the form, and a "+" menu with the other ones.
    */
   const sectionTitle = (section: ItemTypeSection, action?: React.ReactNode): React.ReactNode => {
-    const addable = getSectionOptionalFields(edit.ItemType, section.category).filter(definition => !shouldShowField(definition.FieldKey));
-    const inMenu = addable.filter(definition => !isFieldHighlighted(definition, edit.ItemType));
+    // A login's username and email follow the login identifier rules: the missing one is in the "+" menu.
+    const addableIdentifier = addableLoginIdentifier(edit.ItemType, loginIdentifiers);
+    const sectionOptional = getSectionOptionalFields(edit.ItemType, section.category);
+    const addable = section.fields.filter(definition => (isLoginIdentifierField(edit.ItemType, definition.FieldKey) ? definition.FieldKey === addableIdentifier : sectionOptional.includes(definition)) && !shouldShowField(definition.FieldKey));
+    const highlighted = addable.filter(definition => isFieldHighlighted(definition, edit.ItemType));
+    const inMenu = addable.filter(definition => !highlighted.includes(definition));
     return (
       <>
         <span>{t(section.titleKey)}</span>
-        {addable.filter(definition => isFieldHighlighted(definition, edit.ItemType)).map(definition => (
+        {highlighted.map(definition => (
           <AddFieldButton key={definition.FieldKey} label={t(getFieldLabelKey(definition.FieldKey))} onClick={() => addOptionalField(definition.FieldKey)} />
         ))}
         {(action || inMenu.length > 0) && (
@@ -568,9 +631,9 @@ const ItemAddEditForm: React.FC = () => {
             {action}
             {inMenu.length > 0 && (
               <ContextMenu renderTrigger={(triggerProps) => (
-                <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
+                <AddFieldButton ref={triggerProps.ref} id={`add-field-menu-${section.category}`} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
               )}>
-                {inMenu.map(definition => <MenuItem key={definition.FieldKey} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
+                {inMenu.map(definition => <MenuItem key={definition.FieldKey} id={`add-field-${definition.FieldKey.replace(/[._]/g, '-')}`} onClick={() => addOptionalField(definition.FieldKey)}>{t(getFieldLabelKey(definition.FieldKey))}</MenuItem>)}
               </ContextMenu>
             )}
           </div>

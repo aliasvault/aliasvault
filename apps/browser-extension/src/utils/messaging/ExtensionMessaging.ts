@@ -34,6 +34,7 @@ import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
@@ -130,7 +131,7 @@ export interface IExtensionMessageProtocol {
   POPUP_GET_PERSISTED_FORM_VALUES(): any | null;
   POPUP_HEARTBEAT(): void;
   POPUP_OPEN(): BoolResponse;
-  POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
+  POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; loginIdentifier?: LoginIdentifier; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
   VAULT_CLEAR_DATA(): BoolResponse;

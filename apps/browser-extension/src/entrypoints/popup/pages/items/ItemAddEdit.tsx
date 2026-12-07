@@ -8,6 +8,10 @@ import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
+import {
+  addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, isLoginIdentifierRemovable, isLoginIdentifierShown, showsLoginIdentifierSwitcher,
+  type LoginIdentifierMode, type LoginIdentifierState
+} from '@aliasvault/client/items/LoginIdentifierFields';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -25,6 +29,8 @@ import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomai
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
 import FormSection from '@/entrypoints/popup/components/Forms/FormSection';
 import HiddenField from '@/entrypoints/popup/components/Forms/HiddenField';
+import IdentityEmailSuggestions from '@/entrypoints/popup/components/Forms/IdentityEmailSuggestions';
+import LoginIdentifierSwitcher from '@/entrypoints/popup/components/Forms/LoginIdentifierSwitcher';
 import MultiValueField from '@/entrypoints/popup/components/Forms/MultiValueField';
 import PasswordField from '@/entrypoints/popup/components/Forms/PasswordField';
 import SelectField from '@/entrypoints/popup/components/Forms/SelectField';
@@ -83,6 +89,7 @@ type PersistedFormData = {
   show2FA: boolean;
   showAttachments: boolean;
   manuallyAddedFields: string[];
+  loginIdentifiers?: LoginIdentifierState;
   isLoginEmailInEmailMode?: boolean;
   passwordSettings?: PasswordSettings;
 };
@@ -118,6 +125,7 @@ const ItemAddEdit: React.FC = () => {
   const fillBackElementIdentifier = searchParams.get('elementIdentifier');
   const prefillIdentityIdParam = searchParams.get('prefillIdentityId');
   const prefillIdentityManifestIdParam = searchParams.get('prefillIdentityManifestId');
+  const loginIdentifierParam = searchParams.get('loginIdentifier');
 
   const { executeVaultMutationAsync } = useVaultMutate();
   const { setHeaderButtons, setBackButtonTitle } = useHeaderButtons();
@@ -148,6 +156,8 @@ const ItemAddEdit: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [identityEmails, setIdentityEmails] = useState<string[]>([]);
+  const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [originalAttachmentIds, setOriginalAttachmentIds] = useState<string[]>([]);
   const [passkeyIdsMarkedForDeletion, setPasskeyIdsMarkedForDeletion] = useState<string[]>([]);
@@ -189,6 +199,9 @@ const ItemAddEdit: React.FC = () => {
     if (data.showAttachments !== undefined) {
       setShowAttachments(data.showAttachments);
     }
+    if (data.loginIdentifiers) {
+      setLoginIdentifiers(data.loginIdentifiers);
+    }
     if (data.manuallyAddedFields) {
       setManuallyAddedFields(new Set(data.manuallyAddedFields));
     }
@@ -216,12 +229,29 @@ const ItemAddEdit: React.FC = () => {
       show2FA,
       showAttachments,
       manuallyAddedFields: Array.from(manuallyAddedFields),
+      loginIdentifiers,
       isLoginEmailInEmailMode,
       passwordSettings,
     },
     onRestore: handleFormRestore,
     skipRestore: skipFormRestore,
   });
+
+  const itemType = item?.ItemType;
+
+  /**
+   * Load the emails of the two most used identities, which an empty login email field offers to fill in.
+   */
+  useEffect(() => {
+    if (!dbContext?.sqliteClient) {
+      return;
+    }
+    try {
+      setIdentityEmails(dbContext.sqliteClient.items.getMostUsedIdentityEmails(2));
+    } catch (err) {
+      logFailure('Error loading identity emails', err);
+    }
+  }, [dbContext?.sqliteClient]);
 
   /**
    * Get all applicable system fields for the current item type.
@@ -283,6 +313,11 @@ const ItemAddEdit: React.FC = () => {
     if (!item) {
       return false;
     }
+    // The login identifier rules decide a login's username and email
+    const identifierShown = isLoginIdentifierShown(item.ItemType, field.FieldKey, loginIdentifiers);
+    if (identifierShown !== null) {
+      return identifierShown;
+    }
     // Check if manually added
     if (manuallyAddedFields.has(field.FieldKey)) {
       return true;
@@ -296,7 +331,7 @@ const ItemAddEdit: React.FC = () => {
       return true; // Custom fields are always shown
     }
     return isFieldShownByDefault(systemField, item.ItemType);
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, loginIdentifiers]);
 
   /**
    * Primary fields (like URL) that should be shown in the name block.
@@ -382,13 +417,22 @@ const ItemAddEdit: React.FC = () => {
           } : prev);
         }
 
-        // A login created on a website where an identity was just filled starts with that identity's email and a generated password.
+        // A login created from a page field starts on the field the page asks for: a username or an email.
+        const pageIdentifier = loginIdentifierParam === 'username' || loginIdentifierParam === 'email' ? loginIdentifierParam : null;
+        if (effectiveType === ItemTypes.Login && pageIdentifier) {
+          setLoginIdentifiers({ primary: pageIdentifier, both: false, switcher: true });
+        }
+
+        /*
+         * A login created on a website where an identity was just filled starts with a generated password, and with that identity's
+         * email unless the page asks for a username.
+         */
         const sqliteClient = dbContext?.sqliteClient;
         if (effectiveType === ItemTypes.Login && prefillIdentityIdParam && prefillIdentityManifestIdParam && sqliteClient) {
           try {
             const identity = sqliteClient.items.getById({ Id: prefillIdentityIdParam, ManifestId: prefillIdentityManifestIdParam });
             if (identity?.ItemType === ItemTypes.Identity) {
-              const email = getFieldValue(identity, FieldKey.IdentityEmail)?.trim();
+              const email = pageIdentifier === 'username' ? undefined : getFieldValue(identity, FieldKey.IdentityEmail)?.trim();
               const password = await RustCore.generatePassword(sqliteClient.settings.getPasswordSettings());
               setFieldValues(prev => ({
                 ...prev,
@@ -396,7 +440,8 @@ const ItemAddEdit: React.FC = () => {
                 ...(!prev[FieldKey.LoginPassword] ? { [FieldKey.LoginPassword]: password } : {}),
               }));
               if (email) {
-                setManuallyAddedFields(prev => new Set(prev).add(FieldKey.LoginEmail));
+                setLoginIdentifiers({ primary: 'email', both: false, switcher: true });
+                setIsLoginEmailInEmailMode(true);
               }
               setShowPassword(true);
             }
@@ -475,6 +520,7 @@ const ItemAddEdit: React.FC = () => {
         existingCustomFields.sort((a, b) => a.displayOrder - b.displayOrder);
         setCustomFields(existingCustomFields);
         setInitiallyVisibleFields(fieldsWithValues);
+        setLoginIdentifiers(initialLoginIdentifiers((initialValues[FieldKey.LoginUsername] as string) ?? '', (initialValues[FieldKey.LoginEmail] as string) ?? '', false));
 
         // Load TOTP codes for this item
         const itemTotpCodes = sqliteClient.items.getTotpCodesForItem(result);
@@ -511,7 +557,7 @@ const ItemAddEdit: React.FC = () => {
     };
 
     void initializeEditMode();
-  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, prefillIdentityIdParam, prefillIdentityManifestIdParam, navigate, setIsInitialLoading, detectService, loadPersistedValues]);
+  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, prefillIdentityIdParam, prefillIdentityManifestIdParam, loginIdentifierParam, navigate, setIsInitialLoading, detectService, loadPersistedValues]);
 
   /**
    * Handle generating alias and populating fields.
@@ -1011,6 +1057,7 @@ const ItemAddEdit: React.FC = () => {
       };
       setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
       setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
+      setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? '', !isEditMode));
     }
 
     // Reset alias generated flag, so empty alias fields will be filled (again) if they are shown by the new type
@@ -1084,8 +1131,24 @@ const ItemAddEdit: React.FC = () => {
    * Handle adding an optional system field (e.g., email for Login type, notes).
    */
   const handleAddOptionalField = useCallback((fieldKey: string): void => {
+    if (item && isLoginIdentifierField(item.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: true }));
+      return;
+    }
     setManuallyAddedFields(prev => new Set(prev).add(fieldKey));
-  }, []);
+  }, [item]);
+
+  /**
+   * Show the login field the switcher picked: both are cleared, and Alias generates an address.
+   */
+  const handleSelectIdentifierMode = useCallback((mode: LoginIdentifierMode): void => {
+    setLoginIdentifiers(prev => ({ ...prev, primary: identifierOfMode(mode), both: false }));
+    setFieldValues(prev => ({ ...prev, [FieldKey.LoginUsername]: '', [FieldKey.LoginEmail]: '' }));
+    setIsLoginEmailInEmailMode(mode !== 'alias');
+    if (mode === 'alias') {
+      void handleGenerateRandomEmail();
+    }
+  }, [handleGenerateRandomEmail]);
 
   /**
    * Optional sections (non-field-based) for the AddFieldMenu.
@@ -1125,7 +1188,11 @@ const ItemAddEdit: React.FC = () => {
       delete newValues[fieldKey];
       return newValues;
     });
-  }, []);
+    // A removed username or email leaves the other one
+    if (item && isLoginIdentifierField(item.ItemType, fieldKey)) {
+      setLoginIdentifiers(prev => ({ ...prev, both: false }));
+    }
+  }, [item]);
 
   // Set header buttons
   useEffect(() => {
@@ -1281,16 +1348,25 @@ const ItemAddEdit: React.FC = () => {
          * EmailDomainField handles its own remove button in the label, so don't wrap it.
          */
         return (
-          <EmailDomainField
-            id={fieldKey}
-            value={stringValue}
-            onChange={(value) => handleFieldChange(fieldKey, value)}
-            domains={emailDomains}
-            onRemove={onRemove}
-            onGenerateAlias={aliasFieldsShownByDefault ? handleGenerateAliasEmail : handleGenerateRandomEmail}
-            isEmailMode={isLoginEmailInEmailMode}
-            onEmailModeChange={setIsLoginEmailInEmailMode}
-          />
+          <div>
+            <EmailDomainField
+              id={fieldKey}
+              value={stringValue}
+              onChange={(value) => handleFieldChange(fieldKey, value)}
+              domains={emailDomains}
+              onRemove={onRemove}
+              onGenerateAlias={aliasFieldsShownByDefault ? handleGenerateAliasEmail : handleGenerateRandomEmail}
+              isEmailMode={isLoginEmailInEmailMode}
+              onEmailModeChange={setIsLoginEmailInEmailMode}
+              onSelectUsername={itemType && showsLoginIdentifierSwitcher(itemType, fieldKey, loginIdentifiers) ? (): void => handleSelectIdentifierMode('username') : undefined}
+            />
+            {itemType === ItemTypes.Login && !stringValue.trim() && (
+              <IdentityEmailSuggestions emails={identityEmails} onSelect={(email) => {
+                setIsLoginEmailInEmailMode(true);
+                handleFieldChange(fieldKey, email);
+              }} />
+            )}
+          </div>
         );
 
       case FieldTypes.URL:
@@ -1307,6 +1383,8 @@ const ItemAddEdit: React.FC = () => {
               value={stringValue}
               onChange={(value) => handleFieldChange(fieldKey, value)}
               onRegenerate={generateRandomUsername}
+              onRemove={onRemove}
+              labelElement={itemType && showsLoginIdentifierSwitcher(itemType, fieldKey, loginIdentifiers) ? <LoginIdentifierSwitcher active="username" onSelect={handleSelectIdentifierMode} /> : undefined}
             />
           );
         }
@@ -1321,7 +1399,7 @@ const ItemAddEdit: React.FC = () => {
         );
     }
 
-  }, [fieldValues, fieldErrors, handleFieldChange, showPassword, t, handleGenerateAliasEmail, handleGenerateRandomEmail, aliasFieldsShownByDefault, generateRandomUsername, isLoginEmailInEmailMode, emailDomains, passwordSettings]);
+  }, [fieldValues, fieldErrors, handleFieldChange, showPassword, t, handleGenerateAliasEmail, handleGenerateRandomEmail, aliasFieldsShownByDefault, generateRandomUsername, isLoginEmailInEmailMode, emailDomains, passwordSettings, itemType, identityEmails, loginIdentifiers, handleSelectIdentifierMode]);
 
   /**
    * Handle form submission via Enter key.
@@ -1421,10 +1499,15 @@ const ItemAddEdit: React.FC = () => {
       {/* Field sections of the item type */}
       {itemSections.map(({ category, titleKey, fields }) => {
         const visibleFields = fields.filter(field => shouldShowField(field));
-        // Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu
-        const addableFields = getSectionOptionalFields(item.ItemType, category).filter(field => !shouldShowField(field));
+        /*
+         * Optional fields of this section that are not shown: highlighted ones get a "+ label" pill, the others are in the section's "+" menu.
+         * A login's username and email follow the login identifier rules: the missing one is in the "+" menu.
+         */
+        const addableIdentifier = addableLoginIdentifier(item.ItemType, loginIdentifiers);
+        const sectionOptionalFields = getSectionOptionalFields(item.ItemType, category);
+        const addableFields = fields.filter(field => (isLoginIdentifierField(item.ItemType, field.FieldKey) ? field.FieldKey === addableIdentifier : sectionOptionalFields.includes(field)) && !shouldShowField(field));
         const highlightedFields = addableFields.filter(field => isFieldHighlighted(field, item.ItemType));
-        const menuFields = addableFields.filter(field => !isFieldHighlighted(field, item.ItemType));
+        const menuFields = addableFields.filter(field => !highlightedFields.includes(field));
         const sectionActions = renderSectionActions(category);
 
         // Don't render category section if no visible fields and no add button
@@ -1460,7 +1543,7 @@ const ItemAddEdit: React.FC = () => {
           >
             {visibleFields.map(field => {
               // Check if this is an optional field that can be removed (manually added, not shown by default)
-              const canRemoveField = item && manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType);
+              const canRemoveField = isLoginIdentifierRemovable(item.ItemType, field.FieldKey, loginIdentifiers) ?? (manuallyAddedFields.has(field.FieldKey) && !isFieldShownByDefault(field, item.ItemType));
 
               return (
                 <React.Fragment key={field.FieldKey}>

@@ -6,6 +6,7 @@ import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, Pressable, 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { LoginIdentifierSwitcher } from '@/components/form/LoginIdentifierSwitcher';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { useDb } from '@/context/DbContext';
 
@@ -41,6 +42,8 @@ type EmailDomainFieldProps = {
   defaultEmailMode?: boolean;
   /** Optional callback to generate an email alias, on the given domain when set (the domain the user picked) or else the default domain. */
   onGenerateAlias?: (domain?: string) => void;
+  /** When set, the label row is the "Username / Email / Alias" switcher, and picking Username calls this. */
+  onSelectUsername?: () => void;
 }
 
 /**
@@ -57,7 +60,8 @@ export const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
   onRemove,
   testID,
   defaultEmailMode = false,
-  onGenerateAlias
+  onGenerateAlias,
+  onSelectUsername
 }) => {
   const { t } = useTranslation();
   const colors = useColors();
@@ -431,32 +435,36 @@ export const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
   return (
     <View>
       <View style={styles.labelContainer}>
-        <View style={styles.switcherContainer}>
-          <TouchableOpacity
-            onPress={isCustomDomain ? undefined : toggleCustomDomain}
-            disabled={isCustomDomain}
-          >
-            <Text style={[
-              styles.switcherButton,
-              isCustomDomain ? styles.switcherButtonActive : styles.switcherButtonInactive
-            ]}>
-              {t('common.email')}
-            </Text>
-          </TouchableOpacity>
-          <Text style={styles.switcherSeparator}>/</Text>
-          <TouchableOpacity
-            onPress={!isCustomDomain ? undefined : toggleCustomDomain}
-            disabled={!isCustomDomain}
-          >
-            <Text style={[
-              styles.switcherButton,
-              !isCustomDomain ? styles.switcherButtonActive : styles.switcherButtonInactive
-            ]}>
-              {t('common.alias')}
-            </Text>
-          </TouchableOpacity>
-          {required && <Text style={styles.requiredAsterisk}> *</Text>}
-        </View>
+        {onSelectUsername ? (
+          <LoginIdentifierSwitcher active={isCustomDomain ? 'email' : 'alias'} onSelect={(mode) => mode === 'username' ? onSelectUsername() : void toggleCustomDomain()} />
+        ) : (
+          <View style={styles.switcherContainer}>
+            <TouchableOpacity
+              onPress={isCustomDomain ? undefined : toggleCustomDomain}
+              disabled={isCustomDomain}
+            >
+              <Text style={[
+                styles.switcherButton,
+                isCustomDomain ? styles.switcherButtonActive : styles.switcherButtonInactive
+              ]}>
+                {t('common.email')}
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.switcherSeparator}>/</Text>
+            <TouchableOpacity
+              onPress={!isCustomDomain ? undefined : toggleCustomDomain}
+              disabled={!isCustomDomain}
+            >
+              <Text style={[
+                styles.switcherButton,
+                !isCustomDomain ? styles.switcherButtonActive : styles.switcherButtonInactive
+              ]}>
+                {t('common.alias')}
+              </Text>
+            </TouchableOpacity>
+            {required && <Text style={styles.requiredAsterisk}> *</Text>}
+          </View>
+        )}
         {onRemove && (
           <TouchableOpacity style={styles.removeButton} onPress={onRemove}>
             <MaterialIcons name="close" size={18} color={colors.textMuted} />

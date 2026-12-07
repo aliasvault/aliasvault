@@ -44,6 +44,11 @@ export const CombinedIdentityFieldPatterns: IdentityFieldPatterns = {
 };
 
 /**
- * Words of all supported languages that mark a field as something an identity never fills, such as a username or a discount code.
+ * Words of all supported languages that mark a field as something an identity never fills, such as a discount code.
  */
 export const CombinedIdentityFieldExclusionPatterns: FieldExclusionPatterns = uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.exclusions));
+
+/**
+ * Words of all supported languages of a username field, which an identity never fills unless it is an email input.
+ */
+export const CombinedIdentityUsernameExclusionPatterns: FieldExclusionPatterns = uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.usernameExclusions));

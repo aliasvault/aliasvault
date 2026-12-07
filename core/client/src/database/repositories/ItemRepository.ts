@@ -1,4 +1,4 @@
-import { FieldKey, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, isItemType, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, isItemType, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
 
 import { getFolderPath } from '../../items/FolderUtils';
 import { mergeItems, planMerge, type MergeAttachment, type MergeChoices, type MergePasskey, type MergeResult, type MergeSide, type MergeTotpCode } from '../../items/ItemMerge';
@@ -263,6 +263,22 @@ export class ItemRepository extends BaseRepository {
   public *isEmailAddressRoutable(email: string): DbOp<boolean> {
     const results = yield* this.query<{ Count: number }>(ItemQueries.COUNT_ROUTABLE_EMAIL_FIELDS, [FieldKey.LoginEmail, email.trim().toLowerCase()]);
     return (results[0]?.Count ?? 0) > 0;
+  }
+
+  /**
+   * The distinct emails of the identities, most used identity first, to suggest for the email of a new login.
+   * @param limit - The maximum number of emails
+   * @returns The emails, compared case-insensitively
+   */
+  public *getMostUsedIdentityEmails(limit: number): DbOp<string[]> {
+    const rows = yield* this.query<{ Email: string }>(ItemQueries.GET_IDENTITY_EMAILS_BY_USE, [ItemTypes.Identity, FieldKey.IdentityEmail]);
+    const emails = new Map<string, string>();
+    for (const { Email } of rows) {
+      if (!emails.has(Email.toLowerCase())) {
+        emails.set(Email.toLowerCase(), Email);
+      }
+    }
+    return [...emails.values()].slice(0, limit);
   }
 
   /**

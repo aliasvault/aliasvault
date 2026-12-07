@@ -7,7 +7,7 @@ import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { type BirthdateFields, DEFAULT_DATE_FORMAT } from '@/utils/formDetector/shared/BirthdateFields';
 import { CombinedBirthdateFieldPatterns, CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
-import { CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns } from './IdentityFieldPatterns';
+import { CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns, CombinedIdentityUsernameExclusionPatterns } from './IdentityFieldPatterns';
 import { type IdentityFormFields } from './IdentityFormFields';
 
 /** The name of an input field in {@link IdentityFormFields}. */
@@ -27,8 +27,9 @@ const NUMERIC_INPUT_TYPES = ['text', 'tel', 'number'];
 
 /**
  * Each identity field with its entry and the input types it is searched in, in the order the fields are claimed. A field with
- * more specific words comes before the field whose words it also holds: "street number" before "street", "company name" and
- * every other field before the first name, which matches a bare "name".
+ * more specific words comes before the field whose words it also holds: "street number" before "street", the postal code before
+ * the street ("address" is in the name or class of many postal code fields), "company name" and every other field before the
+ * first name, which matches a bare "name".
  */
 const IDENTITY_FIELD_SEARCHES: [IdentityFieldName, FieldPatternEntry, string[]][] = [
   ['emailField', CombinedIdentityFieldPatterns.email, ['text', 'email']],
@@ -38,9 +39,9 @@ const IDENTITY_FIELD_SEARCHES: [IdentityFieldName, FieldPatternEntry, string[]][
   ['companyField', CombinedIdentityFieldPatterns.company, ['text']],
   ['houseNumberAdditionField', CombinedIdentityFieldPatterns.houseNumberAddition, ['text']],
   ['houseNumberField', CombinedIdentityFieldPatterns.houseNumber, NUMERIC_INPUT_TYPES],
+  ['postalCodeField', CombinedIdentityFieldPatterns.postalCode, NUMERIC_INPUT_TYPES],
   ['addressLine2Field', CombinedIdentityFieldPatterns.addressLine2, ['text']],
   ['addressLine1Field', CombinedIdentityFieldPatterns.addressLine1, ['text']],
-  ['postalCodeField', CombinedIdentityFieldPatterns.postalCode, NUMERIC_INPUT_TYPES],
   ['cityField', CombinedIdentityFieldPatterns.city, ['text']],
   ['countryField', CombinedIdentityFieldPatterns.country, ['text', 'select']],
   ['stateField', CombinedIdentityFieldPatterns.state, ['text', 'select']],
@@ -145,11 +146,30 @@ function splitSections(root: Element, classified: ClassifiedField[]): { containe
   return null;
 }
 
+/** The autocomplete section tokens that mark a field as part of a shipping or billing address. */
+const ADDRESS_SECTION_TOKENS = ['shipping', 'billing'];
+
 /**
- * The identity field named by the autocomplete token of the element, such as `cityField` for "billing address-level2", or null.
+ * Whether the autocomplete token of the field marks it as part of a shipping or billing address, such as "shipping given-name".
  */
-function autocompleteFieldName(element: HTMLElement): IdentityFieldName | null {
+function hasAddressSectionToken(field: HTMLElement): boolean {
+  return readFieldAttribute(field, getDescribingHosts(field), 'data-av-autocomplete', 'autocomplete').split(/\s+/).some(token => ADDRESS_SECTION_TOKENS.includes(token));
+}
+
+/** A field an autocomplete token can name: an identity field, or the birth date, which is searched apart. */
+type NamedField = IdentityFieldName | 'birthdateField';
+
+/** The autocomplete tokens of the birth date fields ("bday", "bday-day", ...). */
+const BIRTHDATE_AUTOCOMPLETE_TOKENS = Object.values(CombinedBirthdateFieldPatterns).flatMap(entry => entry.autocomplete ?? []);
+
+/**
+ * The field named by the autocomplete token of the element, such as `cityField` for "billing address-level2", or null.
+ */
+function autocompleteFieldName(element: HTMLElement): NamedField | null {
   const tokens = readFieldAttribute(element, getDescribingHosts(element), 'data-av-autocomplete', 'autocomplete').split(/\s+/);
+  if (tokens.some(token => BIRTHDATE_AUTOCOMPLETE_TOKENS.includes(token))) {
+    return 'birthdateField';
+  }
   return IDENTITY_FIELD_SEARCHES.find(([, entry]) => entry.autocomplete?.some(token => tokens.includes(token)))?.[0] ?? null;
 }
 
@@ -157,14 +177,14 @@ function autocompleteFieldName(element: HTMLElement): IdentityFieldName | null {
  * Whether a field whose autocomplete token names the field `named` (or none) may be the field `name`. Dutch shops often mark
  * the house number as address line 2, so the house number words win over that token.
  */
-function isClaimableAs(named: IdentityFieldName | null, name: IdentityFieldName): boolean {
+function isClaimableAs(named: NamedField | null, name: IdentityFieldName): boolean {
   return named === null || named === name || (named === 'addressLine2Field' && (name === 'houseNumberField' || name === 'houseNumberAdditionField'));
 }
 
 /**
  * The field the autocomplete token of each element names, read once for the many searches of one scan.
  */
-function autocompleteFieldNames(elements: HTMLInputElement[]): Map<HTMLInputElement, IdentityFieldName | null> {
+function autocompleteFieldNames(elements: HTMLInputElement[]): Map<HTMLInputElement, NamedField | null> {
   return new Map(elements.map(element => [element, autocompleteFieldName(element)]));
 }
 
@@ -189,6 +209,9 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
 
   protected override readonly exclusionPatterns = [...CombinedFieldExclusionPatterns, ...CombinedIdentityFieldExclusionPatterns];
 
+  /** The exclusion words plus the username words, for an input that is no email input. */
+  private readonly exclusionPatternsWithUsername = [...this.exclusionPatterns, ...CombinedIdentityUsernameExclusionPatterns];
+
   /** The email and name fields, which an alias fills too. */
   protected override readonly sharedFields: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'middleNameField', 'lastNameField'];
 
@@ -196,14 +219,18 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   private checkoutWrapper: HTMLElement | null | undefined;
 
   /**
-   * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, it has a
-   * postal code field next to a street or city field, or it is an address form by {@link isAddressForm}. A form with only name
-   * fields is a registration form, which an alias fills.
+   * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, one of its
+   * fields is marked as part of a shipping or billing address (such as "shipping given-name", before a lookup shows the address
+   * fields), it has a postal code field next to a street or city field, or it is an address form by {@link isAddressForm}. A
+   * form with only name fields is a registration form, which an alias fills.
    */
   public containsIdentityForm(): boolean {
     const form = this.getForm();
     const { addressLine1Field, postalCodeField, cityField } = form;
     if ([addressLine1Field, postalCodeField, cityField].some(field => field !== null && this.hasExplicitAutocomplete(field))) {
+      return true;
+    }
+    if (getIdentityFields(form).some(hasAddressSectionToken)) {
       return true;
     }
     return (postalCodeField !== null && (addressLine1Field !== null || cityField !== null)) || isAddressForm(IDENTITY_FIELD_SEARCHES.map(([name]) => name).filter(name => form[name] !== null));
@@ -214,6 +241,13 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
    */
   public getForm(): IdentityFormFields {
     return this.detectForm();
+  }
+
+  /**
+   * The exclusion words of the input: an email input named "username" (a Magento checkout's guest email) is still an email field.
+   */
+  protected override exclusionPatternsFor(input: HTMLInputElement): string[] {
+    return (input.type ?? input.getAttribute('type') ?? '').toLowerCase() === 'email' ? this.exclusionPatterns : this.exclusionPatternsWithUsername;
   }
 
   /**
