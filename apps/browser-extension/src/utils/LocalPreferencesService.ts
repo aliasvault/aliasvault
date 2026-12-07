@@ -456,6 +456,21 @@ export const LocalPreferencesService = {
   },
 
   /**
+   * Get whether focusing a name or address field offers identity autofill. Defaults to true.
+   */
+  async getIdentityAutofillEnabled(): Promise<boolean> {
+    const value = await storage.getItem(StorageKeys.IDENTITY_AUTOFILL_ENABLED) as boolean | null;
+    return value !== false;
+  },
+
+  /**
+   * Set whether focusing a name or address field offers identity autofill.
+   */
+  async setIdentityAutofillEnabled(enabled: boolean): Promise<void> {
+    await storage.setItem(StorageKeys.IDENTITY_AUTOFILL_ENABLED, enabled);
+  },
+
+  /**
    * Get whether to automatically copy TOTP code to clipboard after autofill.
    * @returns Whether to auto-copy TOTP. Defaults to true (enabled by default).
    */

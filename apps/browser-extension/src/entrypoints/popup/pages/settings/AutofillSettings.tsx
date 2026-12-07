@@ -21,6 +21,7 @@ type AutofillSettingsType = {
   isGloballyEnabled: boolean;
   totpAutofillEnabled: boolean;
   cardAutofillEnabled: boolean;
+  identityAutofillEnabled: boolean;
   autoCopyTotpOnAutofill: boolean;
 }
 
@@ -46,6 +47,7 @@ const AutofillSettings: React.FC = () => {
     isGloballyEnabled: true,
     totpAutofillEnabled: true,
     cardAutofillEnabled: true,
+    identityAutofillEnabled: true,
     autoCopyTotpOnAutofill: true
   });
   const [autofillMatchingMode, setAutofillMatchingMode] = useState<AutofillMatchingMode>(AutofillMatchingMode.DEFAULT);
@@ -66,6 +68,7 @@ const AutofillSettings: React.FC = () => {
     const isGloballyEnabled = await LocalPreferencesService.getGlobalAutofillPopupEnabled();
     const totpAutofillEnabled = await LocalPreferencesService.getTotpAutofillEnabled();
     const cardAutofillEnabled = await LocalPreferencesService.getCardAutofillEnabled();
+    const identityAutofillEnabled = await LocalPreferencesService.getIdentityAutofillEnabled();
     const autoCopyTotpOnAutofill = await LocalPreferencesService.getAutoCopyTotpOnAutofill();
 
     // Clean up expired temporary disables
@@ -96,6 +99,7 @@ const AutofillSettings: React.FC = () => {
       isGloballyEnabled,
       totpAutofillEnabled,
       cardAutofillEnabled,
+      identityAutofillEnabled,
       autoCopyTotpOnAutofill
     });
     setIsLoaded(true);
@@ -155,6 +159,15 @@ const AutofillSettings: React.FC = () => {
     const cardAutofillEnabled = !settings.cardAutofillEnabled;
     await LocalPreferencesService.setCardAutofillEnabled(cardAutofillEnabled);
     setSettings(prev => ({ ...prev, cardAutofillEnabled }));
+  };
+
+  /**
+   * Toggle identity autofill.
+   */
+  const toggleIdentityAutofill = async () : Promise<void> => {
+    const identityAutofillEnabled = !settings.identityAutofillEnabled;
+    await LocalPreferencesService.setIdentityAutofillEnabled(identityAutofillEnabled);
+    setSettings(prev => ({ ...prev, identityAutofillEnabled }));
   };
 
   /**
@@ -279,6 +292,12 @@ const AutofillSettings: React.FC = () => {
           description={t('settings.cardAutofillDescription')}
           checked={settings.cardAutofillEnabled}
           onChange={toggleCardAutofill}
+        />
+        <SettingsToggleRow
+          label={t('settings.identityAutofill')}
+          description={t('settings.identityAutofillDescription')}
+          checked={settings.identityAutofillEnabled}
+          onChange={toggleIdentityAutofill}
         />
 
         {/* Disabled sites list */}
