@@ -1467,9 +1467,9 @@ function createSearchInput(placeholder: string): HTMLInputElement {
 /**
  * Create the "New" button of an autofill popup, which opens the create-item window. The item created there is filled back
  * into the form of `input` on save.
- * @param itemType - The type the window starts with; a Login is prefilled with the detected service name and page URL.
+ * @param itemType - The type the window starts with, or a function that picks it at the time of the click.
  */
-function createNewItemButton(input: HTMLInputElement, rootContainer: HTMLElement, newText: string, itemType: ItemType): HTMLButtonElement {
+function createNewItemButton(input: HTMLInputElement, rootContainer: HTMLElement, newText: string, itemType: ItemType | (() => ItemType)): HTMLButtonElement {
   const createButton = document.createElement('button');
   createButton.className = 'av-button av-button-primary';
   createButton.innerHTML = `
@@ -1498,12 +1498,13 @@ function createNewItemButton(input: HTMLInputElement, rootContainer: HTMLElement
      */
     const position = getCreatePopupPosition(e);
 
-    // Only a login is named after the website and tied to its URL.
-    const serviceInfo = itemType === ItemTypes.Login ? ServiceDetectionUtility.getServiceInfo(document, window.location) : null;
+    const type = typeof itemType === 'function' ? itemType() : itemType;
+    // Only a type that is named after the website (login, alias) gets the service name and page URL.
+    const serviceInfo = getItemTypeInfo(type)?.autoDetectName ? ServiceDetectionUtility.getServiceInfo(document, window.location) : null;
     sendMessage('POPUP_OPEN_CREATE_CREDENTIAL', {
       itemTitle: serviceInfo?.suggestedNames[0] || '',
       currentUrl: serviceInfo?.currentUrl,
-      itemType,
+      itemType: type,
       elementIdentifier: input.id,
       left: position?.left,
       top: position?.top

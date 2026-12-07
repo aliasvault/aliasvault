@@ -37,6 +37,7 @@ const STANDALONE_NAMESPACES = {
   common: import.meta.glob<TranslationTree>('../../../../core/i18n/locales/*.json', { eager: true, import: 'common' }),
   content: import.meta.glob<TranslationTree>('../../../../core/i18n/locales/*.json', { eager: true, import: 'content' }),
   items: import.meta.glob<TranslationTree>('../../../../core/i18n/locales/*.json', { eager: true, import: 'items' }),
+  itemTypes: import.meta.glob<TranslationTree>('../../../../core/i18n/locales/*.json', { eager: true, import: 'itemTypes' }),
   apiErrors: import.meta.glob<TranslationTree>('../../../../core/i18n/locales/*.json', { eager: true, import: 'apiErrors' }),
 };
 
