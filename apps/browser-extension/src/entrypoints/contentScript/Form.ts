@@ -129,7 +129,7 @@ export async function fillItem(item: ItemRef, input: HTMLInputElement, confirm =
         filledFromVault.set(value.toLowerCase(), item);
       }
     }
-    return response.credential;
+    return { credential: response.credential, confirmedByUser: response.confirmedByUser === true };
   });
 
   // Auto-copy TOTP to clipboard if enabled and item has TOTP after autofill.
@@ -141,7 +141,7 @@ export async function fillItem(item: ItemRef, input: HTMLInputElement, confirm =
 /**
  * Fill the form of `input` with the credential `getCredential` resolves, which is only asked for once a form is found.
  */
-async function fillForm(input: HTMLInputElement, getCredential: () => Promise<Credential | null>): Promise<void> {
+async function fillForm(input: HTMLInputElement, getCredential: () => Promise<{ credential: Credential; confirmedByUser: boolean } | null>): Promise<void> {
   // Set debounce time to 300ms to prevent the popup from being shown again within 300ms because of autofill events.
   hidePopupFor(300);
 
@@ -158,13 +158,13 @@ async function fillForm(input: HTMLInputElement, getCredential: () => Promise<Cr
     return;
   }
 
-  const credential = await getCredential();
-  if (!credential) {
+  const fill = await getCredential();
+  if (!fill) {
     return;
   }
 
-  const formFiller = new LoginFormFiller(form, triggerInputEvents);
-  await formFiller.fillFields(credential);
+  const formFiller = new LoginFormFiller(form, triggerInputEvents, { confirmedByUser: fill.confirmedByUser });
+  await formFiller.fillFields(fill.credential);
 }
 
 /** Whether this frame is waiting for the user to pick a card. */
@@ -242,7 +242,7 @@ export async function fillIdentity(item: ItemRef, input: HTMLInputElement, confi
     return;
   }
   const form = new IdentityFormDetector(document, input).getForm();
-  await new IdentityFormFiller(form, triggerInputEvents).fillFields(response.identity);
+  await new IdentityFormFiller(form, triggerInputEvents, { confirmedByUser: response.confirmedByUser === true }).fillFields(response.identity);
 }
 
 /**

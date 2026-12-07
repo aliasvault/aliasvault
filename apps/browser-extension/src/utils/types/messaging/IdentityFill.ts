@@ -17,4 +17,7 @@ export type IdentityFillData = {
   countryNames?: string[];
 };
 
-export type IdentityFillResponse = { success: boolean; identity?: IdentityFillData; cancelled?: boolean; error?: string };
+/**
+ * The background's answer to an identity fill; `confirmedByUser` is set when the user approved it in the safety check window.
+ */
+export type IdentityFillResponse = { success: boolean; identity?: IdentityFillData; confirmedByUser?: boolean; cancelled?: boolean; error?: string };

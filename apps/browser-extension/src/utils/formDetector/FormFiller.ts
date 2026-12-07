@@ -33,6 +33,14 @@ function findSelectOption(select: HTMLSelectElement, wanted: string[]): HTMLOpti
 }
 
 /**
+ * Options of one fill.
+ */
+export type FormFillerOptions = {
+  /** The user approved this fill in the safety check window, which the page cannot cover. Skips the page-wide check only. */
+  confirmedByUser?: boolean;
+};
+
+/**
  * Base class for the filler of one form type (login, card): checks the form for clickjacking before a fill and sets field values
  * the way pages expect. A subclass decides which value goes into which field.
  */
@@ -46,7 +54,8 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
    */
   public constructor(
     protected readonly form: TFields,
-    triggerInputEvents: (element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void
+    triggerInputEvents: (element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void,
+    private readonly options: FormFillerOptions = {}
   ) {
     /**
      * Trigger input events.
@@ -92,21 +101,27 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
         return results;
       }
 
-      // 1. Check page-wide security using ClickValidator (detects body/HTML opacity tricks)
-      const dummyEvent = new MouseEvent('click', {
-        bubbles: true,
-        cancelable: true,
-        clientX: window.innerWidth / 2,
-        clientY: window.innerHeight / 2
-      });
-      // Note: isTrusted is read-only and set by the browser
+      /*
+       * 1. Check page-wide security using ClickValidator (detects body/HTML opacity tricks). Skipped after the user approved
+       * this fill in the safety check window: that approval already covers this item on this page, and a page with a filter or
+       * reduced opacity on <html>/<body> would otherwise block every fill the window lets through.
+       */
+      if (!this.options.confirmedByUser) {
+        const dummyEvent = new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          clientX: window.innerWidth / 2,
+          clientY: window.innerHeight / 2
+        });
+        // Note: isTrusted is read-only and set by the browser
 
-      const pageWideSecure = await this.clickValidator.validateClick(dummyEvent);
-      if (!pageWideSecure) {
-        console.warn('[AliasVault Security] Page-wide attack detected - blocking all autofill');
-        // Mark all fields as unsafe
-        this.getAllFormFields().forEach(field => results.set(field, false));
-        return results;
+        const pageWideSecure = await this.clickValidator.validateClick(dummyEvent);
+        if (!pageWideSecure) {
+          console.warn('[AliasVault Security] Page-wide attack detected - blocking all autofill');
+          // Mark all fields as unsafe
+          this.getAllFormFields().forEach(field => results.set(field, false));
+          return results;
+        }
       }
 
       // 2. Check for suspicious form duplication (decoy attack)

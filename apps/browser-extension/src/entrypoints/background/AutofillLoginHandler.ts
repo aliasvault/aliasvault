@@ -6,20 +6,16 @@ import { generateTotpCode } from '@aliasvault/client/items/TotpUtility';
 import { filterItems, AutofillMatchingMode, extractRootDomain } from '@aliasvault/client/rust/RustCore';
 import { FieldKey, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
+import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
 import { addPageUrlToItem, createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
-import { WindowPrompt } from '@/entrypoints/background/WindowPrompt';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import type { TotpCodePreview } from '@/utils/messaging/ExtensionMessaging';
 import { RecentlySelectedItemService } from '@/utils/RecentlySelectedItemService';
-import type { AutofillConfirmAnswer, AutofillConfirmation } from '@/utils/types/messaging/AutofillConfirmation';
-import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { AutofillItemSummary, ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 
 import { t } from '@/i18n/StandaloneI18n';
-
-const confirmPrompt = new WindowPrompt<AutofillConfirmation, AutofillConfirmAnswer>('/autofill/login-confirm', 'cancel');
 
 /**
  * Where an autofill message came from, as reported by the browser.
@@ -28,29 +24,6 @@ export type AutofillSender = {
   tabId?: number;
   pageUrl: string | null;
 };
-
-/**
- * Ask the user in an extension window, which the page cannot cover or click through, whether to fill an item into the page.
- * Resolves 'cancel' when the user cancels or closes the window, or when the same tab asks again.
- */
-export function confirmAutofillInWindow(confirmation: AutofillConfirmation, tabId: number | undefined): Promise<AutofillConfirmAnswer> {
-  return confirmPrompt.ask(confirmation, tabId);
-}
-
-/**
- * The details the confirmation window shows, or null for an unknown or answered request.
- */
-export function handleGetAutofillConfirmation(data: { requestId: string }): AutofillConfirmation | null {
-  return confirmPrompt.getDetails(data.requestId);
-}
-
-/**
- * Take the user's answer from the confirmation window and close it.
- */
-export async function handleResolveAutofillConfirmation(data: { requestId: string; answer: AutofillConfirmAnswer }): Promise<BoolResponse> {
-  const answer: AutofillConfirmAnswer = data.answer === 'link' || data.answer === 'fill' ? data.answer : 'cancel';
-  return { success: await confirmPrompt.settle(data.requestId, answer) };
-}
 
 /**
  * Reduce an item to what the in-page popup shows before the user picks it.
@@ -115,17 +88,18 @@ async function matchesSenderPage(item: Item, pageUrl: string): Promise<boolean> 
 }
 
 /**
- * Whether the item may be filled into the page. A matching pick goes through as-is; an item of another website, or a pick the
- * in-page popup could not verify (`confirm`), first needs the user's yes in an extension window the page cannot cover, which
- * can also add the page URL to the item.
+ * How the item may be filled into the page, or null when the user said no. A matching pick goes through as-is ('matched'); an
+ * item of another website, or a pick the in-page popup could not verify (`confirm`), first needs the user's yes in the safety
+ * check window ('confirmed'), which can also add the page URL to the item.
  */
-async function isFillApproved(item: Item, pageUrl: string, tabId: number | undefined, confirm: boolean): Promise<boolean> {
+async function getFillApproval(item: Item, pageUrl: string, tabId: number | undefined, confirm: boolean): Promise<'matched' | 'confirmed' | null> {
   const matchesPage = await matchesSenderPage(item, pageUrl);
   if (matchesPage && !confirm) {
-    return true;
+    return 'matched';
   }
 
-  const answer = await confirmAutofillInWindow({
+  const answer = await askAutofillSafetyCheck({
+    itemType: item.ItemType,
     itemName: item.Name ?? '',
     itemDetails: toAutofillSummary(item).Details,
     itemUrls: getFieldValues(item, FieldKey.LoginUrl),
@@ -136,13 +110,13 @@ async function isFillApproved(item: Item, pageUrl: string, tabId: number | undef
 
   // The vault may have been locked while the window was open.
   if (answer === 'cancel' || await handleGetEncryptionKey() === null) {
-    return false;
+    return null;
   }
 
   if (answer === 'link' && !matchesPage) {
     await addPageUrlToItem(item, pageUrl);
   }
-  return true;
+  return 'confirmed';
 }
 
 /**
@@ -317,7 +291,7 @@ export async function handleGetSearchItems(
 export async function handleGetAutofillCredential(
   message: { itemId: string; manifestId: string; confirm?: boolean },
   sender: AutofillSender
-): Promise<{ success: boolean; credential?: Credential; error?: string; cancelled?: boolean }> {
+): Promise<{ success: boolean; credential?: Credential; confirmedByUser?: boolean; error?: string; cancelled?: boolean }> {
   const encryptionKey = await handleGetEncryptionKey();
 
   if (!encryptionKey) {
@@ -331,7 +305,8 @@ export async function handleGetAutofillCredential(
       return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
     }
 
-    if (!await isFillApproved(item, sender.pageUrl, sender.tabId, message.confirm === true)) {
+    const approval = await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true);
+    if (approval === null) {
       return { success: false, cancelled: true };
     }
 
@@ -339,7 +314,7 @@ export async function handleGetAutofillCredential(
 
     await recordAutofill(item, sender);
 
-    return { success: true, credential: { Id, ServiceName, Username, Password, Alias } };
+    return { success: true, credential: { Id, ServiceName, Username, Password, Alias }, confirmedByUser: approval === 'confirmed' };
   } catch (error) {
     logFailure('Error getting autofill credential', error);
     return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
@@ -485,7 +460,7 @@ export async function handleGenerateTotpCode(
         return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
       }
 
-      if (!await isFillApproved(item, sender.pageUrl, sender.tabId, message.confirm === true)) {
+      if (await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true) === null) {
         return { success: false, cancelled: true };
       }
     }

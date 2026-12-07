@@ -15,7 +15,7 @@ export const AUTH_FLOW_PATHS: readonly string[] = [
 export const DEDICATED_WINDOW_PATHS: readonly string[] = [
   '/autofill/passkey-create',
   '/autofill/passkey-authenticate',
-  '/autofill/login-confirm',
+  '/autofill/safety-check',
   '/autofill/card',
 ];
 
