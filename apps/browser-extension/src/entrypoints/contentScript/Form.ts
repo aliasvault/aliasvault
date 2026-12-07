@@ -7,6 +7,7 @@ import { logFailure } from '@/utils/Diagnostics';
 import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
 import { CardFormFiller } from '@/utils/formDetector/card/CardFormFiller';
 import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
+import type { IdentityFormFields } from '@/utils/formDetector/identity/IdentityFormFields';
 import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { LoginFormFiller } from '@/utils/formDetector/login/LoginFormFiller';
@@ -254,7 +255,11 @@ export async function fillIdentity(item: ItemRef, input: HTMLInputElement, confi
   const form = new IdentityFormDetector(document, input).getForm();
   identityFillRunning = true;
   try {
-    await new IdentityFormFiller(form, triggerInputEvents, { confirmedByUser: response.confirmedByUser === true }).fillFields(response.identity);
+    await new IdentityFormFiller(form, triggerInputEvents, {
+      confirmedByUser: response.confirmedByUser === true,
+      /** Detect the form of the input again, unless the page removed it. */
+      redetect: (): IdentityFormFields | null => input.isConnected ? new IdentityFormDetector(document, input).getForm() : null,
+    }).fillFields(response.identity);
   } finally {
     identityFillRunning = false;
   }

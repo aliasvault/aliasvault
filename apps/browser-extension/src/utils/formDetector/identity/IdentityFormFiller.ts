@@ -1,10 +1,18 @@
-import { FormFiller } from '@/utils/formDetector/FormFiller';
+import { FormFiller, type FormFillerOptions } from '@/utils/formDetector/FormFiller';
 import { isFieldScrolledOutOfView, isFieldUnobstructed } from '@/utils/security/FieldObstruction';
 import { getDeepActiveElement } from '@/utils/ShadowDom';
 import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 
-import { getIdentityFields } from './IdentityFormDetector';
+import { getAddedFields, getIdentityFields } from './IdentityFormDetector';
 import { type IdentityFormFields } from './IdentityFormFields';
+
+/**
+ * Options of one identity fill.
+ */
+export type IdentityFormFillerOptions = FormFillerOptions & {
+  /** Detect the form again after the fill, so fields the fill made appear (the state select of a picked country) are filled too. */
+  redetect?: () => IdentityFormFields | null;
+};
 
 /** The pause after each filled field, in which the page can react to it. */
 const FIELD_FILL_DELAY_MS = 25;
@@ -89,6 +97,17 @@ function pageLanguageCountryName(countryCode: string): string | null {
  */
 export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityFillData> {
   /**
+   * Constructor.
+   */
+  public constructor(
+    form: IdentityFormFields,
+    triggerInputEvents: (element: HTMLInputElement | HTMLSelectElement, animate?: boolean) => void,
+    private readonly identityOptions: IdentityFormFillerOptions = {}
+  ) {
+    super(form, triggerInputEvents, identityOptions);
+  }
+
+  /**
    * Fill the fields of the form with the given identity. A field without a value in `identity` is left as it is.
    * @param identity The identity values to fill.
    */
@@ -162,6 +181,14 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     for (const step of steps) {
       step.run();
       await new Promise(resolve => setTimeout(resolve, FIELD_FILL_DELAY_MS));
+    }
+
+    // One more round for the fields the fill made appear, such as the state select of the country it picked.
+    const { redetect, ...options } = this.identityOptions;
+    const after = steps.length > 0 ? redetect?.() : null;
+    const added = after ? getAddedFields(form, after) : null;
+    if (added && (getIdentityFields(added).length > 0 || added.genderField)) {
+      await new IdentityFormFiller(added, this.triggerInputEvents, options).fillFields(identity);
     }
 
     // The field the user started from gets its focus back.

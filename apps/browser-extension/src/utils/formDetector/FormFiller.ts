@@ -21,22 +21,26 @@ export function monthOptionTexts(month: number): string[] {
 
 /**
  * The option of a select that stands for one of `wanted`, matched on its text first (what the user sees) and its value second.
- * A text or value that starts with a wanted number also counts, so "03 - March" stands for "03".
+ * A text or value that starts with a wanted number also counts, so "03 - March" stands for "03". Without such an option, a part
+ * of a text such as "NY - New York" counts.
  */
 function findSelectOption(select: HTMLSelectElement, wanted: string[]): HTMLOptionElement | undefined {
   const matches = textMatcher(wanted);
+  const matchesPart = textMatcher(wanted, true);
   const options = Array.from(select.options);
-  return options.find((option) => matches(option.text)) ?? options.find((option) => matches(option.value));
+  return options.find((option) => matches(option.text)) ?? options.find((option) => matches(option.value)) ?? options.find((option) => matchesPart(option.text));
 }
 
 /**
- * Whether a text is one of `wanted` (ignoring case and surrounding spaces), read as a whole or by its leading number.
+ * Whether a text is one of `wanted` (ignoring case and surrounding spaces), read as a whole or by its leading number, and with
+ * `byPart` also by one of its parts around a dash ("NY - New York").
  */
-function textMatcher(wanted: string[]): (text: string) => boolean {
+function textMatcher(wanted: string[], byPart = false): (text: string) => boolean {
   const wantedLower = wanted.map((text) => text.toLowerCase());
   return (text: string): boolean => {
     const normalized = text.trim().toLowerCase();
-    return wantedLower.includes(normalized) || wantedLower.includes(normalized.match(/^\d+/)?.[0] ?? '');
+    const parts = byPart ? normalized.split(/\s+[-–]\s+/) : [];
+    return [normalized, normalized.match(/^\d+/)?.[0] ?? '', ...parts].some(candidate => wantedLower.includes(candidate));
   };
 }
 
@@ -326,11 +330,10 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
    * Whether the select already has an option of `texts` selected, or the input already holds one of them.
    */
   protected holdsValue(element: HTMLInputElement | HTMLSelectElement, texts: string[]): boolean {
-    const matches = textMatcher(texts);
     if ('options' in element && element.options) {
       const selected = element.options[element.selectedIndex];
-      return !!selected && (matches(selected.text) || matches(selected.value));
+      return !!selected && (textMatcher(texts, true)(selected.text) || textMatcher(texts)(selected.value));
     }
-    return matches(element.value);
+    return textMatcher(texts)(element.value);
   }
 }

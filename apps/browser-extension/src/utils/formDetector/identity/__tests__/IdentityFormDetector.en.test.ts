@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
+import type { IdentityFormFields } from '@/utils/formDetector/identity/IdentityFormFields';
 import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
+import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 
 import { createMockIdentity, createTestDom, FormField, testDetectedFieldType, testField } from './TestUtils';
 
@@ -95,6 +97,75 @@ describe('IdentityFormDetector English tests', () => {
       document.body.insertAdjacentHTML('afterbegin', '<div><label for="account-phone">Phone</label><input id="account-phone" name="phone" type="tel"></div>');
       expect(new IdentityFormDetector(document, document.getElementById(elementId) as HTMLElement).getForm().phoneField?.id).toBe('new_phoneNumbers');
       expect(detectFieldTypes(document, document.getElementById('new_phoneNumbers') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+    });
+  });
+
+  /** An identity with a US address. */
+  const usIdentity = (): IdentityFillData => ({ ...createMockIdentity(), addressLine1: '24 Main Street', addressLine2: 'Apt 2B', city: 'Newark', postalCode: '10960', state: 'New York', countryCode: 'US', countryNames: ['United States'] });
+
+  describe('English identity form 3 detection (state select that only shows for a country with states)', () => {
+    const htmlFile = 'en-identity-form3.html';
+
+    testField(FormField.Email, 'wt-formfield-input-email', htmlFile);
+    testField(FormField.FullName, 'wt-formfield-input-name', htmlFile);
+    testField(FormField.Country, 'wt-formfield-select-country', htmlFile);
+    testField(FormField.State, 'wt-formfield-select-state', htmlFile);
+
+    // The page shows the state select once the fill picked the United States, after the fields were detected.
+    it('should fill the state select that shows after the country is picked', async () => {
+      const document = createTestDom(htmlFile).window.document;
+      const stateRow = (document.getElementById('wt-formfield-select-state') as HTMLElement).closest('.wt-display-flex-xs') as HTMLElement;
+      const cityRow = (document.getElementById('wt-formfield-input-city') as HTMLElement).closest('.wt-display-flex-xs') as HTMLElement;
+      const country = document.getElementById('wt-formfield-select-country') as HTMLSelectElement;
+      stateRow.remove();
+      country.value = 'NL';
+      country.addEventListener('change', () => {
+        if (country.value === 'US') {
+          cityRow.after(stateRow);
+        }
+      });
+
+      const name = document.getElementById('wt-formfield-input-name') as HTMLElement;
+      const form = new IdentityFormDetector(document, name).getForm();
+      expect(form.stateField).toBeNull();
+
+      /**
+       * Trigger the change event the page listens to.
+       */
+      const triggerInputEvents = (element: HTMLElement): boolean => element.dispatchEvent(new document.defaultView!.Event('change'));
+
+      /**
+       * Detect the form again, as the content script does.
+       */
+      const redetect = (): IdentityFormFields => new IdentityFormDetector(document, name).getForm();
+      await new IdentityFormFiller(form, triggerInputEvents, { redetect }).fillFields(usIdentity());
+      expect(country.value).toBe('US');
+      expect((document.getElementById('wt-formfield-select-state') as HTMLSelectElement).value).toBe('NY');
+    });
+  });
+
+  describe('English identity form 4 detection (billing address below a card, state select named "County")', () => {
+    const htmlFile = 'en-identity-form4.html';
+
+    // The "Address 1" field has the class "street-address-2-field": its label and name decide.
+    testField(FormField.AddressLine1, 'billing-street-name', htmlFile);
+    testField(FormField.AddressLine2, 'billing-address-line-2', htmlFile);
+    testField(FormField.City, 'billing-town-city', htmlFile);
+    testField(FormField.State, 'billing-state-province', htmlFile);
+    testField(FormField.PostalCode, 'billing-post-zip-code', htmlFile);
+    testField(FormField.Country, 'billing-country', htmlFile);
+
+    // The state options read "NY - New York".
+    it('should fill the address lines and pick the state by its name', async () => {
+      const document = createTestDom(htmlFile).window.document;
+      const form = new IdentityFormDetector(document, document.getElementById('billing-town-city') as HTMLElement).getForm();
+      await new IdentityFormFiller(form, vi.fn()).fillFields(usIdentity());
+
+      /**
+       * The value of the field with the given id.
+       */
+      const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
+      expect([value('billing-street-name'), value('billing-address-line-2'), value('billing-state-province'), value('billing-country')]).toEqual(['24 Main Street', 'Apt 2B', 'NY', 'US']);
     });
   });
 

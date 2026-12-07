@@ -770,24 +770,17 @@ export abstract class FormDetector<TFields extends FormFields> {
       return -2;
     }
 
-    /*
-     * Collect all text attributes to check: the field's own texts, its class and autocomplete, and nearby labels.
-     */
-    const attributesToCheck = [
-      ...getFieldTexts(input, describingHosts),
-      ...[input, ...describingHosts].map(element => element.getAttribute('class')?.toLowerCase() ?? ''),
-      autocomplete,
-      ...getNearbyLabelTexts(input),
-    ];
-
-    let bestIndex = patterns.length;
-    for (let i = 0; i < patterns.length; i++) {
-      if (attributesToCheck.some(a => a.includes(patterns[i]))) {
-        bestIndex = i;
-        break;
-      }
+    // The field's own texts, its autocomplete and nearby labels, by the first pattern they hold.
+    const texts = [...getFieldTexts(input, describingHosts), autocomplete, ...getNearbyLabelTexts(input)];
+    const textIndex = patterns.findIndex(pattern => texts.some(text => text.includes(pattern)));
+    if (textIndex >= 0) {
+      return textIndex;
     }
-    return bestIndex < patterns.length ? bestIndex : null;
+
+    // A class name only styles the field, so it ranks after every text match ("street-address-2-field" on an "Address 1" field).
+    const classes = [input, ...describingHosts].map(element => element.getAttribute('class')?.toLowerCase() ?? '');
+    const classIndex = patterns.findIndex(pattern => classes.some(className => className.includes(pattern)));
+    return classIndex >= 0 ? patterns.length + classIndex : null;
   }
 
   /**

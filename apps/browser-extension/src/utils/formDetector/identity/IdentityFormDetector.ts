@@ -225,6 +225,27 @@ export function getIdentityFields(form: IdentityFormFields | null): HTMLInputEle
 }
 
 /**
+ * The fields of `after` that `before` does not have, such as the state select a page shows once its country is picked.
+ */
+export function getAddedFields(before: IdentityFormFields, after: IdentityFormFields): IdentityFormFields {
+  const known = new Set<HTMLElement>([...getIdentityFields(before), ...(before.genderField ? [before.genderField.control] : [])]);
+  const added: IdentityFormFields = { ...after };
+  for (const name of INPUT_FIELD_NAMES) {
+    if (known.has(added[name] as HTMLElement)) {
+      added[name] = null;
+    }
+  }
+  const { single, day, month, year } = after.birthdateField;
+  if ([single, day, month, year].some(field => field !== null && known.has(field))) {
+    added.birthdateField = NO_BIRTHDATE_FIELDS;
+  }
+  if (after.genderField && known.has(after.genderField.control)) {
+    added.genderField = null;
+  }
+  return added;
+}
+
+/**
  * Detects name and address forms, such as the shipping address of a checkout.
  */
 export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
