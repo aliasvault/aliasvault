@@ -37,6 +37,9 @@ const IDENTITY_FIELD_SEARCHES: [IdentityFieldName, FieldPatternEntry, string[]][
   ['firstNameField', CombinedIdentityFieldPatterns.firstName, ['text']],
 ];
 
+/** The fields a user starts an address form with. Only these open the popup on focus; the other fields show just the icon. */
+const IDENTITY_TRIGGER_FIELDS: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'lastNameField', 'addressLine1Field'];
+
 /**
  * The identity fields found in a form.
  */
@@ -77,6 +80,14 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
    */
   public getForm(): IdentityFormFields {
     return this.detectForm();
+  }
+
+  /**
+   * Whether the clicked field is one of {@link IDENTITY_TRIGGER_FIELDS}.
+   */
+  public isTriggerField(): boolean {
+    const clickedField = this.getClickedField();
+    return IDENTITY_TRIGGER_FIELDS.some(name => name === clickedField);
   }
 
   /**

@@ -6,7 +6,7 @@ import '@/platform/ClientServices';
 
 import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
 import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt } from '@/entrypoints/background/AutofillCardHandler';
-import { handleGetIdentityFill, handleGetIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
+import { handleGetIdentityFill, handleGetIdentityItems, handleHasIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
 import { handleGenerateTotpCode, handleGetAutofillCredential, handleGetFilteredItems, handleGetItemsWithTotp, handleGetSearchItems, handleGetTotpCodes, handleSearchItemsWithTotp, type AutofillSender } from '@/entrypoints/background/AutofillLoginHandler';
 import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
 import { handleGetAutofillSafetyCheck, handleResolveAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
@@ -397,6 +397,7 @@ export default defineBackground({
 
     // Identity autofill: the in-page popup lists the identities, the picked one is handed to the asking frame
     onMessage('AUTOFILL_IDENTITY_GET_ITEMS', () => handleGetIdentityItems());
+    onMessage('AUTOFILL_IDENTITY_HAS_ITEMS', () => handleHasIdentityItems());
     onMessage('AUTOFILL_IDENTITY_GET_FILL', ({ data, sender }) => handleGetIdentityFill(data, getFrameSender(sender)));
 
     // Record item usage (last used + counts) into the Stats data bucket; autofill from content scripts is recorded by the background
