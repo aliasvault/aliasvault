@@ -379,7 +379,7 @@
     "yes": "Tá"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Cárta uathlíonta",
     "autofillConfirm": {
       "description": "Ná líon isteach na sonraí logála seo ach amháin má roghnaigh tú iad tú féin agus má tá muinín agat as an suíomh gréasáin seo.",
       "fillOn": "Tá tú ar tí sonraí logála a líonadh ar {{host}}.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Líonadh uathoibríoch 2FA",
     "autofillWithAliasVault": "Ainm úsáideora/pasfhocal uathlíonta",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Roghnaigh an cárta le líonadh ar {{host}}.",
+      "frameNotice": "Tá an fhoirm íocaíochta ar an leathanach seo curtha ar fáil ag {{host}}.",
+      "warning": "Ná lean ar aghaidh ach amháin má chuir tú féin tús leis seo agus má tá muinín agat as an suíomh gréasáin seo."
     },
     "dismissPopup": "Díbhe aníos",
     "generateRandomPassword": "Gin pasfhocal randamach (cóipeáil chuig an ghearrthaisce)",
@@ -616,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Cuir cárta nua leis",
+      "description": "Cárta creidmheasa nó dochair, mar aon lena uimhir, a dháta éaga agus a chód slándála.",
+      "title": "Cárta"
     },
     "deleteCustomField": "Scrios réimse saincheaptha",
     "editCustomField": "Cuir Réimse Saincheaptha in Eagar",
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Cumasaigh Glanadh an Ghearrthaisce Cúlra",
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Uathlíonadh cártaí",
+    "cardAutofillDescription": "Taispeáin an fhuinneog aníos um líonadh uathoibríoch nuair a bhraitheann tú réimsí cártaí",
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
     "clipboardClear10Seconds": "Glan tar éis 10 soicind",
@@ -1525,7 +1525,7 @@
       },
       "description": "Bainistigh do shocruithe slándála chuntais agus cruinneacháin.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Cuir isteach cód ó d’aip fíordheimhnithe, nó ceann de na cóid aisghabhála nach bhfuil in úsáid agat go fóill.",
         "confirmDisableButton": "Deimhnigh Fíordheimhniú Dhá Fhachtóir a Dhíchumasú",
         "failedToDisable2Fa": "Theip ar fhíordheimhniú dhá fhachtóir a dhíchumasú.",
         "pageDescription": "Má dhíchumasaítear fíordheimhniú dhá fhachtóir beidh tú in ann logáil isteach le do phasfhocal amháin.",
