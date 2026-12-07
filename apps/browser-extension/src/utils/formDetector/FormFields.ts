@@ -4,11 +4,12 @@
 export enum DetectedFieldType {
   Login = 'login',
   Totp = 'totp',
-  Card = 'card'
+  Card = 'card',
+  Identity = 'identity'
 }
 
 /**
- * The fields every form type has; each form type extends it with its own fields (LoginFormFields, CardFormFields).
+ * The fields every form type has; each form type extends it with its own fields.
  */
 export type FormFields = {
   form: HTMLFormElement | null;

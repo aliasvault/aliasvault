@@ -10,21 +10,6 @@ export const login: LoginFormWords = {
         specific: ['benutzername', 'benutzer', 'nutzername', 'anmeldename'],
       },
     },
-    fullName: {
-      include: {
-        specific: ['vollständiger name', 'vollstaendiger name'],
-      },
-    },
-    firstName: {
-      include: {
-        specific: ['vorname'],
-      },
-    },
-    lastName: {
-      include: {
-        specific: ['nachname', 'familienname'],
-      },
-    },
     email: {
       include: {
         specific: ['e-mail-adresse', 'emailadresse', 'e-mail'],
@@ -41,39 +26,6 @@ export const login: LoginFormWords = {
       },
       exclude: ['einmalpasswort', 'einmalkennwort'],
     },
-    birthdate: {
-      include: {
-        specific: ['geburtsdatum', 'geburtstag'],
-      },
-    },
-    gender: {
-      include: {
-        specific: ['geschlecht', 'anrede'],
-      },
-    },
-    birthDateDay: {
-      include: {
-        specific: ['tag'],
-      },
-      // A tag input is no day field.
-      exclude: ['tags', 'hashtag', 'tagline'],
-    },
-    birthDateMonth: {
-      include: {
-        specific: ['monat'],
-      },
-    },
-    birthDateYear: {
-      include: {
-        specific: ['jahr'],
-      },
-    },
-  },
-
-  genderOptions: {
-    male: ['männlich', 'maennlich', 'mann', 'herr'],
-    female: ['weiblich', 'frau'],
-    other: ['divers', 'andere', 'anderes', 'keine angabe', 'unbekannt'],
   },
 
   containerHints: ['anmelden', 'anmeldung', 'registrieren', 'registrierung'],

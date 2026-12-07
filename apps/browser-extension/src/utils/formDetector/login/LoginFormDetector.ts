@@ -3,9 +3,10 @@ import { describeElement, getLabelForText } from "@/utils/formDetector/FieldDesc
 import { CombinedDateLetters, includeTerms } from "@/utils/formDetector/FieldPatterns";
 import { FormDetector } from "@/utils/formDetector/FormDetector";
 import { DetectedFieldType } from "@/utils/formDetector/FormFields";
+import { CombinedGenderOptionPatterns } from "@/utils/formDetector/identity/IdentityFieldPatterns";
 import { TotpFormDetector } from "@/utils/formDetector/totp/TotpFormDetector";
 
-import { CombinedGenderOptionPatterns, CombinedLoginContainerHints, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
+import { CombinedLoginContainerHints, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
 import { type LoginFormFields } from "./LoginFormFields";
 
 /** Elements whose id or class marks them as the container of a login form. */

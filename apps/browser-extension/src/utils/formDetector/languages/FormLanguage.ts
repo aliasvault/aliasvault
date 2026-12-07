@@ -1,12 +1,13 @@
 import type { CardFieldKey } from '@/utils/formDetector/card/CardFieldPatterns';
 import type { FieldWords } from '@/utils/formDetector/FieldPatterns';
-import type { GenderOptionPatterns, LoginFieldKey } from '@/utils/formDetector/login/LoginFieldPatterns';
+import type { GenderOptionPatterns, IdentityFieldKey, PersonFieldKey } from '@/utils/formDetector/identity/IdentityFieldPatterns';
+import type { LoginFieldKey } from '@/utils/formDetector/login/LoginFieldPatterns';
 import type { EmailVerificationPatterns } from '@/utils/formDetector/totp/TotpFieldPatterns';
 
 /*
- * The words one language uses in the forms the extension fills, one section per file of a language folder (common.ts, login.ts,
- * card.ts, totp.ts). All words are lowercase; field words match as substrings of a field's id, name, label and other texts,
- * exclusion words match as whole words.
+ * The words one language uses in the forms the extension fills, one section per file of a language folder. 
+ * All words are lowercase; field words match as substrings of a field's id, name, label and other
+ * texts, exclusion words match as whole words.
  */
 
 /**
@@ -30,14 +31,28 @@ export type CommonFormWords = {
  * Words of login and registration forms.
  */
 export type LoginFormWords = {
-  /** The words of each login and identity field. */
+  /** The words of each login field. */
   fields: Record<LoginFieldKey, FieldWords>;
-  /** Option texts and values of each gender. */
-  genderOptions: GenderOptionPatterns;
   /** Words in the id or class of the element that holds a login form inside a dialog. */
   containerHints: string[];
   /** Exact names or ids of an input that holds the username, also when it is hidden. */
   usernameInputNames: string[];
+};
+
+/**
+ * Words of name and address forms.
+ */
+export type IdentityFormWords = {
+  /** The words of each name, birth date and gender field, which registration forms filled with an alias share. */
+  personFields: Record<PersonFieldKey, FieldWords>;
+  /** Option texts and values of each gender. */
+  genderOptions: GenderOptionPatterns;
+  /** The words of each address and contact field. */
+  fields: Record<IdentityFieldKey, FieldWords>;
+  /** Words that mark a field as something an identity never fills, such as a username or a discount code. */
+  exclusions: string[];
+  /** Words that mark a field with "mail" in its name as no email field, such as a mailing address. */
+  emailExclusions: string[];
 };
 
 /**
@@ -66,6 +81,7 @@ export type TotpFormWords = {
 export type FormLanguage = {
   common: CommonFormWords;
   login: LoginFormWords;
+  identity: IdentityFormWords;
   card: CardFormWords;
   totp: TotpFormWords;
 };

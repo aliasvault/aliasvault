@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Checkout</title>
+</head>
+<body>
+    <!-- Checkout with a shipping address named by ids, names and labels, next to an email field and a card field. -->
+    <form id="checkout" action="/checkout" method="post">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email">
+        <label for="first-name">First name</label>
+        <input id="first-name" name="first_name" type="text">
+        <label for="last-name">Last name</label>
+        <input id="last-name" name="last_name" type="text">
+        <label for="company">Company name</label>
+        <input id="company" name="company" type="text">
+        <label for="address1">Address</label>
+        <input id="address1" name="address1" type="text">
+        <label for="address2">Apartment, suite, etc.</label>
+        <input id="address2" name="address2" type="text">
+        <label for="zip">Postal code</label>
+        <input id="zip" name="zip" type="text">
+        <label for="city">City</label>
+        <input id="city" name="city" type="text">
+        <label for="province">State</label>
+        <select id="province" name="province"><option value="">Select</option><option value="CA">California</option></select>
+        <label for="country">Country</label>
+        <select id="country" name="country"><option value="">Select</option><option value="NL">Netherlands</option><option value="US">United States</option></select>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel">
+        <label for="cc-name">Name on card</label>
+        <input id="cc-name" name="ccname" type="text" autocomplete="cc-name">
+        <label for="cc-number">Card number</label>
+        <input id="cc-number" name="cardnumber" type="text" autocomplete="cc-number">
+        <button type="submit">Continue</button>
+    </form>
+
+    <!-- A registration form without an address is no identity form: an alias fills it. -->
+    <form id="register">
+        <label for="register-name">Name</label>
+        <input id="register-name" name="name" type="text">
+        <label for="register-email">Email</label>
+        <input id="register-email" name="email" type="email">
+    </form>
+</body>
+</html>

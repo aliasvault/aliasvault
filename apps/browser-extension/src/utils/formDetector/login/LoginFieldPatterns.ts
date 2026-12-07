@@ -1,27 +1,18 @@
 import { combineFieldWords, type FieldPatternEntry, type FieldSignals, mergeEntries, uniqueWords } from '@/utils/formDetector/FieldPatterns';
+import { CombinedPersonFieldPatterns, type PersonFieldKey } from '@/utils/formDetector/identity/IdentityFieldPatterns';
 import { FORM_LANGUAGES } from '@/utils/formDetector/languages';
 
 import { TranslationEmailPatterns, TranslationPasswordPatterns, TranslationUsernamePatterns } from './TranslationPatterns';
 
 /**
- * The login and identity fields of a login or registration form.
+ * The credential fields of a login or registration form.
  */
-export type LoginFieldKey = 'username' | 'firstName' | 'lastName' | 'fullName' | 'email' | 'emailConfirm' | 'password' | 'birthdate' | 'gender'
-  | 'birthDateDay' | 'birthDateMonth' | 'birthDateYear';
+export type LoginFieldKey = 'username' | 'email' | 'emailConfirm' | 'password';
 
 /**
- * Type for field patterns. These patterns are used to detect individual fields in the form.
+ * Type for field patterns. These patterns are used to detect individual fields in the form: its credential fields and its person fields.
  */
-export type LoginFieldPatterns = Record<LoginFieldKey, FieldPatternEntry>;
-
-/**
- * Type for gender option patterns. These patterns are used to detect individual gender options (radio/select) in the form.
- */
-export type GenderOptionPatterns = {
-    male: string[];
-    female: string[];
-    other: string[];
-}
+export type LoginFieldPatterns = Record<LoginFieldKey | PersonFieldKey, FieldPatternEntry>;
 
 /** The language-neutral signals of the login fields that have them. */
 const LOGIN_FIELD_SIGNALS: Partial<Record<LoginFieldKey, FieldSignals>> = {
@@ -39,18 +30,10 @@ const languageFieldPatterns = combineFieldWords(FORM_LANGUAGES.map(language => l
  */
 export const CombinedLoginFieldPatterns: LoginFieldPatterns = {
   ...languageFieldPatterns,
+  ...CombinedPersonFieldPatterns,
   username: mergeEntries(languageFieldPatterns.username, { include: { specific: TranslationUsernamePatterns } }),
   email: mergeEntries(languageFieldPatterns.email, { include: { specific: TranslationEmailPatterns } }),
   password: mergeEntries(languageFieldPatterns.password, { include: { specific: TranslationPasswordPatterns } }),
-};
-
-/**
- * Gender option patterns of all supported languages.
- */
-export const CombinedGenderOptionPatterns: GenderOptionPatterns = {
-  male: uniqueWords(FORM_LANGUAGES.flatMap(language => language.login.genderOptions.male)),
-  female: uniqueWords(FORM_LANGUAGES.flatMap(language => language.login.genderOptions.female)),
-  other: uniqueWords(FORM_LANGUAGES.flatMap(language => language.login.genderOptions.other)),
 };
 
 /**

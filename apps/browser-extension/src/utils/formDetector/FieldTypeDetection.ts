@@ -1,15 +1,16 @@
 import { CardFormDetector } from '@/utils/formDetector/card/CardFormDetector';
 import type { FormDetector } from '@/utils/formDetector/FormDetector';
 import type { DetectedFieldType, FormFields } from '@/utils/formDetector/FormFields';
+import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { TotpFormDetector } from '@/utils/formDetector/totp/TotpFormDetector';
 
 /**
- * The detector of each form type, in the order they claim a field. Login comes before TOTP, so a code field without a 2FA
- * signal of its own that also looks like a username stays a username.
+ * The detector of each form type, in the priority order which should claim a field first.
  */
 const FORM_DETECTORS: (new (document: Document, clickedElement?: HTMLElement) => FormDetector<FormFields>)[] = [
   CardFormDetector,
+  IdentityFormDetector,
   LoginFormDetector,
   TotpFormDetector,
 ];
