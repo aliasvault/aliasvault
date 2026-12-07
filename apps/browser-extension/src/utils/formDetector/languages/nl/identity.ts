@@ -49,7 +49,7 @@ export const identity: IdentityFormWords = {
   },
 
   genderOptions: {
-    male: ['man', 'mannelijk', 'heer', 'de heer', 'dhr', 'dhr.'],
+    male: ['man', 'mannelijk', 'meneer', 'heer', 'de heer', 'dhr', 'dhr.'],
     female: ['vrouw', 'vrouwelijk', 'mevrouw', 'mevr', 'mevr.', 'mw', 'mw.'],
     other: ['anders', 'iets', 'overig', 'onbekend'],
   },
@@ -118,4 +118,6 @@ export const identity: IdentityFormWords = {
   usernameExclusions: ['gebruikersnaam'],
 
   emailExclusions: [],
+
+  checkoutWords: ['afrekenen', 'kassa', 'bezorging', 'verzending', 'betaling', 'betalen'],
 };

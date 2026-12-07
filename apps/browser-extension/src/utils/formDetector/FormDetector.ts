@@ -201,7 +201,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * @param pattern - The pattern to search for (lowercase).
    * @returns True if the pattern matches as a whole word/compound word.
    */
-  private matchesWordBoundary(text: string, pattern: string): boolean {
+  protected matchesWordBoundary(text: string, pattern: string): boolean {
     /*
      * Word boundaries: start of string, space, hyphen, underscore, or transition from lowercase to uppercase
      * Pattern must be:
@@ -860,7 +860,7 @@ export abstract class FormDetector<TFields extends FormFields> {
       }
     }
     for (const radios of radioGroups.values()) {
-      const options = genderOptions(radios.map(radio => [radio, [radio.value, radio.id, ...labelTexts(radio)]]));
+      const options = genderOptions(radios.map(radio => [radio, [radio.value, radio.id, radio.getAttribute('aria-label'), ...labelTexts(radio)]]));
       if (options) {
         return { kind: 'radio', control: radios[0], options };
       }

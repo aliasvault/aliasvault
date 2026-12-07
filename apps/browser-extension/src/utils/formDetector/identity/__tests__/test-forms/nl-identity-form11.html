@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Checkout</title>
+</head>
+<body>
+<div class="checkout-step-container">
+  <div class="shipping__address">
+    <h2>Gegevens</h2>
+    <div class="block__holder checkout__login-form --show-labels">
+      <span>
+        <form method="post" action="/customer/account/login" autocomplete="off">
+          <div class="checkout__login"><p><span>Log in met je account</span></p></div>
+          <div class="field__container email__group">
+            <div class="field__container email">
+              <label id="checkout-login-email-label" for="checkout-login-email" class="flex"> E-mail * </label>
+              <input type="email" id="checkout-login-email" aria-labelledby="checkout-login-email-label" name="login[username]" placeholder="E-mail" autocomplete="disabled" class="untouched pristine required">
+            </div>
+            <div class="checkout__login__link" style="display: none;">Je hebt een account. Wil je inloggen?</div>
+          </div>
+          <div class="field__container" style="display: none;">
+            <input type="hidden" name="_token" value="dGVzdC10b2tlbg">
+            <input type="hidden" name="_source" value="checkout">
+            <input type="hidden" name="referer" value="/checkout">
+            <div class="field__container password">
+              <label id="checkout-login-password-label" for="checkout-login-password">Wachtwoord *</label>
+              <input type="password" id="checkout-login-password" aria-labelledby="checkout-login-password-label" name="login[password]" placeholder="Wachtwoord" autocomplete="disabled" class="untouched pristine">
+            </div>
+          </div>
+          <div class="field__actions" style="display: none;">
+            <button type="submit" class="--button --small --green">Inloggen</button>
+            <a href="/customer/account/forget/" class="--remind">Wachtwoord vergeten?</a>
+            <input name="context" type="hidden" value="checkout">
+          </div>
+        </form>
+      </span>
+      <div>
+        <div class="shipping-address-form --show-labels">
+          <div class="field__container --flex">
+            <div class="field__container --company">
+              <label id="shipping-address-company-label" for="shipping-address-company">Bedrijfsnaam</label>
+              <input type="text" id="shipping-address-company" aria-labelledby="shipping-address-company-label" placeholder="Bedrijfsnaam" name="shipping-address[company]" autocomplete="disabled" class="untouched pristine">
+            </div>
+          </div>
+          <div class="field__container --flex">
+            <div class="field__container --firstname">
+              <label id="shipping-address-firstname-label" for="shipping-address-firstname">Voornaam *</label>
+              <input type="text" id="shipping-address-firstname" aria-labelledby="shipping-address-firstname-label" placeholder="Voornaam" name="shipping-address[firstname]" autocomplete="disabled" class="untouched pristine required">
+            </div>
+            <div class="field__container --lastname">
+              <label id="shipping-address-lastname-label" for="shipping-address-lastname">Achternaam *</label>
+              <input type="text" id="shipping-address-lastname" aria-labelledby="shipping-address-lastname-label" placeholder="Achternaam" name="shipping-address[lastname]" autocomplete="disabled" class="untouched pristine required">
+            </div>
+          </div>
+          <div class="checkout__address-autocomplete">
+            <div class="field__container --flex">
+              <div class="field__container postcode">
+                <label id="shipping-autocomplete-postcode-label" for="shipping-autocomplete-postcode">Postcode *</label>
+                <input type="text" id="shipping-autocomplete-postcode" aria-labelledby="shipping-autocomplete-postcode-label" placeholder="Postcode" maxlength="6" name="shipping-address[postcode]" autocomplete="disabled" class="untouched pristine required">
+              </div>
+              <div class="field__container street_1">
+                <label id="shipping-autocomplete-house-number-label" for="shipping-autocomplete-house-number">Huisnummer *</label>
+                <input id="shipping-autocomplete-house-number" aria-labelledby="shipping-autocomplete-house-number-label" placeholder="Huisnummer" type="tel" name="shipping-address[street][1]" maxlength="7" autocomplete="disabled" class="untouched pristine required">
+              </div>
+              <div class="field__container street_2">
+                <label id="shipping-autocomplete-addition-label" for="shipping-autocomplete-addition">Toevoeging</label>
+                <input type="text" id="shipping-autocomplete-addition" aria-labelledby="shipping-autocomplete-addition-label" placeholder="Toevoeging" name="shipping-address[street][2]" maxlength="7" autocomplete="disabled" class="untouched pristine">
+              </div>
+              <div class="field__container --result"></div>
+            </div>
+            <div style="display: none;">
+              <div class="field__container --flex">
+                <div class="field__container street_0">
+                  <label id="shipping-autocomplete-street-label" for="shipping-autocomplete-street">Straatnaam *</label>
+                  <input type="text" id="shipping-autocomplete-street" aria-labelledby="shipping-autocomplete-street-label" placeholder="Straatnaam" name="shipping-address[street][0]" autocomplete="disabled" class="untouched pristine required">
+                </div>
+                <div class="field__container city">
+                  <label id="shipping-autocomplete-city-label" for="shipping-autocomplete-city">Woonplaats *</label>
+                  <input type="text" id="shipping-autocomplete-city" aria-labelledby="shipping-autocomplete-city-label" placeholder="Woonplaats" name="shipping-address[city]" autocomplete="disabled" class="untouched pristine required">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field__container">
+            <div class="field__container telephone">
+              <label id="shipping-address-telephone-label" for="shipping-address-telephone" class="flex"> Telefoonnummer *</label>
+              <input type="tel" id="shipping-address-telephone" aria-labelledby="shipping-address-telephone-label" minlength="10" maxlength="14" placeholder="Telefoonnummer" name="shipping-address[telephone]" autocomplete="disabled" class="untouched pristine required">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="field__container">
+      <input id="billingIsSameAsShipping" type="checkbox">
+      <label for="billingIsSameAsShipping"><span>Factuuradres is anders dan het bovenstaande adres</span></label>
+    </div>
+  </div>
+</div>
+</body>
+</html>

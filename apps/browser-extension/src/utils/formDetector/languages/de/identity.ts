@@ -121,4 +121,6 @@ export const identity: IdentityFormWords = {
   usernameExclusions: ['benutzername', 'nutzername', 'anmeldename'],
 
   emailExclusions: [],
+
+  checkoutWords: ['kasse', 'versand', 'lieferung', 'zahlung', 'bezahlen'],
 };

@@ -7,7 +7,7 @@ import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { type BirthdateFields, DEFAULT_DATE_FORMAT } from '@/utils/formDetector/shared/BirthdateFields';
 import { CombinedBirthdateFieldPatterns, CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
-import { CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns, CombinedIdentityUsernameExclusionPatterns } from './IdentityFieldPatterns';
+import { CombinedCheckoutWords, CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns, CombinedIdentityUsernameExclusionPatterns } from './IdentityFieldPatterns';
 import { type IdentityFormFields } from './IdentityFormFields';
 
 /** The name of an input field in {@link IdentityFormFields}. */
@@ -156,6 +156,20 @@ function hasAddressSectionToken(field: HTMLElement): boolean {
   return readFieldAttribute(field, getDescribingHosts(field), 'data-av-autocomplete', 'autocomplete').split(/\s+/).some(token => ADDRESS_SECTION_TOKENS.includes(token));
 }
 
+/** The elements whose text tells a checkout step: its buttons and headings. */
+const CHECKOUT_TEXT_SELECTOR = 'button, [role="button"], input[type="submit"], input[type="button"], h1, h2, h3, h4, h5, h6, legend';
+
+/**
+ * The lowest element that holds all the elements, or null when there is none (such as fields in different shadow roots).
+ */
+function commonAncestor(elements: Element[]): Element | null {
+  let ancestor = elements[0]?.parentElement ?? null;
+  while (ancestor && !elements.every(element => ancestor?.contains(element))) {
+    ancestor = ancestor.parentElement;
+  }
+  return ancestor;
+}
+
 /** A field an autocomplete token can name: an identity field, or the birth date, which is searched apart. */
 type NamedField = IdentityFieldName | 'birthdateField';
 
@@ -218,11 +232,15 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   /** The form around the clicked element, once found. */
   private checkoutWrapper: HTMLElement | null | undefined;
 
+  /** Whether the form is a checkout step, once found. */
+  private checkout: boolean | undefined;
+
   /**
    * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, one of its
    * fields is marked as part of a shipping or billing address (such as "shipping given-name", before a lookup shows the address
    * fields), it has a postal code field next to a street or city field, or it is an address form by {@link isAddressForm}. A
-   * form with only name fields is a registration form, which an alias fills.
+   * checkout step that asks a name and an email or phone number before the address counts too. A form with only name fields
+   * is a registration form, which an alias fills.
    */
   public containsIdentityForm(): boolean {
     const form = this.getForm();
@@ -233,7 +251,35 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     if (getIdentityFields(form).some(hasAddressSectionToken)) {
       return true;
     }
-    return (postalCodeField !== null && (addressLine1Field !== null || cityField !== null)) || isAddressForm(IDENTITY_FIELD_SEARCHES.map(([name]) => name).filter(name => form[name] !== null));
+    if ((postalCodeField !== null && (addressLine1Field !== null || cityField !== null)) || isAddressForm(IDENTITY_FIELD_SEARCHES.map(([name]) => name).filter(name => form[name] !== null))) {
+      return true;
+    }
+    const hasName = form.fullNameField !== null || form.firstNameField !== null || form.lastNameField !== null;
+    return hasName && (form.emailField !== null || form.phoneField !== null) && this.isCheckout();
+  }
+
+  /**
+   * Whether the form is a checkout step: a button or heading of the form, or the page path, holds a checkout word (such as
+   * "Continue to payment"), and the form has no visible password field, which would make it a registration.
+   */
+  public isCheckout(): boolean {
+    if (this.checkout === undefined) {
+      const scope = this.getFormWrapper() ?? commonAncestor(getIdentityFields(this.getForm()));
+      const passwordFields = Array.from((scope ?? this.document.body).querySelectorAll<HTMLElement>('input[type="password"]'));
+      const texts = Array.from(scope?.querySelectorAll<HTMLElement>(CHECKOUT_TEXT_SELECTOR) ?? []).map(element => element.tagName === 'INPUT' ? (element as HTMLInputElement).value : element.textContent ?? '');
+      texts.push((this.document.location?.pathname ?? '').replace(/[^\p{L}]+/gu, ' '));
+      const hasCheckoutWord = texts.some(text => CombinedCheckoutWords.some(word => this.matchesWordBoundary(text.toLowerCase(), word)));
+      this.checkout = hasCheckoutWord && !passwordFields.some(field => this.isElementVisible(field));
+      devLog('[IdentityFormDetector] isCheckout:', this.checkout, '-', describeElement(scope));
+    }
+    return this.checkout;
+  }
+
+  /**
+   * Whether the clicked field is an email or name field an alias fills too. On a checkout it is the identity's alone.
+   */
+  public override isSharedField(): boolean {
+    return super.isSharedField() && !this.isCheckout();
   }
 
   /**
@@ -259,8 +305,8 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
-   * The form around the clicked element. A checkout that splits its email field and its address over forms next to each other
-   * is one form here, so its email field offers the identity and is filled with the address.
+   * The form around the clicked element. A checkout that puts its email field in a form of its own next to the address fields
+   * (in another form or in none) is one form here, so its email field offers the identity and is filled with the address.
    */
   protected override getFormWrapper(): HTMLElement | null {
     if (this.checkoutWrapper !== undefined) {
@@ -271,9 +317,10 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     this.checkoutWrapper = form;
     let ancestor = form?.parentElement ?? null;
     for (let level = 0; ancestor && level < MAX_CHECKOUT_FORM_DEPTH; level++, ancestor = ancestor.parentElement) {
-      if (ancestor.querySelectorAll('form').length > 1) {
-        // Next to a login form, the email field is the login's.
-        const isCheckout = !ancestor.querySelector('input[type="password"]') && !this.hasTooManyInputs(ancestor);
+      if (Array.from(ancestor.querySelectorAll('input:not([type="hidden"]), select')).some(input => !form?.contains(input))) {
+        // Next to a login form, the email field is the login's; a password field that waits hidden for a known email does not count.
+        const hasPassword = Array.from(ancestor.querySelectorAll<HTMLElement>('input[type="password"]')).some(field => this.isElementVisible(field));
+        const isCheckout = !hasPassword && !this.hasTooManyInputs(ancestor);
         if (isCheckout && isAddressForm(this.classifyFields(ancestor, []).map(field => field.name))) {
           this.checkoutWrapper = ancestor;
         }

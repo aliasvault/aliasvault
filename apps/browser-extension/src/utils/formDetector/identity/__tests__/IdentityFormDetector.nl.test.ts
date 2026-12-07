@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
-import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
+import { getIdentityFields, IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { type IdentityFormFields } from '@/utils/formDetector/identity/IdentityFormFields';
 import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
 
@@ -201,6 +201,99 @@ describe('IdentityFormDetector Dutch tests', () => {
         cityField: 'DRR00L2',
         phoneField: 'EL5STFB',
       });
+    });
+  });
+
+  describe('Dutch identity form 9 detection (checkout step with a name and email before the address, no <form>)', () => {
+    const htmlFile = 'nl-identity-form9.html';
+
+    // "Ga verder naar verzending" (continue to shipping) makes it a checkout step, which only the identity fills.
+    it.each([['first_name_1f0c2a'], ['last_name_8d41b7'], ['email_3e9a55']])('should offer only the identity on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+    });
+
+    it('should detect the title radio buttons by their aria-label', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const { genderField } = new IdentityFormDetector(document, document.getElementById('first_name_1f0c2a') as HTMLElement).getForm();
+      expect(genderField?.kind).toBe('radio');
+      expect(genderField?.options[Gender.Female]?.id).toBe('gender_f');
+      expect(genderField?.options[Gender.Male]?.id).toBe('gender_m');
+    });
+
+    it('should leave the form to the alias without a checkout word', () => {
+      const document = createTestDom(htmlFile).window.document;
+      (document.querySelector('shop-button button') as HTMLElement).textContent = 'Inschrijven';
+      expect(detectFieldTypes(document, document.getElementById('first_name_1f0c2a') as HTMLElement)).toEqual([DetectedFieldType.Login]);
+    });
+
+    it('should take a checkout word in the page path', () => {
+      const { document } = new JSDOM(createTestDom(htmlFile).serialize(), { url: 'https://shop.example/nl/checkout/gegevens' }).window;
+      (document.querySelector('shop-button button') as HTMLElement).textContent = 'Volgende';
+      expect(detectFieldTypes(document, document.getElementById('first_name_1f0c2a') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+    });
+  });
+
+  describe('Dutch identity form 10 detection (checkout with an address search box instead of address fields)', () => {
+    const htmlFile = 'nl-identity-form10.html';
+
+    // "Doorgaan naar betaling" (continue to payment) makes it a checkout step.
+    it.each([['shippingDetails.email'], ['shippingDetails.firstName'], ['shippingDetails.lastName']])('should offer only the identity on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+    });
+
+    it('should fill the name, email and phone, and leave the address search box to the user', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const form = new IdentityFormDetector(document, document.getElementById('shippingDetails.firstName') as HTMLElement).getForm();
+      const names = getIdentityFields(form).map(field => field.getAttribute('name')).sort();
+      expect(names).toEqual(['shippingDetails.email', 'shippingDetails.firstName', 'shippingDetails.lastName', 'shippingDetails.telephone']);
+      expect(detectFieldTypes(document, document.getElementById('street-address') as HTMLElement)).toEqual([]);
+    });
+
+    it('should leave a form with a visible password field to the alias', () => {
+      const document = createTestDom(htmlFile).window.document;
+      document.querySelector('form')?.insertAdjacentHTML('beforeend', '<label for="password">Wachtwoord</label><input id="password" type="password">');
+      expect(detectFieldTypes(document, document.getElementById('shippingDetails.firstName') as HTMLElement)).toEqual([DetectedFieldType.Login]);
+    });
+  });
+
+  describe('Dutch identity form 11 detection (email in a login form next to address fields outside every form)', () => {
+    const htmlFile = 'nl-identity-form11.html';
+
+    // The password of the login form stays hidden until the shop knows the email, so the email belongs to the address.
+    it.each([['checkout-login-email'], ['shipping-address-firstname'], ['shipping-address-lastname']])('should offer an identity and an alias on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
+    });
+
+    // "autocomplete-postcode" holds "e-post" (Swedish for email), and every name holds "shipping-address".
+    it('should detect the postal code and the name fields, not a second email and a street', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById('shipping-autocomplete-postcode') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+      expect(formFieldIds(document, 'checkout-login-email')).toEqual({
+        emailField: 'checkout-login-email',
+        companyField: 'shipping-address-company',
+        firstNameField: 'shipping-address-firstname',
+        lastNameField: 'shipping-address-lastname',
+        postalCodeField: 'shipping-autocomplete-postcode',
+        houseNumberField: 'shipping-autocomplete-house-number',
+        houseNumberAdditionField: 'shipping-autocomplete-addition',
+        phoneField: 'shipping-address-telephone',
+      });
+    });
+
+    it('should fill the postal code without its space when the field is too short for it', async () => {
+      const document = createTestDom(htmlFile).window.document;
+      const form = new IdentityFormDetector(document, document.getElementById('checkout-login-email') as HTMLElement).getForm();
+      await new IdentityFormFiller(form, vi.fn()).fillFields(createMockIdentity());
+      expect((document.getElementById('shipping-autocomplete-postcode') as HTMLInputElement).value).toBe('1234AB');
+      expect((document.getElementById('checkout-login-email') as HTMLInputElement).value).toBe('jane@example.com');
+    });
+
+    it('should offer only the identity on a checkout page', () => {
+      const { document } = new JSDOM(createTestDom(htmlFile).serialize(), { url: 'https://shop.example/checkout' }).window;
+      expect(detectFieldTypes(document, document.getElementById('checkout-login-email') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
     });
   });
 
