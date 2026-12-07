@@ -1,8 +1,24 @@
 import { FormFiller } from '@/utils/formDetector/FormFiller';
+import { isFieldScrolledOutOfView, isFieldUnobstructed } from '@/utils/security/FieldObstruction';
 import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
 
 import { getIdentityFields } from './IdentityFormDetector';
-import { type IdentityFormFields } from './IdentityFormFields';
+import { type GenderChoice, type IdentityFormFields } from './IdentityFormFields';
+
+import type { Gender } from '@aliasvault/models/identity';
+
+/**
+ * Click a page element the way a user does, with the pointer and mouse events before the click that custom dropdowns listen to.
+ */
+function clickElement(element: HTMLElement): void {
+  const view = element.ownerDocument.defaultView;
+  if (view) {
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
+      element.dispatchEvent(new view.MouseEvent(type, { bubbles: true, cancelable: true, view }));
+    }
+  }
+  element.click();
+}
 
 /** Street lines longer than this are not split. */
 const MAX_STREET_LINE_LENGTH = 200;
@@ -112,13 +128,54 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     fill(form.cityField, identity.city);
     fill(form.stateField, identity.state);
     this.fillCountry(identity, fill);
+
+    if (form.genderField && securityResults.get(form.genderField.control) !== false) {
+      this.fillGender(form.genderField, identity.gender);
+    }
   }
 
   /**
    * Get all form fields that will be filled.
    */
   protected getAllFormFields(): HTMLElement[] {
-    return getIdentityFields(this.form);
+    return [...getIdentityFields(this.form), ...(this.form.genderField ? [this.form.genderField.control] : [])];
+  }
+
+  /**
+   * Pick the option of the gender or title choice that stands for the gender; a gender without such an option picks nothing.
+   */
+  private fillGender(choice: GenderChoice, gender: Gender | undefined): void {
+    const option = gender ? choice.options[gender] : undefined;
+    if (!option) {
+      return;
+    }
+
+    switch (choice.kind) {
+      case 'select': {
+        const select = choice.control as HTMLSelectElement;
+        select.value = (option as HTMLOptionElement).value;
+        this.triggerInputEvents(select);
+        break;
+      }
+      case 'radio':
+        (option as HTMLInputElement).checked = true;
+        this.triggerInputEvents(option as HTMLInputElement);
+        break;
+      case 'listbox':
+        // A custom dropdown takes a pick the way a user makes it: open it, then click the option.
+        if (choice.control.getAttribute('aria-expanded') !== 'true') {
+          clickElement(choice.control);
+        }
+        clickElement(option);
+        break;
+    }
+  }
+
+  /**
+   * Whether a field passes the per-field check. A field scrolled out of view passes too, so a long checkout fills in one go.
+   */
+  protected override isFieldSafe(field: HTMLElement): boolean {
+    return isFieldScrolledOutOfView(field) || isFieldUnobstructed(field);
   }
 
   /**

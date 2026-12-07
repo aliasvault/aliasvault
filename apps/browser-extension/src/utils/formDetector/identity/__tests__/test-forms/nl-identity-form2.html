@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Bestellen</title>
+</head>
+<body>
+    <!--
+        Webshop checkout form.
+    -->
+    <form class="js-checkout-form" action="/bestellen" method="post">
+    <div class="section--4">
+    <div class="grid gap-x--8@sm gap-x--20@md section--4">
+        <div class="col--12 col--6@sm col--7@md">
+
+            <div class="section--3">
+                <div class="grid gap-y--1" role="radiogroup" aria-labelledby="type-order-label">
+                    <div class="col--12">
+                        <div class="form-label"><div class="form-label__label" id="type-order-label">Type bestelling</div></div>
+                    </div>
+                    <div class="col--12">
+                        <div class="flex gap--3">
+                            <div class="selectable-card selectable-card--inline">
+                                <input type="radio" name="business_order" value="N" id="business_order-N" class="selectable-card__input" checked required>
+                                <label for="business_order-N" class="selectable-card__container">Particulier</label>
+                            </div>
+                            <div class="selectable-card selectable-card--inline">
+                                <input type="radio" name="business_order" value="Y" id="business_order-Y" class="selectable-card__input" required>
+                                <label for="business_order-Y" class="selectable-card__container">Zakelijk</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow--hidden hide" style="display: none">
+                    <div class="mt--2 p--4 bg--subtle">
+                        <div class="grid gap-y--1">
+                            <div class="col--12"><div class="form-label"><div class="form-label__label"><label for="company_name">Bedrijfsnaam</label></div></div></div>
+                            <div class="col--12"><input type="text" class="input" name="company_name" id="company_name" maxlength="40" autocomplete="billing organization"></div>
+                        </div>
+                        <div class="section--3">
+                            <div class="grid gap-y--1">
+                                <div class="col--12"><div class="form-label"><div class="form-label__label"><span><label for="reference">Referentie</label></span></div><div class="form-label__remark">Optioneel</div></div></div>
+                                <div class="col--12"><input type="text" class="input" name="reference" id="reference" maxlength="80"></div>
+                            </div>
+                        </div>
+                        <div class="section--3 section--2@sm">
+                            <div class="grid gap-y--1">
+                                <div class="col--12"><div class="form-label"><div class="form-label__label"><label for="vat_number">Btw-nummer</label></div><div class="form-label__remark">Optioneel</div></div></div>
+                                <div class="col--12"><input type="text" class="input" name="vat_number" id="vat_number" placeholder="Bijv. NL123456789B01" minlength="9" maxlength="20"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery address: name row -->
+            <div class="section--2 section--3@sm">
+                <div class="grid gap-y--1">
+                    <div class="col--12"><div></div></div>
+                    <div class="col--12">
+                        <div class="grid gap--2">
+                            <div class="col--12 col--6@md">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_first_name">Voornaam</label></div></div></div></div>
+                                    <div class="col--12"><input type="text" class="input" name="shipment_address_first_name" id="shipment_address_first_name" required placeholder="Voornaam" minlength="1" maxlength="20" autocomplete="shipping given-name"></div>
+                                </div>
+                            </div>
+                            <div class="hide" style="display: none">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_name_addition">Tussenvoegsel</label></div></div></div></div>
+                                    <div class="col--12"><input type="text" class="input" name="shipment_address_name_addition" id="shipment_address_name_addition" placeholder="Tussenv." maxlength="10" autocomplete="shipping additional-name"></div>
+                                </div>
+                            </div>
+                            <div class="col--12 col--6@md">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_last_name">Achternaam</label></div></div></div></div>
+                                    <div class="col--12"><input type="text" class="input" name="shipment_address_last_name" id="shipment_address_last_name" required placeholder="Achternaam" minlength="1" maxlength="40" autocomplete="shipping family-name"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delivery address: postcode lookup with the street and city it fills -->
+            <div class="section--3 js-postal-code-checker">
+                <div class="grid gap--2">
+                    <div class="col--4 col--4@md">
+                        <div class="grid gap-y--1">
+                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_post_code">Postcode</label></div></div></div></div>
+                            <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input input--uppercase" name="shipment_address_post_code" id="shipment_address_post_code" required placeholder="Bijv. 1111AA" maxlength="7" autocapitalize="characters" autocomplete="shipping postal-code"></div></div></div>
+                        </div>
+                    </div>
+                    <div class="col--8 col--8@md">
+                        <div class="grid gap--2">
+                            <div class="col--6">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_house_number">Huisnummer</label></div></div></div></div>
+                                    <div class="col--12"><input type="tel" class="input" name="shipment_address_house_number" id="shipment_address_house_number" required placeholder="Bijv. 123" maxlength="6" autocomplete="off" inputmode="numeric"></div>
+                                </div>
+                            </div>
+                            <div class="col--6">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_house_number_addition">Toevoeging</label></div></div></div></div>
+                                    <div class="col--12"><input type="text" class="input" name="shipment_address_house_number_addition" id="shipment_address_house_number_addition" placeholder="Bijv. A" maxlength="6" autocomplete="none"></div>
+                                </div>
+                            </div>
+                            <div class="col--12 col--3@sm hide" style="display: none"><span class="spinner-animation"></span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="js-postal-code-message-container">
+                    <div class="section--1"><strong>We konden jouw combinatie van postcode en huisnummer niet vinden. Klopt deze wél? Vul dan je straatnaam en woonplaats in.</strong></div>
+                </div>
+                <div class="section--2">
+                    <div class="hide" style="display: none">
+                        <strong>Bezorgadres</strong>
+                        <button type="button" class="link" aria-label="Wijzig je bezorgadres">Wijzig</button>
+                        <div class="js-postal-code-result-view"><br></div>
+                    </div>
+                </div>
+                <div class="section--2 js-postal-code-checker-address-fields">
+                    <div class="grid gap-y--1">
+                        <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_street">Straatnaam</label></div></div></div></div>
+                        <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input" name="shipment_address_street" id="shipment_address_street" required maxlength="30" autocomplete="shipping address-line1"></div></div></div>
+                    </div>
+                    <div class="section--3">
+                        <div class="grid gap-y--1">
+                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_city">Woonplaats</label></div></div></div></div>
+                            <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input" name="shipment_address_city" id="shipment_address_city" required maxlength="30" autocomplete="shipping address-level2"></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section--3">
+                <div class="grid gap-x--2">
+                    <div class="col--12">
+                        <button class="link" type="button">Voeg bezorginstructie toe</button>
+                        <div class="hide" style="display: none">
+                            <div class="form-label"><div class="form-label__label"><span>Bezorginstructies</span></div><div class="form-label__remark">Optioneel</div></div>
+                            <input type="text" class="input" name="delivery_instructions" id="delivery_instructions" placeholder="Plek van je voordeur, uitleg van de route, etc." maxlength="255" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section--3" role="group" aria-label="Factuuradres">
+                <div class="grid gap-y--1">
+                    <div class="col--12"><div class="form-label"><div class="form-label__label">Factuuradres</div></div></div>
+                    <div class="col--12">
+                        <div class="checkbox">
+                            <input id="has_alternate_address" type="checkbox" class="checkbox__input" name="has_alternate_address" value="N">
+                            <label for="has_alternate_address" class="checkbox__label"><span class="checkbox__content">Hetzelfde als bezorgadres</span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice address, shown while "Hetzelfde als bezorgadres" is unticked -->
+            <div class="js-toggle-form-field-content-container-shipment-address" id="invoice-address">
+                <div class="mt--2 p--4 bg--subtle">
+                    <div class="section--2 section--3@sm">
+                        <div class="grid gap-y--1">
+                            <div class="col--12"><div></div></div>
+                            <div class="col--12">
+                                <div class="grid gap--2">
+                                    <div class="col--12 col--6@md">
+                                        <div class="grid gap-y--1">
+                                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="first_name">Voornaam</label></div></div></div></div>
+                                            <div class="col--12"><input type="text" class="input" name="first_name" id="first_name" required placeholder="Voornaam" maxlength="20" autocomplete="billing given-name"></div>
+                                        </div>
+                                    </div>
+                                    <div class="hide" style="display: none">
+                                        <div class="grid gap-y--1">
+                                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="name_addition">Tussenvoegsel</label></div></div></div></div>
+                                            <div class="col--12"><input type="text" class="input" name="name_addition" id="name_addition" placeholder="Tussenv." maxlength="10" autocomplete="billing additional-name"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col--12 col--6@md">
+                                        <div class="grid gap-y--1">
+                                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="last_name">Achternaam</label></div></div></div></div>
+                                            <div class="col--12"><input type="text" class="input" name="last_name" id="last_name" required placeholder="Achternaam" maxlength="40" autocomplete="billing family-name"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section--3 js-postal-code-checker">
+                        <div class="grid gap--2">
+                            <div class="col--4 col--4@md">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="post_code">Postcode</label></div></div></div></div>
+                                    <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input input--uppercase" name="post_code" id="post_code" required placeholder="Bijv. 1111AA" maxlength="7" autocapitalize="characters" autocomplete="billing postal-code"></div></div></div>
+                                </div>
+                            </div>
+                            <div class="col--8 col--8@md">
+                                <div class="grid gap--2">
+                                    <div class="col--6">
+                                        <div class="grid gap-y--1">
+                                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="house_number">Huisnummer</label></div></div></div></div>
+                                            <div class="col--12"><input type="tel" class="input" name="house_number" id="house_number" required placeholder="Bijv. 123" maxlength="6" autocomplete="off" inputmode="numeric"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col--6">
+                                        <div class="grid gap-y--1">
+                                            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="house_number_addition">Toevoeging</label></div></div></div></div>
+                                            <div class="col--12"><input type="text" class="input" name="house_number_addition" id="house_number_addition" placeholder="Bijv. A" maxlength="6" autocomplete="none"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col--12 col--3@sm hide" style="display: none"><span class="spinner-animation"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="js-postal-code-message-container">
+                            <div class="section--1"><strong>We konden jouw combinatie van postcode en huisnummer niet vinden. Klopt deze wél? Vul dan je straatnaam en woonplaats in.</strong></div>
+                        </div>
+                        <div class="section--2">
+                            <div class="hide" style="display: none">
+                                <strong>Factuuradres</strong>
+                                <button type="button" class="link" aria-label="Wijzig je factuuradres">Wijzig</button>
+                                <div class="js-postal-code-result-view"><br></div>
+                            </div>
+                        </div>
+                        <div class="section--2 js-postal-code-checker-address-fields">
+                            <div class="grid gap-y--1">
+                                <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="street">Straatnaam</label></div></div></div></div>
+                                <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input" name="street" id="street" required maxlength="30" autocomplete="billing address-line1"></div></div></div>
+                            </div>
+                            <div class="section--3">
+                                <div class="grid gap-y--1">
+                                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="city">Woonplaats</label></div></div></div></div>
+                                    <div class="col--12"><div class="grid gap--2"><div class="col--12"><input type="text" class="input" name="city" id="city" required maxlength="30" autocomplete="billing address-level2"></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section--3">
+                <div class="grid gap-y--1">
+                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><span><label for="phone_number">Telefoonnummer</label></span><br><span class="font-weight--normal">We gebruiken dit nummer alleen voor updates over je bestelling</span></div></div></div></div>
+                    <div class="col--12"><div class="grid gap-x--2"><div class="col--12 col--6@md"><input type="tel" class="input" name="phone_number" id="phone_number" required placeholder="Bijv. 0612345678" minlength="10" maxlength="20" autocomplete="billing tel" inputmode="numeric"></div></div></div>
+                </div>
+            </div>
+
+            <div class="section--3">
+                <div class="grid gap-x--2">
+                    <div class="col--12 col--6@md">
+                        <button class="link" type="button">Voeg alternatief nummer toe</button>
+                        <div class="hide" style="display: none">
+                            <div class="form-label"><div class="form-label__label"><label for="alternative_phone_number">Alternatief telefoonnummer</label></div><div class="form-label__remark">Optioneel</div></div>
+                            <input type="text" class="input" name="alternative_phone_number" id="alternative_phone_number" placeholder="Bijv. 0612345678" maxlength="20" autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section--3">
+                <div class="grid gap-y--1">
+                    <div class="col--12"><div><div class="form-label"><div class="form-label__label"><span><label for="email_address">E-mailadres</label></span></div></div></div></div>
+                    <div class="col--12"><div class="grid gap-x--2"><div class="col--12 col--6@md"><input type="email" class="input" name="email_address" id="email_address" required minlength="5" maxlength="100" autocomplete="email"></div></div></div>
+                </div>
+            </div>
+
+            <div class="section--3" role="group" aria-label="E-mailwensen">
+                <div class="grid gap-y--1">
+                    <div class="col--12"><div class="form-label"><div class="form-label__label"><span>E-mailwensen</span></div><div class="form-label__remark">Optioneel</div></div></div>
+                    <div class="col--12">
+                        <div class="section--3"><div class="checkbox"><input id="subscription_personal_tips" type="checkbox" class="checkbox__input" name="subscription_personal_tips" value="Y" checked><label for="subscription_personal_tips" class="checkbox__label"><span class="checkbox__content">Ja, ik wil aanbiedingen en tips op basis van mijn aankopen</span></label></div></div>
+                        <div class="section--3"><div class="checkbox"><input id="subscription_newsletter" type="checkbox" class="checkbox__input" name="subscription_newsletter" value="Y"><label for="subscription_newsletter" class="checkbox__label"><span class="checkbox__content">Ja, ik wil de nieuwsbrief</span></label></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" class="input" name="csrf_token" value="">
+        </div>
+        <div class="hide@sm-down col--1 col--1@md"></div>
+        <div class="hide@sm-down col--5 col--4@md">
+            <h2 class="h5">Winkelwagen</h2>
+            <strong>Totaalbedrag</strong>
+        </div>
+    </div>
+    </div>
+    </form>
+</body>
+</html>

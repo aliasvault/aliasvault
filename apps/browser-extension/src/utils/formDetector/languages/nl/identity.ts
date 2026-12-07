@@ -49,8 +49,8 @@ export const identity: IdentityFormWords = {
   },
 
   genderOptions: {
-    male: ['man', 'mannelijk', 'heer'],
-    female: ['vrouw', 'vrouwelijk', 'mevrouw'],
+    male: ['man', 'mannelijk', 'heer', 'de heer', 'dhr', 'dhr.'],
+    female: ['vrouw', 'vrouwelijk', 'mevrouw', 'mevr', 'mevr.', 'mw', 'mw.'],
     other: ['anders', 'iets', 'overig', 'onbekend'],
   },
 

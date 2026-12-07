@@ -1,7 +1,10 @@
+import type { Gender } from '@aliasvault/models/identity';
+
 /**
  * The identity values handed to a page for one fill.
  */
 export type IdentityFillData = {
+  gender?: Gender;
   firstName?: string;
   middleName?: string;
   lastName?: string;

@@ -1,5 +1,7 @@
 import { join } from 'path';
 
+import { Gender } from '@aliasvault/models/identity';
+
 import { createFormTestUtils, setupTestDOM, wasTriggerCalledFor } from '@/utils/formDetector/__tests__/TestUtils';
 import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { type IdentityFormFields } from '@/utils/formDetector/identity/IdentityFormFields';
@@ -52,13 +54,15 @@ export const createMockFormFields = (document: Document): IdentityFormFields => 
   postalCodeField: document.createElement('input'),
   cityField: document.createElement('input'),
   stateField: document.createElement('input'),
-  countryField: document.createElement('input')
+  countryField: document.createElement('input'),
+  genderField: null
 });
 
 /**
  * Create a mock identity with dummy values.
  */
 export const createMockIdentity = (): IdentityFillData => ({
+  gender: Gender.Female,
   firstName: 'Jane',
   lastName: 'Doe',
   company: 'Example Inc.',
