@@ -56,6 +56,8 @@ export type IdentityFormWords = {
   usernameExclusions: string[];
   /** Words that mark a field with "mail" in its name as no email field, such as a mailing address. */
   emailExclusions: string[];
+  /** Words of a checkout step on its buttons, headings or page path, such as "payment" or "shipping". */
+  checkoutWords: string[];
 };
 
 /**

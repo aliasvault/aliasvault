@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Checkout</title>
+</head>
+<body>
+<div class="order-2 w-full rounded-md p-3">
+  <div>
+    <div class="flex flex-col gap-4">
+      <h2 class="font-heading flex font-bold">1. Bezorging</h2>
+      <div>
+        <form novalidate="" class="mb-5 flex flex-col gap-4">
+          <div role="group" data-slot="field" data-orientation="vertical" class="group/field flex flex-col gap-2" data-invalid="true">
+            <label class="text-sm font-medium" data-slot="field-label" for="shippingDetails.email"><span class="inline-flex items-center">E-mailadres<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+            <input class="border-input flex w-full rounded-md px-3 py-2" id="shippingDetails.email" aria-invalid="true" autocomplete="email" inputmode="email" required="" type="email" value="" name="shippingDetails.email">
+            <div role="alert" data-slot="field-error" class="text-sm font-normal"><span role="alert" data-for="shippingDetails.email" aria-live="assertive" class="text-xs">Ongeldig e-mailadres</span></div>
+          </div>
+          <div role="group" data-slot="field" data-orientation="vertical" class="group/field flex flex-col gap-2" data-invalid="true">
+            <label class="text-sm font-medium" data-slot="field-label" for="shippingDetails.firstName"><span class="inline-flex items-center">Voornaam<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+            <input class="border-input flex w-full rounded-md px-3 py-2" id="shippingDetails.firstName" aria-invalid="true" autocomplete="given-name" inputmode="text" value="" name="shippingDetails.firstName">
+            <div role="alert" data-slot="field-error" class="text-sm font-normal"><span role="alert" data-for="shippingDetails.firstName" aria-live="assertive" class="text-xs">Voornaam is verplicht</span></div>
+          </div>
+          <div role="group" data-slot="field" data-orientation="vertical" class="group/field flex flex-col gap-2" data-invalid="false">
+            <label class="text-sm font-medium" data-slot="field-label" for="shippingDetails.lastName"><span class="inline-flex items-center">Achternaam<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+            <input class="border-input flex w-full rounded-md px-3 py-2" id="shippingDetails.lastName" aria-invalid="false" autocomplete="family-name" inputmode="text" value="" name="shippingDetails.lastName">
+          </div>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <div role="group" data-slot="field" data-orientation="vertical" class="group/field flex w-full flex-col gap-3" data-invalid="false">
+                <label class="text-sm font-medium" data-slot="field-label" for="shippingDetails.country"><span class="inline-flex items-center">Land<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+                <button type="button" role="combobox" aria-controls="radix-_r_0_" aria-expanded="false" aria-required="true" aria-autocomplete="none" dir="ltr" data-state="closed" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm" id="shippingDetails.country"><span style="pointer-events: none;"><span>Nederland</span></span></button>
+                <select aria-hidden="true" required="" tabindex="-1" name="shippingDetails.country" style="position: absolute; border: 0px; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; overflow-wrap: normal;"><option value="BE">België</option><option value="NL" selected="">Nederland</option></select>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="relative">
+                <label for="street-address" class="text-xs"><span class="inline-flex items-center">Voer uw postcode of adres in<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+                <input class="border-input flex w-full rounded-md px-3 py-2" id="street-address" autocomplete="off" placeholder="Zoek postcode, straat of adres" value="">
+              </div>
+              <button type="button" class="mt-3 flex items-center text-xs underline"><span class="ml-2">Handmatig invoeren</span></button>
+            </div>
+          </div>
+          <div role="group" data-slot="field" data-orientation="vertical" class="group/field flex flex-col gap-2" data-invalid="false">
+            <label class="text-sm font-medium" data-slot="field-label" for="shippingDetails.telephone"><span class="inline-flex items-center">Telefoonnummer<span aria-hidden="true" class="ml-1 inline-block">*</span></span></label>
+            <div class="w-full"><input class="border-input flex w-full rounded-md px-3 py-2" autocomplete="tel" aria-invalid="false" placeholder="Telefoonnummer invoeren (alleen cijfers)" inputmode="numeric" pattern="[0-9]*" type="tel" value="" name="shippingDetails.telephone"></div>
+          </div>
+          <button class="inline-flex w-full items-center justify-center gap-2 rounded-sm p-3 text-sm font-bold" type="submit">Doorgaan naar betaling</button>
+        </form>
+      </div>
+    </div>
+    <div data-orientation="horizontal" role="none" class="my-5 h-px w-full"></div>
+    <div><h2 class="font-heading flex font-bold">2. Bezorgmethoden</h2></div>
+    <div data-orientation="horizontal" role="none" class="my-5 h-px w-full"></div>
+    <div><h2 class="font-heading flex font-bold">3. Betaling</h2></div>
+  </div>
+</div>
+</body>
+</html>

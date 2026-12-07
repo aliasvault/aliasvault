@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Checkout</title>
+</head>
+<body>
+<shop-form class="ng-invalid">
+  <div>
+    <shop-form-element id="form_gender" class="radio">
+      <div>
+        <div class="radiocontainer">
+          <shop-radiobutton><button class="option"><input type="radio" id="gender_f" aria-label="Mevrouw"><span class="selection"><span class="checked"></span></span><span class="label"> Mevrouw </span></button></shop-radiobutton>
+          <shop-radiobutton><button class="option"><input type="radio" id="gender_m" aria-label="Meneer"><span class="selection"></span><span class="label"> Meneer </span></button></shop-radiobutton>
+        </div>
+        <span class="errordisplay"></span>
+      </div>
+    </shop-form-element>
+    <shop-form-element id="form_first_name">
+      <div>
+        <label class="field-label" for="first_name_1f0c2a">Voornaam</label>
+        <input id="first_name_1f0c2a" type="text" placeholder="Voornaam" autocomplete="off" aria-label="Voornaam">
+        <span class="errordisplay"></span>
+      </div>
+    </shop-form-element>
+    <shop-form-element id="form_last_name">
+      <div>
+        <label class="field-label" for="last_name_8d41b7">Achternaam</label>
+        <input id="last_name_8d41b7" type="text" placeholder="Achternaam" autocomplete="off" aria-label="Achternaam">
+        <span class="errordisplay"></span>
+      </div>
+    </shop-form-element>
+    <shop-form-element id="form_email">
+      <div>
+        <label class="field-label" for="email_3e9a55">E-mail</label>
+        <input id="email_3e9a55" type="email" placeholder="E-mail" autocomplete="off" aria-label="E-mail">
+        <span class="errordisplay"></span>
+      </div>
+    </shop-form-element>
+    <shop-form-element id="form_isMarketingEmailPermission" class="checkbox">
+      <div>
+        <shop-checkbox tabindex="0">
+          <label class="checkbox" for="isMarketingEmailPermission_c71e02">
+            <input type="checkbox" role="checkbox" id="isMarketingEmailPermission_c71e02" aria-label="Inschrijven voor de nieuwsbrief">
+            <span class="checkboxselection"></span>
+            <div class="optlabel"><strong>Inschrijven voor de nieuwsbrief</strong><br>Ja, ik schrijf me in voor de nieuwsbrief en ben als eerste op de hoogte van exclusieve deals.</div>
+          </label>
+        </shop-checkbox>
+      </div>
+    </shop-form-element>
+    <shop-button>
+      <button class="button full-width rounded primary" type="button"><div class="label"><span>Ga verder naar verzending</span></div></button>
+    </shop-button>
+  </div>
+</shop-form>
+</body>
+</html>

@@ -27,10 +27,8 @@ const IDENTITY_FIELD_SIGNALS: Partial<Record<IdentityFieldKey, FieldSignals>> = 
   phone: { autocomplete: ['tel', 'tel-national'] },
 };
 
-/**
- * Identity field patterns of all supported languages. The email field uses the login email words and the app's own translations of "email".
- */
-export const CombinedIdentityFieldPatterns: IdentityFieldPatterns = {
+/** The identity field patterns before {@link excludingFields} is applied. */
+const IDENTITY_FIELD_PATTERNS: IdentityFieldPatterns = {
   ...combineFieldWords(FORM_LANGUAGES.map(language => language.identity.fields), IDENTITY_FIELD_SIGNALS),
   fullName: { ...CombinedPersonFieldPatterns.fullName, autocomplete: ['name'] },
   firstName: { ...CombinedPersonFieldPatterns.firstName, autocomplete: ['given-name'] },
@@ -44,6 +42,24 @@ export const CombinedIdentityFieldPatterns: IdentityFieldPatterns = {
 };
 
 /**
+ * The entry with the specific words of the other fields as exclude words: the word that comes last in a field's text decides.
+ */
+function excludingFields(entry: FieldPatternEntry, fields: (keyof IdentityFieldPatterns)[]): FieldPatternEntry {
+  return { ...entry, exclude: uniqueWords([...entry.exclude ?? [], ...fields.flatMap(field => IDENTITY_FIELD_PATTERNS[field].include.specific)]) };
+}
+
+/**
+ * Identity field patterns of all supported languages. The email field uses the login email words and the app's own translations of "email".
+ * A field named after its address group ("shipping-address[firstname]") is no street, and "autocomplete-postcode" (which holds
+ * "e-post", Swedish for email) no email field.
+ */
+export const CombinedIdentityFieldPatterns: IdentityFieldPatterns = {
+  ...IDENTITY_FIELD_PATTERNS,
+  addressLine1: excludingFields(IDENTITY_FIELD_PATTERNS.addressLine1, ['firstName', 'lastName', 'middleName', 'company', 'phone', 'city', 'country', 'state']),
+  email: excludingFields(IDENTITY_FIELD_PATTERNS.email, ['postalCode']),
+};
+
+/**
  * Words of all supported languages that mark a field as something an identity never fills, such as a discount code.
  */
 export const CombinedIdentityFieldExclusionPatterns: FieldExclusionPatterns = uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.exclusions));
@@ -52,3 +68,8 @@ export const CombinedIdentityFieldExclusionPatterns: FieldExclusionPatterns = un
  * Words of all supported languages of a username field, which an identity never fills unless it is an email input.
  */
 export const CombinedIdentityUsernameExclusionPatterns: FieldExclusionPatterns = uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.usernameExclusions));
+
+/**
+ * Words of all supported languages of a checkout step, such as "payment" on its next button.
+ */
+export const CombinedCheckoutWords: string[] = uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.checkoutWords));

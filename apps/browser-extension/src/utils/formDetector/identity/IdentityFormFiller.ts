@@ -65,6 +65,13 @@ export function splitStreetAddress(line: string, countryCode?: string): StreetAd
 }
 
 /**
+ * The postal code as it fits the field: without spaces when the field is too short for it ("1234AB" in a field of 6).
+ */
+function fitPostalCode(field: HTMLInputElement | null, postalCode: string | undefined): string | undefined {
+  return field && postalCode && field.maxLength > 0 && postalCode.length > field.maxLength ? postalCode.replace(/\s+/g, '') : postalCode;
+}
+
+/**
  * The name of a country in the language of the page, or null when the browser does not know it.
  */
 function pageLanguageCountryName(countryCode: string): string | null {
@@ -122,7 +129,7 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     }
 
     this.fillStreetAddress(identity, fill);
-    fill(form.postalCodeField, identity.postalCode);
+    fill(form.postalCodeField, fitPostalCode(form.postalCodeField, identity.postalCode));
     fill(form.cityField, identity.city);
     fill(form.stateField, identity.state);
     this.fillCountry(identity, fill);
