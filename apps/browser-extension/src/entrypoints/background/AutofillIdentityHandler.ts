@@ -79,6 +79,22 @@ export async function handleGetIdentityItems(): Promise<ItemsResponse> {
 }
 
 /**
+ * Whether the vault holds an identity; false while it is locked.
+ */
+export async function handleHasIdentityItems(): Promise<boolean> {
+  if (!await handleGetEncryptionKey()) {
+    return false;
+  }
+
+  try {
+    return (await createVaultSqliteClient()).items.getAllSummaries().some((item) => item.ItemType === ItemTypes.Identity);
+  } catch (error) {
+    logFailure('Error checking for identity items', error);
+    return false;
+  }
+}
+
+/**
  * Hand out the fill values of the one identity the user picked in the in-page popup, to a secure frame only. A pick the popup
  * could not verify, or one from a frame of another site, first needs the user's yes in an extension window the page cannot cover.
  *

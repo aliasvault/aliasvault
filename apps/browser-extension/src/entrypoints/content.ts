@@ -17,6 +17,7 @@ import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, ty
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
 import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
+import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
@@ -53,8 +54,11 @@ const POPUP_RUNTIME: Record<PopupType, {
   open: (input: HTMLInputElement, container: HTMLElement, popupTypes: PopupType[]) => void;
   /** Whether the user has this popup type turned on. */
   enabled: (settings: ContentSettings) => boolean;
-  /** Whether focusing the field opens the popup; otherwise focus only shows the icon, and the popup opens when the user asks for it. */
-  openOnFocus: boolean;
+  /**
+   * Whether focusing the field opens the popup; otherwise focus only shows the icon, and the popup opens when the user asks for it.
+   * Asked only right before the popup would open, so it may count the opens.
+   */
+  openOnFocus: (input: HTMLInputElement) => boolean;
   /**
    * Whether the vault has an item for this page. On an `av-suppress-save` page the popup only opens when this resolves true;
    * a popup type without it (card, identity) never opens there.
@@ -67,7 +71,8 @@ const POPUP_RUNTIME: Record<PopupType, {
     open: openListAutofillPopup,
     /** Whether the user has the credential autofill popup enabled. */
     enabled: (settings) => settings.credentialPopupEnabled,
-    openOnFocus: true,
+    /** Always. */
+    openOnFocus: () => true,
     /** Resolves true when a saved login matches this page. */
     hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_LOGIN_GET_FILTERED_ITEMS'),
   },
@@ -76,7 +81,8 @@ const POPUP_RUNTIME: Record<PopupType, {
     open: (input, container) => openTotpAutofillPopup(input, container),
     /** Whether the user has the TOTP autofill popup enabled. */
     enabled: (settings) => settings.totpPopupEnabled,
-    openOnFocus: true,
+    /** Always. */
+    openOnFocus: () => true,
     /** Resolves true when a saved login with a 2FA code matches this page. */
     hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_TOTP_GET_ITEMS'),
   },
@@ -85,25 +91,64 @@ const POPUP_RUNTIME: Record<PopupType, {
     open: (input) => void fillCard(input),
     /** Whether the user has credit card autofill enabled. */
     enabled: (settings) => settings.cardPopupEnabled,
-    openOnFocus: false,
+    /** Never: the card window opens from the icon. */
+    openOnFocus: () => false,
     unlocksInWindow: true,
   },
   identity: {
     open: openListAutofillPopup,
     /** Whether the user has identity autofill enabled. */
     enabled: (settings) => settings.identityPopupEnabled,
-    openOnFocus: true,
+    openOnFocus: takeIdentityAutoOpen,
   },
 };
 
+/** How many times the identity popup opens by itself in one form; after that the user fills it by hand, or opens it from the icon. */
+const MAX_IDENTITY_AUTO_OPENS = 2;
+
+/** How many times the identity popup opened by itself, per form (or per page for fields outside a form). */
+const identityAutoOpens = new WeakMap<HTMLFormElement | Document, number>();
+
 /**
- * The popup types that can fill a field, the one that claims it first.
+ * Whether focusing the field opens the identity popup, counting the open: only on a trigger field of the address form, and at
+ * most {@link MAX_IDENTITY_AUTO_OPENS} times per form.
+ */
+function takeIdentityAutoOpen(input: HTMLInputElement): boolean {
+  const detector = new IdentityFormDetector(document, input);
+  if (!detector.isTriggerField()) {
+    devLog('[Autofill] Identity popup not opened on focus: no trigger field (icon still shown)', input);
+    return false;
+  }
+
+  const form = detector.getForm().form ?? document;
+  const opens = identityAutoOpens.get(form) ?? 0;
+  if (opens >= MAX_IDENTITY_AUTO_OPENS) {
+    devLog('[Autofill] Identity popup not opened on focus: opened', opens, 'times in this form already (icon still shown)', input);
+    return false;
+  }
+  identityAutoOpens.set(form, opens + 1);
+  return true;
+}
+
+/**
+ * The popup types that can fill a field, the one that claims it first, and whether they may be stored on the field for its next
+ * focus. While the vault holds no identity (or is locked) the identity type counts as turned off.
  * @param includeDisabled - Also detect the form types that are turned off, for an explicit request to open the popup.
  */
-async function detectPopupTypes(field: HTMLInputElement, includeDisabled: boolean = false): Promise<PopupType[]> {
+async function detectPopupTypes(field: HTMLInputElement, includeDisabled: boolean = false): Promise<{ popupTypes: PopupType[]; storable: boolean }> {
   const settings = await sendMessage('CONTENT_GET_SETTINGS');
   const disabledTypes = (Object.keys(POPUP_TYPES) as PopupType[]).filter(popupType => !includeDisabled && !POPUP_RUNTIME[popupType].enabled(settings));
-  return detectFieldTypes(document, field, disabledTypes.map(popupType => POPUP_TYPES[popupType].fieldType)).map(popupTypeForFieldType);
+
+  /**
+   * The popup types for the field, without the skipped ones.
+   */
+  const detect = (skippedTypes: PopupType[]): PopupType[] => detectFieldTypes(document, field, skippedTypes.map(popupType => POPUP_TYPES[popupType].fieldType)).map(popupTypeForFieldType);
+
+  const popupTypes = detect(disabledTypes);
+  if (includeDisabled || !popupTypes.includes('identity') || await sendMessage('AUTOFILL_IDENTITY_HAS_ITEMS')) {
+    return { popupTypes, storable: true };
+  }
+  return { popupTypes: detect([...disabledTypes, 'identity']), storable: false };
 }
 
 /**
@@ -271,7 +316,7 @@ export default defineContentScript({
             inputElement.setAttribute('autocomplete', 'off');
 
             // The popup types turned off in settings are not detected.
-            const detectedTypes = await detectPopupTypes(inputElement);
+            const { popupTypes: detectedTypes, storable } = await detectPopupTypes(inputElement);
             if (detectedTypes.length === 0) {
               devLog('[Autofill] focusin skipped: field did not classify as an autofill-triggerable type', inputElement);
               return;
@@ -296,20 +341,21 @@ export default defineContentScript({
             }
 
             // Store our detected field types for subsequent clicks
-            inputElement.setAttribute('data-av-field-type', popupTypes.map(popupType => POPUP_TYPES[popupType].fieldType).join(' '));
+            if (storable) {
+              inputElement.setAttribute('data-av-field-type', popupTypes.map(popupType => POPUP_TYPES[popupType].fieldType).join(' '));
+            }
 
             injectIcon(inputElement, container, popupTypes);
 
-            if (!POPUP_RUNTIME[popupTypes[0]].openOnFocus) {
+            // Only show popup if debounce time has passed
+            if (!popupDebounceTimeHasPassed()) {
+              devLog('[Autofill] Popup suppressed by debounce window (icon still shown)');
               return;
             }
 
-            // Only show popup if debounce time has passed
-            if (popupDebounceTimeHasPassed()) {
+            if (POPUP_RUNTIME[popupTypes[0]].openOnFocus(inputElement)) {
               devLog(`[Autofill] Showing ${popupTypes.join(' + ')} popup`, inputElement);
               await showPopupWithAuthCheck(inputElement, container, popupTypes);
-            } else {
-              devLog('[Autofill] Popup suppressed by debounce window (icon still shown)');
             }
           }
         };
@@ -442,7 +488,9 @@ export default defineContentScript({
 
           const resume = consumeUnlockResume();
           if (resume) {
-            await showPopupWithAuthCheck(resume.input, container, resume.popupTypes, true);
+            // Detect again: the identity type counts as turned off while the vault is locked.
+            const { popupTypes } = await detectPopupTypes(resume.input);
+            await showPopupWithAuthCheck(resume.input, container, popupTypes.length > 0 ? popupTypes : resume.popupTypes, true);
           }
 
           if (hasPendingConditionalRequest()) {
@@ -469,7 +517,7 @@ export default defineContentScript({
             return;
           }
 
-          const detectedTypes = await detectPopupTypes(inputElement, forceShow);
+          const { popupTypes: detectedTypes } = await detectPopupTypes(inputElement, forceShow);
           if (detectedTypes.length === 0 && !forceShow) {
             devLog('[Autofill] showPopupForElement skipped: field did not classify as an autofill-triggerable type', inputElement);
             return;
@@ -493,7 +541,7 @@ export default defineContentScript({
           }
 
           injectIcon(inputElement, container, popupTypes);
-          if (forceShow || POPUP_RUNTIME[popupTypes[0]].openOnFocus) {
+          if (forceShow || POPUP_RUNTIME[popupTypes[0]].openOnFocus(inputElement)) {
             await showPopupWithAuthCheck(inputElement, container, popupTypes, forceShow);
           }
         }

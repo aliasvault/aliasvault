@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 
 import { createTestDom, FormField, testDetectedFieldType, testField } from './TestUtils';
 
@@ -38,6 +39,22 @@ describe('IdentityFormDetector English tests', () => {
     ])('should detect the field types of #%s', (elementId, expected) => {
       const document = createTestDom(htmlFile).window.document;
       expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual(expected);
+    });
+
+    // Only the fields a user starts an address form with open the popup on focus; the others show just the icon.
+    it.each([
+      ['email', true],
+      ['first-name', true],
+      ['last-name', true],
+      ['address1', true],
+      ['company', false],
+      ['address2', false],
+      ['zip', false],
+      ['city', false],
+      ['phone', false],
+    ])('should tell whether #%s is a trigger field', (elementId, expected) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(new IdentityFormDetector(document, document.getElementById(elementId) as HTMLElement).isTriggerField()).toBe(expected);
     });
 
     it('should leave the email and name fields to the login detector when identity is skipped', () => {
