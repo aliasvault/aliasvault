@@ -162,6 +162,8 @@ function isAnchorGone(input: HTMLInputElement): boolean {
 type AutofillTab = {
   /** The pill label, with the number of items when there are any. */
   label: string;
+  /** The number of items listed without a search. */
+  count: number;
   /** The rows to show for the search term, which is empty without a search. */
   rows: (searchTerm: string) => Promise<HTMLElement[]>;
   /** The type "New" creates, or null for a list without the search and action row. */
@@ -195,6 +197,7 @@ async function loadLoginTabs(input: HTMLInputElement, rootContainer: HTMLElement
   const noMatchesText = await t('content.noMatchesFound');
   const loginTab: AutofillTab = {
     label: tabLabel(await t(isNameField ? 'common.alias' : 'items.title'), items.length),
+    count: items.length,
     /**
      * The logins of this website, or the logins in the whole vault that match the search term.
      */
@@ -227,6 +230,7 @@ async function loadIdentityTabs(input: HTMLInputElement, rootContainer: HTMLElem
   const noMatchesText = await t('content.noMatchesFound');
   return [{
     label: tabLabel(await t('itemTypes.identity.title'), identities.length),
+    count: identities.length,
     /**
      * The identities whose name or details hold the search term.
      */
@@ -239,7 +243,8 @@ async function loadIdentityTabs(input: HTMLInputElement, rootContainer: HTMLElem
 }
 
 /**
- * The popup types whose items the autofill popup lists, each with the loader of its tabs, in the order of the tabs.
+ * The popup types whose items the autofill popup lists, each with the loader of its tabs, in the order of the tabs. A type with
+ * an empty list moves behind the types that have items.
  */
 const TAB_LOADERS: [PopupType, (input: HTMLInputElement, rootContainer: HTMLElement) => Promise<AutofillTab[] | null>][] = [
   ['credentials', loadLoginTabs],
@@ -284,7 +289,7 @@ export function openListAutofillPopup(input: HTMLInputElement, container: HTMLEl
     const loaders = TAB_LOADERS.filter(([popupType]) => popupTypes.includes(popupType));
     const loadedTabs = await Promise.all((loaders.length > 0 ? loaders : TAB_LOADERS.slice(0, 1)).map(([, load]) => load(input, container)));
 
-    const tabs: AutofillTab[] = [];
+    const typeGroups: AutofillTab[][] = [];
     for (const typeTabs of loadedTabs) {
       if (!typeTabs) {
         // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
@@ -296,9 +301,14 @@ export function openListAutofillPopup(input: HTMLInputElement, container: HTMLEl
         await createVaultLockedPopup(input, container, popupTypes);
         return;
       }
-      tabs.push(...typeTabs);
+      typeGroups.push(typeTabs);
     }
 
+    /**
+     * Whether a type lists any item; a type with items goes before one with an empty list, so the likely pick is in the first tab.
+     */
+    const hasItems = (group: AutofillTab[]): boolean => group.some(tab => tab.count > 0);
+    const tabs = [...typeGroups.filter(hasItems), ...typeGroups.filter(group => !hasItems(group))].flat();
     await createListAutofillPopup(input, tabs, container);
   })();
 }
@@ -1160,6 +1170,7 @@ async function createPasskeyTab(rootContainer: HTMLElement): Promise<AutofillTab
 
   return {
     label: tabLabel(await t('common.passkeys'), options.length),
+    count: options.length,
     /**
      * The hint and the passkey rows; the tab has no search.
      */

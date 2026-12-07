@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { isItemType } from '@aliasvault/models/vault';
+import { isItemType, ItemTypes } from '@aliasvault/models/vault';
 
+import { getRecentIdentityFill } from '@/entrypoints/background/AutofillIdentityHandler';
 import { setupContextMenus } from '@/entrypoints/background/ContextMenu';
 
 import { itemRoute } from '@/utils/ItemRoute';
@@ -44,8 +45,9 @@ export function handlePopupWithItem(message: { itemId: string; manifestId: strin
 
 /**
  * Handle opening the popup on create item page with a prefilled item title.
+ * @param senderPageUrl - The URL of the frame that asked, as reported by the browser.
  */
-export function handleOpenPopupCreateCredential(message: any, sender?: any) : Promise<BoolResponse> {
+export function handleOpenPopupCreateCredential(message: any, sender?: any, senderPageUrl: string | null = null) : Promise<BoolResponse> {
   return (async () : Promise<BoolResponse> => {
     if (!isItemType(message.itemType)) {
       return { success: false };
@@ -82,6 +84,13 @@ export function handleOpenPopupCreateCredential(message: any, sender?: any) : Pr
     }
     if (elementIdentifier) {
       hashParams.set('elementIdentifier', String(elementIdentifier));
+    }
+
+    // A new login on a website where an identity was just filled starts with that identity's email and a generated password.
+    const recentIdentity = message.itemType === ItemTypes.Login ? await getRecentIdentityFill(senderPageUrl) : null;
+    if (recentIdentity) {
+      hashParams.set('prefillIdentityId', recentIdentity.Id);
+      hashParams.set('prefillIdentityManifestId', recentIdentity.ManifestId);
     }
 
     const createOptions: Parameters<typeof browser.windows.create>[0] = {

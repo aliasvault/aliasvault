@@ -9,7 +9,7 @@ import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -116,6 +116,8 @@ const ItemAddEdit: React.FC = () => {
   const sourceTabIdParam = searchParams.get('sourceTabId');
   const sourceFrameIdParam = searchParams.get('sourceFrameId');
   const fillBackElementIdentifier = searchParams.get('elementIdentifier');
+  const prefillIdentityIdParam = searchParams.get('prefillIdentityId');
+  const prefillIdentityManifestIdParam = searchParams.get('prefillIdentityManifestId');
 
   const { executeVaultMutationAsync } = useVaultMutate();
   const { setHeaderButtons, setBackButtonTitle } = useHeaderButtons();
@@ -380,6 +382,29 @@ const ItemAddEdit: React.FC = () => {
           } : prev);
         }
 
+        // A login created on a website where an identity was just filled starts with that identity's email and a generated password.
+        const sqliteClient = dbContext?.sqliteClient;
+        if (effectiveType === ItemTypes.Login && prefillIdentityIdParam && prefillIdentityManifestIdParam && sqliteClient) {
+          try {
+            const identity = sqliteClient.items.getById({ Id: prefillIdentityIdParam, ManifestId: prefillIdentityManifestIdParam });
+            if (identity?.ItemType === ItemTypes.Identity) {
+              const email = getFieldValue(identity, FieldKey.IdentityEmail)?.trim();
+              const password = await RustCore.generatePassword(sqliteClient.settings.getPasswordSettings());
+              setFieldValues(prev => ({
+                ...prev,
+                ...(email && !prev[FieldKey.LoginEmail] ? { [FieldKey.LoginEmail]: email } : {}),
+                ...(!prev[FieldKey.LoginPassword] ? { [FieldKey.LoginPassword]: password } : {}),
+              }));
+              if (email) {
+                setManuallyAddedFields(prev => new Set(prev).add(FieldKey.LoginEmail));
+              }
+              setShowPassword(true);
+            }
+          } catch (err) {
+            logFailure('Error prefilling the login from the recently filled identity', err);
+          }
+        }
+
         setLocalLoading(false);
         setIsInitialLoading(false);
       };
@@ -486,7 +511,7 @@ const ItemAddEdit: React.FC = () => {
     };
 
     void initializeEditMode();
-  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, navigate, setIsInitialLoading, detectService, loadPersistedValues]);
+  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, prefillIdentityIdParam, prefillIdentityManifestIdParam, navigate, setIsInitialLoading, detectService, loadPersistedValues]);
 
   /**
    * Handle generating alias and populating fields.

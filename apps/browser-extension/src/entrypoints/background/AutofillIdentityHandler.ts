@@ -3,6 +3,7 @@ import { CredentialSortOrder } from '@aliasvault/client/database/repositories/Se
 import { countryCode, countryName } from '@aliasvault/client/items/fieldRules/CountryRules';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
+import { extractRootDomain } from '@aliasvault/client/rust/RustCore';
 import { toGender } from '@aliasvault/models/identity';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
@@ -10,11 +11,42 @@ import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyC
 import { type FrameSender, secureFrameUrl } from '@/entrypoints/background/FrameSender';
 import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 
+import { StorageKeys } from '@/utils/constants/storageKeys';
 import { logFailure } from '@/utils/Diagnostics';
 import type { IdentityFillData, IdentityFillResponse } from '@/utils/types/messaging/IdentityFill';
 import type { ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 
 import { getCurrentLanguage, t } from '@/i18n/StandaloneI18n';
+
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+
+import { storage } from '#imports';
+
+/**
+ * How long an identity fill prefills a new login on the same website.
+ */
+const RECENT_IDENTITY_FILL_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * The identity most recently filled into a page, and the root domain and time of that fill.
+ */
+type RecentIdentityFill = {
+  item: ItemRef;
+  rootDomain: string;
+  filledAt: number;
+};
+
+/**
+ * The identity filled into a page on the same website as `pageUrl` in the last ten minutes, or null.
+ */
+export async function getRecentIdentityFill(pageUrl: string | null): Promise<ItemRef | null> {
+  const fill = await storage.getItem<RecentIdentityFill>(StorageKeys.RECENT_IDENTITY_FILL);
+  const url = secureFrameUrl(pageUrl);
+  if (!fill || !url || Date.now() - fill.filledAt > RECENT_IDENTITY_FILL_TTL_MS) {
+    return null;
+  }
+  return fill.rootDomain === await extractRootDomain(url.hostname) ? fill.item : null;
+}
 
 /**
  * The fill values of an identity item.
@@ -140,6 +172,8 @@ export async function handleGetIdentityFill(message: { itemId: string; manifestI
     }
 
     void handleRecordItemUsage({ itemId: item.Id, manifestId: item.ManifestId, action: 'autofill' });
+    const recentFill: RecentIdentityFill = { item: { Id: item.Id, ManifestId: item.ManifestId }, rootDomain: await extractRootDomain(frameUrl.hostname), filledAt: Date.now() };
+    await storage.setItem(StorageKeys.RECENT_IDENTITY_FILL, recentFill);
     return { success: true, identity: await toIdentityFillData(item), confirmedByUser };
   } catch (error) {
     logFailure('Error getting identity fill data', error);
