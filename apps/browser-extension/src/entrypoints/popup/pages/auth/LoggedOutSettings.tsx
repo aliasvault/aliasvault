@@ -23,15 +23,16 @@ const LoggedOutSettings: React.FC = () => {
      * Load the stored settings from the storage.
      */
     const loadStoredSettings = async () : Promise<void> => {
-      const [loginEnabled, totpEnabled, cardEnabled] = await Promise.all([
+      const [loginEnabled, totpEnabled, cardEnabled, identityEnabled] = await Promise.all([
         LocalPreferencesService.getGlobalAutofillPopupEnabled(),
         LocalPreferencesService.getTotpAutofillEnabled(),
         LocalPreferencesService.getCardAutofillEnabled(),
+        LocalPreferencesService.getIdentityAutofillEnabled(),
       ]);
       const dismissUntil = await LocalPreferencesService.getVaultLockedDismissUntil();
       const passkeyDismissed = Date.now() < await LocalPreferencesService.getPasskeyLockedDismissUntil();
       setIsPasskeyProviderEnabled(!passkeyDismissed && await LocalPreferencesService.getPasskeyProviderEnabled());
-      setIsAutofillEnabled(!dismissUntil && (loginEnabled || totpEnabled || cardEnabled));
+      setIsAutofillEnabled(!dismissUntil && (loginEnabled || totpEnabled || cardEnabled || identityEnabled));
       setIsInitialLoading(false);
     };
 
@@ -39,7 +40,7 @@ const LoggedOutSettings: React.FC = () => {
   }, [setIsInitialLoading]);
 
   /**
-   * Turn login, TOTP and card autofill on or off together.
+   * Turn login, TOTP, card and identity autofill on or off together.
    */
   const toggleAutofill = async () : Promise<void> => {
     const enabled = !isAutofillEnabled;
@@ -48,6 +49,7 @@ const LoggedOutSettings: React.FC = () => {
       LocalPreferencesService.setGlobalAutofillPopupEnabled(enabled),
       LocalPreferencesService.setTotpAutofillEnabled(enabled),
       LocalPreferencesService.setCardAutofillEnabled(enabled),
+      LocalPreferencesService.setIdentityAutofillEnabled(enabled),
     ]);
 
     if (enabled) {
