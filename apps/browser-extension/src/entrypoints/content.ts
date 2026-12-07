@@ -5,9 +5,9 @@
 import { setPlatform } from '@aliasvault/client/platform';
 
 import { CONDITIONAL_PASSKEYS_UPDATED_EVENT, hasPendingConditionalRequest, refreshConditionalPasskeyOptions } from '@/entrypoints/contentScript/ConditionalPasskey';
-import { fillApprovedCard, fillCard, fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
+import { fillApprovedCard, fillCard, fillIdentity, fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
 import { initializeLoginCapture } from '@/entrypoints/contentScript/LoginCapture';
-import { consumeUnlockResume, getLastAutofillInput, openAutofillPopup, openTotpPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
+import { consumeUnlockResume, getLastAutofillInput, openIdentityAutofillPopup, openLoginAutofillPopup, openTotpAutofillPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
 import contentStyles from '@/entrypoints/contentScript/style.css?inline';
 import { initializeWebAuthnInterceptor } from '@/entrypoints/contentScript/WebAuthnInterceptor';
 
@@ -16,6 +16,7 @@ import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, ty
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
 import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
+import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
 
@@ -27,9 +28,17 @@ import { defineContentScript, createShadowRootUi } from '#imports';
 setPlatform(extensionPlatform);
 
 /**
- * Background messages that list the stored items matching the current page; each takes `{ pageTitle, matchingMode }` and returns `ItemsResponse`.
+ * Whether the background lists at least one saved item for this page.
  */
-type PageMatchMessage = 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS' | 'AUTOFILL_TOTP_GET_ITEMS';
+async function pageHasMatchingItems(message: 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS' | 'AUTOFILL_TOTP_GET_ITEMS'): Promise<boolean> {
+  try {
+    const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
+    const response = await sendMessage(message, { pageTitle: document.title, matchingMode });
+    return response.success && (response.items?.length ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Content-side runtime for each popup type: how to open the popup and whether
@@ -43,24 +52,29 @@ const POPUP_RUNTIME: Record<PopupType, {
   enabled: () => Promise<boolean>;
   /** Whether focusing the field opens the popup; otherwise focus only shows the icon, and the popup opens when the user asks for it. */
   openOnFocus: boolean;
-  /** Checks whether anything on this page would fill the field; left out for cards, which are not tied to a website. */
-  matchMessage?: PageMatchMessage;
+  /**
+   * Whether the vault has an item for this page. On an `av-suppress-save` page the popup only opens when this resolves true;
+   * a popup type without it (card, identity) never opens there.
+   */
+  hasMatchingItems?: () => Promise<boolean>;
   /** Whether `open` shows an extension window that unlocks a locked vault itself, instead of the in-page "vault locked" popup. */
   unlocksInWindow?: boolean;
 }> = {
   credentials: {
-    open: openAutofillPopup,
+    open: openLoginAutofillPopup,
     /** Resolves true when the user has the credential autofill popup enabled. */
     enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).credentialPopupEnabled,
     openOnFocus: true,
-    matchMessage: 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS',
+    /** Resolves true when a saved login matches this page. */
+    hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_LOGIN_GET_FILTERED_ITEMS'),
   },
   totp: {
-    open: openTotpPopup,
+    open: openTotpAutofillPopup,
     /** Resolves true when the user has the TOTP autofill popup enabled. */
     enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).totpPopupEnabled,
     openOnFocus: true,
-    matchMessage: 'AUTOFILL_TOTP_GET_ITEMS',
+    /** Resolves true when a saved login with a 2FA code matches this page. */
+    hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_TOTP_GET_ITEMS'),
   },
   card: {
     /** Opens the card picker window. */
@@ -69,6 +83,12 @@ const POPUP_RUNTIME: Record<PopupType, {
     enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).cardPopupEnabled,
     openOnFocus: false,
     unlocksInWindow: true,
+  },
+  identity: {
+    open: openIdentityAutofillPopup,
+    /** Resolves true when the user has identity autofill enabled. */
+    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).identityPopupEnabled,
+    openOnFocus: true,
   },
 };
 
@@ -253,7 +273,7 @@ export default defineContentScript({
              * popup so we don't invite the user to create new TOTP codes on pages where storing 
              * isn't desired by default (e.g. AliasVault's own login / unlock / Enable 2FA forms).
              */
-            if (isAvSuppressSave(inputElement) && !await hasMatchForCurrentUrl(popupType)) {
+            if (isAvSuppressSave(inputElement) && !await POPUP_RUNTIME[popupType].hasMatchingItems?.()) {
               devLog('[Autofill] focusin skipped: av-suppress-save active and no matching vault items');
               return;
             }
@@ -381,7 +401,8 @@ export default defineContentScript({
           removeExistingPopup(container);
 
           // Not awaited, so the popup window can close while the fill (with its typing delay) runs in the page.
-          fillItem({ Id: item.Id, ManifestId: item.ManifestId }, resolvedInput).catch((error) => logFailure('[AliasVault] Error autofilling created item', error));
+          const fillCreatedItem = detectFieldType(document, resolvedInput) === DetectedFieldType.Identity ? fillIdentity : fillItem;
+          fillCreatedItem({ Id: item.Id, ManifestId: item.ManifestId }, resolvedInput).catch((error) => logFailure('[AliasVault] Error autofilling created item', error));
 
           return { success: true };
         });
@@ -411,30 +432,6 @@ export default defineContentScript({
             await refreshConditionalPasskeyOptions();
           }
         });
-
-        /**
-         * Check whether at least one stored entry would actually fill the current field for the
-         * given popup type. Credentials popup looks at any URL-matched credential; TOTP popup
-         * additionally requires the credential to have a stored TOTP secret. Returns false when
-         * the vault is locked or when no matches exist — that's what av-suppress-save pages use
-         * to decide whether the popup should appear at all.
-         */
-        async function hasMatchForCurrentUrl(popupType: PopupType): Promise<boolean> {
-          const { matchMessage } = POPUP_RUNTIME[popupType];
-          if (!matchMessage) {
-            return false;
-          }
-          try {
-            const { matchingMode } = await sendMessage('CONTENT_GET_SETTINGS');
-            const response = await sendMessage(matchMessage, {
-              pageTitle: document.title,
-              matchingMode,
-            });
-            return response.success && (response.items?.length ?? 0) > 0;
-          } catch {
-            return false;
-          }
-        }
 
         /**
          * Check if autofill is disabled for the current site (site-specific settings only).
@@ -468,7 +465,7 @@ export default defineContentScript({
            * av-suppress-save respects forceShow but otherwise hides the popup unless a stored entry actually matches this field type
            * (credential for the credentials popup, credential-with-TOTP for the TOTP popup).
            */
-          if (!forceShow && isAvSuppressSave(inputElement) && !await hasMatchForCurrentUrl(popupType)) {
+          if (!forceShow && isAvSuppressSave(inputElement) && !await runtime.hasMatchingItems?.()) {
             return;
           }
 

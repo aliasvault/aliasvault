@@ -25,6 +25,7 @@ import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { CardFillPrompt, CardFillResponse } from '@/utils/types/messaging/CardFill';
 import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
 import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
+import type { IdentityFillResponse } from '@/utils/types/messaging/IdentityFill';
 import type { ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
 import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
@@ -38,7 +39,7 @@ import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationSc
 import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
 import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { Credential } from '@aliasvault/models/vault';
+import type { Credential, ItemType } from '@aliasvault/models/vault';
 
 /**
  * How the background stores an encrypted vault blob, sent along with its last chunk (see VaultBlobTransfer).
@@ -77,10 +78,12 @@ export interface IExtensionMessageProtocol {
   AUTOFILL_CARD_GET_PROMPT(data: { requestId: string }): CardFillPrompt | null;
   AUTOFILL_CARD_REQUEST(): CardFillResponse;
   AUTOFILL_CARD_RESOLVE_PROMPT(data: { requestId: string; item: ItemRef | null }): BoolResponse;
+  AUTOFILL_IDENTITY_GET_FILL(data: { itemId: string; manifestId: string; confirm?: boolean }): IdentityFillResponse;
+  AUTOFILL_IDENTITY_GET_ITEMS(): ItemsResponse;
   AUTOFILL_LOGIN_CREATED_ITEM(data: { item: ItemRef; elementIdentifier?: string }): BoolResponse;
   AUTOFILL_LOGIN_GET_CONFIRMATION(data: { requestId: string }): AutofillConfirmation | null;
   AUTOFILL_LOGIN_GET_CREDENTIAL(data: { itemId: string; manifestId: string; confirm?: boolean }): { success: boolean; credential?: Credential; error?: string; cancelled?: boolean };
-  AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean }): ItemsResponse;
+  AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean; onlyItemsWithAliasName?: boolean }): ItemsResponse;
   AUTOFILL_LOGIN_RESOLVE_CONFIRMATION(data: { requestId: string; answer: AutofillConfirmAnswer }): BoolResponse;
   AUTOFILL_LOGIN_SEARCH_ITEMS(data: { searchTerm: string }): ItemsResponse;
   AUTOFILL_OPEN_POPUP(data: { elementIdentifier: string; popupType?: string }): BoolResponse;
@@ -126,7 +129,7 @@ export interface IExtensionMessageProtocol {
   POPUP_GET_PERSISTED_FORM_VALUES(): any | null;
   POPUP_HEARTBEAT(): void;
   POPUP_OPEN(): BoolResponse;
-  POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
+  POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
   VAULT_CLEAR_DATA(): BoolResponse;
