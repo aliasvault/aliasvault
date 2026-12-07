@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Postal code forms</title>
+</head>
+<body>
+    <!--
+        Postal code fields hold the word "code" but are no 2FA fields. Each case is a form of its own, next to a field named only
+        "code", which stays a 2FA field.
+    -->
+
+    <!-- A Dutch checkout's postal code field. -->
+    <form id="checkout">
+        <div class="grid gap-y--1">
+            <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_post_code">Postcode</label></div></div></div></div>
+            <div class="col--12">
+                <div class="grid gap--2">
+                    <div class="col--12">
+                        <input type="text" class="input input--icon input--show-valid input--uppercase" name="shipment_address_post_code" id="shipment_address_post_code" required placeholder="Bijv. 1111AA" maxlength="7" pattern="^\d{4}[\s-]?[a-zA-Z]{2}$" autocapitalize="characters" autocomplete="shipping postal-code">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- English labels without an autocomplete token. -->
+    <form id="zip-code-form">
+        <label for="zip-code">ZIP code</label>
+        <input type="text" id="zip-code" name="zip_code">
+    </form>
+
+    <form id="postal-code-form">
+        <label for="postal-code">Postal code</label>
+        <input type="text" id="postal-code" name="postal_code">
+    </form>
+
+    <form id="code-form">
+        <label for="code">Code</label>
+        <input type="text" id="code" name="code">
+    </form>
+</body>
+</html>
