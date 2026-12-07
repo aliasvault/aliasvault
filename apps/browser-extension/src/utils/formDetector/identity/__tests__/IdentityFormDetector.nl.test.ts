@@ -133,6 +133,77 @@ describe('IdentityFormDetector Dutch tests', () => {
     });
   });
 
+  /**
+   * The ids of the input fields of the identity form around the clicked element, by field name.
+   */
+  const formFieldIds = (document: Document, clickedId: string): Record<string, string> => {
+    const form = new IdentityFormDetector(document, document.getElementById(clickedId) as HTMLElement).getForm();
+    return Object.fromEntries(Object.entries(form).filter(([name, field]) => name.endsWith('Field') && field instanceof document.defaultView!.HTMLElement).map(([name, field]) => [name, (field as HTMLElement).id]));
+  };
+
+  describe('Dutch identity form 6 detection (shipping autocomplete tokens, address behind a postal code lookup)', () => {
+    const htmlFile = 'nl-identity-form6.html';
+
+    // The street, postal code and city fields only show after "Voer handmatig een adres in"; the "shipping" tokens mark the form.
+    it.each([['shipping_firstname'], ['shipping_lastname'], ['customer_email']])('should offer an identity and an alias on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
+    });
+
+    it('should detect the birth date by its autocomplete token, not as the city its label holds ("geboortedatum")', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const form = new IdentityFormDetector(document, document.getElementById('shipping_firstname') as HTMLElement).getForm();
+      expect(form.birthdateField.single?.id).toBe(':rf:');
+      expect(formFieldIds(document, 'shipping_firstname')).toEqual({
+        emailField: 'customer_email',
+        firstNameField: 'shipping_firstname',
+        lastNameField: 'shipping_lastname',
+        phoneField: ':rb:',
+      });
+    });
+  });
+
+  describe('Dutch identity form 7 detection (postal code with "address" in its class)', () => {
+    const htmlFile = 'nl-identity-form7.html';
+
+    testField(FormField.PostalCode, 'dwfrm_orderaddressfull_addressFields_postal_NL', htmlFile);
+    testField(FormField.HouseNumber, 'dwfrm_orderaddressfull_addressFields_houseNumber_NL', htmlFile);
+    testField(FormField.AddressLine1, 'dwfrm_orderaddressfull_addressFields_streetName_NL', htmlFile);
+    testField(FormField.City, 'dwfrm_orderaddressfull_addressFields_city_NL', htmlFile);
+
+    it('should keep the postal code when the street and city wait hidden for the postal code lookup', () => {
+      const document = createTestDom(htmlFile).window.document;
+      (document.querySelector('.js-form-row-street-city') as HTMLElement).style.display = 'none';
+      const fields = formFieldIds(document, 'dwfrm_orderaddressfull_addressFields_name_firstname_NL');
+      expect(fields.postalCodeField).toBe('dwfrm_orderaddressfull_addressFields_postal_NL');
+      expect(fields.addressLine1Field).toBeUndefined();
+    });
+  });
+
+  describe('Dutch identity form 8 detection (Magento guest email named "username" next to the billing address form)', () => {
+    const htmlFile = 'nl-identity-form8.html';
+
+    it.each([['customer-email'], ['VY0XMES']])('should offer an identity and an alias on #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
+    });
+
+    it('should fill the email field with the billing address, and skip the hidden shipping address', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(formFieldIds(document, 'customer-email')).toEqual({
+        emailField: 'customer-email',
+        firstNameField: 'VY0XMES',
+        lastNameField: 'QDUJ3MT',
+        countryField: 'F88B62C',
+        postalCodeField: 'IMEKJYY',
+        houseNumberField: 'L1XXIK3',
+        addressLine1Field: 'MA5TA1S',
+        cityField: 'DRR00L2',
+        phoneField: 'EL5STFB',
+      });
+    });
+  });
+
   describe('Gender and title choices', () => {
     /**
      * The gender choice of an address form with the given title control, focused on its first name field.

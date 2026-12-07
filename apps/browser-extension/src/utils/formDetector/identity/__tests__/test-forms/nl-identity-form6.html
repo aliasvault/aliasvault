@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Afrekenen</title>
+</head>
+<body>
+    <nav data-test="progress-bar">
+        <ul>
+            <li><div aria-label="Stap 1: Adres, Huidige stap" aria-current="step"><span>1</span><span>Adres</span></div></li>
+            <li><div aria-label="Stap 2: Bezorging"><span>2</span><span>Bezorging</span></div></li>
+            <li><div aria-label="Stap 3: Betaling"><span>3</span><span>Betaling</span></div></li>
+        </ul>
+    </nav>
+    <div data-test="checkout-address-page">
+        <!-- The street, postal code and city fields only appear after "Voer handmatig een adres in"; until then the address is a lookup. -->
+        <form data-test="checkout-address-form-delivery" method="POST" novalidate="">
+            <h1>Bezorggegevens</h1>
+            <section id="deliveryAddress" aria-label="Leverings- en factuuradres">
+                <h2>Leverings- en factuuradres</h2>
+                <fieldset data-test="user-type-selector">
+                    <label for="B2C"><input id="B2C" name="address-user-type" type="radio" value="B2C" checked=""><span>Particuliere klant</span></label>
+                    <label for="B2B"><input id="B2B" name="address-user-type" type="radio" value="B2B"><span>Zakelijke klant</span></label>
+                </fieldset>
+                <fieldset>
+                    <label for="male"><input id="male" name="shipping_salutation" type="radio" value="MR" checked=""><span>Meneer</span></label>
+                    <label for="female"><input id="female" name="shipping_salutation" type="radio" value="MRS"><span>Mevrouw</span></label>
+                    <label for="unknown"><input id="unknown" name="shipping_salutation" type="radio" value="UNKNOWN"><span>Dat zeg ik liever niet</span></label>
+                </fieldset>
+                <div>
+                    <label for="shipping_firstname" id="shipping_firstname-label">Voornaam</label>
+                    <input name="shipping_firstname" autocomplete="shipping given-name" maxlength="50" id="shipping_firstname" type="text" value="">
+                </div>
+                <div>
+                    <label for="shipping_lastname" id="shipping_lastname-label">Achternaam</label>
+                    <input name="shipping_lastname" autocomplete="shipping family-name" maxlength="50" id="shipping_lastname" type="text" value="">
+                </div>
+                <input type="hidden" name="shipping_country" value="NL">
+                <div>
+                    <label for=":rb:" id=":rb:-label">Telefoonnummer</label>
+                    <input name="shipping_phoneNumber" autocomplete="shipping tel" id=":rb:" placeholder="" type="tel" value="+31 ">
+                    <button type="button" aria-label="Meer informatie" aria-haspopup="dialog">i</button>
+                </div>
+                <div>
+                    <label for=":rf:" id=":rf:-label">Geboortedatum</label>
+                    <input inputmode="numeric" name="customer_birthdate" id=":rf:" type="text" aria-describedby=":rf:-help" autocomplete="shipping bday" value="">
+                    <p id=":rf:-help">Je moet ten minste 18 jaar oud zijn om de aankoop te voltooien. Vul je geboortedatum in om je product te bestellen.</p>
+                </div>
+                <div>
+                    <label for="customer_email" id="customer_email-label">E-mailadres</label>
+                    <input name="customer_email" autocomplete="shipping email" maxlength="100" id="customer_email" inputmode="email" type="text" value="">
+                </div>
+                <div>
+                    <p>Vul je postcode en huisnummer in om het adres sneller te vinden</p>
+                    <label for="address-lookup" id="address-lookup-label">Vul postcode en huisnummer in</label>
+                    <input id="address-lookup" role="combobox" name="address-lookup__input" autocomplete="off" maxlength="50" aria-expanded="false" aria-controls="address-lookup-list" aria-autocomplete="none" aria-labelledby="address-lookup-label" type="text" value="">
+                    <button type="button" aria-label="Vul postcode en huisnummer in" tabindex="-1">Zoeken</button>
+                </div>
+                <button type="button" data-test="add-address-manually">Voer handmatig een adres in</button>
+            </section>
+            <p>We verzenden alleen binnen Nederland.</p>
+            <label for="checkbox-different-billing-address"><input type="checkbox" id="checkbox-different-billing-address" name="show-billing" value="">Afwijkend factuuradres</label>
+            <button type="submit" data-test="checkout-continue-button">Verder</button>
+        </form>
+    </div>
+</body>
+</html>

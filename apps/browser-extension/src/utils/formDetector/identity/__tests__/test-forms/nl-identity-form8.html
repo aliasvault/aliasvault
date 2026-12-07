@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <title>Afrekenen</title>
+</head>
+<body>
+    <ol class="opc" id="checkoutSteps">
+        <li id="billing" class="checkout-billing-address is-not-quote-email">
+            <div class="step-title" data-role="title">Factuuradres</div>
+            <form class="form form-login improved-form-login toggle-password" data-role="email-with-possible-login" method="post" novalidate="novalidate">
+                <fieldset id="customer-email-fieldset" class="fieldset">
+                    <div class="field required fl-label fl-placeholder-state">
+                        <label class="label" for="customer-email"><span>E-mail adres</span></label>
+                        <div class="control _with-tooltip">
+                            <input class="input-text" type="email" name="username" id="customer-email" aria-required="true" autocomplete="off">
+                            <div class="field-tooltip toggle">
+                                <span class="label" id="tooltip-label"><span>Tooltip</span></span>
+                                <span class="field-tooltip-action action-help" tabindex="0" data-toggle="dropdown" aria-labelledby="tooltip-label" aria-haspopup="true" aria-expanded="false" role="button"></span>
+                                <div class="field-tooltip-content" data-target="dropdown" aria-hidden="true">We sturen de bevestiging van de bestelling hiernaar toe.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <fieldset class="fieldset hidden-fields" style="display: none;">
+                        <div class="field field-sso-login">
+                            <a class="action login primary" href="#login"><span>Log in</span></a>
+                        </div>
+                        <div class="actions-toolbar">
+                            <input name="context" type="hidden" value="checkout">
+                            <div class="secondary">
+                                <button type="button" class="action secondary"><span>Verder als gast</span></button>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="info-right-block"><div>Vul hier je gegevens in om door te gaan met jouw bestelling.</div></div>
+                </fieldset>
+            </form>
+
+            <fieldset class="fieldset animate-area is-not-loggedIn">
+                <div class="field field-select-billing">
+                    <label class="label"><span>Factuuradres</span></label>
+                    <div class="control"></div>
+                </div>
+                <div class="billing-address-form">
+                    <form data-hasrequired="* Verplichte velden">
+                        <fieldset id="billing-new-address-form" class="fieldset address" data-form="billing-new-address">
+                            <div class="field fieldset field-row">
+                                <div class="field required-custom fl-label" name="billingAddressshared.firstname">
+                                    <label class="label" for="VY0XMES"><span>Voornaam</span></label>
+                                    <div class="control"><input class="input-text" type="text" name="firstname" aria-invalid="false" id="VY0XMES" autocomplete="off"></div>
+                                </div>
+                                <div class="field required-custom fl-label" name="billingAddressshared.lastname">
+                                    <label class="label" for="QDUJ3MT"><span>Achternaam</span></label>
+                                    <div class="control"><input class="input-text" type="text" name="lastname" aria-invalid="false" id="QDUJ3MT"></div>
+                                </div>
+                            </div>
+                            <div class="field billingAddressshared-country_id _required required fl-label" name="billingAddressshared.country_id">
+                                <label class="label" for="F88B62C"><span>Land</span></label>
+                                <div class="control"><select class="select" name="country_id" id="F88B62C" aria-required="true" aria-invalid="false"><option data-title="Nederland" value="NL">Nederland</option></select></div>
+                            </div>
+                            <div id="experius-postcode-fieldset" class="fieldset experius_postcode_fieldset field admin__control-fields enabled">
+                                <strong>Full in your shipping address below:</strong>
+                                <div class="field required-custom fl-label" name="billingAddressshared.experius_postcode_postcode">
+                                    <label class="label" for="IMEKJYY"><span>Postcode</span></label>
+                                    <div class="control"><input class="input-text" type="tel" autocomplete="nope" name="experius_postcode_postcode" aria-invalid="false" id="IMEKJYY"></div>
+                                </div>
+                                <div class="field required-custom fl-label" name="billingAddressshared.experius_postcode_housenumber">
+                                    <label class="label" for="L1XXIK3"><span>Huisnr.</span></label>
+                                    <div class="control"><input class="input-text" type="text" autocomplete="nope" name="experius_postcode_housenumber" aria-invalid="false" id="L1XXIK3"></div>
+                                </div>
+                                <div class="field fl-label" name="billingAddressshared.experius_postcode_housenumber_addition">
+                                    <label class="label" for="NVWCMY1"><span>Toevoeging</span></label>
+                                    <div class="control"><select class="select" name="experius_postcode_housenumber_addition" id="NVWCMY1" aria-invalid="false"><option data-title="-" value="">-</option></select></div>
+                                </div>
+                                <div class="loading-mask" style="display: none;"></div>
+                            </div>
+                            <div class="field required-custom billingAddressshared-postcode _required required _disabled fl-label" name="billingAddressshared.postcode" style="display: none;">
+                                <label class="label" for="SDXRNU6"><span>Postcode</span></label>
+                                <div class="control"><input class="input-text" type="tel" autocomplete="nope" name="postcode" aria-required="true" aria-invalid="false" id="SDXRNU6" disabled="true"></div>
+                            </div>
+                            <div class="field-row field fieldset street billingAddressshared-street admin__control-fields enabled experius-postcode-enabled">
+                                <div class="field required-custom _disabled fl-label" name="billingAddressshared.street.0">
+                                    <label class="label" for="MA5TA1S"><span>Adres</span></label>
+                                    <div class="control"><input class="input-text" type="text" name="street[0]" aria-invalid="false" id="MA5TA1S" disabled="true"></div>
+                                </div>
+                            </div>
+                            <div class="field required-custom billingAddressshared-city _disabled fl-label" name="billingAddressshared.city">
+                                <label class="label" for="DRR00L2"><span>Plaats</span></label>
+                                <div class="control"><input class="input-text" type="text" name="city" aria-invalid="false" id="DRR00L2" disabled="true"></div>
+                            </div>
+                            <div class="field billingAddressshared-region_id fl-label" name="billingAddressshared.region_id" style="display: none;">
+                                <label class="label" for="KU5O4RA"><span>Provincie</span></label>
+                                <div class="control"><select class="select" name="region_id" id="KU5O4RA" aria-invalid="false"></select></div>
+                            </div>
+                            <div class="field fl-label" name="billingAddressshared.company">
+                                <div class="field"><span class="company-placeholder">Bedrijfsnaam toevoegen?</span></div>
+                                <div class="control"></div>
+                            </div>
+                            <div class="field fl-label" name="billingAddressshared.vat_id" style="display: none;">
+                                <label class="label" for="XNVMXA7"><span>BTW nummer</span></label>
+                                <div class="control"><input class="input-text" type="text" name="vat_id" aria-invalid="false" id="XNVMXA7"></div>
+                            </div>
+                            <div class="field required-custom fl-label" name="billingAddressshared.telephone">
+                                <label class="label" for="EL5STFB"><span>Telefoonnummer</span></label>
+                                <div class="control _with-tooltip">
+                                    <input class="input-text" type="tel" name="telephone" aria-invalid="false" id="EL5STFB">
+                                    <div class="field-tooltip toggle">
+                                        <span class="label" id="tooltip-EL5STFB"><span>Tooltip</span></span>
+                                        <div class="field-tooltip-content" data-target="dropdown" aria-hidden="true">Voor vragen over de aflevering.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </form>
+                </div>
+                <div class="different-shipping-address field choice">
+                    <input type="checkbox" name="billing-address-same-as-shipping" id="billing-address-same-as-shipping-shared">
+                    <label class="label" for="billing-address-same-as-shipping-shared"><span>Ik wil een ander verzendadres gebruiken.</span></label>
+                </div>
+                <div class="actions-toolbar">
+                    <div class="primary">
+                        <button class="action primary to-shipping-method" type="button"><span>Naar verzendmethode</span></button>
+                    </div>
+                </div>
+            </fieldset>
+        </li>
+
+        <li id="shipping" class="checkout-shipping-address" style="display: none;">
+            <div class="step-title" data-role="title">Bezorgadres</div>
+            <div id="checkout-step-shipping" class="step-content" data-role="content">
+                <form class="form form-shipping-address" id="co-shipping-form" data-hasrequired="* Verplichte velden">
+                    <div id="shipping-new-address-form" class="fieldset address">
+                        <div class="field _required required fl-label" name="shippingAddress.firstname">
+                            <label class="label" for="SPL4G5R"><span>Voornaam</span></label>
+                            <div class="control"><input class="input-text" type="text" name="firstname" aria-required="true" aria-invalid="false" id="SPL4G5R"></div>
+                        </div>
+                        <div class="field _required required fl-label" name="shippingAddress.lastname">
+                            <label class="label" for="GIMLJ2U"><span>Achternaam</span></label>
+                            <div class="control"><input class="input-text" type="text" name="lastname" aria-required="true" aria-invalid="false" id="GIMLJ2U"></div>
+                        </div>
+                        <div class="field required-custom fl-label" name="shippingAddress.experius_postcode_postcode">
+                            <label class="label" for="K1BQ9DH"><span>Postcode</span></label>
+                            <div class="control"><input class="input-text" type="tel" autocomplete="nope" name="experius_postcode_postcode" aria-invalid="false" id="K1BQ9DH"></div>
+                        </div>
+                        <div class="field required-custom fl-label" name="shippingAddress.experius_postcode_housenumber">
+                            <label class="label" for="PH4SJ9D"><span>Huisnr.</span></label>
+                            <div class="control"><input class="input-text" type="text" autocomplete="nope" name="experius_postcode_housenumber" aria-invalid="false" id="PH4SJ9D"></div>
+                        </div>
+                        <div class="field shippingAddress-city _required required _disabled fl-label" name="shippingAddress.city">
+                            <label class="label" for="DCYO59G"><span>Plaats</span></label>
+                            <div class="control"><input class="input-text" type="text" name="city" aria-required="true" aria-invalid="false" id="DCYO59G" disabled="true"></div>
+                        </div>
+                        <div class="field _required required fl-label" name="shippingAddress.telephone">
+                            <label class="label" for="FQJGBWV"><span>Telefoonnummer</span></label>
+                            <div class="control"><input class="input-text" type="tel" name="telephone" aria-required="true" aria-invalid="false" id="FQJGBWV"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </li>
+
+        <li id="payment" role="presentation" class="checkout-payment-method" style="display: none;">
+            <form class="form form-discount" id="discount-form">
+                <input class="input-text" type="text" id="discount-code" name="discount_code" placeholder="Voer kortingscode in">
+                <button class="amcoupons-apply action primary" type="submit"><span>Korting doorvoeren</span></button>
+            </form>
+        </li>
+    </ol>
+</body>
+</html>
