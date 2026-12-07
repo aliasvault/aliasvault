@@ -5,7 +5,7 @@ import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
-import { confirmAutofillInWindow } from '@/entrypoints/background/AutofillLoginHandler';
+import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
 import { type FrameSender, secureFrameUrl } from '@/entrypoints/background/FrameSender';
 import { createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 
@@ -101,25 +101,27 @@ export async function handleGetIdentityFill(message: { itemId: string; manifestI
       return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
     }
 
+    let confirmedByUser = false;
     if (message.confirm === true || isCrossOriginFrame(sender, frameUrl)) {
-      const answer = await confirmAutofillInWindow({
+      const answer = await askAutofillSafetyCheck({
+        itemType: item.ItemType,
         itemName: item.Name ?? '',
         itemDetails: getItemSubtitle(item),
         itemUrls: [],
         logoSrc: itemLogoSrc(item) ?? undefined,
         pageHost: frameUrl.hostname,
         matchesPage: true,
-        isIdentity: true,
       }, sender.tabId);
 
       // The vault may have been locked while the window was open.
       if (answer === 'cancel' || !await handleGetEncryptionKey()) {
         return { success: false, cancelled: true };
       }
+      confirmedByUser = true;
     }
 
     void handleRecordItemUsage({ itemId: item.Id, manifestId: item.ManifestId, action: 'autofill' });
-    return { success: true, identity: await toIdentityFillData(item) };
+    return { success: true, identity: await toIdentityFillData(item), confirmedByUser };
   } catch (error) {
     logFailure('Error getting identity fill data', error);
     return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };

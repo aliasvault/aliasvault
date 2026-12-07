@@ -7,8 +7,9 @@ import '@/platform/ClientServices';
 import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
 import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt } from '@/entrypoints/background/AutofillCardHandler';
 import { handleGetIdentityFill, handleGetIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
-import { handleGenerateTotpCode, handleGetAutofillConfirmation, handleGetAutofillCredential, handleGetFilteredItems, handleGetItemsWithTotp, handleGetSearchItems, handleGetTotpCodes, handleResolveAutofillConfirmation, handleSearchItemsWithTotp, type AutofillSender } from '@/entrypoints/background/AutofillLoginHandler';
+import { handleGenerateTotpCode, handleGetAutofillCredential, handleGetFilteredItems, handleGetItemsWithTotp, handleGetSearchItems, handleGetTotpCodes, handleSearchItemsWithTotp, type AutofillSender } from '@/entrypoints/background/AutofillLoginHandler';
 import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
+import { handleGetAutofillSafetyCheck, handleResolveAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
 import { handleResetAutoLockTimer, handlePopupHeartbeat, handleSetAutoLockTimeout, initializeAutoLockAlarm, handleAutoLockAlarm } from '@/entrypoints/background/AutolockTimeoutHandler';
 import { handleClipboardCopied, handleSetClipboardClearTimeout, handleGetClipboardCountdownState } from '@/entrypoints/background/ClipboardClearHandler';
 import { handleDisableAutofillForSite, handleDismissVaultLockedPopup, handleGetContentSettings, handleGetLanguage, restrictContentScriptStorage } from '@/entrypoints/background/ContentSettingsHandler';
@@ -382,8 +383,10 @@ export default defineBackground({
 
     // Fill data for the one item picked in the in-page popup; records the pick (recently selected, usage)
     onMessage('AUTOFILL_LOGIN_GET_CREDENTIAL', ({ data, sender }) => handleGetAutofillCredential(data, getAutofillSender(sender)));
-    onExtensionPageMessage('AUTOFILL_LOGIN_GET_CONFIRMATION', ({ data }) => handleGetAutofillConfirmation(data));
-    onExtensionPageMessage('AUTOFILL_LOGIN_RESOLVE_CONFIRMATION', ({ data }) => handleResolveAutofillConfirmation(data));
+
+    // Safety check window: asks the user to confirm a login, 2FA code or identity fill the extension cannot verify on its own
+    onExtensionPageMessage('AUTOFILL_GET_SAFETY_CHECK', ({ data }) => handleGetAutofillSafetyCheck(data));
+    onExtensionPageMessage('AUTOFILL_RESOLVE_SAFETY_CHECK', ({ data }) => handleResolveAutofillSafetyCheck(data));
 
     // Card autofill: the page asks, the user picks the card in an extension window
     onMessage('AUTOFILL_CARD_REQUEST', ({ sender }) => handleRequestCardFill(getFrameSender(sender)));

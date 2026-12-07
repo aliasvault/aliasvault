@@ -19,7 +19,7 @@ import type { SharingActionResponse } from '@/entrypoints/background/VaultMessag
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
-import type { AutofillConfirmAnswer, AutofillConfirmation } from '@/utils/types/messaging/AutofillConfirmation';
+import type { AutofillSafetyCheckAnswer, AutofillSafetyCheckPrompt } from '@/utils/types/messaging/AutofillSafetyCheck';
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { CardFillPrompt, CardFillResponse } from '@/utils/types/messaging/CardFill';
@@ -78,13 +78,12 @@ export interface IExtensionMessageProtocol {
   AUTOFILL_CARD_GET_PROMPT(data: { requestId: string }): CardFillPrompt | null;
   AUTOFILL_CARD_REQUEST(): CardFillResponse;
   AUTOFILL_CARD_RESOLVE_PROMPT(data: { requestId: string; item: ItemRef | null }): BoolResponse;
+  AUTOFILL_GET_SAFETY_CHECK(data: { requestId: string }): AutofillSafetyCheckPrompt | null;
   AUTOFILL_IDENTITY_GET_FILL(data: { itemId: string; manifestId: string; confirm?: boolean }): IdentityFillResponse;
   AUTOFILL_IDENTITY_GET_ITEMS(): ItemsResponse;
   AUTOFILL_LOGIN_CREATED_ITEM(data: { item: ItemRef; elementIdentifier?: string }): BoolResponse;
-  AUTOFILL_LOGIN_GET_CONFIRMATION(data: { requestId: string }): AutofillConfirmation | null;
-  AUTOFILL_LOGIN_GET_CREDENTIAL(data: { itemId: string; manifestId: string; confirm?: boolean }): { success: boolean; credential?: Credential; error?: string; cancelled?: boolean };
+  AUTOFILL_LOGIN_GET_CREDENTIAL(data: { itemId: string; manifestId: string; confirm?: boolean }): { success: boolean; credential?: Credential; confirmedByUser?: boolean; error?: string; cancelled?: boolean };
   AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean; onlyItemsWithAliasName?: boolean }): ItemsResponse;
-  AUTOFILL_LOGIN_RESOLVE_CONFIRMATION(data: { requestId: string; answer: AutofillConfirmAnswer }): BoolResponse;
   AUTOFILL_LOGIN_SEARCH_ITEMS(data: { searchTerm: string }): ItemsResponse;
   AUTOFILL_OPEN_POPUP(data: { elementIdentifier: string; popupType?: string }): BoolResponse;
   AUTOFILL_PASSKEY_CREATE(data: any): any;
@@ -95,6 +94,7 @@ export interface IExtensionMessageProtocol {
   AUTOFILL_PASSKEY_GET_REQUEST(data: any): PendingPasskeyRequest | null;
   AUTOFILL_PASSKEY_GET_SETTINGS(data: any): WebAuthnSettingsResponse;
   AUTOFILL_PASSKEY_POPUP_RESPONSE(data: any): { success: boolean };
+  AUTOFILL_RESOLVE_SAFETY_CHECK(data: { requestId: string; answer: AutofillSafetyCheckAnswer }): BoolResponse;
   AUTOFILL_TOTP_GENERATE_CODE(data: { itemId: string; manifestId: string; autofill?: boolean; confirm?: boolean }): { success: boolean; code?: string; error?: string; cancelled?: boolean };
   AUTOFILL_TOTP_GET_CODES(data: { items: ItemRef[] }): { success: boolean; codes?: Record<string, TotpCodePreview>; error?: string };
   AUTOFILL_TOTP_GET_ITEMS(data: { pageTitle: string; matchingMode?: string }): ItemsResponse;

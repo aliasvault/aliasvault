@@ -18,9 +18,9 @@ import ServerSettings from '@/entrypoints/popup/pages/auth/ServerSettings';
 import Unlock from '@/entrypoints/popup/pages/auth/Unlock';
 import Upgrade from '@/entrypoints/popup/pages/auth/Upgrade';
 import AutofillCard from '@/entrypoints/popup/pages/autofill/AutofillCard';
-import AutofillLoginConfirm from '@/entrypoints/popup/pages/autofill/AutofillLoginConfirm';
 import AutofillPasskeyAuthenticate from '@/entrypoints/popup/pages/autofill/AutofillPasskeyAuthenticate';
 import AutofillPasskeyCreate from '@/entrypoints/popup/pages/autofill/AutofillPasskeyCreate';
+import AutofillSafetyCheck from '@/entrypoints/popup/pages/autofill/AutofillSafetyCheck';
 import EmailDetails from '@/entrypoints/popup/pages/emails/EmailDetails';
 import EmailsList from '@/entrypoints/popup/pages/emails/EmailsList';
 import Index from '@/entrypoints/popup/pages/Index';
@@ -214,7 +214,7 @@ const App: React.FC = () => {
     { path: '/items/:manifestId/:id/edit', element: <ItemAddEdit />, showBackButton: true },
     { path: '/items/:manifestId/:id/merge', element: <ItemMerge />, showBackButton: true },
     { path: '/items/:manifestId/:id', element: <ItemDetails />, showBackButton: true },
-    { path: '/autofill/login-confirm', element: <AutofillLoginConfirm />, layout: LayoutType.DEDICATED_WINDOW },
+    { path: '/autofill/safety-check', element: <AutofillSafetyCheck />, layout: LayoutType.DEDICATED_WINDOW },
     { path: '/autofill/card', element: <AutofillCard />, layout: LayoutType.DEDICATED_WINDOW },
     { path: '/autofill/passkey-create', element: <AutofillPasskeyCreate />, layout: LayoutType.DEDICATED_WINDOW },
     { path: '/autofill/passkey-authenticate', element: <AutofillPasskeyAuthenticate />, layout: LayoutType.DEDICATED_WINDOW },

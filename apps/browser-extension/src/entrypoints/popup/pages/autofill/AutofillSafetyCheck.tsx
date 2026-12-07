@@ -1,3 +1,4 @@
+import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { useClickGuard } from '@/entrypoints/popup/hooks/useClickGuard';
 import { BOLD_MARK, withBoldValue } from '@/entrypoints/popup/utils/BoldValue';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
-import type { AutofillConfirmAnswer, AutofillConfirmation } from '@/utils/types/messaging/AutofillConfirmation';
+import type { AutofillSafetyCheckAnswer, AutofillSafetyCheckPrompt } from '@/utils/types/messaging/AutofillSafetyCheck';
 
 /**
  * The host of a saved URL, or '' when it does not parse; a URL saved without a scheme is read as https.
@@ -23,22 +24,22 @@ function toHost(url: string): string {
 }
 
 /**
- * Asks whether to fill an item into a page, in a window the page cannot cover or click through. For an item of another website it
- * also offers to add the page URL to the item, like the mobile autofill does.
+ * The safety check before an autofill the extension cannot be sure the user asked for, in a window the page cannot cover or
+ * click through. For an item of another website it also offers to add the page URL to the item, like the mobile autofill does.
  */
-const AutofillLoginConfirm: React.FC = () => {
+const AutofillSafetyCheck: React.FC = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const { setIsInitialLoading } = useLoading();
-  const [confirmation, setConfirmation] = useState<AutofillConfirmation | null>(null);
+  const [prompt, setPrompt] = useState<AutofillSafetyCheckPrompt | null>(null);
   const [loaded, setLoaded] = useState(false);
   const guard = useClickGuard();
   const requestId = new URLSearchParams(location.search).get('requestId') ?? '';
 
   useEffect(() => {
-    sendMessage('AUTOFILL_LOGIN_GET_CONFIRMATION', { requestId })
-      .then(setConfirmation)
-      .catch(() => setConfirmation(null))
+    sendMessage('AUTOFILL_GET_SAFETY_CHECK', { requestId })
+      .then(setPrompt)
+      .catch(() => setPrompt(null))
       .finally(() => {
         setLoaded(true);
         setIsInitialLoading(false);
@@ -48,8 +49,8 @@ const AutofillLoginConfirm: React.FC = () => {
   /**
    * Send the answer to the background, which fills or not and closes this window.
    */
-  const answer = (value: AutofillConfirmAnswer): void => {
-    sendMessage('AUTOFILL_LOGIN_RESOLVE_CONFIRMATION', { requestId, answer: value })
+  const answer = (value: AutofillSafetyCheckAnswer): void => {
+    sendMessage('AUTOFILL_RESOLVE_SAFETY_CHECK', { requestId, answer: value })
       .then((response) => {
         if (!response.success) {
           // The request is gone (answered elsewhere, or the background restarted): nothing left to decide.
@@ -63,7 +64,7 @@ const AutofillLoginConfirm: React.FC = () => {
     return null;
   }
 
-  if (!confirmation) {
+  if (!prompt) {
     return (
       <div className="space-y-6">
         <p className="text-sm text-gray-600 dark:text-gray-400 text-center">{t('common.errors.unknownErrorTryAgain')}</p>
@@ -72,8 +73,13 @@ const AutofillLoginConfirm: React.FC = () => {
     );
   }
 
-  const mismatch = !confirmation.matchesPage;
-  const savedForHosts = [...new Set(confirmation.itemUrls.map(toHost).filter((host) => host !== ''))];
+  const mismatch = !prompt.matchesPage;
+  const savedForHosts = [...new Set(prompt.itemUrls.map(toHost).filter((host) => host !== ''))];
+
+  // An identity has its own wording; every other type fills a login form.
+  const isIdentity = prompt.itemType === ItemTypes.Identity;
+  const fillOnText = withBoldValue(t(isIdentity ? 'content.autofillConfirm.fillIdentityOn' : 'content.autofillConfirm.fillOn', { host: BOLD_MARK }), prompt.pageHost);
+  const warningText = t(isIdentity ? 'content.cardFill.warning' : 'content.autofillConfirm.description');
 
   return (
     <div className="space-y-6">
@@ -81,9 +87,9 @@ const AutofillLoginConfirm: React.FC = () => {
         <h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">{t('content.autofillConfirm.title')}</h1>
         <p className="text-sm text-gray-600 dark:text-gray-400 break-words">
           {mismatch ? (
-            withBoldValue(t('native.linkUrlPromptMessage', { url: BOLD_MARK, name: confirmation.itemName }), confirmation.pageHost)
+            withBoldValue(t('native.linkUrlPromptMessage', { url: BOLD_MARK, name: prompt.itemName }), prompt.pageHost)
           ) : (
-            <>{withBoldValue(t('content.autofillConfirm.fillOn', { host: BOLD_MARK }), confirmation.pageHost)} {t('content.autofillConfirm.description')}</>
+            <>{fillOnText} {warningText}</>
           )}
         </p>
       </div>
@@ -91,10 +97,10 @@ const AutofillLoginConfirm: React.FC = () => {
       <div>
         <div className="p-3 rounded-lg border border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-800">
           <div className="flex items-center gap-3">
-            {confirmation.logoSrc && <img src={confirmation.logoSrc} alt="" className="w-8 h-8 flex-shrink-0 rounded-[17%]" />}
+            {prompt.logoSrc && <img src={prompt.logoSrc} alt="" className="w-8 h-8 flex-shrink-0 rounded-[17%]" />}
             <div className="min-w-0">
-              <div className="font-medium text-gray-900 dark:text-white text-sm truncate">{confirmation.itemName}</div>
-              {confirmation.itemDetails && <div className="text-xs text-gray-600 dark:text-gray-400 truncate">{confirmation.itemDetails}</div>}
+              <div className="font-medium text-gray-900 dark:text-white text-sm truncate">{prompt.itemName}</div>
+              {prompt.itemDetails && <div className="text-xs text-gray-600 dark:text-gray-400 truncate">{prompt.itemDetails}</div>}
             </div>
           </div>
           {savedForHosts.length > 0 && (
@@ -112,7 +118,7 @@ const AutofillLoginConfirm: React.FC = () => {
           <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center">
             <Icon name="globe-alt" className={`w-6 h-6 ${mismatch ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}`} />
           </div>
-          <div className="font-medium text-gray-900 dark:text-white text-sm break-all">{confirmation.pageHost}</div>
+          <div className="font-medium text-gray-900 dark:text-white text-sm break-all">{prompt.pageHost}</div>
         </div>
       </div>
 
@@ -131,4 +137,4 @@ const AutofillLoginConfirm: React.FC = () => {
   );
 };
 
-export default AutofillLoginConfirm;
+export default AutofillSafetyCheck;
