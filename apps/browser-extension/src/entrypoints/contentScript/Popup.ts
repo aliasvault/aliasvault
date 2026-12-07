@@ -351,7 +351,7 @@ async function createIdentityAutofillPopup(input: HTMLInputElement, identities: 
   const hideFor1HourText = await t('content.hideFor1Hour');
   const hidePermanentlyText = await t('content.hidePermanently');
   const aliasText = await t('common.alias');
-  const identityText = await t('common.identity');
+  const identityText = await t('itemTypes.identity.title');
 
   if (isAnchorGone(input)) {
     removeExistingPopup(rootContainer);
