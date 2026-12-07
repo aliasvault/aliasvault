@@ -56,10 +56,10 @@ describe('LoginFormDetector passwordless authentication detection', () => {
       expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
     });
 
-    it('should NOT detect full name field as autofill triggerable (not a username/email/password field)', () => {
+    it('should detect the full name field as a login field, which an alias fills', () => {
       const detector = createFormDetector(htmlFile, 'form-group--1');
-      // Full name is not an autofill triggerable field (only username, email, password, and totp are)
-      expect(detector.getDetectedFieldType()).toBeNull();
+      expect(detector.getDetectedFieldType()).toBe(DetectedFieldType.Login);
+      expect(detector.getClickedField()).toBe('fullNameField');
     });
 
     it('should get form fields correctly', () => {

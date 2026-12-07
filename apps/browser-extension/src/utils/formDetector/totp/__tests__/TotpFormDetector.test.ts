@@ -4,7 +4,7 @@ import { join } from 'path';
 import { JSDOM } from 'jsdom';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
+import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
 import { findSplitTotpInputs } from '@/utils/formDetector/totp/SplitTotpInputs';
@@ -98,8 +98,8 @@ describe('TotpFormDetector tests', () => {
       const totpInput = document.getElementById('idTxtBx_SAOTCC_OTC') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      const detectedType = detectFieldType(document, totpInput);
-      expect(detectedType).toBe(DetectedFieldType.Totp);
+      const detectedTypes = detectFieldTypes(document, totpInput);
+      expect(detectedTypes).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should find the TOTP field when searching from form', () => {
@@ -130,8 +130,8 @@ describe('TotpFormDetector tests', () => {
       const totpInput = document.getElementById('code') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      const detectedType = detectFieldType(document, totpInput);
-      expect(detectedType).toBe(DetectedFieldType.Totp);
+      const detectedTypes = detectFieldTypes(document, totpInput);
+      expect(detectedTypes).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should find the TOTP field when searching from form', () => {
@@ -156,8 +156,8 @@ describe('TotpFormDetector tests', () => {
       const totpInput = document.getElementById('key') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      const detectedType = detectFieldType(document, totpInput);
-      expect(detectedType).toBe(DetectedFieldType.Totp);
+      const detectedTypes = detectFieldTypes(document, totpInput);
+      expect(detectedTypes).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should find the TOTP field when searching from form', () => {
@@ -187,16 +187,16 @@ describe('TotpFormDetector tests', () => {
       const totpInput = document.getElementById('totp') as HTMLInputElement;
       expect(totpInput).toBeTruthy();
 
-      const detectedType = detectFieldType(document, totpInput);
-      expect(detectedType).toBe(DetectedFieldType.Totp);
+      const detectedTypes = detectFieldTypes(document, totpInput);
+      expect(detectedTypes).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should still detect the username field in the same form as a login field', () => {
       const usernameInput = document.getElementById('username') as HTMLInputElement;
       expect(usernameInput).toBeTruthy();
 
-      const detectedType = detectFieldType(document, usernameInput);
-      expect(detectedType).toBe(DetectedFieldType.Login);
+      const detectedTypes = detectFieldTypes(document, usernameInput);
+      expect(detectedTypes).toEqual([DetectedFieldType.Login]);
     });
 
     it('should recognize the form as a login form', () => {
@@ -218,7 +218,7 @@ describe('TotpFormDetector tests', () => {
     it('should detect every box as TOTP, not only the first', () => {
       for (let i = 1; i <= 6; i++) {
         const box = document.getElementById(`pincode-${i}`) as HTMLInputElement;
-        expect(detectFieldType(document, box)).toBe(DetectedFieldType.Totp);
+        expect(detectFieldTypes(document, box)).toEqual([DetectedFieldType.Totp]);
       }
     });
 
@@ -253,12 +253,12 @@ describe('TotpFormDetector tests', () => {
 
     it('should detect the password field as a login field even though its id contains "totp"', () => {
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
-      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Login);
+      expect(detectFieldTypes(document, passwordInput)).toEqual([DetectedFieldType.Login]);
     });
 
     it('should detect the code field as TOTP', () => {
       const totpInput = document.getElementById(totpId) as HTMLInputElement;
-      expect(detectFieldType(document, totpInput)).toBe(DetectedFieldType.Totp);
+      expect(detectFieldTypes(document, totpInput)).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should keep both detections after the original autocomplete moved to data-av-autocomplete', () => {
@@ -269,8 +269,8 @@ describe('TotpFormDetector tests', () => {
 
       const passwordInput = document.getElementById(passwordId) as HTMLInputElement;
       const totpInput = document.getElementById(totpId) as HTMLInputElement;
-      expect(detectFieldType(document, passwordInput)).toBe(DetectedFieldType.Login);
-      expect(detectFieldType(document, totpInput)).toBe(DetectedFieldType.Totp);
+      expect(detectFieldTypes(document, passwordInput)).toEqual([DetectedFieldType.Login]);
+      expect(detectFieldTypes(document, totpInput)).toEqual([DetectedFieldType.Totp]);
     });
 
     it('should find both fields when searching from the form', () => {

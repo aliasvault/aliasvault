@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
+import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { TotpFormDetector } from '@/utils/formDetector/totp/TotpFormDetector';
 
@@ -417,7 +417,7 @@ describe('LoginFormDetector English tests', () => {
 
       const otpInput = document.getElementById('otp');
 
-      expect(detectFieldType(document, otpInput as HTMLElement)).toBe(DetectedFieldType.Totp);
+      expect(detectFieldTypes(document, otpInput as HTMLElement)).toEqual([DetectedFieldType.Totp]);
     });
   });
 
@@ -508,7 +508,7 @@ describe('LoginFormDetector English tests', () => {
       const form = new LoginFormDetector(document, passwordInput as HTMLElement).getForm();
 
       expect(form?.passwordField?.id).toBe('input84');
-      expect(detectFieldType(document, passwordInput as HTMLElement)).toBe(DetectedFieldType.Login);
+      expect(detectFieldTypes(document, passwordInput as HTMLElement)).toEqual([DetectedFieldType.Login]);
     });
   });
 

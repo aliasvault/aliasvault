@@ -35,6 +35,9 @@ export abstract class FormDetector<TFields extends FormFields> {
   /** Words that mark a field as one that must never be filled, such as a search box (see {@link matchesExclusionPatterns}). */
   protected readonly exclusionPatterns: string[] = CombinedFieldExclusionPatterns;
 
+  /** The fields of the form that hold a person's email or name, which another form type may fill too. */
+  protected readonly sharedFields: readonly string[] = [];
+
   /**
    * Constructor.
    */
@@ -77,24 +80,44 @@ export abstract class FormDetector<TFields extends FormFields> {
   public abstract getForm(): TFields | null;
 
   /**
-   * This detector's field type when the clicked element is a field it fills, else null. A type stored on the field by an
-   * earlier detection is used as-is.
+   * This detector's field type when the clicked element is a field it fills, else null. The types stored on the field by an
+   * earlier detection are used as-is.
    */
   public getDetectedFieldType(): DetectedFieldType | null {
     if (!this.clickedElement) {
       return null;
     }
 
-    const storedFieldType = this.getStoredFieldType();
-    if (storedFieldType) {
-      if (storedFieldType !== this.fieldType) {
+    const storedFieldTypes = this.getStoredFieldTypes();
+    if (storedFieldTypes.length > 0) {
+      if (!storedFieldTypes.includes(this.fieldType)) {
         return null;
       }
-      devLog('[FormDetector] getDetectedFieldType:', storedFieldType, '(stored data-av-field-type)');
+      devLog('[FormDetector] getDetectedFieldType:', this.fieldType, '(stored data-av-field-type)');
       return this.fieldType;
     }
 
     return this.claimsClickedField() ? this.fieldType : null;
+  }
+
+  /**
+   * The field of the form the clicked element is, such as `emailField`, or null when it is none of them.
+   */
+  public getClickedField(): string | null {
+    const clickedElements = this.getClickedElements();
+    const clicked = Object.entries(this.getForm() ?? {}).find(([, field]) => clickedElements.includes(field as HTMLElement));
+    return clicked ? clicked[0] : null;
+  }
+
+  /**
+   * Whether the clicked field is one of {@link sharedFields}. A field that is not shared belongs to the first form type that claims it.
+   */
+  public isSharedField(): boolean {
+    if (this.sharedFields.length === 0) {
+      return false;
+    }
+    const clickedField = this.getClickedField();
+    return this.sharedFields.some(name => name === clickedField);
   }
 
   /**
@@ -134,19 +157,20 @@ export abstract class FormDetector<TFields extends FormFields> {
   }
 
   /**
-   * The field type stored on the clicked field (or the input it wraps) by an earlier detection, if any.
+   * The field types stored on the clicked field (or the input it wraps) by an earlier detection, as a space-separated list.
    */
-  private getStoredFieldType(): DetectedFieldType | null {
+  private getStoredFieldTypes(): DetectedFieldType[] {
     if (!this.clickedElement) {
-      return null;
+      return [];
     }
+    const knownTypes: string[] = Object.values(DetectedFieldType);
     for (const element of [this.clickedElement, this.getActualInputElement(this.clickedElement)]) {
-      const stored = element.getAttribute('data-av-field-type');
-      if (stored && Object.values(DetectedFieldType).includes(stored as DetectedFieldType)) {
-        return stored as DetectedFieldType;
+      const stored = (element.getAttribute('data-av-field-type') ?? '').split(' ').filter(type => knownTypes.includes(type)) as DetectedFieldType[];
+      if (stored.length > 0) {
+        return stored;
       }
     }
-    return null;
+    return [];
   }
 
   /**

@@ -3,11 +3,12 @@
  */
 
 import { setPlatform } from '@aliasvault/client/platform';
+import { ItemTypes } from '@aliasvault/models/vault';
 
 import { CONDITIONAL_PASSKEYS_UPDATED_EVENT, hasPendingConditionalRequest, refreshConditionalPasskeyOptions } from '@/entrypoints/contentScript/ConditionalPasskey';
 import { fillApprovedCard, fillCard, fillIdentity, fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
 import { initializeLoginCapture } from '@/entrypoints/contentScript/LoginCapture';
-import { consumeUnlockResume, getLastAutofillInput, openIdentityAutofillPopup, openLoginAutofillPopup, openTotpAutofillPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
+import { consumeUnlockResume, getLastAutofillInput, openListAutofillPopup, openTotpAutofillPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
 import contentStyles from '@/entrypoints/contentScript/style.css?inline';
 import { initializeWebAuthnInterceptor } from '@/entrypoints/contentScript/WebAuthnInterceptor';
 
@@ -15,10 +16,10 @@ import { isAvAutofillAllowed, isAvSuppressSave } from '@/utils/autofill/Autofill
 import { DEFAULT_POPUP_TYPE, isPopupType, popupTypeForFieldType, POPUP_TYPES, type PopupType } from '@/utils/autofill/PopupTypes';
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { logFailure } from '@/utils/Diagnostics';
-import { detectFieldType } from '@/utils/formDetector/FieldTypeDetection';
-import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { detectFieldTypes } from '@/utils/formDetector/FieldTypeDetection';
 import { onMessage, sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import { ExtensionUiHosts, getDeepActiveElement, getDeepElementById, getDeepEventTarget } from '@/utils/ShadowDom';
+import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
 
 import { t } from '@/i18n/StandaloneI18n';
 import { extensionPlatform } from '@/platform/ExtensionPlatform';
@@ -48,8 +49,10 @@ async function pageHasMatchingItems(message: 'AUTOFILL_LOGIN_GET_FILTERED_ITEMS'
  * Add a new entry here when adding a new popup type to {@link POPUP_TYPES}.
  */
 const POPUP_RUNTIME: Record<PopupType, {
-  open: (input: HTMLInputElement, container: HTMLElement) => void;
-  enabled: () => Promise<boolean>;
+  /** Opens the popup for the field. The login and identity popup types share one popup, with a tab for each of `popupTypes`. */
+  open: (input: HTMLInputElement, container: HTMLElement, popupTypes: PopupType[]) => void;
+  /** Whether the user has this popup type turned on. */
+  enabled: (settings: ContentSettings) => boolean;
   /** Whether focusing the field opens the popup; otherwise focus only shows the icon, and the popup opens when the user asks for it. */
   openOnFocus: boolean;
   /**
@@ -61,17 +64,18 @@ const POPUP_RUNTIME: Record<PopupType, {
   unlocksInWindow?: boolean;
 }> = {
   credentials: {
-    open: openLoginAutofillPopup,
-    /** Resolves true when the user has the credential autofill popup enabled. */
-    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).credentialPopupEnabled,
+    open: openListAutofillPopup,
+    /** Whether the user has the credential autofill popup enabled. */
+    enabled: (settings) => settings.credentialPopupEnabled,
     openOnFocus: true,
     /** Resolves true when a saved login matches this page. */
     hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_LOGIN_GET_FILTERED_ITEMS'),
   },
   totp: {
-    open: openTotpAutofillPopup,
-    /** Resolves true when the user has the TOTP autofill popup enabled. */
-    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).totpPopupEnabled,
+    /** Opens the 2FA code popup. */
+    open: (input, container) => openTotpAutofillPopup(input, container),
+    /** Whether the user has the TOTP autofill popup enabled. */
+    enabled: (settings) => settings.totpPopupEnabled,
     openOnFocus: true,
     /** Resolves true when a saved login with a 2FA code matches this page. */
     hasMatchingItems: () => pageHasMatchingItems('AUTOFILL_TOTP_GET_ITEMS'),
@@ -79,18 +83,36 @@ const POPUP_RUNTIME: Record<PopupType, {
   card: {
     /** Opens the card picker window. */
     open: (input) => void fillCard(input),
-    /** Resolves true when the user has credit card autofill enabled. */
-    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).cardPopupEnabled,
+    /** Whether the user has credit card autofill enabled. */
+    enabled: (settings) => settings.cardPopupEnabled,
     openOnFocus: false,
     unlocksInWindow: true,
   },
   identity: {
-    open: openIdentityAutofillPopup,
-    /** Resolves true when the user has identity autofill enabled. */
-    enabled: async () => (await sendMessage('CONTENT_GET_SETTINGS')).identityPopupEnabled,
+    open: openListAutofillPopup,
+    /** Whether the user has identity autofill enabled. */
+    enabled: (settings) => settings.identityPopupEnabled,
     openOnFocus: true,
   },
 };
+
+/**
+ * The popup types that can fill a field, the one that claims it first.
+ * @param includeDisabled - Also detect the form types that are turned off, for an explicit request to open the popup.
+ */
+async function detectPopupTypes(field: HTMLInputElement, includeDisabled: boolean = false): Promise<PopupType[]> {
+  const settings = await sendMessage('CONTENT_GET_SETTINGS');
+  const disabledTypes = (Object.keys(POPUP_TYPES) as PopupType[]).filter(popupType => !includeDisabled && !POPUP_RUNTIME[popupType].enabled(settings));
+  return detectFieldTypes(document, field, disabledTypes.map(popupType => POPUP_TYPES[popupType].fieldType)).map(popupTypeForFieldType);
+}
+
+/**
+ * The popup types that have a saved item for this page; on an `av-suppress-save` page only those open.
+ */
+async function popupTypesWithMatchingItems(popupTypes: PopupType[]): Promise<PopupType[]> {
+  const hasItems = await Promise.all(popupTypes.map(async popupType => await POPUP_RUNTIME[popupType].hasMatchingItems?.() ?? false));
+  return popupTypes.filter((_, index) => hasItems[index]);
+}
 
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
@@ -248,8 +270,9 @@ export default defineContentScript({
             }
             inputElement.setAttribute('autocomplete', 'off');
 
-            const detectedFieldType = detectFieldType(document, inputElement);
-            if (!detectedFieldType) {
+            // The popup types turned off in settings are not detected.
+            const detectedTypes = await detectPopupTypes(inputElement);
+            if (detectedTypes.length === 0) {
               devLog('[Autofill] focusin skipped: field did not classify as an autofill-triggerable type', inputElement);
               return;
             }
@@ -260,37 +283,31 @@ export default defineContentScript({
               return;
             }
 
-            // Check if we should show autofill UI for this field type
-            const popupType = popupTypeForFieldType(detectedFieldType);
-            if (!await POPUP_RUNTIME[popupType].enabled()) {
-              devLog(`[Autofill] focusin skipped: ${popupType} popup is disabled in settings`);
-              return;
-            }
-
             /*
              * Honour av-suppress-save: skip the popup (and the icon) when there is no stored entry
-             * that would actually fill this specific field. TOTP-enabled credentials for the TOTP 
-             * popup so we don't invite the user to create new TOTP codes on pages where storing 
+             * that would actually fill this specific field. TOTP-enabled credentials for the TOTP
+             * popup so we don't invite the user to create new TOTP codes on pages where storing
              * isn't desired by default (e.g. AliasVault's own login / unlock / Enable 2FA forms).
              */
-            if (isAvSuppressSave(inputElement) && !await POPUP_RUNTIME[popupType].hasMatchingItems?.()) {
+            const popupTypes = isAvSuppressSave(inputElement) ? await popupTypesWithMatchingItems(detectedTypes) : detectedTypes;
+            if (popupTypes.length === 0) {
               devLog('[Autofill] focusin skipped: av-suppress-save active and no matching vault items');
               return;
             }
 
-            // Store our detected field type for subsequent clicks
-            inputElement.setAttribute('data-av-field-type', detectedFieldType);
+            // Store our detected field types for subsequent clicks
+            inputElement.setAttribute('data-av-field-type', popupTypes.map(popupType => POPUP_TYPES[popupType].fieldType).join(' '));
 
-            injectIcon(inputElement, container, detectedFieldType);
+            injectIcon(inputElement, container, popupTypes);
 
-            if (!POPUP_RUNTIME[popupType].openOnFocus) {
+            if (!POPUP_RUNTIME[popupTypes[0]].openOnFocus) {
               return;
             }
 
             // Only show popup if debounce time has passed
             if (popupDebounceTimeHasPassed()) {
-              devLog(`[Autofill] Showing ${popupType} popup for ${detectedFieldType} field`, inputElement);
-              await showPopupWithAuthCheck(inputElement, container, popupType);
+              devLog(`[Autofill] Showing ${popupTypes.join(' + ')} popup`, inputElement);
+              await showPopupWithAuthCheck(inputElement, container, popupTypes);
             } else {
               devLog('[Autofill] Popup suppressed by debounce window (icon still shown)');
             }
@@ -355,8 +372,8 @@ export default defineContentScript({
             if (!isValid || !inputElement) {
               return { success: false, error: 'Invalid input element' };
             }
-            injectIcon(inputElement, container, POPUP_TYPES[popupType].fieldType);
-            await showPopupWithAuthCheck(inputElement, container, popupType, true);
+            injectIcon(inputElement, container, [popupType]);
+            await showPopupWithAuthCheck(inputElement, container, [popupType], true);
             return { success: true };
           }
 
@@ -371,7 +388,7 @@ export default defineContentScript({
          * the item's reference arrives; the fill data is fetched like for any pick, with this frame as sender.
          */
         onMessage('AUTOFILL_LOGIN_CREATED_ITEM', async ({ data }) => {
-          const { item, elementIdentifier } = data;
+          const { item, itemType, elementIdentifier } = data;
 
           if (!item?.Id || !item.ManifestId) {
             return { success: false, error: 'No item provided' };
@@ -401,7 +418,7 @@ export default defineContentScript({
           removeExistingPopup(container);
 
           // Not awaited, so the popup window can close while the fill (with its typing delay) runs in the page.
-          const fillCreatedItem = detectFieldType(document, resolvedInput) === DetectedFieldType.Identity ? fillIdentity : fillItem;
+          const fillCreatedItem = itemType === ItemTypes.Identity ? fillIdentity : fillItem;
           fillCreatedItem({ Id: item.Id, ManifestId: item.ManifestId }, resolvedInput).catch((error) => logFailure('[AliasVault] Error autofilling created item', error));
 
           return { success: true };
@@ -425,7 +442,7 @@ export default defineContentScript({
 
           const resume = consumeUnlockResume();
           if (resume) {
-            await showPopupWithAuthCheck(resume.input, container, resume.popupType, true);
+            await showPopupWithAuthCheck(resume.input, container, resume.popupTypes, true);
           }
 
           if (hasPendingConditionalRequest()) {
@@ -452,31 +469,32 @@ export default defineContentScript({
             return;
           }
 
-          const detectedFieldType = detectFieldType(document, inputElement);
-          if (!detectedFieldType && !forceShow) {
+          const detectedTypes = await detectPopupTypes(inputElement, forceShow);
+          if (detectedTypes.length === 0 && !forceShow) {
             devLog('[Autofill] showPopupForElement skipped: field did not classify as an autofill-triggerable type', inputElement);
             return;
           }
-
-          const popupType = popupTypeForFieldType(detectedFieldType);
-          const runtime = POPUP_RUNTIME[popupType];
 
           /*
            * av-suppress-save respects forceShow but otherwise hides the popup unless a stored entry actually matches this field type
            * (credential for the credentials popup, credential-with-TOTP for the TOTP popup).
            */
-          if (!forceShow && isAvSuppressSave(inputElement) && !await runtime.hasMatchingItems?.()) {
+          let popupTypes = detectedTypes.length > 0 ? detectedTypes : [DEFAULT_POPUP_TYPE];
+          if (!forceShow && isAvSuppressSave(inputElement)) {
+            popupTypes = await popupTypesWithMatchingItems(popupTypes);
+            if (popupTypes.length === 0) {
+              return;
+            }
+          }
+
+          if (!forceShow && !await isSiteAllowed()) {
+            devLog('[Autofill] showPopupForElement skipped: autofill is disabled for this site', inputElement);
             return;
           }
 
-          if (!forceShow && !(await isSiteAllowed() && await runtime.enabled())) {
-            devLog(`[Autofill] showPopupForElement skipped: site disabled or ${popupType} popup disabled`, inputElement);
-            return;
-          }
-
-          injectIcon(inputElement, container, detectedFieldType ?? undefined);
-          if (forceShow || runtime.openOnFocus) {
-            await showPopupWithAuthCheck(inputElement, container, popupType, forceShow);
+          injectIcon(inputElement, container, popupTypes);
+          if (forceShow || POPUP_RUNTIME[popupTypes[0]].openOnFocus) {
+            await showPopupWithAuthCheck(inputElement, container, popupTypes, forceShow);
           }
         }
 
@@ -484,10 +502,11 @@ export default defineContentScript({
          * Show popup with auth check.
          * @param inputElement - The input element to show the popup for.
          * @param container - The container element.
-         * @param popupType - Which popup to open (defaults to credentials).
+         * @param popupTypes - The popup types that can fill the field, the first one deciding which popup opens (defaults to credentials).
          * @param forceShow - When true, bypass the popup's feature toggle (e.g. for explicit context menu actions).
          */
-        async function showPopupWithAuthCheck(inputElement: HTMLInputElement, container: HTMLElement, popupType: PopupType = DEFAULT_POPUP_TYPE, forceShow: boolean = false) : Promise<void> {
+        async function showPopupWithAuthCheck(inputElement: HTMLInputElement, container: HTMLElement, popupTypes: PopupType[] = [DEFAULT_POPUP_TYPE], forceShow: boolean = false) : Promise<void> {
+          const [popupType = DEFAULT_POPUP_TYPE] = popupTypes;
           try {
             // Check auth status and pending migrations in a single call
             const authStatus = await sendMessage('AUTH_GET_STATUS');
@@ -502,7 +521,7 @@ export default defineContentScript({
 
               // Vault is locked, show vault locked popup
               const { createVaultLockedPopup } = await import('@/entrypoints/contentScript/Popup');
-              createVaultLockedPopup(inputElement, container, popupType);
+              createVaultLockedPopup(inputElement, container, popupTypes);
               return;
             }
 
@@ -526,14 +545,14 @@ export default defineContentScript({
              * here for defensive consistency; explicit context menu actions bypass it via forceShow.
              */
             const runtime = POPUP_RUNTIME[popupType];
-            if (forceShow || await runtime.enabled()) {
-              runtime.open(inputElement, container);
+            if (forceShow || runtime.enabled(await sendMessage('CONTENT_GET_SETTINGS'))) {
+              runtime.open(inputElement, container, popupTypes);
             }
             // If disabled, don't show any popup (user can rely on clipboard auto-copy for TOTP)
           } catch (error) {
             logFailure('[AliasVault] Error checking vault status', error);
             // Fall back to normal autofill popup if check fails
-            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container);
+            POPUP_RUNTIME[DEFAULT_POPUP_TYPE].open(inputElement, container, [DEFAULT_POPUP_TYPE]);
           }
         }
       },

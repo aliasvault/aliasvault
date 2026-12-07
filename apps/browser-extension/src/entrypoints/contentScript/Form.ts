@@ -1,11 +1,11 @@
-import { openIdentityAutofillPopup, openLoginAutofillPopup, openTotpAutofillPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
+import { openListAutofillPopup, openTotpAutofillPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
 import { placeUiForInput } from '@/entrypoints/contentScript/TopLayer';
 
+import { type PopupType } from '@/utils/autofill/PopupTypes';
 import { LOGO_MARK_SVG } from '@/utils/constants/logo';
 import { logFailure } from '@/utils/Diagnostics';
 import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
 import { CardFormFiller } from '@/utils/formDetector/card/CardFormFiller';
-import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 import { IdentityFormFiller } from '@/utils/formDetector/identity/IdentityFormFiller';
 import { LoginFormDetector } from '@/utils/formDetector/login/LoginFormDetector';
@@ -291,9 +291,9 @@ function findActualInput(element: HTMLElement): HTMLInputElement {
  * Inject icon for a focused input element
  * @param input - The input element to inject icon for
  * @param container - The container element
- * @param fieldType - The detected field type (optional, defaults to regular autofill)
+ * @param popupTypes - The popup types that can fill the field, which a click on the icon opens (the login popup without any)
  */
-export function injectIcon(input: HTMLInputElement, container: HTMLElement, fieldType?: DetectedFieldType): void {
+export function injectIcon(input: HTMLInputElement, container: HTMLElement, popupTypes: PopupType[] = []): void {
   // Find the actual input element to use for positioning
   const actualInput = findActualInput(input);
 
@@ -381,7 +381,7 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
     setTimeout(() => actualInput.focus(), 0);
 
     // A card is picked in a separate extension window, which also asks to unlock a locked vault.
-    if (fieldType === DetectedFieldType.Card) {
+    if (popupTypes[0] === 'card') {
       void fillCard(actualInput);
       return;
     }
@@ -399,12 +399,10 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, fiel
        * Open the appropriate popup based on field type.
        * Pass forceShow=true since this is a manual user action (icon click).
        */
-      if (fieldType === DetectedFieldType.Totp) {
+      if (popupTypes[0] === 'totp') {
         openTotpAutofillPopup(actualInput, container, true);
-      } else if (fieldType === DetectedFieldType.Identity) {
-        openIdentityAutofillPopup(actualInput, container, true);
       } else {
-        openLoginAutofillPopup(actualInput, container, true);
+        openListAutofillPopup(actualInput, container, popupTypes, true);
       }
     }
   });
