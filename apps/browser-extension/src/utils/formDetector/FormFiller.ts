@@ -237,6 +237,12 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
     if (!option) {
       return;
     }
+
+    // A choice that already shows the gender is left alone, like a select (see isSelectSet).
+    const isNativeChosen = (option as HTMLOptionElement).selected || (option as HTMLInputElement).checked;
+    if (isNativeChosen || ['aria-checked', 'aria-selected'].some(name => option.getAttribute(name) === 'true')) {
+      return;
+    }
     switch (choice.kind) {
       case 'select': {
         const select = choice.control as HTMLSelectElement;
@@ -293,6 +299,9 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
    * A select without such an option is left as it is.
    */
   protected fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): void {
+    if (this.isSelectSet(element, optionTexts)) {
+      return;
+    }
     if ('options' in element && element.options) {
       const option = findSelectOption(element, optionTexts);
       if (!option) {
@@ -303,6 +312,14 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
       this.setElementValue(element, value);
     }
     this.triggerInputEvents(element);
+  }
+
+  /**
+   * Whether the element is a select that already shows an option of `optionTexts`. It is then left alone: some pages reset
+   * other fields, or fail, on a change event for the value they already have.
+   */
+  protected isSelectSet(element: HTMLInputElement | HTMLSelectElement, optionTexts: string[]): boolean {
+    return 'options' in element && !!element.options && this.holdsValue(element, optionTexts);
   }
 
   /**

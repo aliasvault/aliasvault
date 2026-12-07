@@ -364,6 +364,18 @@ describe('IdentityFormDetector Dutch tests', () => {
       expect((document.getElementById('mevrouw') as HTMLInputElement).checked).toBe(true);
     });
 
+    it('should leave a title select or radio button that already shows the gender alone', async () => {
+      const titleSelect = '<label for="title">Aanhef</label><select id="title"><option value="">Kies</option><option value="1">Dhr.</option><option value="2" selected>Mevr.</option></select>';
+      const titleRadios = ['heer', 'mevrouw'].map(value => `<input type="radio" name="salutation" id="${value}" value="${value}"${value === 'mevrouw' ? ' checked' : ''}>`
+        + `<label for="${value}">${value === 'heer' ? 'De heer' : 'Mevrouw'}</label>`).join('');
+      for (const [control, chosenId] of [[titleSelect, 'title'], [titleRadios, 'mevrouw']]) {
+        const { document, genderField } = detect(control);
+        const triggerInputEvents = vi.fn();
+        await new IdentityFormFiller({ ...createMockFormFields(document), genderField }, triggerInputEvents).fillFields(createMockIdentity());
+        expect(triggerInputEvents.mock.calls.filter(([element]) => element === document.getElementById(chosenId))).toHaveLength(0);
+      }
+    });
+
     it('should not take a select without a male and a female option for a title', () => {
       expect(detect('<label for="size">Maat</label><select id="size"><option>S</option><option>M</option><option>L</option></select>').genderField).toBeNull();
     });

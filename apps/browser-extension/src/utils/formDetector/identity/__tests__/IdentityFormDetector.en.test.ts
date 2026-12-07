@@ -159,43 +159,46 @@ describe('IdentityFormDetector English tests', () => {
     });
   });
 
-  describe('The country field', () => {
+  describe('Fields that already hold the value', () => {
     /**
-     * Fill an address form with the given country control with the mock identity (country NL), counting the country's input events.
+     * Fill an address form with the given extra control (id "control") with the mock identity (NL, Noord-Holland), counting the
+     * control's input events.
      */
-    const fillWithCountry = async (countryControl: string): Promise<{ country: HTMLInputElement; countryEvents: number }> => {
+    const fillWithControl = async (control: string): Promise<{ value: string; events: number }> => {
       const { document } = new JSDOM(`<form>
         <label for="first">First name</label><input id="first" type="text">
         <label for="zip">Postcode</label><input id="zip" type="text">
         <label for="city">City</label><input id="city" type="text">
-        ${countryControl}
+        ${control}
       </form>`, { url: 'https://shop.example/' }).window;
-      const country = document.getElementById('country') as HTMLInputElement;
+      const element = document.getElementById('control') as HTMLInputElement;
       const triggerInputEvents = vi.fn();
       await new IdentityFormFiller(new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).getForm(), triggerInputEvents).fillFields(createMockIdentity());
-      return { country, countryEvents: triggerInputEvents.mock.calls.filter(([element]) => element === country).length };
+      return { value: element.value, events: triggerInputEvents.mock.calls.filter(([target]) => target === element).length };
     };
 
     /**
-     * A country select with Belgium and the Netherlands, with the given country code selected.
+     * A select with the given label and options (value, text), with the given value selected.
      */
-    const countrySelect = (selected: string): string => `<label for="country">Country</label><select id="country">${[['BE', 'Belgium'], ['NL', 'Netherlands']]
-      .map(([code, name]) => `<option value="${code}"${code === selected ? ' selected' : ''}>${name}</option>`).join('')}</select>`;
+    const select = (label: string, options: string[][], selected: string): string => `<label for="control">${label}</label><select id="control">${options
+      .map(([value, text]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
+    const countries = [['BE', 'Belgium'], ['NL', 'Netherlands']];
 
-    // Some checkouts reset the address, or fail, when the country is set again.
+    // Some checkouts reset the address, or fail, when a select gets a change event for the value it already has.
     it('should leave a country select that already holds the country alone', async () => {
-      const { country, countryEvents } = await fillWithCountry(countrySelect('NL'));
-      expect([country.value, countryEvents]).toEqual(['NL', 0]);
+      expect(await fillWithControl(select('Country', countries, 'NL'))).toEqual({ value: 'NL', events: 0 });
     });
 
     it('should set a country select that holds another country', async () => {
-      const { country, countryEvents } = await fillWithCountry(countrySelect('BE'));
-      expect([country.value, countryEvents]).toEqual(['NL', 1]);
+      expect(await fillWithControl(select('Country', countries, 'BE'))).toEqual({ value: 'NL', events: 1 });
     });
 
     it('should leave a country text field that already holds the country name alone', async () => {
-      const { country, countryEvents } = await fillWithCountry('<label for="country">Country</label><input id="country" type="text" value="netherlands">');
-      expect([country.value, countryEvents]).toEqual(['netherlands', 0]);
+      expect(await fillWithControl('<label for="control">Country</label><input id="control" type="text" value="netherlands">')).toEqual({ value: 'netherlands', events: 0 });
+    });
+
+    it('should leave a state select that already holds the state alone', async () => {
+      expect(await fillWithControl(select('State', [['', 'Choose'], ['NH', 'Noord-Holland'], ['ZH', 'Zuid-Holland']], 'NH'))).toEqual({ value: 'NH', events: 0 });
     });
   });
 

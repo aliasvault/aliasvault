@@ -175,7 +175,10 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
    * postcode lookup, or a "this field is required" message) sees the value. Without page focus (the fill was confirmed in an
    * extension window) the field gets the blur events only.
    */
-  protected override fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts?: string[]): void {
+  protected override fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): void {
+    if (this.isSelectSet(element, optionTexts)) {
+      return;
+    }
     const document = element.ownerDocument;
     const view = document.defaultView;
     if (document.hasFocus()) {
@@ -247,7 +250,7 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     const names = [pageName, ...(identity.countryNames ?? [])].filter((name): name is string => !!name);
     const texts = [identity.countryCode, ...names].filter((text): text is string => !!text);
 
-    // A country that is already set is left alone: some checkouts reset the address, or fail, when the country is set again.
+    // A country that is already set is left alone, also in a text field: some checkouts reset the address, or fail, when it is set again.
     if (this.form.countryField && this.holdsValue(this.form.countryField, texts)) {
       return;
     }

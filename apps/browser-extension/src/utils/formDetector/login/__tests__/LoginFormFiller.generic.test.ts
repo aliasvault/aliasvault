@@ -169,7 +169,12 @@ describe('LoginFormFiller', () => {
     it('should fill gender select field', async () => {
       const selectElement = document.createElement('select');
 
-      // Add options using createElement
+      // Add options using createElement; the first one is shown until a gender is picked (a select that shows it already is left alone)
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.text = 'Choose';
+      selectElement.add(placeholderOption);
+
       const maleOption = document.createElement('option');
       maleOption.value = 'm';
       maleOption.text = 'Male';
