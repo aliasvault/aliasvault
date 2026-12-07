@@ -24,18 +24,20 @@ export function monthOptionTexts(month: number): string[] {
  * A text or value that starts with a wanted number also counts, so "03 - March" stands for "03".
  */
 function findSelectOption(select: HTMLSelectElement, wanted: string[]): HTMLOptionElement | undefined {
-  const wantedLower = wanted.map((text) => text.toLowerCase());
+  const matches = textMatcher(wanted);
+  const options = Array.from(select.options);
+  return options.find((option) => matches(option.text)) ?? options.find((option) => matches(option.value));
+}
 
-  /**
-   * Whether an option text or value is one of the wanted ones, read as a whole or by its leading number.
-   */
-  const matches = (text: string): boolean => {
+/**
+ * Whether a text is one of `wanted` (ignoring case and surrounding spaces), read as a whole or by its leading number.
+ */
+function textMatcher(wanted: string[]): (text: string) => boolean {
+  const wantedLower = wanted.map((text) => text.toLowerCase());
+  return (text: string): boolean => {
     const normalized = text.trim().toLowerCase();
     return wantedLower.includes(normalized) || wantedLower.includes(normalized.match(/^\d+/)?.[0] ?? '');
   };
-
-  const options = Array.from(select.options);
-  return options.find((option) => matches(option.text)) ?? options.find((option) => matches(option.value));
 }
 
 /**
@@ -301,5 +303,17 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
       this.setElementValue(element, value);
     }
     this.triggerInputEvents(element);
+  }
+
+  /**
+   * Whether the select already has an option of `texts` selected, or the input already holds one of them.
+   */
+  protected holdsValue(element: HTMLInputElement | HTMLSelectElement, texts: string[]): boolean {
+    const matches = textMatcher(texts);
+    if ('options' in element && element.options) {
+      const selected = element.options[element.selectedIndex];
+      return !!selected && (matches(selected.text) || matches(selected.value));
+    }
+    return matches(element.value);
   }
 }

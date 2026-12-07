@@ -810,10 +810,43 @@ export abstract class FormDetector<TFields extends FormFields> {
   }
 
   /**
-   * Find the birthdate fields in the form: one date field, else separate day, month and year fields.
+   * The field that repeats the email for confirmation ("Repeat email"), or null without an email field. With `emailEntry` the
+   * field must look like an email field too, so a "verification code" field is no confirmation.
+   */
+  protected findEmailConfirmField(
+    form: HTMLElement | null,
+    emailField: HTMLInputElement | null,
+    confirmEntry: FieldPatternEntry,
+    excludeElements: HTMLInputElement[] = [],
+    emailEntry?: FieldPatternEntry,
+  ): HTMLInputElement | null {
+    if (!emailField) {
+      return null;
+    }
+    const candidates = this.filterOutNestedDuplicates(this.findAllInputFields(form, confirmEntry, ['text', 'email'], [emailField, ...excludeElements]));
+    return candidates.find(field => !emailEntry || this.matchesEntry(field, emailEntry, ['text', 'email'])) ?? null;
+  }
+
+  /**
+   * Whether the field's autocomplete token or its own texts (id, name, placeholder, aria-label, label) name it as the entry,
+   * without the nearby texts of the fields around it.
+   */
+  private isNamedAs(field: HTMLInputElement, entry: FieldPatternEntry): boolean {
+    const tokens = readFieldAttribute(field, getDescribingHosts(field), 'data-av-autocomplete', 'autocomplete').split(/\s+/);
+    const terms = includeTerms(entry);
+    return !!entry.autocomplete?.some(token => tokens.includes(token)) || this.getNamingTexts(field).some(text => terms.some(term => text.includes(term)));
+  }
+
+  /**
+   * Find the birthdate fields in the form: one date field (a tel input on checkouts that want the number keyboard), else
+   * separate day, month and year fields.
    */
   protected findBirthdateFields(form: HTMLElement | null, entries: Record<'birthdate' | 'birthDateDay' | 'birthDateMonth' | 'birthDateYear', FieldPatternEntry>, excludeElements: HTMLInputElement[] = []): BirthdateFields {
-    const single = this.findInputField(form, entries.birthdate, ['date', 'text'], excludeElements);
+    /**
+     * The tel inputs that match the birth date. One counts by its own texts only: a phone field next to the birth date shares its nearby label.
+     */
+    const telFields = (): HTMLInputElement[] => this.findAllInputFields(form, entries.birthdate, ['tel'], excludeElements);
+    const single = this.findInputField(form, entries.birthdate, ['date', 'text'], excludeElements) ?? telFields().find(field => this.isNamedAs(field, entries.birthdate)) ?? null;
     if (single) {
       return { single, format: detectDateFormat(single), day: null, month: null, year: null };
     }

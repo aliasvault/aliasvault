@@ -216,6 +216,16 @@ export async function fillApprovedCard(): Promise<void> {
   }
 }
 
+/** Whether an identity fill is running: it focuses each field it fills, which opens no popup. */
+let identityFillRunning = false;
+
+/**
+ * Whether an identity fill is running, so focusing its fields opens no popup.
+ */
+export function isIdentityFillRunning(): boolean {
+  return identityFillRunning;
+}
+
 /**
  * Fill the identity the user picked in the identity popup into the name and address form of `input`.
  *
@@ -242,7 +252,12 @@ export async function fillIdentity(item: ItemRef, input: HTMLInputElement, confi
     return;
   }
   const form = new IdentityFormDetector(document, input).getForm();
-  await new IdentityFormFiller(form, triggerInputEvents, { confirmedByUser: response.confirmedByUser === true }).fillFields(response.identity);
+  identityFillRunning = true;
+  try {
+    await new IdentityFormFiller(form, triggerInputEvents, { confirmedByUser: response.confirmedByUser === true }).fillFields(response.identity);
+  } finally {
+    identityFillRunning = false;
+  }
 }
 
 /**
@@ -593,8 +608,8 @@ function triggerInputEvents(element: HTMLInputElement | HTMLSelectElement, anima
     }, 1400);
   }
 
-  // Trigger events
-  element.dispatchEvent(new Event('input', { bubbles: true }));
+  // Trigger events; the input event crosses shadow roots like a typed one, so a page that listens above a web component sees it.
+  element.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   element.dispatchEvent(new Event('change', { bubbles: true }));
 
   if (element.type === 'radio') {

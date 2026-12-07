@@ -6,7 +6,7 @@ import { setPlatform } from '@aliasvault/client/platform';
 import { ItemTypes } from '@aliasvault/models/vault';
 
 import { CONDITIONAL_PASSKEYS_UPDATED_EVENT, hasPendingConditionalRequest, refreshConditionalPasskeyOptions } from '@/entrypoints/contentScript/ConditionalPasskey';
-import { fillApprovedCard, fillCard, fillIdentity, fillItem, injectIcon, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
+import { fillApprovedCard, fillCard, fillIdentity, fillItem, injectIcon, isIdentityFillRunning, popupDebounceTimeHasPassed, validateInputField } from '@/entrypoints/contentScript/Form';
 import { initializeLoginCapture } from '@/entrypoints/contentScript/LoginCapture';
 import { consumeUnlockResume, getLastAutofillInput, openListAutofillPopup, openTotpAutofillPopup, removeExistingPopup, createUpgradeRequiredPopup } from '@/entrypoints/contentScript/Popup';
 import contentStyles from '@/entrypoints/contentScript/style.css?inline';
@@ -284,7 +284,7 @@ export default defineContentScript({
          * Handle input field focus.
          */
         const handleFocusIn = async (e: FocusEvent) : Promise<void> => {
-          if (ctx.isInvalid) {
+          if (ctx.isInvalid || isIdentityFillRunning()) {
             return;
           }
 

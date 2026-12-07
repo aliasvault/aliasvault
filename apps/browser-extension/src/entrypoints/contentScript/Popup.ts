@@ -239,7 +239,8 @@ async function loadIdentityTabs(input: HTMLInputElement, rootContainer: HTMLElem
       const shown = identities.filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm.toLowerCase()));
       return createItemList(shown, input, rootContainer, noMatchesText, null, fillIdentity);
     },
-    newItemType: ItemTypes.Identity,
+    // A new identity is rarely made on a website; a new login is, and starts with the email of an identity just filled.
+    newItemType: ItemTypes.Login,
   }];
 }
 

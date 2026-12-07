@@ -12,6 +12,7 @@ export type IdentityFormFields = FormFields & {
     lastNameField: HTMLInputElement | null;
     companyField: HTMLInputElement | null;
     emailField: HTMLInputElement | null;
+    emailConfirmField: HTMLInputElement | null;
     phoneField: HTMLInputElement | null;
 
     // The street address is one line, or a street with separate house number (and addition) fields

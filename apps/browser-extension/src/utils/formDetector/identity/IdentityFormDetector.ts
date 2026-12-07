@@ -4,6 +4,7 @@ import { describeElement, getDescribingHosts, readFieldAttribute } from '@/utils
 import { CombinedFieldExclusionPatterns, type FieldPatternEntry } from '@/utils/formDetector/FieldPatterns';
 import { FormDetector } from '@/utils/formDetector/FormDetector';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { CombinedLoginFieldPatterns } from '@/utils/formDetector/login/LoginFieldPatterns';
 import { type BirthdateFields, DEFAULT_DATE_FORMAT } from '@/utils/formDetector/shared/BirthdateFields';
 import { CombinedBirthdateFieldPatterns, CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
@@ -49,6 +50,9 @@ const IDENTITY_FIELD_SEARCHES: [IdentityFieldName, FieldPatternEntry, string[]][
   ['firstNameField', CombinedIdentityFieldPatterns.firstName, ['text']],
 ];
 
+/** Every input field of an identity form: the searched ones, and the email confirmation, which is found with the email. */
+const INPUT_FIELD_NAMES: IdentityFieldName[] = [...IDENTITY_FIELD_SEARCHES.map(([name]) => name), 'emailConfirmField'];
+
 /** The fields a user starts an address form with. Only these open the popup on focus; the other fields show just the icon. */
 const IDENTITY_TRIGGER_FIELDS: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'lastNameField', 'addressLine1Field'];
 
@@ -83,7 +87,7 @@ function inputsIn(elements: Element[]): HTMLInputElement[] {
  * The input fields found by {@link IdentityFormDetector.claimFields}.
  */
 function claimedInputs(fields: ClaimedFields): HTMLInputElement[] {
-  return IDENTITY_FIELD_SEARCHES.map(([name]) => fields[name]).filter((field): field is HTMLInputElement => field !== null);
+  return INPUT_FIELD_NAMES.map(name => fields[name]).filter((field): field is HTMLInputElement => field !== null);
 }
 
 /**
@@ -160,6 +164,13 @@ function hasAddressSectionToken(field: HTMLElement): boolean {
 const CHECKOUT_TEXT_SELECTOR = 'button, [role="button"], input[type="submit"], input[type="button"], h1, h2, h3, h4, h5, h6, legend';
 
 /**
+ * Whether the form asks a name, which the email step of a checkout (that doubles as the shop's login) does not.
+ */
+function asksName(form: IdentityFormFields): boolean {
+  return form.fullNameField !== null || form.firstNameField !== null || form.lastNameField !== null;
+}
+
+/**
  * The lowest element that holds all the elements, or null when there is none (such as fields in different shadow roots).
  */
 function commonAncestor(elements: Element[]): Element | null {
@@ -210,7 +221,7 @@ export function getIdentityFields(form: IdentityFormFields | null): HTMLInputEle
     return [];
   }
   const { single, day, month, year } = form.birthdateField;
-  return [...IDENTITY_FIELD_SEARCHES.map(([name]) => form[name]), single, day, month, year].filter((field): field is HTMLInputElement => field !== null);
+  return [...INPUT_FIELD_NAMES.map(name => form[name]), single, day, month, year].filter((field): field is HTMLInputElement => field !== null);
 }
 
 /**
@@ -227,7 +238,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   private readonly exclusionPatternsWithUsername = [...this.exclusionPatterns, ...CombinedIdentityUsernameExclusionPatterns];
 
   /** The email and name fields, which an alias fills too. */
-  protected override readonly sharedFields: IdentityFieldName[] = ['emailField', 'fullNameField', 'firstNameField', 'middleNameField', 'lastNameField'];
+  protected override readonly sharedFields: IdentityFieldName[] = ['emailField', 'emailConfirmField', 'fullNameField', 'firstNameField', 'middleNameField', 'lastNameField'];
 
   /** The form around the clicked element, once found. */
   private checkoutWrapper: HTMLElement | null | undefined;
@@ -254,8 +265,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     if ((postalCodeField !== null && (addressLine1Field !== null || cityField !== null)) || isAddressForm(IDENTITY_FIELD_SEARCHES.map(([name]) => name).filter(name => form[name] !== null))) {
       return true;
     }
-    const hasName = form.fullNameField !== null || form.firstNameField !== null || form.lastNameField !== null;
-    return hasName && (form.emailField !== null || form.phoneField !== null) && this.isCheckout();
+    return asksName(form) && (form.emailField !== null || form.phoneField !== null) && this.isCheckout();
   }
 
   /**
@@ -265,21 +275,21 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   public isCheckout(): boolean {
     if (this.checkout === undefined) {
       const scope = this.getFormWrapper() ?? commonAncestor(getIdentityFields(this.getForm()));
-      const passwordFields = Array.from((scope ?? this.document.body).querySelectorAll<HTMLElement>('input[type="password"]'));
       const texts = Array.from(scope?.querySelectorAll<HTMLElement>(CHECKOUT_TEXT_SELECTOR) ?? []).map(element => element.tagName === 'INPUT' ? (element as HTMLInputElement).value : element.textContent ?? '');
       texts.push((this.document.location?.pathname ?? '').replace(/[^\p{L}]+/gu, ' '));
       const hasCheckoutWord = texts.some(text => CombinedCheckoutWords.some(word => this.matchesWordBoundary(text.toLowerCase(), word)));
-      this.checkout = hasCheckoutWord && !passwordFields.some(field => this.isElementVisible(field));
+      this.checkout = hasCheckoutWord && !this.hasVisiblePasswordField(scope ?? this.document.body);
       devLog('[IdentityFormDetector] isCheckout:', this.checkout, '-', describeElement(scope));
     }
     return this.checkout;
   }
 
   /**
-   * Whether the clicked field is an email or name field an alias fills too. On a checkout it is the identity's alone.
+   * Whether the clicked field is an email or name field an alias fills too. On a checkout that asks a name it is the identity's
+   * alone; the email step of a checkout keeps the logins, as it doubles as the shop's login.
    */
   public override isSharedField(): boolean {
-    return super.isSharedField() && !this.isCheckout();
+    return super.isSharedField() && !(this.isCheckout() && asksName(this.getForm()));
   }
 
   /**
@@ -319,8 +329,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     for (let level = 0; ancestor && level < MAX_CHECKOUT_FORM_DEPTH; level++, ancestor = ancestor.parentElement) {
       if (Array.from(ancestor.querySelectorAll('input:not([type="hidden"]), select')).some(input => !form?.contains(input))) {
         // Next to a login form, the email field is the login's; a password field that waits hidden for a known email does not count.
-        const hasPassword = Array.from(ancestor.querySelectorAll<HTMLElement>('input[type="password"]')).some(field => this.isElementVisible(field));
-        const isCheckout = !hasPassword && !this.hasTooManyInputs(ancestor);
+        const isCheckout = !this.hasVisiblePasswordField(ancestor) && !this.hasTooManyInputs(ancestor);
         if (isCheckout && isAddressForm(this.classifyFields(ancestor, []).map(field => field.name))) {
           this.checkoutWrapper = ancestor;
         }
@@ -331,7 +340,8 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
-   * Whether the clicked element is a name, email, address or phone field of an address form.
+   * Whether the clicked element is a name, email, address or phone field of an address form, or the email field of a form
+   * without a visible password field (such as the email step of a checkout, or a newsletter), where the identity joins the logins.
    */
   protected claimsClickedField(): boolean {
     if (this.hasTooManyInputs(this.getFormWrapper())) {
@@ -345,9 +355,18 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     }
 
     const form = this.getForm();
-    const isIdentityField = getIdentityFields(form).some(field => clickedElements.includes(field)) && this.containsIdentityForm();
+    const passwordScope = this.getFormWrapper() ?? this.document.body;
+    const isEmailWithoutPassword = form.emailField !== null && clickedElements.includes(form.emailField) && !this.hasVisiblePasswordField(passwordScope);
+    const isIdentityField = getIdentityFields(form).some(field => clickedElements.includes(field)) && (this.containsIdentityForm() || isEmailWithoutPassword);
     devLog('[IdentityFormDetector] getDetectedFieldType:', isIdentityField ? 'identity' : 'null', '-', describeElement(this.clickedElement));
     return isIdentityField;
+  }
+
+  /**
+   * Whether the element holds a visible password field, which makes its form a login or registration.
+   */
+  private hasVisiblePasswordField(root: Element): boolean {
+    return Array.from(root.querySelectorAll<HTMLElement>('input[type="password"]')).some(field => this.isElementVisible(field));
   }
 
   /**
@@ -373,7 +392,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
     const isFirstSection = section === split.sections[0];
     if (isFirstSection) {
       const outside = this.claimFields(wrapper, [...cardFields, ...inputsIn(split.sections.flat())]);
-      for (const [name] of IDENTITY_FIELD_SEARCHES) {
+      for (const name of INPUT_FIELD_NAMES) {
         fields[name] ??= outside[name];
       }
       if (fields.birthdateField === NO_BIRTHDATE_FIELDS) {
@@ -405,6 +424,8 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
         claimed.push(field);
       }
       if (name === 'emailField') {
+        // The login's confirmation words ("Repeat email"), on a field that looks like an email field too.
+        fields.emailConfirmField = this.findEmailConfirmField(root, field, CombinedLoginFieldPatterns.emailConfirm, claimed, entry);
         claimed.push(...this.findAllInputFields(root, entry, types, claimed));
       }
     }
