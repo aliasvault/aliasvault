@@ -202,6 +202,35 @@ describe('IdentityFormDetector English tests', () => {
     });
   });
 
+  describe('Selects with country codes', () => {
+    // "Isle of Man" holds the title word "man" and the code "MW" (Malawi) reads as the Dutch "Mw.", so the list has a male and a female option.
+    const titleLikeCountries = [['IM', 'Isle of Man'], ['MW', 'Malawi'], ['NL', 'Netherlands']];
+
+    /**
+     * An address form with a select of the given label and options (value, text), the first one selected.
+     */
+    const createForm = (label: string, options: string[][]): Document => new JSDOM(`<form>
+      <label for="first">First name</label><input id="first" type="text">
+      <label for="zip">Postcode</label><input id="zip" type="text">
+      <label for="city">City</label><input id="city" type="text">
+      <label for="control">${label}</label><select id="control">${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select>
+    </form>`, { url: 'https://shop.example/' }).window.document;
+
+    it('should fill the country into a country select and not take it for the title', async () => {
+      const document = createForm('Country', titleLikeCountries);
+      const form = new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).getForm();
+      expect(form.genderField).toBeNull();
+      await new IdentityFormFiller(form, vi.fn()).fillFields(createMockIdentity());
+      expect((document.getElementById('control') as HTMLSelectElement).value).toBe('NL');
+    });
+
+    it('should not take a long list of country codes for the title', () => {
+      const filler = Array.from({ length: 20 }, (_, index) => [`X${String.fromCharCode(65 + index)}`, `Country ${index}`]);
+      const document = createForm('Dialing code', [...titleLikeCountries, ...filler]);
+      expect(new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).getForm().genderField).toBeNull();
+    });
+  });
+
   describe('Forms that are no identity form', () => {
     // A registration form without an address next to it is filled by an alias.
     testDetectedFieldType('register-name', 'en-identity-form1.html', null);

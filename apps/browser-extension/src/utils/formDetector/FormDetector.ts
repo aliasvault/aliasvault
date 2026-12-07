@@ -860,15 +860,16 @@ export abstract class FormDetector<TFields extends FormFields> {
   /**
    * The gender or title choice in the form: a select, a group of radio buttons (custom ones with role="radio" first) or a custom
    * dropdown (a button with a listbox) whose options hold a male and a female option, such as "Mr." and "Mrs.", else a text
-   * field named by `textEntry`. Only the elements `isAllowed` accepts are looked at, such as those of one address section.
+   * field named by `textEntry`. Only the elements `isAllowed` accepts are looked at, such as those of one address section, and
+   * none of `excludeElements` (a country select already claimed as the country).
    */
   protected findGenderChoice(form: HTMLElement | null, textEntry: FieldPatternEntry, excludeElements: HTMLInputElement[] = [], isAllowed: (element: Element) => boolean = () => true): GenderChoice | null {
     const scope = form ?? this.document.body;
 
     /**
-     * Whether the element is allowed and visible.
+     * Whether the element is allowed, not excluded and visible.
      */
-    const isCandidate = (element: HTMLElement): boolean => isAllowed(element) && this.isElementVisible(element, false);
+    const isCandidate = (element: HTMLElement): boolean => isAllowed(element) && !(excludeElements as HTMLElement[]).includes(element) && this.isElementVisible(element, false);
 
     for (const select of Array.from(scope.querySelectorAll('select')).filter(isCandidate)) {
       const options = genderOptions(Array.from(select.options).map(option => [option, [option.text, option.value]]));
