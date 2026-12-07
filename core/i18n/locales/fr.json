@@ -379,7 +379,7 @@
     "yes": "Oui"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Remplissage automatique de la carte",
     "autofillConfirm": {
       "description": "Ne remplissez ce login que si vous l'avez choisi vous-même et faites confiance à ce site.",
       "fillOn": "Vous êtes sur le point de remplir une connexion sur {{host}}.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Remplissage automatique 2FA",
     "autofillWithAliasVault": "Saisie automatique du nom d'utilisateur/mot de passe",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Choisissez la carte à remplir sur {{host}}.",
+      "frameNotice": "Le formulaire de paiement sur cette page est fourni par {{host}}.",
+      "warning": "Ne continuez que si vous avez démarré vous-même et faites confiance à ce site."
     },
     "dismissPopup": "Fermer le pop-up",
     "generateRandomPassword": "Générer un mot de passe aléatoire (copier dans le presse-papier)",
@@ -616,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Ajouter une nouvelle carte",
+      "description": "Une carte de crédit ou de débit avec son numéro, sa date d'expiration et son code de sécurité.",
+      "title": "Carte"
     },
     "deleteCustomField": "Supprimer le champ personnalisé",
     "editCustomField": "Modifier le champ personnalisé",
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Activer le nettoyage du presse-papier en arrière-plan",
     "blockScreenshots": "Bloquer les captures d'écran",
     "blockScreenshotsDescription": "Bloque les captures d'écran et les enregistrements d'écran de l'application.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Remplissage automatique de la carte",
+    "cardAutofillDescription": "Afficher la popup de saisie automatique lorsque des champs de carte sont détectés",
     "clearAllDisabledSites": "Effacer tous les sites désactivés",
     "clipboardClear": "Effacer le presse-papiers",
     "clipboardClear10Seconds": "Effacer après 10 secondes",
@@ -1525,7 +1525,7 @@
       },
       "description": "Gérer les paramètres de sécurité de votre compte et de votre coffre-fort.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Entrez un code de votre application d'authentification, ou un de vos codes de récupération que vous n'avez pas encore utilisé.",
         "confirmDisableButton": "Confirmer la désactivation de l'authentification à deux facteurs",
         "failedToDisable2Fa": "Échec de la désactivation de l'authentification à deux facteurs.",
         "pageDescription": "Désactiver l'authentification à deux facteurs signifie que vous ne pourrez vous connecter qu'avec votre mot de passe.",
