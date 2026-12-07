@@ -12,8 +12,11 @@ export type BirthdateFields = {
   year: HTMLInputElement | null;
 };
 
-/** The format a birthdate field without a format hint gets. */
+/** The format of a date input, and of a birthdate field without a format hint or page language. */
 export const DEFAULT_DATE_FORMAT = 'yyyy-mm-dd';
+
+/** The date parts of an Intl date as they are written in a date format. */
+const INTL_DATE_PARTS: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = { day: 'dd', month: 'mm', year: 'yyyy' };
 
 /** How many elements around a date field are searched for its format hint, as long as they hold no other field. */
 const MAX_FORMAT_HINT_DEPTH = 4;
@@ -50,8 +53,27 @@ function matchDateFormat(text: string, hints: [RegExp, string[]][]): string | nu
 }
 
 /**
+ * The numeric date format of the field's page language ("dd.mm.yyyy" for German), or null without one. A bare "en" is left out:
+ * sites all over the world use it, and a month-first date would be read as another valid date on a day-first site.
+ */
+function pageLanguageDateFormat(field: HTMLInputElement): string | null {
+  const language = field.closest('[lang]')?.getAttribute('lang')?.trim();
+  if (!language || language.toLowerCase() === 'en') {
+    return null;
+  }
+  try {
+    const parts = new Intl.DateTimeFormat(language, { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date(2000, 0, 22));
+    const order = parts.map(part => INTL_DATE_PARTS[part.type]).filter((part): part is string => !!part);
+    const separator = parts.find(part => part.type === 'literal')?.value.trim() ?? '';
+    return order.length === 3 && ['-', '/', '.'].includes(separator) ? order.join(separator) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The format of a single date field: a date input's own, else the format hint in the text around it (such as "dd-mm-yyyy" below
- * the field), else in its placeholder.
+ * the field), else in its placeholder, else the date format of the page language.
  */
 export function detectDateFormat(field: HTMLInputElement): string {
   if (field.type === 'date') {
@@ -73,5 +95,5 @@ export function detectDateFormat(field: HTMLInputElement): string {
   }
 
   const placeholder = field.placeholder.toLowerCase().replace(/\s/g, '');
-  return matchDateFormat(placeholder, DATE_PLACEHOLDER_HINTS) ?? DEFAULT_DATE_FORMAT;
+  return matchDateFormat(placeholder, DATE_PLACEHOLDER_HINTS) ?? pageLanguageDateFormat(field) ?? DEFAULT_DATE_FORMAT;
 }

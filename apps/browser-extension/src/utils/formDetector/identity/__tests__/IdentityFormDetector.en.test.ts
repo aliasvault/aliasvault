@@ -73,6 +73,31 @@ describe('IdentityFormDetector English tests', () => {
     });
   });
 
+  describe('English identity form 2 detection (billing address with a card, without a form element)', () => {
+    const htmlFile = 'en-identity-form2.html';
+
+    testField(FormField.FirstName, 'new_firstName', htmlFile);
+    testField(FormField.LastName, 'new_lastNameOrSurname', htmlFile);
+    testField(FormField.AddressLine1, 'c45d53b3-0187-4edc-ad47-7f1f1688a224', htmlFile);
+    testField(FormField.AddressLine2, 'new_address2', htmlFile);
+    testField(FormField.City, 'new_cityOrTown', htmlFile);
+    testField(FormField.State, 'new_stateOrProvince', htmlFile);
+    testField(FormField.PostalCode, 'new_postalOrZipCode', htmlFile);
+    testField(FormField.Phone, 'new_phoneNumbers', htmlFile);
+    testDetectedFieldType('new_phoneNumbers', htmlFile, DetectedFieldType.Identity);
+
+    // The card fields are the card detector's.
+    testDetectedFieldType('cc-number', htmlFile, null);
+
+    // Without a form element the whole page is searched, where a phone field outside the address would win the phone.
+    it.each([['new_phoneNumbers'], ['new_firstName']])('should take the phone field of the address over one elsewhere on the page, from #%s', (elementId) => {
+      const document = createTestDom(htmlFile).window.document;
+      document.body.insertAdjacentHTML('afterbegin', '<div><label for="account-phone">Phone</label><input id="account-phone" name="phone" type="tel"></div>');
+      expect(new IdentityFormDetector(document, document.getElementById(elementId) as HTMLElement).getForm().phoneField?.id).toBe('new_phoneNumbers');
+      expect(detectFieldTypes(document, document.getElementById('new_phoneNumbers') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
+    });
+  });
+
   describe('A first name field named only by its label', () => {
     // The bare word "name" in another field (here the middle name) must not win the first name over its label ("First name" in Dutch).
     it('should still be a name field an alias fills', () => {
