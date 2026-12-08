@@ -379,7 +379,7 @@
     "yes": "Sì"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Riempimento automatico della carta",
     "autofillConfirm": {
       "description": "Compila questo login solo se lo hai scelto tu stesso e ti fidi di questo sito web.",
       "fillOn": "Stai per compilare un login su {{host}}.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Compilazione automatica 2FA",
     "autofillWithAliasVault": "Compilazione automatica username/password",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Scegli la carta da compilare in {{host}}.",
+      "frameNotice": "Il modulo di pagamento su questa pagina è fornito da {{host}}.",
+      "warning": "Compila questo login solo se lo hai scelto tu stesso e ti fidi di questo sito web."
     },
     "dismissPopup": "Chiudi finestra",
     "generateRandomPassword": "Genera password casuale (copia negli appunti)",
@@ -616,9 +616,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Aggiungi nuova carta",
+      "description": "Una carta di credito o di debito con il suo numero, data di scadenza e codice di sicurezza.",
+      "title": "Carta"
     },
     "deleteCustomField": "Elimina campo personalizzato",
     "editCustomField": "Modifica campo personalizzato",
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Abilita Pulizia degli Appunti in Background",
     "blockScreenshots": "Blocco screenshots",
     "blockScreenshotsDescription": "Blocca screenshots e registrazioni dello schermo dell'app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Compilazione automatica della carta",
+    "cardAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati i campi della carta",
     "clearAllDisabledSites": "Cancella tutti i siti disabilitati",
     "clipboardClear": "Cancella appunti",
     "clipboardClear10Seconds": "Cancella dopo 10 secondi",
@@ -1525,7 +1525,7 @@
       },
       "description": "Gestisci le impostazioni di sicurezza del tuo account e cassaforte.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Inserisci un codice dalla tua app di autenticazione, o uno dei tuoi codici di recupero che non hai ancora utilizzato.",
         "confirmDisableButton": "Conferma Disabilita Autenticazione A Due Fattori",
         "failedToDisable2Fa": "Disabilitazione dell'autenticazione a due fattori non riuscita.",
         "pageDescription": "Disabilitare l'autenticazione a due fattori significa che potrai accedere solo con la tua password.",
