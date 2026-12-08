@@ -32,7 +32,8 @@ export function detectFieldTypes(document: Document, field: HTMLElement, skipped
     if (!detector.getDetectedFieldType()) {
       continue;
     }
-    const isShared = detector.isSharedField();
+    // Stored field types already hold every type that shares the field, so its form is not detected again.
+    const isShared = detector.hasStoredFieldTypes() || detector.isSharedField();
     devLog('[FieldTypeDetection]', fieldType, 'claims', describeElement(field), isShared ? 'as a shared email or name field' : 'as a field of its own');
     if (fieldTypes.length === 0) {
       fieldTypes.push(fieldType);

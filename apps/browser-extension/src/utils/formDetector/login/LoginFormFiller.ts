@@ -1,6 +1,6 @@
 import { toGender } from "@aliasvault/models/identity";
 
-import { FormFiller } from "@/utils/formDetector/FormFiller";
+import { PersonFormFiller } from "@/utils/formDetector/shared/PersonFormFiller";
 
 import { type LoginFormFields } from "./LoginFormFields";
 
@@ -9,7 +9,7 @@ import type { Credential } from "@aliasvault/models/vault";
 /**
  * Fills a login or registration form with a credential.
  */
-export class LoginFormFiller extends FormFiller<LoginFormFields, Credential> {
+export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credential> {
   /**
    * Fill the fields of the form with the given credential.
    * @param credential The credential to fill the form with.

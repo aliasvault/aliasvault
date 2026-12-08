@@ -210,7 +210,7 @@ describe('LoginFormDetector English tests', () => {
       expect(formDetector.containsLoginForm()).toBe(true);
     });
 
-    it('should detect Swedish "E-post" label as email field', () => {
+    it('should detect an "Email" label in Swedish as email field', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
 
@@ -224,7 +224,7 @@ describe('LoginFormDetector English tests', () => {
       expect(form?.emailField?.className).toContain('txtUser');
     });
 
-    it('should detect Swedish "Lösenord" label as password field', () => {
+    it('should detect a "Password" label in Swedish as password field', () => {
       const dom = createTestDom(htmlFile);
       const document = dom.window.document;
 

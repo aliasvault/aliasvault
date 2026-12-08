@@ -144,13 +144,13 @@ describe('IdentityFormDetector Dutch tests', () => {
   describe('Dutch identity form 6 detection (shipping autocomplete tokens, address behind a postal code lookup)', () => {
     const htmlFile = 'nl-identity-form6.html';
 
-    // The street, postal code and city fields only show after "Voer handmatig een adres in"; the "shipping" tokens mark the form.
+    // The street, postal code and city fields only show after the "Enter an address manually" button (in Dutch); the "shipping" tokens mark the form.
     it.each([['shipping_firstname'], ['shipping_lastname'], ['customer_email']])('should offer an identity and an alias on #%s', (elementId) => {
       const document = createTestDom(htmlFile).window.document;
       expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
     });
 
-    it('should detect the birth date by its autocomplete token, not as the city its label holds ("geboortedatum")', () => {
+    it('should detect the birth date by its autocomplete token, not as the city its label ("Birth date" in Dutch) holds', () => {
       const document = createTestDom(htmlFile).window.document;
       const form = new IdentityFormDetector(document, document.getElementById('shipping_firstname') as HTMLElement).getForm();
       expect(form.birthdateField.single?.id).toBe(':rf:');
@@ -207,7 +207,7 @@ describe('IdentityFormDetector Dutch tests', () => {
   describe('Dutch identity form 9 detection (checkout step with a name and email before the address, no <form>)', () => {
     const htmlFile = 'nl-identity-form9.html';
 
-    // "Ga verder naar verzending" (continue to shipping) makes it a checkout step, which only the identity fills.
+    // The "Continue to shipping" button (in Dutch) makes it a checkout step, which only the identity fills.
     it.each([['first_name_1f0c2a'], ['last_name_8d41b7'], ['email_3e9a55']])('should offer only the identity on #%s', (elementId) => {
       const document = createTestDom(htmlFile).window.document;
       expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity]);
@@ -237,7 +237,7 @@ describe('IdentityFormDetector Dutch tests', () => {
   describe('Dutch identity form 10 detection (checkout with an address search box instead of address fields)', () => {
     const htmlFile = 'nl-identity-form10.html';
 
-    // "Doorgaan naar betaling" (continue to payment) makes it a checkout step.
+    // The "Continue to payment" button (in Dutch) makes it a checkout step.
     it.each([['shippingDetails.email'], ['shippingDetails.firstName'], ['shippingDetails.lastName']])('should offer only the identity on #%s', (elementId) => {
       const document = createTestDom(htmlFile).window.document;
       expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity]);
@@ -267,7 +267,7 @@ describe('IdentityFormDetector Dutch tests', () => {
       expect(detectFieldTypes(document, document.getElementById(elementId) as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
     });
 
-    // "autocomplete-postcode" holds "e-post" (Swedish for email), and every name holds "shipping-address".
+    // "autocomplete-postcode" holds the Swedish word for email, and every name holds "shipping-address".
     it('should detect the postal code and the name fields, not a second email and a street', () => {
       const document = createTestDom(htmlFile).window.document;
       expect(detectFieldTypes(document, document.getElementById('shipping-autocomplete-postcode') as HTMLElement)).toEqual([DetectedFieldType.Identity]);
@@ -297,7 +297,7 @@ describe('IdentityFormDetector Dutch tests', () => {
     });
   });
 
-  describe('Dutch identity form 12 detection (birth date in a tel input with a "DD.MM.JJJJ" hint)', () => {
+  describe('Dutch identity form 12 detection (birth date in a tel input with a "DD.MM.YYYY" hint in Dutch)', () => {
     const htmlFile = 'nl-identity-form12.html';
 
     it('should fill the birth date in the format of its hint, and the gender', async () => {

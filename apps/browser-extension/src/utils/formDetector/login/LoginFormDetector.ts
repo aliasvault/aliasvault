@@ -1,8 +1,8 @@
 import { devLog } from "@/utils/devLogger/DevLogger";
 import { describeElement, getLabelForText } from "@/utils/formDetector/FieldDescription";
 import { includeTerms } from "@/utils/formDetector/FieldPatterns";
-import { FormDetector } from "@/utils/formDetector/FormDetector";
 import { DetectedFieldType } from "@/utils/formDetector/FormFields";
+import { PersonFormDetector } from "@/utils/formDetector/shared/PersonFormDetector";
 import { TotpFormDetector } from "@/utils/formDetector/totp/TotpFormDetector";
 
 import { CombinedLoginContainerHints, CombinedLoginFieldPatterns } from "./LoginFieldPatterns";
@@ -18,7 +18,7 @@ export const LOGIN_NAME_FIELDS: (keyof LoginFormFields)[] = ['fullNameField', 'f
  * Detects login and registration forms: the credential fields and the alias identity fields. The 2FA code field of a login
  * form is the {@link TotpFormDetector}'s: no login field may claim it.
  */
-export class LoginFormDetector extends FormDetector<LoginFormFields> {
+export class LoginFormDetector extends PersonFormDetector<LoginFormFields> {
   protected readonly fieldType = DetectedFieldType.Login;
 
   protected readonly explicitAutocompleteTokens = [CombinedLoginFieldPatterns.username, CombinedLoginFieldPatterns.email, CombinedLoginFieldPatterns.password]

@@ -1,6 +1,6 @@
-import { combineFieldWords, type FieldExclusionPatterns, type FieldPatternEntry, type FieldSignals, mergeEntries, uniqueWords } from '@/utils/formDetector/FieldPatterns';
+import { combineFieldWords, type FieldExclusionPatterns, type FieldPatternEntry, type FieldSignals, uniqueWords } from '@/utils/formDetector/FieldPatterns';
 import { FORM_LANGUAGES } from '@/utils/formDetector/languages';
-import { TranslationEmailPatterns } from '@/utils/formDetector/login/TranslationPatterns';
+import { CombinedEmailFieldPatterns } from '@/utils/formDetector/shared/EmailFieldPatterns';
 import { CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
 
 /**
@@ -33,12 +33,7 @@ const IDENTITY_FIELD_PATTERNS: IdentityFieldPatterns = {
   fullName: { ...CombinedPersonFieldPatterns.fullName, autocomplete: ['name'] },
   firstName: { ...CombinedPersonFieldPatterns.firstName, autocomplete: ['given-name'] },
   lastName: { ...CombinedPersonFieldPatterns.lastName, autocomplete: ['family-name'] },
-  email: mergeEntries(...FORM_LANGUAGES.map(language => language.login.fields.email), {
-    include: { specific: TranslationEmailPatterns },
-    exclude: uniqueWords(FORM_LANGUAGES.flatMap(language => language.identity.emailExclusions)),
-    autocomplete: ['email'],
-    inputType: 'email',
-  }),
+  email: { ...CombinedEmailFieldPatterns.email, exclude: uniqueWords([...CombinedEmailFieldPatterns.email.exclude ?? [], ...FORM_LANGUAGES.flatMap(language => language.identity.emailExclusions)]) },
 };
 
 /**
@@ -49,9 +44,7 @@ function excludingFields(entry: FieldPatternEntry, fields: (keyof IdentityFieldP
 }
 
 /**
- * Identity field patterns of all supported languages. The email field uses the login email words and the app's own translations of "email".
- * A field named after its address group ("shipping-address[firstname]") is no street, and "autocomplete-postcode" (which holds
- * "e-post", Swedish for email) no email field.
+ * Identity field patterns of all supported languages.
  */
 export const CombinedIdentityFieldPatterns: IdentityFieldPatterns = {
   ...IDENTITY_FIELD_PATTERNS,

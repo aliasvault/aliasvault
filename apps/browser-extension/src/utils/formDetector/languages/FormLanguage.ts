@@ -6,7 +6,7 @@ import type { GenderOptionPatterns, PersonFieldKey } from '@/utils/formDetector/
 import type { EmailVerificationPatterns } from '@/utils/formDetector/totp/TotpFieldPatterns';
 
 /*
- * The words one language uses in the forms the extension fills, one section per file of a language folder. 
+ * The words one language uses in the forms the extension fills, one section per file of a language folder.
  * All words are lowercase; field words match as substrings of a field's id, name, label and other
  * texts, exclusion words match as whole words.
  */

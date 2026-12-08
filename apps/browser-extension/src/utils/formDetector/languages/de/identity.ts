@@ -68,8 +68,10 @@ export const identity: IdentityFormWords = {
     },
     houseNumberAddition: {
       include: {
-        specific: ['hausnummerzusatz', 'adresszusatz', 'zusatz'],
+        specific: ['hausnummerzusatz', 'zusatz'],
       },
+      // The second address line (c/o, floor), not the house number addition.
+      exclude: ['adresszusatz'],
     },
     houseNumber: {
       include: {
@@ -78,7 +80,7 @@ export const identity: IdentityFormWords = {
     },
     addressLine2: {
       include: {
-        specific: ['adresszeile 2', 'adresszeile2', 'adresse2', 'adresse-2', 'adresse_2'],
+        specific: ['adresszeile 2', 'adresszeile2', 'adresse2', 'adresse-2', 'adresse_2', 'adresszusatz'],
       },
     },
     addressLine1: {
