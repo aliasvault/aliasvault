@@ -354,7 +354,7 @@ const ItemAddEditForm: React.FC = () => {
   const visibleFieldKeys = new Set(getSystemFieldsForItemType(edit.ItemType).filter(f => shouldShowField(f.FieldKey)).map(f => f.FieldKey));
 
   /**
-   * Show an optional field; on an existing login, the missing username or email shows next to the other one.
+   * Show an optional field.
    */
   const addOptionalField = (fieldKey: string): void => {
     if (isLoginIdentifierField(edit.ItemType, fieldKey)) {

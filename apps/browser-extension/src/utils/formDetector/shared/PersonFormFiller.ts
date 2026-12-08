@@ -44,7 +44,7 @@ export abstract class PersonFormFiller<TFields extends FormFields, TData> extend
       return;
     }
 
-    // A choice that already shows the gender is left alone, like a select (see isSelectSet).
+    // A choice that already shows the gender is left alone, like any field (see isAlreadySet).
     const isNativeChosen = (option as HTMLOptionElement).selected || (option as HTMLInputElement).checked;
     if (isNativeChosen || ['aria-checked', 'aria-selected'].some(name => option.getAttribute(name) === 'true')) {
       return;

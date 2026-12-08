@@ -98,9 +98,12 @@ function isCrossOriginFrame(sender: FrameSender, frameUrl: URL): boolean {
  * The identity items of the vault as summaries for the in-page popup, last used first. An identity is not tied to a website,
  * so every identity is listed on every page.
  */
-export async function handleGetIdentityItems(): Promise<ItemsResponse> {
+export async function handleGetIdentityItems(sender: FrameSender): Promise<ItemsResponse> {
   if (!await handleGetEncryptionKey()) {
     return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
+  }
+  if (!secureFrameUrl(sender.frameUrl)) {
+    return { success: true, items: [] };
   }
 
   try {
@@ -116,8 +119,8 @@ export async function handleGetIdentityItems(): Promise<ItemsResponse> {
 /**
  * Whether the vault holds an identity; false while it is locked.
  */
-export async function handleHasIdentityItems(): Promise<boolean> {
-  if (!await handleGetEncryptionKey()) {
+export async function handleHasIdentityItems(sender: FrameSender): Promise<boolean> {
+  if (!secureFrameUrl(sender.frameUrl) || !await handleGetEncryptionKey()) {
     return false;
   }
 

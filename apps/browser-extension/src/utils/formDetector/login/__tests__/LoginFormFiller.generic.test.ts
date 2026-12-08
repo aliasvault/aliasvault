@@ -83,6 +83,20 @@ describe('LoginFormFiller', () => {
       expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.firstNameField)).toBe(true);
       expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.lastNameField)).toBe(true);
     });
+
+    // Some pages reset other fields, or fail, on events for the value a field already has.
+    it('should leave the fields that already hold their value alone', async () => {
+      formFields.usernameField!.value = 'testuser';
+      formFields.firstNameField!.value = 'John';
+      formFields.lastNameField!.value = 'Someone else';
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.usernameField)).toBe(false);
+      expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.firstNameField)).toBe(false);
+      expect(formFields.lastNameField?.value).toBe('Doe');
+      expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.lastNameField)).toBe(true);
+    });
   });
 
   describe('fillBirthdateFields', () => {

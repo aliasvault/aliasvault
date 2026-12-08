@@ -8,7 +8,7 @@ import { type CardFormFields } from './CardFormFields';
 /** A four-letter year in an expiry hint, such as "yyyy", in the year letter of any supported language. */
 const FOUR_DIGIT_YEAR_HINT = new RegExp(`[${CombinedDateLetters.year}]{4}`);
 
-/** The separator between month and year in an expiry hint, as the "/" of "mm/yy" or "mm/jj". */
+/** The separator between month and year in an expiry hint, as the "/" of "mm/yy", in the date letters of any supported language. */
 const EXPIRY_SEPARATOR_HINT = new RegExp(`[${CombinedDateLetters.month}\\d]\\s*([/\\-.])\\s*[${CombinedDateLetters.year}\\d]`);
 
 /**

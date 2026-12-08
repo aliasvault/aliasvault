@@ -317,10 +317,11 @@ export class IdentityFormDetector extends PersonFormDetector<IdentityFormFields>
   }
 
   /**
-   * Whether the clicked field is the email field.
+   * Whether the clicked field is the email field or its confirmation.
    */
   public isEmailField(): boolean {
-    return this.getClickedField() === 'emailField';
+    const clickedField = this.getClickedField();
+    return clickedField === 'emailField' || clickedField === 'emailConfirmField';
   }
 
   /**

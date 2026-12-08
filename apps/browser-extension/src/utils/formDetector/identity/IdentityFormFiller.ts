@@ -213,7 +213,7 @@ export class IdentityFormFiller extends PersonFormFiller<IdentityFormFields, Ide
    * extension window) the field gets the blur events only.
    */
   protected override fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): void {
-    if (this.isSelectSet(element, optionTexts)) {
+    if (this.isAlreadySet(element, value, optionTexts)) {
       return;
     }
     const document = element.ownerDocument;

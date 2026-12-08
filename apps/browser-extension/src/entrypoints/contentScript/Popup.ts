@@ -204,7 +204,7 @@ async function loadLoginTabs(input: HTMLInputElement, rootContainer: HTMLElement
      */
     rows: async (searchTerm) => {
       if (searchTerm !== '') {
-        const searchResponse = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', { searchTerm });
+        const searchResponse = await sendMessage('AUTOFILL_LOGIN_SEARCH_ITEMS', { searchTerm, onlyAliases: isNameField });
         if (searchResponse.success) {
           return createItemList(searchResponse.items ?? [], input, rootContainer, noMatchesText);
         }
@@ -335,7 +335,7 @@ export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLEl
   const handleEnterKey = (e: KeyboardEvent) : void => {
     if (e.key === 'Enter') {
       removeExistingPopup(container);
-      document.body.removeEventListener('keydown', handleEnterKey);
+      document.removeEventListener('keydown', handleEnterKey);
     }
   };
 
