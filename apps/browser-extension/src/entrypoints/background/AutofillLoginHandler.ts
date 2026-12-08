@@ -174,11 +174,7 @@ async function prioritizeRecentlySelectedItem(
 }
 
 /**
- * Extract the root domain from a URL for recently-selected item scoping.
- * Uses root domain (e.g. `example.com` for both `accounts.example.com` and `login.example.com`)
- * so multi-step login flows that span subdomains still match.
- * @param url - The full URL
- * @returns The root domain, or the original URL if parsing fails
+ * The root domain of a URL, or the URL itself when it does not parse.
  */
 async function extractRootDomainFromUrl(url: string): Promise<string> {
   try {
@@ -249,10 +245,10 @@ export async function handleGetFilteredItems(
 /**
  * Search the fillable items of the entire vault (name, fields), as summaries.
  *
- * @param message - Search parameters: searchTerm
+ * @param message - Search parameters: searchTerm, and onlyAliases to search only the aliases
  */
 export async function handleGetSearchItems(
-  message: { searchTerm: string }
+  message: { searchTerm: string, onlyAliases?: boolean }
 ) : Promise<ItemsResponse> {
   const encryptionKey = await handleGetEncryptionKey();
 
@@ -263,7 +259,7 @@ export async function handleGetSearchItems(
 
   try {
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm);
+    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm).filter((item) => !message.onlyAliases || item.ItemType === ItemTypes.Alias);
     const searchResults = filterItemsBySearchTerm(allItems, message.searchTerm);
 
     return { success: true, items: searchResults.map(toAutofillSummary) };

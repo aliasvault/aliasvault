@@ -39,6 +39,18 @@ function textMatcher(wanted: string[], byPart = false): (text: string) => boolea
 }
 
 /**
+ * The element that holds the value of a field, as setElementValue writes it: the input in its shadow root or inside it, else itself.
+ */
+function valueHolder(element: HTMLInputElement | HTMLSelectElement): HTMLInputElement | HTMLSelectElement {
+  const shadowInput = element.shadowRoot?.querySelector<HTMLInputElement>('input, textarea');
+  if (shadowInput) {
+    return shadowInput;
+  }
+  const isFormControl = ['input', 'select', 'textarea'].includes(element.tagName.toLowerCase());
+  return (isFormControl ? null : element.querySelector<HTMLInputElement | HTMLSelectElement>('input, textarea, select')) ?? element;
+}
+
+/**
  * Options of one fill.
  */
 export type FormFillerOptions = {
@@ -210,7 +222,7 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
    * A select without such an option is left as it is.
    */
   protected fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): void {
-    if (this.isSelectSet(element, optionTexts)) {
+    if (this.isAlreadySet(element, value, optionTexts)) {
       return;
     }
     if ('options' in element && element.options) {
@@ -226,11 +238,13 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
   }
 
   /**
-   * Whether the element is a select that already shows an option of `optionTexts`. It is then left alone: some pages reset
-   * other fields, or fail, on a change event for the value they already have.
+   * Whether the field already holds what a fill would put in it.
    */
-  protected isSelectSet(element: HTMLInputElement | HTMLSelectElement, optionTexts: string[]): boolean {
-    return 'options' in element && !!element.options && this.holdsValue(element, optionTexts);
+  protected isAlreadySet(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): boolean {
+    if ('options' in element && element.options) {
+      return this.holdsValue(element, optionTexts);
+    }
+    return valueHolder(element).value === value;
   }
 
   /**

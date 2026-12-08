@@ -143,18 +143,15 @@ export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credentia
     }
 
     if (this.form.fullNameField && credential.Alias?.FirstName && credential.Alias?.LastName) {
-      this.setElementValue(this.form.fullNameField, `${credential.Alias.FirstName} ${credential.Alias.LastName}`);
-      this.triggerInputEvents(this.form.fullNameField);
+      this.fillSelectOrInput(this.form.fullNameField, `${credential.Alias.FirstName} ${credential.Alias.LastName}`);
     }
 
     if (this.form.firstNameField && credential.Alias?.FirstName) {
-      this.setElementValue(this.form.firstNameField, credential.Alias.FirstName);
-      this.triggerInputEvents(this.form.firstNameField);
+      this.fillSelectOrInput(this.form.firstNameField, credential.Alias.FirstName);
     }
 
     if (this.form.lastNameField && credential.Alias?.LastName) {
-      this.setElementValue(this.form.lastNameField, credential.Alias.LastName);
-      this.triggerInputEvents(this.form.lastNameField);
+      this.fillSelectOrInput(this.form.lastNameField, credential.Alias.LastName);
     }
   }
 
@@ -166,6 +163,9 @@ export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credentia
    */
   private async fillTextFieldWithTyping(field: HTMLInputElement, text: string): Promise<void> {
     const actualInput = this.findActualInputElement(field, 'input, textarea');
+    if (this.isAlreadySet(actualInput, text)) {
+      return;
+    }
     await this.typeTextIntoField(actualInput, text);
     this.triggerInputEvents(actualInput, true);
   }
@@ -200,6 +200,9 @@ export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credentia
    */
   private async fillPasswordField(field: HTMLInputElement, password: string): Promise<void> {
     const actualInput = this.findActualInputElement(field, 'input[type="password"], input');
+    if (this.isAlreadySet(actualInput, password)) {
+      return;
+    }
     await this.typeTextIntoField(actualInput, password);
     this.triggerInputEvents(actualInput, true);
   }

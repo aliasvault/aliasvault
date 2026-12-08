@@ -77,8 +77,7 @@ export function addableLoginIdentifier(itemType: ItemType, state: LoginIdentifie
 }
 
 /**
- * The username and email after a switcher pick of `mode`: the value that shows moves to the picked field, so a pick drops
- * nothing the user typed or saved. Alias starts empty, as the form then generates an address.
+ * The username and email after a switcher pick of `mode`.
  */
 export function switchedLoginIdentifierValues(
   state: LoginIdentifierState,

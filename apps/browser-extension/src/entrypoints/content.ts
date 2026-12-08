@@ -103,18 +103,21 @@ const POPUP_RUNTIME: Record<PopupType, {
   },
 };
 
-/** How many times the identity popup opens by itself in one form; after that the user fills it by hand, or opens it from the icon. */
+/** How many times a name or address field opens the identity popup by itself in one form; after that it only opens from the icon. */
 const MAX_IDENTITY_AUTO_OPENS = 2;
 
-/** How many times the identity popup opened by itself, per form (or per page for fields outside a form). */
+/** How many times a name or address field opened the identity popup by itself, per form (or per page for fields outside a form). */
 const identityAutoOpens = new WeakMap<HTMLFormElement | Document, number>();
 
 /**
- * Whether focusing the field opens the identity popup, counting the open: only on a trigger field of the address form, and at
- * most {@link MAX_IDENTITY_AUTO_OPENS} times per form.
+ * Whether focusing the field opens the identity popup: the email field and its confirmation always, like a login field, and the
+ * other trigger fields at most {@link MAX_IDENTITY_AUTO_OPENS} times per form, counting the open.
  */
 function takeIdentityAutoOpen(input: HTMLInputElement): boolean {
   const detector = new IdentityFormDetector(document, input);
+  if (detector.isEmailField()) {
+    return true;
+  }
   if (!detector.isTriggerField()) {
     devLog('[Autofill] Identity popup not opened on focus: no trigger field (icon still shown)', input);
     return false;

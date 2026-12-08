@@ -321,6 +321,13 @@ describe('IdentityFormDetector English tests', () => {
       expect(value('email2')).toBe('shop@alias.example');
     });
 
+    // The email fields open the popup on every focus, like a login's email field; only name and address fields have a limit.
+    it('should count as an email field, like the email field itself', () => {
+      const { document } = createForm(emailAndConfirm);
+      expect(new IdentityFormDetector(document, document.getElementById('email2') as HTMLElement).isEmailField()).toBe(true);
+      expect(new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).isEmailField()).toBe(false);
+    });
+
     it('should offer the identity and the logins on the confirmation field', () => {
       const { document } = createForm(emailAndConfirm);
       expect(detectFieldTypes(document, document.getElementById('email2') as HTMLElement)).toEqual([DetectedFieldType.Identity, DetectedFieldType.Login]);
@@ -365,6 +372,14 @@ describe('IdentityFormDetector English tests', () => {
 
     it('should set a country select that holds another country', async () => {
       expect(await fillWithControl(select('Country', countries, 'BE'))).toEqual({ value: 'NL', events: 1 });
+    });
+
+    it('should leave a text field that already holds the value alone', async () => {
+      expect(await fillWithControl('<label for="control">Phone</label><input id="control" type="tel" value="+31612345678">')).toEqual({ value: '+31612345678', events: 0 });
+    });
+
+    it('should set a text field that holds another value', async () => {
+      expect(await fillWithControl('<label for="control">Phone</label><input id="control" type="tel" value="+31600000000">')).toEqual({ value: '+31612345678', events: 1 });
     });
 
     it('should leave a country text field that already holds the country name alone', async () => {
