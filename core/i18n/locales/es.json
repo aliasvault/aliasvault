@@ -379,7 +379,7 @@
     "yes": "Si"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Autocompletar tarjeta",
     "autofillConfirm": {
       "description": "Solamente rellena este inicio de sesión si lo elegiste tú y confías en este sitio web.",
       "fillOn": "Estás a punto de completar un inicio de sesión en {{host}}.",
@@ -388,9 +388,9 @@
     "autofillTotp": "Autorrelleno de 2FA",
     "autofillWithAliasVault": "Autorrellenar nombre de usuario/contraseña",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Elige la tarjeta que quieres rellenar en {{host}}.",
+      "frameNotice": "El formulario de pago de esta página lo proporciona {{host}}.",
+      "warning": "Solo continúe si ha sido usted mismo quien ha iniciado este proceso y confía en esta página web."
     },
     "dismissPopup": "Descartar aviso",
     "generateRandomPassword": "Generar contraseña aleatoria (copiar al portapapeles)",
@@ -525,7 +525,7 @@
       "decryptionErrorGeneric": "Error al descifrar el archivo. Por favor, comprueba que el archivo no está dañado e inténtalo de nuevo.",
       "decryptionPasswordHint": "Esta es la contraseña que se establece al crear la exportación cifrada (archivo .avex), no la contraseña maestra de la bóveda.",
       "decryptionPasswordLabel": "Contraseña de descifrado",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "Se ha(n) encontrado {{count}} elemento(s) duplicado(s), que no se importará(n).",
       "encryptedFilePasswordPrompt": "Este archivo está cifrado. Por favor, introduce la contraseña que utilizaste al crear la exportación.",
       "existingItemsUpdateInfo": "Se actualizará con nuevos datos {{count}} elemento(s) existente(s).",
       "extractFaviconsLabel": "Extraer favicons para servicios con URL",
@@ -612,13 +612,13 @@
     "addField": "Añadir campo",
     "alias": {
       "addNew": "Añadir nuevo alias",
-      "description": "A login with a generated name and email address.",
+      "description": "Una cuenta de usuario con un nombre y una dirección de correo electrónico generados automáticamente.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Añadir una nueva tarjeta",
+      "description": "Una tarjeta de crédito o débito con su número, fecha de caducidad y código de seguridad.",
+      "title": "Tarjeta"
     },
     "deleteCustomField": "Eliminar campo personalizado",
     "editCustomField": "Editar campo personalizado",
@@ -639,7 +639,7 @@
     },
     "identity": {
       "addNew": "Añadir nueva identidad",
-      "description": "Name, address and contact details for you or your family.",
+      "description": "Nombre, dirección y datos de contacto tuyos o de tu familia.",
       "sections": {
         "address": "Dirección",
         "contact": "Contacto",
@@ -648,13 +648,13 @@
       "title": "Identidad"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Añadir una nueva cuenta de usuario",
+      "description": "Un nombre de usuario y una contraseña para una página web o una aplicación.",
       "title": "Iniciar sesión"
     },
     "note": {
       "addNew": "Añadir nueva nota",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "description": "Texto importante o confidencial, como códigos de recuperación o códigos PIN.",
       "title": "Nota"
     },
     "typeLabel": "Tipo de elemento"
@@ -1264,8 +1264,8 @@
     "batteryOptimizationHelpTitle": "Activar limpieza del portapapeles en segundo plano",
     "blockScreenshots": "Bloquear capturas de pantalla",
     "blockScreenshotsDescription": "Bloquea capturas de pantalla y grabaciones de pantalla de la aplicación.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
+    "cardAutofill": "Autocompletado de tarjetas",
+    "cardAutofillDescription": "Mostrar la ventana emergente de autocompletado cuando se detecten campos de tarjeta",
     "clearAllDisabledSites": "Borrar todos los sitios desactivados",
     "clipboardClear": "Limpiar portapapeles",
     "clipboardClear10Seconds": "Limpiar después 10 segundos",
@@ -1315,7 +1315,7 @@
       "clipboardClearSecondsDescription": "Limpiar automáticamente el contenido del portapapeles después de copiar contraseñas u otros datos sensibles.",
       "clipboardClearSecondsLabel": "Auto-limpiar portapapeles después de copiar",
       "dateFormatLabel": "Formato de fecha",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeDescription": "Cómo se muestran las fechas y las horas en todas las aplicaciones de AliasVault.",
       "dateTimeTitle": "Fecha y hora",
       "defaultEmailDomainDescription": "Establezca el dominio de correo electrónico por defecto que se utilizará al crear nuevas credenciales.",
       "defaultEmailDomainDescriptionNote": "Nota: El correo electrónico recibido en los dominios privados está cifrado de extremo a extremo y sólo puede ser leído por usted, mientras el correo recibido en los dominios públicos puede ser leído por cualquiera que conozca la dirección de correo receptora.",
@@ -1525,7 +1525,7 @@
       },
       "description": "Gestiona la configuración de seguridad de tu cuenta y bóveda.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Introduce un código de tu aplicación de autenticación o uno de tus códigos de recuperación que aún no hayas utilizado.",
         "confirmDisableButton": "Confirmar Desactivar Autenticación de Doble Factor",
         "failedToDisable2Fa": "Error al desactivar la autenticación de dos factores.",
         "pageDescription": "Desactivar la autenticación de doble factor significa que sólo podrás iniciar sesión con tu contraseña.",
