@@ -2,8 +2,6 @@ import { devLog } from '@/utils/devLogger/DevLogger';
 import { describeElement, getDescribingHosts, getFieldTexts, getLabelForText, getNearbyLabelTexts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
 import { CombinedFieldExclusionPatterns, type FieldPatternEntry, includeTerms } from '@/utils/formDetector/FieldPatterns';
 import { DetectedFieldType, type FormFields } from '@/utils/formDetector/FormFields';
-import { type BirthdateFields, DEFAULT_DATE_FORMAT, detectDateFormat } from '@/utils/formDetector/shared/BirthdateFields';
-import { type GenderChoice, genderOptions, labelTexts } from '@/utils/formDetector/shared/GenderFields';
 import { closestAcrossShadow, collectShadowRoots, getComposedParentElement } from '@/utils/ShadowDom';
 
 /** Most inputs a form can have and still be scanned; a bigger one is no form we fill, and scanning it slows the page down. */
@@ -16,6 +14,9 @@ export abstract class FormDetector<TFields extends FormFields> {
   protected readonly document: Document;
   protected readonly clickedElement: HTMLElement | null;
   private readonly visibilityCache: Map<HTMLElement, boolean>;
+
+  /** Visibility results of the checks that allow opacity 0, per element, for the lifetime of this detector. */
+  private readonly visibilityWithoutOpacityCache: Map<HTMLElement, boolean> = new Map();
 
   /**
    * Shadow roots per search root, cached for the lifetime of this detector.
@@ -109,6 +110,13 @@ export abstract class FormDetector<TFields extends FormFields> {
     const clickedElements = this.getClickedElements();
     const clicked = Object.entries(this.getForm() ?? {}).find(([, field]) => clickedElements.includes(field as HTMLElement));
     return clicked ? clicked[0] : null;
+  }
+
+  /**
+   * Whether the clicked field has the field types an earlier detection stored on it.
+   */
+  public hasStoredFieldTypes(): boolean {
+    return this.getStoredFieldTypes().length > 0;
   }
 
   /**
@@ -274,7 +282,7 @@ export abstract class FormDetector<TFields extends FormFields> {
   /**
    * The lowercased texts that name a field for the exclusion checks: its id, name, placeholder, aria-label and `<label for>` text.
    */
-  private getNamingTexts(input: HTMLElement): string[] {
+  protected getNamingTexts(input: HTMLElement): string[] {
     return [input.id, input.getAttribute('name'), input.getAttribute('placeholder'), input.getAttribute('aria-label'), getLabelForText(input)]
       .map(text => text?.toLowerCase() ?? '')
       .filter(text => text.length > 0);
@@ -449,10 +457,26 @@ export abstract class FormDetector<TFields extends FormFields> {
     if (!element) {
       return false;
     }
+    if (checkOpacity) {
+      return this.checkElementVisible(element, true);
+    }
+    const cached = this.visibilityWithoutOpacityCache.get(element);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const visible = this.checkElementVisible(element, false);
+    this.visibilityWithoutOpacityCache.set(element, visible);
+    return visible;
+  }
+
+  /**
+   * The visibility check of {@link isElementVisible}, with the cache of the strict check.
+   */
+  private checkElementVisible(element: HTMLElement, checkOpacity: boolean): boolean {
 
     /*
-     * Note: We don't cache when checkOpacity is false to avoid returning incorrect results.
-     * The cache is only used for the default strict visibility checks.
+     * This cache only holds strict results, also for the parents of the element: a parent that passes the check without
+     * opacity may still be hidden by opacity 0.
      */
     if (checkOpacity && this.visibilityCache.has(element)) {
       const cached = this.visibilityCache.get(element)!;
@@ -684,34 +708,7 @@ export abstract class FormDetector<TFields extends FormFields> {
   private scoreField(input: HTMLElement, entry: FieldPatternEntry, types: string[], checkOpacity: boolean): number | null {
     const patterns = includeTerms(entry);
 
-    /*
-     * Skip fields that match exclusion patterns (search, filter, query fields).
-     * These should never trigger autofill, even if they match other patterns.
-     */
-    if (this.matchesExclusionPatterns(input as HTMLInputElement)) {
-      return null;
-    }
-
-    /*
-     * Skip fields that match this field-type's own exclude list (e.g. "test"
-     * for TOTP guards "test-tokenfield" widgets from matching "token").
-     */
-    if (this.matchesEntryExclude(input as HTMLInputElement, entry)) {
-      return null;
-    }
-
-    /*
-     * Skip fake/honeypot fields (e.g., fields with "fake" in name/id, tabindex="-1", etc.)
-     */
-    if (this.isLikelyFakeField(input)) {
-      return null;
-    }
-
-    if (!this.isElementVisible(input, checkOpacity)) {
-      return null;
-    }
-
-    // Get type from either the element's type property or its type attribute
+    // The type first, as the cheapest check most candidates fail: from the element's type property or its type attribute.
     const tagName = input.tagName.toLowerCase();
     let type = tagName === 'select'
       ? 'select'
@@ -738,6 +735,33 @@ export abstract class FormDetector<TFields extends FormFields> {
       } else {
         return null;
       }
+    }
+
+    /*
+     * Skip fields that match exclusion patterns (search, filter, query fields).
+     * These should never trigger autofill, even if they match other patterns.
+     */
+    if (this.matchesExclusionPatterns(input as HTMLInputElement)) {
+      return null;
+    }
+
+    /*
+     * Skip fields that match this field-type's own exclude list (e.g. "test"
+     * for TOTP guards "test-tokenfield" widgets from matching "token").
+     */
+    if (this.matchesEntryExclude(input as HTMLInputElement, entry)) {
+      return null;
+    }
+
+    /*
+     * Skip fake/honeypot fields (e.g., fields with "fake" in name/id, tabindex="-1", etc.)
+     */
+    if (this.isLikelyFakeField(input)) {
+      return null;
+    }
+
+    if (!this.isElementVisible(input, checkOpacity)) {
+      return null;
     }
 
     // An input of the entry's own type (e.g. <input type="email"> for email) is preferred
@@ -800,110 +824,6 @@ export abstract class FormDetector<TFields extends FormFields> {
       }
     }
     return filtered.length > 0 ? filtered[0] : null;
-  }
-
-  /**
-   * The field that repeats the email for confirmation ("Repeat email"), or null without an email field. With `emailEntry` the
-   * field must look like an email field too, so a "verification code" field is no confirmation.
-   */
-  protected findEmailConfirmField(
-    form: HTMLElement | null,
-    emailField: HTMLInputElement | null,
-    confirmEntry: FieldPatternEntry,
-    excludeElements: HTMLInputElement[] = [],
-    emailEntry?: FieldPatternEntry,
-  ): HTMLInputElement | null {
-    if (!emailField) {
-      return null;
-    }
-    const candidates = this.filterOutNestedDuplicates(this.findAllInputFields(form, confirmEntry, ['text', 'email'], [emailField, ...excludeElements]));
-    return candidates.find(field => !emailEntry || this.matchesEntry(field, emailEntry, ['text', 'email'])) ?? null;
-  }
-
-  /**
-   * Whether the field's autocomplete token or its own texts (id, name, placeholder, aria-label, label) name it as the entry,
-   * without the nearby texts of the fields around it.
-   */
-  private isNamedAs(field: HTMLInputElement, entry: FieldPatternEntry): boolean {
-    const tokens = readFieldAttribute(field, getDescribingHosts(field), 'data-av-autocomplete', 'autocomplete').split(/\s+/);
-    const terms = includeTerms(entry);
-    return !!entry.autocomplete?.some(token => tokens.includes(token)) || this.getNamingTexts(field).some(text => terms.some(term => text.includes(term)));
-  }
-
-  /**
-   * Find the birthdate fields in the form: one date field (a tel input on checkouts that want the number keyboard), else
-   * separate day, month and year fields.
-   */
-  protected findBirthdateFields(form: HTMLElement | null, entries: Record<'birthdate' | 'birthDateDay' | 'birthDateMonth' | 'birthDateYear', FieldPatternEntry>, excludeElements: HTMLInputElement[] = []): BirthdateFields {
-    /**
-     * The tel inputs that match the birth date. One counts by its own texts only: a phone field next to the birth date shares its nearby label.
-     */
-    const telFields = (): HTMLInputElement[] => this.findAllInputFields(form, entries.birthdate, ['tel'], excludeElements);
-    const single = this.findInputField(form, entries.birthdate, ['date', 'text'], excludeElements) ?? telFields().find(field => this.isNamedAs(field, entries.birthdate)) ?? null;
-    if (single) {
-      return { single, format: detectDateFormat(single), day: null, month: null, year: null };
-    }
-
-    const day = this.findInputField(form, entries.birthDateDay, ['text', 'number', 'select'], excludeElements);
-    const month = this.findInputField(form, entries.birthDateMonth, ['text', 'number', 'select'], excludeElements);
-    const year = this.findInputField(form, entries.birthDateYear, ['text', 'number', 'select'], excludeElements);
-    return { single: null, format: DEFAULT_DATE_FORMAT, day, month, year };
-  }
-
-  /**
-   * The gender or title choice in the form: a select, a group of radio buttons (custom ones with role="radio" first) or a custom
-   * dropdown (a button with a listbox) whose options hold a male and a female option, such as "Mr." and "Mrs.", else a text
-   * field named by `textEntry`. Only the elements `isAllowed` accepts are looked at, such as those of one address section, and
-   * none of `excludeElements` (a country select already claimed as the country).
-   */
-  protected findGenderChoice(form: HTMLElement | null, textEntry: FieldPatternEntry, excludeElements: HTMLInputElement[] = [], isAllowed: (element: Element) => boolean = () => true): GenderChoice | null {
-    const scope = form ?? this.document.body;
-
-    /**
-     * Whether the element is allowed, not excluded and visible.
-     */
-    const isCandidate = (element: HTMLElement): boolean => isAllowed(element) && !(excludeElements as HTMLElement[]).includes(element) && this.isElementVisible(element, false);
-
-    for (const select of Array.from(scope.querySelectorAll('select')).filter(isCandidate)) {
-      const options = genderOptions(Array.from(select.options).map(option => [option, [option.text, option.value]]));
-      if (options) {
-        return { kind: 'select', control: select, options };
-      }
-    }
-
-    for (const group of Array.from(scope.querySelectorAll<HTMLElement>('[role="radiogroup"]')).filter(isCandidate)) {
-      const radios = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"]'));
-      const options = genderOptions(radios.map(radio => [radio, [radio.getAttribute('title'), radio.getAttribute('aria-label'), radio.getAttribute('value'), radio.textContent, ...labelTexts(radio)]]));
-      if (options) {
-        return { kind: 'customRadio', control: radios[0], options };
-      }
-    }
-
-    const radioGroups = new Map<string, HTMLInputElement[]>();
-    for (const radio of Array.from(scope.querySelectorAll<HTMLInputElement>('input[type="radio"]'))) {
-      // Styled radio buttons are often hidden behind their label. A radio hidden from assistive technology mirrors a custom one.
-      if (isAllowed(radio) && radio.getAttribute('aria-hidden') !== 'true' && [radio, ...Array.from(radio.labels ?? [])].some(element => this.isElementVisible(element, false))) {
-        radioGroups.set(radio.name, [...(radioGroups.get(radio.name) ?? []), radio]);
-      }
-    }
-    for (const radios of radioGroups.values()) {
-      const options = genderOptions(radios.map(radio => [radio, [radio.value, radio.id, radio.getAttribute('aria-label'), ...labelTexts(radio)]]));
-      if (options) {
-        return { kind: 'radio', control: radios[0], options };
-      }
-    }
-
-    for (const control of Array.from(scope.querySelectorAll<HTMLElement>('[aria-haspopup="listbox"], [role="combobox"]')).filter(isCandidate)) {
-      const listboxId = control.getAttribute('aria-controls') ?? control.getAttribute('aria-owns');
-      const listbox = (listboxId ? this.document.getElementById(listboxId) : null) ?? control.parentElement?.querySelector('[role="listbox"]');
-      const options = listbox ? genderOptions(Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]')).map(option => [option, [option.getAttribute('title'), option.textContent]])) : null;
-      if (options) {
-        return { kind: 'listbox', control, options };
-      }
-    }
-
-    const textField = this.findInputField(form, textEntry, ['text'], excludeElements);
-    return textField && isAllowed(textField) ? { kind: 'text', control: textField, options: {} } : null;
   }
 
   /**

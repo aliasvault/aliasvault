@@ -38,4 +38,20 @@ describe('IdentityFormDetector German tests', () => {
       expect(new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).getForm().birthdateField.format).toBe(format);
     });
   });
+
+  describe('An address addition field next to a house number field', () => {
+    // Its label ("Address addition" in German) asks for the second address line (c/o, floor), not the house number addition.
+    it('should be the second address line', () => {
+      const { document } = new JSDOM(`<form>
+        <label for="street">Straße</label><input id="street" name="street" type="text">
+        <label for="number">Hausnummer</label><input id="number" name="housenumber" type="text">
+        <label for="addition">Adresszusatz</label><input id="addition" name="field3" type="text">
+        <label for="zip">PLZ</label><input id="zip" name="zip" type="text">
+        <label for="city">Ort</label><input id="city" name="city" type="text">
+      </form>`, { url: 'https://shop.example/' }).window;
+      const form = new IdentityFormDetector(document, document.getElementById('street') as HTMLElement).getForm();
+      expect(form.houseNumberAdditionField).toBeNull();
+      expect(form.addressLine2Field?.id).toBe('addition');
+    });
+  });
 });

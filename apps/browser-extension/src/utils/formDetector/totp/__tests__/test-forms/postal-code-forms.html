@@ -4,12 +4,6 @@
     <title>Postal code forms</title>
 </head>
 <body>
-    <!--
-        Postal code fields hold the word "code" but are no 2FA fields. Each case is a form of its own, next to a field named only
-        "code", which stays a 2FA field.
-    -->
-
-    <!-- A Dutch checkout's postal code field. -->
     <form id="checkout">
         <div class="grid gap-y--1">
             <div class="col--12"><div><div class="form-label"><div class="form-label__label"><label for="shipment_address_post_code">Postcode</label></div></div></div></div>
@@ -23,7 +17,6 @@
         </div>
     </form>
 
-    <!-- English labels without an autocomplete token. -->
     <form id="zip-code-form">
         <label for="zip-code">ZIP code</label>
         <input type="text" id="zip-code" name="zip_code">

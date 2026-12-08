@@ -295,6 +295,7 @@ describe('TotpFormDetector tests', () => {
   describe('Postal code fields are no 2FA fields (postal-code-forms.html)', () => {
     const htmlFile = 'postal-code-forms.html';
 
+    // Each case is a form of its own; the field named only "code" stays a 2FA field.
     testDetectedFieldType('shipment_address_post_code', htmlFile, null);
     testDetectedFieldType('zip-code', htmlFile, null);
     testDetectedFieldType('postal-code', htmlFile, null);

@@ -1,8 +1,7 @@
 import { composedContains } from '@/utils/ShadowDom';
 
 /**
- * Whether a field is scrolled out of view: it has a size, lies horizontally in the viewport and vertically on the page, but
- * above or below what is shown. Covering elements can only be checked for a field in view, so only identity fills accept it.
+ * Whether a field is scrolled out of view: it has a size and lies horizontally in the viewport, but above or below what is shown.
  */
 export function isFieldScrolledOutOfView(field: HTMLElement): boolean {
   if (typeof window === 'undefined') {

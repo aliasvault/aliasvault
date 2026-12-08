@@ -1,4 +1,5 @@
-import { FormFiller, type FormFillerOptions } from '@/utils/formDetector/FormFiller';
+import { type FormFillerOptions } from '@/utils/formDetector/FormFiller';
+import { PersonFormFiller } from '@/utils/formDetector/shared/PersonFormFiller';
 import { isFieldScrolledOutOfView, isFieldUnobstructed } from '@/utils/security/FieldObstruction';
 import { getDeepActiveElement } from '@/utils/ShadowDom';
 import type { IdentityFillData } from '@/utils/types/messaging/IdentityFill';
@@ -12,6 +13,8 @@ import { type IdentityFormFields } from './IdentityFormFields';
 export type IdentityFormFillerOptions = FormFillerOptions & {
   /** Detect the form again after the fill, so fields the fill made appear (the state select of a picked country) are filled too. */
   redetect?: () => IdentityFormFields | null;
+  /** Fill only these fields; the other fields of the form still decide the values, such as the street without its house number. */
+  onlyFields?: ReadonlySet<HTMLElement>;
 };
 
 /** The pause after each filled field, in which the page can react to it. */
@@ -95,7 +98,7 @@ function pageLanguageCountryName(countryCode: string): string | null {
 /**
  * Fills a name and address form with the identity values the user picked.
  */
-export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityFillData> {
+export class IdentityFormFiller extends PersonFormFiller<IdentityFormFields, IdentityFillData> {
   /**
    * Constructor.
    */
@@ -116,10 +119,17 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     const form = this.form;
     const steps: { element: HTMLElement; run: () => void }[] = [];
 
+    const { onlyFields } = this.identityOptions;
+
     /**
-     * Whether the field takes a value from the fill: it passed the security check and the page lets the user edit it.
+     * Whether the field takes a value from this fill: it is one of the fields to fill and passed the security check.
      */
-    const isFillable = (field: HTMLInputElement): boolean => !field.disabled && !field.readOnly && securityResults.get(field) !== false;
+    const isIncluded = (field: HTMLElement): boolean => (!onlyFields || onlyFields.has(field)) && securityResults.get(field) !== false;
+
+    /**
+     * Whether the field takes a value from the fill, and the page lets the user edit it.
+     */
+    const isFillable = (field: HTMLInputElement): boolean => !field.disabled && !field.readOnly && isIncluded(field);
 
     /**
      * Queue one field when it exists, has a value and is fillable.
@@ -166,7 +176,7 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
       });
     }
     const genderField = form.genderField;
-    if (genderField && securityResults.get(genderField.control) !== false) {
+    if (genderField && isIncluded(genderField.control)) {
       steps.push({
         element: genderField.control,
         /** Pick the gender option. */
@@ -187,8 +197,8 @@ export class IdentityFormFiller extends FormFiller<IdentityFormFields, IdentityF
     const { redetect, ...options } = this.identityOptions;
     const after = steps.length > 0 ? redetect?.() : null;
     const added = after ? getAddedFields(form, after) : null;
-    if (added && (getIdentityFields(added).length > 0 || added.genderField)) {
-      await new IdentityFormFiller(added, this.triggerInputEvents, options).fillFields(identity);
+    if (after && added && added.size > 0) {
+      await new IdentityFormFiller(after, this.triggerInputEvents, { ...options, onlyFields: added }).fillFields(identity);
     }
 
     // The field the user started from gets its focus back.

@@ -2,11 +2,11 @@ import { devLog } from '@/utils/devLogger/DevLogger';
 import { CardFormDetector, getCardFields } from '@/utils/formDetector/card/CardFormDetector';
 import { describeElement, getDescribingHosts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
 import { CombinedFieldExclusionPatterns, type FieldPatternEntry } from '@/utils/formDetector/FieldPatterns';
-import { FormDetector } from '@/utils/formDetector/FormDetector';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
-import { CombinedLoginFieldPatterns } from '@/utils/formDetector/login/LoginFieldPatterns';
 import { type BirthdateFields, DEFAULT_DATE_FORMAT } from '@/utils/formDetector/shared/BirthdateFields';
+import { CombinedEmailFieldPatterns } from '@/utils/formDetector/shared/EmailFieldPatterns';
 import { CombinedBirthdateFieldPatterns, CombinedPersonFieldPatterns } from '@/utils/formDetector/shared/PersonFieldPatterns';
+import { PersonFormDetector } from '@/utils/formDetector/shared/PersonFormDetector';
 
 import { CombinedCheckoutWords, CombinedIdentityFieldExclusionPatterns, CombinedIdentityFieldPatterns, CombinedIdentityUsernameExclusionPatterns } from './IdentityFieldPatterns';
 import { type IdentityFormFields } from './IdentityFormFields';
@@ -27,10 +27,8 @@ const MAX_CHECKOUT_FORM_DEPTH = 3;
 const NUMERIC_INPUT_TYPES = ['text', 'tel', 'number'];
 
 /**
- * Each identity field with its entry and the input types it is searched in, in the order the fields are claimed. A field with
- * more specific words comes before the field whose words it also holds: "street number" before "street", the postal code before
- * the street ("address" is in the name or class of many postal code fields), "company name" and every other field before the
- * first name, which matches a bare "name".
+ * Each identity field with its entry and the input types it is searched in, in claim order: a field comes before every field
+ * whose words its own texts also hold ("street number" before "street", "company name" before the first name's bare "name").
  */
 const IDENTITY_FIELD_SEARCHES: [IdentityFieldName, FieldPatternEntry, string[]][] = [
   ['emailField', CombinedIdentityFieldPatterns.email, ['text', 'email']],
@@ -163,6 +161,9 @@ function hasAddressSectionToken(field: HTMLElement): boolean {
 /** The elements whose text tells a checkout step: its buttons and headings. */
 const CHECKOUT_TEXT_SELECTOR = 'button, [role="button"], input[type="submit"], input[type="button"], h1, h2, h3, h4, h5, h6, legend';
 
+/** A checkout word as a whole word, between characters that are no letter or digit, such as "Payment:" or "Shipping/Billing". */
+const CHECKOUT_WORD = new RegExp(`(?<![\\p{L}\\p{N}])(?:${CombinedCheckoutWords.join('|')})(?![\\p{L}\\p{N}])`, 'u');
+
 /**
  * Whether the form asks a name, which the email step of a checkout (that doubles as the shop's login) does not.
  */
@@ -181,7 +182,7 @@ function commonAncestor(elements: Element[]): Element | null {
   return ancestor;
 }
 
-/** A field an autocomplete token can name: an identity field, or the birth date, which is searched apart. */
+/** A field an element can name itself as: an identity field, or the birth date, which is searched apart. */
 type NamedField = IdentityFieldName | 'birthdateField';
 
 /** The autocomplete tokens of the birth date fields ("bday", "bday-day", ...). */
@@ -199,18 +200,11 @@ function autocompleteFieldName(element: HTMLElement): NamedField | null {
 }
 
 /**
- * Whether a field whose autocomplete token names the field `named` (or none) may be the field `name`. Dutch shops often mark
- * the house number as address line 2, so the house number words win over that token.
+ * Whether a field that names itself as the field `named` (or as none) may be the field `name`. Dutch shops often mark the house
+ * number as address line 2, so the house number words win over that token.
  */
 function isClaimableAs(named: NamedField | null, name: IdentityFieldName): boolean {
   return named === null || named === name || (named === 'addressLine2Field' && (name === 'houseNumberField' || name === 'houseNumberAdditionField'));
-}
-
-/**
- * The field the autocomplete token of each element names, read once for the many searches of one scan.
- */
-function autocompleteFieldNames(elements: HTMLInputElement[]): Map<HTMLInputElement, NamedField | null> {
-  return new Map(elements.map(element => [element, autocompleteFieldName(element)]));
 }
 
 /**
@@ -227,28 +221,19 @@ export function getIdentityFields(form: IdentityFormFields | null): HTMLInputEle
 /**
  * The fields of `after` that `before` does not have, such as the state select a page shows once its country is picked.
  */
-export function getAddedFields(before: IdentityFormFields, after: IdentityFormFields): IdentityFormFields {
-  const known = new Set<HTMLElement>([...getIdentityFields(before), ...(before.genderField ? [before.genderField.control] : [])]);
-  const added: IdentityFormFields = { ...after };
-  for (const name of INPUT_FIELD_NAMES) {
-    if (known.has(added[name] as HTMLElement)) {
-      added[name] = null;
-    }
-  }
-  const { single, day, month, year } = after.birthdateField;
-  if ([single, day, month, year].some(field => field !== null && known.has(field))) {
-    added.birthdateField = NO_BIRTHDATE_FIELDS;
-  }
-  if (after.genderField && known.has(after.genderField.control)) {
-    added.genderField = null;
-  }
-  return added;
+export function getAddedFields(before: IdentityFormFields, after: IdentityFormFields): Set<HTMLElement> {
+  /**
+   * The input fields and the gender control of the form.
+   */
+  const fieldsOf = (form: IdentityFormFields): HTMLElement[] => [...getIdentityFields(form), ...(form.genderField ? [form.genderField.control] : [])];
+  const known = new Set(fieldsOf(before));
+  return new Set(fieldsOf(after).filter(field => !known.has(field)));
 }
 
 /**
  * Detects name and address forms, such as the shipping address of a checkout.
  */
-export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
+export class IdentityFormDetector extends PersonFormDetector<IdentityFormFields> {
   protected readonly fieldType = DetectedFieldType.Identity;
 
   protected readonly explicitAutocompleteTokens = IDENTITY_FIELD_SEARCHES.flatMap(([, entry]) => entry.autocomplete ?? []);
@@ -268,11 +253,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   private checkout: boolean | undefined;
 
   /**
-   * Whether the form asks for an address: its street, postal code or city field is named by an autocomplete token, one of its
-   * fields is marked as part of a shipping or billing address (such as "shipping given-name", before a lookup shows the address
-   * fields), it has a postal code field next to a street or city field, or it is an address form by {@link isAddressForm}. A
-   * checkout step that asks a name and an email or phone number before the address counts too. A form with only name fields
-   * is a registration form, which an alias fills.
+   * Whether the form asks for an address, or is a checkout step that asks a name and an email or phone number before it.
    */
   public containsIdentityForm(): boolean {
     const form = this.getForm();
@@ -298,7 +279,7 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
       const scope = this.getFormWrapper() ?? commonAncestor(getIdentityFields(this.getForm()));
       const texts = Array.from(scope?.querySelectorAll<HTMLElement>(CHECKOUT_TEXT_SELECTOR) ?? []).map(element => element.tagName === 'INPUT' ? (element as HTMLInputElement).value : element.textContent ?? '');
       texts.push((this.document.location?.pathname ?? '').replace(/[^\p{L}]+/gu, ' '));
-      const hasCheckoutWord = texts.some(text => CombinedCheckoutWords.some(word => this.matchesWordBoundary(text.toLowerCase(), word)));
+      const hasCheckoutWord = texts.some(text => CHECKOUT_WORD.test(text.toLowerCase()));
       this.checkout = hasCheckoutWord && !this.hasVisiblePasswordField(scope ?? this.document.body);
       devLog('[IdentityFormDetector] isCheckout:', this.checkout, '-', describeElement(scope));
     }
@@ -336,6 +317,13 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
+   * Whether the clicked field is the email field.
+   */
+  public isEmailField(): boolean {
+    return this.getClickedField() === 'emailField';
+  }
+
+  /**
    * The form around the clicked element. A checkout that puts its email field in a form of its own next to the address fields
    * (in another form or in none) is one form here, so its email field offers the identity and is filled with the address.
    */
@@ -365,13 +353,12 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
    * without a visible password field (such as the email step of a checkout, or a newsletter), where the identity joins the logins.
    */
   protected claimsClickedField(): boolean {
-    if (this.hasTooManyInputs(this.getFormWrapper())) {
-      return false;
-    }
-
-    // Quick check on the clicked field alone first: most focused fields are no identity field, and the full form scan is far more costly.
+    // Quick check on the clicked field alone first: most focused fields are no identity field, and the form scans are far more costly.
     const clickedElements = this.getClickedElements();
     if (!clickedElements.some(element => IDENTITY_FIELD_SEARCHES.some(([, entry, types]) => this.matchesEntry(element, entry, types)))) {
+      return false;
+    }
+    if (this.hasTooManyInputs(this.getFormWrapper())) {
       return false;
     }
 
@@ -430,16 +417,31 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
+   * The field the element names itself as: the one its autocomplete token names, else the birth date when its own texts name
+   * one, as a shorter word of another field (a city word of one language) can hide inside the word for birth date of another.
+   */
+  private namedField(element: HTMLInputElement): NamedField | null {
+    return autocompleteFieldName(element) ?? (this.isNamedAs(element, CombinedBirthdateFieldPatterns.birthdate) ? 'birthdateField' : null);
+  }
+
+  /**
+   * The field each element names itself as, read once for the many searches of one scan.
+   */
+  private namedFields(elements: HTMLInputElement[]): Map<HTMLInputElement, NamedField | null> {
+    return new Map(elements.map(element => [element, this.namedField(element)]));
+  }
+
+  /**
    * The identity fields in `root`, found in the order of {@link IDENTITY_FIELD_SEARCHES} and never reused, skipping `excluded`
-   * and the fields whose autocomplete token names another field. A second email field is no address field. The birthdate is
+   * and the fields that name themselves as another field. A second email field is no address field. The birthdate is
    * one date field, or day, month and year fields together. The clicked field always gets the first field it matches.
    */
   private claimFields(root: HTMLElement | null, excluded: HTMLInputElement[]): ClaimedFields {
     const claimed = [...excluded];
-    const namedBy = autocompleteFieldNames(inputsIn([root ?? this.document.body]));
+    const namedBy = this.namedFields(inputsIn([root ?? this.document.body]));
 
     /**
-     * The fields whose autocomplete token names another field than `name`.
+     * The fields that name themselves as another field than `name`.
      */
     const namedOtherwise = (name: IdentityFieldName): HTMLInputElement[] => Array.from(namedBy.keys()).filter(input => !isClaimableAs(namedBy.get(input) ?? null, name));
 
@@ -451,8 +453,8 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
         claimed.push(field);
       }
       if (name === 'emailField') {
-        // The login's confirmation words ("Repeat email"), on a field that looks like an email field too.
-        fields.emailConfirmField = this.findEmailConfirmField(root, field, CombinedLoginFieldPatterns.emailConfirm, claimed, entry);
+        // The confirmation words ("Repeat email"), on a field that looks like an email field too.
+        fields.emailConfirmField = this.findEmailConfirmField(root, field, CombinedEmailFieldPatterns.emailConfirm, claimed, entry);
         claimed.push(...this.findAllInputFields(root, entry, types, claimed));
       }
     }
@@ -487,15 +489,15 @@ export class IdentityFormDetector extends FormDetector<IdentityFormFields> {
   }
 
   /**
-   * Every identity field in the form with the field its autocomplete token names, else the first field of
+   * Every identity field in the form with the field it names itself as, else the first field of
    * {@link IDENTITY_FIELD_SEARCHES} it matches, skipping `excluded`.
    */
   private classifyFields(wrapper: HTMLElement | null, excluded: HTMLInputElement[]): ClassifiedField[] {
     const classified: ClassifiedField[] = [];
     const taken = [...excluded];
-    const namedBy = autocompleteFieldNames(inputsIn([wrapper ?? this.document.body]));
+    const namedBy = this.namedFields(inputsIn([wrapper ?? this.document.body]));
     for (const [name, entry, types] of IDENTITY_FIELD_SEARCHES) {
-      const fields = this.filterOutNestedDuplicates(this.findAllInputFields(wrapper, entry, types, taken), taken).filter(field => isClaimableAs(namedBy.get(field) ?? autocompleteFieldName(field), name));
+      const fields = this.filterOutNestedDuplicates(this.findAllInputFields(wrapper, entry, types, taken), taken).filter(field => isClaimableAs(namedBy.get(field) ?? this.namedField(field), name));
       taken.push(...fields);
       classified.push(...fields.map(element => ({ element, name })));
     }

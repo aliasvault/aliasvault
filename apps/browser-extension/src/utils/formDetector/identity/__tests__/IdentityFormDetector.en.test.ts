@@ -169,6 +169,74 @@ describe('IdentityFormDetector English tests', () => {
     });
   });
 
+  describe('A street field that shows after the postal code lookup', () => {
+    // The fields of the first round still count in the second one: the street that shows then gets no house number.
+    it('should fill the street without the house number the first round already filled', async () => {
+      const { document } = new JSDOM(`<form>
+        <label for="first">First name</label><input id="first" name="firstname" type="text">
+        <label for="last">Last name</label><input id="last" name="lastname" type="text">
+        <label for="zip">Postal code</label><input id="zip" type="text">
+        <label for="number">House number</label><input id="number" type="text">
+        <div id="lookup" style="display:none">
+          <label for="street">Street</label><input id="street" type="text">
+          <label for="city">City</label><input id="city" type="text">
+        </div>
+      </form>`, { url: 'https://example.com/' }).window;
+      const first = document.getElementById('first') as HTMLElement;
+
+      /**
+       * The value of the input with the id.
+       */
+      const value = (id: string): string => (document.getElementById(id) as HTMLInputElement).value;
+
+      /**
+       * Show the street and city once the house number is filled, like a postal code lookup.
+       */
+      const triggerInputEvents = (element: HTMLElement): void => {
+        if (element.id === 'number') {
+          (document.getElementById('lookup') as HTMLElement).style.display = '';
+        }
+      };
+
+      /**
+       * Detect the form again, as the content script does.
+       */
+      const redetect = (): IdentityFormFields => new IdentityFormDetector(document, first).getForm();
+      const identity = { ...createMockIdentity(), addressLine1: 'Main Street 12A', addressLine2: undefined };
+      await new IdentityFormFiller(redetect(), triggerInputEvents, { redetect }).fillFields(identity);
+      expect([value('first'), value('number'), value('street'), value('city')]).toEqual(['Jane', '12A', 'Main Street', 'Amsterdam']);
+    });
+  });
+
+  describe('A birth date field next to a city field that shows after the postal code lookup', () => {
+    // Its label ("Date of birth" in Dutch) holds a German word for city; a field named as a birth date is never another field.
+    it('should be the birth date, not the city', () => {
+      const { document } = new JSDOM(`<form>
+        <label for="first">Voornaam</label><input id="first" name="firstname" type="text">
+        <label for="zip">Postcode</label><input id="zip" name="zip" type="text">
+        <label for="number">Huisnummer</label><input id="number" name="housenumber" type="text">
+        <label for="birthdate">Geboortedatum</label><input id="birthdate" name="field7" type="text">
+        <div style="display:none"><label for="city">Plaats</label><input id="city" name="city" type="text"></div>
+      </form>`, { url: 'https://example.com/' }).window;
+      const form = new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).getForm();
+      expect(form.cityField).toBeNull();
+      expect(form.birthdateField.single?.id).toBe('birthdate');
+    });
+  });
+
+  describe('Name fields named only by their labels', () => {
+    it('should find the first and the last name', () => {
+      const { document } = new JSDOM(`<form>
+        <label for="f1">First name</label><input id="f1" type="text">
+        <label for="f2">Last name</label><input id="f2" type="text">
+        <label for="zip">Postal code</label><input id="zip" type="text">
+        <label for="city">City</label><input id="city" type="text">
+      </form>`, { url: 'https://example.com/' }).window;
+      const form = new IdentityFormDetector(document, document.getElementById('f1') as HTMLElement).getForm();
+      expect([form.firstNameField?.id, form.lastNameField?.id]).toEqual(['f1', 'f2']);
+    });
+  });
+
   describe('A first name field named only by its label', () => {
     // The bare word "name" in another field (here the middle name) must not win the first name over its label ("First name" in Dutch).
     it('should still be a name field an alias fills', () => {
@@ -206,6 +274,16 @@ describe('IdentityFormDetector English tests', () => {
 
     it('should leave a sign-in form with a visible password field to the logins', () => {
       expect(emailFieldTypes(`${emailField}<label for="password">Password</label><input id="password" type="password">`)).toEqual([DetectedFieldType.Login]);
+    });
+  });
+
+  describe('A checkout word next to punctuation', () => {
+    it.each(['Payment:', 'Shipping/Billing', 'Continue to payment.'])('should see "%s" as a checkout word', (text) => {
+      const { document } = new JSDOM(`<form><h2>${text}</h2>
+        <label for="first">First name</label><input id="first" name="firstname" type="text">
+        <label for="email">Email</label><input id="email" type="email">
+      </form>`, { url: 'https://shop.example/' }).window;
+      expect(new IdentityFormDetector(document, document.getElementById('first') as HTMLElement).isCheckout()).toBe(true);
     });
   });
 
@@ -299,7 +377,7 @@ describe('IdentityFormDetector English tests', () => {
   });
 
   describe('Selects with country codes', () => {
-    // "Isle of Man" holds the title word "man" and the code "MW" (Malawi) reads as the Dutch "Mw.", so the list has a male and a female option.
+    // "Isle of Man" holds the title word "man" and the code "MW" (Malawi) reads as a Dutch "Mrs.", so the list has a male and a female option.
     const titleLikeCountries = [['IM', 'Isle of Man'], ['MW', 'Malawi'], ['NL', 'Netherlands']];
 
     /**

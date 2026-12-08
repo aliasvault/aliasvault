@@ -1,8 +1,8 @@
 import { combineFieldWords, type FieldPatternEntry, type FieldSignals, mergeEntries, uniqueWords } from '@/utils/formDetector/FieldPatterns';
 import { FORM_LANGUAGES } from '@/utils/formDetector/languages';
+import { CombinedEmailFieldPatterns } from '@/utils/formDetector/shared/EmailFieldPatterns';
 import { CombinedPersonFieldPatterns, type PersonFieldKey } from '@/utils/formDetector/shared/PersonFieldPatterns';
-
-import { TranslationEmailPatterns, TranslationPasswordPatterns, TranslationUsernamePatterns } from './TranslationPatterns';
+import { TranslationPasswordPatterns, TranslationUsernamePatterns } from '@/utils/formDetector/shared/TranslationPatterns';
 
 /**
  * The credential fields of a login or registration form.
@@ -17,7 +17,6 @@ export type LoginFieldPatterns = Record<LoginFieldKey | PersonFieldKey, FieldPat
 /** The language-neutral signals of the login fields that have them. */
 const LOGIN_FIELD_SIGNALS: Partial<Record<LoginFieldKey, FieldSignals>> = {
   username: { autocomplete: ['username'], describedByIds: ['username'] },
-  email: { autocomplete: ['email'], inputType: 'email' },
   password: { autocomplete: ['current-password', 'new-password'], inputType: 'password' },
 };
 
@@ -31,8 +30,8 @@ const languageFieldPatterns = combineFieldWords(FORM_LANGUAGES.map(language => l
 export const CombinedLoginFieldPatterns: LoginFieldPatterns = {
   ...languageFieldPatterns,
   ...CombinedPersonFieldPatterns,
+  ...CombinedEmailFieldPatterns,
   username: mergeEntries(languageFieldPatterns.username, { include: { specific: TranslationUsernamePatterns } }),
-  email: mergeEntries(languageFieldPatterns.email, { include: { specific: TranslationEmailPatterns } }),
   password: mergeEntries(languageFieldPatterns.password, { include: { specific: TranslationPasswordPatterns } }),
 };
 
