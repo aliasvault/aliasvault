@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "إضافة حقل مخصص",
     "addField": "إضافة حقل",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "حذف حقل مخصص",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "تعديل حقل مخصص",
+    "editSection": "Edit Section",
     "enterFieldName": "أدخل اسم الحقل",
     "fieldLabel": "تسمية الحقل",
     "fieldType": "نوع الحقل",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "ملاحظة"
     },
+    "sectionName": "Section Name",
     "typeLabel": "نوع العنصر"
   },
   "items": {
