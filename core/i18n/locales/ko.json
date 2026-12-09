@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "맞춤 필드 추가",
     "addField": "필드 추가",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "맞춤 필드 삭제",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "맞춤 필드 수정",
+    "editSection": "Edit Section",
     "enterFieldName": "필드 이름 입력",
     "fieldLabel": "필드 라벨",
     "fieldType": "필드 유형",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "노트"
     },
+    "sectionName": "Section Name",
     "typeLabel": "항목 유형"
   },
   "items": {
