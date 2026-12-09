@@ -25,6 +25,7 @@ import { runSharingOperation, sharingFailureMessage } from '@/utils/SharingError
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useHeaderInset } from '@/hooks/useHeaderInset';
+import { useItemMove } from '@/hooks/useItemMove';
 import { useItemSort, useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
 import { useListSelection } from '@/hooks/useListSelection';
@@ -434,6 +435,15 @@ export default function FolderViewScreen(): React.ReactNode {
     const created = duplicate as ItemRef | null;
     setHighlightedItemKey(created ? scopedKey(created.ManifestId, created.Id) : null);
   }, [dbContext.sqliteClient, executeVaultMutation, loadItems]);
+
+  const { startMove, movePickerElement } = useItemMove({ folders: allFolders, personalManifestId, onMoved: loadItems });
+
+  /**
+   * Move an item to a folder picked from its context menu.
+   */
+  const onItemMove = useCallback((item: DisplayItem): void => {
+    startMove([toSelectedItem(item)], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null);
+  }, [startMove]);
 
   const scrollSelected = useScrollSelectedIntoFlatList(flatListRef, { rows: sortedItems, isLoaded: !isLoadingItems, rowHref: itemRoute, rowKey: selectedItemKey });
   const { scrollToIndex } = scrollSelected;
@@ -1058,6 +1068,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 item={itm}
                 onItemDelete={onItemDelete}
                 onItemDuplicate={onItemDuplicate}
+                onItemMove={onItemMove}
                 showFolderPath={isSearching}
                 isHighlighted={scopedKey(itm.ManifestId, itm.Id) === highlightedItemKey}
                 selectionMode={selection.isActive}
@@ -1105,6 +1116,9 @@ export default function FolderViewScreen(): React.ReactNode {
         onClose={() => setShowSortMenu(false)}
         topOffset={Platform.OS === 'ios' ? menuTopOffset : undefined}
       />
+
+      {/* Folder picker of the item context menu's Move */}
+      {movePickerElement}
 
       {/* Folder modals; a shared folder is renamed through its shared manifest, whose name an invitation has to fit */}
       <FolderModal

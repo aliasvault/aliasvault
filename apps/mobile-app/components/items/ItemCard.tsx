@@ -30,6 +30,7 @@ type ItemCardProps = {
   item: DisplayItem;
   onItemDelete?: (item: ItemRef) => Promise<void>;
   onItemDuplicate?: (item: ItemRef) => Promise<void>;
+  onItemMove?: (item: DisplayItem) => void;
   showFolderPath?: boolean;
   isHighlighted?: boolean;
   selectionMode?: boolean;
@@ -41,7 +42,7 @@ type ItemCardProps = {
 /**
  * Item card component for displaying vault items in a list.
  */
-function ItemCardComponent({ item, onItemDelete, onItemDuplicate, showFolderPath = false, isHighlighted = false, selectionMode = false, isSelected = false, onToggleSelect, onSelectFromMenu }: ItemCardProps): React.ReactNode {
+function ItemCardComponent({ item, onItemDelete, onItemDuplicate, onItemMove, showFolderPath = false, isHighlighted = false, selectionMode = false, isSelected = false, onToggleSelect, onSelectFromMenu }: ItemCardProps): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
   const { showConfirm } = useDialog();
@@ -107,6 +108,10 @@ function ItemCardComponent({ item, onItemDelete, onItemDuplicate, showFolderPath
         if (onItemDuplicate) {
           await onItemDuplicate({ Id: item.Id, ManifestId: item.ManifestId });
         }
+        break;
+      case t('items.selection.move'):
+        Keyboard.dismiss();
+        onItemMove?.(item);
         break;
       case t('common.delete'):
         Keyboard.dismiss();
@@ -220,6 +225,7 @@ function ItemCardComponent({ item, onItemDelete, onItemDuplicate, showFolderPath
         action(t('common.open'), 'eye', 'ic_ui_eye'),
         action(t('common.edit'), 'pencil', 'ic_ui_pencil_alt'),
         action(t('common.duplicate'), 'plus.square.on.square', 'ic_ui_document_duplicate'),
+        action(t('items.selection.move'), 'folder', 'ic_ui_folder'),
         action(t('items.merge.action'), 'arrow.triangle.merge', 'ic_ui_merge'),
       ],
       copyGroup,
