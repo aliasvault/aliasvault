@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Benutzerdefiniertes Feld hinzufügen",
     "addField": "Feld hinzufügen",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Neues Alias hinzufügen",
       "description": "Ein Login mit einem generierten Namen und E-Mail-Adresse.",
@@ -623,7 +624,10 @@
       "title": "Karte"
     },
     "deleteCustomField": "Benutzerdefiniertes Feld löschen",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Benutzerdefiniertes Feld bearbeiten",
+    "editSection": "Edit Section",
     "enterFieldName": "Feldnamen eingeben",
     "fieldLabel": "Feldbezeichnung",
     "fieldType": "Feldtyp",
@@ -659,6 +663,7 @@
       "description": "Wichtiger oder geheimer Text wie Wiederherstellungscodes oder PIN-Codes.",
       "title": "Notiz"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Elementtyp"
   },
   "items": {
