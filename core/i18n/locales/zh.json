@@ -382,11 +382,11 @@
     "autofillCard": "自动填充支付卡",
     "autofillConfirm": {
       "description": "仅当您自行选择并信任此网站时，才填充此登录。",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "您即将在 {{host}} 上填充身份。",
       "fillOn": "您即将在 {{host}} 上填充登录。",
       "title": "确认自动填充"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "自动填充身份",
     "autofillTotp": "自动填充双因素验证码",
     "autofillWithAliasVault": "自动填充用户名/密码",
     "cardFill": {
@@ -612,7 +612,7 @@
   "itemTypes": {
     "addCustomField": "添加自定义字段",
     "addField": "添加字段",
-    "addSection": "Add Section",
+    "addSection": "添加部分",
     "alias": {
       "addNew": "添加新别名",
       "description": "使用生成的姓名和电子邮件地址登录。",
@@ -624,10 +624,10 @@
       "title": "支付卡"
     },
     "deleteCustomField": "删除自定义字段",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "本部分中的所有字段也将被删除。",
+    "deleteSectionTitle": "删除“{{name}}”部分？",
     "editCustomField": "编辑自定义字段",
-    "editSection": "Edit Section",
+    "editSection": "编辑部分",
     "enterFieldName": "输入字段名称",
     "fieldLabel": "字段标签",
     "fieldType": "字段类型",
@@ -663,7 +663,7 @@
       "description": "重要或秘密的文本，例如恢复码或 PIN 码。",
       "title": "笔记"
     },
-    "sectionName": "Section Name",
+    "sectionName": "部分名称",
     "typeLabel": "项目类型"
   },
   "items": {
@@ -1344,8 +1344,8 @@
     },
     "hideAppContents": "隐藏应用内容",
     "hideAppContentsDescription": "在应用切换器中隐藏应用内容。",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
+    "identityAutofill": "身份自动填充",
+    "identityAutofillDescription": "检测到姓名和地址字段时，显示自动填充弹窗",
     "identityGenerator": "身份生成器",
     "identityGeneratorSettings": {
       "ageRangeDescription": "设置生成新身份的年龄范围。",
