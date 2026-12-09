@@ -382,11 +382,11 @@
     "autofillCard": "Cárta uathlíonta",
     "autofillConfirm": {
       "description": "Ná líon isteach na sonraí logála seo ach amháin má roghnaigh tú iad tú féin agus má tá muinín agat as an suíomh gréasáin seo.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Tá tú ar tí sonraí céannachta a líonadh ar {{host}}.",
       "fillOn": "Tá tú ar tí sonraí logála a líonadh ar {{host}}.",
       "title": "Deimhnigh an líonadh uathoibríoch"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Féinlíonadh céannachta",
     "autofillTotp": "Líonadh uathoibríoch 2FA",
     "autofillWithAliasVault": "Ainm úsáideora/pasfhocal uathlíonta",
     "cardFill": {
@@ -1339,8 +1339,8 @@
     },
     "hideAppContents": "Folaigh Ábhar an Aip",
     "hideAppContentsDescription": "Folaíonn sé ábhar an aip sa roghnóir aipeanna.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
+    "identityAutofill": "Uathlíonadh céannachta",
+    "identityAutofillDescription": "Taispeáin an aníos líonta uathoibríoch nuair a bhraitear réimsí ainm agus seolta",
     "identityGenerator": "Gineadóir Céannachta",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Socraigh an raon aoise chun céannachtaí nua a ghiniúint.",
