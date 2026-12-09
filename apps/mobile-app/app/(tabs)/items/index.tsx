@@ -22,6 +22,7 @@ import { itemRoute } from '@/utils/ItemRoute';
 
 import { useAppReviewPrompt } from '@/hooks/useAppReviewPrompt';
 import { useColors } from '@/hooks/useColorScheme';
+import { useItemMove } from '@/hooks/useItemMove';
 import { useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
 import { useListSelection } from '@/hooks/useListSelection';
@@ -431,6 +432,15 @@ export function ItemsScreen(): React.ReactNode {
     const created = duplicate as ItemRef | null;
     setHighlightedItemKey(created ? scopedKey(created.ManifestId, created.Id) : null);
   }, [dbContext.sqliteClient, executeVaultMutation, loadItems]);
+
+  const { startMove, movePickerElement } = useItemMove({ folders, personalManifestId, onMoved: loadItems });
+
+  /**
+   * Move an item to a folder picked from its context menu.
+   */
+  const onItemMove = useCallback((item: DisplayItem): void => {
+    startMove([toSelectedItem(item)], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null);
+  }, [startMove]);
 
   const scrollSelected = useScrollSelectedIntoFlatList(flatListRef, { rows: sortedItems, isLoaded: hasLoadedItems && !isLoadingItems, rowHref: itemRoute, rowKey: selectedItemKey });
   const { scrollToIndex } = scrollSelected;
@@ -896,6 +906,7 @@ export function ItemsScreen(): React.ReactNode {
                   item={itm}
                   onItemDelete={onItemDelete}
                   onItemDuplicate={onItemDuplicate}
+                  onItemMove={onItemMove}
                   showFolderPath={!!searchQuery}
                   isHighlighted={scopedKey(itm.ManifestId, itm.Id) === highlightedItemKey}
                   selectionMode={selection.isActive}
@@ -961,6 +972,9 @@ export function ItemsScreen(): React.ReactNode {
         }}
         onClose={() => setShowSortMenu(false)}
       />
+
+      {/* Folder picker of the item context menu's Move */}
+      {movePickerElement}
 
       {/* Create folder modal */}
       <FolderModal
