@@ -13,7 +13,8 @@
 //   npm run test:e2e                      all tests
 //   npm run test:e2e 9x                   every test in files 90 to 99 (one area)
 //   npm run test:e2e 90                   every test in file 90 (90.x)
-//   npm run test:e2e 90.1                 test 90.1; also 90.1,90.2 or 90.1-90.2
+//   npm run test:e2e 90.1                 test 90.1; also 90.1,90.2 or 90.1-90.2. In a file whose tests run in order
+//                                         (test.describe.serial) the tests before it run too, as it builds on them
 //   npm run test:e2e:h 90.1               same, in a visible browser, one test at a time
 //   npm run test:e2e:p 90.1               same, and stops at each client.pause() in the Playwright Inspector
 //
@@ -23,7 +24,7 @@
 //   6x browser integration           8x vault errors                  9x vault upgrades
 
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { argv, env, exit, platform } from "node:process";
@@ -99,7 +100,7 @@ for (const arg of argv.slice(2)) {
 }
 if (patterns.length > 0) {
   // A test title starts with its number ("20.3 should ..."); the leading boundary keeps 1.3 from matching 11.3.
-  playwrightArgs.push("--grep", `(^|\\s)(${patterns.join("|")})\\s`);
+  playwrightArgs.push("--grep", `(^|\\s)(${[...new Set(patterns)].join("|")})\\s`);
 }
 
 /**
@@ -127,9 +128,38 @@ function toPatterns(selector) {
       console.error(`Invalid range "${selector}": use one file, low to high, e.g. 90.1-90.2.`);
       exit(1);
     }
-    return Array.from({ length: to - from + 1 }, (_, i) => `${file}\\.${from + i}`);
+    return testPatterns(file, from, to);
   }
-  return selector.includes(".") ? [selector.replace(".", "\\.")] : [`${Number(selector)}\\.\\d+`];
+  if (selector.includes(".")) {
+    const [file, test] = selector.split(".").map(Number);
+    return testPatterns(file, test, test);
+  }
+  return [`${Number(selector)}\\.\\d+`];
+}
+
+/**
+ * The patterns of tests `from` to `to` of a file. A serial file starts at its first test, since each of its tests
+ * builds on the ones before (the login in x.1, items an earlier test created).
+ * @param {number} file
+ * @param {number} from
+ * @param {number} to
+ */
+function testPatterns(file, from, to) {
+  const start = isSerialFile(file) ? 1 : from;
+  if (start < from) {
+    console.log(`[e2e] The tests of file ${file} run in order: also running ${from - 1 === start ? `${file}.${start}` : `${file}.${start}-${file}.${from - 1}`}.`);
+  }
+  return Array.from({ length: to - start + 1 }, (_, i) => `${file}\\.${start + i}`);
+}
+
+/**
+ * Whether the tests of a file run in order (test.describe.serial).
+ * @param {number} file
+ */
+function isSerialFile(file) {
+  const testDir = path.join(extensionDir, "tests", "e2e");
+  const name = readdirSync(testDir).find((entry) => entry.startsWith(`${String(file).padStart(2, "0")}-`) && entry.endsWith(".spec.ts"));
+  return name !== undefined && readFileSync(path.join(testDir, name), "utf8").includes("test.describe.serial");
 }
 
 /**

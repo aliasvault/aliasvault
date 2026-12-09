@@ -323,4 +323,166 @@ test.describe('20. Items', () => {
       await expect(page.getByText('Item updated successfully')).toBeVisible();
     });
   });
+  test('20.9 should group custom fields in sections, move a field into a section and keep the sections on duplicate', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Section service');
+
+    /**
+     * Name the new field or section in the open dialog and confirm.
+     */
+    const nameIt = async (name: string): Promise<void> => {
+      await page.locator('#custom-field-label-input').fill(name);
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+    };
+
+    /**
+     * The card of a section on the item page, by its title.
+     */
+    const card = (title: string): ReturnType<typeof page.locator> => page.locator('div').filter({ has: page.getByRole('heading', { name: title, exact: true }) }).last();
+
+    /**
+     * The card of a section on the item form, by its title.
+     */
+    const formCard = (title: string): ReturnType<typeof page.locator> => page.locator('[data-drag-block]').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+
+    /**
+     * Drag a field label or section title to a point given by a target element's box.
+     */
+    const drag = async (handle: ReturnType<typeof page.locator>, target: ReturnType<typeof page.locator>, at: (box: { x: number; y: number; width: number; height: number }) => { x: number; y: number }): Promise<void> => {
+      await handle.hover();
+      const from = (await handle.boundingBox())!;
+      await page.mouse.down();
+      await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 5 });
+      const point = at((await target.boundingBox())!);
+      await page.mouse.move(point.x, point.y, { steps: 10 });
+      await page.mouse.up();
+    };
+
+    /**
+     * Open the "+" menu in the title of a section of the item form.
+     */
+    const openSectionMenu = async (section: string): Promise<void> => {
+      await formCard(section).getByRole('button', { name: 'Add Field', exact: true }).click();
+    };
+
+    /**
+     * Add a field to a section with "Add Custom Field" in its "+" menu.
+     */
+    const addField = async (section: string, name: string): Promise<void> => {
+      await openSectionMenu(section);
+      await page.getByRole('menuitem', { name: 'Add Custom Field', exact: true }).click();
+      await nameIt(name);
+    };
+
+    /**
+     * Add a section after another with "Add Section" in its "+" menu; the rename dialog opens on its default name.
+     */
+    const addSectionAfter = async (section: string): Promise<void> => {
+      await openSectionMenu(section);
+      await page.getByRole('menuitem', { name: 'Add Section', exact: true }).click();
+    };
+
+    /**
+     * Rename a section of the item form with the pencil in its title.
+     */
+    const renameSection = async (from: string, to: string): Promise<void> => {
+      await formCard(from).getByRole('button', { name: 'Edit Section', exact: true }).click();
+      await page.locator('#custom-field-label-input').fill(to);
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+    };
+
+    await test.step('add a first section, fill it and add a second one', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      // "Custom Fields" in the "+" menu of the form adds a first section, and opens the dialog for its first field.
+      await page.locator('[data-add-field-menu]').last().click();
+      await page.locator('#add-custom-fields').click();
+      await nameIt('Nickname');
+      await expect(formCard('Custom Fields').getByLabel('Nickname')).toBeVisible();
+      await page.getByLabel('Nickname').fill('Bobby');
+      // From then on the form's "+" menu no longer offers custom fields, like notes; picking Notes closes the menu.
+      await page.locator('[data-add-field-menu]').last().click();
+      await expect(page.locator('#add-custom-fields')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Notes', exact: true }).click();
+      // A further section comes from the "+" menu of a section, opens the rename dialog on its numbered default name, and stays empty.
+      await addSectionAfter('Custom Fields');
+      await expect(page.locator('#custom-field-label-input')).toHaveValue('Custom Fields (1)');
+      await page.locator('#custom-field-label-input').fill('Passport');
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(formCard('Passport')).toBeVisible();
+      await addField('Passport', 'Number');
+      await formCard('Passport').getByLabel('Number').fill('X123');
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible();
+    });
+
+    await test.step('the item page shows each section as its own card', async () => {
+      await expect(card('Passport')).toContainText('Number');
+      await expect(card('Passport')).not.toContainText('Nickname');
+      await expect(card('Custom Fields')).toContainText('Nickname');
+    });
+
+    await test.step('drag the field into the other section; the section left empty is kept on save', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await expect(page.getByLabel('Nickname')).toHaveValue('Bobby');
+      // Tall enough that the field and its drop spot are both on screen, so the drag needs no scrolling.
+      await page.setViewportSize({ width: 1280, height: 1200 });
+      // Dropped on the lower part of the last field of the section, so below it.
+      await drag(page.getByText('Nickname', { exact: true }), formCard('Passport').getByLabel('Number'), box => ({ x: box.x + 20, y: box.y + box.height - 4 }));
+      await expect(formCard('Passport').getByLabel('Nickname')).toHaveValue('Bobby');
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible();
+      await expect(card('Passport')).toContainText('Nickname');
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await expect(page.getByLabel('Nickname')).toHaveValue('Bobby');
+      await expect(formCard('Custom Fields')).toBeVisible();
+      // An empty section is deleted without asking.
+      await formCard('Custom Fields').getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Custom Fields', exact: true })).toHaveCount(0);
+    });
+
+    await test.step('drag a new section, with its field, above the other section', async () => {
+      // "Custom Fields" is free again, since its section was deleted; cancelling the rename dialog keeps that name.
+      await addSectionAfter('Passport');
+      const renameDialog = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Edit Section' }) }).filter({ has: page.getByRole('button', { name: 'Cancel' }) }).last();
+      await renameDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await renameSection('Custom Fields', 'Bank');
+      await addField('Bank', 'IBAN');
+      await addField('Bank', 'SWIFT');
+      await formCard('Bank').getByLabel('IBAN').fill('NL00BANK0123456789');
+      await drag(page.getByRole('heading', { name: 'Bank', exact: true }), page.getByRole('heading', { name: 'Passport', exact: true }), box => ({ x: box.x + 30, y: box.y - 10 }));
+      await expect(page.locator('[data-section] h3')).toHaveText(['Bank', 'Passport']);
+      await expect(formCard('Bank').getByLabel('IBAN')).toHaveValue('NL00BANK0123456789');
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Bank|Passport)$/ })).toHaveText(['Bank', 'Passport']);
+    });
+
+    await test.step('a duplicate keeps the section with its fields', async () => {
+      await app.openVault();
+      await page.locator('.credential-card', { hasText: 'Section service' }).click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Duplicate', exact: true }).click();
+      await expect(page.getByText('Item duplicated successfully.')).toBeVisible();
+      await page.locator('.credential-card', { hasText: 'Section service (1)' }).click();
+      await app.expectItemView('Section service (1)');
+      await expect(card('Passport')).toContainText('Number');
+      await expect(card('Passport')).toContainText('Nickname');
+      await expect(card('Bank')).toContainText('IBAN');
+    });
+
+    await test.step('deleting a section with fields asks first, then deletes its fields too', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await formCard('Bank').getByRole('button', { name: 'Delete', exact: true }).click();
+      // The confirm dialog: the innermost element that holds both its title and its buttons.
+      const dialog = page.locator('div').filter({ has: page.getByRole('heading', { name: 'Delete section "Bank"?' }) }).filter({ has: page.getByRole('button', { name: 'Cancel' }) }).last();
+      await expect(dialog).toContainText('All fields in this section will also be deleted.');
+      await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Bank', exact: true })).toHaveCount(0);
+      await expect(page.getByLabel('IBAN')).toHaveCount(0);
+      await expect(page.getByLabel('SWIFT')).toHaveCount(0);
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible();
+      await expect(card('Passport')).toContainText('Nickname');
+      await expect(page.getByText('IBAN', { exact: true })).toHaveCount(0);
+    });
+  });
 });
