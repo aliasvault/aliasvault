@@ -4,7 +4,7 @@ import { base64UrlToBytes } from '../../../../utilities/Base64';
 import { formatDateOnly } from '../../../shared/DateTimeUtils';
 import { isBlank } from '../../../shared/StringUtils';
 import { ImportException, ImportStage } from '../../models/ImportException';
-import { addCustomField, buildItemFailure } from '../../readers/ArchiveImport';
+import { addCustomField, addCustomFieldSection, buildItemFailure } from '../../readers/ArchiveImport';
 import { parseCalendarDate, splitAddressLines } from '../../readers/FieldParsers';
 import { isJsonObject, type JsonObject } from '../../readers/JsonReader';
 import { buildPasskey, rustPasskeyKeys, type PasskeyKeyConverter } from '../../readers/PasskeyImport';
@@ -196,11 +196,11 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
   const personaFields = new Map<PersonaSlot, EditableField>();
   const isAlias = !identity && types.includes('person-name') && !types.includes('credit-card');
   /**
-   * Whether the item has a slot for a persona field: an identity has all, an alias only the birth date and gender.
+   * Whether the item has a slot for a persona field: an identity has all, any other item the email, an alias also the birth date and gender.
    * @param slot - The slot
    * @returns True when the item has the slot
    */
-  const takesPersonaSlot = (slot: PersonaSlot): boolean => !!identity || (isAlias && (slot === 'BirthDate' || slot === 'Gender'));
+  const takesPersonaSlot = (slot: PersonaSlot): boolean => !!identity || slot === 'Email' || (isAlias && (slot === 'BirthDate' || slot === 'Gender'));
 
   for (const raw of credentials as JsonObject[]) {
     const type = textOf(raw, 'type') ?? '';
@@ -249,18 +249,21 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
         lastName = joinNonBlank([valueOf(raw, 'surnamePrefix'), valueOf(raw, 'surname'), valueOf(raw, 'surname2')]) ?? lastName;
         break;
       case 'custom-fields':
-        for (const field of (arrayOf(raw, 'fields') ?? []).map(editableField)) {
-          if (!field) {
-            continue;
+        // A custom fields credential is a section, titled by its label.
+        addCustomFieldSection(credential, textOf(raw, 'label'), () => {
+          for (const field of (arrayOf(raw, 'fields') ?? []).map(editableField)) {
+            if (!field) {
+              continue;
+            }
+            const label = field.Label ?? textOf(raw, 'label') ?? 'Field';
+            const slot = PERSONA_LABELS.get(label.toLowerCase());
+            if (slot && takesPersonaSlot(slot) && !isBlank(field.Value) && !personaFields.has(slot)) {
+              personaFields.set(slot, { ...field, Label: label });
+            } else {
+              addEditableField(credential, label, field);
+            }
           }
-          const label = field.Label ?? textOf(raw, 'label') ?? 'Field';
-          const slot = PERSONA_LABELS.get(label.toLowerCase());
-          if (slot && takesPersonaSlot(slot) && !isBlank(field.Value) && !personaFields.has(slot)) {
-            personaFields.set(slot, { ...field, Label: label });
-          } else {
-            addEditableField(credential, label, field);
-          }
-        }
+        });
         break;
       default:
         if (identity && IDENTITY_TYPES.has(type)) {
@@ -464,8 +467,8 @@ function addCredentialAsCustomFields(credential: ImportedCredential, type: strin
 }
 
 /**
- * Fill the empty identity slots, or the birth date and gender of an alias, from the custom fields that carry a persona
- * label; the others stay custom fields.
+ * Fill the empty identity slots, the birth date and gender of an alias, or the email of any other item, from the custom
+ * fields that carry a persona label; the others stay custom fields.
  * @param credential - The credential to fill
  * @param fields - The first non-blank custom field of each persona slot
  */
@@ -485,6 +488,10 @@ function applyPersonaFields(credential: ImportedCredential, fields: Map<PersonaS
       continue;
     } else if (alias && slot === 'Gender' && isBlank(alias.Gender)) {
       alias.Gender = field.Value;
+      continue;
+    } else if (!identity && slot === 'Email' && isBlank(credential.Email)) {
+      // The email of a login with a username, which the AliasVault exporter writes as a custom field.
+      credential.Email = field.Value;
       continue;
     }
     addEditableField(credential, field.Label ?? slot, field);

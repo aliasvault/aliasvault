@@ -132,7 +132,8 @@ describe('CxfImporter', () => {
     expect(login.TwoFactorCodes?.[0].Secret).toContain('algorithm=SHA256&digits=8&period=60');
     expect(login.Passkeys![0].RpId).toBe('example.com');
     expect(login.Passkeys![0].CredentialId).toHaveLength(16);
-    expect(customFieldsOf(login)).toEqual([['Email', 'alice@example.com', 'Email'], ['Recovery code', 'ABC-123', 'Hidden']]);
+    expect(login.Email).toBe('alice@example.com');
+    expect(customFieldsOf(login)).toEqual([['Recovery code', 'ABC-123', 'Hidden']]);
 
     expect(byName(result.Credentials, 'Visa').Creditcard).toMatchObject({ Number: '4111111111111111', ExpiryYear: '2028', ExpiryMonth: '07' });
     const alias = byName(result.Credentials, 'Shop alias');

@@ -11,7 +11,7 @@ const conversionSteps = [
   /**
    * Added in 0.33.0 (2026-12-09).
    * Reason: every custom field belongs to a section since 0.33.0, so the custom fields of older items get a first section.
-   * Can be deleted: no, older items keep their fields without a section until they are edited, and importers still create them.
+   * Can be deleted: no, items saved by apps before 0.33.0 keep their custom fields without a section until they are edited.
    */
   <T extends Pick<Item, 'Fields'>>(item: T, t: Translate): T => wrapCustomFieldsInSection(item, t('common.customFields')),
 ];

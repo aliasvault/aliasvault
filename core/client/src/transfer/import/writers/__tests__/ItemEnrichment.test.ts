@@ -21,7 +21,7 @@ const NOTHING: ExistingItemData = { FieldValues: [], TotpSecretKeys: [], Passkey
  * @returns The custom field
  */
 function customField(label: string, value: string, fieldType: FieldType = FieldTypes.Text): ImportedCustomField {
-  return { DefinitionId: label, Label: label, FieldType: fieldType, IsMultiValue: false, IsHidden: false, EnableHistory: false, Weight: 0, ValueWeight: 0, Value: value };
+  return { DefinitionId: label, Label: label, FieldType: fieldType, IsMultiValue: false, IsHidden: false, EnableHistory: false, Weight: 0, Value: value };
 }
 
 /**

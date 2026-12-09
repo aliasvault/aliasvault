@@ -78,16 +78,15 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
     item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldKey: fieldKey, FieldDefinitionId: null, Value: normalizeCardValue(fieldKey, value) ?? value, Weight: weight, ...row });
   }
 
-  // Values of the same source definition share one definition.
-  const definitionsBySourceId = new Map<string, FieldDefinitionEntity>();
-  for (const customField of customFields) {
-    if (isBlank(customField.Value) && holdsValue(customField.FieldType)) {
-      continue;
-    }
-
-    let definition = definitionsBySourceId.get(customField.DefinitionId);
-    if (!definition) {
-      definition = {
+  /*
+   * Values of the same source definition share one definition. A custom field value's weight is the position of its
+   * field, since the order decides which section a field is in.
+   */
+  const definitionsBySourceId = new Map<string, { definition: FieldDefinitionEntity; weight: number }>();
+  for (const customField of storedCustomFields(customFields)) {
+    let entry = definitionsBySourceId.get(customField.DefinitionId);
+    if (!entry) {
+      const definition: FieldDefinitionEntity = {
         Id: crypto.randomUUID(),
         Label: customField.Label,
         FieldType: customField.FieldType,
@@ -98,13 +97,41 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
         ApplicableToTypes: customField.ApplicableToTypes ?? null,
         ...row,
       };
-      definitionsBySourceId.set(customField.DefinitionId, definition);
+      entry = { definition, weight: definitionsBySourceId.size };
+      definitionsBySourceId.set(customField.DefinitionId, entry);
     }
 
-    item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldDefinition: definition, FieldDefinitionId: definition.Id, FieldKey: null, Value: customField.Value ?? '', Weight: customField.ValueWeight, ...row });
+    item.FieldValues.push({ Id: crypto.randomUUID(), ItemId: itemId, FieldDefinition: entry.definition, FieldDefinitionId: entry.definition.Id, FieldKey: null, Value: customField.Value ?? '', Weight: entry.weight, ...row });
   }
 
   return item;
+}
+
+/**
+ * The custom fields to store, in order.
+ * @param customFields - The custom fields
+ * @returns The fields to store
+ */
+function storedCustomFields(customFields: ImportedCustomField[]): ImportedCustomField[] {
+  const filled = customFields.filter(field => !(isBlank(field.Value) && holdsValue(field.FieldType)));
+  return filled.filter((field, index) => field.FieldType !== FieldTypes.Section || (index + 1 < filled.length && filled[index + 1].FieldType !== FieldTypes.Section));
+}
+
+/**
+ * The item with the custom fields above its first section put under a new first section named `sectionName`.
+ * @param item - The item to write
+ * @param sectionName - The section name, in the user's language
+ * @returns The item
+ */
+export function withCustomFieldSection(item: ItemEntity, sectionName: string): ItemEntity {
+  const [first] = item.FieldValues.filter(fieldValue => fieldValue.FieldDefinition).sort((a, b) => a.Weight - b.Weight);
+  if (!first || first.FieldDefinition?.FieldType === FieldTypes.Section) {
+    return item;
+  }
+
+  const row = { CreatedAt: item.CreatedAt, UpdatedAt: item.UpdatedAt, IsDeleted: false };
+  const section: FieldDefinitionEntity = { Id: crypto.randomUUID(), Label: sectionName, FieldType: FieldTypes.Section, IsMultiValue: false, IsHidden: false, EnableHistory: false, Weight: 0, ApplicableToTypes: null, ...row };
+  return { ...item, FieldValues: [{ Id: crypto.randomUUID(), ItemId: item.Id, FieldDefinition: section, FieldDefinitionId: section.Id, FieldKey: null, Value: '', Weight: first.Weight - 1, ...row }, ...item.FieldValues] };
 }
 
 /**
@@ -128,17 +155,18 @@ function fitToType(credential: ImportedCredential, itemType: ItemType): FittedVa
   }
   const moved = [...movedByKey].flatMap(([fieldKey, values]) => {
     const field = systemFieldAsCustomField(fieldKey);
-    return values.map((value, index) => ({ ...field, Value: value, ValueWeight: index }));
+    return values.map(value => ({ ...field, Value: value }));
   });
 
   const holdsTotp = itemTypeSupportsTotp(itemType);
   const codes = credential.TwoFactorCodes ?? [];
   const identityFields = Object.entries(IDENTITY_CUSTOM_FIELDS).map(([property, { label, fieldType }]) => buildCustomField(label, credential.Identity?.[property as keyof typeof IDENTITY_CUSTOM_FIELDS] ?? '', fieldType));
   const totpFields = holdsTotp ? [] : codes.map(code => buildCustomField('TOTP', code.Secret, FieldTypes.Hidden));
+  const sections = (credential.CustomFieldSections ?? []).flatMap(section => [buildCustomField(section.Title, '', FieldTypes.Section), ...section.Fields]);
 
   return {
     systemValues,
-    customFields: [...identityFields, ...moved, ...totpFields, ...(credential.CustomFieldValues ?? [])],
+    customFields: [...identityFields, ...moved, ...totpFields, ...(credential.CustomFieldValues ?? []), ...sections],
     totpCodes: holdsTotp ? codes : [],
   };
 }

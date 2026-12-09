@@ -1,7 +1,7 @@
 import type { ImportedAlias } from './ImportedAlias';
 import type { ImportedAttachment } from './ImportedAttachment';
 import type { ImportedCreditcard } from './ImportedCreditcard';
-import type { ImportedCustomField } from './ImportedCustomField';
+import type { ImportedCustomField, ImportedCustomFieldSection } from './ImportedCustomField';
 import type { ImportedIdentity } from './ImportedIdentity';
 import type { ImportedPasskey } from './ImportedPasskey';
 import type { ImportedTwoFactorCode } from './ImportedTwoFactorCode';
@@ -35,7 +35,10 @@ export type ImportedCredential = {
   Passkeys?: ImportedPasskey[] | null;
   Tags?: string[] | null;
   Attachments?: ImportedAttachment[] | null;
+  /** The custom fields outside a section of the source. */
   CustomFieldValues?: ImportedCustomField[] | null;
+  /** The sections of the source with their custom fields, stored after the fields above. */
+  CustomFieldSections?: ImportedCustomFieldSection[] | null;
   /**
    * The full item from an AliasVault export. When set, the writer stores this item graph instead of rebuilding one
    * from the fields above, which then only serve the preview and the duplicate check. This is used primarily for the

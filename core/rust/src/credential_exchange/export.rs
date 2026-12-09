@@ -238,18 +238,31 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
         custom_fields.push(editable_field("string", gender, Some("Gender")));
     }
 
+    // A custom field above the first section joins the fields above; every section becomes a custom-fields credential labelled with its name.
+    let mut sections: Vec<(&str, Vec<Value>)> = Vec::new();
     for field in &fields.custom {
-        if field.field_type.eq_ignore_ascii_case("Section") || field.value.is_empty() {
+        if field.field_type.eq_ignore_ascii_case("Section") {
+            sections.push((field.label.as_str(), Vec::new()));
             continue;
         }
-        custom_fields.push(match (custom_field_type(&field.field_type), calendar_date(&field.value)) {
+        if field.value.is_empty() {
+            continue;
+        }
+        let exported = match (custom_field_type(&field.field_type), calendar_date(&field.value)) {
             ("date", Some(date)) => editable_field("date", &date, Some(&field.label)),
             ("date", None) => editable_field("string", &field.value, Some(&field.label)),
             (field_type, _) => editable_field(field_type, &field.value, Some(&field.label)),
-        });
+        };
+        match sections.last_mut() {
+            Some((_, section_fields)) => section_fields.push(exported),
+            None => custom_fields.push(exported),
+        }
     }
     if !custom_fields.is_empty() {
         credentials.push(json!({ "type": "custom-fields", "fields": custom_fields }));
+    }
+    for (label, section_fields) in sections.into_iter().filter(|(_, section_fields)| !section_fields.is_empty()) {
+        credentials.push(json!({ "type": "custom-fields", "label": label, "fields": section_fields }));
     }
 
     let mut exported = Map::new();

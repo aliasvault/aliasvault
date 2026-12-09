@@ -1,7 +1,7 @@
 import { FieldTypes, type FieldType } from '@aliasvault/models/vault';
 
 import { isBlank, nonBlank, nullIfBlank } from '../../../shared/StringUtils';
-import { addCustomField } from '../../readers/ArchiveImport';
+import { addCustomField, addCustomFieldSection } from '../../readers/ArchiveImport';
 import { parseCalendarDate, splitFullName } from '../../readers/FieldParsers';
 import { getProperty, isJsonObject, readBoolean, readNumber, readObject, readObjectArray, readString, readStringArray, requireObject, type JsonObject } from '../../readers/JsonReader';
 
@@ -160,8 +160,18 @@ export type ProtonPassContent = {
   PersonalWebsite: string | null;
   WorkPhoneNumber: string | null;
   WorkEmail: string | null;
-  /** The custom fields of an identity: those of its personal, address, contact and work details, then those of its own sections. */
+  /** The custom fields of an identity's personal, address, contact and work details. */
   IdentityExtraFields: ProtonPassExtraField[];
+  /** The identity's own sections with their custom fields. */
+  IdentityExtraSections: ProtonPassExtraSection[];
+};
+
+/**
+ * A section the user added to an identity.
+ */
+export type ProtonPassExtraSection = {
+  SectionName: string | null;
+  Fields: ProtonPassExtraField[];
 };
 
 /**
@@ -356,10 +366,8 @@ function parseProtonPassContent(obj: JsonObject | null): ProtonPassContent | nul
     PersonalWebsite: readString(obj, 'personalWebsite'),
     WorkPhoneNumber: readString(obj, 'workPhoneNumber'),
     WorkEmail: readString(obj, 'workEmail'),
-    IdentityExtraFields: [
-      ...IDENTITY_DETAIL_FIELD_LISTS.flatMap(name => readObjectArray(obj, name, parseProtonPassExtraField) ?? []),
-      ...(readObjectArray(obj, 'extraSections', section => readObjectArray(section, 'sectionFields', parseProtonPassExtraField) ?? []) ?? []).flat(),
-    ],
+    IdentityExtraFields: IDENTITY_DETAIL_FIELD_LISTS.flatMap(name => readObjectArray(obj, name, parseProtonPassExtraField) ?? []),
+    IdentityExtraSections: readObjectArray(obj, 'extraSections', section => ({ SectionName: readString(section, 'sectionName'), Fields: readObjectArray(section, 'sectionFields', parseProtonPassExtraField) ?? [] })) ?? [],
   };
 }
 
@@ -521,7 +529,19 @@ function applyIdentity(credential: ImportedCredential, content: ProtonPassConten
   addCustomField(credential, 'Personal website', content.PersonalWebsite, FieldTypes.URL);
   addCustomField(credential, 'Work phone number', content.WorkPhoneNumber, FieldTypes.Phone);
   addCustomField(credential, 'Work email', content.WorkEmail, FieldTypes.Email);
-  for (const field of content.IdentityExtraFields) {
+  addProtonPassExtraFields(credential, content.IdentityExtraFields);
+  for (const section of content.IdentityExtraSections) {
+    addCustomFieldSection(credential, section.SectionName, () => addProtonPassExtraFields(credential, section.Fields));
+  }
+}
+
+/**
+ * Add the custom fields of an identity that have a value.
+ * @param credential - The credential to fill
+ * @param fields - The fields
+ */
+function addProtonPassExtraFields(credential: ImportedCredential, fields: ProtonPassExtraField[]): void {
+  for (const field of fields) {
     const value = protonPassExtraFieldValue(field);
     if (value !== null) {
       addCustomField(credential, field.FieldName, value, protonPassExtraFieldType(field.Type?.toLowerCase(), value));

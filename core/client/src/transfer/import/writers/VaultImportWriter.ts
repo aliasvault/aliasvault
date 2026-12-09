@@ -8,7 +8,7 @@ import { isBlank } from '../../shared/StringUtils';
 import { ImportException, ImportStage } from '../models/ImportException';
 
 import { detectAndRemoveDuplicates, isDuplicateItem } from './ImportDuplicateDetection';
-import { convertToItem } from './ItemConverter';
+import { convertToItem, withCustomFieldSection } from './ItemConverter';
 import { isEmptyEnrichment, detectItemEnrichment, type ExistingItemData, type ItemEnrichment } from './ItemEnrichment';
 
 import type { ImportEnrichment, ImportPreview } from './ImportDuplicateDetection';
@@ -23,6 +23,7 @@ import type { ImportedCredential } from '../models/ImportedCredential';
  * How an import is written.
  */
 export type VaultImportOptions = {
+  customFieldSectionName: string;
   folderNameToId?: Map<string, string> | null;
   enrichments?: ImportEnrichment[];
   importAttachments: boolean;
@@ -115,7 +116,7 @@ export class VaultImportWriter {
 
     for (let index = 0; index < credentials.length; index++) {
       const credential = credentials[index];
-      const item = VaultImportWriter.toItem(credential, options);
+      const item = withCustomFieldSection(VaultImportWriter.toItem(credential, options), options.customFieldSectionName);
       try {
         const logoId = await VaultImportWriter.resolveLogoId(sqliteClient, item, credential, options.extractedFavicons, sessionLogoIds);
         await sqliteClient.importExport.insertImportedItem(item, logoId, session);
@@ -132,7 +133,8 @@ export class VaultImportWriter {
       const { credential, target } = enrichments[index];
       try {
         // Detected again at write time: the item may have changed since the preview.
-        const enrichment = target.ManifestId === personalManifestId ? VaultImportWriter.detectEnrichmentFor(await sqliteClient.importExport.getExistingItemData(target), credential) : null;
+        const imported = withCustomFieldSection(VaultImportWriter.importedItem(credential), options.customFieldSectionName);
+        const enrichment = target.ManifestId === personalManifestId ? detectItemEnrichment(await sqliteClient.importExport.getExistingItemData(target), imported) : null;
         if (enrichment && !options.importAttachments) {
           enrichment.Attachments = [];
         }
@@ -160,7 +162,7 @@ export class VaultImportWriter {
     if (target.ManifestId !== sqliteClient.getPersonalManifestId()) {
       return null;
     }
-    return VaultImportWriter.detectEnrichmentFor(sqliteClient.importExport.getExistingItemData(target), credential);
+    return detectItemEnrichment(sqliteClient.importExport.getExistingItemData(target), VaultImportWriter.importedItem(credential));
   }
 
   /**
@@ -181,18 +183,17 @@ export class VaultImportWriter {
 
     return detectAndRemoveDuplicates(existingItems, credentials, (existing, imported) => {
       const data = existingData.get(scopedKey(existing.ManifestId, existing.Id));
-      return data ? VaultImportWriter.detectEnrichmentFor(data, imported) : null;
+      return data ? detectItemEnrichment(data, VaultImportWriter.importedItem(imported)) : null;
     });
   }
 
   /**
-   * What an imported credential adds to the existing vault item it matches, e.g. a passkey or 2FA code the item lacks.
-   * @param existing - What the item holds
+   * The item a credential compares as against the item it matches: the item an AliasVault export carried, or else an item built from the credential.
    * @param credential - The credential
-   * @returns The rows the item lacks
+   * @returns The item
    */
-  private static detectEnrichmentFor(existing: ExistingItemData, credential: ImportedCredential): ItemEnrichment {
-    return detectItemEnrichment(existing, credential.AliasVaultItem ?? convertToItem(credential, null));
+  private static importedItem(credential: ImportedCredential): ItemEntity {
+    return credential.AliasVaultItem ?? convertToItem(credential, null);
   }
 
   /**

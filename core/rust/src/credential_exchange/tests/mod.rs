@@ -43,15 +43,16 @@ fn insert_value(conn: &Connection, manifest_id: &str, item_id: &str, field_key: 
     .unwrap();
 }
 
-fn insert_custom_value(conn: &Connection, manifest_id: &str, item_id: &str, definition_id: &str, label: &str, field_type: &str, value: &str) {
+/// A custom field value of the personal manifest; fields are listed by weight.
+fn insert_custom_value(conn: &Connection, item_id: &str, definition_id: &str, label: &str, field_type: &str, value: &str, weight: i64) {
     conn.execute(
         "INSERT OR IGNORE INTO FieldDefinitions (Id, ManifestId, Label, FieldType, IsMultiValue, IsHidden, EnableHistory, Weight, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, ?3, ?4, 0, 0, 0, 0, ?5, ?5, 0)",
-        params![definition_id, manifest_id, label, field_type, T0],
+        params![definition_id, PERSONAL, label, field_type, T0],
     )
     .unwrap();
     conn.execute(
-        "INSERT INTO FieldValues (Id, ManifestId, ItemId, FieldDefinitionId, Value, Weight, ValueIndex, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, ?3, ?4, ?5, 100, 0, ?6, ?6, 0)",
-        params![new_id(), manifest_id, item_id, definition_id, value, T0],
+        "INSERT INTO FieldValues (Id, ManifestId, ItemId, FieldDefinitionId, Value, Weight, ValueIndex, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, ?7, ?7, 0)",
+        params![new_id(), PERSONAL, item_id, definition_id, value, weight, T0],
     )
     .unwrap();
 }
@@ -100,7 +101,7 @@ fn seed_vault(conn: &Connection) {
     insert_value(conn, PERSONAL, LOGIN, "login.url", "example.com", 0);
     insert_value(conn, PERSONAL, LOGIN, "login.url", "https://login.example.com/", 1);
     insert_value(conn, PERSONAL, LOGIN, "notes.content", "Some notes", 0);
-    insert_custom_value(conn, PERSONAL, LOGIN, DEFINITION, "Recovery code", "Hidden", "ABC-123");
+    insert_custom_value(conn, LOGIN, DEFINITION, "Recovery code", "Hidden", "ABC-123", 100);
     conn.execute(
         "INSERT INTO TotpCodes (Id, ManifestId, ItemId, Name, SecretKey, Algorithm, Digits, Period, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, ?3, 'Example', 'jbsw y3dp ehpk3pxp', 'SHA256', 8, 60, ?4, ?4, 0)",
         params![new_id(), PERSONAL, LOGIN, T0],
@@ -273,7 +274,7 @@ fn identity_items_carry_a_person_name_an_address_and_their_other_fields_as_custo
         for (key, value) in values {
             insert_value(conn, PERSONAL, IDENTITY, key, value, 0);
         }
-        insert_custom_value(conn, PERSONAL, IDENTITY, DEFINITION, "Passport Number", "Text", "P123");
+        insert_custom_value(conn, IDENTITY, DEFINITION, "Passport Number", "Text", "P123", 100);
         let (_, document) = export(conn, &options(PERSONAL));
 
         let identity = item(&document, "Me");
@@ -316,8 +317,8 @@ fn a_birth_date_or_date_field_that_is_no_real_date_goes_out_as_text() {
             insert_value(conn, PERSONAL, &id, "alias.birthdate", birthdate, 0);
         }
         insert_item(conn, PERSONAL, NOTE, "Dates", "Note", None);
-        insert_custom_value(conn, PERSONAL, NOTE, DEFINITION, "Renewal", "Date", "2024-01-31");
-        insert_custom_value(conn, PERSONAL, NOTE, "77777777-7777-4777-8777-777777777777", "Expiry", "Date", "2023-02-30");
+        insert_custom_value(conn, NOTE, DEFINITION, "Renewal", "Date", "2024-01-31", 100);
+        insert_custom_value(conn, NOTE, "77777777-7777-4777-8777-777777777777", "Expiry", "Date", "2023-02-30", 100);
         let (_, document) = export(conn, &options(PERSONAL));
 
         let birth_date = |name: &str| custom_fields(item(&document, name)).into_iter().find(|(label, _, _)| label == "Birth date").map(|(_, field_type, value)| (field_type, value));
@@ -328,6 +329,30 @@ fn a_birth_date_or_date_field_that_is_no_real_date_goes_out_as_text() {
         let dates = custom_fields(item(&document, "Dates"));
         assert!(dates.contains(&("Renewal".to_string(), "date".to_string(), "2024-01-31".to_string())));
         assert!(dates.contains(&("Expiry".to_string(), "string".to_string(), "2023-02-30".to_string())));
+    });
+}
+
+#[test]
+fn every_custom_field_section_goes_out_as_a_custom_fields_credential_labelled_with_its_name() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, NOTE, "Sections", "Note", None);
+        let ids: Vec<String> = (0..5).map(|index| format!("{index}7777777-7777-4777-8777-777777777777")).collect();
+        insert_custom_value(conn, NOTE, &ids[0], "PIN", "Text", "1234", 0);
+        insert_custom_value(conn, NOTE, &ids[1], "Bank", "Section", "", 1);
+        insert_custom_value(conn, NOTE, &ids[2], "IBAN", "Text", "NL00BANK0123456789", 2);
+        insert_custom_value(conn, NOTE, &ids[3], "Empty", "Section", "", 3);
+        insert_custom_value(conn, NOTE, &ids[4], "Empty", "Section", "", 4);
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        // The field above the first section goes out unlabelled, and a section without filled fields is left out.
+        let groups: Vec<(Option<&str>, Vec<&str>)> = item(&document, "Sections")["credentials"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|c| c["type"] == "custom-fields")
+            .map(|c| (c["label"].as_str(), c["fields"].as_array().unwrap().iter().map(|field| field["label"].as_str().unwrap()).collect()))
+            .collect();
+        assert_eq!(groups, vec![(None, vec!["PIN"]), (Some("Bank"), vec!["IBAN"])]);
     });
 }
 

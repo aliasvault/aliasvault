@@ -13,10 +13,16 @@ export type ImportedCustomField = {
   EnableHistory: boolean;
   /** Display order weight of the field definition (custom field ordering in the UI). */
   Weight: number;
-  /** Display order weight of this individual value (ordering within a multi-value field). */
-  ValueWeight: number;
   /** The applicable item types as a JSON array (e.g. '["Login","Identity"]'); null means all types. */
   ApplicableToTypes?: string | null;
+};
+
+/**
+ * A section of the source with its custom fields.
+ */
+export type ImportedCustomFieldSection = {
+  Title: string;
+  Fields: ImportedCustomField[];
 };
 
 /**
@@ -36,7 +42,6 @@ export function buildCustomField(label: string, value: string, fieldType: FieldT
     IsHidden: fieldType === FieldTypes.Hidden || fieldType === FieldTypes.Password,
     EnableHistory: false,
     Weight: 0,
-    ValueWeight: 0,
     ApplicableToTypes: null,
   };
 }

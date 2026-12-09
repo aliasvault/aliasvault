@@ -1,9 +1,21 @@
-import { FieldKey, ItemTypes, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes, ItemTypes, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
 import { describe, expect, it, vi } from 'vitest';
 
 import { convertToItems, itemByName, fieldValuesOf, utc } from '../../__tests__/testHelpers';
+import { addCustomField, addCustomFieldSection } from '../../readers/ArchiveImport';
+import { withCustomFieldSection } from '../ItemConverter';
 
+import type { ItemEntity } from '../../../shared/VaultEntities';
 import type { ImportedCredential } from '../../models/ImportedCredential';
+
+/**
+ * The custom fields of an item in display order as "label=value", a section as "[label]".
+ * @param item - The item
+ * @returns The fields
+ */
+function customFieldsInOrder(item: ItemEntity): string[] {
+  return item.FieldValues.filter(fieldValue => fieldValue.FieldDefinition).sort((a, b) => a.Weight - b.Weight).map(({ FieldDefinition: definition, Value }) => definition?.FieldType === FieldTypes.Section ? `[${definition.Label}]` : `${definition?.Label}=${Value}`);
+}
 
 describe('convertToItem', () => {
   it('keeps the TOTP parameters of an imported otpauth URI', () => {
@@ -111,5 +123,34 @@ describe('convertToItem', () => {
     const items = convertToItems([{ ServiceName: 'Identity', Identity: { LastName: 'Doe' } }, { ServiceName: 'Empty', Identity: { FirstName: '' } }]);
 
     expect(items.map(item => item.ItemType)).toEqual([ItemTypes.Identity, ItemTypes.Login]);
+  });
+
+  it('stores the custom fields outside a section first, then each section of the source with its fields', () => {
+    const credential: ImportedCredential = { ServiceName: 'Sections' };
+    addCustomFieldSection(credential, 'Bank', () => addCustomField(credential, 'IBAN', 'NL00BANK0123456789'));
+    addCustomField(credential, 'PIN', '1234');
+    addCustomFieldSection(credential, 'Empty', () => addCustomField(credential, 'Blank', ''));
+    addCustomFieldSection(credential, '', () => addCustomField(credential, 'Untitled', 'kept outside'));
+
+    expect(customFieldsInOrder(convertToItems([credential])[0])).toEqual(['PIN=1234', 'Untitled=kept outside', '[Bank]', 'IBAN=NL00BANK0123456789']);
+  });
+});
+
+describe('withCustomFieldSection', () => {
+  it('puts the custom fields above the first section under a new first section', () => {
+    const credential: ImportedCredential = { ServiceName: 'Sections' };
+    addCustomField(credential, 'PIN', '1234');
+    addCustomFieldSection(credential, 'Bank', () => addCustomField(credential, 'IBAN', 'NL00BANK0123456789'));
+
+    expect(customFieldsInOrder(withCustomFieldSection(convertToItems([credential])[0], 'Custom Fields'))).toEqual(['[Custom Fields]', 'PIN=1234', '[Bank]', 'IBAN=NL00BANK0123456789']);
+  });
+
+  it('leaves an item that starts with a section or has no custom fields as it is', () => {
+    const sectioned: ImportedCredential = { ServiceName: 'Sectioned' };
+    addCustomFieldSection(sectioned, 'Bank', () => addCustomField(sectioned, 'IBAN', 'NL00BANK0123456789'));
+    const [withSection, withoutCustomFields] = convertToItems([sectioned, { ServiceName: 'Plain', Username: 'jane' }]);
+
+    expect(withCustomFieldSection(withSection, 'Custom Fields')).toBe(withSection);
+    expect(withCustomFieldSection(withoutCustomFields, 'Custom Fields')).toBe(withoutCustomFields);
   });
 });
