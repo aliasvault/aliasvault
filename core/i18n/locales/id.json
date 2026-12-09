@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Tambah Kolom Khusus",
     "addField": "Tambah kolom",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Hapus kolom kustom",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Ubah Kolom Khusus",
+    "editSection": "Edit Section",
     "enterFieldName": "Masukkan nama kolom",
     "fieldLabel": "Bidang Label",
     "fieldType": "Tipe kolom",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Catatan"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Tipe Item"
   },
   "items": {
