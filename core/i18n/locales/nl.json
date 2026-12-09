@@ -382,11 +382,11 @@
     "autofillCard": "Kaart automatisch invullen",
     "autofillConfirm": {
       "description": "Vul deze login alleen in als je deze zelf hebt gekozen en deze website vertrouwt.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Je staat op het punt een identiteit in te vullen op {{host}}.",
       "fillOn": "Je staat op het punt een inlognaam in te vullen op {{host}}.",
       "title": "Automatisch invullen bevestigen"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Identiteit automatisch invullen",
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill gebruikersnaam/wachtwoord",
     "cardFill": {
@@ -610,7 +610,7 @@
     }
   },
   "itemTypes": {
-    "addCustomField": "Aangepast veld toevoegen",
+    "addCustomField": "Extra veld toevoegen",
     "addField": "Veld toevoegen",
     "alias": {
       "addNew": "Nieuwe alias toevoegen",
@@ -622,8 +622,8 @@
       "description": "Een creditcard of debitcard met zijn nummer, vervaldatum en beveiligingscode.",
       "title": "Betaalkaart"
     },
-    "deleteCustomField": "Aangepast veld verwijderen",
-    "editCustomField": "Aangepast veld bewerken",
+    "deleteCustomField": "Extra veld verwijderen",
+    "editCustomField": "Extra veld bewerken",
     "enterFieldName": "Voer de veldnaam in",
     "fieldLabel": "Veldlabel",
     "fieldType": "Type veld",
@@ -1339,8 +1339,8 @@
     },
     "hideAppContents": "App-inhoud verbergen",
     "hideAppContentsDescription": "Verbergt de inhoud van de app in de app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
+    "identityAutofill": "Automatisch invullen van identiteit",
+    "identityAutofillDescription": "Pop-up voor automatisch invullen tonen wanneer adresvelden worden gedetecteerd",
     "identityGenerator": "Identiteitgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Stel de standaard leeftijdsbereik in voor het genereren van nieuwe identiteiten.",
