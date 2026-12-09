@@ -485,4 +485,46 @@ test.describe('20. Items', () => {
       await expect(page.getByText('IBAN', { exact: true })).toHaveCount(0);
     });
   });
+
+  test('20.10 should move an item into a folder from its menu and by dragging it onto the folder', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Menu move');
+    await app.createItem('Drag move');
+
+    /**
+     * The card of an item in the vault list.
+     */
+    const card = (name: string): ReturnType<typeof page.locator> => page.locator('.credential-card', { hasText: name });
+
+    await test.step('create two folders', async () => {
+      await app.openVault();
+      for (const name of ['Menu folder', 'Drag folder']) {
+        await page.locator('#new-folder-button').click();
+        await page.locator('#folder-name').fill(name);
+        await page.locator('#folder-name').press('Enter');
+        await expect(page.getByRole('button', { name })).toBeVisible();
+      }
+    });
+
+    await test.step('move an item with "Move" in its menu', async () => {
+      await card('Menu move').click({ button: 'right' });
+      await page.locator('#item-menu-move').click();
+      await page.getByRole('button', { name: 'Menu folder' }).last().click();
+      await expect(page.getByText('Moved 1 item to Menu folder')).toBeVisible();
+      await expect(card('Menu move')).toHaveCount(0);
+    });
+
+    await test.step('move an item by dragging it onto a folder', async () => {
+      await card('Drag move').getByText('Drag move', { exact: true }).dragTo(page.getByRole('button', { name: 'Drag folder' }));
+      await expect(page.getByText('Moved 1 item to Drag folder')).toBeVisible();
+      await expect(card('Drag move')).toHaveCount(0);
+    });
+
+    await test.step('each folder holds its item', async () => {
+      await app.openFolder('Menu folder');
+      await expect(card('Menu move')).toBeVisible();
+      await app.openFolder('Drag folder');
+      await expect(card('Drag move')).toBeVisible();
+    });
+  });
 });
