@@ -382,9 +382,11 @@
     "autofillCard": "Riempimento automatico della carta",
     "autofillConfirm": {
       "description": "Compila questo login solo se lo hai scelto tu stesso e ti fidi di questo sito web.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Stai per compilare un login su {{host}}.",
       "title": "Conferma compilazione automatica"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Compilazione automatica 2FA",
     "autofillWithAliasVault": "Compilazione automatica username/password",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Nascondi Contenuti App",
     "hideAppContentsDescription": "Nasconde i contenuti dell'app nel commutatore dell'app.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Generatore di identità",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Imposta la fascia di età per generare nuove identità.",
