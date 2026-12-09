@@ -239,6 +239,32 @@ describe('TotpFormDetector tests', () => {
     });
   });
 
+  describe('English TOTP form 16 detection (Steam, five letter and digit boxes without any attributes)', () => {
+    const htmlFile = 'en-totp-form16.html';
+    let document: Document;
+    let boxes: HTMLInputElement[];
+
+    beforeEach(() => {
+      document = createTestDom(htmlFile).window.document;
+      boxes = Array.from(document.querySelectorAll('input'));
+    });
+
+    it('should detect every box as TOTP', () => {
+      for (const box of boxes) {
+        expect(detectFieldTypes(document, box)).toEqual([DetectedFieldType.Totp]);
+      }
+    });
+
+    it('should find all five boxes in order for a five character Steam code', () => {
+      expect(findSplitTotpInputs(boxes[2], 5)).toEqual(boxes);
+    });
+
+    it('should not detect the boxes when the text next to them does not ask for a code', () => {
+      document.querySelector('.amlGEXVN6RY-')!.textContent = 'Guess the five letter word';
+      expect(detectFieldTypes(document, boxes[0])).toEqual([]);
+    });
+  });
+
   describe('Dutch TOTP form 1 detection (password and TOTP code on the same form)', () => {
     const htmlFile = 'nl-totp-form1.html';
     const passwordId = 'request_totp_with_password_form_password';

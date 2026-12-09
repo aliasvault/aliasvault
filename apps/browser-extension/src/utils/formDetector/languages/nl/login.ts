@@ -7,7 +7,7 @@ export const login: LoginFormWords = {
   fields: {
     username: {
       include: {
-        specific: ['gebruikersnaam', 'gebruiker', 'login', 'identifier'],
+        specific: ['gebruikersnaam', 'gebruiker', 'login', 'identifier', 'accountnaam'],
       },
     },
     email: {

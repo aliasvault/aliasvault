@@ -1,13 +1,16 @@
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { describeElement } from '@/utils/formDetector/FieldDescription';
-import { specificIncludeTerms } from '@/utils/formDetector/FieldPatterns';
+import { includeTerms, specificIncludeTerms } from '@/utils/formDetector/FieldPatterns';
 import { FormDetector } from '@/utils/formDetector/FormDetector';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
 import { getComposedParentElement, queryAllDeep } from '@/utils/ShadowDom';
 
-import { isInSameSplitTotpGroup } from './SplitTotpInputs';
+import { findSplitCodeGroup, isInSameSplitTotpGroup } from './SplitTotpInputs';
 import { CombinedEmailVerificationPatterns, CombinedTotpFieldPattern } from './TotpFieldPatterns';
 import { type TotpFormFields } from './TotpFormFields';
+
+/** How many ancestors above a split code group are searched for the text that asks for the code. */
+const MAX_CODE_PROMPT_DEPTH = 3;
 
 /**
  * Detects the one-time code field of a 2FA form, which can be a single input or a group of one-digit boxes.
@@ -127,6 +130,12 @@ export class TotpFormDetector extends FormDetector<TotpFormFields> {
         return input;
       }
 
+      // A box of a split group of 5 to 8 boxes next to text that asks for a code, such as Steam's letter and digit boxes.
+      const splitCodeGroup = findSplitCodeGroup(input);
+      if (splitCodeGroup && this.hasCodePrompt(splitCodeGroup)) {
+        return input;
+      }
+
       /*
        * Check for a 6-character code field whose own attributes give no 2FA signal
        * but whose surrounding form context clearly identifies a two-factor challenge. 
@@ -170,6 +179,21 @@ export class TotpFormDetector extends FormDetector<TotpFormFields> {
 
     const context = parts.join(' ').toLowerCase();
     return specificIncludeTerms(CombinedTotpFieldPattern).some(pattern => context.includes(pattern));
+  }
+
+  /**
+   * Whether the nearest text around the element (in the first of its ancestors that holds any) names a 2FA code.
+   */
+  private hasCodePrompt(element: HTMLElement): boolean {
+    let node: HTMLElement | null = element;
+    for (let depth = 0; node && depth <= MAX_CODE_PROMPT_DEPTH; depth++) {
+      const text = node.textContent?.trim().toLowerCase() ?? '';
+      if (text) {
+        return this.lastWordMatch(text, includeTerms(CombinedTotpFieldPattern)).end >= 0;
+      }
+      node = node.parentElement;
+    }
+    return false;
   }
 
   /**
