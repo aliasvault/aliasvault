@@ -1,11 +1,13 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
+import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
+import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
@@ -21,7 +23,7 @@ import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import AddFieldButton from '@/entrypoints/popup/components/Forms/AddFieldButton';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
 import DateField from '@/entrypoints/popup/components/Forms/DateField';
-import DraggableCustomFieldsList, { type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
+import DraggableCustomFieldsList, { isSectionDefinition, type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
 import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/entrypoints/popup/components/Forms/EmailDomainField';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
 import FormSection from '@/entrypoints/popup/components/Forms/FormSection';
@@ -141,6 +143,8 @@ const ItemAddEdit: React.FC = () => {
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [typeSwitchStash, setTypeSwitchStash] = useState<Record<string, FormFieldValue>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
+  const [addingFieldTo, setAddingFieldTo] = useState<string | null>(null);
+  const [renamingSection, setRenamingSection] = useState<string | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [suggestedNames, setSuggestedNames] = useState<string[]>([]);
   const detectedNameRef = useRef('');
@@ -489,7 +493,7 @@ const ItemAddEdit: React.FC = () => {
         const existingCustomFields: CustomFieldDefinition[] = [];
         const fieldsWithValues = new Set<string>();
 
-        result.Fields.forEach((field) => {
+        prepareItemForDisplay(result, t).Fields.forEach((field) => {
           initialValues[field.FieldKey] = field.Value;
           // Track fields that have values so they stay visible even if cleared
           fieldsWithValues.add(field.FieldKey);
@@ -554,7 +558,7 @@ const ItemAddEdit: React.FC = () => {
     };
 
     void initializeEditMode();
-  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, prefillIdentityIdParam, prefillIdentityManifestIdParam, loginIdentifierParam, navigate, setIsInitialLoading, detectService, loadPersistedValues]);
+  }, [dbContext?.sqliteClient, getVaultMetadata, id, manifestId, isEditMode, itemTypeParam, itemTitleParam, folderIdParam, folderManifestIdParam, prefillIdentityIdParam, prefillIdentityManifestIdParam, loginIdentifierParam, navigate, setIsInitialLoading, detectService, loadPersistedValues, t]);
 
   /**
    * Handle generating alias and populating fields.
@@ -834,17 +838,20 @@ const ItemAddEdit: React.FC = () => {
         }
       });
 
-      // Add custom fields - always persist even if empty (only deleted when explicitly removed)
-      customFields.forEach(customField => {
-        const value = normalizeFieldValue(customField.tempId, customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
+      /*
+       * Add custom fields.
+       */
+      customFields.forEach((customField, index) => {
+        const isSection = isSectionDefinition(customField);
+        const value = isSection ? fieldValues[customField.tempId] ?? '' : normalizeFieldValue(customField.tempId, customField.fieldType, fieldValues[customField.tempId] || '', displayFormat.dateFormat);
 
         fields.push({
           FieldKey: customField.tempId,
           Label: customField.label,
           FieldType: customField.fieldType,
           Value: value,
-          IsHidden: customField.isHidden,
-          DisplayOrder: customField.displayOrder,
+          IsHidden: isSection ? false : customField.isHidden,
+          DisplayOrder: index,
           IsCustomField: true,
           EnableHistory: false // Custom fields don't have history enabled by default
         });
@@ -943,7 +950,7 @@ const ItemAddEdit: React.FC = () => {
   const handleSave = useCallback((): void => {
     const formFields = [
       ...applicableSystemFields.map(field => ({ key: field.FieldKey, fieldType: field.FieldType, value: fieldValues[field.FieldKey] })),
-      ...customFields.map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
+      ...customFields.filter(field => !isSectionDefinition(field)).map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
     ];
     const errors = validateFields(formFields, displayFormat.dateFormat, t);
     flushSync(() => setFieldErrors(errors));
@@ -981,26 +988,54 @@ const ItemAddEdit: React.FC = () => {
   }, [item, manifestId, isEditMode, dbContext, executeVaultMutationAsync, navigate]);
 
   /**
-   * Add custom field handler.
+   * Add a custom field at the end of the section with id `sectionId`.
    */
-  const handleAddCustomField = useCallback((label: string, fieldType: FieldType) => {
-    /**
-     * Custom fields are identified by having FieldDefinitionId set (not FieldKey).
-     */
-    const tempId = crypto.randomUUID();
+  const handleAddCustomField = useCallback((sectionId: string, label: string, fieldType: FieldType) => {
     const newField: CustomFieldDefinition = {
-      tempId,
+      tempId: crypto.randomUUID(),
       label,
       fieldType,
       isHidden: isMaskedFieldType(fieldType),
-      displayOrder: applicableSystemFields.length + customFields.length + 1
+      displayOrder: 0 // Renumbered in list order on save
     };
 
-    setCustomFields(prev => [...prev, newField]);
-  }, [applicableSystemFields.length, customFields.length]);
+    setCustomFields(prev => {
+      const sectionIndex = prev.findIndex(f => f.tempId === sectionId);
+      return sectionIndex === -1 ? prev : insertIntoSection(prev, sectionIndex, newField, isSectionDefinition);
+    });
+  }, []);
 
   /**
-   * Delete custom field handler.
+   * Add a custom field section named "Custom Fields", or "Custom Fields (1)" and so on when taken, right after the section
+   * `afterSectionId` (at the end without one). Returns its id.
+   */
+  const addSection = useCallback((afterSectionId?: string): string => {
+    const tempId = crypto.randomUUID();
+    setCustomFields(prev => {
+      const section: CustomFieldDefinition = { tempId, label: nextSectionName(t('common.customFields'), prev.filter(isSectionDefinition).map(f => f.label)), fieldType: FieldTypes.Section, isHidden: false, displayOrder: 0 };
+      const afterIndex = afterSectionId === undefined ? -1 : prev.findIndex(f => f.tempId === afterSectionId);
+      return afterIndex === -1 ? [...prev, section] : insertIntoSection(prev, afterIndex, section, isSectionDefinition);
+    });
+    return tempId;
+  }, [t]);
+
+  /**
+   * Add the custom fields (from the "+" menu, like notes and 2FA): a first section, with the add field dialog open so the
+   * user fills it right away and sees where the next field goes.
+   */
+  const handleAddCustomFields = useCallback(() => {
+    setAddingFieldTo(addSection());
+  }, [addSection]);
+
+  /**
+   * Add a section right after another one (from that section's "+" menu), with the rename dialog open on its default name.
+   */
+  const handleAddSectionAfter = useCallback((afterSectionId: string) => {
+    setRenamingSection(addSection(afterSectionId));
+  }, [addSection]);
+
+  /**
+   * Delete custom field handler; the editor deletes a section's fields along with it.
    */
   const handleDeleteCustomField = useCallback((tempId: string) => {
     setCustomFields(prev => prev.filter(f => f.tempId !== tempId));
@@ -1022,7 +1057,6 @@ const ItemAddEdit: React.FC = () => {
 
   /**
    * Handle custom fields reorder (drag-and-drop).
-   * Updates the displayOrder of all custom fields based on their new positions.
    */
   const handleCustomFieldsReorder = useCallback((reorderedFields: CustomFieldDefinition[]) => {
     setCustomFields(reorderedFields);
@@ -1163,14 +1197,18 @@ const ItemAddEdit: React.FC = () => {
         onAdd: handleAdd2FA
       });
     }
-    // Attachments - always available
     sections.push({
       key: 'attachments',
       isVisible: showAttachments,
       onAdd: handleAddAttachments
     });
+    sections.push({
+      key: 'customFields',
+      isVisible: customFields.length > 0,
+      onAdd: handleAddCustomFields
+    });
     return sections;
-  }, [supportsTotp, show2FA, showAttachments, handleAdd2FA, handleAddAttachments]);
+  }, [supportsTotp, show2FA, showAttachments, handleAdd2FA, handleAddAttachments, customFields.length, handleAddCustomFields]);
 
   /**
    * Handle removing an optional system field (e.g., email for Login type).
@@ -1590,20 +1628,22 @@ const ItemAddEdit: React.FC = () => {
         </FormSection>
       )}
 
-      {/* Custom Fields Section with Drag-and-Drop Reordering */}
-      {customFields.length > 0 && (
-        <FormSection title={t('common.customFields')}>
-          <DraggableCustomFieldsList
-            customFields={customFields}
-            fieldValues={fieldValues}
-            onFieldsReorder={handleCustomFieldsReorder}
-            onFieldValueChange={(tempId, value) => handleFieldChange(tempId, value)}
-            fieldErrors={fieldErrors}
-            onFieldUpdate={handleUpdateCustomField}
-            onFieldDelete={handleDeleteCustomField}
-          />
-        </FormSection>
-      )}
+      {/* Custom fields, a card per section, with drag-and-drop reordering */}
+      <DraggableCustomFieldsList
+        customFields={customFields}
+        fieldValues={fieldValues}
+        onFieldsReorder={handleCustomFieldsReorder}
+        onFieldValueChange={(tempId, value) => handleFieldChange(tempId, value)}
+        fieldErrors={fieldErrors}
+        onFieldUpdate={handleUpdateCustomField}
+        onFieldDelete={handleDeleteCustomField}
+        onFieldAdd={handleAddCustomField}
+        addingTo={addingFieldTo}
+        onAddingToChange={setAddingFieldTo}
+        renaming={renamingSection}
+        onSectionAdd={handleAddSectionAfter}
+        onRenamingChange={setRenamingSection}
+      />
 
       {/* 2FA TOTP Section */}
       {show2FA && supportsTotp && (
@@ -1635,8 +1675,7 @@ const ItemAddEdit: React.FC = () => {
         visibleFieldKeys={visibleFieldKeys}
         optionalSections={optionalSections}
         callbacks={{
-          onAddSystemField: handleAddOptionalField,
-          onAddCustomField: handleAddCustomField
+          onAddSystemField: handleAddOptionalField
         }}
       />
 

@@ -1,6 +1,7 @@
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
+import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, getFieldValue, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
-import { groupFieldsByCategory } from '@aliasvault/models/vault';
+import { groupFieldsByCategory, groupFilledCustomFieldsBySection } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -75,7 +76,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     try {
       const result = dbContext.sqliteClient.items.getById({ Id: id, ManifestId: manifestId });
       if (result) {
-        setItem(result);
+        setItem(prepareItemForDisplay(result, t));
         setIsInitialLoading(false);
       } else {
         logExpected('[Item] The requested item no longer exists');
@@ -84,7 +85,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     } catch (err) {
       logFailure('Error loading item', err);
     }
-  }, [dbContext.sqliteClient, id, manifestId, navigate, setIsInitialLoading]);
+  }, [dbContext.sqliteClient, id, manifestId, navigate, setIsInitialLoading, t]);
 
   // Set header buttons on mount and clear on unmount
   useEffect((): (() => void) => {
@@ -131,6 +132,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
 
   // Group fields by category for organized display (excluding URLs)
   const groupedFields = groupFieldsByCategory(itemWithoutUrls);
+  const customFieldSections = groupFilledCustomFieldsBySection(itemWithoutUrls);
   const showPasskeys = itemTypeSupportsPasskeys(item.ItemType) && !!item.HasPasskey;
   const email = getFieldValue(item, FieldKey.LoginEmail);
 
@@ -235,14 +237,17 @@ const ItemDetails: React.FC = (): React.ReactElement => {
             ))
           )}
 
-          {/* Custom Fields */}
-          {groupedFields[FieldCategories.Custom] && groupedFields[FieldCategories.Custom].length > 0 && (
-            <div className="space-y-2">
-              {groupedFields[FieldCategories.Custom].map((field) => (
+          {/* Custom fields, each section under its own heading */}
+          {customFieldSections.map(({ Section, Fields }) => (
+            <div key={Section?.FieldKey} className="space-y-2">
+              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                {Section?.Label}
+              </h2>
+              {Fields.map((field) => (
                 <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
               ))}
             </div>
-          )}
+          ))}
         </>
       )}
 

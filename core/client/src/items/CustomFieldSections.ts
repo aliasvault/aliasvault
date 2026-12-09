@@ -1,8 +1,25 @@
+import { FieldTypes, isSectionField } from '@aliasvault/models/vault';
+
+import type { Item, ItemField } from '@aliasvault/models/vault';
+
 /*
  * Custom fields on an item form, where a section field starts a section that holds the fields below it.
- * Every custom field belongs to a section: the item forms put the fields of items from before sections 
- * under a first section when they load them (withLeadingSection), and a field never moves above the first section. 
+ * Every custom field belongs to a section: loading an item puts the fields above the first section (items from before
+ * sections) under a first section (wrapCustomFieldsInSection, run through ItemPreparation), and a field never moves
+ * above the first section. Saving the item form stores that section.
  */
+
+/**
+ * The item with the custom fields above its first section put under a new first section named `sectionName`, in memory.
+ */
+export function wrapCustomFieldsInSection<T extends Pick<Item, 'Fields'>>(item: T, sectionName: string): T {
+  const [first] = item.Fields.filter(field => field.IsCustomField).sort((a, b) => a.DisplayOrder - b.DisplayOrder);
+  if (!first || isSectionField(first)) {
+    return item;
+  }
+  const section: ItemField = { FieldKey: crypto.randomUUID(), Label: sectionName, FieldType: FieldTypes.Section, Value: '', IsHidden: false, DisplayOrder: first.DisplayOrder - 1, IsCustomField: true, EnableHistory: false };
+  return { ...item, Fields: [...item.Fields, section] };
+}
 
 /**
  * Tells a section field apart from a field with a value.
@@ -96,13 +113,6 @@ export function applyCustomFieldDrag<T>(fields: readonly T[], from: number, to: 
 export function insertIntoSection<T>(fields: readonly T[], sectionIndex: number, field: T, isSection: IsSection<T>): T[] {
   const end = sectionBlockRange(fields, sectionIndex, isSection)[1];
   return [...fields.slice(0, end), field, ...fields.slice(end)];
-}
-
-/**
- * The custom fields with the fields above the first section (from before sections) put under a new first section.
- */
-export function withLeadingSection<T>(fields: readonly T[], isSection: IsSection<T>, createSection: () => T): T[] {
-  return fields.length > 0 && !isSection(fields[0]) ? [createSection(), ...fields] : [...fields];
 }
 
 /**

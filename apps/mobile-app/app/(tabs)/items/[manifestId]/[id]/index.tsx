@@ -1,4 +1,5 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
+import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { FieldTypes, getFieldValue, FieldKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -95,7 +96,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
 
     try {
       const result = await dbContext.sqliteClient!.items.getById(itemRef);
-      setItem(result);
+      setItem(result ? prepareItemForDisplay(result, t) : null);
       return result !== null;
     } catch (err) {
       console.error('Error loading item:', err);
@@ -103,7 +104,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
     } finally {
       setIsLoading(false);
     }
-  }, [itemRef, dbContext.dbAvailable, dbContext.sqliteClient]);
+  }, [itemRef, dbContext.dbAvailable, dbContext.sqliteClient, t]);
 
   /**
    * Reload the item after a pull-to-refresh sync, leaving the screen when it was deleted elsewhere.
