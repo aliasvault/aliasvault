@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Lägg till anpassat fält",
     "addField": "Lägg till fält",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Radera anpassat fält",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Redigera anpassat fält",
+    "editSection": "Edit Section",
     "enterFieldName": "Ange fältets namn",
     "fieldLabel": "Fältetikett",
     "fieldType": "Fälttyp",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Anteckning"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Objekttyp"
   },
   "items": {
