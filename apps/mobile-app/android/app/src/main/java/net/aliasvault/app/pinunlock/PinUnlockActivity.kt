@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Button
@@ -87,7 +89,7 @@ class PinUnlockActivity : AppCompatActivity() {
     private lateinit var pinDotsContainer: LinearLayout
     private lateinit var pinTextView: TextView
     private lateinit var errorTextView: TextView
-    private lateinit var continueButton: Button
+    private lateinit var submitButton: Button
     private lateinit var loadingOverlay: View
     private lateinit var progressBar: ProgressBar
 
@@ -131,15 +133,23 @@ class PinUnlockActivity : AppCompatActivity() {
     }
 
     private fun applyWindowInsets() {
+        val numpadContainer = findViewById<View>(R.id.numpadContainer)
+        val numpadBaseBottomMargin = (numpadContainer.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin
+
         findViewById<View>(android.R.id.content).setOnApplyWindowInsetsListener { _, insets ->
             val cancelButton = findViewById<ImageButton>(R.id.cancelButton)
-            val systemBarsInsets = insets.systemWindowInsets
+            val systemBarsInsets = insets.getInsets(WindowInsets.Type.systemBars())
 
             // Apply top inset to cancel button's parent FrameLayout margin
             val cancelButtonParent = cancelButton.parent as View
             val layoutParams = cancelButtonParent.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
             layoutParams.topMargin = systemBarsInsets.top + 8 // 8dp base margin
             cancelButtonParent.layoutParams = layoutParams
+
+            // Keep the numpad above the navigation bar; the 3-button bar is taller than the base margin
+            val numpadParams = numpadContainer.layoutParams as ViewGroup.MarginLayoutParams
+            numpadParams.bottomMargin = numpadBaseBottomMargin + systemBarsInsets.bottom
+            numpadContainer.layoutParams = numpadParams
 
             insets
         }
@@ -151,7 +161,7 @@ class PinUnlockActivity : AppCompatActivity() {
         pinDotsContainer = findViewById(R.id.pinDotsContainer)
         pinTextView = findViewById(R.id.pinTextView)
         errorTextView = findViewById(R.id.errorTextView)
-        continueButton = findViewById(R.id.continueButton)
+        submitButton = findViewById(R.id.btnSubmit)
         loadingOverlay = findViewById(R.id.loadingOverlay)
         progressBar = findViewById(R.id.progressBar)
 
@@ -161,8 +171,8 @@ class PinUnlockActivity : AppCompatActivity() {
             finish()
         }
 
-        // Continue button (for PIN setup)
-        continueButton.setOnClickListener {
+        // Submit key in the numpad (for PIN setup)
+        submitButton.setOnClickListener {
             submitPin()
         }
 
@@ -223,14 +233,6 @@ class PinUnlockActivity : AppCompatActivity() {
             .setDuration(400)
             .setStartDelay(400)
             .start()
-
-        // Fade in continue button (if visible)
-        continueButton.alpha = 0f
-        continueButton.animate()
-            .alpha(1f)
-            .setDuration(400)
-            .setStartDelay(500)
-            .start()
     }
 
     private fun setupNumpad() {
@@ -257,16 +259,9 @@ class PinUnlockActivity : AppCompatActivity() {
         titleTextView.text = config.title
         subtitleTextView.text = config.subtitle
 
-        // Show Continue button only for setup mode on first step (variable length)
-        val showContinueButton = config.mode == PinMode.SETUP &&
-            config.setupStep == PinSetupStep.ENTER_NEW &&
-            config.pinLength == null
-        continueButton.visibility = if (showContinueButton) View.VISIBLE else View.GONE
-
-        // Update button text based on current step
-        if (showContinueButton) {
-            continueButton.text = getString(R.string.common_next)
-        }
+        // Show the submit key only for setup mode on first step (variable length); INVISIBLE keeps its numpad slot
+        val showSubmitButton = config.mode == PinMode.SETUP && config.setupStep == PinSetupStep.ENTER_NEW && config.pinLength == null
+        submitButton.visibility = if (showSubmitButton) View.VISIBLE else View.INVISIBLE
 
         // Setup PIN display based on whether we have a fixed length
         if (config.pinLength != null) {
@@ -281,8 +276,8 @@ class PinUnlockActivity : AppCompatActivity() {
             updatePinText()
         }
 
-        // Update continue button enabled state
-        updateContinueButtonState()
+        // Update submit key enabled state
+        updateSubmitButtonState()
     }
 
     private fun createPinDots(count: Int) {
@@ -322,24 +317,9 @@ class PinUnlockActivity : AppCompatActivity() {
         }
     }
 
-    private fun updateContinueButtonState() {
-        val config = configuration ?: return
-        if (continueButton.visibility == View.VISIBLE) {
-            // Enable button only if PIN is at least 6 digits
-            val isEnabled = currentPin.length >= 6
-            continueButton.isEnabled = isEnabled
-
-            // Animate button scale and alpha based on enabled state
-            val scale = if (isEnabled) 1.0f else 0.98f
-            val alpha = if (isEnabled) 1.0f else 0.5f
-            continueButton.animate()
-                .scaleX(scale)
-                .scaleY(scale)
-                .alpha(alpha)
-                .setDuration(200)
-                .setInterpolator(AccelerateDecelerateInterpolator())
-                .start()
-        }
+    private fun updateSubmitButtonState() {
+        // Enable the submit key only once the PIN is at least 6 digits
+        submitButton.isEnabled = submitButton.visibility == View.VISIBLE && currentPin.length >= 6
     }
 
     private fun addDigit(digit: String) {
@@ -364,8 +344,8 @@ class PinUnlockActivity : AppCompatActivity() {
             updatePinText()
         }
 
-        // Update continue button state
-        updateContinueButtonState()
+        // Update submit key state
+        updateSubmitButtonState()
 
         // Auto-submit when PIN reaches expected length (only for fixed-length PINs)
         if (viewModel.shouldAutoSubmit(currentPin.length, config)) {
@@ -393,8 +373,8 @@ class PinUnlockActivity : AppCompatActivity() {
             updatePinText()
         }
 
-        // Update continue button state
-        updateContinueButtonState()
+        // Update submit key state
+        updateSubmitButtonState()
     }
 
     private fun submitPin() {
