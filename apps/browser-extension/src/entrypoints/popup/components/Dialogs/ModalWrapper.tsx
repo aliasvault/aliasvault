@@ -38,6 +38,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
   bodyClassName = 'px-6 py-4'
 }) => {
   const { t } = useTranslation();
+  const hasBody = React.Children.toArray(children).length > 0;
 
   /**
    * Handle escape key press to close modal.
@@ -83,7 +84,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
           <div className={`relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-600 dark:bg-gray-800 dark:shadow-2xl w-full ${maxWidth}`}>
             {/* Header */}
             {title && (
-              <div className={`px-6 py-4 flex items-center justify-between ${showHeaderBorder ? 'border-b border-gray-200 dark:border-gray-700' : ''}`}>
+              <div className={`px-6 py-4 flex items-center justify-between ${showHeaderBorder && hasBody ? 'border-b border-gray-200 dark:border-gray-700' : ''}`}>
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   {title}
                 </h2>
@@ -113,13 +114,14 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
             )}
 
             {/* Body */}
-            <div className={bodyClassName}>
-              {children}
-            </div>
+            {hasBody && (
+              <div className={bodyClassName}>
+                {children}
+              </div>
+            )}
 
-            {/* Footer */}
             {footer && (
-              <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700">
+              <div className={`px-6 ${hasBody || !title ? 'py-4 border-t border-gray-200 dark:border-gray-700' : 'pt-1 pb-4'}`}>
                 {footer}
               </div>
             )}

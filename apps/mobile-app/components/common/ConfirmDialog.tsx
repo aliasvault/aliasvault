@@ -209,7 +209,7 @@ export const ConfirmDialog: React.FC<IConfirmDialogProps> = ({
       showHeaderBorder={false}
       showFooterBorder={false}
     >
-      <Text style={styles.message}>{message}</Text>
+      {message !== '' && <Text style={styles.message}>{message}</Text>}
 
       <View style={styles.buttonsContainer}>
         {buttons.map((button, index) => (
