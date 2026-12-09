@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Tilføj brugerdefineret felt",
     "addField": "Tilføj felt",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Slet brugerdefineret felt",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Rediger brugerdefineret felt",
+    "editSection": "Edit Section",
     "enterFieldName": "Indtast feltnavn",
     "fieldLabel": "Feltmærkat",
     "fieldType": "Felttype",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Note"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Elementtype"
   },
   "items": {
