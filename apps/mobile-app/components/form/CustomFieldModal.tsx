@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   View,
@@ -6,6 +6,7 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
+  type TextInputInstance,
 } from 'react-native';
 
 import type { FieldType } from '@aliasvault/models/vault';
@@ -33,7 +34,7 @@ const FIELD_TYPE_OPTIONS: { value: FieldType; labelKey: string }[] = [
 
 type CustomFieldModalProps = {
   isOpen: boolean;
-  /** Existing field values when editing, omitted when adding a new field */
+  /** Existing field values when editing, omitted when adding a new field; with field type Section only the name is asked. */
   initialValues?: { label: string; fieldType: FieldType };
   onClose: () => void;
   onSubmit: (label: string, fieldType: FieldType) => void;
@@ -42,7 +43,7 @@ type CustomFieldModalProps = {
 /**
  * Modal for creating and editing a custom field. Both the label and the field
  * type can be changed, so an existing field is edited through the same form
- * that created it.
+ * that created it. A section only has a name.
  */
 export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   isOpen,
@@ -53,8 +54,10 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   const { t } = useTranslation();
   const colors = useColors();
   const isEditMode = initialValues !== undefined;
+  const isSection = initialValues?.fieldType === FieldTypes.Section;
   const [label, setLabel] = useState('');
   const [fieldType, setFieldType] = useState<FieldType>(FieldTypes.Text);
+  const inputRef = useRef<TextInputInstance>(null);
 
   /**
    * Reset the form to the field being edited (or to defaults) whenever the modal opens.
@@ -65,6 +68,15 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
       setFieldType(initialValues?.fieldType ?? FieldTypes.Text);
     }
   }, [isOpen, initialValues]);
+
+  // Focus a section's name once the modal shows it, selected (selectTextOnFocus), so typing replaces it.
+  useEffect(() => {
+    if (!isOpen || !isSection) {
+      return;
+    }
+    const timer = setTimeout(() => inputRef.current?.focus(), 300);
+    return (): void => clearTimeout(timer);
+  }, [isOpen, isSection]);
 
   /**
    * Submit the form and close the modal.
@@ -157,56 +169,62 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditMode ? t('itemTypes.editCustomField') : t('itemTypes.addCustomField')}
+      title={isSection ? t('itemTypes.editSection') : t(isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField')}
       keyboardAvoiding
       showHeaderBorder={false}
       showFooterBorder={false}
     >
       <ThemedText style={styles.inputLabel}>
-        {t('itemTypes.fieldLabel')}
+        {t(isSection ? 'itemTypes.sectionName' : 'itemTypes.fieldLabel')}
       </ThemedText>
       <TextInput
+        ref={inputRef}
         style={styles.input}
         value={label}
         onChangeText={setLabel}
         onSubmitEditing={handleSubmit}
-        placeholder={t('itemTypes.enterFieldName')}
+        placeholder={isSection ? undefined : t('itemTypes.enterFieldName')}
         placeholderTextColor={colors.textMuted}
         returnKeyType="done"
-        autoFocus={!isEditMode}
+        autoFocus={!isEditMode && !isSection}
+        selectTextOnFocus={isSection}
       />
 
-      <ThemedText style={styles.inputLabel}>
-        {t('itemTypes.fieldType')}
-      </ThemedText>
-      <ScrollView
-        horizontal
-        keyboardShouldPersistTaps="handled"
-        showsHorizontalScrollIndicator={false}
-        style={styles.fieldTypeScrollView}
-        contentContainerStyle={styles.fieldTypeContainer}
-      >
-        {FIELD_TYPE_OPTIONS.map(option => (
-          <TouchableOpacity
-            key={option.value}
-            style={[
-              styles.fieldTypeChip,
-              fieldType === option.value && styles.fieldTypeChipSelected,
-            ]}
-            onPress={() => setFieldType(option.value)}
-            activeOpacity={0.7}
+      {!isSection && (
+        <>
+          <ThemedText style={styles.inputLabel}>
+            {t('itemTypes.fieldType')}
+          </ThemedText>
+          <ScrollView
+            horizontal
+            keyboardShouldPersistTaps="handled"
+            showsHorizontalScrollIndicator={false}
+            style={styles.fieldTypeScrollView}
+            contentContainerStyle={styles.fieldTypeContainer}
           >
-            <ThemedText
-              style={[
-                styles.fieldTypeChipText,
-                fieldType === option.value && styles.fieldTypeChipTextSelected,
-              ]}
-            >
-              {t(option.labelKey)}
-            </ThemedText>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+            {FIELD_TYPE_OPTIONS.map(option => (
+              <TouchableOpacity
+                key={option.value}
+                style={[
+                  styles.fieldTypeChip,
+                  fieldType === option.value && styles.fieldTypeChipSelected,
+                ]}
+                onPress={() => setFieldType(option.value)}
+                activeOpacity={0.7}
+              >
+                <ThemedText
+                  style={[
+                    styles.fieldTypeChipText,
+                    fieldType === option.value && styles.fieldTypeChipTextSelected,
+                  ]}
+                >
+                  {t(option.labelKey)}
+                </ThemedText>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </>
+      )}
 
       <View style={styles.buttons}>
         <TouchableOpacity

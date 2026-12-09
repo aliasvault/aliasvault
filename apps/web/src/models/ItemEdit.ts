@@ -1,6 +1,7 @@
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
+import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
 import { normalizeFieldValue } from '@aliasvault/client/items/fieldRules/FieldValidation';
-import { FieldCategories, FieldTypes, getSystemField, type Attachment, type FieldCategory, type Item, type ItemField, type ItemType, ItemTypes, type Passkey, type TotpCode } from '@aliasvault/models/vault';
+import { FieldCategories, FieldTypes, getSystemField, isSectionField, type Attachment, type FieldCategory, type Item, type ItemField, type ItemType, ItemTypes, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { DateFormat } from '@aliasvault/client/utilities/DisplayFormat';
@@ -195,11 +196,16 @@ export function getCustomFields(edit: ItemEdit): FieldEdit[] {
 }
 
 /**
- * Add a custom field. Its key is the id of the field definition that will be created on save.
+ * Whether a custom field is a section header.
  */
-export function addCustomField(edit: ItemEdit, label: string, fieldType: string): ItemEdit {
-  const field: FieldEdit = {
-    FieldKey: crypto.randomUUID(),
+export const isSectionEdit = (field: FieldEdit): boolean => isSectionField(field as Pick<ItemField, 'FieldType'>);
+
+/**
+ * A new custom field (or a section, by its field type). Its key is the id of the field definition that will be created on save.
+ */
+function createCustomField(label: string, fieldType: string, fieldKey: string = crypto.randomUUID()): FieldEdit {
+  return {
+    FieldKey: fieldKey,
     Label: label,
     FieldType: fieldType,
     Value: '',
@@ -207,11 +213,30 @@ export function addCustomField(edit: ItemEdit, label: string, fieldType: string)
     IsCustomField: true,
     IsHidden: fieldType === FieldTypes.Hidden || fieldType === FieldTypes.Password,
     EnableHistory: false,
-    DisplayOrder: edit.Fields.length,
+    DisplayOrder: 0,
     Category: FieldCategories.Custom,
     IsMultiValue: false,
   };
-  return { ...edit, Fields: [...edit.Fields, field] };
+}
+
+/**
+ * Add a custom field at the end of the section `sectionKey`.
+ */
+export function addCustomField(edit: ItemEdit, label: string, fieldType: string, sectionKey: string): ItemEdit {
+  const customFields = getCustomFields(edit);
+  const sectionIndex = customFields.findIndex(f => f.FieldKey === sectionKey);
+  return sectionIndex === -1 ? edit : reorderCustomFields(edit, insertIntoSection(customFields, sectionIndex, createCustomField(label, fieldType), isSectionEdit));
+}
+
+/**
+ * Add a section with the key `sectionKey` right after the section `afterSectionKey` (at the end without one), named
+ * `baseName`, or "baseName (1)", "baseName (2)" and so on when that name is taken.
+ */
+export function addCustomFieldSection(edit: ItemEdit, baseName: string, sectionKey: string, afterSectionKey?: string): ItemEdit {
+  const customFields = getCustomFields(edit);
+  const section = createCustomField(nextSectionName(baseName, customFields.filter(isSectionEdit).map(f => f.Label)), FieldTypes.Section, sectionKey);
+  const afterIndex = afterSectionKey === undefined ? -1 : customFields.findIndex(f => f.FieldKey === afterSectionKey);
+  return reorderCustomFields(edit, afterIndex === -1 ? [...customFields, section] : insertIntoSection(customFields, afterIndex, section, isSectionEdit));
 }
 
 /**
@@ -252,15 +277,19 @@ export function hasAliasValues(edit: ItemEdit): boolean {
 }
 
 /**
- * The item to store: system fields
- * without a value are dropped, as are an email that is only a domain and the URL placeholder; custom fields are
- * always kept, they only go when explicitly removed.
+ * The item to store: system fields without a value are dropped, as are an email that is only a domain and the URL
+ * placeholder; custom fields (empty sections included) are always kept, they only go when explicitly removed.
  */
 export function itemEditToItem(edit: ItemEdit): Item {
   const fields: ItemField[] = [];
+
+  // Custom fields are stored numbered in display order, since the order decides which section a field belongs to.
+  getCustomFields(edit).forEach((field, index) => {
+    fields.push({ FieldKey: field.FieldKey, Label: field.Label, FieldType: field.FieldType as ItemField['FieldType'], Value: field.Value, IsHidden: field.IsHidden, DisplayOrder: index, IsCustomField: true, EnableHistory: false });
+  });
+
   for (const field of edit.Fields) {
     if (field.IsCustomField) {
-      fields.push({ FieldKey: field.FieldKey, Label: field.Label, FieldType: field.FieldType as ItemField['FieldType'], Value: field.Value, IsHidden: field.IsHidden, DisplayOrder: field.DisplayOrder, IsCustomField: true, EnableHistory: false });
       continue;
     }
 

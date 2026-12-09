@@ -1,41 +1,31 @@
-import type { Item, ItemField } from '@aliasvault/models/vault';
+import { groupFilledCustomFieldsBySection } from '@aliasvault/models/vault';
+import { StyleSheet } from 'react-native';
 
 import FieldBlock from '@/components/items/details/FieldBlock';
+import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
+
+import type { Item } from '@aliasvault/models/vault';
 
 type CustomFieldsSectionProps = {
   item: Item;
 };
 
 /**
- * Custom fields section component.
- * Displays all custom fields for an item.
+ * The filled custom fields of an item (as prepareItemForDisplay returns it), one titled block per section.
  */
 export const CustomFieldsSection: React.FC<CustomFieldsSectionProps> = ({ item }): React.ReactNode => {
-  const customFields = item.Fields.filter(
-    (field: ItemField) => field.IsCustomField
-  );
-
-  if (customFields.length === 0) {
-    return null;
-  }
-
-  return (
-    <ThemedView style={styles.section}>
-      {customFields.map((field: ItemField) => (
-        <FieldBlock
-          key={field.FieldKey}
-          field={field}
-          item={item}
-        />
-      ))}
+  return groupFilledCustomFieldsBySection(item).map(group => (
+    <ThemedView key={group.Section?.FieldKey} style={styles.section}>
+      <ThemedText type="subtitle">{group.Section?.Label}</ThemedText>
+      {group.Fields.map(field => <FieldBlock key={field.FieldKey} field={field} item={item} />)}
     </ThemedView>
-  );
+  ));
 };
 
-const styles = {
+const styles = StyleSheet.create({
   section: {
-    paddingTop: 16,
     gap: 8,
+    paddingTop: 16,
   },
-};
+});

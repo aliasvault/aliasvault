@@ -4,9 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
-import CustomFieldModal from './CustomFieldModal';
-
-import type { FieldType, SystemFieldDefinition } from '@aliasvault/models/vault';
+import type { SystemFieldDefinition } from '@aliasvault/models/vault';
 
 /**
  * Configuration for an optional section (not field-based).
@@ -21,13 +19,11 @@ type OptionalSection = {
 };
 
 /**
- * Callbacks for adding custom fields.
+ * Callbacks for adding fields.
  */
 type AddFieldMenuCallbacks = {
   /** Callback when a system field is added */
   onAddSystemField: (fieldKey: string) => void;
-  /** Callback when a custom field is added */
-  onAddCustomField: (label: string, fieldType: FieldType) => void;
 };
 
 type AddFieldMenuProps = {
@@ -109,6 +105,8 @@ const getSectionIcon = (key: string): React.ReactNode => {
       return <LockIcon />;
     case 'attachments':
       return <AttachmentIcon />;
+    case 'customFields':
+      return <Icon name="collection" className="w-5 h-5" />;
     default:
       return <PlusIcon />;
   }
@@ -127,15 +125,6 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
 }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [showCustomFieldModal, setShowCustomFieldModal] = useState(false);
-
-  /**
-   * Handle opening the custom field modal.
-   */
-  const handleOpenCustomFieldModal = useCallback((): void => {
-    setShowCustomFieldModal(true);
-    setIsOpen(false);
-  }, []);
 
   /**
    * Handle adding a system field and closing menu.
@@ -192,6 +181,11 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
     return options;
   }, [optionalSystemFields, visibleFieldKeys, optionalSections, t, handleAddSystemField, handleAddSection]);
 
+  // Nothing left to add: no "+" at all, rather than one that opens an empty menu.
+  if (menuOptions.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <div className="relative">
@@ -226,28 +220,10 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
                   <span>{option.label}</span>
                 </button>
               ))}
-              {/* Custom field option - always available */}
-              <button
-                type="button"
-                onClick={handleOpenCustomFieldModal}
-                className="w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 text-gray-700 dark:text-gray-300"
-              >
-                <span className="text-gray-500 dark:text-gray-400">
-                  <PlusIcon />
-                </span>
-                <span>{t('itemTypes.addCustomField')}</span>
-              </button>
             </div>
           </>
         )}
       </div>
-
-      {/* Custom Field Modal */}
-      <CustomFieldModal
-        isOpen={showCustomFieldModal}
-        onClose={() => setShowCustomFieldModal(false)}
-        onSubmit={callbacks.onAddCustomField}
-      />
     </>
   );
 };

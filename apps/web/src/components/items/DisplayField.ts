@@ -1,4 +1,4 @@
-import { FieldKey, FieldTypes, getSystemField, type FieldCategory, FieldCategories, type Item, type ItemField } from '@aliasvault/models/vault';
+import { FieldKey, FieldTypes, getSystemField, type FieldCategory, FieldCategories, groupFilledCustomFieldsBySection, isSectionField, type Item, type ItemField } from '@aliasvault/models/vault';
 
 /**
  * A single value of an item field as shown on the item page. A multi-value field renders one display field per value.
@@ -34,27 +34,35 @@ const valuesOf = (field: ItemField): string[] => {
 };
 
 /**
- * Group the non-empty field values of an item by category, in display order.
+ * One display field per non-empty value of a field.
+ */
+const toDisplayFields = (field: ItemField): DisplayField[] => {
+  const category = getCategory(field);
+  const systemField = field.IsCustomField ? undefined : getSystemField(field.FieldKey);
+  return valuesOf(field).map(value => ({
+    FieldKey: field.FieldKey,
+    Label: field.IsCustomField ? field.Label : field.FieldKey,
+    FieldType: field.FieldType ?? FieldTypes.Text,
+    IsCustomField: field.IsCustomField,
+    Value: value,
+    IsHidden: field.IsHidden,
+    EnableHistory: field.EnableHistory,
+    DisplayOrder: systemField?.DefaultDisplayOrder ?? field.DisplayOrder,
+    Category: category,
+  }));
+};
+
+/**
+ * Group the non-empty field values of an item by category, in display order. Sections are left out, see groupDisplayCustomFields.
  */
 export function groupDisplayFields(item: Item): Record<FieldCategory, DisplayField[]> {
   const result = Object.fromEntries(Object.values(FieldCategories).map(c => [c, [] as DisplayField[]])) as Record<FieldCategory, DisplayField[]>;
 
   for (const field of item.Fields) {
-    const category = getCategory(field);
-    const systemField = field.IsCustomField ? undefined : getSystemField(field.FieldKey);
-    for (const value of valuesOf(field)) {
-      result[category].push({
-        FieldKey: field.FieldKey,
-        Label: field.IsCustomField ? field.Label : field.FieldKey,
-        FieldType: field.FieldType ?? FieldTypes.Text,
-        IsCustomField: field.IsCustomField,
-        Value: value,
-        IsHidden: field.IsHidden,
-        EnableHistory: field.EnableHistory,
-        DisplayOrder: systemField?.DefaultDisplayOrder ?? field.DisplayOrder,
-        Category: category,
-      });
+    if (field.IsCustomField && isSectionField(field)) {
+      continue;
     }
+    result[getCategory(field)].push(...toDisplayFields(field));
   }
 
   for (const category of Object.keys(result) as FieldCategory[]) {
@@ -62,6 +70,22 @@ export function groupDisplayFields(item: Item): Record<FieldCategory, DisplayFie
   }
 
   return result;
+}
+
+/**
+ * A run of custom fields on the item page, under a section title.
+ */
+export type DisplayCustomFieldGroup = {
+  key: string;
+  title: string;
+  fields: DisplayField[];
+};
+
+/**
+ * The custom fields of an item (as prepareItemForDisplay returns it) grouped by section, leaving out empty fields and sections without fields.
+ */
+export function groupDisplayCustomFields(item: Item): DisplayCustomFieldGroup[] {
+  return groupFilledCustomFieldsBySection(item).flatMap(({ Section, Fields }) => Section ? [{ key: Section.FieldKey, title: Section.Label, fields: Fields.flatMap(toDisplayFields) }] : []);
 }
 
 /**
