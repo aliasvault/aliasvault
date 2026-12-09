@@ -154,7 +154,8 @@
     },
     "folder": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/folder"
+      "icon": "outline/folder",
+      "androidDrawable": true
     },
     "folder-check": {
       "source": "custom",
