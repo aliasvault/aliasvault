@@ -82,6 +82,10 @@ export default function TabLayout() : React.ReactNode {
         <NativeTabs.Trigger.Icon sf="envelope.fill" src={<NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="mail" />} />
         <NativeTabs.Trigger.Label>{t('emails.title')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="sms" testID="tab-sms">
+        <NativeTabs.Trigger.Icon sf="message.fill" src={<NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="sms" />} />
+        <NativeTabs.Trigger.Label>{t('emails.sms.shortTitle')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings" testID="tab-settings">
         <NativeTabs.Trigger.Icon sf="gear" src={<NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="settings" />} />
         <NativeTabs.Trigger.Label>{t('common.settings')}</NativeTabs.Trigger.Label>

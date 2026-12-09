@@ -108,9 +108,10 @@ export function clearEmailKeyCache(): void {
 }
 
 /**
- * The email's symmetric key (base64), decrypted from the first decryption key whose public key the caller holds.
+ * The message's symmetric key (base64), decrypted from the first decryption key whose public key the caller holds.
+ * Shared with SMS, whose messages use the same key format.
  */
-async function resolveSymmetricKey(decryptionKeys: EmailDecryptionKey[], publicKeys: string[], encryptionKeys: EncryptionKey[]): Promise<string> {
+export async function resolveSymmetricKey(decryptionKeys: EmailDecryptionKey[], publicKeys: string[], encryptionKeys: EncryptionKey[]): Promise<string> {
   for (const decryptionKey of decryptionKeys) {
     const publicKey = publicKeys[decryptionKey.keyIndex];
     const encryptionKey = publicKey ? encryptionKeys.find(key => key.PublicKey === publicKey) : undefined;
@@ -151,9 +152,9 @@ async function unwrapSymmetricKey(encryptedSymmetricKey: string, encryptionKey: 
 }
 
 /**
- * AES-256-GCM decrypt a base64 `IV | ciphertext | tag` field into UTF-8. An empty field stays empty.
+ * AES-256-GCM decrypt a base64 `IV | ciphertext | tag` field into UTF-8. An empty field stays empty. Shared with SMS.
  */
-async function decryptText(base64Ciphertext: string, symmetricKey: string): Promise<string> {
+export async function decryptText(base64Ciphertext: string, symmetricKey: string): Promise<string> {
   if (!base64Ciphertext) {
     return base64Ciphertext;
   }

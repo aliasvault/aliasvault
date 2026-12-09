@@ -39,6 +39,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AliasVault.Auth", "Utilitie
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AliasVault.Cryptography", "Utilities\AliasVault.Cryptography\AliasVault.Cryptography.csproj", "{341EC443-0B6B-4E8C-AF46-D6156573CEA5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AliasVault.Sms", "Utilities\AliasVault.Sms\AliasVault.Sms.csproj", "{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{DD359F0A-0180-4F8F-9E48-46213386BA4D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AliasVault.TaskRunner", "AliasVault.TaskRunner\AliasVault.TaskRunner.csproj", "{D631A936-DD1C-40CC-B735-BD0A5D4F46A1}"
@@ -119,6 +121,10 @@ Global
 		{34FADEB6-4B56-463B-B359-F844B43D76D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{34FADEB6-4B56-463B-B359-F844B43D76D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{34FADEB6-4B56-463B-B359-F844B43D76D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -137,6 +143,7 @@ Global
 		{DA175274-0FF7-4436-9266-742F96C2D1ED} = {01AB9389-2F89-4F8E-A688-BF4BF1FC42C8}
 		{341EC443-0B6B-4E8C-AF46-D6156573CEA5} = {01AB9389-2F89-4F8E-A688-BF4BF1FC42C8}
 		{34FADEB6-4B56-463B-B359-F844B43D76D9} = {DD359F0A-0180-4F8F-9E48-46213386BA4D}
+		{4A28BA05-FBF3-43C7-83A3-3DD38593B3C1} = {01AB9389-2F89-4F8E-A688-BF4BF1FC42C8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {FEE82475-C009-4762-8113-A6563D9DC49E}

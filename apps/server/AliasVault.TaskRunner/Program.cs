@@ -10,6 +10,8 @@ using AliasServerDb;
 using AliasServerDb.Configuration;
 using AliasVault.Logging;
 using AliasVault.Shared.Server.Services;
+using AliasVault.Sms;
+using AliasVault.Sms.Providers;
 using AliasVault.TaskRunner.Tasks;
 using AliasVault.TaskRunner.Workers;
 using AliasVault.WorkerStatus.ServiceExtensions;
@@ -31,6 +33,15 @@ builder.Services.AddSingleton<ServerSettingsService>();
 builder.Services.AddMaintenanceTasks();
 
 builder.Services.AddStatusHostedService<TaskRunnerWorker, AliasServerDbContext>(Assembly.GetExecutingAssembly().GetName().Name!);
+
+// Poll the SMS provider for inbound messages when it is connected in pull mode (servers not reachable from the internet).
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<ISmsProviderFactory>(new SmsProviderFactory(new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })));
+builder.Services.AddSingleton<ISmsSecrets, ServerSmsSecrets>();
+builder.Services.AddSingleton<SmsConnectionService>();
+builder.Services.AddSingleton<SmsIngestService>();
+builder.Services.AddSingleton<SmsPollingService>();
+builder.Services.AddHostedService<SmsPollingWorker>();
 
 var host = builder.Build();
 

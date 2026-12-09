@@ -19,6 +19,8 @@ using AliasVault.Logging;
 using AliasVault.Shared.Models.Configuration;
 using AliasVault.Shared.Server.Services;
 using AliasVault.Shared.Server.Utilities;
+using AliasVault.Sms;
+using AliasVault.Sms.Providers;
 using ApexCharts;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -84,6 +86,12 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTransient<StatisticsService>();
 builder.Services.AddSingleton(new VersionedContentService(Directory.GetCurrentDirectory() + "/wwwroot"));
 builder.Services.AddApexCharts();
+
+// SMS with the admin's own provider account, connected on the phone numbers page and stored in the server settings.
+builder.Services.AddSingleton<ISmsProviderFactory>(new SmsProviderFactory(new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })));
+builder.Services.AddSingleton<ISmsSecrets, ServerSmsSecrets>();
+builder.Services.AddScoped<SmsConnectionService>();
+builder.Services.AddScoped<PhoneNumberPoolService>();
 
 builder.Services.AddAuthentication(options =>
     {

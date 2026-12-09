@@ -107,6 +107,21 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
     public DbSet<EmailPart> EmailParts { get; set; }
 
     /// <summary>
+    /// Gets or sets the PhoneNumbers DbSet.
+    /// </summary>
+    public DbSet<PhoneNumber> PhoneNumbers { get; set; }
+
+    /// <summary>
+    /// Gets or sets the SmsMessages DbSet.
+    /// </summary>
+    public DbSet<SmsMessage> SmsMessages { get; set; }
+
+    /// <summary>
+    /// Gets or sets the SmsDecryptionKeys DbSet.
+    /// </summary>
+    public DbSet<SmsDecryptionKey> SmsDecryptionKeys { get; set; }
+
+    /// <summary>
     /// Gets or sets the Groups DbSet.
     /// </summary>
     public DbSet<Group> Groups { get; set; }
@@ -579,6 +594,50 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
 
             // The mailbox queries filter emails by the set of keys the caller holds.
             builder.HasIndex(d => new { d.VaultManifestDeliveryKeyId, d.EmailId });
+        });
+
+        modelBuilder.Entity<PhoneNumber>(builder =>
+        {
+            // Stored as its name, like EmailClaim.State.
+            builder.Property(p => p.State).HasConversion<string>().HasMaxLength(20);
+
+            // Deleting the vault clears the number's vault but leaves State as Assigned, which the pool treats as
+            // available and the orphaned SMS cleanup task resets. The admin decides whether to hand it out again.
+            builder.HasOne(p => p.VaultManifest)
+                .WithMany()
+                .HasForeignKey(p => p.VaultManifestId)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<SmsMessage>(builder =>
+        {
+            // Removing a number from the pool removes the messages it received.
+            builder.HasOne(m => m.PhoneNumber)
+                .WithMany()
+                .HasForeignKey(m => m.PhoneNumberId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        /*
+         * Configure SmsDecryptionKey - one encrypted symmetric key per (message, delivery key), like EmailDecryptionKey.
+         */
+        modelBuilder.Entity<SmsDecryptionKey>(builder =>
+        {
+            builder.HasKey(d => new { d.SmsMessageId, d.VaultManifestDeliveryKeyId });
+
+            builder.HasOne(d => d.SmsMessage)
+                .WithMany(m => m.DecryptionKeys)
+                .HasForeignKey(d => d.SmsMessageId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(d => d.VaultManifestDeliveryKey)
+                .WithMany()
+                .HasForeignKey(d => d.VaultManifestDeliveryKeyId)
+                .HasConstraintName("FK_SmsDecryptionKeys_VaultManifestDeliveryKeys_DeliveryKeyId")
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // The inbox queries filter messages by the set of keys the caller holds.
+            builder.HasIndex(d => new { d.VaultManifestDeliveryKeyId, d.SmsMessageId });
         });
 
         modelBuilder.Entity<VaultManifestShareDetails>(builder =>

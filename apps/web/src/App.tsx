@@ -33,6 +33,7 @@ import TwoFactor from '@/pages/settings/security/TwoFactor';
 import VaultUnlock from '@/pages/settings/security/VaultUnlock';
 import SettingsOverview from '@/pages/settings/Settings';
 import StorageInsights from '@/pages/settings/StorageInsights';
+import SmsHome from '@/pages/sms/Home';
 import Sync from '@/pages/sync/Sync';
 import Welcome from '@/pages/Welcome';
 
@@ -66,6 +67,7 @@ const App: React.FC = () => (
         <Route path="/items/:manifestId/:id/edit" element={<ItemAddEdit />} />
         <Route path="/items/:manifestId/:id" element={<ItemView />} />
         <Route path="/emails" element={<EmailsHome />} />
+        <Route path="/sms" element={<SmsHome />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/settings" element={<SettingsOverview />} />
         <Route path="/settings/language-region" element={<LanguageRegionSettings />} />

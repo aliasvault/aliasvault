@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
-type TabName = 'items' | 'emails' | 'settings';
+type TabName = 'items' | 'emails' | 'sms' | 'settings';
 
 type BottomNavProps = {
   scrollRef: React.RefObject<HTMLElement | null>;
@@ -70,7 +70,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
   // Add effect to update currentTab based on route
   useEffect(() => {
     const path = location.pathname.substring(1); // Remove leading slash
-    const tabNames: TabName[] = ['items', 'emails', 'settings'];
+    const tabNames: TabName[] = ['items', 'emails', 'sms', 'settings'];
 
     // Find the first tab name that matches the start of the path
     const matchingTab = tabNames.find(tab => path === tab || path.startsWith(`${tab}/`));
@@ -120,7 +120,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
         <button
           onClick={() => handleTabChange('items')}
           id="nav-vault"
-          className={`flex flex-col items-center justify-center w-1/3 h-full ${
+          className={`flex flex-col items-center justify-center w-1/4 h-full ${
             currentTab === 'items' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
           }`}
         >
@@ -130,7 +130,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
         <button
           onClick={() => handleTabChange('emails')}
           id="nav-emails"
-          className={`flex flex-col items-center justify-center w-1/3 h-full ${
+          className={`flex flex-col items-center justify-center w-1/4 h-full ${
             currentTab === 'emails' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
           }`}
         >
@@ -138,9 +138,19 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
           <span className="text-sm mt-1">{t('emails.title')}</span>
         </button>
         <button
+          onClick={() => handleTabChange('sms')}
+          id="nav-sms"
+          className={`flex flex-col items-center justify-center w-1/4 h-full ${
+            currentTab === 'sms' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
+          }`}
+        >
+          <Icon name="device-mobile" className="w-6 h-6" />
+          <span className="text-sm mt-1">{t('emails.sms.shortTitle')}</span>
+        </button>
+        <button
           onClick={() => handleTabChange('settings')}
           id="nav-settings"
-          className={`flex flex-col items-center justify-center w-1/3 h-full ${
+          className={`flex flex-col items-center justify-center w-1/4 h-full ${
             currentTab === 'settings' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
           }`}
         >

@@ -412,6 +412,22 @@
     "vaultUpgradeRequired": "Vault upgrade required."
   },
   "emails": {
+    "sms": {
+      "title": "Text messages",
+      "shortTitle": "Texts",
+      "pageDescription": "Text messages received by the phone numbers your server admin assigned to you. They are stored encrypted in your vault, like email.",
+      "yourNumbers": "Your numbers:",
+      "toNumber": "To {{number}}",
+      "shared": "Shared",
+      "sharedTooltip": "This number belongs to a shared vault: every member receives its texts.",
+      "noNumbersMessage": "No phone number is assigned to you yet. Phone numbers come from your server admin's own SMS provider account; ask them to assign one to your account.",
+      "noMessagesReceived": "No text messages received yet.",
+      "offlineMessage": "You are offline. Text messages can only be loaded while connected to the server.",
+      "autoRefreshEnabledTooltip": "Checking for new messages automatically",
+      "deleteMessage": "Delete message",
+      "deleteMessageConfirmation": "Are you sure you want to permanently delete this text message?",
+      "messageDeleted": "Text message deleted."
+    },
     "date": "Date:",
     "dateColumn": "Date",
     "deleteEmail": "Delete Email",

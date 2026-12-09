@@ -1,0 +1,657 @@
+@page "/sms/numbers"
+@using AliasVault.Admin.Main.Components.Tables
+@using AliasVault.Sms
+@using Microsoft.Extensions.DependencyInjection
+@inherits MainBase
+
+<LayoutPageTitle>Phone numbers</LayoutPageTitle>
+
+<PageHeader
+    BreadcrumbItems="@BreadcrumbItems"
+    Title="Phone numbers"
+    Description="Phone numbers from your own SMS provider account. Import them into the pool, then assign a number to a user or a shared vault: messages it receives are stored encrypted in that vault, like email.">
+    <CustomActions>
+        <RefreshButton OnClick="RefreshData" ButtonText="Refresh" />
+    </CustomActions>
+</PageHeader>
+
+<div class="p-4 mb-4 mx-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+    <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Provider</h3>
+    @if (StoredConfig is null)
+    {
+        <LoadingIndicator />
+    }
+    else if (IsConnected && !IsEditing)
+    {
+        <p class="mb-1 text-sm text-gray-500 dark:text-gray-400">Connected to <span class="font-medium text-gray-900 dark:text-white">Twilio</span>, account <code>@StoredConfig.TwilioAccountSid</code></p>
+        @if (StoredConfig.DeliveryMode == SmsDeliveryMode.Pull)
+        {
+            <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Delivery: polling Twilio for new messages every @((int)StoredConfig.PollInterval.TotalSeconds) seconds.</p>
+        }
+        else
+        {
+            <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Delivery: Twilio sends messages to the webhook <code>@StoredConfig.GetWebhookUrl(StoredConfig.Provider!)</code></p>
+        }
+        <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Importing only reads the numbers on the provider account. A number's message routing at Twilio is only changed when you assign it, so numbers you use for anything else are left alone.</p>
+        <div class="flex flex-wrap gap-2">
+            <Button OnClick="ImportNumbers" IsDisabled="@IsBusy">Import from provider</Button>
+            <Button Color="secondary" OnClick="StartEditing" IsDisabled="@IsBusy">Change connection</Button>
+            <Button Color="danger" OnClick="Disconnect" IsDisabled="@IsBusy">Disconnect</Button>
+        </div>
+    }
+    else
+    {
+        <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Connect your own Twilio account. The account SID and auth token are on the Twilio Console home page. Like the other server secrets, the auth token is not entered here: AliasVault reads it from <code>@Connections.TwilioAuthTokenLocation</code>. AliasVault checks the credentials with Twilio before saving.</p>
+        <div class="flex flex-col gap-4 max-w-xl mb-4">
+            <div>
+                <label for="smsProvider" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Provider</label>
+                <select id="smsProvider" @bind="FormProvider" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                    <option value="twilio">Twilio</option>
+                </select>
+            </div>
+            <fieldset>
+                <legend class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">How messages reach AliasVault</legend>
+                <label class="flex items-start gap-2 mb-2 text-sm text-gray-700 dark:text-gray-300">
+                    <input type="radio" id="smsModePull" name="smsDeliveryMode" class="mt-1" checked="@(FormDeliveryMode == SmsDeliveryMode.Pull)" @onchange="() => FormDeliveryMode = SmsDeliveryMode.Pull">
+                    <span><span class="font-medium text-gray-900 dark:text-white">Polling</span>: AliasVault checks Twilio for new messages on a timer. Works behind a firewall or on a home network; Twilio never connects to your server.</span>
+                </label>
+                <label class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                    <input type="radio" id="smsModePush" name="smsDeliveryMode" class="mt-1" checked="@(FormDeliveryMode == SmsDeliveryMode.Push)" @onchange="() => FormDeliveryMode = SmsDeliveryMode.Push">
+                    <span><span class="font-medium text-gray-900 dark:text-white">Webhook</span>: Twilio sends each message to your server as it arrives. Faster, but your AliasVault API must be reachable from the internet.</span>
+                </label>
+            </fieldset>
+            @if (FormDeliveryMode == SmsDeliveryMode.Push)
+            {
+                <div>
+                    <label for="smsWebhookBaseUrl" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Public API URL</label>
+                    <input type="url" id="smsWebhookBaseUrl" @bind="FormWebhookBaseUrl" maxlength="2048" placeholder="https://vault.example.com/api" class="@InputClass">
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">The address of the AliasVault API as Twilio reaches it from the internet. Twilio sends incoming messages there, so localhost does not work.</p>
+                </div>
+            }
+            else
+            {
+                <div>
+                    <label for="smsPollInterval" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Check for new messages every (seconds)</label>
+                    <input type="number" id="smsPollInterval" @bind="FormPollIntervalSeconds" min="@((int)SmsConfig.MinPollInterval.TotalSeconds)" max="@((int)SmsConfig.MaxPollInterval.TotalSeconds)" class="@InputClass">
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Between @((int)SmsConfig.MinPollInterval.TotalSeconds) and @((int)SmsConfig.MaxPollInterval.TotalSeconds). Shorter means codes arrive sooner, at the cost of more requests to Twilio. The AliasVault task runner does the polling, so it must be running.</p>
+                </div>
+            }
+            <div>
+                <label for="smsAccountSid" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Account SID</label>
+                <input type="text" id="smsAccountSid" @bind="FormAccountSid" maxlength="64" autocomplete="off" placeholder="AC..." class="@InputClass">
+            </div>
+            <div>
+                <span class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Auth token</span>
+                @if (HasToken)
+                {
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Found in <code>@Connections.TwilioAuthTokenLocation</code>.</p>
+                }
+                else
+                {
+                    <p class="text-sm text-red-600 dark:text-red-400">No auth token found. Save it in <code>@Connections.TwilioAuthTokenLocation</code>; AliasVault reads it from there without a restart.</p>
+                }
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <Button OnClick="SaveConnection" IsDisabled="@IsBusy">@(IsConnected ? "Save connection" : "Connect")</Button>
+            @if (IsEditing)
+            {
+                <Button Color="secondary" OnClick="CancelEditing" IsDisabled="@IsBusy">Cancel</Button>
+            }
+        </div>
+    }
+</div>
+
+@if (IsConnected)
+{
+    <div class="p-4 mb-4 mx-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+        <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Assign a number</h3>
+        @if (AvailableNumbers.Count == 0)
+        {
+            <p class="text-sm text-gray-500 dark:text-gray-400">No available numbers. Import numbers from the provider, or release an assigned one.</p>
+        }
+        else
+        {
+            <div class="flex flex-col gap-4 max-w-md mb-4">
+                <div>
+                    <label for="assignNumber" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Number</label>
+                    <select id="assignNumber" @bind="AssignNumberId" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                        @foreach (var number in AvailableNumbers)
+                        {
+                            <option @key="number.Id" value="@number.Id">@number.Number</option>
+                        }
+                    </select>
+                </div>
+                <fieldset>
+                    <legend class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Assign to</legend>
+                    <label class="flex items-start gap-2 mb-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="radio" id="assignTargetUser" name="assignTarget" class="mt-1" checked="@(!AssignToShared)" @onchange="() => AssignToShared = false">
+                        <span>A user's personal vault: only that user receives the number's texts.</span>
+                    </label>
+                    <label class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <input type="radio" id="assignTargetShared" name="assignTarget" class="mt-1" checked="@AssignToShared" @onchange="() => AssignToShared = true">
+                        <span>A shared vault: every member receives the number's texts, like a shared burner number. Members join and leave through vault sharing in AliasVault.</span>
+                    </label>
+                </fieldset>
+                @if (AssignToShared)
+                {
+                    <div>
+                        <label for="assignSharedVault" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Shared vault</label>
+                        @if (SharedVaults.Count == 0)
+                        {
+                            <p class="text-sm text-gray-500 dark:text-gray-400">No shared vaults exist yet. A user creates one by sharing a vault in AliasVault.</p>
+                        }
+                        else
+                        {
+                            <select id="assignSharedVault" @bind="AssignSharedVaultId" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                                @foreach (var vault in SharedVaults)
+                                {
+                                    <option @key="vault.ManifestId" value="@vault.ManifestId">@vault.Description</option>
+                                }
+                            </select>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Shared vault names are end-to-end encrypted, so vaults are listed by their members.</p>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <label for="assignUser" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Username</label>
+                        <input type="text" id="assignUser" @bind="AssignUserName" maxlength="255" placeholder="The user's AliasVault username" class="@InputClass">
+                    </div>
+                }
+            </div>
+            <Button OnClick="AssignNumber" IsDisabled="@IsBusy">Assign</Button>
+        }
+    </div>
+}
+
+<div class="p-4 mb-4 mx-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+    <h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Numbers</h3>
+    @if (IsLoading)
+    {
+        <LoadingIndicator />
+    }
+    else if (NumberList.Count == 0)
+    {
+        <p class="text-sm text-gray-500 dark:text-gray-400">No phone numbers in the pool yet.</p>
+    }
+    else
+    {
+        <SortableTable Columns="@_tableColumns" SortColumn="@SortColumn" SortDirection="@SortDirection" OnSortChanged="HandleSortChanged">
+            @foreach (var number in SortedNumberList)
+            {
+                <SortableTableRow>
+                    <SortableTableColumn IsPrimary="true">@number.Number</SortableTableColumn>
+                    <SortableTableColumn>@number.Provider</SortableTableColumn>
+                    <SortableTableColumn>
+                        <StatusPill Enabled="@(number.State != PhoneNumberState.Disabled)" TextTrue="@number.State.ToString()" TextFalse="Disabled" />
+                    </SortableTableColumn>
+                    <SortableTableColumn>
+                        @if (number.UserId is not null)
+                        {
+                            <a href="users/@number.UserId" class="text-primary-700 dark:text-primary-500">@number.UserName</a>
+                        }
+                        else if (number.ManifestId is Guid manifestId && SharedVaultDescriptions.TryGetValue(manifestId, out var sharedVault))
+                        {
+                            <span>@sharedVault</span>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </SortableTableColumn>
+                    <SortableTableColumn>@(number.AssignedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</SortableTableColumn>
+                    <SortableTableColumn>@number.MessageCount</SortableTableColumn>
+                    <SortableTableColumn>
+                        <div class="flex gap-2">
+                            @if (number.State == PhoneNumberState.Assigned)
+                            {
+                                <Button Color="danger" IsDisabled="@IsBusy" OnClick="() => ReleaseNumber(number)">Release</Button>
+                            }
+                            else if (number.State == PhoneNumberState.Available)
+                            {
+                                <Button Color="secondary" IsDisabled="@IsBusy" OnClick="() => SetDisabled(number, true)">Disable</Button>
+                            }
+                            else
+                            {
+                                <Button Color="secondary" IsDisabled="@IsBusy" OnClick="() => SetDisabled(number, false)">Enable</Button>
+                            }
+                        </div>
+                    </SortableTableColumn>
+                </SortableTableRow>
+            }
+        </SortableTable>
+    }
+</div>
+
+@code {
+    private readonly List<TableColumn> _tableColumns = [
+        new TableColumn { Title = "Number", PropertyName = "Number" },
+        new TableColumn { Title = "Provider", PropertyName = "Provider" },
+        new TableColumn { Title = "State", PropertyName = "State" },
+        new TableColumn { Title = "Assigned to", PropertyName = "UserName" },
+        new TableColumn { Title = "Assigned (UTC)", PropertyName = "AssignedAt" },
+        new TableColumn { Title = "Messages", PropertyName = "MessageCount" },
+        new TableColumn { Title = "Actions", Sortable = false },
+    ];
+
+    private const string InputClass = "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500";
+
+    private PhoneNumberPoolService PoolService { get; set; } = null!;
+    private SmsConnectionService Connections { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the stored connection settings; null until loaded.
+    /// </summary>
+    private SmsConfig? StoredConfig { get; set; }
+    private bool IsConnected { get; set; }
+    private bool IsEditing { get; set; }
+    private bool FormLoaded { get; set; }
+    private bool HasToken => !string.IsNullOrEmpty(StoredConfig?.TwilioAuthToken);
+    private string FormProvider { get; set; } = "twilio";
+    private SmsDeliveryMode FormDeliveryMode { get; set; } = SmsDeliveryMode.Pull;
+    private int FormPollIntervalSeconds { get; set; } = (int)SmsConfig.DefaultPollInterval.TotalSeconds;
+    private string? FormWebhookBaseUrl { get; set; }
+    private string? FormAccountSid { get; set; }
+
+    private List<PhoneNumberRow> NumberList { get; set; } = [];
+    private List<PhoneNumberRow> AvailableNumbers => NumberList.Where(x => x.State == PhoneNumberState.Available).OrderBy(x => x.Number).ToList();
+    private bool IsLoading { get; set; } = true;
+    private bool IsBusy { get; set; }
+    private string SortColumn { get; set; } = "Number";
+    private SortDirection SortDirection { get; set; } = SortDirection.Ascending;
+
+    private Guid AssignNumberId { get; set; }
+    private string? AssignUserName { get; set; }
+    private bool AssignToShared { get; set; }
+    private Guid AssignSharedVaultId { get; set; }
+    private List<SharedVaultOption> SharedVaults { get; set; } = [];
+    private Dictionary<Guid, string> SharedVaultDescriptions => SharedVaults.ToDictionary(v => v.ManifestId, v => v.Description);
+
+    private IEnumerable<PhoneNumberRow> SortedNumberList => SortColumn switch
+    {
+        "Provider" => SortableTable.SortListByProperty(NumberList, x => x.Provider, SortDirection),
+        "State" => SortableTable.SortListByProperty(NumberList, x => x.State.ToString(), SortDirection),
+        "UserName" => SortableTable.SortListByProperty(NumberList, x => x.UserName, SortDirection),
+        "AssignedAt" => SortableTable.SortListByProperty(NumberList, x => x.AssignedAt, SortDirection),
+        "MessageCount" => SortableTable.SortListByProperty(NumberList, x => x.MessageCount, SortDirection),
+        _ => SortableTable.SortListByProperty(NumberList, x => x.Number, SortDirection),
+    };
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "Phone numbers" });
+
+        PoolService = ScopedServices.GetRequiredService<PhoneNumberPoolService>();
+        Connections = ScopedServices.GetRequiredService<SmsConnectionService>();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (firstRender)
+        {
+            await RefreshData();
+        }
+    }
+
+    private void HandleSortChanged((string column, SortDirection direction) sort)
+    {
+        SortColumn = sort.column;
+        SortDirection = sort.direction;
+        StateHasChanged();
+    }
+
+    private async Task RefreshData()
+    {
+        IsLoading = true;
+        StateHasChanged();
+
+        await LoadConnection();
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        NumberList = await (
+            from number in dbContext.PhoneNumbers.AsNoTracking()
+            join manifest in dbContext.VaultManifests on number.VaultManifestId equals manifest.ManifestId into manifests
+            from manifest in manifests.DefaultIfEmpty()
+            join user in dbContext.AliasVaultUsers on manifest.OwnerGroupId equals user.PersonalGroupId into users
+            from user in users.DefaultIfEmpty()
+            select new PhoneNumberRow
+            {
+                Id = number.Id,
+                Number = number.Number,
+                Provider = number.Provider,
+                // A number whose vault was deleted is still stored as Assigned until the cleanup task runs, but is available.
+                State = number.State == PhoneNumberState.Assigned && number.VaultManifestId == null ? PhoneNumberState.Available : number.State,
+                ManifestId = number.VaultManifestId,
+                AssignedAt = number.AssignedAt,
+                UserId = user.Id,
+                UserName = user.UserName,
+                MessageCount = dbContext.SmsMessages.Count(m => m.PhoneNumberId == number.Id),
+            }).ToListAsync();
+
+        if (!AvailableNumbers.Any(x => x.Id == AssignNumberId))
+        {
+            AssignNumberId = AvailableNumbers.FirstOrDefault()?.Id ?? Guid.Empty;
+        }
+
+        SharedVaults = await LoadSharedVaultsAsync(dbContext);
+        if (!SharedVaults.Any(v => v.ManifestId == AssignSharedVaultId))
+        {
+            AssignSharedVaultId = SharedVaults.FirstOrDefault()?.ManifestId ?? Guid.Empty;
+        }
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Load the stored connection. The form is filled from it on the first load only, so a refresh or a failed
+    /// connection attempt keeps what the admin typed. The auth token comes from the secrets, not the form.
+    /// </summary>
+    private async Task LoadConnection()
+    {
+        StoredConfig = await Connections.GetConfigAsync();
+        IsConnected = (await Connections.GetConnectionAsync()) is not null;
+        if (!FormLoaded)
+        {
+            ResetForm();
+            FormLoaded = true;
+        }
+    }
+
+    private void ResetForm()
+    {
+        FormProvider = StoredConfig?.Provider ?? "twilio";
+
+        // A new connection defaults to polling, which works on any network.
+        FormDeliveryMode = StoredConfig?.Provider is null ? SmsDeliveryMode.Pull : StoredConfig.DeliveryMode;
+        FormPollIntervalSeconds = (int)(StoredConfig?.PollInterval ?? SmsConfig.DefaultPollInterval).TotalSeconds;
+        FormWebhookBaseUrl = StoredConfig?.WebhookBaseUrl?.AbsoluteUri;
+        FormAccountSid = StoredConfig?.TwilioAccountSid;
+    }
+
+    private void StartEditing()
+    {
+        ResetForm();
+        IsEditing = true;
+    }
+
+    private void CancelEditing()
+    {
+        IsEditing = false;
+        ResetForm();
+    }
+
+    /// <summary>
+    /// Check the entered connection with the provider and store it when the provider accepts it.
+    /// </summary>
+    private async Task SaveConnection()
+    {
+        var isPush = FormDeliveryMode == SmsDeliveryMode.Push;
+        var webhookBaseUrl = isPush ? SmsConfig.ParseWebhookBaseUrl(FormWebhookBaseUrl) : null;
+        var accountSid = FormAccountSid?.Trim();
+
+        // Read the token again: the admin may have saved the secret after the page loaded.
+        var authToken = (await Connections.GetConfigAsync()).TwilioAuthToken;
+        if (isPush && webhookBaseUrl is null)
+        {
+            GlobalNotificationService.AddErrorMessage("Enter the public API URL as an http(s) address without a query string, e.g. https://vault.example.com/api.", true);
+            return;
+        }
+
+        var pollInterval = TimeSpan.FromSeconds(FormPollIntervalSeconds);
+        if (!isPush && pollInterval != SmsConfig.ClampPollInterval(pollInterval))
+        {
+            GlobalNotificationService.AddErrorMessage($"Enter a polling interval between {(int)SmsConfig.MinPollInterval.TotalSeconds} and {(int)SmsConfig.MaxPollInterval.TotalSeconds} seconds.", true);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(accountSid))
+        {
+            GlobalNotificationService.AddErrorMessage("Enter the account SID.", true);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(authToken))
+        {
+            GlobalNotificationService.AddErrorMessage($"No Twilio auth token found. Save it in {Connections.TwilioAuthTokenLocation} and try again.", true);
+            return;
+        }
+
+        var config = new SmsConfig
+        {
+            Provider = FormProvider,
+            DeliveryMode = FormDeliveryMode,
+            PollInterval = isPush ? StoredConfig?.PollInterval ?? SmsConfig.DefaultPollInterval : pollInterval,
+            WebhookBaseUrl = webhookBaseUrl,
+            TwilioAccountSid = accountSid,
+            TwilioAuthToken = authToken,
+        };
+        IsBusy = true;
+        StateHasChanged();
+        try
+        {
+            var count = await Connections.VerifyAsync(config);
+            await Connections.SaveAsync(config);
+            IsEditing = false;
+
+            // Numbers already assigned are still routed the old way (e.g. to the previous webhook); route them for the new settings.
+            var (updated, failed) = await PoolService.ReapplyRoutingAsync();
+            var rerouted = updated + failed == 0 ? string.Empty : $" Updated the routing of {updated} assigned {(updated == 1 ? "number" : "numbers")}.";
+            GlobalNotificationService.AddSuccessMessage($"Connected to Twilio. The account has {count} phone {(count == 1 ? "number" : "numbers")}; import them to add them to the pool.{rerouted}", true);
+            if (failed > 0)
+            {
+                GlobalNotificationService.AddErrorMessage($"Could not update the routing of {failed} assigned {(failed == 1 ? "number" : "numbers")} at Twilio; see the logs. Release and assign them again to retry.", true);
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            GlobalNotificationService.AddErrorMessage($"Twilio did not accept the connection ({ex.Message}). Check the account SID, and the auth token in {Connections.TwilioAuthTokenLocation}.", true);
+        }
+        catch (TaskCanceledException)
+        {
+            GlobalNotificationService.AddErrorMessage("Twilio did not respond in time. Try again later.", true);
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            GlobalNotificationService.AddErrorMessage($"Twilio returned an unexpected response: {ex.Message}", true);
+        }
+        finally
+        {
+            IsBusy = false;
+            await RefreshData();
+        }
+    }
+
+    private async Task Disconnect()
+    {
+        if (!await ConfirmModalService.ShowConfirmation("Disconnect Twilio", "Remove the Twilio connection? The auth token in the server secrets is left in place. Until you connect again, assigned numbers receive nothing: with a webhook, messages that arrive meanwhile are lost; with polling, they are fetched once you reconnect. The numbers stay in the pool and keep their assignments."))
+        {
+            return;
+        }
+
+        await Connections.ClearAsync();
+        FormLoaded = false;
+        GlobalNotificationService.AddSuccessMessage("Twilio disconnected.", true);
+        await RefreshData();
+    }
+
+    private async Task ImportNumbers()
+    {
+        await RunBusy(async pool =>
+        {
+            var added = await pool.ImportFromProviderAsync();
+            GlobalNotificationService.AddSuccessMessage(added == 0 ? "No new numbers found on the provider account." : $"Imported {added} new {(added == 1 ? "number" : "numbers")}.", true);
+        });
+    }
+
+    private async Task AssignNumber()
+    {
+        var userName = AssignUserName?.Trim();
+        if (AssignNumberId == Guid.Empty || (AssignToShared ? AssignSharedVaultId == Guid.Empty : string.IsNullOrEmpty(userName)))
+        {
+            GlobalNotificationService.AddErrorMessage(AssignToShared ? "Choose a number and a shared vault." : "Choose a number and enter a username.", true);
+            return;
+        }
+
+        await RunBusy(async pool =>
+        {
+            PhoneNumberAssignResult result;
+            string target;
+            if (AssignToShared)
+            {
+                result = await pool.AssignToVaultAsync(AssignNumberId, AssignSharedVaultId);
+                target = SharedVaultDescriptions.GetValueOrDefault(AssignSharedVaultId, "the shared vault");
+            }
+            else
+            {
+                await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+                var normalized = userName!.ToUpperInvariant();
+                var userId = await dbContext.AliasVaultUsers.Where(u => u.NormalizedUserName == normalized).Select(u => u.Id).FirstOrDefaultAsync();
+                if (userId is null)
+                {
+                    GlobalNotificationService.AddErrorMessage($"No user named '{userName}' exists.", true);
+                    return;
+                }
+
+                result = await pool.AssignToUserAsync(AssignNumberId, userId);
+                target = userName;
+            }
+
+            if (result == PhoneNumberAssignResult.Assigned)
+            {
+                GlobalNotificationService.AddSuccessMessage($"Number assigned to {target}.", true);
+                AssignUserName = null;
+            }
+            else
+            {
+                GlobalNotificationService.AddErrorMessage(result switch
+                {
+                    PhoneNumberAssignResult.NumberNotAvailable => "That number is no longer available.",
+                    PhoneNumberAssignResult.UserNotFound => "That user has no personal vault yet.",
+                    PhoneNumberAssignResult.VaultNotFound => "That vault no longer exists.",
+                    PhoneNumberAssignResult.ProviderMismatch => "That number belongs to a provider other than the configured one.",
+                    PhoneNumberAssignResult.RoutedElsewhere => "The provider routes that number's messages through a Messaging Service or app, so its webhook would be ignored. Remove the number from it at the provider first, or switch the connection to polling.",
+                    PhoneNumberAssignResult.NotConnected => "No SMS provider is connected. Connect one above first.",
+                    _ => "That number no longer exists.",
+                }, true);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Load every shared vault, described by its members (owner first), since shared vault names are end-to-end encrypted.
+    /// </summary>
+    private static async Task<List<SharedVaultOption>> LoadSharedVaultsAsync(AliasServerDbContext dbContext)
+    {
+        var vaults = await dbContext.VaultManifests.AsNoTracking()
+            .Where(m => m.OwnerGroup.Type == GroupType.Shared)
+            .Select(m => new
+            {
+                m.ManifestId,
+                Members = m.OwnerGroup.Members.OrderBy(gm => gm.Role).ThenBy(gm => gm.User.UserName).Select(gm => new { gm.User.UserName, gm.Role }).ToList(),
+            })
+            .ToListAsync();
+
+        return vaults
+            .Select(v => new SharedVaultOption(
+                v.ManifestId,
+                "Shared vault: " + (v.Members.Count == 0 ? "no members" : string.Join(", ", v.Members.Select(m => m.Role == GroupRole.Owner ? $"{m.UserName} (owner)" : m.UserName)))))
+            .OrderBy(v => v.Description, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private async Task ReleaseNumber(PhoneNumberRow number)
+    {
+        if (!await ConfirmModalService.ShowConfirmation("Release number", $"Release {number.Number} from {number.UserName ?? "its vault"}? It stops receiving messages for them and goes back to the pool, where it can be assigned to someone else. Messages already received stay readable for the previous owner."))
+        {
+            return;
+        }
+
+        await RunBusy(async pool =>
+        {
+            if (await pool.ReleaseAsync(number.Id, number.ManifestId))
+            {
+                GlobalNotificationService.AddSuccessMessage($"{number.Number} released.", true);
+            }
+            else
+            {
+                GlobalNotificationService.AddErrorMessage($"{number.Number} changed in the meantime; refresh and try again.", true);
+            }
+        });
+    }
+
+    private async Task SetDisabled(PhoneNumberRow number, bool disabled)
+    {
+        await RunBusy(async pool =>
+        {
+            if (!await pool.SetDisabledAsync(number.Id, disabled))
+            {
+                GlobalNotificationService.AddErrorMessage($"{number.Number} changed in the meantime; refresh and try again.", true);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Run a pool action with the buttons disabled, report provider errors, and reload the list afterwards.
+    /// </summary>
+    private async Task RunBusy(Func<PhoneNumberPoolService, Task> action)
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        StateHasChanged();
+        try
+        {
+            await action(PoolService);
+        }
+        catch (HttpRequestException ex)
+        {
+            GlobalNotificationService.AddErrorMessage($"The SMS provider returned an error: {ex.Message}", true);
+        }
+        catch (TaskCanceledException)
+        {
+            GlobalNotificationService.AddErrorMessage("The SMS provider did not respond in time. Try again later.", true);
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            GlobalNotificationService.AddErrorMessage($"The SMS provider returned an unexpected response: {ex.Message}", true);
+        }
+        catch (DbUpdateException)
+        {
+            GlobalNotificationService.AddErrorMessage("The change could not be saved, possibly because another admin changed the same numbers. Refresh and try again.", true);
+        }
+        catch (InvalidOperationException ex)
+        {
+            GlobalNotificationService.AddErrorMessage(ex.Message, true);
+        }
+        finally
+        {
+            IsBusy = false;
+            await RefreshData();
+        }
+    }
+
+    private sealed record SharedVaultOption(Guid ManifestId, string Description);
+
+    private sealed class PhoneNumberRow
+    {
+        public Guid Id { get; init; }
+        public string Number { get; init; } = string.Empty;
+        public string Provider { get; init; } = string.Empty;
+        public PhoneNumberState State { get; init; }
+        public Guid? ManifestId { get; init; }
+        public DateTime? AssignedAt { get; init; }
+        public string? UserId { get; init; }
+        public string? UserName { get; init; }
+        public int MessageCount { get; init; }
+    }
+}

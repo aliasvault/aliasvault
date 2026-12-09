@@ -25,6 +25,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="MailKit" />
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="NUnit" />
         <PackageReference Include="NUnit.Analyzers">
@@ -49,9 +50,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\AliasVault.Api\AliasVault.Api.csproj" />
       <ProjectReference Include="..\..\AliasVault.SmtpService\AliasVault.SmtpService.csproj" />
       <ProjectReference Include="..\..\AliasVault.TaskRunner\AliasVault.TaskRunner.csproj" />
       <ProjectReference Include="..\..\Utilities\AliasVault.Cryptography\AliasVault.Cryptography.csproj" />
+      <ProjectReference Include="..\..\Utilities\AliasVault.Sms\AliasVault.Sms.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -17,7 +17,7 @@ namespace AliasServerDb.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Proxies:ChangeTracking", false)
                 .HasAnnotation("Proxies:CheckEquality", false)
                 .HasAnnotation("Proxies:LazyLoading", true)
@@ -839,6 +839,53 @@ namespace AliasServerDb.Migrations
                     b.ToTable("MobileLoginRequests");
                 });
 
+            modelBuilder.Entity("AliasServerDb.PhoneNumber", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("ProviderNumberId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("VaultManifestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("VaultManifestId");
+
+                    b.ToTable("PhoneNumbers");
+                });
+
             modelBuilder.Entity("AliasServerDb.RateLimit", b =>
                 {
                     b.Property<Guid>("Id")
@@ -957,6 +1004,69 @@ namespace AliasServerDb.Migrations
                     b.HasKey("Key");
 
                     b.ToTable("ServerSettings");
+                });
+
+            modelBuilder.Entity("AliasServerDb.SmsDecryptionKey", b =>
+                {
+                    b.Property<int>("SmsMessageId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("VaultManifestDeliveryKeyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EncryptedSymmetricKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("SmsMessageId", "VaultManifestDeliveryKeyId");
+
+                    b.HasIndex("VaultManifestDeliveryKeyId", "SmsMessageId");
+
+                    b.ToTable("SmsDecryptionKeys");
+                });
+
+            modelBuilder.Entity("AliasServerDb.SmsMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("DateSystem")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("From")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PhoneNumberId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("ProviderMessageId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateSystem");
+
+                    b.HasIndex("PhoneNumberId", "DateSystem");
+
+                    b.HasIndex("Provider", "ProviderMessageId")
+                        .IsUnique();
+
+                    b.ToTable("SmsMessages");
                 });
 
             modelBuilder.Entity("AliasServerDb.TaskRunnerJob", b =>
@@ -2004,6 +2114,16 @@ namespace AliasServerDb.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AliasServerDb.PhoneNumber", b =>
+                {
+                    b.HasOne("AliasServerDb.VaultManifest", "VaultManifest")
+                        .WithMany()
+                        .HasForeignKey("VaultManifestId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("VaultManifest");
+                });
+
             modelBuilder.Entity("AliasServerDb.RateLimit", b =>
                 {
                     b.HasOne("AliasServerDb.Group", "Group")
@@ -2012,6 +2132,37 @@ namespace AliasServerDb.Migrations
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("AliasServerDb.SmsDecryptionKey", b =>
+                {
+                    b.HasOne("AliasServerDb.SmsMessage", "SmsMessage")
+                        .WithMany("DecryptionKeys")
+                        .HasForeignKey("SmsMessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AliasServerDb.VaultManifestDeliveryKey", "VaultManifestDeliveryKey")
+                        .WithMany()
+                        .HasForeignKey("VaultManifestDeliveryKeyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_SmsDecryptionKeys_VaultManifestDeliveryKeys_DeliveryKeyId");
+
+                    b.Navigation("SmsMessage");
+
+                    b.Navigation("VaultManifestDeliveryKey");
+                });
+
+            modelBuilder.Entity("AliasServerDb.SmsMessage", b =>
+                {
+                    b.HasOne("AliasServerDb.PhoneNumber", "PhoneNumber")
+                        .WithMany()
+                        .HasForeignKey("PhoneNumberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PhoneNumber");
                 });
 
             modelBuilder.Entity("AliasServerDb.UserGrantKey", b =>
@@ -2248,6 +2399,11 @@ namespace AliasServerDb.Migrations
             modelBuilder.Entity("AliasServerDb.Group", b =>
                 {
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("AliasServerDb.SmsMessage", b =>
+                {
+                    b.Navigation("DecryptionKeys");
                 });
 
             modelBuilder.Entity("AliasServerDb.VaultManifestDeliveryKey", b =>

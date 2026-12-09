@@ -1,0 +1,129 @@
+---
+sidebar_position: 7
+sidebar_label: "Phone numbers (SMS)"
+---
+# Phone numbers (SMS) with your own Twilio account
+
+:::note
+SMS support is a proof of concept. It receives text messages only; it does not send or forward them yet.
+:::
+
+AliasVault can give your users phone numbers that work like email aliases: texts sent to the number (sign-up codes, for example) are stored encrypted in the user's vault and show up under **Texts** in the web app, browser extension and mobile app.
+
+The numbers come from your own [Twilio](https://www.twilio.com) account ("bring your own provider"). AliasVault does not sell numbers; you buy them at Twilio and pay Twilio directly. At the time of writing, a US local number costs $1.15 per month plus a small fee per received message.
+
+The steps below take about 15 minutes:
+
+1. [Find your Twilio credentials](#1-find-your-twilio-credentials)
+2. [Buy a phone number](#2-buy-a-phone-number)
+3. [Save the auth token and connect AliasVault to Twilio](#3-connect-aliasvault-to-twilio)
+4. [Import the number](#4-import-the-number)
+5. [Assign the number to a user or a shared vault](#5-assign-the-number)
+6. [Send a test message](#6-send-a-test-message)
+
+## 1. Find your Twilio credentials
+
+Sign up or sign in at [console.twilio.com](https://console.twilio.com). The **Account SID** and **Auth Token** are on the console home page. The auth token is hidden until you click it; use the copy button next to it.
+
+<img src="/assets/img/sms/01-twilio-account-home.png" alt="Twilio console home with the Account SID and Auth Token" width="800" height="auto" />
+
+Keep the auth token secret: it gives full access to your Twilio account. Use the main auth token, not an API key. You don't enter it in the AliasVault admin; step 3 explains where it goes.
+
+## 2. Buy a phone number
+
+Click **Buy a number**. Twilio asks you to create a **primary compliance profile** before your first purchase; follow the **Create a compliance profile** button and fill it in.
+
+<img src="/assets/img/sms/02-twilio-buy-search.png" alt="Twilio phone number search" width="800" height="auto" />
+
+Tick **SMS**, pick the number type (for example **Local**), optionally search for digits such as an area code, and click **Search**. Pick a number and click **Next**.
+
+<img src="/assets/img/sms/03-twilio-search-results.png" alt="Twilio search results with SMS-capable local numbers" width="800" height="auto" />
+
+Review the price and click **Next** to buy the number.
+
+<img src="/assets/img/sms/04-twilio-review-number.png" alt="Twilio purchase review" width="800" height="auto" />
+
+Twilio then offers to set up messaging compliance (A2P 10DLC registration). That registration is for **sending** messages. AliasVault only receives, and receiving works without it, so you can close this step.
+
+<img src="/assets/img/sms/05-twilio-number-added.png" alt="The number has been added to the Twilio account" width="800" height="auto" />
+
+## 3. Connect AliasVault to Twilio
+
+### Save the auth token
+
+Like the database password and the other AliasVault secrets, the Twilio auth token is kept in the `secrets` folder of your AliasVault installation, not in the database. On the server, in the folder that contains `docker-compose.yml`, run:
+
+```bash
+bash -c 'read -rsp "Twilio auth token: " t && printf "%s" "$t" > secrets/twilio_auth_token && chmod 600 secrets/twilio_auth_token'
+```
+
+Paste the token when asked; it isn't shown, and doesn't end up in your shell history. The API, admin and task runner containers already mount the `secrets` folder and read the file on every use, so no restart is needed. If you set `SECRETS_PATH` in `.env`, the file name stays the same.
+
+### Connect
+
+In the AliasVault admin, open **Phone numbers**. Under **Provider**:
+
+1. Choose **Twilio**.
+2. Choose how messages reach AliasVault (see the table below).
+3. Enter your **Account SID**. The page confirms it found the auth token in the secrets folder.
+4. Click **Connect**.
+
+AliasVault checks the credentials with Twilio before saving the connection.
+
+<img src="/assets/img/sms/06-aliasvault-connect-form.png" alt="AliasVault admin: connect Twilio with polling" width="600" height="auto" />
+
+| | Polling | Webhook |
+|---|---|---|
+| How it works | AliasVault checks Twilio for new messages on a timer | Twilio sends each message to AliasVault as it arrives |
+| Needs a public address | No: works behind a firewall or on a home network | Yes: the AliasVault API must be reachable from the internet |
+| Delay | Up to the polling interval (default 30 seconds, 10 to 3600) | Usually a few seconds |
+| Runs in | The AliasVault **task runner**, which must be running | The AliasVault **API** |
+
+For **Webhook**, enter the **Public API URL**: the address of the AliasVault API as Twilio reaches it, for example `https://vault.example.com/api`. AliasVault verifies Twilio's signature on every request against that URL.
+
+<img src="/assets/img/sms/07-aliasvault-connected.png" alt="AliasVault admin: connected to Twilio" width="600" height="auto" />
+
+You can switch between polling and webhook later with **Change connection**; numbers that are already assigned are updated at Twilio when you save. To change the auth token, overwrite `secrets/twilio_auth_token`; there's nothing to change in the admin.
+
+## 4. Import the number
+
+Click **Import from provider**. AliasVault reads the numbers on your Twilio account and adds new ones to its pool as available. Importing does not change anything at Twilio.
+
+<img src="/assets/img/sms/08-aliasvault-imported.png" alt="AliasVault admin: imported 1 new number" width="600" height="auto" />
+
+## 5. Assign the number
+
+Under **Assign a number**, choose the number and where its messages go:
+
+- **A user's personal vault**: enter the username. Only that user receives the number's texts.
+- **A shared vault**: every member of the shared vault receives the texts, like a shared burner number. Members join and leave through vault sharing in AliasVault, the same way as for a shared vault's email aliases. Shared vault names are end-to-end encrypted, so the admin lists them by their members.
+
+<img src="/assets/img/sms/09-aliasvault-assign.png" alt="AliasVault admin: assign a number" width="600" height="auto" />
+
+Click **Assign**. AliasVault configures the number at Twilio: with webhook delivery it points the number's incoming message webhook at AliasVault; with polling it clears the webhook, so Twilio doesn't send any automatic reply to the sender. Only messages that arrive after the assignment are delivered, so a number that is released and reassigned never shows the previous holder's messages.
+
+<img src="/assets/img/sms/10-aliasvault-assigned.png" alt="AliasVault admin: number assigned" width="600" height="auto" />
+
+To stop delivery to a vault, click **Release**. The number goes back to the pool; messages already received stay readable for the vault they were encrypted for.
+
+## 6. Send a test message
+
+Text the number from any phone. Within the polling interval (or a few seconds with webhook delivery) it appears under **Texts** in the AliasVault web app, browser extension and mobile app.
+
+## How messages are protected
+
+Text messages are encrypted the same way as email to an alias: when a message comes in, the server encrypts it with the public key of the vault the number is assigned to, stores only the encrypted copy, and only the vault's private key, which never leaves your devices, can decrypt it.
+
+Keep in mind:
+
+- Twilio also keeps the message in its own message log. See Twilio's documentation on message redaction and data retention if that matters to you.
+- The AliasVault server sees each message in plaintext for the moment it encrypts it, as it does for incoming email.
+- The Twilio auth token is kept in the `secrets` folder, like the database password. It is not stored in the database.
+
+## Troubleshooting
+
+**Texts don't arrive (polling).** Make sure the task runner container is running, then check its logs for `Polling SMS for phone number ... failed`. A `401 (Unauthorized)` means the auth token was changed at Twilio; save the new one in `secrets/twilio_auth_token` as in [step 3](#save-the-auth-token). AliasVault uses it from the next request on.
+
+**Texts don't arrive (webhook).** Check the error logs under **Monitor** in the Twilio console to see whether Twilio could reach the webhook. The Public API URL must be reachable from the internet and match the address Twilio calls exactly, or the signature check fails.
+
+**"The provider routes that number's messages through a Messaging Service or app".** With webhook delivery, a number that belongs to a Twilio Messaging Service or TwiML app ignores its own webhook. Remove the number from the service in the Twilio console, or switch the connection to polling, which reads messages whatever their routing.

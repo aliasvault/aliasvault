@@ -14,6 +14,7 @@ export * from './Inbox';
 export * from './MailboxEmail';
 export * from './Email';
 export * from './EmailDecryptionKey';
+export * from './Sms';
 export * from './AuthLog';
 export * from './RefreshToken';
 export * from './TwoFactor';

@@ -27,6 +27,8 @@ using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2;
 using AliasVault.Shared.Server.Services;
 using AliasVault.Shared.Server.Utilities;
+using AliasVault.Sms;
+using AliasVault.Sms.Providers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
@@ -108,6 +110,14 @@ builder.Services.AddScoped<RateLimitService>();
 builder.Services.AddScoped<CapabilityService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddHttpContextAccessor();
+
+// SMS with the admin's own provider account, connected on the admin page. While no provider is connected, the
+// webhook endpoint answers 404.
+builder.Services.AddSingleton<ISmsProviderFactory>(new SmsProviderFactory(new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(15) })));
+builder.Services.AddSingleton<ISmsSecrets, ServerSmsSecrets>();
+builder.Services.AddScoped<SmsConnectionService>();
+builder.Services.AddScoped<SmsIngestService>();
+
 builder.Services.AddRateLimiter(options => RegistrationCheckRateLimit.Configure(options, builder.Environment.IsDevelopment()));
 
 builder.Services.AddLogging(logging =>

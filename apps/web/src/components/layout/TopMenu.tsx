@@ -86,6 +86,7 @@ const TopMenu: React.FC = () => {
               <ul className="flex flex-col mt-4 space-x-6 text-sm font-medium lg:flex-row xl:space-x-8 lg:mt-0">
                 <NavBarLink to="/items">{t('navigation.vault')}</NavBarLink>
                 <NavBarLink to="/emails">{t('emails.title')}</NavBarLink>
+                <NavBarLink to="/sms">{t('emails.sms.title')}</NavBarLink>
               </ul>
             </div>
           </div>
@@ -126,6 +127,7 @@ const TopMenu: React.FC = () => {
                 <div className="lg:hidden border-t border-gray-100 dark:border-gray-600 py-1">
                   <AccountMenuLink onNavigate={closeUserMenu} to="/items" icon="archive" label={t('navigation.vault')} />
                   <AccountMenuLink onNavigate={closeUserMenu} to="/emails" icon="mail" label={t('emails.title')} />
+                  <AccountMenuLink onNavigate={closeUserMenu} to="/sms" icon="device-mobile" label={t('emails.sms.title')} />
                 </div>
                 <div className="border-t border-gray-100 dark:border-gray-600 py-1">
                   <AccountMenuLink onNavigate={closeUserMenu} to="/settings/two-factor" icon={SETTINGS_ICONS.twoFactor} label={t('common.twoFactorAuthentication')}>

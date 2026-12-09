@@ -379,4 +379,9 @@ public enum ApiErrorCode
     /// Username does not start and end with a letter or digit.
     /// </summary>
     USERNAME_INVALID_START_OR_END,
+
+    /// <summary>
+    /// The SMS message does not exist or is not readable by the caller.
+    /// </summary>
+    SMS_NOT_FOUND,
 }

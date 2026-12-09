@@ -51,6 +51,7 @@ import DeleteAccountSettings from '@/entrypoints/popup/pages/settings/security/D
 import SecuritySettings from '@/entrypoints/popup/pages/settings/security/SecuritySettings';
 import Settings from '@/entrypoints/popup/pages/settings/Settings';
 import VaultUnlockSettings from '@/entrypoints/popup/pages/settings/VaultUnlockSettings';
+import SmsList from '@/entrypoints/popup/pages/sms/SmsList';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
@@ -220,6 +221,7 @@ const App: React.FC = () => {
     { path: '/autofill/passkey-authenticate', element: <AutofillPasskeyAuthenticate />, layout: LayoutType.DEDICATED_WINDOW },
     { path: '/emails', element: <EmailsList />, showBackButton: false },
     { path: '/emails/:id', element: <EmailDetails />, showBackButton: true, title: t('emails.title') },
+    { path: '/sms', element: <SmsList />, showBackButton: false },
     { path: '/settings', element: <Settings />, showBackButton: false },
     { path: '/settings/unlock-method', element: <VaultUnlockSettings />, showBackButton: true, title: t('common.settings') },
     { path: '/settings/security', element: <SecuritySettings />, showBackButton: true, title: t('common.settings') },

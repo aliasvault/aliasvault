@@ -140,6 +140,30 @@ public static class SecretReader
     }
 
     /// <summary>
+    /// Gets the Twilio auth token for the SMS provider connection. This value is optional: it is only needed when the
+    /// admin connects Twilio for phone numbers. It is read on every call, so a changed token is picked up without a
+    /// restart.
+    /// </summary>
+    /// <returns>The auth token, or an empty string when it has not been configured.</returns>
+    public static string GetTwilioAuthToken()
+    {
+        if (IsRunningInContainer())
+        {
+            var secretsFilePath = Path.Combine(GetSecretsPath(), "twilio_auth_token");
+            return File.Exists(secretsFilePath) ? File.ReadAllText(secretsFilePath).Trim() : string.Empty;
+        }
+
+        return Environment.GetEnvironmentVariable("TWILIO_AUTH_TOKEN")?.Trim() ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Describes where <see cref="GetTwilioAuthToken"/> reads the token from, so the admin can be told where to put it.
+    /// </summary>
+    /// <returns>The secret file path in a container, otherwise the environment variable name.</returns>
+    public static string GetTwilioAuthTokenLocation() =>
+        IsRunningInContainer() ? Path.Combine(GetSecretsPath(), "twilio_auth_token") : "the TWILIO_AUTH_TOKEN environment variable";
+
+    /// <summary>
     /// Reads a secret from a file in the container secrets directory.
     /// </summary>
     /// <param name="filePath">The path to the secret file.</param>

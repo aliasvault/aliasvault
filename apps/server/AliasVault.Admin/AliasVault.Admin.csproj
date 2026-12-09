@@ -51,5 +51,6 @@
       <ProjectReference Include="..\Utilities\AliasVault.Auth\AliasVault.Auth.csproj" />
       <ProjectReference Include="..\Utilities\AliasVault.Logging\AliasVault.Logging.csproj" />
       <ProjectReference Include="..\Utilities\AliasVault.Cryptography\AliasVault.Cryptography.csproj" />
+      <ProjectReference Include="..\Utilities\AliasVault.Sms\AliasVault.Sms.csproj" />
     </ItemGroup>
 </Project>
