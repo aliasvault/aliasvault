@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Aggiungi Campo Personalizzato",
     "addField": "Aggiungi Campo",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Aggiungi nuovo alias",
       "description": "Un login con un nome generato e un indirizzo email.",
@@ -623,7 +624,10 @@
       "title": "Carta"
     },
     "deleteCustomField": "Elimina campo personalizzato",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Modifica campo personalizzato",
+    "editSection": "Edit Section",
     "enterFieldName": "Inserisci il nome del campo",
     "fieldLabel": "Nome Campo",
     "fieldType": "Tipo di campo",
@@ -659,6 +663,7 @@
       "description": "Testo importante o segreto, come codici di recupero o codici PIN.",
       "title": "Nota"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Tipo Elemento"
   },
   "items": {
