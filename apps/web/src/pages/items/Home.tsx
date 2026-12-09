@@ -1,7 +1,8 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
-import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
+import { selectedItemKey, toSelectedItem, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
@@ -41,7 +42,9 @@ import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
@@ -263,6 +266,15 @@ const ItemsHome: React.FC = () => {
     exitSelection();
     loadItems();
   }, [exitSelection, loadItems]);
+
+  // Dragging items onto a folder moves them.
+  const canDragItems = useMediaQuery(ITEM_DRAG_POINTER);
+  const dropMove = useItemMove(finishBulkAction);
+
+  /**
+   * The items a drag of an entry moves: the whole selection when the entry is part of it, else the entry alone.
+   */
+  const getDragItems = useCallback((entry: ItemListEntry): SelectedItem[] => (selection.isActive && selection.isSelected(entry.item) ? selection.selection : [toSelectedItem(entry.item)]), [selection]);
 
   const totalFilteredItems = allFilteredAndSortedItems.length;
   const hasMoreItems = visibleItemCount < totalFilteredItems;
@@ -648,7 +660,7 @@ const ItemsHome: React.FC = () => {
               {currentLevelFolders.map(folder => (
                 <FolderPill key={scopedKey(folder.manifestId, folder.id)} folder={folder} onClick={() => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
-                }} />
+                }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} />
               ))}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
               {!isInFolder && shared.invitations.map(invitation => (
@@ -682,7 +694,8 @@ const ItemsHome: React.FC = () => {
               onMutated={loadItems}
               isSelectionMode={selection.isActive}
               isSelected={entry => selection.isSelected(entry.item)}
-              onSelect={(entry, range) => selection.toggle(entry.item, range)} />
+              onSelect={(entry, range) => selection.toggle(entry.item, range)}
+              getDragItems={canDragItems ? getDragItems : undefined} />
           ) : (
             <div className="grid gap-2 md:gap-4 md:grid-cols-4 xl:grid-cols-6">
               {filteredAndSortedItems.length === 0 && (isItemTypeFilter(filterType) ? (
@@ -713,7 +726,8 @@ const ItemsHome: React.FC = () => {
                       onMutated={loadItems}
                       isSelectionMode={selection.isActive}
                       isSelected={selection.isSelected(entry.item)}
-                      onSelect={range => selection.toggle(entry.item, range)} />
+                      onSelect={range => selection.toggle(entry.item, range)}
+                      getDragItems={canDragItems ? (): SelectedItem[] => getDragItems(entry) : undefined} />
                   </React.Fragment>
                 );
               })}
@@ -743,6 +757,7 @@ const ItemsHome: React.FC = () => {
         </PageContent>
       )}
 
+      {dropMove.dialogs}
       <FolderModal isOpen={showFolderModal} mode="create" onClose={() => setShowFolderModal(false)} onSave={createFolder} />
       <FolderModal isOpen={showEditFolderModal} mode="edit" initialName={currentFolderName} onClose={() => setShowEditFolderModal(false)} onSave={editFolder} />
       <DeleteFolderModal
