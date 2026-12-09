@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "2단계 인증 자동 완성",
     "autofillWithAliasVault": "사용자 이름/비밀번호 자동 완성",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "신원 정보 생성기",
     "identityGeneratorSettings": {
       "ageRangeDescription": "새로운 신원 정보를 생성할 때 적용할 연령대를 설정합니다.",
