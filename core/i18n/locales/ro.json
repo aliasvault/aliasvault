@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Adaugă câmp personalizat",
     "addField": "Adaugă Câmp",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Adaugă un alias nou",
       "description": "O autentificare cu un nume și o adresă de e-mail generate.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Editează câmpul personalizat",
+    "editSection": "Edit Section",
     "enterFieldName": "Introdu numele câmpului",
     "fieldLabel": "Etichetă câmp",
     "fieldType": "Tip câmp",
@@ -659,6 +663,7 @@
       "description": "Text important sau secret, cum ar fi coduri de recuperare sau coduri PIN.",
       "title": "Notiță"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Tip element"
   },
   "items": {
