@@ -1,5 +1,4 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
-import { startItemDrag } from '@aliasvault/client/items/ItemDrag';
 import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,8 +10,6 @@ import SelectCheckbox from '@/components/shared/SelectCheckbox';
 import SortableTable, { SortableTableColumn, SortableTableRow, type SortDirection, type TableColumn } from '@/components/shared/SortableTable';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { itemRoute } from '@/utils/ItemRoute';
-
-import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 
 const TABLE_COLUMNS: TableColumn[] = [
   { title: 'Service', propertyName: 'Service' },
@@ -31,7 +28,7 @@ type ItemsTableProps = {
   isSelectionMode: boolean;
   isSelected: (entry: ItemListEntry) => boolean;
   onSelect: (entry: ItemListEntry, range: boolean) => void;
-  getDragItems?: (entry: ItemListEntry) => SelectedItem[];
+  onDragStart?: (entry: ItemListEntry, e: React.DragEvent<HTMLElement>) => void;
 };
 
 type ItemsTableRowProps = {
@@ -40,13 +37,13 @@ type ItemsTableRowProps = {
   isSelectionMode: boolean;
   isSelected: boolean;
   onSelect: (range: boolean) => void;
-  getDragItems?: () => SelectedItem[];
+  onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
 };
 
 /**
  * One table row.
  */
-const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect, getDragItems }) => {
+const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect, onDragStart }) => {
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
   const dates = useDateDisplay();
@@ -66,8 +63,8 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
   return (
     <SortableTableRow className={`cursor-pointer group ${isSelectionMode ? 'select-none' : ''} ${selectedClass}`} onClick={handleClick} onContextMenu={(e) => menuRef.current?.open(e.clientX, e.clientY)}>
       <SortableTableColumn padding="horizontal">
-        <div className="flex items-center space-x-2 py-2" draggable={getDragItems !== undefined} onDragStart={getDragItems ? (e): void => startItemDrag(e.dataTransfer, getDragItems()) : undefined}>
-          <SelectCheckbox isSelected={isSelected} onSelect={onSelect} className="-mr-1" />
+        <div className="flex items-center space-x-2 py-2" draggable={onDragStart !== undefined} onDragStart={onDragStart}>
+          {isSelectionMode && <SelectCheckbox isSelected={isSelected} onSelect={onSelect} className="-mr-1" />}
           <ItemIcon item={entry.item} altText={entry.service ?? ''} sizeClass="w-6 h-6" />
           <span className="font-bold ml-2 truncate">{entry.service}</span>
         </div>
@@ -87,10 +84,10 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
 /**
  * Items in table view.
  */
-const ItemsTable: React.FC<ItemsTableProps> = ({ entries, sortColumn, sortDirection, onTableSortChanged, onMutated, isSelectionMode, isSelected, onSelect, getDragItems }) => (
+const ItemsTable: React.FC<ItemsTableProps> = ({ entries, sortColumn, sortDirection, onTableSortChanged, onMutated, isSelectionMode, isSelected, onSelect, onDragStart }) => (
   <SortableTable columns={TABLE_COLUMNS} sortColumn={sortColumn} sortDirection={sortDirection} onSortChanged={onTableSortChanged}>
     {entries.map(entry => (
-      <ItemsTableRow key={scopedKey(entry.manifestId, entry.id)} entry={entry} onMutated={onMutated} isSelectionMode={isSelectionMode} isSelected={isSelected(entry)} onSelect={range => onSelect(entry, range)} getDragItems={getDragItems ? (): SelectedItem[] => getDragItems(entry) : undefined} />
+      <ItemsTableRow key={scopedKey(entry.manifestId, entry.id)} entry={entry} onMutated={onMutated} isSelectionMode={isSelectionMode} isSelected={isSelected(entry)} onSelect={range => onSelect(entry, range)} onDragStart={onDragStart ? (e): void => onDragStart(entry, e) : undefined} />
     ))}
   </SortableTable>
 );

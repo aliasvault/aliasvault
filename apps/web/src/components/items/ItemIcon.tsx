@@ -15,7 +15,7 @@ type ItemIconProps = {
  * Render an SVG string inside a sized wrapper.
  */
 const SvgIcon: React.FC<{ svg: string; sizeClass: string }> = ({ svg, sizeClass }) => (
-  <span className={`${sizeClass} flex-shrink-0 inline-block [&>svg]:w-full [&>svg]:h-full`} dangerouslySetInnerHTML={{ __html: svg }} />
+  <span data-item-icon="" className={`${sizeClass} flex-shrink-0 inline-block [&>svg]:w-full [&>svg]:h-full`} dangerouslySetInnerHTML={{ __html: svg }} />
 );
 
 /**
@@ -34,13 +34,13 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, altText, sizeClass = 'w-10 h-
   if (chosen?.Kind === LogoKinds.Custom) {
     const uploadedSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
     if (uploadedSrc && !imageFailed) {
-      return <img src={uploadedSrc} alt={altText ?? item.Name ?? 'Item'} className={`${sizeClass} flex-shrink-0 rounded-[17%]`} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />;
+      return <img data-item-icon="" src={uploadedSrc} alt={altText ?? item.Name ?? 'Item'} className={`${sizeClass} flex-shrink-0 rounded-[17%]`} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />;
     }
   }
 
   const logoSrc = canShowFavicon(item) && item.Logo && !imageFailed ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
   if (logoSrc) {
-    return <img src={logoSrc} alt={altText ?? item.Name ?? 'Item'} className={`${sizeClass} flex-shrink-0 rounded-[17%]`} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />;
+    return <img data-item-icon="" src={logoSrc} alt={altText ?? item.Name ?? 'Item'} className={`${sizeClass} flex-shrink-0 rounded-[17%]`} loading="lazy" decoding="async" onError={() => setImageFailed(true)} />;
   }
 
   return <SvgIcon svg={ItemTypeIconSvgs[getItemTypeIcon(item)]} sizeClass={sizeClass} />;

@@ -42,6 +42,7 @@ import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { useItemDrag } from '@/hooks/useItemDrag';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -270,6 +271,7 @@ const ItemsHome: React.FC = () => {
   // Dragging items onto a folder moves them.
   const canDragItems = useMediaQuery(ITEM_DRAG_POINTER);
   const dropMove = useItemMove(finishBulkAction);
+  const itemDrag = useItemDrag();
 
   /**
    * The items a drag of an entry moves: the whole selection when the entry is part of it, else the entry alone.
@@ -316,6 +318,13 @@ const ItemsHome: React.FC = () => {
       })
       .sort((a, b) => compareFolderNames(a.name, b.name));
   }, [allFolders, folderRef, items, filterType, dbContext.sqliteClient]);
+
+  /**
+   * Start dragging an entry (desktop only, see ITEM_DRAG_POINTER).
+   */
+  const startDrag = canDragItems
+    ? (entry: ItemListEntry, e: React.DragEvent<HTMLElement>): void => itemDrag.start(e, getDragItems(entry), entry.service || t('items.untitled'))
+    : undefined;
 
   const canCreateSubfolder = !folderRef || (allFolders.length > 0 && canHaveSubfolders(folderRef, allFolders));
 
@@ -660,7 +669,7 @@ const ItemsHome: React.FC = () => {
               {currentLevelFolders.map(folder => (
                 <FolderPill key={scopedKey(folder.manifestId, folder.id)} folder={folder} onClick={() => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
-                }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} />
+                }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
               ))}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
               {!isInFolder && shared.invitations.map(invitation => (
@@ -695,7 +704,7 @@ const ItemsHome: React.FC = () => {
               isSelectionMode={selection.isActive}
               isSelected={entry => selection.isSelected(entry.item)}
               onSelect={(entry, range) => selection.toggle(entry.item, range)}
-              getDragItems={canDragItems ? getDragItems : undefined} />
+              onDragStart={startDrag} />
           ) : (
             <div className="grid gap-2 md:gap-4 md:grid-cols-4 xl:grid-cols-6">
               {filteredAndSortedItems.length === 0 && (isItemTypeFilter(filterType) ? (
@@ -727,7 +736,7 @@ const ItemsHome: React.FC = () => {
                       isSelectionMode={selection.isActive}
                       isSelected={selection.isSelected(entry.item)}
                       onSelect={range => selection.toggle(entry.item, range)}
-                      getDragItems={canDragItems ? (): SelectedItem[] => getDragItems(entry) : undefined} />
+                      onDragStart={startDrag ? (e): void => startDrag(entry, e) : undefined} />
                   </React.Fragment>
                 );
               })}

@@ -1,4 +1,3 @@
-import { startItemDrag } from '@aliasvault/client/items/ItemDrag';
 import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,22 +11,20 @@ import Icon from '@/components/shared/Icon';
 import SelectCheckbox from '@/components/shared/SelectCheckbox';
 import { itemRoute } from '@/utils/ItemRoute';
 
-import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
-
 type ItemCardProps = {
   entry: ItemListEntry;
   onMutated: () => void;
   isSelectionMode: boolean;
   isSelected: boolean;
   onSelect: (range: boolean) => void;
-  /** The items a drag of this card moves (this single card or the current selection that its part of if it is selected) */
-  getDragItems?: () => SelectedItem[];
+  /** Start dragging this card (or the selection it is part of); without it the card is not draggable. */
+  onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
 };
 
 /**
  * Item card in the grid view.
  */
-const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect, getDragItems }) => {
+const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect, onDragStart }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
@@ -61,7 +58,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
       <div className="absolute inset-y-0 right-2 flex items-center md:inset-y-auto md:top-[7px] md:right-1.5">
         <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />
       </div>
-      <div draggable={getDragItems !== undefined} onDragStart={getDragItems ? (e): void => startItemDrag(e.dataTransfer, getDragItems()) : undefined} className="flex flex-row items-center gap-3 pr-8 text-left md:flex-col md:gap-0 md:mt-2 md:px-4 md:py-2 md:text-center text-gray-400 rounded">
+      <div draggable={onDragStart !== undefined} onDragStart={onDragStart} className="flex flex-row items-center gap-3 pr-8 text-left md:flex-col md:gap-0 md:mt-2 md:px-4 md:py-2 md:text-center text-gray-400 rounded">
         <div className="flex-shrink-0 md:mb-2">
           <ItemIcon item={entry.item} altText={serviceName} sizeClass="w-9 h-9 md:w-12 md:h-12" />
         </div>
