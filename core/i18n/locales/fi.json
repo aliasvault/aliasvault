@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Lisää räätälöity kenttä",
     "addField": "Lisää kenttä",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Edit Custom Field",
+    "editSection": "Edit Section",
     "enterFieldName": "Anna kentän nimi",
     "fieldLabel": "Kentän otsikko",
     "fieldType": "Kentän tyyppi",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Muistiinpano"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Item Type"
   },
   "items": {
