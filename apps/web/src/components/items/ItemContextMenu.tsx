@@ -9,20 +9,22 @@ import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
+import { useItemMove } from '@/hooks/useItemMove';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { itemRoute } from '@/utils/ItemRoute';
 
-import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 
 type ItemContextMenuProps = {
-  item: ItemRef;
+  /** The item, with the folder it is in. */
+  item: SelectedItem;
   itemName: string | null;
   onMutated: () => void;
   hideTrigger?: boolean;
 };
 
 /**
- * Context menu of an item (right-click or its ••• button) with edit, duplicate, merge and delete.
+ * Context menu of an item (right-click or its ••• button) with edit, duplicate, move, merge and delete.
  */
 const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ item, itemName, onMutated, hideTrigger = false }, ref) => {
   const { t } = useTranslation();
@@ -34,6 +36,7 @@ const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ i
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [showMerge, setShowMerge] = useState(false);
+  const move = useItemMove(onMutated);
 
   /**
    * Duplicate the item.
@@ -101,9 +104,12 @@ const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ i
         <MenuItem icon="eye" onClick={() => navigate(itemRoute(item))}>{t('common.open')}</MenuItem>
         <MenuItem icon="pencil-alt" onClick={() => navigate(itemRoute(item, true))}>{t('common.edit')}</MenuItem>
         <MenuItem icon="document-duplicate" onClick={() => void duplicateItem()}>{t('common.duplicate')}</MenuItem>
+        <MenuItem id="item-menu-move" icon="folder" onClick={() => move.pickFolder([item], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null)}>{t('items.selection.move')}</MenuItem>
         <MenuItem id="item-menu-merge" icon="merge" onClick={() => setShowMerge(true)}>{t('items.merge.action')}</MenuItem>
         <MenuItem danger icon="trash" onClick={() => setShowDeleteModal(true)}>{t('common.delete')}</MenuItem>
       </ContextMenu>
+
+      {move.dialogs}
 
       {showMerge && (
         <ItemMergeModal

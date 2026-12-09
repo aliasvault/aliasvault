@@ -1,4 +1,5 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
+import { startItemDrag } from '@aliasvault/client/items/ItemDrag';
 import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,6 +11,8 @@ import SelectCheckbox from '@/components/shared/SelectCheckbox';
 import SortableTable, { SortableTableColumn, SortableTableRow, type SortDirection, type TableColumn } from '@/components/shared/SortableTable';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { itemRoute } from '@/utils/ItemRoute';
+
+import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 
 const TABLE_COLUMNS: TableColumn[] = [
   { title: 'Service', propertyName: 'Service' },
@@ -28,6 +31,7 @@ type ItemsTableProps = {
   isSelectionMode: boolean;
   isSelected: (entry: ItemListEntry) => boolean;
   onSelect: (entry: ItemListEntry, range: boolean) => void;
+  getDragItems?: (entry: ItemListEntry) => SelectedItem[];
 };
 
 type ItemsTableRowProps = {
@@ -36,12 +40,13 @@ type ItemsTableRowProps = {
   isSelectionMode: boolean;
   isSelected: boolean;
   onSelect: (range: boolean) => void;
+  getDragItems?: () => SelectedItem[];
 };
 
 /**
  * One table row.
  */
-const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect }) => {
+const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelectionMode, isSelected, onSelect, getDragItems }) => {
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
   const dates = useDateDisplay();
@@ -61,7 +66,7 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
   return (
     <SortableTableRow className={`cursor-pointer group ${isSelectionMode ? 'select-none' : ''} ${selectedClass}`} onClick={handleClick} onContextMenu={(e) => menuRef.current?.open(e.clientX, e.clientY)}>
       <SortableTableColumn padding="horizontal">
-        <div className="flex items-center space-x-2 py-2">
+        <div className="flex items-center space-x-2 py-2" draggable={getDragItems !== undefined} onDragStart={getDragItems ? (e): void => startItemDrag(e.dataTransfer, getDragItems()) : undefined}>
           <SelectCheckbox isSelected={isSelected} onSelect={onSelect} className="-mr-1" />
           <ItemIcon item={entry.item} altText={entry.service ?? ''} sizeClass="w-6 h-6" />
           <span className="font-bold ml-2 truncate">{entry.service}</span>
@@ -72,7 +77,7 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
       <SortableTableColumn padding="horizontal">{dates.date(entry.item.CreatedAt)}</SortableTableColumn>
       <SortableTableColumn padding="none">
         <div className="flex justify-end pr-2">
-          <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />
+          <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />
         </div>
       </SortableTableColumn>
     </SortableTableRow>
@@ -82,10 +87,10 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
 /**
  * Items in table view.
  */
-const ItemsTable: React.FC<ItemsTableProps> = ({ entries, sortColumn, sortDirection, onTableSortChanged, onMutated, isSelectionMode, isSelected, onSelect }) => (
+const ItemsTable: React.FC<ItemsTableProps> = ({ entries, sortColumn, sortDirection, onTableSortChanged, onMutated, isSelectionMode, isSelected, onSelect, getDragItems }) => (
   <SortableTable columns={TABLE_COLUMNS} sortColumn={sortColumn} sortDirection={sortDirection} onSortChanged={onTableSortChanged}>
     {entries.map(entry => (
-      <ItemsTableRow key={scopedKey(entry.manifestId, entry.id)} entry={entry} onMutated={onMutated} isSelectionMode={isSelectionMode} isSelected={isSelected(entry)} onSelect={range => onSelect(entry, range)} />
+      <ItemsTableRow key={scopedKey(entry.manifestId, entry.id)} entry={entry} onMutated={onMutated} isSelectionMode={isSelectionMode} isSelected={isSelected(entry)} onSelect={range => onSelect(entry, range)} getDragItems={getDragItems ? (): SelectedItem[] => getDragItems(entry) : undefined} />
     ))}
   </SortableTable>
 );
