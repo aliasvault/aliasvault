@@ -6,15 +6,21 @@ import { byName, convertToItems, itemByName, readFixtureBytes, fieldValuesOf } f
 import { importOnePassword1pux } from '../OnePassword1puxImporter';
 
 import type { ImportedCredential } from '../../../models/ImportedCredential';
+import type { ImportedCustomField } from '../../../models/ImportedCustomField';
 
 /**
- * The custom fields of a credential as "label=value (type)".
+ * The custom fields of a credential as "label=value (type)", the fields of a section after its "[title]".
  * @param credentials - The credentials
  * @param name - The service name
- * @returns The fields, or undefined when it has none
+ * @returns The fields
  */
-function fieldsOf(credentials: ImportedCredential[], name: string): string[] | undefined {
-  return byName(credentials, name).CustomFieldValues?.map(field => `${field.Label}=${field.Value} (${field.FieldType})`);
+function fieldsOf(credentials: ImportedCredential[], name: string): string[] {
+  const credential = byName(credentials, name);
+  /**
+   * One field as "label=value (type)".
+   */
+  const format = (field: ImportedCustomField): string => `${field.Label}=${field.Value} (${field.FieldType})`;
+  return [...(credential.CustomFieldValues ?? []).map(format), ...(credential.CustomFieldSections ?? []).flatMap(section => [`[${section.Title}]`, ...section.Fields.map(format)])];
 }
 
 describe('OnePassword1puxImporter', () => {
@@ -47,14 +53,15 @@ describe('OnePassword1puxImporter', () => {
 
     expect(byName(imported, 'AV Login Multi URL').ServiceUrls).toEqual(['https://a.example.com', 'https://b.example.org/login', 'https://c.example.net:8443']);
 
-    // 1Password has no boolean field, and the "AV Section" section is flattened.
+    // 1Password has no boolean field; the fields of the untitled section stay outside a section, the others keep theirs.
     expect(fieldsOf(imported, 'AV Login Custom Fields')).toEqual([
-      'AV Text=Region EU (Text)',
-      'AV Hidden=1234 (Hidden)',
       'AV Link=https://link.example.org (URL)',
       'AV Date=2030-12-31 (Date)',
       'AV Email=field@example.com (Email)',
       'AV Phone=+31201234567 (Phone)',
+      '[AV Section]',
+      'AV Text=Region EU (Text)',
+      'AV Hidden=1234 (Hidden)',
     ]);
 
     // Attachments are read from "files/<document id>__<name>"; the icon of the "AV Work" vault in files/ is not one.

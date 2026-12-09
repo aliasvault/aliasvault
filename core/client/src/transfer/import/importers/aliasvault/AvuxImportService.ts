@@ -274,7 +274,6 @@ export class AvuxImportService {
             IsHidden: definition.isHidden,
             EnableHistory: definition.enableHistory,
             Weight: definition.weight,
-            ValueWeight: fieldValue.weight,
             ApplicableToTypes: definition.applicableToTypes,
           });
         }

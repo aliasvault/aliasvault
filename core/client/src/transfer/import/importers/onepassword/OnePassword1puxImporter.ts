@@ -4,7 +4,7 @@ import { formatDateOnly, fromUnixTimeSeconds } from '../../../shared/DateTimeUti
 import { isBlank, nonBlank, nullIfBlank } from '../../../shared/StringUtils';
 import { twoFactorCode } from '../../models/ImportedTwoFactorCode';
 import { ImportException, ImportStage } from '../../models/ImportException';
-import { addAttachment, addCustomField, convertArchiveItems, openArchive, readArchiveJson } from '../../readers/ArchiveImport';
+import { addAttachment, addCustomField, addCustomFieldSection, convertArchiveItems, openArchive, readArchiveJson } from '../../readers/ArchiveImport';
 import { splitAddressLines } from '../../readers/FieldParsers';
 import { readStringAtPath } from '../../readers/JsonReader';
 
@@ -141,8 +141,8 @@ function convertItem(item: OnePasswordItem, folderPath: string | null, files: Ma
     }
   }
 
-  for (const field of (item.Details?.Sections ?? []).flatMap(section => section.Fields ?? [])) {
-    applySectionField(credential, field, files);
+  for (const section of item.Details?.Sections ?? []) {
+    addCustomFieldSection(credential, section.Title, () => (section.Fields ?? []).forEach(field => applySectionField(credential, field, files)));
   }
 
   const document = item.Details?.DocumentAttributes;

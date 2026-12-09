@@ -151,6 +151,7 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
       await executeVaultMutation(async () => {
         const folderNameToId = importFolders && preview.folderPaths.length > 0 ? await VaultImportWriter.createOrGetFolders(sqliteClient, preview.folderPaths) : null;
         await VaultImportWriter.importCredentialsToVault(sqliteClient, preview.credentials, {
+          customFieldSectionName: t('common.customFields'),
           folderNameToId,
           enrichments: preview.enrichments,
           importAttachments: false,

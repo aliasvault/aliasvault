@@ -120,6 +120,31 @@ export function addCustomField(credential: ImportedCredential, label: string | n
 }
 
 /**
+ * Put the custom fields `addFields` adds under a section of the source titled `title`. Without a title they stay
+ * outside a section, and a section left without fields is skipped.
+ * @param credential - The credential
+ * @param title - The section title, may be blank
+ * @param addFields - Adds the section's fields, e.g. through addCustomField
+ */
+export function addCustomFieldSection(credential: ImportedCredential, title: string | null | undefined, addFields: () => void): void {
+  if (isBlank(title)) {
+    addFields();
+    return;
+  }
+
+  const start = credential.CustomFieldValues?.length ?? 0;
+  addFields();
+  const fields = credential.CustomFieldValues?.splice(start) ?? [];
+  if (credential.CustomFieldValues?.length === 0) {
+    credential.CustomFieldValues = undefined;
+  }
+  if (fields.length > 0) {
+    credential.CustomFieldSections ??= [];
+    credential.CustomFieldSections.push({ Title: title, Fields: fields });
+  }
+}
+
+/**
  * Add an attachment to a credential.
  * @param credential - The credential
  * @param filename - The file name
