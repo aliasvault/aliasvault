@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "املأ بيانات تسجيل الدخول هذه فقط إذا كنت قد اخترتها بنفسك وتثق بهذا الموقع.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "أنت على وشك ملء بيانات تسجيل دخول على {{host}}.",
       "title": "تأكيد الملء التلقائي"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "الملء التلقائي 2FA",
     "autofillWithAliasVault": "الملء التلقائي لاسم المستخدم/كلمة المرور",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "إخفاء محتويات التطبيق",
     "hideAppContentsDescription": "يخفي محتويات التطبيق في مبدّل التطبيقات.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "مولّد الهوية",
     "identityGeneratorSettings": {
       "ageRangeDescription": "عيّن نطاق العمر لتوليد هويات جديدة.",
