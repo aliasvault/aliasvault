@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Dodaj pole niestandardowe",
     "addField": "Dodaj pole",
+    "addSection": "Dodaj Sekcję",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Usuń własne pole",
+    "deleteSectionDescription": "Wszystkie pola w tej sekcji również zostaną usunięte.",
+    "deleteSectionTitle": "Usuń sekcję \"{{name}}\"?",
     "editCustomField": "Edytuj własne pola",
+    "editSection": "Edytuj sekcję",
     "enterFieldName": "Wprowadź nazwę pola",
     "fieldLabel": "Etykieta pola",
     "fieldType": "Typ pola",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Notatka"
     },
+    "sectionName": "Nazwa Sekcji",
     "typeLabel": "Typ elementu"
   },
   "items": {
