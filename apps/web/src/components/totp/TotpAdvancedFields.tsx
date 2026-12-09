@@ -1,5 +1,5 @@
-import { hasCustomTotpParameters, totpParametersFrom } from '@aliasvault/client/items/OtpAuthUri';
-import { TOTP_SUPPORTED_ALGORITHMS, TOTP_SUPPORTED_DIGITS } from '@aliasvault/models/vault';
+import { hasCustomTotpParameters, totpAlgorithmLabel, totpParametersFrom } from '@aliasvault/client/items/OtpAuthUri';
+import { TOTP_ALGORITHM_STEAM, TOTP_SUPPORTED_ALGORITHMS, TOTP_SUPPORTED_DIGITS } from '@aliasvault/models/vault';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -49,7 +49,9 @@ const TotpAdvancedFields: React.FC<TotpAdvancedFieldsProps> = ({ idPrefix, value
     }
     return (
       <button id={`${idPrefix}-parameters`} type="button" onClick={onOpen} className="mt-1 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
-        {t('totp.parameterSummary', { algorithm: parameters.Algorithm, digits: parameters.Digits, period: parameters.Period })}
+        {parameters.Algorithm === TOTP_ALGORITHM_STEAM
+          ? totpAlgorithmLabel(parameters.Algorithm)
+          : t('totp.parameterSummary', { algorithm: parameters.Algorithm, digits: parameters.Digits, period: parameters.Period })}
       </button>
     );
   }
@@ -59,19 +61,23 @@ const TotpAdvancedFields: React.FC<TotpAdvancedFieldsProps> = ({ idPrefix, value
       <div>
         <label htmlFor={`${idPrefix}-algorithm`} className={labelClassName}>{t('totp.algorithm')}</label>
         <select id={`${idPrefix}-algorithm`} value={values.algorithm} onChange={(e) => onChange({ ...values, algorithm: e.target.value })} className={inputClassName}>
-          {TOTP_SUPPORTED_ALGORITHMS.map(algorithm => <option key={algorithm} value={algorithm}>{algorithm}</option>)}
+          {TOTP_SUPPORTED_ALGORITHMS.map(algorithm => <option key={algorithm} value={algorithm}>{totpAlgorithmLabel(algorithm)}</option>)}
         </select>
       </div>
-      <div>
-        <label htmlFor={`${idPrefix}-digits`} className={labelClassName}>{t('totp.digits')}</label>
-        <select id={`${idPrefix}-digits`} value={values.digits} onChange={(e) => onChange({ ...values, digits: Number(e.target.value) })} className={inputClassName}>
-          {TOTP_SUPPORTED_DIGITS.map(digits => <option key={digits} value={digits}>{digits}</option>)}
-        </select>
-      </div>
-      <div>
-        <label htmlFor={`${idPrefix}-period`} className={labelClassName}>{t('totp.period')}</label>
-        <input id={`${idPrefix}-period`} type="number" min={1} max={300} value={values.period} onChange={(e) => onChange({ ...values, period: e.target.value })} className={inputClassName} />
-      </div>
+      {values.algorithm !== TOTP_ALGORITHM_STEAM && (
+        <>
+          <div>
+            <label htmlFor={`${idPrefix}-digits`} className={labelClassName}>{t('totp.digits')}</label>
+            <select id={`${idPrefix}-digits`} value={values.digits} onChange={(e) => onChange({ ...values, digits: Number(e.target.value) })} className={inputClassName}>
+              {TOTP_SUPPORTED_DIGITS.map(digits => <option key={digits} value={digits}>{digits}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={`${idPrefix}-period`} className={labelClassName}>{t('totp.period')}</label>
+            <input id={`${idPrefix}-period`} type="number" min={1} max={300} value={values.period} onChange={(e) => onChange({ ...values, period: e.target.value })} className={inputClassName} />
+          </div>
+        </>
+      )}
     </div>
   );
 };

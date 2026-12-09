@@ -6,8 +6,8 @@ import ContextMenu from 'react-native-context-menu-view';
 
 import { ThemedText } from '@/components/themed/ThemedText';
 import { useColors } from '@/hooks/useColorScheme';
-import { hasCustomTotpParameters, totpParametersFrom, type TotpAdvancedValues } from '@aliasvault/client/items/OtpAuthUri';
-import { TOTP_SUPPORTED_ALGORITHMS, TOTP_SUPPORTED_DIGITS } from '@aliasvault/models/vault';
+import { hasCustomTotpParameters, totpAlgorithmLabel, totpParametersFrom, type TotpAdvancedValues } from '@aliasvault/client/items/OtpAuthUri';
+import { TOTP_ALGORITHM_STEAM, TOTP_SUPPORTED_ALGORITHMS, TOTP_SUPPORTED_DIGITS } from '@aliasvault/models/vault';
 
 type TotpSettingsButtonProps = {
   isOpen: boolean;
@@ -85,7 +85,9 @@ export const TotpAdvancedFields: React.FC<TotpAdvancedFieldsProps> = ({ values, 
     return (
       <TouchableOpacity onPress={onOpen} testID="totp-parameters">
         <ThemedText style={styles.summary}>
-          {t('totp.parameterSummary', { algorithm: parameters.Algorithm, digits: parameters.Digits, period: parameters.Period })}
+          {parameters.Algorithm === TOTP_ALGORITHM_STEAM
+            ? totpAlgorithmLabel(parameters.Algorithm)
+            : t('totp.parameterSummary', { algorithm: parameters.Algorithm, digits: parameters.Digits, period: parameters.Period })}
         </ThemedText>
       </TouchableOpacity>
     );
@@ -94,12 +96,14 @@ export const TotpAdvancedFields: React.FC<TotpAdvancedFieldsProps> = ({ values, 
   /**
    * A field that opens a native dropdown with the options.
    */
-  const renderDropdown = <T extends string | number>(label: string, options: readonly T[], selected: T, onSelect: (value: T) => void): React.ReactNode => (
+  const renderDropdown = <T extends string | number>(
+    label: string, options: readonly T[], selected: T, onSelect: (value: T) => void, optionLabel: (value: T) => string = String,
+  ): React.ReactNode => (
     <View style={styles.cell}>
       <ThemedText style={styles.label}>{label}</ThemedText>
-      <ContextMenu dropdownMenuMode actions={options.map(option => ({ title: String(option), selected: option === selected }))} onPress={(event) => onSelect(options[event.nativeEvent.index])}>
+      <ContextMenu dropdownMenuMode actions={options.map(option => ({ title: optionLabel(option), selected: option === selected }))} onPress={(event) => onSelect(options[event.nativeEvent.index])}>
         <View style={styles.field} accessible accessibilityRole="button" accessibilityLabel={label}>
-          <ThemedText style={styles.fieldText}>{selected}</ThemedText>
+          <ThemedText style={styles.fieldText}>{optionLabel(selected)}</ThemedText>
           <Ionicons name="chevron-down" size={14} color={colors.textMuted} />
         </View>
       </ContextMenu>
@@ -108,18 +112,22 @@ export const TotpAdvancedFields: React.FC<TotpAdvancedFieldsProps> = ({ values, 
 
   return (
     <View style={styles.row}>
-      {renderDropdown(t('totp.algorithm'), TOTP_SUPPORTED_ALGORITHMS, values.algorithm as typeof TOTP_SUPPORTED_ALGORITHMS[number], algorithm => onChange({ ...values, algorithm }))}
-      {renderDropdown(t('totp.digits'), TOTP_SUPPORTED_DIGITS, values.digits as typeof TOTP_SUPPORTED_DIGITS[number], digits => onChange({ ...values, digits }))}
-      <View style={styles.cell}>
-        <ThemedText style={styles.label}>{t('totp.period')}</ThemedText>
-        <TextInput
-          style={[styles.field, styles.fieldText]}
-          value={values.period}
-          onChangeText={period => onChange({ ...values, period: period.replace(/[^0-9]/g, '') })}
-          keyboardType="number-pad"
-          maxLength={3}
-        />
-      </View>
+      {renderDropdown(t('totp.algorithm'), TOTP_SUPPORTED_ALGORITHMS, values.algorithm as typeof TOTP_SUPPORTED_ALGORITHMS[number], algorithm => onChange({ ...values, algorithm }), totpAlgorithmLabel)}
+      {values.algorithm !== TOTP_ALGORITHM_STEAM && (
+        <>
+          {renderDropdown(t('totp.digits'), TOTP_SUPPORTED_DIGITS, values.digits as typeof TOTP_SUPPORTED_DIGITS[number], digits => onChange({ ...values, digits }))}
+          <View style={styles.cell}>
+            <ThemedText style={styles.label}>{t('totp.period')}</ThemedText>
+            <TextInput
+              style={[styles.field, styles.fieldText]}
+              value={values.period}
+              onChangeText={period => onChange({ ...values, period: period.replace(/[^0-9]/g, '') })}
+              keyboardType="number-pad"
+              maxLength={3}
+            />
+          </View>
+        </>
+      )}
     </View>
   );
 };
