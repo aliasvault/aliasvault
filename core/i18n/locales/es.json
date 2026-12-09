@@ -382,9 +382,11 @@
     "autofillCard": "Autocompletar tarjeta",
     "autofillConfirm": {
       "description": "Solamente rellena este inicio de sesión si lo elegiste tú y confías en este sitio web.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Estás a punto de completar un inicio de sesión en {{host}}.",
       "title": "Confirmar autorrelleno"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autorrelleno de 2FA",
     "autofillWithAliasVault": "Autorrellenar nombre de usuario/contraseña",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Ocultar contenido de la aplicación",
     "hideAppContentsDescription": "Oculta el contenido de la aplicación en el interruptor de la aplicación.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Generador de identidad",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Establecer el rango de edad para generar nuevas identidades.",
