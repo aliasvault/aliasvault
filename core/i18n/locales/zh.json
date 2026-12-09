@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "添加自定义字段",
     "addField": "添加字段",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "添加新别名",
       "description": "使用生成的姓名和电子邮件地址登录。",
@@ -623,7 +624,10 @@
       "title": "支付卡"
     },
     "deleteCustomField": "删除自定义字段",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "编辑自定义字段",
+    "editSection": "Edit Section",
     "enterFieldName": "输入字段名称",
     "fieldLabel": "字段标签",
     "fieldType": "字段类型",
@@ -659,6 +663,7 @@
       "description": "重要或秘密的文本，例如恢复码或 PIN 码。",
       "title": "笔记"
     },
+    "sectionName": "Section Name",
     "typeLabel": "项目类型"
   },
   "items": {
