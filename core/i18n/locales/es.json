@@ -382,11 +382,11 @@
     "autofillCard": "Autocompletar tarjeta",
     "autofillConfirm": {
       "description": "Solamente rellena este inicio de sesión si lo elegiste tú y confías en este sitio web.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Estás a punto de completar una identidad en {{host}}.",
       "fillOn": "Estás a punto de completar un inicio de sesión en {{host}}.",
       "title": "Confirmar autorrelleno"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Autocompletar identidad",
     "autofillTotp": "Autorrelleno de 2FA",
     "autofillWithAliasVault": "Autorrellenar nombre de usuario/contraseña",
     "cardFill": {
@@ -612,7 +612,7 @@
   "itemTypes": {
     "addCustomField": "Añadir campo personalizado",
     "addField": "Añadir campo",
-    "addSection": "Add Section",
+    "addSection": "Añadir sección",
     "alias": {
       "addNew": "Añadir nuevo alias",
       "description": "Una cuenta de usuario con un nombre y una dirección de correo electrónico generados automáticamente.",
@@ -624,10 +624,10 @@
       "title": "Tarjeta"
     },
     "deleteCustomField": "Eliminar campo personalizado",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Todos los campos de esta sección serán eliminados.",
+    "deleteSectionTitle": "¿Eliminar sección «{{name}}»?",
     "editCustomField": "Editar campo personalizado",
-    "editSection": "Edit Section",
+    "editSection": "Editar sección",
     "enterFieldName": "Introduce el nombre del campo",
     "fieldLabel": "Etiqueta de campo",
     "fieldType": "Tipo de campo",
@@ -663,7 +663,7 @@
       "description": "Texto importante o confidencial, como códigos de recuperación o códigos PIN.",
       "title": "Nota"
     },
-    "sectionName": "Section Name",
+    "sectionName": "Nombre de la sección",
     "typeLabel": "Tipo de elemento"
   },
   "items": {
@@ -1344,8 +1344,8 @@
     },
     "hideAppContents": "Ocultar contenido de la aplicación",
     "hideAppContentsDescription": "Oculta el contenido de la aplicación en el interruptor de la aplicación.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
+    "identityAutofill": "Autocompletado de credenciales",
+    "identityAutofillDescription": "Mostrar ventana emergente de autocompletado cuando se detectan campos de nombre y dirección",
     "identityGenerator": "Generador de identidad",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Establecer el rango de edad para generar nuevas identidades.",
