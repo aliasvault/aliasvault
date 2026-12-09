@@ -514,6 +514,7 @@ const ImportServiceCard: React.FC<ImportServiceCardProps> = ({ serviceName, desc
         const folderNameToId = importFolders && detectedFolderPaths.length > 0 ? await VaultImportWriter.createOrGetFolders(sqliteClient, detectedFolderPaths) : null;
 
         await VaultImportWriter.importCredentialsToVault(sqliteClient, importedCredentials, {
+          customFieldSectionName: t('common.customFields'),
           folderNameToId,
           enrichments,
           importAttachments,
