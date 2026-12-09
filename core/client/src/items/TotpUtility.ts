@@ -8,7 +8,7 @@ import { logExpected } from '../utilities/Diagnostics';
  * Other platform implementations: TotpUtility.swift (iOS), TotpUtility.kt (Android).
  */
 export type TotpParameters = {
-  /** HMAC algorithm: "SHA1", "SHA256" or "SHA512". */
+  /** Algorithm: "SHA1", "SHA256", "SHA512" or "STEAM". */
   Algorithm?: string;
   /** Number of digits in the generated code. */
   Digits?: number;

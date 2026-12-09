@@ -1,9 +1,9 @@
-import { normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
+import { normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpParameters, normalizeTotpPeriod, TOTP_ALGORITHM_STEAM, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
 
 import type { TotpParameters } from './TotpUtility';
 
 /**
- * Parsed `otpauth://totp/` URI components.
+ * Parsed `otpauth://totp/` or Steam Guard URI components.
  */
 export type OtpAuthUri = {
   /** URL-decoded path component, typically "Issuer:account". */
@@ -14,7 +14,7 @@ export type OtpAuthUri = {
   secret: string;
   /** Optional `issuer` query parameter. */
   issuer?: string;
-  /** HMAC algorithm from the `algorithm` parameter, normalized. */
+  /** Algorithm from the `algorithm` parameter, or STEAM for a Steam Guard code, normalized. */
   algorithm: string;
   /** Code length from the `digits` parameter, normalized. */
   digits: number;
@@ -22,29 +22,32 @@ export type OtpAuthUri = {
   period: number;
 };
 
-/** The scheme prefix of every otpauth URI, as a QR code scanner or link handler filters on it. */
+/** The scheme of every otpauth URI, which QR code scanners and link handlers filter on. */
 export const OTPAUTH_URI_PREFIX = 'otpauth://';
 
-/** The prefix of the TOTP URIs the vault can store. */
+/** The prefix of a bare Steam Guard secret, as in `steam://JBSWY3DPEHPK3PXP`. */
+export const STEAM_URI_PREFIX = 'steam://';
+
+/** The prefix of a TOTP URI, as in `otpauth://totp/Issuer:account?secret=JBSWY3DPEHPK3PXP`. */
 const TOTP_URI_PREFIX = `${OTPAUTH_URI_PREFIX}totp/`;
 
 /**
- * Whether the input is an `otpauth://totp/` URI rather than a bare secret (scheme compared case-insensitively).
+ * Whether the input is a TOTP or Steam Guard URI rather than a bare secret (scheme compared case-insensitively).
  * @param input - The secret or URI
  */
 export function isOtpAuthUri(input: string): boolean {
-  return input.trim().toLowerCase().startsWith(TOTP_URI_PREFIX);
+  const lower = input.trim().toLowerCase();
+  return lower.startsWith(TOTP_URI_PREFIX) || lower.startsWith(STEAM_URI_PREFIX);
 }
 
 /**
- * Parse an `otpauth://totp/` URI (https://github.com/google/google-authenticator/wiki/Key-Uri-Format). HOTP URIs are
- * rejected, the vault only stores TOTP codes. The Base32 alphabet of the secret is not validated here; callers do that.
+ * Parse an `otpauth://totp/` URI. HOTP URIs are rejected as these are not supported.
  * @param uri - The URI
- * @returns The parsed components, or null when the input is not a TOTP otpauth URI carrying a secret
+ * @returns The parsed components, or null when the input is not a TOTP URI carrying a secret
  */
 export function parseOtpAuthUri(uri: string): OtpAuthUri | null {
-  const trimmed = uri.trim();
-  if (!isOtpAuthUri(trimmed)) {
+  const trimmed = steamUriAsTotpUri(uri.trim());
+  if (!trimmed.toLowerCase().startsWith(TOTP_URI_PREFIX)) {
     return null;
   }
 
@@ -70,16 +73,44 @@ export function parseOtpAuthUri(uri: string): OtpAuthUri | null {
   const issuerSeparator = label.indexOf(':');
   // The label prefix is the issuer only when no issuer parameter contradicts it; otherwise the colon belongs to the account.
   const labelPrefix = issuerSeparator >= 0 ? label.slice(0, issuerSeparator).trim() : null;
+
   const prefixIsIssuer = labelPrefix !== null && (!issuer?.trim() || labelPrefix.toLowerCase() === issuer.trim().toLowerCase());
+  const algorithm = isSteam(params) ? TOTP_ALGORITHM_STEAM : params.get('algorithm');
+  const parameters = normalizeTotpParameters(algorithm, params.get('digits'), params.get('period'));
   return {
     label,
     account: prefixIsIssuer ? label.slice(issuerSeparator + 1).trim() : label,
     secret,
     ...(issuer ? { issuer } : {}),
-    algorithm: normalizeTotpAlgorithm(params.get('algorithm')),
-    digits: normalizeTotpDigits(params.get('digits')),
-    period: normalizeTotpPeriod(params.get('period')),
+    algorithm: parameters.Algorithm,
+    digits: parameters.Digits,
+    period: parameters.Period,
   };
+}
+
+/**
+ * A `steam://<secret>` rewritten as the equivalent `encoder=steam` TOTP URI, so one parser reads both; other input is returned as-is.
+ * @param uri - The trimmed input
+ * @returns The TOTP URI, or the input
+ */
+function steamUriAsTotpUri(uri: string): string {
+  if (!uri.toLowerCase().startsWith(STEAM_URI_PREFIX)) {
+    return uri;
+  }
+  return `${TOTP_URI_PREFIX}?secret=${encodeURIComponent(uri.slice(STEAM_URI_PREFIX.length))}&encoder=steam`;
+}
+
+/**
+ * Whether a TOTP URI holds a Steam Guard code: `encoder=steam`, or `issuer=Steam` without other digits. The latter is the URI
+ * Steam itself issues, which has no marker; Steam issues no other TOTP codes.
+ * @param params - The query parameters
+ */
+function isSteam(params: URLSearchParams): boolean {
+  if (params.get('encoder')?.toLowerCase() === 'steam') {
+    return true;
+  }
+  const digits = params.get('digits');
+  return params.get('issuer')?.trim().toLowerCase() === 'steam' && (digits === null || digits.trim() === '5');
 }
 
 /**
@@ -105,11 +136,12 @@ export function otpAuthDisplayName(parsed: OtpAuthUri): string {
  * @returns The otpauth:// URI
  */
 export function buildOtpAuthUri(label: string, secretKey: string, issuer: string, parameters?: TotpParameters): string {
-  const algorithm = normalizeTotpAlgorithm(parameters?.Algorithm);
-  const digits = normalizeTotpDigits(parameters?.Digits);
-  const period = normalizeTotpPeriod(parameters?.Period);
+  const { Algorithm: algorithm, Digits: digits, Period: period } = normalizeTotpParameters(parameters?.Algorithm, parameters?.Digits, parameters?.Period);
 
   let uri = `${TOTP_URI_PREFIX}${label}?secret=${secretKey}&issuer=${encodeURIComponent(issuer)}`;
+  if (algorithm === TOTP_ALGORITHM_STEAM) {
+    return `${uri}&digits=${digits}&encoder=steam`;
+  }
   if (algorithm !== TOTP_DEFAULT_ALGORITHM) {
     uri += `&algorithm=${algorithm}`;
   }
@@ -159,7 +191,7 @@ export function totpAdvancedValues(parameters?: TotpParameters): TotpAdvancedVal
  * @param advanced - The advanced field values
  */
 export function totpParametersFrom(advanced: TotpAdvancedValues): Required<TotpParameters> {
-  return { Algorithm: normalizeTotpAlgorithm(advanced.algorithm), Digits: normalizeTotpDigits(advanced.digits), Period: normalizeTotpPeriod(advanced.period) };
+  return normalizeTotpParameters(advanced.algorithm, advanced.digits, advanced.period);
 }
 
 /**
@@ -206,7 +238,14 @@ export function resolveTotpEntry(secretInput: string, nameInput: string, advance
  * @param parameters - Stored algorithm/digits/period
  */
 export function hasCustomTotpParameters(parameters?: TotpParameters): boolean {
-  return normalizeTotpAlgorithm(parameters?.Algorithm) !== TOTP_DEFAULT_ALGORITHM
-    || normalizeTotpDigits(parameters?.Digits) !== TOTP_DEFAULT_DIGITS
-    || normalizeTotpPeriod(parameters?.Period) !== TOTP_DEFAULT_PERIOD;
+  const normalized = normalizeTotpParameters(parameters?.Algorithm, parameters?.Digits, parameters?.Period);
+  return normalized.Algorithm !== TOTP_DEFAULT_ALGORITHM || normalized.Digits !== TOTP_DEFAULT_DIGITS || normalized.Period !== TOTP_DEFAULT_PERIOD;
+}
+
+/**
+ * The name an algorithm picker shows: "Steam" for a Steam Guard code, else the algorithm as stored.
+ * @param algorithm - A supported algorithm
+ */
+export function totpAlgorithmLabel(algorithm: string): string {
+  return algorithm === TOTP_ALGORITHM_STEAM ? 'Steam' : algorithm;
 }

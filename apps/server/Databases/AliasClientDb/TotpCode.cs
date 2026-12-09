@@ -32,6 +32,11 @@ public class TotpCode : ManifestScopedEntity
     public const string AlgorithmSha512 = "SHA512";
 
     /// <summary>
+    /// Steam Guard: HMAC-SHA1 over 30 second steps, written as 5 letters and digits.
+    /// </summary>
+    public const string AlgorithmSteam = "STEAM";
+
+    /// <summary>
     /// The code length assumed by RFC 6238 when an <c>otpauth://</c> URI omits the <c>digits</c> parameter.
     /// </summary>
     public const int DefaultDigits = 6;
@@ -60,8 +65,8 @@ public class TotpCode : ManifestScopedEntity
     public string SecretKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the HMAC algorithm used to derive the code: <see cref="AlgorithmSha1"/>,
-    /// <see cref="AlgorithmSha256"/> or <see cref="AlgorithmSha512"/>. An unrecognized value is treated
+    /// Gets or sets the algorithm used to derive the code: <see cref="AlgorithmSha1"/>, <see cref="AlgorithmSha256"/>,
+    /// <see cref="AlgorithmSha512"/> or <see cref="AlgorithmSteam"/>. An unrecognized value is treated
     /// as <see cref="AlgorithmSha1"/> by the generators rather than failing the whole item.
     /// </summary>
     [Required]

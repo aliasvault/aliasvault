@@ -10,7 +10,7 @@ public class TotpUtility {
     ///   - time: The current time (defaults to now)
     ///   - period: The time step in seconds (defaults to 30)
     ///   - digits: Number of digits in the code (defaults to 6)
-    ///   - algorithm: The HMAC algorithm name: SHA1, SHA256 or SHA512 (defaults to SHA1)
+    ///   - algorithm: The algorithm name: SHA1, SHA256, SHA512 or STEAM (defaults to SHA1)
     /// - Returns: The generated TOTP code, or nil if the secret is unusable
     public static func generateTotpCode(
         secret: String,
