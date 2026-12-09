@@ -382,9 +382,11 @@
     "autofillCard": "Kaart automatisch invullen",
     "autofillConfirm": {
       "description": "Vul deze login alleen in als je deze zelf hebt gekozen en deze website vertrouwt.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Je staat op het punt een inlognaam in te vullen op {{host}}.",
       "title": "Automatisch invullen bevestigen"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill gebruikersnaam/wachtwoord",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "App-inhoud verbergen",
     "hideAppContentsDescription": "Verbergt de inhoud van de app in de app switcher.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identiteitgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Stel de standaard leeftijdsbereik in voor het genereren van nieuwe identiteiten.",
