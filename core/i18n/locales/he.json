@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "הוספת שדה מותאם אישית",
     "addField": "הוספת שדה",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "מחיקת שדה מותאם אישית",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "עריכת שדה מותאם אישית",
+    "editSection": "Edit Section",
     "enterFieldName": "מילוי שם השדה",
     "fieldLabel": "תווית שדה",
     "fieldType": "סוג שדה",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "הערה"
     },
+    "sectionName": "Section Name",
     "typeLabel": "סוג פריט"
   },
   "items": {
