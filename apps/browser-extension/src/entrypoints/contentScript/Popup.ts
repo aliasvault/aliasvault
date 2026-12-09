@@ -113,9 +113,12 @@ function cleanupTotpInterval(): void {
 }
 
 /**
- * Format a TOTP code with a space in the middle.
+ * Format a TOTP code with a space in the middle; a 5 character Steam code stays in one piece.
  */
 function formatTotpCode(code: string): string {
+  if (code.length < 6) {
+    return code;
+  }
   const half = code.length % 2 === 0 ? code.length / 2 : 3;
   return `${code.slice(0, half)} ${code.slice(half)}`;
 }

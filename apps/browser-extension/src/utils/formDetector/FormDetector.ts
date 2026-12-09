@@ -300,7 +300,7 @@ export abstract class FormDetector<TFields extends FormFields> {
    * The last whole-word match (any non-alphanumeric is a boundary) of the patterns in the text, the longest one when several end
    * there, or -1 for both when none matches.
    */
-  private lastWordMatch(text: string, patterns: string[]): { start: number; end: number } {
+  protected lastWordMatch(text: string, patterns: string[]): { start: number; end: number } {
     let last = { start: -1, end: -1 };
     for (const pattern of patterns) {
       const regex = new RegExp(`(?<![a-z0-9])${pattern}(?![a-z0-9])`, 'g');
