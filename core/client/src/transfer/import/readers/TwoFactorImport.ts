@@ -1,4 +1,4 @@
-import { ItemTypes, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { ItemTypes, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod, TOTP_ALGORITHM_STEAM } from '@aliasvault/models/vault';
 
 import { buildOtpAuthUri } from '../../../items/OtpAuthUri';
 import { isBlank } from '../../shared/StringUtils';
@@ -21,7 +21,7 @@ export type TwoFactorEntry = {
   /** The account the code is for. */
   account: string | null;
   note?: string | null;
-  /** The code type. Defaults to TOTP when absent. */
+  /** The code type: TOTP (the default when absent) or STEAM. */
   type: string | null;
   secret: string | null;
   algorithm: string | null;
@@ -38,18 +38,20 @@ export type TwoFactorEntry = {
  */
 export function convertTwoFactorEntry(entry: TwoFactorEntry): ImportedCredential {
   const type = (entry.type?.trim() || 'TOTP').toUpperCase();
-  if (type !== 'TOTP') {
+  if (type !== 'TOTP' && type !== TOTP_ALGORITHM_STEAM) {
     throw new UnsupportedOtpCodeError(`${type} codes are not supported, only TOTP.`);
   }
 
   const algorithm = (entry.algorithm?.trim() || 'SHA1').toUpperCase();
   const digits = entry.digits ?? 6;
   const period = entry.period ?? 30;
-  if (normalizeTotpAlgorithm(algorithm) !== algorithm || normalizeTotpDigits(digits) !== digits || normalizeTotpPeriod(period) !== period) {
+  if (type === 'TOTP' && (normalizeTotpAlgorithm(algorithm) !== algorithm || normalizeTotpDigits(digits) !== digits || normalizeTotpPeriod(period) !== period)) {
     throw new UnsupportedOtpCodeError(`TOTP codes with ${algorithm}, ${digits} digits and a ${period} second period are not supported.`);
   }
 
-  const secret = buildOtpAuthUri('', entry.secret?.trim() ?? '', '', { Algorithm: algorithm, Digits: digits, Period: period });
+  // A Steam code has fixed parameters, so the ones the app stored next to it are ignored.
+  const parameters = type === TOTP_ALGORITHM_STEAM ? { Algorithm: TOTP_ALGORITHM_STEAM } : { Algorithm: algorithm, Digits: digits, Period: period };
+  const secret = buildOtpAuthUri('', entry.secret?.trim() ?? '', '', parameters);
   sanitizeTotpSecretKey(secret);
 
   const name = entry.name?.trim() ?? '';

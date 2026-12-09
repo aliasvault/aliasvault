@@ -73,9 +73,9 @@ describe('AegisJsonImporter', () => {
 
     const result = importAegisJson(json);
 
-    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['OK']);
+    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['Steam', 'OK']);
+    expect(itemByName(convertToItems(result.Credentials), 'Steam').TotpCodes).toEqual([expect.objectContaining({ SecretKey: 'JBSWY3DPEHPK3PXP', Algorithm: 'STEAM', Digits: 5, Period: 30 })]);
     expect(result.FailedItems.map(failure => `${failure.ItemTitle} (${failure.ExceptionType})`)).toEqual([
-      'Steam (UnsupportedOtpCodeError)',
       'MD5 (UnsupportedOtpCodeError)',
       'Ten digits (UnsupportedOtpCodeError)',
       'Bad secret (Error)',

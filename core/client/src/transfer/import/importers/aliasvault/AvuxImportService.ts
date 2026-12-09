@@ -1,4 +1,4 @@
-import { FieldTypes, isItemType, ItemTypes, LogoKinds, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod, type FieldType, type LogoKind } from '@aliasvault/models/vault';
+import { FieldTypes, isItemType, ItemTypes, LogoKinds, normalizeTotpParameters, type FieldType, type LogoKind } from '@aliasvault/models/vault';
 
 import { base64ToBytes } from '../../../../utilities/Base64';
 import { guidToBytes } from '../../../../utilities/Guid';
@@ -220,9 +220,7 @@ export class AvuxImportService {
         ItemId: itemId,
         Name: totp.name,
         SecretKey: totp.secretKey,
-        Algorithm: normalizeTotpAlgorithm(totp.algorithm),
-        Digits: normalizeTotpDigits(totp.digits),
-        Period: normalizeTotpPeriod(totp.period),
+        ...normalizeTotpParameters(totp.algorithm, totp.digits, totp.period),
         ...row,
       })),
       Passkeys: item.passkeys.map(passkey => ({

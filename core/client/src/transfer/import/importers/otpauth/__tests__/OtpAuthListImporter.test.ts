@@ -92,10 +92,10 @@ describe('OtpAuthListImporter', () => {
 
     const result = importOtpAuthList(text);
 
-    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['OK']);
+    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['Steam', 'OK']);
+    expect(itemByName(convertToItems(result.Credentials), 'Steam').TotpCodes).toEqual([expect.objectContaining({ Algorithm: 'STEAM', Digits: 5, Period: 30 })]);
     expect(result.FailedItems.map(failure => `${failure.ItemTitle} (${failure.ExceptionType})`)).toEqual([
       'AV Counter (UnsupportedOtpCodeError)',
-      'Steam (UnsupportedOtpCodeError)',
       'Ten (UnsupportedOtpCodeError)',
       'null (Error)',
     ]);

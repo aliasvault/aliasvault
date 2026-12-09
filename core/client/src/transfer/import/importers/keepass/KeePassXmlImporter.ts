@@ -1,4 +1,4 @@
-import { FieldTypes, ItemTypes } from '@aliasvault/models/vault';
+import { FieldTypes, ItemTypes, TOTP_ALGORITHM_STEAM } from '@aliasvault/models/vault';
 import { gunzipSync } from 'fflate';
 
 import { buildOtpAuthUri } from '../../../../items/OtpAuthUri';
@@ -29,7 +29,7 @@ const ADDITIONAL_URL_PATTERN = /^KP2A_URL(?:_(\d+))?$/;
 /** Seconds from 0001-01-01 (the KDBX 4 epoch) to the Unix epoch. */
 const KDBX_EPOCH_OFFSET_SECONDS = 62135596800;
 
-/** The "TOTP Settings" digits value of a Steam code, which AliasVault cannot generate. */
+/** The "TOTP Settings" digits value of a Steam code. */
 const STEAM_TOTP_DIGITS = 'S';
 
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -242,7 +242,7 @@ function readDate(value: string | null): Date | null {
 /**
  * The TOTP code from "TOTP Seed" (KeeTrayTOTP), "otp" or the KeePass 2 TimeOtp-* fields, in that order.
  * @param fields - The fields
- * @returns The TOTP code, or null when the entry has none or only a Steam code
+ * @returns The TOTP code, or null when the entry has none
  */
 function readTotp(fields: Map<string, KeePassField>): string | null {
   /**
@@ -256,7 +256,7 @@ function readTotp(fields: Map<string, KeePassField>): string | null {
   if (seed) {
     const [period, digits] = value('TOTP Settings').split(';');
     if (digits === STEAM_TOTP_DIGITS) {
-      return null;
+      return buildOtpAuthUri('', seed, '', { Algorithm: TOTP_ALGORITHM_STEAM });
     }
     return buildOtpAuthUri('', seed, '', { Period: Number(period) || undefined, Digits: Number(digits) || undefined });
   }

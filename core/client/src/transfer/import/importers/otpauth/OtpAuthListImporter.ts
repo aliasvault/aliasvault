@@ -1,3 +1,5 @@
+import { TOTP_ALGORITHM_STEAM } from '@aliasvault/models/vault';
+
 import { parseOtpAuthUri } from '../../../../items/OtpAuthUri';
 import { ImportException, ImportStage } from '../../models/ImportException';
 import { convertArchiveItems } from '../../readers/ArchiveImport';
@@ -48,14 +50,14 @@ function convertLink(line: string): ImportedCredential | null {
     return null;
   }
 
-  // The TOTP parser reads the label, issuer and secret of every type; the parameters are read as-is to catch unsupported values.
+  // The TOTP parser reads the label, issuer, secret and Steam marker of every type; the parameters are read as-is to catch unsupported values.
   const parsed = parseOtpAuthUri(`otpauth://totp/${label}?${query}`);
   const labelIssuer = parsed && parsed.label !== parsed.account ? parsed.label.slice(0, parsed.label.indexOf(':')) : null;
   return convertTwoFactorEntry({
     name: parsed?.issuer || labelIssuer,
     account: parsed?.account ?? null,
     note: display.note,
-    type,
+    type: parsed?.algorithm === TOTP_ALGORITHM_STEAM ? TOTP_ALGORITHM_STEAM : type,
     secret: parsed?.secret ?? null,
     algorithm: params.get('algorithm'),
     digits: readNumberParam(params, 'digits'),
