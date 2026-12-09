@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 
 import type { UiIconName } from '@aliasvault/models/icons';
-import type { FieldType, SystemFieldDefinition } from '@aliasvault/models/vault';
+import type { SystemFieldDefinition } from '@aliasvault/models/vault';
 import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -20,8 +20,6 @@ import { ModalBackdrop } from '@/components/common/ModalBackdrop';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
-
-import { CustomFieldModal } from './CustomFieldModal';
 
 /**
  * Configuration for an optional section (not field-based).
@@ -36,13 +34,11 @@ export type OptionalSection = {
 };
 
 /**
- * Callbacks for adding custom fields.
+ * Callbacks for adding fields.
  */
 type AddFieldMenuCallbacks = {
   /** Callback when a system field is added */
   onAddSystemField: (fieldKey: string) => void;
-  /** Callback when a custom field is added */
-  onAddCustomField: (label: string, fieldType: FieldType) => void;
 };
 
 type AddFieldMenuProps = {
@@ -102,6 +98,8 @@ const getSectionIcon = (key: string): UiIconName => {
       return 'lock-closed';
     case 'attachments':
       return 'paper-clip';
+    case 'customFields':
+      return 'collection';
     default:
       return 'plus-sm';
   }
@@ -121,7 +119,6 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   const { t } = useTranslation();
   const colors = useColors();
   const [isOpen, setIsOpen] = useState(false);
-  const [showCustomFieldModal, setShowCustomFieldModal] = useState(false);
 
   const styles = StyleSheet.create({
     addButton: {
@@ -189,14 +186,6 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   }, []);
 
   /**
-   * Handle opening the custom field modal.
-   */
-  const handleOpenCustomFieldModal = useCallback((): void => {
-    setShowCustomFieldModal(true);
-    setIsOpen(false);
-  }, []);
-
-  /**
    * Build menu options based on optional system fields and sections.
    */
   const menuOptions = useMemo((): MenuOption[] => {
@@ -229,6 +218,11 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
     return options;
   }, [optionalSystemFields, visibleFieldKeys, optionalSections, t, handleAddSystemField, handleAddSection]);
 
+  // Nothing left to add: no "Add Field" button at all, rather than one that opens an empty menu.
+  if (menuOptions.length === 0) {
+    return null;
+  }
+
   return (
     <>
       <RobustPressable
@@ -259,7 +253,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
                       key={option.key}
                       style={[
                         styles.menuOption,
-                        index === menuOptions.length - 1 && menuOptions.length > 0 && { borderBottomWidth: 1 },
+                        index === menuOptions.length - 1 && { borderBottomWidth: 0 },
                       ]}
                       onPress={option.action}
                       activeOpacity={0.7}
@@ -268,30 +262,12 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
                       <ThemedText style={styles.menuOptionText}>{option.label}</ThemedText>
                     </TouchableOpacity>
                   ))}
-                  {/* Custom field option - always available */}
-                  <TouchableOpacity
-                    style={[styles.menuOption, { borderBottomWidth: 0 }]}
-                    onPress={handleOpenCustomFieldModal}
-                    activeOpacity={0.7}
-                  >
-                    <UiIcon name="plus-sm" size={20} color={colors.textMuted} style={styles.menuOptionIcon} />
-                    <ThemedText style={styles.menuOptionText}>
-                      {t('itemTypes.addCustomField')}
-                    </ThemedText>
-                  </TouchableOpacity>
                 </ScrollView>
               </View>
             </TouchableWithoutFeedback>
           </View>
         </TouchableWithoutFeedback>
       </Modal>
-
-      {/* Custom Field Modal - Uses ModalWrapper for centered dialog */}
-      <CustomFieldModal
-        isOpen={showCustomFieldModal}
-        onClose={() => setShowCustomFieldModal(false)}
-        onSubmit={callbacks.onAddCustomField}
-      />
     </>
   );
 };

@@ -45,6 +45,7 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
     },
     label: {
       color: colors.textMuted,
+      flexShrink: 1,
       fontSize: 12,
     },
   });

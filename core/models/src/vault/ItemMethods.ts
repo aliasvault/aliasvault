@@ -112,29 +112,65 @@ export function groupFieldsByCategory(item: Item): Record<string, ItemField[]> {
 }
 
 /**
+ * A run of fields under one section field; Section is null for the fields before the first section.
+ */
+export type FieldSectionGroup<T> = {
+  Section: T | null;
+  Fields: T[];
+};
+
+/**
  * A run of custom fields under one section field; Section is null for the fields before the first section.
  */
-export type CustomFieldSection = {
-  Section: ItemField | null;
-  Fields: ItemField[];
-};
+export type CustomFieldSection = FieldSectionGroup<ItemField>;
+
+/**
+ * Whether a custom field is a section header rather than a field with a value.
+ */
+export function isSectionField(field: Pick<ItemField, 'FieldType'>): boolean {
+  return field.FieldType === FieldTypes.Section;
+}
+
+/*
+ * Section membership is positional: a field belongs to the nearest section field above it in display order, and the
+ * fields above the first section belong to none. groupBySection is the one place that defines this; every app groups
+ * custom fields through it, so a reorder is all it takes to move a field into another section.
+ */
+
+/**
+ * Group fields, already in display order, under the section field that precedes them. The first group holds the fields
+ * above the first section (Section null) and is always present, even when empty.
+ */
+export function groupBySection<T>(fields: readonly T[], isSection: (field: T) => boolean): FieldSectionGroup<T>[] {
+  const groups: FieldSectionGroup<T>[] = [{ Section: null, Fields: [] }];
+  for (const field of fields) {
+    if (isSection(field)) {
+      groups.push({ Section: field, Fields: [] });
+    } else {
+      groups[groups.length - 1].Fields.push(field);
+    }
+  }
+  return groups;
+}
 
 /**
  * Group an item's custom fields, in display order, under the section field that precedes them.
  */
-export function groupCustomFieldsBySection(item: Item): CustomFieldSection[] {
+export function groupCustomFieldsBySection(item: Pick<Item, 'Fields'>): CustomFieldSection[] {
   const customFields = item.Fields.filter(field => field.IsCustomField).sort((a, b) => (a.DisplayOrder ?? 0) - (b.DisplayOrder ?? 0));
-  const sections: CustomFieldSection[] = [{ Section: null, Fields: [] }];
-
-  for (const field of customFields) {
-    if (field.FieldType === FieldTypes.Section) {
-      sections.push({ Section: field, Fields: [] });
-    } else {
-      sections[sections.length - 1].Fields.push(field);
-    }
-  }
-
+  const sections = groupBySection(customFields, isSectionField);
   return sections[0].Fields.length === 0 ? sections.slice(1) : sections;
+}
+
+/**
+ * The custom field groups an item page shows: fields without a value are left out, and so are groups left empty.
+ */
+export function groupFilledCustomFieldsBySection(item: Pick<Item, 'Fields'>): CustomFieldSection[] {
+  /**
+   * Whether a field holds a non-blank value.
+   */
+  const isFilled = (field: ItemField): boolean => (Array.isArray(field.Value) ? field.Value : [field.Value]).some(value => typeof value === 'string' && value.trim().length > 0);
+  return groupCustomFieldsBySection(item).map(group => ({ ...group, Fields: group.Fields.filter(isFilled) })).filter(group => group.Fields.length > 0);
 }
 
 /**

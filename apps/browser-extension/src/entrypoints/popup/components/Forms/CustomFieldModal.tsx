@@ -1,5 +1,5 @@
 import { FieldTypes } from '@aliasvault/models/vault';
-import React, { useCallback, useLayoutEffect, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
@@ -8,14 +8,14 @@ import type { FieldType } from '@aliasvault/models/vault';
 
 type CustomFieldModalProps = {
   isOpen: boolean;
-  /** Existing field values when editing, omitted when adding a new field */
+  /** Existing field values when editing, omitted when adding a new field; with field type Section only the name is asked. */
   initialValues?: { label: string; fieldType: FieldType };
   onClose: () => void;
   onSubmit: (label: string, fieldType: FieldType) => void;
 };
 
 /**
- * Modal for creating and editing a custom field.
+ * Modal for creating and editing a custom field or a section.
  */
 const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   isOpen,
@@ -25,8 +25,13 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
 }) => {
   const { t } = useTranslation();
   const isEditMode = initialValues !== undefined;
+  const isSection = initialValues?.fieldType === FieldTypes.Section;
   const [label, setLabel] = useState('');
   const [fieldType, setFieldType] = useState<FieldType>(FieldTypes.Text);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // The label to select once the input shows it after the modal opens.
+  const selectLabelRef = useRef<string | null>(null);
+  const title = isSection ? t('itemTypes.editSection') : (isEditMode ? t('itemTypes.editCustomField') : t('itemTypes.addCustomField'));
 
   /**
    * Reset the form to the field being edited (or to defaults) whenever the modal opens.
@@ -35,8 +40,18 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
     if (isOpen) {
       setLabel(initialValues?.label ?? '');
       setFieldType(initialValues?.fieldType ?? FieldTypes.Text);
+      selectLabelRef.current = initialValues?.label ?? '';
     }
   }, [isOpen, initialValues]);
+
+  // Select the label in the first render that shows it, so typing replaces a prefilled name.
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (selectLabelRef.current !== null && input?.value === selectLabelRef.current) {
+      selectLabelRef.current = null;
+      input.select();
+    }
+  });
 
   /**
    * Submit the form and close the modal.
@@ -64,7 +79,7 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditMode ? t('itemTypes.editCustomField') : t('itemTypes.addCustomField')}
+      title={title}
       footer={
         <div className="flex gap-3">
           <button
@@ -88,20 +103,21 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            {t('itemTypes.fieldLabel')}
+            {isSection ? t('itemTypes.sectionName') : t('itemTypes.fieldLabel')}
           </label>
           <input
+            ref={inputRef}
             type="text"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             onKeyDown={handleKeyDown}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
-            placeholder={t('itemTypes.enterFieldName')}
+            placeholder={isSection ? undefined : t('itemTypes.enterFieldName')}
             autoFocus
           />
         </div>
 
-        <div>
+        {!isSection && <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             {t('itemTypes.fieldType')}
           </label>
@@ -120,7 +136,7 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
             <option value={FieldTypes.Number}>{t('itemTypes.fieldTypes.number')}</option>
             <option value={FieldTypes.Date}>{t('itemTypes.fieldTypes.date')}</option>
           </select>
-        </div>
+        </div>}
       </div>
     </ModalWrapper>
   );
