@@ -382,11 +382,11 @@
     "autofillCard": "Riempimento automatico della carta",
     "autofillConfirm": {
       "description": "Compila questo login solo se lo hai scelto tu stesso e ti fidi di questo sito web.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Stai per compilare un'identità su {{host}}.",
       "fillOn": "Stai per compilare un login su {{host}}.",
       "title": "Conferma compilazione automatica"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Compilazione automatica dell'identità",
     "autofillTotp": "Compilazione automatica 2FA",
     "autofillWithAliasVault": "Compilazione automatica username/password",
     "cardFill": {
@@ -612,7 +612,7 @@
   "itemTypes": {
     "addCustomField": "Aggiungi Campo Personalizzato",
     "addField": "Aggiungi Campo",
-    "addSection": "Add Section",
+    "addSection": "Aggiungi sezione",
     "alias": {
       "addNew": "Aggiungi nuovo alias",
       "description": "Un login con un nome generato e un indirizzo email.",
@@ -624,10 +624,10 @@
       "title": "Carta"
     },
     "deleteCustomField": "Elimina campo personalizzato",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Tutti i campi in questa sezione saranno eliminati.",
+    "deleteSectionTitle": "Eliminare la sezione \"{{name}}\"?",
     "editCustomField": "Modifica campo personalizzato",
-    "editSection": "Edit Section",
+    "editSection": "Modifica sezione",
     "enterFieldName": "Inserisci il nome del campo",
     "fieldLabel": "Nome Campo",
     "fieldType": "Tipo di campo",
@@ -663,7 +663,7 @@
       "description": "Testo importante o segreto, come codici di recupero o codici PIN.",
       "title": "Nota"
     },
-    "sectionName": "Section Name",
+    "sectionName": "Nome sezione",
     "typeLabel": "Tipo Elemento"
   },
   "items": {
@@ -1344,8 +1344,8 @@
     },
     "hideAppContents": "Nascondi Contenuti App",
     "hideAppContentsDescription": "Nasconde i contenuti dell'app nel commutatore dell'app.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
+    "identityAutofill": "Compilazione automatica dell'identità",
+    "identityAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati campi di nome e indirizzo",
     "identityGenerator": "Generatore di identità",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Imposta la fascia di età per generare nuove identità.",
