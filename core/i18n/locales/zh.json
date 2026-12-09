@@ -382,9 +382,11 @@
     "autofillCard": "自动填充支付卡",
     "autofillConfirm": {
       "description": "仅当您自行选择并信任此网站时，才填充此登录。",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "您即将在 {{host}} 上填充登录。",
       "title": "确认自动填充"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "自动填充双因素验证码",
     "autofillWithAliasVault": "自动填充用户名/密码",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "隐藏应用内容",
     "hideAppContentsDescription": "在应用切换器中隐藏应用内容。",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "身份生成器",
     "identityGeneratorSettings": {
       "ageRangeDescription": "设置生成新身份的年龄范围。",
