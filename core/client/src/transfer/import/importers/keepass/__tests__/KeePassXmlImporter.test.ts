@@ -145,7 +145,7 @@ describe('KeePassXmlImporter', () => {
     expect(withFiles.Attachments?.map(attachment => `${attachment.Filename}=${new TextDecoder().decode(attachment.Blob)}`)).toEqual(['a.txt=attachment-1', 'b.txt=attachment-2']);
   });
 
-  it('reads the TOTP code of KeePassXC, KeePass 2, KeeOtp, KeeTrayTOTP and KeeWeb, and skips a Steam code', async () => {
+  it('reads the TOTP code of KeePassXC, KeePass 2, KeeOtp, KeeTrayTOTP and KeeWeb, including a Steam code', async () => {
     // The bytes 48656c6c6f21deadbeef.
     const secret = 'JBSWY3DPEHPK3PXP';
     const root = [
@@ -164,7 +164,6 @@ describe('KeePassXmlImporter', () => {
 
     // TOTP fields never become custom fields.
     expect(imported.some(credential => credential.CustomFieldValues)).toBe(false);
-    expect(byName(imported, 'Steam').TwoFactorCodes).toBeNull();
     const items = convertToItems(imported);
     expect(itemByName(items, 'KeePassXC').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret, Digits: 6, Period: 30, Algorithm: 'SHA1' })]);
     expect(itemByName(items, 'KeePass 2').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret, Digits: 8, Period: 60, Algorithm: 'SHA512' })]);
@@ -175,7 +174,7 @@ describe('KeePassXmlImporter', () => {
     expect(itemByName(items, 'KeeWeb').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret })]);
     expect(itemByName(items, 'KeeOtp').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret, Digits: 8, Period: 60, Algorithm: 'SHA256' })]);
     expect(itemByName(items, 'KeeTrayTOTP').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret, Digits: 8, Period: 60, Algorithm: 'SHA1' })]);
-    expect(itemByName(items, 'Steam').TotpCodes).toEqual([]);
+    expect(itemByName(items, 'Steam').TotpCodes).toEqual([expect.objectContaining({ SecretKey: secret, Digits: 5, Period: 30, Algorithm: 'STEAM' })]);
   });
 
   it('reads additional URLs in order and protected fields as hidden, and skips the settings of other apps', async () => {

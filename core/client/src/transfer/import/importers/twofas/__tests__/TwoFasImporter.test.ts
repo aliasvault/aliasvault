@@ -90,10 +90,10 @@ describe('TwoFasImporter', () => {
 
     const result = importTwoFas(json);
 
-    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['OK']);
+    expect(result.Credentials.map(credential => credential.ServiceName)).toEqual(['Steam', 'OK']);
+    expect(itemByName(convertToItems(result.Credentials), 'Steam').TotpCodes).toEqual([expect.objectContaining({ Algorithm: 'STEAM', Digits: 5, Period: 30 })]);
     expect(result.FailedItems).toEqual([
       { Index: 0, ItemTitle: 'Counter', ExceptionType: 'UnsupportedOtpCodeError', Message: 'HOTP codes are not supported, only TOTP.' },
-      { Index: 1, ItemTitle: 'Steam', ExceptionType: 'UnsupportedOtpCodeError', Message: 'STEAM codes are not supported, only TOTP.' },
     ]);
   });
 

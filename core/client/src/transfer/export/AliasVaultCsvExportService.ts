@@ -1,4 +1,4 @@
-import { FieldKey, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
+import { FieldKey, normalizeTotpParameters, TOTP_DEFAULT_ALGORITHM, TOTP_DEFAULT_DIGITS, TOTP_DEFAULT_PERIOD } from '@aliasvault/models/vault';
 
 import { parseDateExact } from '../shared/DateTimeUtils';
 import { formatTotpUri } from '../shared/TotpUri';
@@ -117,10 +117,7 @@ export class AliasVaultCsvExportService {
       return '';
     }
 
-    const algorithm = normalizeTotpAlgorithm(totpCode.Algorithm);
-    const digits = normalizeTotpDigits(totpCode.Digits);
-    const period = normalizeTotpPeriod(totpCode.Period);
-
+    const { Algorithm: algorithm, Digits: digits, Period: period } = normalizeTotpParameters(totpCode.Algorithm, totpCode.Digits, totpCode.Period);
     if (algorithm === TOTP_DEFAULT_ALGORITHM && digits === TOTP_DEFAULT_DIGITS && period === TOTP_DEFAULT_PERIOD) {
       return totpCode.SecretKey;
     }
