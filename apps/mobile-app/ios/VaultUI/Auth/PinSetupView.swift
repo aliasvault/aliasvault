@@ -17,6 +17,11 @@ public struct PinSetupView: View {
         ColorConstants.colors(for: colorScheme)
     }
 
+    /// Whether the PIN is entered for the first time, so the user decides when it is complete (6 to 8 digits).
+    private var isVariableLengthStep: Bool {
+        viewModel.configuration.step == .enterNew && viewModel.configuration.pinLength == nil
+    }
+
     public var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -97,39 +102,19 @@ public struct PinSetupView: View {
                             .transition(.opacity)
                     }
 
-                    // Continue/Next button (for enter new step with variable length) - compact version
-                    if viewModel.configuration.step == .enterNew && viewModel.configuration.pinLength == nil {
-                        Button(action: {
-                            Task {
-                                await viewModel.submitPin()
-                            }
-                        }) {
-                            Text(String(localized: "next", bundle: locBundle))
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .fill(viewModel.canSubmit ? colors.primary : colors.primary.opacity(0.5))
-                                )
-                        }
-                        .disabled(!viewModel.canSubmit)
-                        .padding(.horizontal, 32)
-                        .padding(.bottom, 16)
-                    }
-
                     Spacer()
 
-                    // Numpad
+                    // Numpad, with a submit key while the new PIN still has a variable length
                     PinNumpadView(
                         colorScheme: colorScheme,
+                        canSubmit: viewModel.canSubmit,
                         onDigit: { digit in
                             viewModel.addDigit(digit)
                         },
                         onBackspace: {
                             viewModel.removeDigit()
-                        }
+                        },
+                        onSubmit: isVariableLengthStep ? { Task { await viewModel.submitPin() } } : nil
                     )
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height)

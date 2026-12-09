@@ -31,6 +31,17 @@
     <item name="android:insetBottom">2dp</item>
     <item name="rippleColor">@color/av_primary</item>
   </style>
+  <!-- Numpad key that submits a new PIN: grey while disabled, primary once enabled. -->
+  <style name="PinNumpadSubmitButton" parent="PinNumpadButton">
+    <item name="backgroundTint">@color/pin_submit_background</item>
+    <item name="rippleColor">@color/pin_submit_ripple</item>
+    <item name="icon">@drawable/ic_arrow_forward</item>
+    <item name="iconTint">@color/pin_submit_icon</item>
+    <item name="iconGravity">textStart</item>
+    <item name="iconPadding">0dp</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+  </style>
   <style name="Theme.App.SplashScreen" parent="Theme.SplashScreen">
     <item name="windowSplashScreenBackground">@color/splashscreen_background</item>
     <item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>

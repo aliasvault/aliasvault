@@ -109,24 +109,6 @@
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp" />
 
-    <!-- Continue Button (for PIN setup) -->
-    <Button
-        android:id="@+id/continueButton"
-        android:layout_width="0dp"
-        android:layout_height="44dp"
-        android:text="@string/common_next"
-        android:textColor="@android:color/white"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:background="@color/primary"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/numpadContainer"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="16dp"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp" />
-
     <!-- Numpad -->
     <LinearLayout
         android:id="@+id/numpadContainer"
@@ -213,18 +195,19 @@
                 android:text="9" />
         </LinearLayout>
 
-        <!-- Row 4: Empty, 0, Backspace -->
+        <!-- Row 4: Submit (PIN setup only, else an empty slot), 0, Backspace -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:orientation="horizontal"
             android:gravity="center">
 
-            <!-- Empty space -->
-            <View
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSubmit"
+                style="@style/PinNumpadSubmitButton"
+                android:contentDescription="@string/common_next"
+                android:enabled="false"
+                android:visibility="invisible" />
 
             <Button
                 android:id="@+id/btn0"
