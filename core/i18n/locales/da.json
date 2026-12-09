@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Udfyld kun dette login, hvis du selv valgte det og stoler på denne hjemmeside.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Du er ved at udfylde et login på {{host}}.",
       "title": "Bekræft autofyld"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofyld 2FA",
     "autofillWithAliasVault": "Autoudfyld brugernavn/adgangskode",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Skjul Appindhold",
     "hideAppContentsDescription": "Skjuler appens indhold i app-skifteren.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identitetsgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Indstil aldersgruppen for generering af nye identiteter.",
