@@ -20,6 +20,7 @@ type ItemIconProps = {
  */
 const SvgIcon: React.FC<{ svg: string; className?: string }> = ({ svg, className = 'w-8 h-8' }) => (
   <div
+    data-item-icon=""
     className={`${className} flex-shrink-0`}
     dangerouslySetInnerHTML={{ __html: svg }}
   />
@@ -43,7 +44,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
   if (chosen?.Kind === LogoKinds.Custom) {
     const uploadedSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;
     if (uploadedSrc) {
-      return <img src={uploadedSrc} alt={item.Name ?? 'Item'} className={`${className} flex-shrink-0 ${LOGO_ROUNDING}`} />;
+      return <img data-item-icon="" src={uploadedSrc} alt={item.Name ?? 'Item'} className={`${className} flex-shrink-0 ${LOGO_ROUNDING}`} />;
     }
   }
 
@@ -53,6 +54,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
   if (logoSrc) {
     return (
       <img
+        data-item-icon=""
         src={logoSrc}
         alt={item.Name || 'Item'}
         className={`${className} flex-shrink-0 ${LOGO_ROUNDING}`}
@@ -63,6 +65,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
           const parent = target.parentElement;
           if (parent) {
             const placeholder = document.createElement('div');
+            placeholder.dataset.itemIcon = '';
             placeholder.className = className;
             placeholder.innerHTML = fallbackSvg;
             parent.insertBefore(placeholder, target);

@@ -1,7 +1,8 @@
 import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
-import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
+import { selectedItemKey, toSelectedItem, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
@@ -38,6 +39,7 @@ import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
+import { useItemMove } from '@/entrypoints/popup/hooks/useItemMove';
 import { useListKeyboardNav } from '@/entrypoints/popup/hooks/useListKeyboardNav';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
 import { useListSelection } from '@/entrypoints/popup/hooks/useListSelection';
@@ -918,6 +920,32 @@ const ItemsList: React.FC = () => {
   const { isActive: isSelecting, exit: exitSelection, toggle: toggleSelected } = selection;
   const folderKey = currentFolderRef ? scopedKey(currentFolderRef.ManifestId, currentFolderRef.Id) : null;
 
+  /**
+   * Re-read the items and leave selection mode after a bulk action.
+   */
+  const finishBulkAction = useCallback((): void => {
+    exitSelection();
+    setItems(dbContext.sqliteClient!.items.getAll());
+    setRecentlyDeletedCount(dbContext.sqliteClient!.items.getRecentlyDeletedCount());
+  }, [dbContext, exitSelection]);
+
+  const itemMove = useItemMove(finishBulkAction);
+
+  /**
+   * Move one item via the item context menu, with the picker starting on the item's own folder.
+   */
+  const handleMoveItem = (item: Item): void => {
+    itemMove.startMove([toSelectedItem(item)], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null);
+  };
+
+  // Dragging items onto a folder moves them; desktop only, see ITEM_DRAG_POINTER.
+  const canDragItems = useMemo(() => window.matchMedia(ITEM_DRAG_POINTER).matches, []);
+
+  /**
+   * The items a drag of an item moves: the whole selection when the item is part of it, else the item alone.
+   */
+  const getDragItems = (item: Item): SelectedItem[] => (isSelecting && selection.isSelected(item) ? selection.selection : [toSelectedItem(item)]);
+
   // Exit selection mode when the list changes.
   useEffect(() => {
     exitSelection();
@@ -928,10 +956,10 @@ const ItemsList: React.FC = () => {
    */
   const handleToggleItemAt = useCallback((index: number): void => {
     const item = visibleItems[index];
-    if (item && !bulkDialogOpen) {
+    if (item && !bulkDialogOpen && !itemMove.dialogOpen) {
       toggleSelected(item, false);
     }
-  }, [visibleItems, bulkDialogOpen, toggleSelected]);
+  }, [visibleItems, bulkDialogOpen, itemMove.dialogOpen, toggleSelected]);
 
   /**
    * Change the sort order and save it in the vault settings.
@@ -942,15 +970,6 @@ const ItemsList: React.FC = () => {
       dbContext.sqliteClient?.settings.setCredentialsSortOrder(order);
     });
   };
-
-  /**
-   * Re-read the items and leave selection mode after a bulk action.
-   */
-  const finishBulkAction = useCallback((): void => {
-    exitSelection();
-    setItems(dbContext.sqliteClient!.items.getAll());
-    setRecentlyDeletedCount(dbContext.sqliteClient!.items.getRecentlyDeletedCount());
-  }, [dbContext, exitSelection]);
 
   const { activeKind, activeIndex, itemIdFor, folderIdFor, activeDescendantId } = useListKeyboardNav({
     folderCount: folders.length,
@@ -1221,6 +1240,7 @@ const ItemsList: React.FC = () => {
                   isActive={activeKind === 'folder' && activeIndex === index}
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}
+                  onDropItems={canDragItems ? (dropped): void => itemMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined}
                 />
               ))}
               {invitationPills}
@@ -1270,10 +1290,12 @@ const ItemsList: React.FC = () => {
                       onClick={openItem}
                       onOpen={rememberOpenedItem}
                       onDuplicate={handleDuplicateItem}
+                      onMove={handleMoveItem}
                       onDelete={setDeleteItem}
                       selectionMode={isSelecting}
                       isSelected={isSelecting && selection.isSelected(item)}
                       onSelect={toggleSelected}
+                      getDragItems={canDragItems ? (): SelectedItem[] => getDragItems(item) : undefined}
                     />
                   </React.Fragment>
                 );
@@ -1349,6 +1371,8 @@ const ItemsList: React.FC = () => {
         message={t('common.deleteItemConfirmDescription')}
         confirmText={t('common.delete')}
       />
+
+      {itemMove.moveDialogs}
 
       {isSelecting && (
         <ItemSelectionBar
