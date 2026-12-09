@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofyll 2FA",
     "autofillWithAliasVault": "Autofyll användarnamn och lösenord",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Dölj appens innehåll",
     "hideAppContentsDescription": "Döljer appens innehåll i appväxlaren.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identitetsgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Ange åldersintervall för generering av nya identiteter.",
