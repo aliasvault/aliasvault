@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Adicionar campo personalizado",
     "addField": "Adicionar campo",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Add new alias",
       "description": "A login with a generated name and email address.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Excluir campo personalizado",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Editar campo personalizado",
+    "editSection": "Edit Section",
     "enterFieldName": "Digite o nome do campo",
     "fieldLabel": "Nome do Campo",
     "fieldType": "Tipo do campo",
@@ -659,6 +663,7 @@
       "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Nota"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Tipo do item"
   },
   "items": {
