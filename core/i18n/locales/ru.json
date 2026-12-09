@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Добавить своё поле",
     "addField": "Добавить поле",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Добавить псевдоним",
       "description": "Вход со случайным именем и почтой.",
@@ -623,7 +624,10 @@
       "title": "Card"
     },
     "deleteCustomField": "Удалить поле",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Редактировать поле",
+    "editSection": "Edit Section",
     "enterFieldName": "Введите название поля",
     "fieldLabel": "Название поля",
     "fieldType": "Тип поля",
@@ -659,6 +663,7 @@
       "description": "Важный текст, например коды восстановления или PIN.",
       "title": "Заметка"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Тип записи"
   },
   "items": {
