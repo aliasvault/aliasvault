@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Заполняйте эти данные для входа, только если вы выбрали их сами и доверяете этому сайту.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Заполнение данных для входа на {{host}}.",
       "title": "Автозаполнение"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Заполнить код 2FA",
     "autofillWithAliasVault": "Заполнить логин/пароль",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Скрывать содержимое приложения",
     "hideAppContentsDescription": "Скрывает содержимое при переключении приложений.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Генератор личности",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Установите диапазон возраста для генерации новых личностей.",
