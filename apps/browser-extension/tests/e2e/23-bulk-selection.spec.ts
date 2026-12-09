@@ -1,7 +1,7 @@
 /**
  * Category 23: Bulk item selection (Requires API + Authentication)
  *
- * Select several items in the vault list, move them into a folder and delete them in one go.
+ * Select several items in the vault list, move them into a folder and delete them in one go; move one item from its menu or by dragging it onto a folder.
  */
 
 import { test, expect, TestClient, Timeouts } from '../fixtures';
@@ -90,6 +90,42 @@ test.describe('23. Bulk Selection', () => {
       await popup.goto(`chrome-extension://${client.extensionId}/popup.html#/items/deleted`);
       await expect(popup.getByText('Bulk one')).toBeVisible({ timeout: Timeouts.MEDIUM });
       await expect(popup.getByText('Bulk two')).toBeVisible();
+    });
+  });
+
+  test('23.2 should move one item into a folder from the item menu and by dragging it onto the folder', async ({ testUser, apiUrl }) => {
+    const folderName = `Menu folder ${Date.now()}`;
+    client = await TestClient.create();
+    const { popup } = client;
+
+    await test.step('log in, create two items and a folder', async () => {
+      await client.login(apiUrl, testUser.username, testUser.password);
+      await client.goToVault().then((c) => c.createCredential('Menu move', 'move@example.com', 'Password4!'));
+      await client.goToVault().then((c) => c.createCredential('Drag move', 'drag@example.com', 'Password5!'));
+      await client.goToVault();
+      await popup.getByRole('button', { name: 'New Folder' }).click();
+      await popup.locator('#folderName').fill(folderName);
+      await popup.getByRole('button', { name: 'Create', exact: true }).click();
+      await expect(popup.locator('[role="listbox"] button', { hasText: folderName })).toBeVisible({ timeout: Timeouts.MEDIUM });
+    });
+
+    await test.step('move the item from its menu', async () => {
+      await client.itemCard('Menu move').click({ button: 'right' });
+      await popup.locator('#item-menu-move').click();
+      await popup.getByRole('button', { name: folderName }).last().click();
+      await expect(client.itemCard('Menu move')).toHaveCount(0, { timeout: Timeouts.MEDIUM });
+    });
+
+    await test.step('move the other item by dragging it onto the folder', async () => {
+      await client.itemCard('Drag move').dragTo(popup.locator('[role="listbox"] button', { hasText: folderName }));
+      await expect(client.itemCard('Drag move')).toHaveCount(0, { timeout: Timeouts.MEDIUM });
+    });
+
+    await test.step('the folder holds both items', async () => {
+      await popup.locator('[role="listbox"] button', { hasText: folderName }).click();
+      await expect(popup).toHaveURL(/\/items\/folder\//);
+      await expect(client.itemCard('Menu move')).toBeVisible();
+      await expect(client.itemCard('Drag move')).toBeVisible();
     });
   });
 });
