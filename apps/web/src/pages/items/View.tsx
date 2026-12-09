@@ -1,5 +1,6 @@
 import { FIELD_SECTIONS, type FieldSection } from '@aliasvault/client/items/FieldSections';
 import { isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { FieldCategories, FieldKey, ItemTypes, TRASH_RETENTION_DEFAULT_DAYS, getFieldValue, type Attachment, type Item, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,7 @@ import AttachmentViewer from '@/components/attachments/AttachmentViewer';
 import RecentEmails from '@/components/email/RecentEmails';
 import FolderIcon from '@/components/folders/FolderIcon';
 import CopyPasteFormRow from '@/components/forms/CopyPasteFormRow';
-import { type DisplayField, getUrlValues, groupDisplayFields, shouldBeFullWidth, splitSectionColumns } from '@/components/items/DisplayField';
+import { type DisplayField, getUrlValues, groupDisplayCustomFields, groupDisplayFields, shouldBeFullWidth, splitSectionColumns } from '@/components/items/DisplayField';
 import FieldBlock from '@/components/items/FieldBlock';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import ItemIcon from '@/components/items/ItemIcon';
@@ -112,7 +113,7 @@ const ItemView: React.FC = () => {
     const crumbs = folderRef ? buildFolderBreadcrumbs(folderRef, allFolders) : [];
     crumbs.push({ displayName: t('items.view.viewItemTitle') });
 
-    setItem(loaded);
+    setItem(prepareItemForDisplay(loaded, t));
     setFolder(itemFolder);
     setBreadcrumbItems(crumbs);
     setTotpCodes(client.items.getTotpCodesForItem(ref));
@@ -134,6 +135,7 @@ const ItemView: React.FC = () => {
   useKeyboardShortcut('gd', () => setShowDeleteModal(true));
 
   const groupedFields = useMemo(() => item ? groupDisplayFields(item) : null, [item]);
+  const customFieldGroups = useMemo(() => item ? groupDisplayCustomFields(item) : [], [item]);
   const urlValues = useMemo(() => item ? getUrlValues(item) : [], [item]);
   const emailAddress = item ? getFieldValue(item, FieldKey.LoginEmail) ?? '' : '';
 
@@ -169,7 +171,6 @@ const ItemView: React.FC = () => {
 
   const aliasFields = groupedFields[FieldCategories.Alias];
   const notesFields = groupedFields[FieldCategories.Notes];
-  const customFields = groupedFields[FieldCategories.Custom];
   const firstName = aliasFields.find(f => f.FieldKey === FieldKey.AliasFirstName)?.Value ?? '';
   const lastName = aliasFields.find(f => f.FieldKey === FieldKey.AliasLastName)?.Value ?? '';
   const passkey = passkeys[0];
@@ -308,11 +309,11 @@ const ItemView: React.FC = () => {
               </Section>
             )}
 
-            {customFields.length > 0 && (
-              <Section>
-                <FieldGrid fields={customFields} item={item} fullWidth={() => true} />
+            {customFieldGroups.map(group => (
+              <Section key={group.key} title={group.title}>
+                <FieldGrid fields={group.fields} item={item} fullWidth={() => true} />
               </Section>
-            )}
+            ))}
           </div>
         </div>
       </PageContent>

@@ -1,6 +1,7 @@
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
+import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
@@ -54,7 +55,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useSaveItem } from '@/hooks/useSaveItem';
 import { VaultPushFailedError } from '@/hooks/useVaultMutate';
 import {
-  addCustomField, createNewItemEdit, type FieldEdit, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
+  addCustomField, addCustomFieldSection, createNewItemEdit, type FieldEdit, getCustomFields, getFieldValue, getFieldValues, hasAliasValues, hasFieldValue,
   isFieldFilledIn, type ItemEdit, itemEditFromItem, itemEditToItem, normalizeFieldValues, removeCustomField, reorderCustomFields, SERVICE_URL_PLACEHOLDER, setFieldValue,
   setFieldValues, setFolder, updateCustomField,
 } from '@/models/ItemEdit';
@@ -112,6 +113,8 @@ const ItemAddEditForm: React.FC = () => {
   const [passkeyMarkedForDeletion, setPasskeyMarkedForDeletion] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
+  const [addingFieldTo, setAddingFieldTo] = useState<string | null>(null);
+  const [renamingSection, setRenamingSection] = useState<string | null>(null);
   const [showAttachments, setShowAttachments] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
@@ -247,7 +250,7 @@ const ItemAddEditForm: React.FC = () => {
         storedItem.current = item;
         setStoredLogo(item.LogoInfo);
         setLogoBytes(item.Logo);
-        let loaded = itemEditFromItem(item, totpCodes, attachments, passkeys);
+        let loaded = itemEditFromItem(prepareItemForDisplay(item, t), totpCodes, attachments, passkeys);
         originalTotpCodeIds.current = loaded.TotpCodes.map(c => c.Id);
         originalAttachmentIds.current = loaded.Attachments.map(a => a.Id);
         setInitiallyVisibleFields(new Set(getSystemFieldsForItemType(loaded.ItemType).filter(f => hasFieldValue(loaded, f.FieldKey)).map(f => f.FieldKey)));
@@ -503,6 +506,25 @@ const ItemAddEditForm: React.FC = () => {
   const customFields = getCustomFields(edit);
   const passkey = editMode ? edit.Passkeys[0] : undefined;
 
+  /**
+   * Add the custom fields (from the "+" menu, like notes and 2FA): a first section, with the add field dialog open so the
+   * user fills it right away and sees where the next field goes.
+   */
+  const addCustomFields = (): void => {
+    const sectionKey = crypto.randomUUID();
+    update(current => addCustomFieldSection(current, t('common.customFields'), sectionKey));
+    setAddingFieldTo(sectionKey);
+  };
+
+  /**
+   * Add a section right after another one (from that section's "+" menu), with the rename dialog open on its default name.
+   */
+  const addSectionAfter = (afterSectionKey: string): void => {
+    const sectionKey = crypto.randomUUID();
+    update(current => addCustomFieldSection(current, t('common.customFields'), sectionKey, afterSectionKey));
+    setRenamingSection(sectionKey);
+  };
+
   const addFieldMenu = (
     <AddFieldMenu
       optionalSystemFields={getMenuOptionalFields(edit.ItemType)}
@@ -510,11 +532,11 @@ const ItemAddEditForm: React.FC = () => {
       show2FA={show2FA}
       showAttachments={showAttachments}
       supportsTotp={supportsTotp}
-      customFieldCount={customFields.length}
+      hasCustomFields={customFields.length > 0}
       onAddSystemField={addOptionalField}
-      onAddCustomField={(label, fieldType) => update(current => addCustomField(current, label, fieldType))}
       onAdd2FA={add2FASection}
       onAddAttachments={addAttachmentsSection}
+      onAddCustomFields={addCustomFields}
     />
   );
 
@@ -831,17 +853,20 @@ const ItemAddEditForm: React.FC = () => {
 
                 {customFields.length > 0 && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                    <Card variant="section">
-                      <SectionTitle>{t('common.customFields')}</SectionTitle>
-                      <DraggableCustomFieldsList
-                        customFields={customFields}
-                        fieldErrors={fieldErrors}
-                        onReorder={reordered => update(current => reorderCustomFields(current, reordered))}
-                        onValueChange={(fieldKey, value) => update(current => ({ ...current, Fields: current.Fields.map(f => f.FieldKey === fieldKey ? { ...f, Value: value } : f) }))}
-                        onFieldUpdate={(fieldKey, label, fieldType) => update(current => updateCustomField(current, fieldKey, label, fieldType))}
-                        onDelete={fieldKey => update(current => removeCustomField(current, fieldKey))}
-                      />
-                    </Card>
+                    <DraggableCustomFieldsList
+                      customFields={customFields}
+                      fieldErrors={fieldErrors}
+                      onReorder={reordered => update(current => reorderCustomFields(current, reordered))}
+                      onValueChange={(fieldKey, value) => update(current => ({ ...current, Fields: current.Fields.map(f => f.FieldKey === fieldKey ? { ...f, Value: value } : f) }))}
+                      onFieldUpdate={(fieldKey, label, fieldType) => update(current => updateCustomField(current, fieldKey, label, fieldType))}
+                      onDelete={fieldKey => update(current => removeCustomField(current, fieldKey))}
+                      onAddToSection={(sectionKey, label, fieldType) => update(current => addCustomField(current, label, fieldType, sectionKey))}
+                      addingTo={addingFieldTo}
+                      onAddingToChange={setAddingFieldTo}
+                      renaming={renamingSection}
+                      onRenamingChange={setRenamingSection}
+                      onSectionAdd={addSectionAfter}
+                    />
                   </div>
                 )}
 
