@@ -612,6 +612,7 @@
   "itemTypes": {
     "addCustomField": "Extra veld toevoegen",
     "addField": "Veld toevoegen",
+    "addSection": "Add Section",
     "alias": {
       "addNew": "Nieuwe alias toevoegen",
       "description": "Een login met een gegenereerde naam en e-mailadres.",
@@ -623,7 +624,10 @@
       "title": "Betaalkaart"
     },
     "deleteCustomField": "Extra veld verwijderen",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Extra veld bewerken",
+    "editSection": "Edit Section",
     "enterFieldName": "Voer de veldnaam in",
     "fieldLabel": "Veldlabel",
     "fieldType": "Type veld",
@@ -659,6 +663,7 @@
       "description": "Belangrijke of geheime tekst, zoals herstelcodes of PIN-codes.",
       "title": "Notitie"
     },
+    "sectionName": "Section Name",
     "typeLabel": "Type item"
   },
   "items": {
