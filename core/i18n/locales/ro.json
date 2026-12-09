@@ -382,9 +382,11 @@
     "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Completează această autentificare doar dacă ai ales-o tu și ai încredere în acest site.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Ești pe cale să completezi datele de autentificare pe {{host}}.",
       "title": "Confirmă completarea automată"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Completare automată 2FA",
     "autofillWithAliasVault": "Completează automat numele de utilizator/parola",
     "cardFill": {
@@ -1337,6 +1339,8 @@
     },
     "hideAppContents": "Ascunde Conținutul Aplicației",
     "hideAppContentsDescription": "Ascunde conținutul aplicației în ecranul de comutare între aplicații.",
+    "identityAutofill": "Identity autofill",
+    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Generator de Identitate",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Setează intervalul de vârstă pentru generarea noilor identități.",
