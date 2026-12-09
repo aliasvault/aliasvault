@@ -11,7 +11,7 @@ export type TotpCode = {
     /** The secret key for the TOTP code */
     SecretKey: string;
 
-    /** The HMAC algorithm used to derive the code: SHA1, SHA256 or SHA512 */
+    /** The algorithm used to derive the code: SHA1, SHA256, SHA512 or STEAM */
     Algorithm: string;
 
     /** The number of digits in the generated code, typically 6 or 8 */
@@ -36,8 +36,14 @@ export const TOTP_DEFAULT_DIGITS = 6;
 /** The time step RFC 6238 assumes when an otpauth:// URI omits the `period` parameter. */
 export const TOTP_DEFAULT_PERIOD = 30;
 
-/** The HMAC algorithms the TOTP generators implement. Anything else falls back to {@link TOTP_DEFAULT_ALGORITHM}. */
-export const TOTP_SUPPORTED_ALGORITHMS = ['SHA1', 'SHA256', 'SHA512'] as const;
+/** The algorithm of a Steam Guard code: HMAC-SHA1 over 30 second steps, written as 5 letters and digits. */
+export const TOTP_ALGORITHM_STEAM = 'STEAM';
+
+/** The code length of a Steam Guard code. */
+export const TOTP_STEAM_DIGITS = 5;
+
+/** The algorithms the TOTP generators implement. Anything else falls back to {@link TOTP_DEFAULT_ALGORITHM}. */
+export const TOTP_SUPPORTED_ALGORITHMS = ['SHA1', 'SHA256', 'SHA512', TOTP_ALGORITHM_STEAM] as const;
 
 /** The code lengths the TOTP generators accept. Anything else falls back to {@link TOTP_DEFAULT_DIGITS}. */
 export const TOTP_SUPPORTED_DIGITS = [6, 7, 8] as const;
@@ -66,6 +72,23 @@ export function normalizeTotpAlgorithm(value: string | null | undefined): string
 export function normalizeTotpDigits(value: string | number | null | undefined): number {
   const parsed = typeof value === 'number' ? value : parseInt(String(value ?? ''), 10);
   return (TOTP_SUPPORTED_DIGITS as readonly number[]).includes(parsed) ? parsed : TOTP_DEFAULT_DIGITS;
+}
+
+/**
+ * Normalizes the three parameters of a TOTP code together. A Steam code always has {@link TOTP_STEAM_DIGITS} and a
+ * {@link TOTP_DEFAULT_PERIOD} second period, whatever the raw values say.
+ *
+ * @param algorithm - Raw algorithm value
+ * @param digits - Raw digits value
+ * @param period - Raw period value
+ * @returns The algorithm, digits and period to store or generate with
+ */
+export function normalizeTotpParameters(algorithm: string | null | undefined, digits: string | number | null | undefined, period: string | number | null | undefined): { Algorithm: string; Digits: number; Period: number } {
+  const normalizedAlgorithm = normalizeTotpAlgorithm(algorithm);
+  if (normalizedAlgorithm === TOTP_ALGORITHM_STEAM) {
+    return { Algorithm: normalizedAlgorithm, Digits: TOTP_STEAM_DIGITS, Period: TOTP_DEFAULT_PERIOD };
+  }
+  return { Algorithm: normalizedAlgorithm, Digits: normalizeTotpDigits(digits), Period: normalizeTotpPeriod(period) };
 }
 
 /**

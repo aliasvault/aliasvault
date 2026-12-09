@@ -4,7 +4,7 @@ package net.aliasvault.app.vaultstore.models
  * A TOTP code stored against an item, including the RFC 6238 parameters it was created with.
  *
  * @property secretKey The Base32-encoded shared secret.
- * @property algorithm The HMAC algorithm used to derive the code: SHA1, SHA256 or SHA512.
+ * @property algorithm The algorithm used to derive the code: SHA1, SHA256, SHA512 or STEAM.
  * @property digits The number of digits in the generated code, typically 6 or 8.
  * @property period The time step in seconds a code stays valid for, typically 30 or 60.
  */

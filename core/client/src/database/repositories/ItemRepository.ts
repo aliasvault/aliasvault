@@ -1,4 +1,4 @@
-import { FieldKey, ItemTypes, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, isItemType, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, LogoKinds, MAX_FIELD_HISTORY_RECORDS, getSystemField, isItemType, itemTypeSupportsPasskeys, itemTypeSupportsTotp, normalizeTotpParameters } from '@aliasvault/models/vault';
 
 import { getFolderPath } from '../../items/FolderUtils';
 import { mergeItems, planMerge, type MergeAttachment, type MergeChoices, type MergePasskey, type MergeResult, type MergeSide, type MergeTotpCode } from '../../items/ItemMerge';
@@ -1340,13 +1340,14 @@ export class ItemRepository extends BaseRepository {
    */
   private *insertTotpCodes(itemId: string, totpCodes: TotpCode[], manifestId: string, currentDateTime: string): DbOp<void> {
     for (const totpCode of totpCodes) {
+      const parameters = normalizeTotpParameters(totpCode.Algorithm, totpCode.Digits, totpCode.Period);
       yield* this.execute(TotpCodeQueries.INSERT, [
         totpCode.Id || this.generateId(),
         totpCode.Name,
         totpCode.SecretKey,
-        normalizeTotpAlgorithm(totpCode.Algorithm),
-        normalizeTotpDigits(totpCode.Digits),
-        normalizeTotpPeriod(totpCode.Period),
+        parameters.Algorithm,
+        parameters.Digits,
+        parameters.Period,
         itemId,
         manifestId,
         currentDateTime,
@@ -1381,9 +1382,7 @@ export class ItemRepository extends BaseRepository {
       } else if (wasOriginal) {
         // Only update if values actually changed
         const existing = existingByIdMap.get(totpCode.Id);
-        const algorithm = normalizeTotpAlgorithm(totpCode.Algorithm);
-        const digits = normalizeTotpDigits(totpCode.Digits);
-        const period = normalizeTotpPeriod(totpCode.Period);
+        const { Algorithm: algorithm, Digits: digits, Period: period } = normalizeTotpParameters(totpCode.Algorithm, totpCode.Digits, totpCode.Period);
         const changed = existing && (existing.Name !== totpCode.Name || existing.SecretKey !== totpCode.SecretKey ||
           existing.Algorithm !== algorithm || existing.Digits !== digits || existing.Period !== period);
 
@@ -1391,13 +1390,14 @@ export class ItemRepository extends BaseRepository {
           yield* this.execute(TotpCodeQueries.UPDATE, [totpCode.Name, totpCode.SecretKey, algorithm, digits, period, currentDateTime, totpCode.Id, manifestId]);
         }
       } else {
+        const parameters = normalizeTotpParameters(totpCode.Algorithm, totpCode.Digits, totpCode.Period);
         yield* this.execute(TotpCodeQueries.INSERT, [
           totpCode.Id || this.generateId(),
           totpCode.Name,
           totpCode.SecretKey,
-          normalizeTotpAlgorithm(totpCode.Algorithm),
-          normalizeTotpDigits(totpCode.Digits),
-          normalizeTotpPeriod(totpCode.Period),
+          parameters.Algorithm,
+          parameters.Digits,
+          parameters.Period,
           itemId,
           manifestId,
           currentDateTime,

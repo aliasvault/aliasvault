@@ -73,6 +73,23 @@ fn secret_tolerates_case_spaces_dashes_and_padding() {
 }
 
 #[test]
+fn matches_steam_guard_codes() {
+    // Expected codes from node-steam-totp 2.1.2, at fixed Unix times in seconds.
+    assert_eq!(generate_totp_code(SEED_SHA1, 59, "STEAM", 5, 30).as_deref(), Some("PV9M4"));
+    assert_eq!(generate_totp_code(SEED_SHA1, 1111111109, "STEAM", 5, 30).as_deref(), Some("PY4YB"));
+    assert_eq!(generate_totp_code(SEED_SHA1, 1234567890, "STEAM", 5, 30).as_deref(), Some("VHHQY"));
+    assert_eq!(generate_totp_code(SEED_SHA1, 2000000000, "STEAM", 5, 30).as_deref(), Some("9N776"));
+    assert_eq!(generate_totp_code("JBSWY3DPEHPK3PXP", 1700000000, "steam", 5, 30).as_deref(), Some("2KM2P"));
+}
+
+#[test]
+fn steam_code_ignores_digits_and_period() {
+    let expected = generate_totp_code(SEED_SHA1, 59, "STEAM", 5, 30);
+    assert_eq!(generate_totp_code(SEED_SHA1, 59, "STEAM", 6, 60), expected);
+    assert_eq!(generate_totp_code(SEED_SHA1, 59, "STEAM", 0, 0), expected);
+}
+
+#[test]
 fn rejects_unusable_input() {
     assert_eq!(generate_totp_code("not base32!", 59, "SHA1", 6, 30), None);
     assert_eq!(generate_totp_code("", 59, "SHA1", 6, 30), None);

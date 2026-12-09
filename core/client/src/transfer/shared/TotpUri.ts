@@ -1,4 +1,4 @@
-import { normalizeTotpAlgorithm, normalizeTotpDigits, normalizeTotpPeriod } from '@aliasvault/models/vault';
+import { normalizeTotpParameters, TOTP_ALGORITHM_STEAM, TOTP_DEFAULT_ALGORITHM } from '@aliasvault/models/vault';
 
 import type { TotpCodeEntity } from './VaultEntities';
 
@@ -19,8 +19,13 @@ export function formatTotpUri(totpCode: Pick<TotpCodeEntity, 'Name' | 'SecretKey
   if (issuer.length > 0) {
     params.set('issuer', issuer);
   }
-  params.set('algorithm', normalizeTotpAlgorithm(totpCode.Algorithm));
-  params.set('digits', String(normalizeTotpDigits(totpCode.Digits)));
-  params.set('period', String(normalizeTotpPeriod(totpCode.Period)));
+  const parameters = normalizeTotpParameters(totpCode.Algorithm, totpCode.Digits, totpCode.Period);
+  const isSteam = parameters.Algorithm === TOTP_ALGORITHM_STEAM;
+  params.set('algorithm', isSteam ? TOTP_DEFAULT_ALGORITHM : parameters.Algorithm);
+  params.set('digits', String(parameters.Digits));
+  params.set('period', String(parameters.Period));
+  if (isSteam) {
+    params.set('encoder', 'steam');
+  }
   return `otpauth://totp/${encodeURIComponent(label)}?${params.toString()}`;
 }
