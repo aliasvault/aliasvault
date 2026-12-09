@@ -105,6 +105,36 @@ describe('LoginFormDetector English tests', () => {
     testField(FormField.BirthYear, 'YearDropdown', htmlFile);
   });
 
+  describe('English registration form 9 detection (Steam, "account name" is the username)', () => {
+    const htmlFile = 'en-registration-form9.html';
+
+    testField(FormField.Username, 'accountname', htmlFile);
+    testField(FormField.Password, 'password', htmlFile);
+    testField(FormField.PasswordConfirm, 'reenter_password', htmlFile);
+
+    it('should not detect the account name as a first name field', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(new LoginFormDetector(document, document.getElementById('accountname')!).getForm()?.firstNameField).toBeNull();
+    });
+
+    it('should claim the account name field as a login field of its own', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById('accountname')!)).toEqual([DetectedFieldType.Login]);
+    });
+  });
+
+  describe('English login form 10 detection (Steam, "Sign in with account name")', () => {
+    const htmlFile = 'en-login-form10.html';
+
+    testField(FormField.Username, '«R6mp3dbaa»', htmlFile);
+    testField(FormField.Password, '«R6mp3dbaaH1»', htmlFile);
+
+    it('should claim the account name field as a login field of its own', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.getElementById('«R6mp3dbaa»')!)).toEqual([DetectedFieldType.Login]);
+    });
+  });
+
   describe('French login form 1 detection (France Tax Authority)', () => {
     const htmlFile = 'fr-login-form1.html';
 

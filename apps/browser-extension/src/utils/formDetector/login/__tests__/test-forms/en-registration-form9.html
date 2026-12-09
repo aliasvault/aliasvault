@@ -1,0 +1,56 @@
+<div id="account_form_box">
+    <div class="join_form">
+        <div class="section_title">
+            Create Your Account
+        </div>
+        <div class="form_row row_flex account_name_row">
+            <div class="form_area">
+                <label for="accountname">Steam Account Name</label>
+                <input type="text" maxlength="64" name="accountname" id="accountname" onchange="CheckAccountNameAvailability();" autocomplete="off">
+            </div>
+            <div class="form_notes accountname_notes">
+                <div id="accountname_availability" class="password_tag warning" style="background: rgb(160, 56, 43);">Not Available</div>
+            </div>
+            <div id="form_row_choose_suggested_name" class="suggested_accountnames" style="display: block;">
+                <div class="form_area">
+                    <label for="choose_accountname">Suggestions</label><br>
+                    <select id="choose_accountname" name="choose_accountname" size="3" onchange="UpdateAccountName( this.value );">
+                        <option id="suggested_name_1" value="johndoe48">johndoe48</option>
+                        <option id="suggested_name_2" value="johndoe49">johndoe49</option>
+                        <option id="suggested_name_3" value="johndoe51">johndoe51</option>
+                    </select>
+                </div>
+                <div style="clear: inline-start;"></div>
+            </div>
+        </div>
+        <div class="form_row row_flex">
+            <div class="form_area">
+                <label for="password">Choose Password</label>
+                <input type="password" maxlength="64" name="password" id="password" onkeyup="CheckPasswordStrength()" autocomplete="off">
+            </div>
+            <div class="form_notes">
+                <div id="password_tag" style="display: none" class="password_tag"></div>
+            </div>
+            <div style="clear: inline-start;"></div>
+        </div>
+        <div class="form_row flex_row_align_end row_flex">
+            <div class="form_area">
+                <label class="reenter_row" for="reenter_password">Confirm Password</label>
+                <input type="password" maxlength="64" name="reenter_password" id="reenter_password" onkeyup="ReenterPasswordChange()" autocomplete="off">
+            </div>
+            <div class="form_notes">
+                <div id="reenter_tag" style="display: none" class="password_tag">&nbsp;</div>
+            </div>
+            <div style="clear: inline-start;"></div>
+        </div>
+
+        <div class="form_row">
+            <div id="priv_and_sub">
+                <button type="submit" form="create_account" id="createAccountButton" class="joinsteam_button btn_blue_steamui btn_medium">
+                    <span>Done</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -115,7 +115,7 @@ export const identity: IdentityFormWords = {
 
   exclusions: ['kortingscode', 'cadeaubon', 'cadeaukaart'],
 
-  usernameExclusions: ['gebruikersnaam'],
+  usernameExclusions: ['gebruikersnaam', 'accountnaam'],
 
   emailExclusions: [],
 

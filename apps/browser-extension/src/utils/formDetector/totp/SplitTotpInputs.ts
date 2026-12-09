@@ -7,6 +7,9 @@ const SPLIT_BOX_TYPES = new Set(['text', 'tel', 'number', 'password']);
 /** Most boxes a split code group can have (TOTP codes are 6 to 8 digits). */
 const MAX_SPLIT_BOXES = 8;
 
+/** Fewest boxes of a split code group found by its size alone: a Steam Guard code has 5 characters, 4 boxes are mostly a PIN. */
+const MIN_SPLIT_CODE_BOXES = 5;
+
 /**
  * Whether an input is a visible single-character box, as used by split TOTP forms.
  */
@@ -40,6 +43,29 @@ export function findSplitTotpInputs(input: HTMLInputElement, codeLength: number)
     }
     if (boxes.length > codeLength) {
       return null;
+    }
+    ancestor = ancestor.parentElement;
+  }
+
+  return null;
+}
+
+/**
+ * The element that holds the split code group of the input, when that group has 5 to 8 boxes; else null.
+ */
+export function findSplitCodeGroup(input: HTMLInputElement): HTMLElement | null {
+  if (!isSplitTotpBox(input)) {
+    return null;
+  }
+
+  let ancestor = input.parentElement;
+  for (let depth = 0; ancestor && depth < MAX_ANCESTOR_DEPTH; depth++) {
+    const boxCount = Array.from(ancestor.querySelectorAll<HTMLInputElement>('input')).filter(isSplitTotpBox).length;
+    if (boxCount > MAX_SPLIT_BOXES) {
+      return null;
+    }
+    if (boxCount >= MIN_SPLIT_CODE_BOXES) {
+      return ancestor;
     }
     ancestor = ancestor.parentElement;
   }
