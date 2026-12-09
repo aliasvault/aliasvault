@@ -42,6 +42,7 @@ import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
+import { DropdownMenu } from '@/components/common/DropdownMenu';
 import { ListMenu, type ListMenuAction } from '@/components/common/ListMenu';
 import { SELECTION_BAR_SPACE } from '@/components/common/SelectionBar';
 import { DeleteFolderModal } from '@/components/folders/DeleteFolderModal';
@@ -612,31 +613,6 @@ export default function FolderViewScreen(): React.ReactNode {
       lineHeight: 22,
     },
     // Filter menu styles
-    filterMenuOverlay: {
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      elevation: 8,
-      left: 14,
-      overflow: 'hidden',
-      position: 'absolute',
-      right: 14,
-      shadowColor: colors.black,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      top: menuTopOffset,
-      zIndex: 1001,
-    },
-    filterMenuBackdrop: {
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-      zIndex: 1000,
-    },
     filterMenuItem: {
       paddingHorizontal: 16,
       paddingVertical: 12,
@@ -719,7 +695,7 @@ export default function FolderViewScreen(): React.ReactNode {
       color: colors.textMuted,
       fontSize: 14,
     },
-  }), [colors, paddingTop, paddingBottom, menuTopOffset]);
+  }), [colors, paddingTop, paddingBottom]);
 
   /**
    * Apply a sort order and save it to the vault settings.
@@ -740,106 +716,97 @@ export default function FolderViewScreen(): React.ReactNode {
     }
 
     return (
-      <>
-        {/* Backdrop to close menu when tapping outside */}
+      <DropdownMenu onClose={() => setShowFilterMenu(false)} top={menuTopOffset}>
+        {/* All items filter */}
         <TouchableOpacity
-          style={styles.filterMenuBackdrop}
-          activeOpacity={1}
-          onPress={() => setShowFilterMenu(false)}
-        />
-        {/* Menu content */}
-        <ThemedView style={styles.filterMenuOverlay}>
-          {/* All items filter */}
+          style={[
+            styles.filterMenuItem,
+            filterType === ItemFilter.All && styles.filterMenuItemActive
+          ]}
+          onPress={() => {
+            setFilterType(ItemFilter.All);
+            setShowFilterMenu(false);
+          }}
+        >
+          <ThemedText style={[
+            styles.filterMenuItemText,
+            filterType === ItemFilter.All && styles.filterMenuItemTextActive
+          ]}>
+            {t('items.title')}
+          </ThemedText>
+        </TouchableOpacity>
+
+        <ThemedView style={styles.filterMenuSeparator} />
+
+        {/* Item type filters */}
+        {ITEM_TYPES.map((option) => (
           <TouchableOpacity
+            key={option.type}
             style={[
               styles.filterMenuItem,
-              filterType === ItemFilter.All && styles.filterMenuItemActive
+              styles.filterMenuItemWithIcon,
+              filterType === option.type && styles.filterMenuItemActive
             ]}
             onPress={() => {
-              setFilterType(ItemFilter.All);
+              setFilterType(option.type);
               setShowFilterMenu(false);
             }}
           >
+            <UiIcon
+              name={option.icon}
+              size={18}
+              color={filterType === option.type ? colors.primary : colors.textMuted}
+              style={styles.filterMenuItemIcon}
+            />
             <ThemedText style={[
               styles.filterMenuItemText,
-              filterType === ItemFilter.All && styles.filterMenuItemTextActive
+              filterType === option.type && styles.filterMenuItemTextActive
             ]}>
-              {t('items.title')}
+              {t(option.titleKey)}
             </ThemedText>
           </TouchableOpacity>
+        ))}
 
-          <ThemedView style={styles.filterMenuSeparator} />
+        <ThemedView style={styles.filterMenuSeparator} />
 
-          {/* Item type filters */}
-          {ITEM_TYPES.map((option) => (
-            <TouchableOpacity
-              key={option.type}
-              style={[
-                styles.filterMenuItem,
-                styles.filterMenuItemWithIcon,
-                filterType === option.type && styles.filterMenuItemActive
-              ]}
-              onPress={() => {
-                setFilterType(option.type);
-                setShowFilterMenu(false);
-              }}
-            >
-              <UiIcon
-                name={option.icon}
-                size={18}
-                color={filterType === option.type ? colors.primary : colors.textMuted}
-                style={styles.filterMenuItemIcon}
-              />
-              <ThemedText style={[
-                styles.filterMenuItemText,
-                filterType === option.type && styles.filterMenuItemTextActive
-              ]}>
-                {t(option.titleKey)}
-              </ThemedText>
-            </TouchableOpacity>
-          ))}
+        {/* Passkeys filter */}
+        <TouchableOpacity
+          style={[
+            styles.filterMenuItem,
+            filterType === ItemFilter.Passkeys && styles.filterMenuItemActive
+          ]}
+          onPress={() => {
+            setFilterType(ItemFilter.Passkeys);
+            setShowFilterMenu(false);
+          }}
+        >
+          <ThemedText style={[
+            styles.filterMenuItemText,
+            filterType === ItemFilter.Passkeys && styles.filterMenuItemTextActive
+          ]}>
+            {t('common.passkeys')}
+          </ThemedText>
+        </TouchableOpacity>
 
-          <ThemedView style={styles.filterMenuSeparator} />
-
-          {/* Passkeys filter */}
-          <TouchableOpacity
-            style={[
-              styles.filterMenuItem,
-              filterType === ItemFilter.Passkeys && styles.filterMenuItemActive
-            ]}
-            onPress={() => {
-              setFilterType(ItemFilter.Passkeys);
-              setShowFilterMenu(false);
-            }}
-          >
-            <ThemedText style={[
-              styles.filterMenuItemText,
-              filterType === ItemFilter.Passkeys && styles.filterMenuItemTextActive
-            ]}>
-              {t('common.passkeys')}
-            </ThemedText>
-          </TouchableOpacity>
-
-          {/* Attachments filter */}
-          <TouchableOpacity
-            style={[
-              styles.filterMenuItem,
-              filterType === ItemFilter.Attachments && styles.filterMenuItemActive
-            ]}
-            onPress={() => {
-              setFilterType(ItemFilter.Attachments);
-              setShowFilterMenu(false);
-            }}
-          >
-            <ThemedText style={[
-              styles.filterMenuItemText,
-              filterType === ItemFilter.Attachments && styles.filterMenuItemTextActive
-            ]}>
-              {t('common.attachments')}
-            </ThemedText>
-          </TouchableOpacity>
-        </ThemedView>
-      </>
+        {/* Attachments filter */}
+        <TouchableOpacity
+          style={[
+            styles.filterMenuItem,
+            filterType === ItemFilter.Attachments && styles.filterMenuItemActive
+          ]}
+          onPress={() => {
+            setFilterType(ItemFilter.Attachments);
+            setShowFilterMenu(false);
+          }}
+        >
+          <ThemedText style={[
+            styles.filterMenuItemText,
+            filterType === ItemFilter.Attachments && styles.filterMenuItemTextActive
+          ]}>
+            {t('common.attachments')}
+          </ThemedText>
+        </TouchableOpacity>
+      </DropdownMenu>
     );
   };
 

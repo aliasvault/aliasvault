@@ -8,6 +8,9 @@ import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
 /** Extra list padding at the bottom so the floating bar never covers the last rows. */
 export const SELECTION_BAR_SPACE = 64;
 
+/** Cap on system font scaling for the bar's text, so a large font size cannot push "Select all" out of the bar. */
+const MAX_FONT_SCALE = 1.5;
+
 type SelectionBarProps = {
   count: number;
   visibleCount: number;
@@ -56,6 +59,7 @@ export function SelectionBar({ count, visibleCount, onSelectAll, onClose, childr
     },
     count: {
       color: colors.text,
+      flexShrink: 1,
       fontSize: 15,
       fontVariant: ['tabular-nums'],
       fontWeight: '600',
@@ -95,10 +99,10 @@ export function SelectionBar({ count, visibleCount, onSelectAll, onClose, childr
       <TouchableOpacity style={styles.iconButton} onPress={onClose} accessibilityLabel={t('common.close')} testID="selection-close">
         <MaterialIcons name="close" size={22} color={colors.textMuted} />
       </TouchableOpacity>
-      <Text style={styles.count} accessibilityLiveRegion="polite">{t('common.selection.count', { count })}</Text>
+      <Text style={styles.count} numberOfLines={2} maxFontSizeMultiplier={MAX_FONT_SCALE} accessibilityLiveRegion="polite">{t('common.selection.count', { count })}</Text>
       <View style={styles.divider} />
       <TouchableOpacity style={[styles.selectAll, allSelected && { opacity: 0.4 }]} onPress={onSelectAll} disabled={allSelected} testID="selection-select-all">
-        <Text style={styles.selectAllText} numberOfLines={1}>{t('common.selection.selectAll')}</Text>
+        <Text style={styles.selectAllText} numberOfLines={2} maxFontSizeMultiplier={MAX_FONT_SCALE}>{t('common.selection.selectAll')}</Text>
       </TouchableOpacity>
       <View style={styles.spacer} />
       {children}

@@ -7,11 +7,10 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { sanitizeServiceUrl } from '@/utils/UrlUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
+import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 
 /**
@@ -33,7 +32,6 @@ import { RobustPressable } from '@/components/ui/RobustPressable';
 export default function AutofillOpenAppScreen(): React.ReactNode {
   const router = useRouter();
   const colors = useColors();
-  const headerInset = useHeaderInset();
   const { t } = useTranslation();
   const { itemUrl } = useLocalSearchParams<{ itemUrl?: string }>();
 
@@ -123,9 +121,7 @@ export default function AutofillOpenAppScreen(): React.ReactNode {
       fontWeight: '600',
     },
     content: {
-      alignItems: 'stretch',
-      flex: 1,
-      paddingTop: headerInset + 24,
+      paddingTop: 8,
     },
     introText: {
       color: colors.textMuted,
@@ -162,7 +158,7 @@ export default function AutofillOpenAppScreen(): React.ReactNode {
 
   return (
     <ThemedContainer>
-      <ThemedView style={styles.content}>
+      <ThemedScrollView contentContainerStyle={styles.content}>
         <ThemedText style={styles.introText}>
           {t('items.autofillOpenApp.description')}
         </ThemedText>
@@ -221,7 +217,7 @@ export default function AutofillOpenAppScreen(): React.ReactNode {
             <MaterialIcons name="chevron-right" size={24} color={colors.textMuted} />
           </View>
         </RobustPressable>
-      </ThemedView>
+      </ThemedScrollView>
     </ThemedContainer>
   );
 }
