@@ -4,6 +4,8 @@
  * These tests verify credential creation functionality after login.
  * They require an API server to be running at localhost:5100.
  */
+import type { Locator } from '@playwright/test';
+
 import { test, expect, TestClient } from '../fixtures';
 import { ButtonSelectors } from '../fixtures/selectors';
 
@@ -78,6 +80,164 @@ test.describe.serial('20. Create Credential', () => {
       await popup.locator(ButtonSelectors.SAVE).click();
       await expect(popup.getByText('https://two.example')).toBeVisible();
       await expect(popup.getByText('https://one.example')).toHaveCount(0);
+    });
+  });
+
+  test('20.5 should group custom fields under sections', async () => {
+    const { popup } = client;
+    const bankSectionDetails = popup.getByRole('heading', { name: 'Bank details', exact: true }).locator('..');
+
+    /**
+     * The title of a section card on the edit form, which is also its drag handle.
+     */
+    const sectionTitle = (name: string): Locator => popup.locator('[data-section-id]').filter({ hasText: new RegExp(`^${name.replace(/[()]/g, '\\$&')}$`) });
+
+    /**
+     * The card of a section on the edit form.
+     */
+    const sectionCard = (name: string): Locator => popup.locator('[data-drag-block]').filter({ has: sectionTitle(name) });
+
+    /**
+     * Name the new field in the open dialog and confirm.
+     */
+    const nameField = async (name: string): Promise<void> => {
+      await popup.keyboard.type(name);
+      await popup.getByRole('button', { name: 'Add', exact: true }).click();
+    };
+
+    /**
+     * Add a field to a section with "Add Custom Field" in the "+" menu in its title.
+     */
+    const addField = async (section: string, name: string): Promise<void> => {
+      await sectionCard(section).getByTitle('Add Field').click();
+      await popup.getByRole('menuitem', { name: 'Add Custom Field', exact: true }).click();
+      await nameField(name);
+    };
+
+    /**
+     * Add a section after another with "Add Section" in its "+" menu; the rename dialog opens on its default name, selected.
+     */
+    const addSectionAfter = async (section: string): Promise<void> => {
+      await sectionCard(section).getByTitle('Add Field').click();
+      await popup.getByRole('menuitem', { name: 'Add Section', exact: true }).click();
+    };
+
+    /**
+     * Rename a section with the pencil in its title.
+     */
+    const renameSection = async (from: string, to: string): Promise<void> => {
+      await sectionCard(from).getByTitle('Edit Section').click();
+      await popup.keyboard.press('ControlOrMeta+a');
+      await popup.keyboard.type(to);
+      await popup.keyboard.press('Enter');
+      await expect(sectionTitle(to)).toBeVisible();
+    };
+
+    /**
+     * Drag a field label or section title to a point given by a target's box, measured once the drag has started.
+     */
+    const drag = async (handle: Locator, target: Locator, at: (box: { x: number; y: number; width: number; height: number }) => { x: number; y: number }): Promise<void> => {
+      const from = (await handle.boundingBox())!;
+      await popup.mouse.move(from.x + 20, from.y + from.height / 2);
+      await popup.mouse.down();
+      await popup.mouse.move(from.x + 20, from.y + from.height / 2 + 12, { steps: 3 });
+      const point = at((await target.boundingBox())!);
+      await popup.mouse.move(point.x, point.y, { steps: 10 });
+      await popup.mouse.up();
+    };
+
+    await client.goToVault().then((c) => c.clickCredential(testCredentialName)).then((c) => c.openEditForm());
+
+    await test.step('add a first section, fill it and add a second one', async () => {
+      // "Custom Fields" in the "+" menu of the form adds a first section, and opens the dialog for its first field.
+      await popup.locator('#add-field-menu').click();
+      await popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Custom Fields', exact: true }).click();
+      await nameField('Account number');
+      await expect(sectionCard('Custom Fields').getByLabel('Account number')).toBeVisible();
+      await popup.getByLabel('Account number').fill('12345');
+
+      // From then on the form's "+" menu no longer offers custom fields, like attachments; picking Attachments closes the menu.
+      await popup.locator('#add-field-menu').click();
+      await expect(popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Custom Fields', exact: true })).toHaveCount(0);
+      await popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Attachments', exact: true }).click();
+
+      // A further section comes from the "+" menu of a section, opens the rename dialog on its numbered default name, and stays empty.
+      await addSectionAfter('Custom Fields');
+      await popup.keyboard.type('Bank details');
+      await popup.keyboard.press('Enter');
+      await expect(sectionTitle('Bank details')).toBeVisible();
+      await addField('Bank details', 'IBAN');
+      await popup.getByLabel('IBAN').fill('NL00BANK0123456789');
+    });
+
+    await test.step('the details page shows the section with only its own field', async () => {
+      await popup.locator(ButtonSelectors.SAVE).click();
+      await expect(bankSectionDetails).toContainText('IBAN');
+      await expect(bankSectionDetails).not.toContainText('Account number');
+      await expect(popup.getByLabel('Account number')).toHaveValue('12345');
+    });
+
+    await test.step('a field dragged into another section joins it', async () => {
+      // Tall enough that the drop spot is not near the bottom edge, where dnd-kit scrolls the page under the pointer.
+      await popup.setViewportSize({ width: 1280, height: 1200 });
+      await client.openEditForm();
+      await expect(sectionTitle('Bank details')).toBeVisible();
+      // Dropped just below the middle of the section title, so it becomes the first field of the section.
+      await drag(popup.locator('[aria-roledescription="draggable"]', { hasText: 'Account number' }), sectionTitle('Bank details'), box => ({ x: box.x + 20, y: box.y + box.height / 2 + 4 }));
+      await expect(sectionCard('Bank details').getByLabel('Account number')).toHaveValue('12345');
+      // dnd-kit swallows clicks for 50 ms after a drop.
+      await popup.waitForTimeout(100);
+      await popup.locator(ButtonSelectors.SAVE).click();
+      await expect(bankSectionDetails).toContainText('Account number');
+      await expect(bankSectionDetails).toContainText('IBAN');
+    });
+
+    await test.step('the section left empty by the move was kept on save, and is deleted without asking', async () => {
+      await client.openEditForm();
+      await expect(sectionTitle('Bank details')).toBeVisible();
+      await expect(sectionTitle('Custom Fields')).toBeVisible();
+      await sectionCard('Custom Fields').getByTitle('Delete', { exact: true }).click();
+      await expect(sectionTitle('Custom Fields')).toHaveCount(0);
+    });
+
+    await test.step('a section dragged above another one takes its fields along', async () => {
+      // "Custom Fields" is free again, since its section was deleted; cancelling the rename dialog keeps that name.
+      await addSectionAfter('Bank details');
+      const renameDialog = popup.locator('div').filter({ hasText: 'Edit Section' }).filter({ has: popup.getByRole('button', { name: 'Cancel' }) }).last();
+      await renameDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await renameSection('Custom Fields', 'Other');
+      await addField('Other', 'PIN');
+      await addField('Other', 'PUK');
+      await expect(sectionCard('Other').getByLabel('PUK')).toBeVisible();
+      await popup.getByLabel('PIN').fill('0000');
+
+      await drag(sectionTitle('Other'), sectionTitle('Bank details'), box => ({ x: box.x + 20, y: box.y - 10 }));
+      await expect(popup.getByLabel('PIN')).toHaveValue('0000');
+      await expect.poll(async () => (await popup.getByLabel('PIN').boundingBox())!.y < (await sectionTitle('Bank details').boundingBox())!.y).toBe(true);
+
+      // dnd-kit swallows clicks for 50 ms after a drop.
+      await popup.waitForTimeout(100);
+      await popup.locator(ButtonSelectors.SAVE).click();
+      const otherSectionDetails = popup.getByRole('heading', { name: 'Other', exact: true }).locator('..');
+      await expect(otherSectionDetails).toContainText('PIN');
+      await expect(otherSectionDetails).not.toContainText('IBAN');
+      expect((await otherSectionDetails.boundingBox())!.y).toBeLessThan((await bankSectionDetails.boundingBox())!.y);
+    });
+
+    await test.step('deleting a section with fields asks first, then deletes its fields too', async () => {
+      await client.openEditForm();
+      await sectionCard('Bank details').getByTitle('Delete', { exact: true }).click();
+      // The confirm dialog: the innermost element that holds both its title and its buttons.
+      const dialog = popup.locator('div').filter({ hasText: 'Delete section "Bank details"?' }).filter({ has: popup.getByRole('button', { name: 'Cancel' }) }).last();
+      await expect(dialog).toContainText('All fields in this section will also be deleted.');
+      await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(sectionTitle('Bank details')).toHaveCount(0);
+      await expect(popup.getByLabel('IBAN')).toHaveCount(0);
+      await expect(popup.getByLabel('Account number')).toHaveCount(0);
+      await expect(popup.getByLabel('PIN')).toHaveValue('0000');
+      await popup.locator(ButtonSelectors.SAVE).click();
+      await expect(popup.getByRole('heading', { name: 'Other', exact: true })).toBeVisible();
+      await expect(popup.getByText('IBAN', { exact: true })).toHaveCount(0);
     });
   });
 });
