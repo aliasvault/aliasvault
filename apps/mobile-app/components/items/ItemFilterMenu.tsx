@@ -1,13 +1,13 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useTranslation } from 'react-i18next';
-import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { ItemFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_TYPES } from '@aliasvault/client/items/ItemTypeRegistry';
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { DropdownMenu } from '@/components/common/DropdownMenu';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -51,41 +51,12 @@ export function ItemFilterMenu({
 }: ItemFilterMenuProps): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
-  const insets = useSafeAreaInsets();
 
   if (!visible) {
     return null;
   }
 
-  const defaultTopOffset = Platform.OS === 'ios' ? insets.top + 112 : 8;
-  const resolvedTopOffset = topOffset ?? defaultTopOffset;
-
   const styles = StyleSheet.create({
-    overlay: {
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      elevation: 8,
-      left: 14,
-      overflow: 'hidden',
-      position: 'absolute',
-      right: 14,
-      shadowColor: colors.black,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.25,
-      shadowRadius: 4,
-      top: resolvedTopOffset,
-      zIndex: 1001,
-    },
-    backdrop: {
-      bottom: 0,
-      left: 0,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-      zIndex: 1000,
-    },
     item: {
       paddingHorizontal: 16,
       paddingVertical: 12,
@@ -161,103 +132,100 @@ export function ItemFilterMenu({
   const isRecentlyDeletedActive = activeFilter === 'deleted';
 
   return (
-    <>
-      <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
-      <ThemedView style={styles.overlay}>
-        {/* All items + show folders toggle */}
-        <View style={[styles.item, styles.itemWithToggle, isActive(ItemFilter.All) && styles.itemActive]}>
-          <TouchableOpacity style={styles.itemLabel} onPress={() => handlePickFilter(ItemFilter.All)}>
-            <ThemedText style={[styles.itemText, isActive(ItemFilter.All) && styles.itemTextActive]}>
-              {t('items.title')}
-            </ThemedText>
+    <DropdownMenu onClose={onClose} top={topOffset}>
+      {/* All items + show folders toggle */}
+      <View style={[styles.item, styles.itemWithToggle, isActive(ItemFilter.All) && styles.itemActive]}>
+        <TouchableOpacity style={styles.itemLabel} onPress={() => handlePickFilter(ItemFilter.All)}>
+          <ThemedText style={[styles.itemText, isActive(ItemFilter.All) && styles.itemTextActive]}>
+            {t('items.title')}
+          </ThemedText>
+        </TouchableOpacity>
+        {showFoldersToggle && onToggleShowFolders && (
+          <TouchableOpacity
+            style={styles.toggle}
+            onPress={() => {
+              onToggleShowFolders(!showFolders);
+              onClose();
+            }}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <ThemedText style={styles.toggleHint}>{t('items.filters.showFolders')}</ThemedText>
+            <MaterialIcons
+              name={showFolders ? 'check-box' : 'check-box-outline-blank'}
+              size={20}
+              color={showFolders ? colors.primary : colors.textMuted}
+            />
           </TouchableOpacity>
-          {showFoldersToggle && onToggleShowFolders && (
-            <TouchableOpacity
-              style={styles.toggle}
-              onPress={() => {
-                onToggleShowFolders(!showFolders);
-                onClose();
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            >
-              <ThemedText style={styles.toggleHint}>{t('items.filters.showFolders')}</ThemedText>
-              <MaterialIcons
-                name={showFolders ? 'check-box' : 'check-box-outline-blank'}
-                size={20}
-                color={showFolders ? colors.primary : colors.textMuted}
-              />
-            </TouchableOpacity>
+        )}
+      </View>
+
+      <ThemedView style={styles.separator} />
+
+      {/* Item type filters */}
+      {ITEM_TYPES.map((option) => (
+        <TouchableOpacity
+          key={option.type}
+          style={[styles.item, styles.itemWithIcon, isActive(option.type) && styles.itemActive]}
+          onPress={() => handlePickFilter(option.type)}
+        >
+          <UiIcon
+            name={option.icon}
+            size={18}
+            color={isActive(option.type) ? colors.primary : colors.textMuted}
+            style={styles.icon}
+          />
+          <ThemedText style={[styles.itemText, isActive(option.type) && styles.itemTextActive]}>
+            {t(option.titleKey)}
+          </ThemedText>
+        </TouchableOpacity>
+      ))}
+
+      <ThemedView style={styles.separator} />
+
+      {/* Passkeys / Attachments / TOTP */}
+      <TouchableOpacity
+        style={[styles.item, isActive(ItemFilter.Passkeys) && styles.itemActive]}
+        onPress={() => handlePickFilter(ItemFilter.Passkeys)}
+      >
+        <ThemedText style={[styles.itemText, isActive(ItemFilter.Passkeys) && styles.itemTextActive]}>
+          {t('common.passkeys')}
+        </ThemedText>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.item, isActive(ItemFilter.Attachments) && styles.itemActive]}
+        onPress={() => handlePickFilter(ItemFilter.Attachments)}
+      >
+        <ThemedText style={[styles.itemText, isActive(ItemFilter.Attachments) && styles.itemTextActive]}>
+          {t('common.attachments')}
+        </ThemedText>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.item, isActive(ItemFilter.Totp) && styles.itemActive]}
+        onPress={() => handlePickFilter(ItemFilter.Totp)}
+      >
+        <ThemedText style={[styles.itemText, isActive(ItemFilter.Totp) && styles.itemTextActive]}>
+          {t('items.filters.totp')}
+        </ThemedText>
+      </TouchableOpacity>
+
+      <ThemedView style={styles.separator} />
+
+      {/* Recently deleted */}
+      <TouchableOpacity
+        style={[styles.item, isRecentlyDeletedActive && styles.itemActive]}
+        onPress={handleRecentlyDeleted}
+      >
+        <View style={styles.itemWithBadge}>
+          <ThemedText style={[styles.itemText, isRecentlyDeletedActive && styles.itemTextActive]}>
+            {t('items.recentlyDeleted.title')}
+          </ThemedText>
+          {recentlyDeletedCount > 0 && (
+            <ThemedText style={isRecentlyDeletedActive ? styles.badgeActive : styles.badge}>
+              {recentlyDeletedCount}
+            </ThemedText>
           )}
         </View>
-
-        <ThemedView style={styles.separator} />
-
-        {/* Item type filters */}
-        {ITEM_TYPES.map((option) => (
-          <TouchableOpacity
-            key={option.type}
-            style={[styles.item, styles.itemWithIcon, isActive(option.type) && styles.itemActive]}
-            onPress={() => handlePickFilter(option.type)}
-          >
-            <UiIcon
-              name={option.icon}
-              size={18}
-              color={isActive(option.type) ? colors.primary : colors.textMuted}
-              style={styles.icon}
-            />
-            <ThemedText style={[styles.itemText, isActive(option.type) && styles.itemTextActive]}>
-              {t(option.titleKey)}
-            </ThemedText>
-          </TouchableOpacity>
-        ))}
-
-        <ThemedView style={styles.separator} />
-
-        {/* Passkeys / Attachments / TOTP */}
-        <TouchableOpacity
-          style={[styles.item, isActive(ItemFilter.Passkeys) && styles.itemActive]}
-          onPress={() => handlePickFilter(ItemFilter.Passkeys)}
-        >
-          <ThemedText style={[styles.itemText, isActive(ItemFilter.Passkeys) && styles.itemTextActive]}>
-            {t('common.passkeys')}
-          </ThemedText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.item, isActive(ItemFilter.Attachments) && styles.itemActive]}
-          onPress={() => handlePickFilter(ItemFilter.Attachments)}
-        >
-          <ThemedText style={[styles.itemText, isActive(ItemFilter.Attachments) && styles.itemTextActive]}>
-            {t('common.attachments')}
-          </ThemedText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.item, isActive(ItemFilter.Totp) && styles.itemActive]}
-          onPress={() => handlePickFilter(ItemFilter.Totp)}
-        >
-          <ThemedText style={[styles.itemText, isActive(ItemFilter.Totp) && styles.itemTextActive]}>
-            {t('items.filters.totp')}
-          </ThemedText>
-        </TouchableOpacity>
-
-        <ThemedView style={styles.separator} />
-
-        {/* Recently deleted */}
-        <TouchableOpacity
-          style={[styles.item, isRecentlyDeletedActive && styles.itemActive]}
-          onPress={handleRecentlyDeleted}
-        >
-          <View style={styles.itemWithBadge}>
-            <ThemedText style={[styles.itemText, isRecentlyDeletedActive && styles.itemTextActive]}>
-              {t('items.recentlyDeleted.title')}
-            </ThemedText>
-            {recentlyDeletedCount > 0 && (
-              <ThemedText style={isRecentlyDeletedActive ? styles.badgeActive : styles.badge}>
-                {recentlyDeletedCount}
-              </ThemedText>
-            )}
-          </View>
-        </TouchableOpacity>
-      </ThemedView>
-    </>
+      </TouchableOpacity>
+    </DropdownMenu>
   );
 }
