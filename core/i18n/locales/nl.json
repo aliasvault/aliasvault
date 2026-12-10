@@ -706,6 +706,10 @@
       "message": "Autofill zal nu deze credential tonen de volgende keer dat je de app opent.",
       "title": "Credential gekoppeld"
     },
+    "autofillVisibility": {
+      "hidden": "Verborgen voor autofill",
+      "show": "Toon in autofill"
+    },
     "avoidAmbiguousCharacters": "Onduidelijke tekens vermijden (o, 0, etc.)",
     "avoidAmbiguousChars": "Onduidelijke tekens vermijden",
     "capitalization": "Hoofdlettergebruik",
