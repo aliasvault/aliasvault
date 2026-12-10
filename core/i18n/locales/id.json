@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Aktifkan Pembersihan Papan Klip di Latar Belakang",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Hapus semua situs yang dinonaktifkan",
     "clipboardClear": "Bersihkan Clipboard",
     "clipboardClear10Seconds": "Kosongkan setelah 10 detik",
