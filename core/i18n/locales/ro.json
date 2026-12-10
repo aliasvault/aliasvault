@@ -706,6 +706,10 @@
       "message": "Completarea automată va oferi acum aceste date de autentificare data viitoare când deschizi aplicația.",
       "title": "Date de autentificare asociate"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Evită caracterele ambigue (o, 0, etc.)",
     "avoidAmbiguousChars": "Evită caracterele ambigue",
     "capitalization": "Majusculă",
