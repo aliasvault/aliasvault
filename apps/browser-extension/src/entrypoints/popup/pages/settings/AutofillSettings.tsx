@@ -12,17 +12,27 @@ import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 
+import type { TranslationKey } from '@aliasvault/i18n';
+import type { UiIconName } from '@aliasvault/models/icons';
+
 /**
- * Autofill settings type.
+ * The on/off autofill settings.
  */
-type AutofillSettingsType = {
-  disabledUrls: string[];
-  temporaryDisabledUrls: Record<string, number>;
+type ToggleSettings = {
   isGloballyEnabled: boolean;
   totpAutofillEnabled: boolean;
   cardAutofillEnabled: boolean;
   identityAutofillEnabled: boolean;
+  popupOnFocus: boolean;
   autoCopyTotpOnAutofill: boolean;
+};
+
+/**
+ * Autofill settings type.
+ */
+type AutofillSettingsType = ToggleSettings & {
+  disabledUrls: string[];
+  temporaryDisabledUrls: Record<string, number>;
 }
 
 /**
@@ -32,6 +42,75 @@ type LoginSaveSettingsType = {
   isEnabled: boolean;
   blockedDomains: string[];
 }
+
+/**
+ * The item types the autofill popup can be turned on or off for, in the order they are listed.
+ */
+const AUTOFILL_TYPE_ROWS: { key: keyof ToggleSettings; labelKey: TranslationKey; icon: UiIconName; save: (enabled: boolean) => Promise<void> }[] = [
+  { key: 'isGloballyEnabled', labelKey: 'itemTypes.login.title', icon: 'key', save: LocalPreferencesService.setGlobalAutofillPopupEnabled },
+  { key: 'totpAutofillEnabled', labelKey: 'items.filters.totp', icon: 'clock', save: LocalPreferencesService.setTotpAutofillEnabled },
+  { key: 'cardAutofillEnabled', labelKey: 'itemTypes.creditCard.title', icon: 'credit-card', save: LocalPreferencesService.setCardAutofillEnabled },
+  { key: 'identityAutofillEnabled', labelKey: 'itemTypes.identity.title', icon: 'identification', save: LocalPreferencesService.setIdentityAutofillEnabled },
+];
+
+/**
+ * A site in a {@link SiteList}, with an optional note after it.
+ */
+type SiteListEntry = {
+  site: string;
+  note?: string;
+};
+
+type SiteListProps = {
+  title: string;
+  description: string;
+  entries: SiteListEntry[];
+  clearAllLabel: string;
+  onRemove: (site: string) => void;
+  onClearAll: () => void;
+};
+
+/**
+ * A collapsible list of the sites a feature is turned off on, each with a remove button.
+ */
+const SiteList: React.FC<SiteListProps> = ({ title, description, entries, clearAllLabel, onRemove, onClearAll }) => {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="p-4">
+      <button onClick={() => setIsOpen(!isOpen)} className="flex items-center justify-between w-full text-left">
+        <span className="text-gray-900 dark:text-white">{title} ({entries.length})</span>
+        <Icon name="chevron-down" className={`w-5 h-5 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{description}</p>
+
+      {isOpen && (
+        <div className="mt-3">
+          <ul className="space-y-2">
+            {entries.map(({ site, note }) => (
+              <li key={`${site}-${note ?? ''}`} className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 rounded-md px-3 py-2">
+                <div className="truncate">
+                  <span className="text-sm text-gray-900 dark:text-white">{site}</span>
+                  {note && <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">({note})</span>}
+                </div>
+                <button onClick={() => onRemove(site)} className="text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 ml-2">
+                  {t('common.remove')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button
+            onClick={onClearAll}
+            className="w-full mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-md text-gray-700 dark:text-gray-300 transition-colors text-sm"
+          >
+            {clearAllLabel}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 /**
  * Autofill settings page component.
@@ -48,6 +127,7 @@ const AutofillSettings: React.FC = () => {
     totpAutofillEnabled: true,
     cardAutofillEnabled: true,
     identityAutofillEnabled: true,
+    popupOnFocus: true,
     autoCopyTotpOnAutofill: true
   });
   const [autofillMatchingMode, setAutofillMatchingMode] = useState<AutofillMatchingMode>(AutofillMatchingMode.DEFAULT);
@@ -55,8 +135,6 @@ const AutofillSettings: React.FC = () => {
     isEnabled: false,
     blockedDomains: []
   });
-  const [showDisabledSites, setShowDisabledSites] = useState(false);
-  const [showBlockedDomains, setShowBlockedDomains] = useState(false);
 
   /**
    * Load settings.
@@ -69,6 +147,7 @@ const AutofillSettings: React.FC = () => {
     const totpAutofillEnabled = await LocalPreferencesService.getTotpAutofillEnabled();
     const cardAutofillEnabled = await LocalPreferencesService.getCardAutofillEnabled();
     const identityAutofillEnabled = await LocalPreferencesService.getIdentityAutofillEnabled();
+    const popupOnFocus = await LocalPreferencesService.getAutofillPopupOnFocus();
     const autoCopyTotpOnAutofill = await LocalPreferencesService.getAutoCopyTotpOnAutofill();
 
     // Clean up expired temporary disables
@@ -100,6 +179,7 @@ const AutofillSettings: React.FC = () => {
       totpAutofillEnabled,
       cardAutofillEnabled,
       identityAutofillEnabled,
+      popupOnFocus,
       autoCopyTotpOnAutofill
     });
     setIsLoaded(true);
@@ -125,63 +205,12 @@ const AutofillSettings: React.FC = () => {
   };
 
   /**
-   * Toggle global popup.
+   * Flip an on/off setting and store it.
    */
-  const toggleGlobalPopup = async () : Promise<void> => {
-    const newGloballyEnabled = !settings.isGloballyEnabled;
-
-    await LocalPreferencesService.setGlobalAutofillPopupEnabled(newGloballyEnabled);
-
-    setSettings(prev => ({
-      ...prev,
-      isGloballyEnabled: newGloballyEnabled
-    }));
-  };
-
-  /**
-   * Toggle TOTP autofill.
-   */
-  const toggleTotpAutofill = async () : Promise<void> => {
-    const newTotpAutofillEnabled = !settings.totpAutofillEnabled;
-
-    await LocalPreferencesService.setTotpAutofillEnabled(newTotpAutofillEnabled);
-
-    setSettings(prev => ({
-      ...prev,
-      totpAutofillEnabled: newTotpAutofillEnabled
-    }));
-  };
-
-  /**
-   * Toggle credit card autofill.
-   */
-  const toggleCardAutofill = async () : Promise<void> => {
-    const cardAutofillEnabled = !settings.cardAutofillEnabled;
-    await LocalPreferencesService.setCardAutofillEnabled(cardAutofillEnabled);
-    setSettings(prev => ({ ...prev, cardAutofillEnabled }));
-  };
-
-  /**
-   * Toggle identity autofill.
-   */
-  const toggleIdentityAutofill = async () : Promise<void> => {
-    const identityAutofillEnabled = !settings.identityAutofillEnabled;
-    await LocalPreferencesService.setIdentityAutofillEnabled(identityAutofillEnabled);
-    setSettings(prev => ({ ...prev, identityAutofillEnabled }));
-  };
-
-  /**
-   * Toggle auto-copy TOTP on autofill.
-   */
-  const toggleAutoCopyTotpOnAutofill = async () : Promise<void> => {
-    const newAutoCopyTotpOnAutofill = !settings.autoCopyTotpOnAutofill;
-
-    await LocalPreferencesService.setAutoCopyTotpOnAutofill(newAutoCopyTotpOnAutofill);
-
-    setSettings(prev => ({
-      ...prev,
-      autoCopyTotpOnAutofill: newAutoCopyTotpOnAutofill
-    }));
+  const toggleSetting = async (key: keyof ToggleSettings, save: (enabled: boolean) => Promise<void>) : Promise<void> => {
+    const enabled = !settings[key];
+    await save(enabled);
+    setSettings(prev => ({ ...prev, [key]: enabled }));
   };
 
   /**
@@ -250,180 +279,80 @@ const AutofillSettings: React.FC = () => {
     }));
   };
 
-  /**
-   * Get total count of disabled sites (permanent + temporary).
-   */
-  const getDisabledSitesCount = () : number => {
-    const permanentCount = settings.disabledUrls.length;
-    const temporaryCount = Object.keys(settings.temporaryDisabledUrls).length;
-    return permanentCount + temporaryCount;
-  };
-
   if (!isLoaded) {
     return null;
   }
+
+  const disabledSites: SiteListEntry[] = [
+    ...settings.disabledUrls.map(site => ({ site })),
+    ...Object.entries(settings.temporaryDisabledUrls).map(([site, expiry]) => ({ site, note: `${t('settings.temporaryUntil')} ${formatTime(new Date(expiry), displayFormat)}` })),
+  ];
 
   return (
     <div className="space-y-6">
       <PageTitle>{t('settings.autofillSettings')}</PageTitle>
 
-      {/* Autofill Features Section */}
+      <SettingsGroup title={t('settings.showAutofillFor')}>
+        {AUTOFILL_TYPE_ROWS.map(({ key, labelKey, icon, save }) => (
+          <SettingsToggleRow key={key} label={t(labelKey)} icon={icon} checked={settings[key]} onChange={() => toggleSetting(key, save)} />
+        ))}
+        {disabledSites.length > 0 && (
+          <SiteList
+            title={t('settings.disabledSites')}
+            description={t('settings.disabledSitesDescription')}
+            entries={disabledSites}
+            clearAllLabel={t('settings.clearAllDisabledSites')}
+            onRemove={removeDisabledSite}
+            onClearAll={resetSettings}
+          />
+        )}
+      </SettingsGroup>
+
       <SettingsGroup>
         <SettingsToggleRow
-          label={t('settings.credentialAutofill')}
-          description={t('settings.credentialAutofillDescription')}
-          checked={settings.isGloballyEnabled}
-          onChange={toggleGlobalPopup}
-        />
-        <SettingsToggleRow
-          label={t('settings.totpAutofill')}
-          description={t('settings.totpAutofillDescription')}
-          checked={settings.totpAutofillEnabled}
-          onChange={toggleTotpAutofill}
+          label={t('settings.autofillPopupAutoOpen')}
+          description={t('settings.autofillPopupAutoOpenDescription')}
+          checked={settings.popupOnFocus}
+          onChange={() => toggleSetting('popupOnFocus', LocalPreferencesService.setAutofillPopupOnFocus)}
         />
         <SettingsToggleRow
           label={t('settings.autoCopyTotpOnAutofill')}
           description={t('settings.autoCopyTotpOnAutofillDescription')}
           checked={settings.autoCopyTotpOnAutofill}
-          onChange={toggleAutoCopyTotpOnAutofill}
+          onChange={() => toggleSetting('autoCopyTotpOnAutofill', LocalPreferencesService.setAutoCopyTotpOnAutofill)}
         />
-        <SettingsToggleRow
-          label={t('settings.cardAutofill')}
-          description={t('settings.cardAutofillDescription')}
-          checked={settings.cardAutofillEnabled}
-          onChange={toggleCardAutofill}
-        />
-        <SettingsToggleRow
-          label={t('settings.identityAutofill')}
-          description={t('settings.identityAutofillDescription')}
-          checked={settings.identityAutofillEnabled}
-          onChange={toggleIdentityAutofill}
-        />
-
-        {/* Disabled sites list */}
-        {getDisabledSitesCount() > 0 && (
-          <div className="p-4">
-            <button
-              onClick={() => setShowDisabledSites(!showDisabledSites)}
-              className="flex items-center justify-between w-full text-left"
-            >
-              <span className="text-gray-900 dark:text-white">
-                {t('settings.disabledSites')} ({getDisabledSitesCount()})
-              </span>
-              <Icon name="chevron-down" className={`w-5 h-5 text-gray-500 transition-transform ${showDisabledSites ? 'rotate-180' : ''}`} />
-            </button>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t('settings.disabledSitesDescription')}</p>
-
-            {showDisabledSites && (
-              <div className="mt-3">
-                <ul className="space-y-2">
-                  {settings.disabledUrls.map((site) => (
-                    <li key={site} className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 rounded-md px-3 py-2">
-                      <span className="text-sm text-gray-900 dark:text-white truncate">{site}</span>
-                      <button
-                        onClick={() => removeDisabledSite(site)}
-                        className="text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 ml-2"
-                      >
-                        {t('common.remove')}
-                      </button>
-                    </li>
-                  ))}
-                  {Object.entries(settings.temporaryDisabledUrls).map(([site, expiry]) => (
-                    <li key={site} className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 rounded-md px-3 py-2">
-                      <div className="truncate">
-                        <span className="text-sm text-gray-900 dark:text-white">{site}</span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400 ml-2">
-                          ({t('settings.temporaryUntil')} {formatTime(new Date(expiry), displayFormat)})
-                        </span>
-                      </div>
-                      <button
-                        onClick={() => removeDisabledSite(site)}
-                        className="text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 ml-2"
-                      >
-                        {t('common.remove')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={resetSettings}
-                  className="w-full mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-md text-gray-700 dark:text-gray-300 transition-colors text-sm"
-                >
-                  {t('settings.clearAllDisabledSites')}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
       </SettingsGroup>
 
-      {/* Login Save Settings Section */}
-      <SettingsGroup>
+      <SettingsGroup title={t('settings.loginSave.title')}>
         <SettingsToggleRow
           label={t('settings.loginSave.title')}
           description={t('settings.loginSave.description')}
           checked={loginSaveSettings.isEnabled}
           onChange={toggleLoginSave}
         />
-
-        {/* Blocked domains list */}
         {loginSaveSettings.blockedDomains.length > 0 && (
-          <div className="p-4">
-            <button
-              onClick={() => setShowBlockedDomains(!showBlockedDomains)}
-              className="flex items-center justify-between w-full text-left"
-            >
-              <span className="text-gray-900 dark:text-white">
-                {t('settings.loginSave.blockedSites')} ({loginSaveSettings.blockedDomains.length})
-              </span>
-              <Icon name="chevron-down" className={`w-5 h-5 text-gray-500 transition-transform ${showBlockedDomains ? 'rotate-180' : ''}`} />
-            </button>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t('settings.loginSave.blockedSitesDescription')}</p>
-
-            {showBlockedDomains && (
-              <div className="mt-3">
-                <ul className="space-y-2">
-                  {loginSaveSettings.blockedDomains.map((domain) => (
-                    <li key={domain} className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 rounded-md px-3 py-2">
-                      <span className="text-sm text-gray-900 dark:text-white truncate">{domain}</span>
-                      <button
-                        onClick={() => removeBlockedDomain(domain)}
-                        className="text-sm text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 ml-2"
-                      >
-                        {t('common.remove')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={clearAllBlockedDomains}
-                  className="w-full mt-3 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 rounded-md text-gray-700 dark:text-gray-300 transition-colors text-sm"
-                >
-                  {t('settings.loginSave.clearAllBlockedSites')}
-                </button>
-              </div>
-            )}
-          </div>
+          <SiteList
+            title={t('settings.loginSave.blockedSites')}
+            description={t('settings.loginSave.blockedSitesDescription')}
+            entries={loginSaveSettings.blockedDomains.map(site => ({ site }))}
+            clearAllLabel={t('settings.loginSave.clearAllBlockedSites')}
+            onRemove={removeBlockedDomain}
+            onClearAll={clearAllBlockedDomains}
+          />
         )}
       </SettingsGroup>
 
-      {/* Autofill Matching Settings Section */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.autofillMatching')}</h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white mb-2">{t('settings.autofillMatchingMode')}</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.autofillMatchingModeDescription')}</p>
-              <Select value={autofillMatchingMode} onChange={(e) => setAutofillMatchingModeSetting(e.target.value as AutofillMatchingMode)}>
-                <option value={AutofillMatchingMode.DEFAULT}>{t('settings.autofillMatchingDefault')}</option>
-                <option value={AutofillMatchingMode.URL_SUBDOMAIN}>{t('settings.autofillMatchingUrlSubdomain')}</option>
-                <option value={AutofillMatchingMode.URL_EXACT}>{t('settings.autofillMatchingUrlExact')}</option>
-              </Select>
-            </div>
-          </div>
+      <SettingsGroup title={t('settings.advancedOptions')}>
+        <div className="px-4 py-3">
+          <label htmlFor="autofill-matching-mode" className="block text-gray-900 dark:text-white">{t('settings.autofillMatchingMode')}</label>
+          <p className="mt-0.5 mb-3 text-sm text-gray-600 dark:text-gray-400">{t('settings.autofillMatchingModeDescription')}</p>
+          <Select id="autofill-matching-mode" value={autofillMatchingMode} onChange={(e) => setAutofillMatchingModeSetting(e.target.value as AutofillMatchingMode)}>
+            <option value={AutofillMatchingMode.DEFAULT}>{t('settings.autofillMatchingDefault')}</option>
+            <option value={AutofillMatchingMode.URL_SUBDOMAIN}>{t('settings.autofillMatchingUrlSubdomain')}</option>
+            <option value={AutofillMatchingMode.URL_EXACT}>{t('settings.autofillMatchingUrlExact')}</option>
+          </Select>
         </div>
-      </section>
+      </SettingsGroup>
     </div>
   );
 };

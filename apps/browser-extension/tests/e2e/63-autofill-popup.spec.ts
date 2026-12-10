@@ -8,10 +8,11 @@
  * Test scenarios:
  * 1. Login form inside a modal dialog (top layer)
  * 2. Input components that stop focusin from bubbling to the document
+ * 3. Popup on field focus turned off: focus only shows the icon, which opens the popup
  */
 import type { Page } from '@playwright/test';
 
-import { test, expect, TestClient, openTestPage, waitForAutofillPopupCredentials } from '../fixtures';
+import { test, expect, TestClient, openTestPage, isAutofillPopupOpen, waitForAutofillPopupCredentials } from '../fixtures';
 
 const PAGE_URL = 'https://example.com/login';
 const CREDENTIAL_NAME = 'Example Site Login';
@@ -94,4 +95,35 @@ test.describe.serial('63. Autofill Popup', () => {
     await testPage.screenshot({ path: 'tests/screenshots/63.3-focusin-stop-propagation.png' });
     await testPage.close();
   });
+
+  test('63.4 should only show the icon on focus when the popup on focus is turned off, and open the popup from the icon', async () => {
+    await setPopupOnFocus(client, false);
+    const testPage = await openTestPage(client.context, PAGE_URL);
+    const usernameInput = testPage.locator('input#username');
+
+    await usernameInput.click();
+    const icon = testPage.locator('aliasvault-ui .av-input-icon');
+    await icon.waitFor({ state: 'visible' });
+
+    // The popup would open right after the icon shows; give it the time to prove it stays closed.
+    await testPage.waitForTimeout(1000);
+    expect(await isAutofillPopupOpen(testPage)).toBe(false);
+
+    await icon.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(CREDENTIAL_NAME);
+
+    await pickCredential(testPage);
+    await expect(usernameInput).toHaveValue(CREDENTIAL_USERNAME);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.4-popup-from-icon-only.png' });
+    await testPage.close();
+    await setPopupOnFocus(client, true);
+  });
 });
+
+/**
+ * Turn the autofill popup on field focus on or off.
+ */
+async function setPopupOnFocus(client: TestClient, enabled: boolean): Promise<void> {
+  await client.popup.evaluate((value) => chrome.storage.local.set({ aliasvault_autofill_popup_on_focus: value }), enabled);
+}
