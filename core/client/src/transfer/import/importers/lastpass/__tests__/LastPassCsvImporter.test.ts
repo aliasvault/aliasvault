@@ -70,4 +70,13 @@ describe('LastPassCsvImporter', () => {
     expect(withFolder).toBeDefined();
     expect(withFolder!.FolderPath).toBe('examplefolder');
   });
+
+  it('imports a Wi-Fi Password note as a Wi-Fi item', () => {
+    const extra = 'NoteType:Wi-Fi Password\nLanguage:en-US\nSSID:HomeNet\nPassword:wifi-secret\nConnection Type:\nAuthentication:WPA2\nNotes:Upstairs';
+    const [wifi] = importLastPassCsv(`url,username,password,totp,extra,name,grouping,fav\nhttp://sn,,,,"${extra}",Home network,,0\n`);
+    expect(wifi.ItemType).toBe(ItemTypes.Wifi);
+    expect(wifi.Wifi).toEqual({ Ssid: 'HomeNet', Password: 'wifi-secret' });
+    expect(wifi.Notes).toBe('Upstairs');
+    expect(wifi.CustomFieldValues?.map(field => [field.Label, field.Value])).toEqual([['Authentication', 'WPA2']]);
+  });
 });

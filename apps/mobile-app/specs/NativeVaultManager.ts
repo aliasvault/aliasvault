@@ -120,9 +120,9 @@ export interface Spec extends TurboModule {
   // Receive the items of that export as a CXF document (JSON text).
   credentialExchangeImport(token: string): Promise<string>;
   // What an export would hold: the personal manifest's active items, as the Rust exporter counts them.
-  credentialExchangeExportSummary(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number }>;
+  credentialExchangeExportSummary(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number; itemTypeCounts: { itemType: string; count: number }[] }>;
   // Hand those items to another app: shows the system destination picker, then transfers. Resolves with the same counts.
-  credentialExchangeExport(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number }>;
+  credentialExchangeExport(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number; itemTypeCounts: { itemType: string; count: number }[] }>;
 
   // Username management
   setUsername(username: string): Promise<void>;

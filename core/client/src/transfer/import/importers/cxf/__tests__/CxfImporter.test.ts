@@ -64,8 +64,11 @@ describe('CxfImporter', () => {
     expect(address.Identity).toEqual({ AddressLine1: '1 Main St', AddressLine2: null, City: 'Springfield', Country: 'US' });
     expect(address.CustomFieldValues).toBeUndefined();
 
-    // Members of a type the vault does not know keep their document order.
-    expect(customFieldsOf(byName(imported, 'Linked'))).toEqual([['Wi-Fi: Ssid', 'HomeNet', 'Text'], ['Wi-Fi: Passphrase', 'wifi-secret', 'Hidden'], ['Wi-Fi: Network security type', 'wpa2-personal', 'Text']]);
+    // An item holding a Wi-Fi network and no login, card or identity is a Wi-Fi item; the members it has no field for stay custom fields.
+    const wifi = byName(imported, 'Linked');
+    expect(wifi.ItemType).toBe(ItemTypes.Wifi);
+    expect(wifi.Wifi).toEqual({ Ssid: 'HomeNet', Password: 'wifi-secret', Hidden: true });
+    expect(customFieldsOf(wifi)).toEqual([['Wi-Fi: Network security type', 'wpa2-personal', 'Text']]);
 
     // A person name next to a login makes an alias.
     const person = byName(imported, 'Person');
@@ -79,7 +82,7 @@ describe('CxfImporter', () => {
     expect(result.FailedItems).toHaveLength(1);
     expect(result.FailedItems[0].ItemTitle).toBe('Broken passkey');
     expect(imported).toHaveLength(7);
-    expect(result.Summary).toEqual({ items: 7, passwords: 2, passkeys: 1, totpCodes: 1, notes: 2, creditCards: 1, identities: 1, savedAsCustomFields: 2, unsupported: 1, failedItems: 1 });
+    expect(result.Summary).toEqual({ items: 7, passkeys: 1, totpCodes: 1, savedAsCustomFields: 1, unsupported: 1, failedItems: 1 });
   });
 
   it('imports the credential id, PRF secret and extension data of a passkey', async () => {
@@ -148,7 +151,7 @@ describe('CxfImporter', () => {
     // Written by the Rust exporter for an identity with every field and an alias with a pre-strict-dates birth date.
     const result = await importFixture('aliasvault-identity-export.json');
     expect(result.FailedItems).toEqual([]);
-    expect(result.Summary).toMatchObject({ items: 2, identities: 1 });
+    expect(result.Summary).toMatchObject({ items: 2 });
 
     const items = convertToItems(result.Credentials);
     expect(itemByName(items, 'Me').ItemType).toBe(ItemTypes.Identity);

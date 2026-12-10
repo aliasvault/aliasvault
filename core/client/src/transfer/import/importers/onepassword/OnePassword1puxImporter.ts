@@ -13,6 +13,7 @@ import { OnePasswordCategories, OnePasswordPersonalVaultType, parseOnePassword1p
 import type { ImportedCredential } from '../../models/ImportedCredential';
 import type { ImportedCreditcard } from '../../models/ImportedCreditcard';
 import type { ImportedIdentity, ImportedIdentityText } from '../../models/ImportedIdentity';
+import type { ImportedWifi } from '../../models/ImportedWifi';
 import type { ImportFileResult } from '../../models/ImportFileResult';
 
 /** The only .1pux format version this importer reads. */
@@ -26,7 +27,11 @@ const ITEM_TYPES: Readonly<Record<string, ItemType>> = {
   [OnePasswordCategories.Identity]: ItemTypes.Identity,
   [OnePasswordCategories.Password]: ItemTypes.Login,
   [OnePasswordCategories.Document]: ItemTypes.Note,
+  [OnePasswordCategories.WirelessRouter]: ItemTypes.Wifi,
 };
+
+/** Wi-Fi fields of a Wireless Router item by lower case field id. */
+const WIFI_FIELDS: Readonly<Record<string, Exclude<keyof ImportedWifi, 'Hidden'>>> = { network_name: 'Ssid', wireless_password: 'Password' };
 
 /** The built-in vaults; the first one holding items goes to the root folder instead of becoming a folder. */
 const DEFAULT_VAULT_NAMES = new Set(['private', 'personal', 'employee']);
@@ -207,6 +212,15 @@ function applySectionField(credential: ImportedCredential, field: OnePasswordFie
   if (credential.ItemType === ItemTypes.CreditCard) {
     credential.Creditcard ??= {};
     if (applyCardField(credential.Creditcard, title, value, nullIfBlank(resolved.value))) {
+      return;
+    }
+  }
+
+  if (credential.ItemType === ItemTypes.Wifi) {
+    credential.Wifi ??= {};
+    const slot = WIFI_FIELDS[field.Id?.toLowerCase() ?? ''];
+    if (slot && isBlank(credential.Wifi[slot]) && !isBlank(resolved.value)) {
+      credential.Wifi[slot] = resolved.value;
       return;
     }
   }

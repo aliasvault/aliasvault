@@ -164,10 +164,18 @@ export type ProtonPassContent = {
   IdentityExtraFields: ProtonPassExtraField[];
   /** The identity's own sections with their custom fields. */
   IdentityExtraSections: ProtonPassExtraSection[];
+  /** The network name of a wifi item. */
+  Ssid: string | null;
+  /** The security type of a wifi item, as Proton's WifiSecurity number. */
+  Security: number | null;
+  PublicKey: string | null;
+  PrivateKey: string | null;
+  /** The sections of a wifi, sshKey or custom item with their custom fields. */
+  Sections: ProtonPassExtraSection[];
 };
 
 /**
- * A section the user added to an identity.
+ * A section the user added to an item.
  */
 export type ProtonPassExtraSection = {
   SectionName: string | null;
@@ -367,8 +375,22 @@ function parseProtonPassContent(obj: JsonObject | null): ProtonPassContent | nul
     WorkPhoneNumber: readString(obj, 'workPhoneNumber'),
     WorkEmail: readString(obj, 'workEmail'),
     IdentityExtraFields: IDENTITY_DETAIL_FIELD_LISTS.flatMap(name => readObjectArray(obj, name, parseProtonPassExtraField) ?? []),
-    IdentityExtraSections: readObjectArray(obj, 'extraSections', section => ({ SectionName: readString(section, 'sectionName'), Fields: readObjectArray(section, 'sectionFields', parseProtonPassExtraField) ?? [] })) ?? [],
+    IdentityExtraSections: readObjectArray(obj, 'extraSections', parseProtonPassExtraSection) ?? [],
+    Ssid: readString(obj, 'ssid'),
+    Security: readNumber(obj, 'security'),
+    PublicKey: readString(obj, 'publicKey'),
+    PrivateKey: readString(obj, 'privateKey'),
+    Sections: readObjectArray(obj, 'sections', parseProtonPassExtraSection) ?? [],
   };
+}
+
+/**
+ * Read a section with its custom fields.
+ * @param obj - The section JSON
+ * @returns The section
+ */
+function parseProtonPassExtraSection(obj: JsonObject): ProtonPassExtraSection {
+  return { SectionName: readString(obj, 'sectionName'), Fields: readObjectArray(obj, 'sectionFields', parseProtonPassExtraField) ?? [] };
 }
 
 /**
@@ -436,8 +458,11 @@ export function getProtonPassLoginUrls(autofillUrls: ProtonPassAutofillUrl[] | n
   return urls ?? [];
 }
 
+/** The names of Proton's WifiSecurity values; 0 (unspecified) has none. */
+const WIFI_SECURITY_NAMES: Readonly<Record<number, string>> = { 1: 'WPA', 2: 'WPA2', 3: 'WPA3', 4: 'WEP' };
+
 /**
- * Fill the card details or the identity of a credential from the content of a creditCard or identity item.
+ * Fill a credential from the content of a creditCard, identity, wifi, sshKey or custom item.
  * @param credential - The credential to fill
  * @param type - The item type
  * @param content - The item content
@@ -456,6 +481,17 @@ export function applyProtonPassContent(credential: ImportedCredential, type: str
     case 'identity':
       applyIdentity(credential, content);
       break;
+    case 'wifi':
+      credential.Wifi = { Ssid: nullIfBlank(content.Ssid), Password: nullIfBlank(content.Password) };
+      addCustomField(credential, 'Security', WIFI_SECURITY_NAMES[content.Security ?? 0]);
+      break;
+    case 'sshkey':
+      addCustomField(credential, 'Public key', content.PublicKey);
+      addCustomField(credential, 'Private key', content.PrivateKey, FieldTypes.Hidden);
+      break;
+  }
+  for (const section of content.Sections) {
+    addCustomFieldSection(credential, section.SectionName, () => addProtonPassExtraFields(credential, section.Fields));
   }
 }
 
@@ -536,7 +572,7 @@ function applyIdentity(credential: ImportedCredential, content: ProtonPassConten
 }
 
 /**
- * Add the custom fields of an identity that have a value.
+ * Add the custom fields that have a value.
  * @param credential - The credential to fill
  * @param fields - The fields
  */

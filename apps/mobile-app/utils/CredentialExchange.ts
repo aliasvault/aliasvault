@@ -9,6 +9,8 @@ export type CredentialExchangeExportCounts = {
   itemCount: number;
   passkeyCount: number;
   totpCount: number;
+  /** The exported items per item type; together they make up `itemCount`. */
+  itemTypeCounts: { itemType: string; count: number }[];
 };
 
 /**

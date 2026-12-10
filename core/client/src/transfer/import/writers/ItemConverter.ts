@@ -1,6 +1,7 @@
 import { englishTranslations, getTranslation } from '@aliasvault/i18n';
 import { FieldKey, FieldTypes, ItemTypes, fieldAppliesToType, getSystemField, itemTypeSupportsPasskeys, itemTypeSupportsTotp, type FieldType, type ItemType } from '@aliasvault/models/vault';
 
+import { CHECKBOX_CHECKED_VALUE } from '../../../items/fieldRules/CheckboxRules';
 import { normalizeCardValue } from '../../../items/fieldRules/CreditCardRules';
 import { logExpected } from '../../../utilities/Diagnostics';
 import { formatDateOnly } from '../../shared/DateTimeUtils';
@@ -194,6 +195,9 @@ function systemValuesOf(credential: ImportedCredential): SystemValue[] {
     [FieldKey.CardPin, card?.Pin],
     [FieldKey.CardExpiryMonth, card?.ExpiryMonth],
     [FieldKey.CardExpiryYear, card?.ExpiryYear],
+    [FieldKey.WifiSsid, credential.Wifi?.Ssid],
+    [FieldKey.WifiPassword, credential.Wifi?.Password],
+    [FieldKey.WifiHidden, credential.Wifi?.Hidden ? CHECKBOX_CHECKED_VALUE : null],
     [FieldKey.LoginUsername, credential.Username],
     [FieldKey.LoginPassword, credential.Password],
     [FieldKey.LoginEmail, credential.Email],
@@ -252,6 +256,20 @@ function buildTotpCode(secret: string, name: string, itemId: string, row: Pick<T
 export function determineItemType(credential: ImportedCredential): ItemType {
   const itemType = credential.ItemType ?? (hasIdentityData(credential.Identity) ? ItemTypes.Identity : ItemTypes.Login);
   return itemType === ItemTypes.Login && hasAliasData(credential) ? ItemTypes.Alias : itemType;
+}
+
+/**
+ * How many of the credentials become an item of each item type.
+ * @param credentials - The credentials
+ * @returns The count per item type
+ */
+export function countItemTypes(credentials: ImportedCredential[]): Partial<Record<ItemType, number>> {
+  const counts: Partial<Record<ItemType, number>> = {};
+  for (const credential of credentials) {
+    const itemType = determineItemType(credential);
+    counts[itemType] = (counts[itemType] ?? 0) + 1;
+  }
+  return counts;
 }
 
 /**

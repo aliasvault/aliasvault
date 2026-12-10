@@ -2,12 +2,14 @@ import { ItemTypes } from '@aliasvault/models/vault';
 
 import { isBlank, nullIfBlank } from '../../../shared/StringUtils';
 import { twoFactorCode } from '../../models/ImportedTwoFactorCode';
+import { addCustomField } from '../../readers/ArchiveImport';
 import { readImportCsv } from '../../readers/CsvImport';
 import { optionalText, text } from '../../readers/CsvRecordMapper';
 import { parseUrls } from '../../readers/FieldParsers';
 
 import type { ImportedCredential } from '../../models/ImportedCredential';
 import type { ImportedCreditcard } from '../../models/ImportedCreditcard';
+import type { ImportedWifi } from '../../models/ImportedWifi';
 
 const COLUMNS = {
   url: optionalText,
@@ -25,6 +27,9 @@ const EMPTY_URL = 'http://';
 
 /** Month names as LastPass writes them in the "Expiration Date" line of a credit card note ("May,2028"). */
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** Lines LastPass writes in every typed note that describe the note, not its content. */
+const NOTE_METADATA_KEYS = new Set(['NoteType', 'Language']);
 
 /**
  * Import a LastPass CSV export.
@@ -47,6 +52,10 @@ export function importLastPassCsv(fileContent: string): ImportedCredential[] {
       credential.ItemType = ItemTypes.CreditCard;
       credential.Creditcard = parseCreditcard(record.extra);
       credential.Notes = extractCreditcardNotes(record.extra);
+    } else if (record.extra?.includes('NoteType:Wi-Fi Password')) {
+      credential.ItemType = ItemTypes.Wifi;
+      credential.Wifi = parseWifi(record.extra, credential);
+      credential.Notes = extractWifiNotes(record.extra);
     } else if (record.url === SECURE_NOTE_URL && !record.username && !record.password) {
       credential.ItemType = ItemTypes.Note;
     }
@@ -97,6 +106,37 @@ function parseCreditcard(notes: string): ImportedCreditcard {
 }
 
 /**
+ * Parse the network name and password out of a Wi-Fi note's "Key:Value" lines; its other filled lines become custom fields.
+ * @param notes - The Wi-Fi note
+ * @param credential - The credential that gets the custom fields
+ * @returns The Wi-Fi network
+ */
+function parseWifi(notes: string, credential: ImportedCredential): ImportedWifi {
+  const wifi: ImportedWifi = {};
+  for (const line of notes.split(/[\r\n]+/)) {
+    const colonIndex = line.indexOf(':');
+    const key = line.substring(0, colonIndex).trim();
+    const value = line.substring(colonIndex + 1).trim();
+    if (key === 'Notes') {
+      break;
+    }
+    if (colonIndex <= 0 || value.length === 0 || NOTE_METADATA_KEYS.has(key)) {
+      continue;
+    }
+
+    if (key === 'SSID') {
+      wifi.Ssid = value;
+    } else if (key === 'Password') {
+      wifi.Password = value;
+    } else {
+      addCustomField(credential, key, value);
+    }
+  }
+
+  return wifi;
+}
+
+/**
  * Extract the free-text part of a credit card note, everything from the "Notes:" line.
  * @param notes - The credit card note
  * @returns The notes, or null when there are none
@@ -110,4 +150,13 @@ function extractCreditcardNotes(notes: string): string | null {
 
   const noteLines = [lines[start].substring('Notes:'.length).trim(), ...lines.slice(start + 1)].filter((line, index) => index > 0 || line.length > 0);
   return noteLines.length > 0 ? noteLines.join('\n') : null;
+}
+
+/**
+ * Extract the free-text part of a Wi-Fi note, everything from the "Notes:" line as in a credit card note.
+ * @param notes - The Wi-Fi note
+ * @returns The notes, or null when there are none
+ */
+function extractWifiNotes(notes: string): string | null {
+  return extractCreditcardNotes(notes);
 }

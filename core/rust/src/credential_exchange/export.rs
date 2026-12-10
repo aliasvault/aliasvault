@@ -25,13 +25,23 @@ pub struct ExportOptions {
 }
 
 /// The CXF document as JSON, with what it holds.
-#[derive(Serialize)]
+#[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportResult {
     pub document: String,
     pub item_count: usize,
     pub passkey_count: usize,
     pub totp_count: usize,
+    /// The exported items per item type, in the order the types first occur; together they make up `item_count`.
+    pub item_type_counts: Vec<ItemTypeCount>,
+}
+
+/// How many exported items have an item type.
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemTypeCount {
+    pub item_type: String,
+    pub count: usize,
 }
 
 /// A row's (manifest id, row id), both as comparison keys.
@@ -68,6 +78,9 @@ struct ItemFields<'a> {
     card_pin: Option<&'a str>,
     card_expiry_month: Option<&'a str>,
     card_expiry_year: Option<&'a str>,
+    wifi_ssid: Option<&'a str>,
+    wifi_password: Option<&'a str>,
+    wifi_hidden: Option<&'a str>,
     /// The name, gender and birth date of an alias, or of an identity.
     first_name: Option<&'a str>,
     middle_name: Option<&'a str>,
@@ -97,13 +110,17 @@ pub fn export_document(conn: &Connection, options: &ExportOptions) -> VaultResul
     let item_ids = document_ids(&options.manifest_ids, items.iter().map(|item| (item.manifest_id.as_str(), item.id.as_str())))?;
     let folder_ids = document_ids(&options.manifest_ids, folders.iter().map(|folder| (folder.manifest_id.as_str(), folder.id.as_str())))?;
 
-    let mut result = ExportResult { document: String::new(), item_count: 0, passkey_count: 0, totp_count: 0 };
+    let mut result = ExportResult::default();
     let mut exported_items = Vec::with_capacity(items.len());
     for item in &items {
         let key = (id_key(&item.manifest_id), id_key(&item.id));
         let totp_codes = get_totp_codes_for_item(conn, &item.id, &item.manifest_id)?;
         let item_passkeys = passkeys.remove(&key).unwrap_or_default();
         exported_items.push(export_item(item, &item_ids[&key], &totp_codes, &item_passkeys, &mut result)?);
+        match result.item_type_counts.iter_mut().find(|counted| counted.item_type == item.item_type) {
+            Some(counted) => counted.count += 1,
+            None => result.item_type_counts.push(ItemTypeCount { item_type: item.item_type.clone(), count: 1 }),
+        }
     }
     result.item_count = exported_items.len();
 
@@ -201,6 +218,19 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
         }
     }
 
+    if item.item_type.eq_ignore_ascii_case("Wifi") {
+        let mut wifi = Map::new();
+        wifi.insert("type".into(), json!("wifi"));
+        insert_field(&mut wifi, "ssid", "string", fields.wifi_ssid);
+        insert_field(&mut wifi, "passphrase", "concealed-string", fields.wifi_password);
+        if fields.wifi_hidden.is_some_and(is_checked) {
+            wifi.insert("hidden".into(), editable_field("boolean", "true", None));
+        }
+        if wifi.len() > 1 {
+            credentials.push(Value::Object(wifi));
+        }
+    }
+
     if fields.first_name.is_some() || fields.middle_name.is_some() || fields.last_name.is_some() {
         let mut name = Map::new();
         name.insert("type".into(), json!("person-name"));
@@ -245,13 +275,17 @@ fn export_item(item: &VaultItem, document_id: &str, totp_codes: &[crate::vault_i
             sections.push((field.label.as_str(), Vec::new()));
             continue;
         }
-        if field.value.is_empty() {
+        // An unchecked checkbox has no value but still exports, as false.
+        let exported = if field.field_type.eq_ignore_ascii_case("Checkbox") {
+            editable_field("boolean", if is_checked(&field.value) { "true" } else { "false" }, Some(&field.label))
+        } else if field.value.is_empty() {
             continue;
-        }
-        let exported = match (custom_field_type(&field.field_type), calendar_date(&field.value)) {
-            ("date", Some(date)) => editable_field("date", &date, Some(&field.label)),
-            ("date", None) => editable_field("string", &field.value, Some(&field.label)),
-            (field_type, _) => editable_field(field_type, &field.value, Some(&field.label)),
+        } else {
+            match (custom_field_type(&field.field_type), calendar_date(&field.value)) {
+                ("date", Some(date)) => editable_field("date", &date, Some(&field.label)),
+                ("date", None) => editable_field("string", &field.value, Some(&field.label)),
+                (field_type, _) => editable_field(field_type, &field.value, Some(&field.label)),
+            }
         };
         match sections.last_mut() {
             Some((_, section_fields)) => section_fields.push(exported),
@@ -402,6 +436,9 @@ fn read_fields(item: &VaultItem) -> ItemFields<'_> {
             "card.pin" => &mut fields.card_pin,
             "card.expiry_month" => &mut fields.card_expiry_month,
             "card.expiry_year" => &mut fields.card_expiry_year,
+            "wifi.ssid" => &mut fields.wifi_ssid,
+            "wifi.password" => &mut fields.wifi_password,
+            "wifi.hidden" => &mut fields.wifi_hidden,
             "alias.first_name" if !identity => &mut fields.first_name,
             "alias.last_name" if !identity => &mut fields.last_name,
             "alias.gender" if !identity => &mut fields.gender,
@@ -437,6 +474,11 @@ fn custom_field_type(field_type: &str) -> &'static str {
         "date" => "date",
         _ => "string",
     }
+}
+
+/// Whether the value of a checkbox field is checked.
+fn is_checked(value: &str) -> bool {
+    value.trim().eq_ignore_ascii_case("true")
 }
 
 /// A stored birth date as a "Birth date" custom field: a `date` when it is a real date, else `string`, so a value an older
