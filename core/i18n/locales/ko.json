@@ -1235,7 +1235,7 @@
       "pageDescription": "모든 기기에서 보관함에 접근하고 웹사이트에서 계정 정보를 자동으로 완성하려면 브라우저 확장 프로그램 및 모바일 앱을 설치하세요.",
       "pageTitle": "확장 프로그램 및 앱"
     },
-    "autoCopyTotpOnAutofill": "2단계 인증 코드 클립보드에 자동 복사",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "로그인 정보를 자동 완성한 후 첫 번째 2단계 인증 코드를 클립보드에 자동으로 복사합니다",
     "autoLock": "자동 잠금 대기 시간",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "일정 시간 동안 활동이 없으면 자동으로 보관함을 잠급니다",
     "autoLockTimeoutHelp": "지정된 비활동 시간(자동 완성 미사용 및 확장 프로그램 팝업 미열림)이 지나야 보관함이 잠깁니다. 이 설정과 관계없이 브라우저를 닫으면 보관함은 항상 잠깁니다.",
     "autofill": "자동 완성 및 패스키",
-    "autofillMatching": "자동 완성 일치 기준",
     "autofillMatchingDefault": "URL + 서브도메인 + 이름 와일드카드",
     "autofillMatchingMode": "자동 완성 일치 모드",
     "autofillMatchingModeDescription": "특정 웹사이트의 자동 완성 팝업에서 일치하는 항목으로 간주되어 추천으로 표시될 로그인 정보를 결정합니다.",
     "autofillMatchingUrlExact": "정확한 URL 도메인만",
     "autofillMatchingUrlSubdomain": "URL + 서브도메인",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "자동 완성 설정",
     "autofillSetup": {
       "alreadyConfigured": "이미 설정했습니다",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "백그라운드 클립보드 지우기 활성화",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "비활성화된 사이트 모두 지우기",
     "clipboardClear": "클립보드 지우기",
     "clipboardClear10Seconds": "10초 후 지우기",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "컨텍스트 메뉴 설정",
     "copyTotpOnFill": "자동 완성 시 TOTP 코드 복사",
     "copyTotpOnFillDescription": "2단계 인증이 설정된 로그인 정보를 자동 완성할 때, 다음 필드에 바로 붙여넣을 수 있도록 TOTP 코드를 클립보드에 자동으로 복사합니다.",
-    "credentialAutofill": "로그인 정보 자동 완성",
-    "credentialAutofillDescription": "사용자 이름/비밀번호 필드가 감지되면 자동 완성 팝업을 표시합니다",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "신원 정보 생성기",
     "identityGeneratorSettings": {
       "ageRangeDescription": "새로운 신원 정보를 생성할 때 적용할 연령대를 설정합니다.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "서버 버전",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "사이트별 설정",
     "storageInsights": {
       "breakdownLogosLabel": "로고",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "종료 일시:",
     "theme": "테마",
-    "totpAutofill": "2단계 인증 코드 자동 완성",
-    "totpAutofillDescription": "2단계 인증 코드 필드가 감지되면 자동 완성 팝업을 표시합니다",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
