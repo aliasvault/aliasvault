@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Cumasaigh Glanadh an Ghearrthaisce Cúlra",
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
     "clipboardClear10Seconds": "Glan tar éis 10 soicind",
