@@ -137,7 +137,7 @@
     /// <summary>
     /// Derives what to show for the last maintenance run. A run that is overdue or did not succeed is flagged.
     /// </summary>
-    private static MaintenanceState BuildMaintenanceState(TaskRunnerJob? job)
+    private MaintenanceState BuildMaintenanceState(TaskRunnerJob? job)
     {
         if (job is null)
         {
@@ -147,7 +147,7 @@
         var startedAt = job.RunDate.Date + job.StartTime.ToTimeSpan();
         var label = RelativeTimeFormatter.Format(startedAt);
         var isOverdue = DateTime.UtcNow - startedAt > MaintenanceOverdueAfter;
-        var tooltip = $"Started at {startedAt:yyyy-MM-dd HH:mm} UTC";
+        var tooltip = $"Started at {TimeZoneService.FormatDateTime(startedAt)}";
 
         return job.Status switch
         {

@@ -10,9 +10,9 @@
         {
             <SortableTableRow>
                 <SortableTableColumn IsPrimary="true">@job.Id</SortableTableColumn>
-                <SortableTableColumn>@job.RunDate.ToString("yyyy-MM-dd")</SortableTableColumn>
-                <SortableTableColumn>@job.StartTime.ToString("HH:mm")</SortableTableColumn>
-                <SortableTableColumn>@(job.EndTime?.ToString("HH:mm") ?? "-")</SortableTableColumn>
+                <SortableTableColumn>@TimeZoneService.FormatDate(StartOf(job))</SortableTableColumn>
+                <SortableTableColumn>@TimeZoneService.FormatTime(StartOf(job))</SortableTableColumn>
+                <SortableTableColumn>@(EndOf(job) is { } end ? TimeZoneService.FormatTime(end) : "-")</SortableTableColumn>
                 <SortableTableColumn>
                     @{
                         string bgColor = job.Status switch
@@ -45,8 +45,8 @@
     [
         new TableColumn { Title = "ID", PropertyName = "Id" },
         new TableColumn { Title = "Date", PropertyName = "RunDate" },
-        new TableColumn { Title = "Start (UTC)", PropertyName = "StartTime" },
-        new TableColumn { Title = "End (UTC)", PropertyName = "EndTime" },
+        new TableColumn { Title = "Start", PropertyName = "StartTime" },
+        new TableColumn { Title = "End", PropertyName = "EndTime" },
         new TableColumn { Title = "Status", PropertyName = "Status" },
         new TableColumn { Title = "On-Demand", PropertyName = "IsOnDemand" },
         new TableColumn { Title = "Error", PropertyName = "ErrorMessage" },
@@ -58,6 +58,16 @@
     private int TotalRecords { get; set; }
     private string SortColumn { get; set; } = "Id";
     private SortDirection SortDirection { get; set; } = SortDirection.Descending;
+
+    /// <summary>
+    /// The moment a job started: its run date (UTC) plus its start time (UTC).
+    /// </summary>
+    private static DateTime StartOf(TaskRunnerJob job) => job.RunDate.Date + job.StartTime.ToTimeSpan();
+
+    /// <summary>
+    /// The moment a job ended, on the next day when it ran past midnight UTC.
+    /// </summary>
+    private static DateTime? EndOf(TaskRunnerJob job) => job.EndTime is { } end ? StartOf(job).Date.AddDays(end < job.StartTime ? 1 : 0) + end.ToTimeSpan() : null;
 
     /// <summary>
     /// Refreshes the data displayed in the table.

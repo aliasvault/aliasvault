@@ -12,7 +12,7 @@ else
         @foreach (var change in SortedUsernameChanges)
         {
             <SortableTableRow>
-                <SortableTableColumn IsPrimary="true">@change.ChangedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                <SortableTableColumn IsPrimary="true">@TimeZoneService.FormatDateTime(change.ChangedAt)</SortableTableColumn>
                 <SortableTableColumn>@change.OldUsername</SortableTableColumn>
                 <SortableTableColumn>@change.NewUsername</SortableTableColumn>
                 <SortableTableColumn>@(change.ChangedByAdmin ? "Admin" : "User")</SortableTableColumn>
@@ -32,7 +32,7 @@ else
     private SortDirection SortDirection { get; set; } = SortDirection.Descending;
 
     private readonly List<TableColumn> _usernameChangeTableColumns = [
-        new TableColumn { Title = "Changed at (UTC)", PropertyName = "ChangedAt" },
+        new TableColumn { Title = "Changed at", PropertyName = "ChangedAt" },
         new TableColumn { Title = "Old username", PropertyName = "OldUsername" },
         new TableColumn { Title = "New username", PropertyName = "NewUsername" },
         new TableColumn { Title = "Changed by", PropertyName = "ChangedByAdmin" },

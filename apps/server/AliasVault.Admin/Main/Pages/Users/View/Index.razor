@@ -107,8 +107,8 @@ else
                             <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
                                 <tbody>
                                     <tr class="">
-                                        <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">Registered at (UTC)</th>
-                                        <td class="px-4 py-3">@User.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">Registered at</th>
+                                        <td class="px-4 py-3">@TimeZoneService.FormatDateTime(User.CreatedAt)</td>
                                     </tr>
                                     <tr>
                                         <th scope="row" class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">2FA Status</th>
@@ -138,7 +138,7 @@ else
                                                 <StatusPill Enabled="@(!User.Blocked)" TextTrue="Active" TextFalse="Blocked" />
                                                 @if (User.Blocked && User.BlockedAt is not null)
                                                 {
-                                                    <span class="text-sm text-gray-500 dark:text-gray-400">since @User.BlockedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</span>
+                                                    <span class="text-sm text-gray-500 dark:text-gray-400">since @TimeZoneService.FormatDateTime(User.BlockedAt.Value)</span>
                                                 }
                                                 <Button Color="@(User.Blocked ? "success" : "danger")" OnClick="ToggleBlockStatus">
                                                     @(User.Blocked ? "Unblock User" : "Block User")

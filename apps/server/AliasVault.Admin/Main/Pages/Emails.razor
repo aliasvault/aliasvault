@@ -38,7 +38,7 @@ else
             {
                 <SortableTableRow>
                     <SortableTableColumn IsPrimary="true">@viewModel.Email.Id</SortableTableColumn>
-                    <SortableTableColumn>@viewModel.Email.DateSystem.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                    <SortableTableColumn>@TimeZoneService.FormatDateTime(viewModel.Email.DateSystem)</SortableTableColumn>
                     <SortableTableColumn>@(viewModel.Email.FromLocal.Length > 10 ? viewModel.Email.FromLocal.Substring(0, 10) : viewModel.Email.FromLocal)@@@(viewModel.Email.FromDomain.Length > 10 ? viewModel.Email.FromDomain.Substring(0, 10) : viewModel.Email.FromDomain)</SortableTableColumn>
                     <SortableTableColumn>@viewModel.Email.ToLocal@@@viewModel.Email.ToDomain</SortableTableColumn>
                     <SortableTableColumn>
@@ -73,7 +73,7 @@ else
 
     private readonly List<TableColumn> _tableColumns = [
         new TableColumn { Title = "ID", PropertyName = "Id" },
-        new TableColumn { Title = "Time (UTC)", PropertyName = "DateSystem" },
+        new TableColumn { Title = "Time", PropertyName = "DateSystem" },
         new TableColumn { Title = "From", PropertyName = "From" },
         new TableColumn { Title = "To", PropertyName = "To" },
         new TableColumn { Title = "Vault", Sortable = false },

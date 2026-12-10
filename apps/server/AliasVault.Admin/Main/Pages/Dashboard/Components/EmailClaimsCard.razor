@@ -119,11 +119,12 @@
         {
             await using var dbContext = await DbContextFactory.CreateDbContextAsync();
             var dateFrom = DateTime.UtcNow.AddDays(-DaysToShow);
+            var timeZoneId = TimeZoneService.TimeZoneId;
 
-            // Get daily email claim counts for the chart
+            // Get daily email claim counts for the chart, per day in the admin's time zone
             DailyEmailClaimCounts = await dbContext.EmailClaims
                 .Where(e => e.CreatedAt >= dateFrom)
-                .GroupBy(e => e.CreatedAt.Date)
+                .GroupBy(e => TimeZoneInfo.ConvertTimeBySystemTimeZoneId(e.CreatedAt, timeZoneId).Date)
                 .Select(g => new DailyEmailClaimCount
                 {
                     Date = g.Key,
@@ -131,8 +132,9 @@
                 }).ToListAsync();
 
             // Fill in any missing days with zero counts
+            var today = TimeZoneService.Now().Date;
             var allDates = Enumerable.Range(0, DaysToShow)
-                .Select(offset => DateTime.UtcNow.Date.AddDays(-offset))
+                .Select(offset => today.AddDays(-offset))
                 .Reverse();
 
             DailyEmailClaimCounts = allDates

@@ -53,7 +53,7 @@ else
             @foreach (var user in UserList)
             {
                 <SortableTableRow OnClick="@(() => NavigateToUser(user.Id))">
-                    <SortableTableColumn IsPrimary="true">@user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                    <SortableTableColumn IsPrimary="true">@TimeZoneService.FormatDateTime(user.CreatedAt)</SortableTableColumn>
                     <SortableTableColumn>
                         <UserNameDisplay User="@user.User" AsLink="false" />
                         @if (user.MatchedPreviousUsernames.Count > 0)
@@ -73,7 +73,7 @@ else
 
 @code {
     private readonly List<TableColumn> _tableColumns = [
-        new TableColumn { Title = "Registered (UTC)", PropertyName = "CreatedAt" },
+        new TableColumn { Title = "Registered", PropertyName = "CreatedAt" },
         new TableColumn { Title = "Username", PropertyName = "UserName" },
         new TableColumn { Title = "Last Activity", PropertyName = "LastActivityDate" },
         new TableColumn { Title = "# Credentials", PropertyName = "CredentialCount" },

@@ -1,0 +1,49 @@
+@page "/account/manage/time-zone"
+
+@inject ILogger<TimeZoneSettings> Logger
+
+<LayoutPageTitle>Time zone</LayoutPageTitle>
+
+<div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Time zone</h3>
+    <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">All dates and times in the admin panel are shown in this time zone. Automatic uses the time zone of your browser.</p>
+    <div>
+        <label for="time-zone" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">Time zone</label>
+        <select id="time-zone" value="@_selected" @onchange="OnTimeZoneChangedAsync" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <option value="">Automatic (@TimeZoneService.BrowserTimeZoneId)</option>
+            @foreach (var option in _options)
+            {
+                <option value="@option.Id">@option.Label</option>
+            }
+        </select>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Current time: @TimeZoneService.FormatDateTime(DateTime.UtcNow)</p>
+    </div>
+</div>
+
+@code {
+    private string _selected = string.Empty;
+    private IReadOnlyList<TimeZoneService.TimeZoneOption> _options = [];
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _selected = await TimeZoneService.GetPreferenceAsync();
+        _options = TimeZoneService.GetTimeZoneOptions(_selected);
+    }
+
+    private async Task OnTimeZoneChangedAsync(ChangeEventArgs e)
+    {
+        var timeZone = e.Value?.ToString() ?? string.Empty;
+        if (timeZone != string.Empty && !TimeZoneService.IsValidTimeZone(timeZone))
+        {
+            GlobalNotificationService.AddErrorMessage("This time zone is not available on the server.", true);
+            return;
+        }
+
+        await TimeZoneService.SavePreferenceAsync(timeZone);
+        _selected = timeZone;
+        Logger.LogInformation("Admin time zone changed to {TimeZone}.", timeZone == string.Empty ? "automatic" : timeZone);
+        GlobalNotificationService.AddSuccessMessage("Time zone saved.", true);
+    }
+}
