@@ -1,3 +1,4 @@
+import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
@@ -5,6 +6,7 @@ import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation'
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFields } from '@aliasvault/client/items/ItemTypeSwitch';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
+import { isNotesFieldShownByDefault } from '@aliasvault/client/items/NotesField';
 import { FieldCategories, fieldAppliesToType, FieldKey, FieldTypes, getFieldConfigForType, getFieldLabelKey, getMenuOptionalFields, getSectionOptionalFields, getSystemField, getSystemFieldsForItemType, isFieldHighlighted, isItemType, type Item, type ItemLogo, type ItemType, ItemTypes, itemTypeSupportsTotp, type SystemFieldDefinition } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -81,6 +83,11 @@ const Section: React.FC<{ title?: React.ReactNode; children: React.ReactNode; cl
 );
 
 /**
+ * Whether the form shows the notes field of this item by default.
+ */
+const showsNotesByDefault = (edit: ItemEdit): boolean => isNotesFieldShownByDefault(edit.ItemType, getCustomFields(edit).length > 0, edit.Attachments.some(a => !a.IsDeleted));
+
+/**
  * The passkey key icon.
  */
 const PasskeyIcon: React.FC<{ className: string }> = ({ className }) => (
@@ -120,6 +127,7 @@ const ItemAddEditForm: React.FC = () => {
   const [showAttachments, setShowAttachments] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [notesShownByDefault, setNotesShownByDefault] = useState(false);
   const [identityEmails, setIdentityEmails] = useState<string[]>([]);
   const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
   const [emailFieldKey, setEmailFieldKey] = useState(0);
@@ -199,6 +207,7 @@ const ItemAddEditForm: React.FC = () => {
     };
     setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
     setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
+    setNotesShownByDefault(showsNotesByDefault(next));
     setLoginIdentifiers(initialLoginIdentifiers(getFieldValue(next, FieldKey.LoginUsername), getFieldValue(next, FieldKey.LoginEmail)));
 
     if (newType === ItemTypes.Alias && !hasAliasValues(next)) {
@@ -224,6 +233,7 @@ const ItemAddEditForm: React.FC = () => {
       typeSwitchStash.current = {};
       setManuallyAddedFields(new Set());
       setInitiallyVisibleFields(new Set());
+      setNotesShownByDefault(false);
       setLoginIdentifiers(DEFAULT_LOGIN_IDENTIFIERS);
       setPasskeyMarkedForDeletion(false);
       setNameError('');
@@ -256,6 +266,7 @@ const ItemAddEditForm: React.FC = () => {
         originalTotpCodeIds.current = loaded.TotpCodes.map(c => c.Id);
         originalAttachmentIds.current = loaded.Attachments.map(a => a.Id);
         setInitiallyVisibleFields(new Set(getSystemFieldsForItemType(loaded.ItemType).filter(f => hasFieldValue(loaded, f.FieldKey)).map(f => f.FieldKey)));
+        setNotesShownByDefault(showsNotesByDefault(loaded));
         setLoginIdentifiers(initialLoginIdentifiers(getFieldValue(loaded, FieldKey.LoginUsername), getFieldValue(loaded, FieldKey.LoginEmail)));
         setShow2FA(loaded.TotpCodes.length > 0);
         setShowAttachments(loaded.Attachments.length > 0);
@@ -340,6 +351,9 @@ const ItemAddEditForm: React.FC = () => {
     if (manuallyAddedFields.has(fieldKey) || initiallyVisibleFields.has(fieldKey) || hasFieldValue(edit, fieldKey)) {
       return true;
     }
+    if (fieldKey === FieldKey.NotesContent && notesShownByDefault) {
+      return true;
+    }
     return getFieldConfigForType(definition, edit.ItemType)?.ShowByDefault ?? false;
   };
 
@@ -375,6 +389,9 @@ const ItemAddEditForm: React.FC = () => {
   const removeOptionalField = (fieldKey: string): void => {
     setManuallyAddedFields(prev => new Set([...prev].filter(k => k !== fieldKey)));
     setInitiallyVisibleFields(prev => new Set([...prev].filter(k => k !== fieldKey)));
+    if (fieldKey === FieldKey.NotesContent) {
+      setNotesShownByDefault(false);
+    }
     if (isLoginIdentifierField(edit.ItemType, fieldKey)) {
       setLoginIdentifiers(prev => ({ ...prev, both: false }));
     }
@@ -847,13 +864,13 @@ const ItemAddEditForm: React.FC = () => {
               <div className="col-span-1 md:col-span-1 lg:col-span-2">
                 {sectionColumns.main.map(renderSection)}
 
-                {edit.ItemType === ItemTypes.Note && (
+                {shouldShowField(FieldKey.NotesContent) && edit.ItemType === ItemTypes.Note && (
                   <div className="col-span-1 md:col-span-1 lg:col-span-2">
-                    <Section title={t('common.notes')}>
+                    <RemovableSection title={t('common.notes')} canRemove onRemove={() => removeOptionalField(FieldKey.NotesContent)}>
                       <div className="col-span-6">
                         <EditFormRow type="textarea" id="notes" label="" value={getFieldValue(edit, FieldKey.NotesContent)} onChange={value => update(current => setFieldValue(current, FieldKey.NotesContent, value))} />
                       </div>
-                    </Section>
+                    </RemovableSection>
                   </div>
                 )}
 

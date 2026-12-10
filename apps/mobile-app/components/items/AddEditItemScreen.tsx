@@ -9,6 +9,7 @@ import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
+import { isNotesFieldShownByDefault } from '@aliasvault/client/items/NotesField';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldKey, ItemTypes, isItemType, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, FieldCategories, FieldTypes, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
@@ -133,6 +134,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [folders, setFolders] = useState<Folder[]>([]);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [notesShownByDefault, setNotesShownByDefault] = useState(false);
   const [identityEmails, setIdentityEmails] = useState<string[]>([]);
   const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
   // Bumped when a suggestion fills the email, so the email field detects its mode from the new value again.
@@ -193,6 +195,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     manuallyAddedFields.forEach(key => keys.add(key));
     // Add fields that were initially visible
     initiallyVisibleFields.forEach(key => keys.add(key));
+    if (notesShownByDefault) {
+      keys.add(FieldKey.NotesContent);
+    }
     // Add fields with current values
     Object.keys(fieldValues).forEach(key => {
       const value = fieldValues[key];
@@ -201,7 +206,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       }
     });
     return keys;
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, fieldValues]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, notesShownByDefault, fieldValues]);
 
   /**
    * Check if a field should be shown.
@@ -221,12 +226,15 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     if (initiallyVisibleFields.has(field.FieldKey)) {
       return true;
     }
+    if (field.FieldKey === FieldKey.NotesContent && notesShownByDefault) {
+      return true;
+    }
     const systemField = applicableSystemFields.find(f => f.FieldKey === field.FieldKey);
     if (!systemField) {
       return true; // Custom fields are always shown
     }
     return isFieldShownByDefault(systemField, item.ItemType);
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, loginIdentifiers]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, notesShownByDefault, loginIdentifiers]);
 
   /**
    * Primary fields (like URL) that should be shown in the name block.
@@ -466,6 +474,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         if (itemAttachments.length > 0) {
           setShowAttachments(true);
         }
+        setNotesShownByDefault(isNotesFieldShownByDefault(existingItem.ItemType, existingCustomFields.length > 0, itemAttachments.length > 0));
 
         // Load TOTP codes for this item
         const itemTotpCodes = await dbContext.sqliteClient!.items.getTotpCodesForItem(existingItem);
@@ -565,6 +574,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         };
 
         setItem(newItem);
+        setNotesShownByDefault(isNotesFieldShownByDefault(effectiveType, false, false));
 
         // Set URL in field values if provided and the type has a URL field
         if (decodedItemUrl && itemTypeHasWebsiteUrl(effectiveType)) {
@@ -620,9 +630,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         return !systemField || fieldAppliesToType(systemField, newType);
       };
       setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
-      if (isEditMode) {
-        setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
-      }
+      setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
+      setNotesShownByDefault(isNotesFieldShownByDefault(newType, customFields.length > 0, attachments.some(a => !a.IsDeleted)));
       setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? ''));
     }
 
@@ -638,7 +647,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     });
 
     HapticsUtility.impact();
-  }, [item, isEditMode, fieldValues]);
+  }, [item, isEditMode, fieldValues, customFields.length, attachments]);
 
   /**
    * Handle adding an optional system field.
@@ -677,11 +686,19 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       newSet.delete(fieldKey);
       return newSet;
     });
+    setInitiallyVisibleFields(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(fieldKey);
+      return newSet;
+    });
     setFieldValues(prev => {
       const newValues = { ...prev };
       delete newValues[fieldKey];
       return newValues;
     });
+    if (fieldKey === FieldKey.NotesContent) {
+      setNotesShownByDefault(false);
+    }
     // A removed username or email leaves the other one
     if (item && isLoginIdentifierField(item.ItemType, fieldKey)) {
       setLoginIdentifiers(prev => ({ ...prev, both: false }));
@@ -1606,14 +1623,12 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
               <FormSection
                 title={t('common.notes')}
                 actions={
-                  !shouldShowField(notesField) ? (
-                    <RobustPressable
-                      onPress={() => handleRemoveOptionalField('notes.content')}
-                      style={{ padding: 4 }}
-                    >
-                      <MaterialIcons name="close" size={18} color={colors.textMuted} />
-                    </RobustPressable>
-                  ) : undefined
+                  <RobustPressable
+                    onPress={() => handleRemoveOptionalField('notes.content')}
+                    style={{ padding: 4 }}
+                  >
+                    <MaterialIcons name="close" size={18} color={colors.textMuted} />
+                  </RobustPressable>
                 }
               >
                 {renderFieldInput(
