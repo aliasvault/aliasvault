@@ -27,8 +27,10 @@ LABEL org.opencontainers.image.licenses="AGPL-3.0"
 LABEL org.opencontainers.image.title="AliasVault Admin"
 LABEL org.opencontainers.image.description="Admin portal for AliasVault. Part of multi-container setup and can be deployed via install.sh (see docs.aliasvault.com)"
 
-# Install Kerberos libraries to prevent .NET 10 GSSAPI warnings
-RUN apk add --no-cache krb5-libs
+# Install:
+# - Kerberos libraries to prevent .NET 10 GSSAPI warnings
+# - Time zone database for the admin's time zone setting
+RUN apk add --no-cache krb5-libs tzdata
 
 WORKDIR /app
 COPY --from=build /app/publish .

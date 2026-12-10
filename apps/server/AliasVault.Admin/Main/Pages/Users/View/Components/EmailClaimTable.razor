@@ -23,7 +23,7 @@ else
         {
             <SortableTableRow Class="@(entry.State == EmailClaimState.Removed ? "bg-secondary" : "")">
                 <SortableTableColumn IsPrimary="true">@entry.Id</SortableTableColumn>
-                <SortableTableColumn>@entry.CreatedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                <SortableTableColumn>@TimeZoneService.FormatDateTime(entry.CreatedAt)</SortableTableColumn>
                 <SortableTableColumn><a href="emails?search=@entry.Address">@entry.Address</a></SortableTableColumn>
                 <SortableTableColumn>@entry.EmailCount</SortableTableColumn>
                 <SortableTableColumn>
@@ -81,7 +81,7 @@ else
 
     private readonly List<TableColumn> _emailClaimTableColumns = [
         new TableColumn { Title = "ID", PropertyName = "Id" },
-        new TableColumn { Title = "Created (UTC)", PropertyName = "CreatedAt" },
+        new TableColumn { Title = "Created", PropertyName = "CreatedAt" },
         new TableColumn { Title = "Email", PropertyName = "Address" },
         new TableColumn { Title = "Email Count", PropertyName = "EmailCount" },
         new TableColumn { Title = "Status", PropertyName = "State" },

@@ -68,6 +68,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<TimeZoneService>();
 builder.Services.AddScoped<JsInvokeService>();
 builder.Services.AddScoped<GlobalNotificationService>();
 builder.Services.AddScoped<GlobalLoadingService>();

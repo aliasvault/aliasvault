@@ -52,11 +52,11 @@
             @foreach (var invite in SortedInviteList)
             {
                 <SortableTableRow>
-                    <SortableTableColumn IsPrimary="true">@invite.CreatedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                    <SortableTableColumn IsPrimary="true">@TimeZoneService.FormatDateTime(invite.CreatedAt)</SortableTableColumn>
                     <SortableTableColumn>@(invite.Note ?? "-")</SortableTableColumn>
                     <SortableTableColumn>@invite.UseCount / @invite.MaxUses</SortableTableColumn>
-                    <SortableTableColumn>@(invite.ExpiresAt?.ToString("yyyy-MM-dd HH:mm") ?? "Never")</SortableTableColumn>
-                    <SortableTableColumn>@(invite.LastUsedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</SortableTableColumn>
+                    <SortableTableColumn>@TimeZoneService.FormatDateTime(invite.ExpiresAt, "Never")</SortableTableColumn>
+                    <SortableTableColumn>@TimeZoneService.FormatDateTime(invite.LastUsedAt, "-")</SortableTableColumn>
                     <SortableTableColumn>
                         <StatusPill Enabled="@IsUsable(invite)" TextTrue="Active" TextFalse="@(invite.UseCount >= invite.MaxUses ? "Used" : "Expired")" />
                     </SortableTableColumn>
@@ -85,7 +85,7 @@
                     <h3 class="text-lg font-medium text-gray-900 dark:text-white">@(LinkIsNew ? "Invite created" : "Invite link")@(LinkInvite.Note is null ? string.Empty : $" for \"{LinkInvite.Note}\"")</h3>
                     <p class="mt-1 mb-4 text-sm text-gray-500 dark:text-gray-400">
                         Send this link to the person you are inviting. It can register @LinkInvite.MaxUses @(LinkInvite.MaxUses == 1 ? "account" : "accounts")
-                        @(LinkInvite.ExpiresAt is null ? "and never expires." : $"until {LinkInvite.ExpiresAt:yyyy-MM-dd HH:mm} UTC.")
+                        @(LinkInvite.ExpiresAt is null ? "and never expires." : $"until {TimeZoneService.FormatDateTime(LinkInvite.ExpiresAt.Value)}.")
                     </p>
                     <CopyField Value="@BuildLink(LinkInvite.Code)" />
                     <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">The link assumes the web app is served from the current host address. If you host AliasVault on a different public address, update the URL accordingly.</p>
@@ -100,11 +100,11 @@
 
 @code {
     private readonly List<TableColumn> _tableColumns = [
-        new TableColumn { Title = "Created (UTC)", PropertyName = "CreatedAt" },
+        new TableColumn { Title = "Created", PropertyName = "CreatedAt" },
         new TableColumn { Title = "Note", PropertyName = "Note" },
         new TableColumn { Title = "Used", PropertyName = "UseCount" },
-        new TableColumn { Title = "Expires (UTC)", PropertyName = "ExpiresAt" },
-        new TableColumn { Title = "Last used (UTC)", PropertyName = "LastUsedAt" },
+        new TableColumn { Title = "Expires", PropertyName = "ExpiresAt" },
+        new TableColumn { Title = "Last used", PropertyName = "LastUsedAt" },
         new TableColumn { Title = "Status", Sortable = false },
         new TableColumn { Title = "Actions", Sortable = false },
     ];

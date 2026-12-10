@@ -1,3 +1,16 @@
+(function storeBrowserTimeZone() {
+    try {
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (timeZone) {
+            const path = new URL(document.baseURI).pathname.replace(/\/+$/, '') || '/';
+            const secure = location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `AliasVault.Admin.BrowserTimeZone=${encodeURIComponent(timeZone)}; path=${path}; max-age=31536000; SameSite=Lax${secure}`;
+        }
+    } catch {
+        // Without the cookie the admin panel shows dates in UTC until a time zone is picked.
+    }
+})();
+
 window.initTopMenu = function() {
     initDarkModeSwitcher();
 };

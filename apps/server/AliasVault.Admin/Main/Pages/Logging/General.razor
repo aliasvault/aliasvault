@@ -62,7 +62,7 @@ else
             {
                 <SortableTableRow>
                     <SortableTableColumn IsPrimary="true">@log.Id</SortableTableColumn>
-                    <SortableTableColumn>@log.TimeStamp.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+                    <SortableTableColumn>@TimeZoneService.FormatDateTime(log.TimeStamp)</SortableTableColumn>
                     <SortableTableColumn>@log.Application</SortableTableColumn>
                     <SortableTableColumn>
                         @{
@@ -97,7 +97,7 @@ else
 @code {
     private readonly List<TableColumn> _tableColumns = [
         new TableColumn { Title = "ID", PropertyName = "Id" },
-        new TableColumn { Title = "Time (UTC)", PropertyName = "Timestamp" },
+        new TableColumn { Title = "Time", PropertyName = "Timestamp" },
         new TableColumn { Title = "Application", PropertyName = "Application" },
         new TableColumn { Title = "Level", PropertyName = "Level" },
         new TableColumn { Title = "Message", PropertyName = "Message" },

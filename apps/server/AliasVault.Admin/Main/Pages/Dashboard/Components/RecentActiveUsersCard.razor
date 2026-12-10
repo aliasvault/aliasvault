@@ -26,7 +26,7 @@
                     </SortableTableColumn>
                     <SortableTableColumn>@user.CredentialCount.ToString("N0")</SortableTableColumn>
                     <SortableTableColumn>@user.EmailClaimCount.ToString("N0")</SortableTableColumn>
-                    <SortableTableColumn Title="@(user.LastActivityDate.ToString("yyyy-MM-dd HH:mm") + " UTC")">@RelativeTimeFormatter.Format(user.LastActivityDate)</SortableTableColumn>
+                    <SortableTableColumn Title="@TimeZoneService.FormatDateTime(user.LastActivityDate)">@RelativeTimeFormatter.Format(user.LastActivityDate)</SortableTableColumn>
                 </SortableTableRow>
             }
         </SortableTable>

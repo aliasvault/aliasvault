@@ -37,6 +37,12 @@ public abstract class MainBase : OwningComponentBase
     protected UserService UserService { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the TimeZoneService instance that shows dates in the admin's time zone.
+    /// </summary>
+    [Inject]
+    protected TimeZoneService TimeZoneService { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the global notification service for showing notifications throughout the app.
     /// </summary>
     [Inject]
@@ -96,6 +102,7 @@ public abstract class MainBase : OwningComponentBase
 
         // Load the current user.
         await UserService.LoadCurrentUserAsync();
+        await TimeZoneService.LoadPreferenceAsync();
 
         // Add base breadcrumbs.
         BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "Home", Url = NavigationService.BaseUri, ShowHomeIcon = true });

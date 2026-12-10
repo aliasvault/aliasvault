@@ -20,8 +20,8 @@
                     <span>-</span>
                 }
             </SortableTableColumn>
-            <SortableTableColumn>@entry.CreatedAt.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
-            <SortableTableColumn>@entry.ExpireDate.ToString("yyyy-MM-dd HH:mm")</SortableTableColumn>
+            <SortableTableColumn>@TimeZoneService.FormatDateTime(entry.CreatedAt)</SortableTableColumn>
+            <SortableTableColumn>@TimeZoneService.FormatDateTime(entry.ExpireDate)</SortableTableColumn>
             <SortableTableColumn>
                 <Button Color="danger" OnClick="() => RevokeRefreshToken(entry)">Revoke</Button>
             </SortableTableColumn>
@@ -55,8 +55,8 @@
         new TableColumn { Title = "ID", PropertyName = "Id" },
         new TableColumn { Title = "Device", PropertyName = "DeviceIdentifier" },
         new TableColumn { Title = "Ip", PropertyName = "IpAddress" },
-        new TableColumn { Title = "Created (UTC)", PropertyName = "CreatedAt" },
-        new TableColumn { Title = "Expires (UTC)", PropertyName = "ExpireDate" },
+        new TableColumn { Title = "Created", PropertyName = "CreatedAt" },
+        new TableColumn { Title = "Expires", PropertyName = "ExpireDate" },
         new TableColumn { Title = "Actions", Sortable = false },
     ];
 
