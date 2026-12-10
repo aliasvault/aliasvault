@@ -9,7 +9,7 @@ use super::db::{self, SchemaState};
 use super::errors::{Failure, SyncError, SyncResult};
 use super::push::{self, PushStatus, WriteKind};
 use super::state::{self, Ctx};
-use super::types::{FullSyncResult, MigrateManifestResult, MigrationKind, MigrationStatusResult};
+use super::types::{FullSyncResult, MigrateManifestResult, MigrationKind, MigrationStatusResult, RebuildLocalSchemaResult};
 use super::{http, keys, legacy, pull};
 
 /// Where the local vault's schema stands against the current one.
@@ -107,12 +107,40 @@ async fn ensure_server_ready(ctx: &Ctx) -> SyncResult<()> {
 /// Rebuild a stale local schema onto the current one and push it; returns whether the push reached the server, with a
 /// vault already on the current schema counting as pushed.
 pub(crate) async fn migrate_schema(ctx: &mut Ctx) -> SyncResult<bool> {
+    if !rebuild_stale_local_schema(ctx).await? {
+        return Ok(true);
+    }
+    push_migrated_vault(ctx, WriteKind::Changes { buckets_only: false }).await
+}
+
+/// Rebuild a stale local schema onto the current one; returns whether it rebuilt.
+async fn rebuild_stale_local_schema(ctx: &mut Ctx) -> SyncResult<bool> {
     match schema_state(ctx).await? {
-        SchemaState::Current => Ok(true),
+        SchemaState::Current => Ok(false),
         SchemaState::LegacyChain => Err(SyncError::LegacyUpgradePending),
-        SchemaState::Stale => {
-            rebuild_local_schema(ctx, None).await?;
-            push_migrated_vault(ctx, WriteKind::Changes { buckets_only: false }).await
+        SchemaState::Stale => rebuild_local_schema(ctx, None).await.map(|()| true),
+    }
+}
+
+/// The rebuild step of `migrate_schema` without the push, for a host that reads the vault before the app's upgrade gate ran.
+pub(crate) async fn rebuild_local_schema_operation(ctx: &mut Ctx) -> RebuildLocalSchemaResult {
+    let rebuilt: SyncResult<bool> = async {
+        // LEGACY: an account without a key chain gets the account upgrade in the app's upgrade gate, which asks the user first.
+        if !keys::has_cached_key_chain(&ctx.host).await? && schema_state(ctx).await? != SchemaState::Current {
+            return Err(SyncError::LegacyUpgradePending);
+        }
+        rebuild_stale_local_schema(ctx).await
+    }
+    .await;
+    match rebuilt {
+        Ok(rebuilt) => RebuildLocalSchemaResult { success: true, rebuilt, ..Default::default() },
+        Err(SyncError::LegacyUpgradePending) => {
+            ctx.warn("[Migration] The local vault needs the app's upgrade gate; left as it is.").await;
+            RebuildLocalSchemaResult { vault_upgrade_required: true, ..Default::default() }
+        }
+        Err(error) => {
+            ctx.warn(format!("[Migration] Local schema rebuild failed: {}", error)).await;
+            RebuildLocalSchemaResult { failure: (&error).into(), ..Default::default() }
         }
     }
 }

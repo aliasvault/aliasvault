@@ -25,6 +25,7 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::FullSync => serde_json::to_value(full_sync_operation(&mut ctx).await),
         SyncOperation::MigrationStatus => serde_json::to_value(migration::migration_status(&mut ctx).await),
         SyncOperation::MigrateManifest => serde_json::to_value(migration::migrate_manifest(&mut ctx).await),
+        SyncOperation::RebuildLocalSchema => serde_json::to_value(migration::rebuild_local_schema_operation(&mut ctx).await),
         SyncOperation::StatusCheck => serde_json::to_value(status_check(&mut ctx).await),
         SyncOperation::ResolveVaultKey => serde_json::to_value(resolve_vault_key(&mut ctx).await),
         SyncOperation::CreateSharedManifest => serde_json::to_value(sharing::create_shared_manifest_operation(&mut ctx).await),

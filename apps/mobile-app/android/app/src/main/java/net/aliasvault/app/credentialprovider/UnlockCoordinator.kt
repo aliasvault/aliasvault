@@ -3,12 +3,18 @@ package net.aliasvault.app.credentialprovider
 import android.content.Intent
 import android.util.Log
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import net.aliasvault.app.R
 import net.aliasvault.app.passwordunlock.PasswordUnlockActivity
 import net.aliasvault.app.pinunlock.PinUnlockActivity
 import net.aliasvault.app.vaultstore.AppError
 import net.aliasvault.app.vaultstore.VaultStore
 import net.aliasvault.app.vaultstore.keystoreprovider.AndroidKeystoreProvider
 import net.aliasvault.app.vaultstore.keystoreprovider.KeystoreOperationCallback
+import net.aliasvault.app.webapi.WebApiService
 
 /**
  * UnlockCoordinator
@@ -106,9 +112,7 @@ class UnlockCoordinator(
                         vaultStore.unlockVault()
 
                         // Notify success
-                        activity.runOnUiThread {
-                            onUnlocked()
-                        }
+                        finishUnlock()
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to unlock vault after biometric auth", e)
                         activity.runOnUiThread {
@@ -139,7 +143,7 @@ class UnlockCoordinator(
                     try {
                         vaultStore.storeAccountKeyInMemory(accountKey)
                         vaultStore.unlockVault()
-                        onUnlocked()
+                        finishUnlock()
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to unlock vault after PIN unlock", e)
                         onError(getUnlockErrorMessage(e))
@@ -179,7 +183,7 @@ class UnlockCoordinator(
                     try {
                         vaultStore.openSessionWithUnlockKey(unlockKey, persistToKeystore = false)
                         vaultStore.unlockVault()
-                        onUnlocked()
+                        finishUnlock()
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to unlock vault after password unlock", e)
                         onError(getUnlockErrorMessage(e))
@@ -202,6 +206,22 @@ class UnlockCoordinator(
                 Log.e(TAG, "Unknown result from password unlock: $resultCode")
                 onError("Failed to unlock vault")
             }
+        }
+    }
+
+    /**
+     * Rebuild a vault an older app version stored before anything reads it, then report the unlock on the main thread.
+     */
+    private fun finishUnlock() {
+        activity.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { vaultStore.rebuildStaleLocalSchema(WebApiService(activity.applicationContext)) }
+            } catch (e: AppError) {
+                Log.e(TAG, "Unlocked vault could not be brought onto the current schema", e)
+                onError(activity.getString(R.string.autofill_failed_to_retrieve))
+                return@launch
+            }
+            onUnlocked()
         }
     }
 

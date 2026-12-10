@@ -11,12 +11,14 @@ struct UnlockCoordinatorView: View {
     init(
         vaultStore: VaultStore,
         onUnlocked: @escaping () -> Void,
-        onCancel: @escaping () -> Void
+        onCancel: @escaping () -> Void,
+        onError: @escaping (Error) -> Void
     ) {
         _coordinator = StateObject(wrappedValue: UnlockCoordinator(
             vaultStore: vaultStore,
             onUnlocked: onUnlocked,
-            onCancel: onCancel
+            onCancel: onCancel,
+            onError: onError
         ))
     }
 
@@ -44,15 +46,18 @@ class UnlockCoordinator: ObservableObject {
     let vaultStore: VaultStore
     private let onUnlocked: () -> Void
     private let onCancel: () -> Void
+    private let onError: (Error) -> Void
 
     init(
         vaultStore: VaultStore,
         onUnlocked: @escaping () -> Void,
-        onCancel: @escaping () -> Void
+        onCancel: @escaping () -> Void,
+        onError: @escaping (Error) -> Void
     ) {
         self.vaultStore = vaultStore
         self.onUnlocked = onUnlocked
         self.onCancel = onCancel
+        self.onError = onError
     }
 
     func startUnlockFlow() {
@@ -92,9 +97,7 @@ class UnlockCoordinator: ObservableObject {
                 try self.vaultStore.unlockVault()
 
                 // Success - proceed to the actual autofill/passkey view
-                await MainActor.run {
-                    self.onUnlocked()
-                }
+                await self.finishUnlock()
             },
             cancelHandler: { [weak self] in
                 // User cancelled or PIN was disabled
@@ -108,6 +111,18 @@ class UnlockCoordinator: ObservableObject {
         onCancel()
     }
 
+    /// Rebuild a vault an older app version stored before anything reads it, then report the unlock.
+    private func finishUnlock() async {
+        do {
+            try await vaultStore.rebuildStaleLocalSchema(using: WebApiService())
+        } catch {
+            print("Unlocked vault could not be brought onto the current schema: \(error)")
+            onError(error)
+            return
+        }
+        onUnlocked()
+    }
+
     private func attemptBiometricUnlock() async {
         // Trigger Face ID immediately without showing loading spinner
         // This prevents any UI freeze or jarring animation
@@ -116,7 +131,7 @@ class UnlockCoordinator: ObservableObject {
             try vaultStore.unlockVault()
 
             // Success - proceed to the actual autofill/passkey view
-            onUnlocked()
+            await finishUnlock()
         } catch {
             print("Biometric unlock failed: \(error)")
 
@@ -136,12 +151,14 @@ class UnlockCoordinatorViewController: UIHostingController<UnlockCoordinatorView
     init(
         vaultStore: VaultStore,
         onUnlocked: @escaping () -> Void,
-        onCancel: @escaping () -> Void
+        onCancel: @escaping () -> Void,
+        onError: @escaping (Error) -> Void
     ) {
         let coordinatorView = UnlockCoordinatorView(
             vaultStore: vaultStore,
             onUnlocked: onUnlocked,
-            onCancel: onCancel
+            onCancel: onCancel,
+            onError: onError
         )
         super.init(rootView: coordinatorView)
     }
