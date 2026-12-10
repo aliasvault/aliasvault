@@ -1,0 +1,42 @@
+# This workflow copies the translator hints of core/i18n/hints.json into the context of the matching Crowdin strings.
+name: Crowdin Hints
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'core/i18n/hints.json'
+      - 'core/i18n/locales/en.json'
+      - 'core/i18n/scripts/sync-hints.mjs'
+      - '.github/workflows/crowdin-hints.yml'
+  schedule:
+    # Crowdin's GitHub integration uploads new en.json strings some time after a push, so a hint whose string was not
+    # in Crowdin yet on push is set by the next daily run.
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: crowdin-hints
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Push translator hints
+    # Only run on the upstream repo; forks have no Crowdin credentials.
+    if: github.repository == 'aliasvault/aliasvault'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Push translator hints to Crowdin
+      run: node core/i18n/scripts/sync-hints.mjs
+      env:
+        CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+        CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}

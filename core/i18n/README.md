@@ -23,6 +23,4 @@ The iOS `.strings` and Android `strings.xml` files of the mobile app are generat
 `exports/mobile-native.json` (native file and key -> shared key). iOS folders take the language code as-is (`pt-BR.lproj`); Android writes a two-letter region as an `r` qualifier (`values-pt-rBR`) and any other tag in BCP 47 form (`values-b+zh+Hant`). Run `npm run export:native` (in `core/i18n`) or `npm run i18n:export-native` (in `apps/mobile-app`) after changing `en.json` or merging a Crowdin pull request; `npm run export:native:check` reports files that are out of date.
 
 ## Translator hints
-`hints.json` holds an optional hint per key (key -> hint) for translators. `npm run hints:push` (in `core/i18n`) copies
-them into the context of the Crowdin strings; it needs `CROWDIN_PROJECT_ID` and `CROWDIN_PERSONAL_TOKEN` in the
-environment. `npm run hints:push:dry-run` only lists what would change.
+`hints.json` holds an optional hint per key (key -> hint) for translators.
