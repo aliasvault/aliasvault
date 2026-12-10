@@ -706,6 +706,10 @@
       "message": "Il riempimento automatico dovrebbe ora funzionare con queste credenziali la prossima volta che apri l'app.",
       "title": "Credenziali collegate"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Evita caratteri ambigui (o, 0, ecc.)",
     "avoidAmbiguousChars": "Evita caratteri ambigui",
     "capitalization": "Maiuscolo",
