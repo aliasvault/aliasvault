@@ -706,6 +706,10 @@
       "message": "Автозаполнение предложит эту запись при следующем использовании приложения.",
       "title": "Запись привязана"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Избегать двусмысленных символов (o, 0 и т.д.)",
     "avoidAmbiguousChars": "Избегать двусмысленных символов",
     "capitalization": "Регистр",
