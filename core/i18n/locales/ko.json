@@ -706,6 +706,10 @@
       "message": "다음에 앱을 열 때 자동 완성을 통해 이 로그인 정보가 제공됩니다.",
       "title": "로그인 정보 연결됨"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "혼동하기 쉬운 문자 제외 (o, 0 등)",
     "avoidAmbiguousChars": "혼동하기 쉬운 문자 제외",
     "capitalization": "대소문자 설정",
