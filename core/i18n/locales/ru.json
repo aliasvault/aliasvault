@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Включить очистку фонового буфера обмена",
     "blockScreenshots": "Запретить снимки экрана",
     "blockScreenshotsDescription": "Запрещает снимки экрана и запись экрана приложения.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Очистить список исключений",
     "clipboardClear": "Очистить буфер обмена",
     "clipboardClear10Seconds": "Очистка через 10 секунд",
