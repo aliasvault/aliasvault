@@ -1235,7 +1235,7 @@
       "pageDescription": "Instale extensões de navegador e aplicações móveis para aceder ao seu cofre de todos os seus dispositivos e preencher automaticamente as credenciais nos sites.",
       "pageTitle": "Extensões & Aplicações"
     },
-    "autoCopyTotpOnAutofill": "Copiar código 2FA para a área de transferência automaticamente",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Copiar automaticamente o primeiro código 2FA para a área de transferência após preencher as credenciais automaticamente",
     "autoLock": "Tempo para Bloqueio Automático",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Bloquear o cofre automaticamente após período de inatividade",
     "autoLockTimeoutHelp": "O cofre será bloqueado apenas após o período de inatividade especificado (nenhuma utilização de preenchimento automático ou pop-up da extensão abertos). O cofre sempre será bloqueado quando o navegador for fechado, independentemente desta configuração.",
     "autofill": "Preenchimento Automático & Passkeys",
-    "autofillMatching": "Correspondência de Preenchimento Automático",
     "autofillMatchingDefault": "Wildcard URL + subdomínio + nome",
     "autofillMatchingMode": "Modo de correspondência de preenchimento automático",
     "autofillMatchingModeDescription": "Determina quais credenciais são consideradas uma correspondência e mostradas como sugestões no pop-up de preenchimento automático para um determinado site.",
     "autofillMatchingUrlExact": "Apenas URL exato do domínio",
     "autofillMatchingUrlSubdomain": "URL + subdomínio",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Configurações de Preenchimento Automático",
     "autofillSetup": {
       "alreadyConfigured": "Já configurei",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Ativar Limpeza de Área de Transferência no Background",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Limpar todos os sites desativados",
     "clipboardClear": "Limpar área de transferência",
     "clipboardClear10Seconds": "Limpar após 10 segundos",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Configurações do Menu de Contexto",
     "copyTotpOnFill": "Copiar código de dois fatores ao auto preencher",
     "copyTotpOnFillDescription": "Quando utilizar o preenchimento automático com uma credencial que tenha 2FA, copia automaticamente o código de dois fatores para a área de transferência para você poder colar no próximo campo.",
-    "credentialAutofill": "Preenchimento automático de credenciais",
-    "credentialAutofillDescription": "Mostrar pop-up de preenchimento automático quando campos de nome de usuário/senha forem detetados",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Gerador de Identidade",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Selecione a faixa etária para geração de novas identidades.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Configurações Específicas do Site",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "até",
     "theme": "Tema",
-    "totpAutofill": "Preenchimento automático de código de 2FA",
-    "totpAutofillDescription": "Mostrar pop-up de preenchimento automático quando campos de 2FA forem detetados",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
