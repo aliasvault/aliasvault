@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Activar limpieza del portapapeles en segundo plano",
     "blockScreenshots": "Bloquear capturas de pantalla",
     "blockScreenshotsDescription": "Bloquea capturas de pantalla y grabaciones de pantalla de la aplicación.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Borrar todos los sitios desactivados",
     "clipboardClear": "Limpiar portapapeles",
     "clipboardClear10Seconds": "Limpiar después 10 segundos",
