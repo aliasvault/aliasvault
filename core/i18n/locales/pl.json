@@ -706,6 +706,10 @@
       "message": "Autouzupełnianie powinno teraz zaoferować te dane logowania przy następnym otwarciu aplikacji.",
       "title": "Utworzone dane logowania"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Unikaj dwuznacznych znaków (o, 0, itp.)",
     "avoidAmbiguousChars": "Unikaj niejednoznacznych znaków",
     "capitalization": "Stosowanie wielkich liter",
