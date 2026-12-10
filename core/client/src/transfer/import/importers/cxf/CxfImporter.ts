@@ -1,5 +1,6 @@
 import { FieldTypes, ItemTypes, type FieldType } from '@aliasvault/models/vault';
 
+import { isCheckboxChecked } from '../../../../items/fieldRules/CheckboxRules';
 import { base64UrlToBytes } from '../../../../utilities/Base64';
 import { formatDateOnly } from '../../../shared/DateTimeUtils';
 import { isBlank } from '../../../shared/StringUtils';
@@ -19,13 +20,9 @@ import type { ImportFileResult } from '../../models/ImportFileResult';
  */
 export type CxfImportSummary = {
   items: number;
-  passwords: number;
   passkeys: number;
   totpCodes: number;
-  notes: number;
-  creditCards: number;
-  identities: number;
-  /** Entries of a kind AliasVault has no equivalent item type for (e.g. Wi-Fi, SSH key), whose data is saved as custom fields on the item. */
+  /** Entries of a kind AliasVault has no equivalent item type for (e.g. API key, SSH key), whose data is saved as custom fields on the item. */
   savedAsCustomFields: number;
   /** Credentials left out: item references, file placeholders and passkeys with an unusable key. */
   unsupported: number;
@@ -109,6 +106,9 @@ type PersonaSlot = 'BirthDate' | ImportedIdentityText;
 /** Members of the credential types kept as custom fields that are secrets, so they become hidden fields. */
 const SECRET_MEMBERS = new Set(['key', 'privateKey', 'passphrase', 'password', 'pin', 'verificationNumber', 'number']);
 
+/** Members of a wifi credential that fill the Wi-Fi fields of a Wi-Fi item; the others become custom fields. */
+const WIFI_SYSTEM_MEMBERS = new Set(['ssid', 'passphrase', 'hidden']);
+
 /**
  * Import a FIDO Credential Exchange Format (CXF 1.0) document into AliasVault structure.
  * @param text - The document as JSON text
@@ -128,7 +128,7 @@ export async function importCxf(text: string, keys: PasskeyKeyConverter = rustPa
     throw new ImportException(ImportStage.Parse, 'The credential exchange document has neither accounts nor items');
   }
 
-  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, passwords: 0, passkeys: 0, totpCodes: 0, notes: 0, creditCards: 0, identities: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
+  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, passkeys: 0, totpCodes: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
   let index = 0;
   for (const account of accounts.filter(isJsonObject)) {
     const folderPaths = collectFolderPaths(arrayOf(account, 'collections') ?? []);
@@ -187,6 +187,11 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
   if (identity) {
     credential.ItemType = ItemTypes.Identity;
     credential.Identity = identity;
+  }
+  // A Wi-Fi credential makes the item a Wi-Fi network unless it also holds a login, a card or an identity.
+  const isWifi = !identity && types.includes('wifi') && !types.some(type => NON_IDENTITY_TYPES.has(type));
+  if (isWifi) {
+    credential.ItemType = ItemTypes.Wifi;
   }
   const notes: string[] = [];
   let passkeyUsername: string | null = null;
@@ -248,6 +253,15 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
         firstName = joinNonBlank([valueOf(raw, 'given'), valueOf(raw, 'given2')]) ?? firstName;
         lastName = joinNonBlank([valueOf(raw, 'surnamePrefix'), valueOf(raw, 'surname'), valueOf(raw, 'surname2')]) ?? lastName;
         break;
+      case 'wifi':
+        if (isWifi && !credential.Wifi) {
+          credential.Wifi = { Ssid: valueOf(raw, 'ssid'), Password: valueOf(raw, 'passphrase'), Hidden: isCheckboxChecked(valueOf(raw, 'hidden')) };
+          addCredentialAsCustomFields(credential, type, Object.fromEntries(Object.entries(raw).filter(([member]) => !WIFI_SYSTEM_MEMBERS.has(member))));
+        } else {
+          counts.savedAsCustomFields++;
+          addCredentialAsCustomFields(credential, type, raw);
+        }
+        break;
       case 'custom-fields':
         // A custom fields credential is a section, titled by its label.
         addCustomFieldSection(credential, textOf(raw, 'label'), () => {
@@ -299,12 +313,8 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
     credential.ItemType = ItemTypes.Note;
   }
 
-  summary.passwords += credential.Password ? 1 : 0;
   summary.passkeys += credential.Passkeys?.length ?? 0;
   summary.totpCodes += credential.TwoFactorCodes?.length ?? 0;
-  summary.notes += credential.Notes ? 1 : 0;
-  summary.creditCards += credential.ItemType === ItemTypes.CreditCard ? 1 : 0;
-  summary.identities += identity ? 1 : 0;
   summary.savedAsCustomFields += counts.savedAsCustomFields;
   summary.unsupported += counts.unsupported;
   return credential;
@@ -529,6 +539,8 @@ function fieldTypeOf(fieldType: string): FieldType {
       return FieldTypes.Number;
     case 'date':
       return FieldTypes.Date;
+    case 'boolean':
+      return FieldTypes.Checkbox;
     default:
       return FieldTypes.Text;
   }

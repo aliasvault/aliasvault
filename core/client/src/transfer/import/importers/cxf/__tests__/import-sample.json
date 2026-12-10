@@ -213,6 +213,10 @@
               "networkSecurityType": {
                 "fieldType": "wifi-network-security-type",
                 "value": "wpa2-personal"
+              },
+              "hidden": {
+                "fieldType": "boolean",
+                "value": "true"
               }
             }
           ]

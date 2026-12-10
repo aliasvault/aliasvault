@@ -153,4 +153,20 @@ describe('OnePassword1puxImporter', () => {
     expect(doc.FolderPath).toBeNull();
     expect(doc.Attachments?.map(attachment => `${attachment.Filename}=${new TextDecoder().decode(attachment.Blob)}`)).toEqual(['doc.txt=content']);
   });
+
+  it('imports a Wireless Router item as a Wi-Fi item', () => {
+    const fields = [
+      { title: 'network name', id: 'network_name', value: { string: 'HomeNet' } },
+      { title: 'wireless network password', id: 'wireless_password', value: { concealed: 'wifi-secret' } },
+      { title: 'base station name', id: 'name', value: { string: 'Router' } },
+    ];
+    const router = { uuid: 'item1', state: 'active', categoryUuid: '109', overview: { title: 'Home network' }, details: { sections: [{ title: '', fields }] } };
+    const exportData = JSON.stringify({ accounts: [{ vaults: [{ attrs: { name: 'Private', type: 'P' }, items: [router] }] }] });
+    const archive = createZipArchive({ 'export.attributes': textToZipBytes('{"version":3}'), 'export.data': textToZipBytes(exportData) });
+
+    const wifi = byName(importOnePassword1pux(archive).Credentials, 'Home network');
+    expect(wifi.ItemType).toBe(ItemTypes.Wifi);
+    expect(wifi.Wifi).toEqual({ Ssid: 'HomeNet', Password: 'wifi-secret' });
+    expect(wifi.CustomFieldValues?.map(field => [field.Label, field.Value])).toEqual([['base station name', 'Router']]);
+  });
 });

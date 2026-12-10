@@ -169,6 +169,9 @@ fn exports_the_personal_manifest_as_one_account() {
             assert!(titles.contains(&title), "{title} missing from {titles:?}");
         }
         assert_eq!((result.item_count, result.passkey_count, result.totp_count), (4, 1, 1));
+        let mut type_counts: Vec<(&str, usize)> = result.item_type_counts.iter().map(|counted| (counted.item_type.as_str(), counted.count)).collect();
+        type_counts.sort();
+        assert_eq!(type_counts, [("Alias", 1), ("CreditCard", 1), ("Login", 1), ("Note", 1)]);
     });
 }
 
@@ -295,6 +298,23 @@ fn identity_items_carry_a_person_name_an_address_and_their_other_fields_as_custo
 }
 
 #[test]
+fn wifi_items_carry_a_wifi_credential() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, IDENTITY, "Home network", "Wifi", None);
+        insert_value(conn, PERSONAL, IDENTITY, "wifi.ssid", "HomeNet", 0);
+        insert_value(conn, PERSONAL, IDENTITY, "wifi.password", "wifi-secret", 0);
+        insert_value(conn, PERSONAL, IDENTITY, "wifi.hidden", "true", 0);
+        let (result, document) = export(conn, &options(PERSONAL));
+
+        assert_eq!(result.item_type_counts.iter().map(|counted| (counted.item_type.as_str(), counted.count)).collect::<Vec<_>>(), [("Wifi", 1)]);
+        let wifi = credential(item(&document, "Home network"), "wifi");
+        assert_eq!((wifi["ssid"]["fieldType"].as_str(), wifi["ssid"]["value"].as_str()), (Some("string"), Some("HomeNet")));
+        assert_eq!((wifi["passphrase"]["fieldType"].as_str(), wifi["passphrase"]["value"].as_str()), (Some("concealed-string"), Some("wifi-secret")));
+        assert_eq!((wifi["hidden"]["fieldType"].as_str(), wifi["hidden"]["value"].as_str()), (Some("boolean"), Some("true")));
+    });
+}
+
+#[test]
 fn an_identity_with_only_a_name_has_no_address_credential() {
     with_vault(|conn| {
         insert_item(conn, PERSONAL, IDENTITY, "Partner", "Identity", None);
@@ -329,6 +349,19 @@ fn a_birth_date_or_date_field_that_is_no_real_date_goes_out_as_text() {
         let dates = custom_fields(item(&document, "Dates"));
         assert!(dates.contains(&("Renewal".to_string(), "date".to_string(), "2024-01-31".to_string())));
         assert!(dates.contains(&("Expiry".to_string(), "string".to_string(), "2023-02-30".to_string())));
+    });
+}
+
+#[test]
+fn checkbox_custom_fields_go_out_as_booleans_unchecked_ones_as_false() {
+    with_vault(|conn| {
+        insert_item(conn, PERSONAL, NOTE, "Checkboxes", "Note", None);
+        insert_custom_value(conn, NOTE, "18888888-8888-4888-8888-888888888888", "Checked", "Checkbox", "true", 0);
+        insert_custom_value(conn, NOTE, "28888888-8888-4888-8888-888888888888", "Unchecked", "Checkbox", "", 1);
+        let (_, document) = export(conn, &options(PERSONAL));
+
+        let expected = [("Checked", "boolean", "true"), ("Unchecked", "boolean", "false")];
+        assert_eq!(custom_fields(item(&document, "Checkboxes")), expected.map(|(label, field_type, value)| (label.to_string(), field_type.to_string(), value.to_string())));
     });
 }
 

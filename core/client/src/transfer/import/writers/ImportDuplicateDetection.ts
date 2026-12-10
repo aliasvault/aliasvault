@@ -121,7 +121,7 @@ export function collectHierarchicalFolderPaths(credentials: ImportedCredential[]
  * Whether an imported credential is the same entry as an item already in the vault.
  * @param existing - The vault item
  * @param imported - The imported credential
- * @returns True when title, folder path, username, password (first and last name for an identity) and notes all match
+ * @returns True when title, folder path, username, password (first and last name for an identity, network name and password for a Wi-Fi network) and notes all match
  */
 export function isDuplicateItem(existing: Item, imported: ImportedCredential): boolean {
   if (!existing.Name || existing.Name.toLowerCase() !== (imported.ServiceName ?? '').toLowerCase()) {
@@ -134,20 +134,32 @@ export function isDuplicateItem(existing: Item, imported: ImportedCredential): b
     return false;
   }
 
-  // An identity has no login: it matches only another identity, by first and last name.
-  const isIdentity = existing.ItemType === ItemTypes.Identity;
-  if (isIdentity !== (determineItemType(imported) === ItemTypes.Identity)) {
+  // An identity or a Wi-Fi network has no login: it matches only an item of its own type, by its own fields.
+  const kind = ownKeyType(existing.ItemType);
+  if (kind !== ownKeyType(determineItemType(imported))) {
     return false;
   }
 
-  const keyFields: [string, string | null | undefined][] = isIdentity
-    ? [[FieldKey.IdentityFirstName, imported.Identity?.FirstName], [FieldKey.IdentityLastName, imported.Identity?.LastName]]
-    : [[FieldKey.LoginUsername, imported.Username], [FieldKey.LoginPassword, imported.Password]];
+  let keyFields: [string, string | null | undefined][] = [[FieldKey.LoginUsername, imported.Username], [FieldKey.LoginPassword, imported.Password]];
+  if (kind === ItemTypes.Identity) {
+    keyFields = [[FieldKey.IdentityFirstName, imported.Identity?.FirstName], [FieldKey.IdentityLastName, imported.Identity?.LastName]];
+  } else if (kind === ItemTypes.Wifi) {
+    keyFields = [[FieldKey.WifiSsid, imported.Wifi?.Ssid], [FieldKey.WifiPassword, imported.Wifi?.Password]];
+  }
   if (!keyFields.every(([fieldKey, value]) => fieldValuesMatch(getFieldValue(existing, fieldKey), value))) {
     return false;
   }
 
   return notesFieldsMatch(getFieldValue(existing, FieldKey.NotesContent), imported.Notes);
+}
+
+/**
+ * The item type when its items are matched by fields of their own instead of the login fields, else null.
+ * @param itemType - The item type
+ * @returns Identity, Wifi or null
+ */
+function ownKeyType(itemType: string): string | null {
+  return itemType === ItemTypes.Identity || itemType === ItemTypes.Wifi ? itemType : null;
 }
 
 /**

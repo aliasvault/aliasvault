@@ -30,6 +30,9 @@ const ITEM_TYPES = {
   alias: ItemTypes.Login,
   creditcard: ItemTypes.CreditCard,
   identity: ItemTypes.Identity,
+  wifi: ItemTypes.Wifi,
+  sshkey: ItemTypes.Note,
+  custom: ItemTypes.Note,
 };
 
 /**
@@ -115,6 +118,9 @@ function convertItem(item: ProtonPassItem, folderPath: string | null): ImportedC
       break;
     case 'creditcard':
     case 'identity':
+    case 'wifi':
+    case 'sshkey':
+    case 'custom':
       if (content) {
         applyProtonPassContent(credential, data.Type, content);
       }

@@ -1,4 +1,3 @@
-import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { toast } from 'sonner-native';
@@ -9,12 +8,12 @@ import { VaultUnlockHelper } from '@/utils/VaultUnlockHelper';
 import { useColors } from '@/hooks/useColorScheme';
 import { useTranslation } from '@/hooks/useTranslation';
 
+import { CredentialExchangeCounts } from '@/components/common/CredentialExchangeCounts';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { UiIcon } from '@/components/ui/UiIcon';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /**
@@ -62,24 +61,6 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
   };
 
   const styles = StyleSheet.create({
-    countIcon: {
-      marginRight: 10,
-    },
-    countLabel: {
-      color: colors.textMuted,
-      flex: 1,
-      fontSize: 15,
-    },
-    countRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      paddingVertical: 6,
-    },
-    countValue: {
-      color: colors.text,
-      fontSize: 15,
-      fontWeight: '600',
-    },
     counts: {
       marginBottom: 16,
     },
@@ -103,19 +84,6 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
     },
   });
 
-  const iconProps = { size: 18, color: colors.textMuted, style: styles.countIcon };
-
-  /**
-   * Export count row indicator.
-   */
-  const countRow = (label: string, value: number, icon: React.ReactNode): React.ReactNode => (
-    <View style={styles.countRow}>
-      {icon}
-      <ThemedText style={styles.countLabel}>{label}</ThemedText>
-      <ThemedText style={styles.countValue}>{value}</ThemedText>
-    </View>
-  );
-
   return (
     <>
       {isExporting && <LoadingOverlay status={t('importExport.exportingVaultMessage')} />}
@@ -126,9 +94,7 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
             <ThemedText style={styles.sectionDescription}>{t('settings.credentialExchange.description')}</ThemedText>
             {counts && (
               <View style={styles.counts}>
-                {countRow(t('items.title'), counts.itemCount, <UiIcon name="key" {...iconProps} />)}
-                {countRow(t('common.passkeys'), counts.passkeyCount, <MaterialIcons name="vpn-key" {...iconProps} />)}
-                {countRow(t('items.filters.totp'), counts.totpCount, <MaterialIcons name="access-time" {...iconProps} />)}
+                <CredentialExchangeCounts counts={{ items: counts.itemCount, passkeys: counts.passkeyCount, totpCodes: counts.totpCount, itemTypes: Object.fromEntries(counts.itemTypeCounts.map(counted => [counted.itemType, counted.count])) }} />
               </View>
             )}
             <ThemedButton title={t('settings.credentialExchange.exportTitle')} onPress={() => void startExport()} disabled={isExporting} testID="credential-exchange-export-button" />

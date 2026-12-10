@@ -5,6 +5,7 @@ import type { ImportedCustomField, ImportedCustomFieldSection } from './Imported
 import type { ImportedIdentity } from './ImportedIdentity';
 import type { ImportedPasskey } from './ImportedPasskey';
 import type { ImportedTwoFactorCode } from './ImportedTwoFactorCode';
+import type { ImportedWifi } from './ImportedWifi';
 import type { ItemEntity } from '../../shared/VaultEntities';
 import type { ItemType } from '@aliasvault/models/vault';
 
@@ -32,6 +33,7 @@ export type ImportedCredential = {
   ItemType?: ItemType | null;
   Creditcard?: ImportedCreditcard | null;
   Identity?: ImportedIdentity | null;
+  Wifi?: ImportedWifi | null;
   Passkeys?: ImportedPasskey[] | null;
   Tags?: string[] | null;
   Attachments?: ImportedAttachment[] | null;

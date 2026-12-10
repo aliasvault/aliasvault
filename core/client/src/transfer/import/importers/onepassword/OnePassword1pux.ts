@@ -6,7 +6,7 @@ import { getProperty, readBoolean, readNumber, readObject, readObjectArray, read
  */
 
 /** 1Password item categories by category id. */
-export const OnePasswordCategories = { Login: '001', CreditCard: '002', SecureNote: '003', Identity: '004', Password: '005', Document: '006' } as const;
+export const OnePasswordCategories = { Login: '001', CreditCard: '002', SecureNote: '003', Identity: '004', Password: '005', Document: '006', WirelessRouter: '109' } as const;
 
 /** The vault type of the personal vault. */
 export const OnePasswordPersonalVaultType = 'P';

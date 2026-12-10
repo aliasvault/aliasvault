@@ -1,6 +1,7 @@
 import { BulkFaviconService } from '@aliasvault/client/items/BulkFaviconService';
 import { selectFaviconTarget, type FaviconTarget } from '@aliasvault/client/rust/RustCore';
 import { importCxf, type CxfImportSummary } from '@aliasvault/client/transfer/import/importers/cxf/CxfImporter';
+import { countItemTypes } from '@aliasvault/client/transfer/import/writers/ItemConverter';
 import { VaultImportWriter } from '@aliasvault/client/transfer/import/writers/VaultImportWriter';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useNavigation, useRouter } from 'expo-router';
@@ -13,12 +14,12 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
+import { CredentialExchangeCounts } from '@/components/common/CredentialExchangeCounts';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -204,24 +205,6 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
       marginTop: 12,
       textAlign: 'center',
     },
-    countIcon: {
-      marginRight: 10,
-    },
-    countLabel: {
-      color: colors.textMuted,
-      flex: 1,
-      fontSize: 15,
-    },
-    countRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      paddingVertical: 6,
-    },
-    countValue: {
-      color: colors.text,
-      fontSize: 15,
-      fontWeight: '600',
-    },
     note: {
       backgroundColor: colors.tertiary + '20',
       borderRadius: 8,
@@ -276,19 +259,6 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
     },
   });
 
-  const iconProps = { size: 18, color: colors.textMuted, style: styles.countIcon };
-
-  /**
-   * One count line of the preview summary.
-   */
-  const countRow = (label: string, value: number, icon: React.ReactNode): React.ReactNode => (
-    <View style={styles.countRow} key={label}>
-      {icon}
-      <ThemedText style={styles.countLabel}>{label}</ThemedText>
-      <ThemedText style={styles.countValue}>{value}</ThemedText>
-    </View>
-  );
-
   return (
     <>
       {step === 'receiving' && <LoadingOverlay status={t('common.loading')} />}
@@ -308,13 +278,7 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
               <View style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>{t('settings.credentialExchange.importTitle')}</ThemedText>
                 <ThemedText style={styles.sectionDescription}>{t('importExport.serviceCard.previewInstructions')}</ThemedText>
-                {countRow(t('items.title'), preview.credentials.length, <UiIcon name="key" {...iconProps} />)}
-                {countRow(t('common.password'), summary.passwords, <MaterialIcons name="password" {...iconProps} />)}
-                {countRow(t('common.passkeys'), summary.passkeys, <MaterialIcons name="vpn-key" {...iconProps} />)}
-                {countRow(t('common.twoFactorAuthentication'), summary.totpCodes, <MaterialIcons name="access-time" {...iconProps} />)}
-                {countRow(t('common.notes'), summary.notes, <UiIcon name="document-text" {...iconProps} />)}
-                {countRow(t('itemTypes.creditCard.title'), summary.creditCards, <UiIcon name="credit-card" {...iconProps} />)}
-                {countRow(t('itemTypes.identity.title'), summary.identities, <UiIcon name="identification" {...iconProps} />)}
+                <CredentialExchangeCounts counts={{ items: preview.credentials.length, passkeys: summary.passkeys, totpCodes: summary.totpCodes, itemTypes: countItemTypes(preview.credentials) }} />
 
                 {preview.enrichments.length > 0 && (
                   <View style={styles.note}>

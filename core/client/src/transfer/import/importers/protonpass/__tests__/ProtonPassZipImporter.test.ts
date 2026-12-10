@@ -225,4 +225,38 @@ describe('ProtonPassZipImporter', () => {
     expect(byName(result.Credentials, 'Broken passkey').Passkeys).toBeUndefined();
     expect(result.FailedItems.map(failure => [failure.Index, failure.ItemTitle, failure.ExceptionType])).toEqual([[2, 'Broken passkey', 'PasskeyImportError']]);
   });
+
+  it('imports wifi, sshKey and custom items with their sections', async () => {
+    const section = { sectionName: 'Router', sectionFields: [{ fieldName: 'Admin PIN', type: 'hidden', data: { content: '1234' } }] };
+    const dataJson = JSON.stringify({
+      encrypted: false,
+      vaults: {
+        v1: {
+          name: 'Personal',
+          items: [
+            { itemId: 'a', state: 1, data: { metadata: { name: 'Home network', note: 'Upstairs' }, type: 'wifi', content: { ssid: 'HomeNet', password: 'wifi-secret', security: 2, sections: [section] } } },
+            { itemId: 'b', state: 1, data: { metadata: { name: 'Server key' }, type: 'sshKey', content: { publicKey: 'ssh-ed25519 AAAA', privateKey: 'PRIVATE', sections: [] } } },
+            { itemId: 'c', state: 1, data: { metadata: { name: 'Locker' }, type: 'custom', content: { sections: [section] } } },
+          ],
+        },
+      },
+    });
+
+    const imported = (await importProtonPassZip(createZipArchive({ 'Proton Pass/data.json': textToZipBytes(dataJson) }))).Credentials;
+
+    const wifi = byName(imported, 'Home network');
+    expect(wifi.ItemType).toBe(ItemTypes.Wifi);
+    expect(wifi.Wifi).toEqual({ Ssid: 'HomeNet', Password: 'wifi-secret' });
+    expect(wifi.Notes).toBe('Upstairs');
+    expect(wifi.CustomFieldSections).toEqual([{ Title: 'Router', Fields: [expect.objectContaining({ Label: 'Admin PIN', Value: '1234', FieldType: 'Hidden' })] }]);
+    expect(fieldValuesOf(itemByName(convertToItems(imported), 'Home network'))).toEqual({ 'wifi.ssid': 'HomeNet', 'wifi.password': 'wifi-secret', 'notes.content': 'Upstairs', Security: 'WPA2', Router: '', 'Admin PIN': '1234' });
+
+    const sshKey = byName(imported, 'Server key');
+    expect(sshKey.ItemType).toBe(ItemTypes.Note);
+    expect(fieldsOf(imported, 'Server key')).toEqual(['Public key=ssh-ed25519 AAAA (Text)', 'Private key=PRIVATE (Hidden)']);
+
+    const custom = byName(imported, 'Locker');
+    expect(custom.ItemType).toBe(ItemTypes.Note);
+    expect(custom.CustomFieldSections?.map(s => s.Title)).toEqual(['Router']);
+  });
 });

@@ -637,16 +637,11 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// The core's `ExportResult` JSON split into the document and the counts for UI reporting.
+    /// Split the Rust export result into the CXF document for iOS and the counts the export screen shows (every key except `document`).
     private static func parseExportResult(_ json: String) throws -> (document: String, counts: [String: Any]) {
-        guard let result = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let document = result["document"] as? String else {
+        guard var counts = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let document = counts.removeValue(forKey: "document") as? String else {
             throw NSError(domain: "CredentialExchange", code: 1, userInfo: [NSLocalizedDescriptionKey: "The export result has no document"])
         }
-        let counts: [String: Any] = [
-            "itemCount": result["itemCount"] ?? 0,
-            "passkeyCount": result["passkeyCount"] ?? 0,
-            "totpCount": result["totpCount"] ?? 0
-        ]
         return (document, counts)
     }
 
