@@ -1235,7 +1235,7 @@
       "pageDescription": "Установите расширение для браузера и мобильные приложения, чтобы всегда иметь доступ к своему хранилищу и автоматически заполнять логины и пароли на сайтах.",
       "pageTitle": "Расширения и приложения"
     },
-    "autoCopyTotpOnAutofill": "Копировать код 2FA в буфер обмена",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Автоматически копировать код 2FA в буфер обмена после заполнения учётных данных",
     "autoLock": "Тайм-аут автоматической блокировки",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Автоматическая блокировка хранилища после некоторого периода бездействия",
     "autoLockTimeoutHelp": "Хранилище будет заблокировано только по истечении указанного периода бездействия (не будет использоваться функция автозаполнения или не откроется всплывающее окно с расширением). Хранилище всегда будет заблокировано при закрытии браузера, независимо от этого параметра.",
     "autofill": "Автозаполнение и ключи доступа",
-    "autofillMatching": "Соответствие автозаполнения",
     "autofillMatchingDefault": "URL + поддомен + подстановочный знак в названии",
     "autofillMatchingMode": "Режим сопоставления автозаполнения",
     "autofillMatchingModeDescription": "Определяет, какие учетные данные считаются соответствующими и отображаются в качестве предложений во всплывающем окне автозаполнения для данного веб-сайта.",
     "autofillMatchingUrlExact": "Только точный URL-адрес домена",
     "autofillMatchingUrlSubdomain": "URL + поддомен",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Настройки автозаполнения",
     "autofillSetup": {
       "alreadyConfigured": "Я уже настроил его",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Включить очистку фонового буфера обмена",
     "blockScreenshots": "Запретить снимки экрана",
     "blockScreenshotsDescription": "Запрещает снимки экрана и запись экрана приложения.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Очистить список исключений",
     "clipboardClear": "Очистить буфер обмена",
     "clipboardClear10Seconds": "Очистка через 10 секунд",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Настройки контекстного меню",
     "copyTotpOnFill": "Копировать TOTP-код при автозаполнении",
     "copyTotpOnFillDescription": "При автозаполнении данных копировать TOTP-код в буфер обмена, чтобы его можно было вставить в следующее поле.",
-    "credentialAutofill": "Автозаполнение данных",
-    "credentialAutofillDescription": "Показывать окно автозаполнения при обнаружении полей логина и пароля",
     "credentialExchange": {
       "description": "Переносите пароли, ключи доступа и коды 2FA напрямую из AliasVault в другой менеджер паролей на этом устройстве.",
       "exportTitle": "Перенести в другое приложение",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Скрывать содержимое приложения",
     "hideAppContentsDescription": "Скрывает содержимое при переключении приложений.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Генератор личности",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Установите диапазон возраста для генерации новых личностей.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Версия сервера",
     "sessionsAndLogs": "Сессии и логи",
     "sessionsAndLogsDescription": "Просматривайте активные сеансы и недавние попытки входа.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Настройки для конкретного сайта",
     "storageInsights": {
       "breakdownLogosLabel": "Значки",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "До",
     "theme": "Тема",
-    "totpAutofill": "Автозаполнение кодов 2FA",
-    "totpAutofillDescription": "Показывать окно автозаполнения при обнаружении полей для кодов 2FA",
     "twoColumnLayout": "Отображение в две колонки",
     "twoColumnLayoutDescription": "Показывает список и выбранную запись рядом в горизонтальном режиме.",
     "unlockMethod": {
