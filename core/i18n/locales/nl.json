@@ -708,7 +708,7 @@
     },
     "autofillVisibility": {
       "hidden": "Verborgen voor autofill",
-      "show": "Toon in autofill"
+      "show": "Weergeven in autofill"
     },
     "avoidAmbiguousCharacters": "Onduidelijke tekens vermijden (o, 0, etc.)",
     "avoidAmbiguousChars": "Onduidelijke tekens vermijden",
