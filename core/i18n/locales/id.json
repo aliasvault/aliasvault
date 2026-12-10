@@ -1235,7 +1235,7 @@
       "pageDescription": "Pasang ekstensi browser dan aplikasi seluler untuk mengakses brankas Anda dari semua perangkat Anda serta mengisi kredensial secara otomatis di situs web.",
       "pageTitle": "Ekstensi & Aplikasi"
     },
-    "autoCopyTotpOnAutofill": "Salin otomatis 2FA ke papan klip",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Salin kode 2FA pertama secara otomatis ke papan klip setelah mengisi otomatis kredensial",
     "autoLock": "Batas waktu penguncian otomatis",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Kunci brankas secara otomatis setelah periode tidak aktif",
     "autoLockTimeoutHelp": "Vault hanya akan terkunci setelah periode tidak aktif yang ditentukan (tidak ada penggunaan pengisian otomatis atau jendela pop-up ekstensi yang dibuka). Vault akan selalu terkunci saat browser ditutup, terlepas dari pengaturan ini.",
     "autofill": "Pengisian Otomatis & Kunci Akses",
-    "autofillMatching": "Pencocokan Pengisian Otomatis",
     "autofillMatchingDefault": "URL + subdomain + nama wildcard",
     "autofillMatchingMode": "Mode pencocokan pengisian otomatis",
     "autofillMatchingModeDescription": "Menentukan kredensial mana yang dianggap cocok dan ditampilkan sebagai saran di jendela pop-up pengisian otomatis untuk situs web tertentu.",
     "autofillMatchingUrlExact": "Hanya domain URL yang tepat",
     "autofillMatchingUrlSubdomain": "URL + subdomain",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Pengaturan Pengisian Otomatis",
     "autofillSetup": {
       "alreadyConfigured": "Saya sudah mengonfigurasinya",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Aktifkan Pembersihan Papan Klip di Latar Belakang",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Hapus semua situs yang dinonaktifkan",
     "clipboardClear": "Bersihkan Clipboard",
     "clipboardClear10Seconds": "Kosongkan setelah 10 detik",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Pengaturan menu konteks",
     "copyTotpOnFill": "Salin kode TOTP saat pengisian otomatis",
     "copyTotpOnFillDescription": "Saat Anda mengisi kredensial secara otomatis dengan 2FA, salin kode TOTP-nya secara otomatis ke papan klip agar Anda dapat menempelkannya ke kolom berikutnya.",
-    "credentialAutofill": "Pengisian otomatis kredensial",
-    "credentialAutofillDescription": "Tampilkan jendela pop-up pengisian otomatis saat kolom nama pengguna/kata sandi terdeteksi",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Pembuat identitas",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Atur rentang usia untuk membuat identitas baru.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Versi Server",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Pengaturan Spesifik Situs",
     "storageInsights": {
       "breakdownLogosLabel": "Logo",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "sampai",
     "theme": "Tema",
-    "totpAutofill": "Pengisian otomatis kode 2FA",
-    "totpAutofillDescription": "Tampilkan pop-up pengisian otomatis saat kolom kode 2FA terdeteksi",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
