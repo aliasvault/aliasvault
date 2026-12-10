@@ -1235,7 +1235,7 @@
       "pageDescription": "Installiere Browsererweiterungen und mobile Apps, um auf Deinen Tresor zuzugreifen und automatisch Anmeldedaten auf der Websites auszufüllen.",
       "pageTitle": "Erweiterungen & Apps"
     },
-    "autoCopyTotpOnAutofill": "2FA-Code automatisch in die Zwischenablage kopieren",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Kopiere automatisch den nächsten 2FA-Code in die Zwischenablage wenn die Zugangsdaten per Autofill ausgefüllt wurden",
     "autoLock": "Sperr-Timeout",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Tresor bei Inaktivität automatisch sperren",
     "autoLockTimeoutHelp": "Der Tresor wird erst nach dem angegebenen Zeitraum der Inaktivität gesperrt (keine Nutzung von Auto-Fill oder Öffnen des Erweiterungs-Popups). Der Tresor wird immer gesperrt, wenn der Browser geschlossen wird, unabhängig von dieser Einstellung.",
     "autofill": "Autofill & Passkeys",
-    "autofillMatching": "Autofill-Übereinstimmung",
     "autofillMatchingDefault": "URL + Subdomain + Wildcard-Name",
     "autofillMatchingMode": "Autofill-Übereinstimmungs-Modus",
     "autofillMatchingModeDescription": "Legt fest, welche Zugangsdaten als Übereinstimmung angesehen und als Vorschlag im Autofill-Popup für eine bestimmte Website angezeigt werden.",
     "autofillMatchingUrlExact": "Nur exakte URL-Domain",
     "autofillMatchingUrlSubdomain": "URL + Subdomain",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Autofill-Einstellungen",
     "autofillSetup": {
       "alreadyConfigured": "Ich habe es bereits konfiguriert",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Löschen der Zwischenablage im Hintergrund aktivieren",
     "blockScreenshots": "Bildschirmfotos unterbinden",
     "blockScreenshotsDescription": "Blockiert Screenshots und Bildschirmaufzeichnungen der App.",
-    "cardAutofill": "Karten-Autofill",
-    "cardAutofillDescription": "Zeige das Autofill-Popup wenn Karten-Felder erkannt wurden",
     "clearAllDisabledSites": "List der deaktivierten Webseiten leeren",
     "clipboardClear": "Zwischenablage leeren",
     "clipboardClear10Seconds": "Nach 10 Sekunden löschen",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Kontextmenü-Einstellungen",
     "copyTotpOnFill": "TOTP-Code bei Autofill kopieren",
     "copyTotpOnFillDescription": "Wenn Du Zugangsinformationen samt 2FA per Autofill eintragen lässt, kopiere automatisch den TOTPP code in die Zwischenablage, sodass Du diesen gleich in das dazugehörige Feld einfügen kannst.",
-    "credentialAutofill": "Anmeldeinformationen-Autofill",
-    "credentialAutofillDescription": "Zeige Autofill Popup wenn Benutzername/Passwort-Felder erkannt wurden",
     "credentialExchange": {
       "description": "Übertrage Deine Passwörter, Passkeys und 2FA-Codes direkt von AliasVault an einen anderen Passwort-Manager auf diesem Gerät.",
       "exportTitle": "In eine andere App exportieren",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "App-Inhalte ausblenden",
     "hideAppContentsDescription": "Versteckt die App-Inhalte im App-Switcher.",
-    "identityAutofill": "Identität-Autofill",
-    "identityAutofillDescription": "Zeige Popup für Autofill, wenn Namens- und Adressfelder erkannt werden",
     "identityGenerator": "Identitätsgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Lege die Altersspanne für die Erstellung neuer Identitäten fest.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server-Version",
     "sessionsAndLogs": "Sitzungen & Protokolle",
     "sessionsAndLogsDescription": "Sehen Dir an, wo Du eingeloggt bist und überprüfe die letzten Anmeldeversuche.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Seitenspezifische Einstellungen",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "bis",
     "theme": "Thema",
-    "totpAutofill": "2FA-Code Autofill",
-    "totpAutofillDescription": "Zeige Autofill-Popup wenn 2FA-Code-Felder erkannt wurden",
     "twoColumnLayout": "Zweispaltiges Layout",
     "twoColumnLayoutDescription": "Zeigt die Liste und das ausgewählte Element nebeneinander im Querformat an.",
     "unlockMethod": {
