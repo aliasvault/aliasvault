@@ -42,6 +42,7 @@ pub struct VaultItem {
     pub has_passkey: bool,
     pub has_attachment: bool,
     pub has_totp: bool,
+    pub is_hidden_from_autofill: bool,
     pub created_at_ms: i64,
     pub updated_at_ms: i64,
 }

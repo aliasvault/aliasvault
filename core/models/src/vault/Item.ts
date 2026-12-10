@@ -31,6 +31,7 @@ export type Item = {
     HasPasskey?: boolean;
     HasAttachment?: boolean;
     HasTotp?: boolean;
+    IsHiddenFromAutofill?: boolean;
     CreatedAt: string;
     UpdatedAt: string;
     LastChangedAt?: string;
