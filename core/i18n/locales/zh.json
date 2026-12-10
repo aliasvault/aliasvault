@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "启用后台清除剪贴板",
     "blockScreenshots": "阻止屏幕截图",
     "blockScreenshotsDescription": "阻止对应用进行截图和录屏。",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "清除所有禁用的网站",
     "clipboardClear": "清除剪贴板",
     "clipboardClear10Seconds": "10 秒后清除",
