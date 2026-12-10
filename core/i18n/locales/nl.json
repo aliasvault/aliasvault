@@ -1235,7 +1235,7 @@
       "pageDescription": "Installeer browserextensies en mobiele apps om toegang te krijgen tot je vault vanaf al je apparaten en gebruik te maken van autofill functionaliteit.",
       "pageTitle": "Extensies & Apps"
     },
-    "autoCopyTotpOnAutofill": "Kopieer automatisch 2FA-code",
+    "autoCopyTotpOnAutofill": "2FA-code automatisch kopiëren",
     "autoCopyTotpOnAutofillDescription": "Automatisch de eerste 2FA-code kopiëren naar het klembord na het invullen van de inloggegevens",
     "autoLock": "Automatisch vergrendelen",
     "autoLockOptions": {
@@ -1259,8 +1259,8 @@
     "autofillMatchingModeDescription": "Bepaalt op welke manier credentials worden beschouwd als matches en worden getoond als suggestie in de autofill popup voor een bepaalde website.",
     "autofillMatchingUrlExact": "Exacte URL-domein",
     "autofillMatchingUrlSubdomain": "URL + subdomein",
-    "autofillPopupAutoOpen": "Automatisch pop-up openen",
-    "autofillPopupAutoOpenDescription": "Open de autofill popup wanneer u op een veld klikt. Als deze uit staat, klik dan in plaats daarvan op het AliasVault-pictogram in het veld.",
+    "autofillPopupAutoOpen": "Pop-up automatisch openen",
+    "autofillPopupAutoOpenDescription": "Open de autofill-popup wanneer u op een veld klikt. Is deze optie uitgeschakeld, klik dan op het AliasVault-pictogram in het veld.",
     "autofillSettings": "Autofill-instellingen",
     "autofillSetup": {
       "alreadyConfigured": "Al geconfigureerd",
@@ -1586,7 +1586,7 @@
     "serverVersion": "Server-versie",
     "sessionsAndLogs": "Sessies & logbestanden",
     "sessionsAndLogsDescription": "Zie waar je bent ingelogd en bekijk de recente aanmeldpogingen.",
-    "showAutofillFor": "Toon autofill voor",
+    "showAutofillFor": "Automatisch invullen tonen voor",
     "siteSpecificSettings": "Site-specifieke Instellingen",
     "storageInsights": {
       "breakdownLogosLabel": "Logo's",
