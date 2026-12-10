@@ -706,6 +706,10 @@
       "message": "Fitur pengisian otomatis seharusnya sudah menampilkan kredensial ini saat Anda membuka aplikasi berikutnya.",
       "title": "Kredensial tertaut"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Hindari karakter yang ambigu (o, 0, dll.)",
     "avoidAmbiguousChars": "Hindari Karakter Ambigu",
     "capitalization": "Kapitalisasi",
