@@ -152,7 +152,7 @@ class VaultSync(
     }
 
     /**
-     * Rebuild a vault an older app version stored onto the current schema; the next sync pushes it. 
+     * Rebuild a vault an older app version stored onto the current schema; the next sync pushes it.
      * Throws [AppError.VaultOutdated] when only the app's upgrade page can bring the vault up to date.
      */
     suspend fun rebuildStaleLocalSchema(webApiService: WebApiService) {

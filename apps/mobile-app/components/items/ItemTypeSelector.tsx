@@ -16,14 +16,16 @@ import { UiIcon } from '@/components/ui/UiIcon';
 type ItemTypeSelectorProps = {
   selectedType: ItemType;
   onTypeChange: (type: ItemType) => void;
+  actions?: React.ReactNode;
 };
 
 /**
- * Item type selector component with dropdown menu.
+ * The bar above the item form: the item type, which opens the type picker, and room for item actions at the right.
  */
 export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   selectedType,
   onTypeChange,
+  actions,
 }) => {
   const { t } = useTranslation();
   const colors = useColors();
@@ -35,16 +37,25 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
     checkIcon: {
       marginLeft: 'auto',
     },
-    container: {
+    actions: {
+      borderLeftColor: colors.primary + '40',
+      borderLeftWidth: 1,
+      flexDirection: 'row',
+    },
+    bar: {
       backgroundColor: colors.primary + '15',
       borderColor: colors.primary,
       borderRadius: 8,
       borderWidth: 1,
       flexDirection: 'row',
+      marginBottom: 16,
+    },
+    container: {
       alignItems: 'center',
+      flex: 1,
+      flexDirection: 'row',
       paddingHorizontal: 16,
       paddingVertical: 12,
-      marginBottom: 16,
     },
     dropdownIcon: {
       marginLeft: 4,
@@ -111,36 +122,39 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 
   return (
     <>
-      <RobustPressable
-        onPress={() => setShowDropdown(true)}
-        style={styles.container}
-      >
-        <View style={styles.valueContainer}>
-          {selectedTypeOption && (
-            <UiIcon
-              name={selectedTypeOption.icon}
-              size={20}
-              color={colors.primary}
-              style={styles.valueIcon}
-            />
-          )}
-          <ThemedText style={styles.valueText} numberOfLines={1}>
-            {selectedTypeOption ? t(selectedTypeOption.titleKey) : ''}
-          </ThemedText>
-        </View>
+      <View style={styles.bar}>
+        <RobustPressable
+          onPress={() => setShowDropdown(true)}
+          style={styles.container}
+        >
+          <View style={styles.valueContainer}>
+            {selectedTypeOption && (
+              <UiIcon
+                name={selectedTypeOption.icon}
+                size={20}
+                color={colors.primary}
+                style={styles.valueIcon}
+              />
+            )}
+            <ThemedText style={styles.valueText} numberOfLines={1}>
+              {selectedTypeOption ? t(selectedTypeOption.titleKey) : ''}
+            </ThemedText>
+          </View>
 
-        <View style={styles.labelContainer}>
-          <ThemedText style={styles.labelText} numberOfLines={1}>
-            {t('itemTypes.typeLabel')}
-          </ThemedText>
-          <MaterialIcons
-            name="keyboard-arrow-down"
-            size={24}
-            color={colors.primary}
-            style={styles.dropdownIcon}
-          />
-        </View>
-      </RobustPressable>
+          <View style={styles.labelContainer}>
+            <ThemedText style={styles.labelText} numberOfLines={1}>
+              {t('itemTypes.typeLabel')}
+            </ThemedText>
+            <MaterialIcons
+              name="keyboard-arrow-down"
+              size={24}
+              color={colors.primary}
+              style={styles.dropdownIcon}
+            />
+          </View>
+        </RobustPressable>
+        {actions && <View style={styles.actions}>{actions}</View>}
+      </View>
 
       {/* Type Dropdown Modal */}
       <Modal
