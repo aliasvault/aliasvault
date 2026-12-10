@@ -1235,7 +1235,7 @@
       "pageDescription": "Installeer browserextensies en mobiele apps om toegang te krijgen tot je vault vanaf al je apparaten en gebruik te maken van autofill functionaliteit.",
       "pageTitle": "Extensies & Apps"
     },
-    "autoCopyTotpOnAutofill": "2FA automatisch naar klembord kopiëren",
+    "autoCopyTotpOnAutofill": "Kopieer automatisch 2FA-code",
     "autoCopyTotpOnAutofillDescription": "Automatisch de eerste 2FA-code kopiëren naar het klembord na het invullen van de inloggegevens",
     "autoLock": "Automatisch vergrendelen",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Vergrendel de vault automatisch na inactiviteit",
     "autoLockTimeoutHelp": "De vault zal alleen vergrendelen na de opgegeven periode van inactiviteit (geen automatisch invullen of extensie geopend). De vault wordt altijd vergrendeld wanneer de browser wordt afgesloten, ongeacht deze instelling.",
     "autofill": "Autofill & Passkey's",
-    "autofillMatching": "Autofill matching",
     "autofillMatchingDefault": "URL + subdomein + naam wildcard",
     "autofillMatchingMode": "Autofill matching modus",
     "autofillMatchingModeDescription": "Bepaalt op welke manier credentials worden beschouwd als matches en worden getoond als suggestie in de autofill popup voor een bepaalde website.",
     "autofillMatchingUrlExact": "Exacte URL-domein",
     "autofillMatchingUrlSubdomain": "URL + subdomein",
+    "autofillPopupAutoOpen": "Automatisch pop-up openen",
+    "autofillPopupAutoOpenDescription": "Open de autofill popup wanneer u op een veld klikt. Als deze uit staat, klik dan in plaats daarvan op het AliasVault-pictogram in het veld.",
     "autofillSettings": "Autofill-instellingen",
     "autofillSetup": {
       "alreadyConfigured": "Al geconfigureerd",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Achtergrond klembord wissen inschakelen",
     "blockScreenshots": "Schermopnames blokkeren",
     "blockScreenshotsDescription": "Blokkeert schermafbeeldingen en schermopnames van de app.",
-    "cardAutofill": "Betaalkaart automatisch invullen",
-    "cardAutofillDescription": "Pop-up voor automatisch invullen tonen wanneer velden voor een betaalkaart worden gedetecteerd",
     "clearAllDisabledSites": "Alle uitgeschakelde sites wissen",
     "clipboardClear": "Klembord wissen",
     "clipboardClear10Seconds": "Wis na 10 seconden",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Contextmenu-instellingen",
     "copyTotpOnFill": "TOTP-code kopiëren bij automatisch invullen",
     "copyTotpOnFillDescription": "Wanneer je autofill gebruikt met een credential voorzien van een 2FA code, wordt de 2FA-code automatisch naar het klembord gekopieerd, zodat je deze handmatig in het volgende veld kunt plakken.",
-    "credentialAutofill": "Automatisch invullen van inloggegevens",
-    "credentialAutofillDescription": "Automatisch invullen popup weergeven wanneer gebruikersnaam/wachtwoord velden worden gedetecteerd",
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
       "exportTitle": "Exporteren naar een andere app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "App-inhoud verbergen",
     "hideAppContentsDescription": "Verbergt de inhoud van de app in de app switcher.",
-    "identityAutofill": "Automatisch invullen van identiteit",
-    "identityAutofillDescription": "Pop-up voor automatisch invullen tonen wanneer adresvelden worden gedetecteerd",
     "identityGenerator": "Identiteitgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Stel de standaard leeftijdsbereik in voor het genereren van nieuwe identiteiten.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server-versie",
     "sessionsAndLogs": "Sessies & logbestanden",
     "sessionsAndLogsDescription": "Zie waar je bent ingelogd en bekijk de recente aanmeldpogingen.",
+    "showAutofillFor": "Toon autofill voor",
     "siteSpecificSettings": "Site-specifieke Instellingen",
     "storageInsights": {
       "breakdownLogosLabel": "Logo's",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "tot",
     "theme": "Thema",
-    "totpAutofill": "Automatisch invullen van 2FA code",
-    "totpAutofillDescription": "Automatisch invullen popup tonen wanneer 2FA code-velden worden gedetecteerd",
     "twoColumnLayout": "Twee kolommen lay-out",
     "twoColumnLayoutDescription": "Toont de lijst en het geselecteerde item naast elkaar in liggend formaat.",
     "unlockMethod": {
