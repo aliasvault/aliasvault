@@ -1235,7 +1235,7 @@
       "pageDescription": "Asenna selainlaajennukset ja mobiilisovellukset päästäksesi käsiksi holvisi kaikista laitteistasi ja täyttääksesi automaattisesti tunnistetiedot verkkosivustoilla.",
       "pageTitle": "Laajennukset & sovellukset"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "Automaattisen lukituksen aikakatkaisu",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Lukitse holvi automaattisesti käyttämättömyysjakson jälkeen",
     "autoLockTimeoutHelp": "Holvi lukittuu vasta määritetyn käyttämättömyysjakson jälkeen (ei automaattista täyttöä tai laajennusten ponnahdusikkunoita ole avattu). Holvi lukittuu aina, kun selain suljetaan, tästä asetuksesta riippumatta.",
     "autofill": "Automaattitäyttö & Todennusavaimet",
-    "autofillMatching": "Automaattisen täytön täsmäytys",
     "autofillMatchingDefault": "URL + aliverkkotunnus + nimi jokerimerkki",
     "autofillMatchingMode": "Automaattisen täytön täsmäytystila",
     "autofillMatchingModeDescription": "Määrittää, mitkä tunnistetiedot katsotaan osumiksi ja näytetään ehdotuksina tietyn verkkosivuston automaattisen täytön ponnahdusikkunassa.",
     "autofillMatchingUrlExact": "Tarkka URL-verkkotunnus vain",
     "autofillMatchingUrlSubdomain": "URL + aliverkkotunnus",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Automaatisen täytön asetukset",
     "autofillSetup": {
       "alreadyConfigured": "Olen jo määrittänyt sen",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Ota Taustan leikepöydän tyhjennys käyttöön",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Tyhjennä leikepöytä",
     "clipboardClear10Seconds": "Tyhjennä 10 sekunnin jälkeen",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Kontekstivalikon asetukset",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "Credential autofill",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identiteetin luonti",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Aseta ikähaarukka uusia henkilöllisyyksien luomisessa",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Sivustokohtaiset asetukset",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "until",
     "theme": "Teema",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
