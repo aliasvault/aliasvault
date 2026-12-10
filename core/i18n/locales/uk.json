@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Увімкнути очищення буфера обміну у фоновому режимі",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Очистити буфер обміну",
     "clipboardClear10Seconds": "Очистити після 10 секунд",
