@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "הפעלת פינוי לוח הגזירים ברקע",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "איפוס כל האתרים המושבתים",
     "clipboardClear": "פינוי לוח הגזירים",
     "clipboardClear10Seconds": "לפנות אחרי 10 שניות",
