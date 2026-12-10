@@ -345,6 +345,8 @@
   "items.addEdit.typeChangeRemovesFieldsTitle": "Title of the confirmation shown on save when changing the item type deletes field values from the item.",
   "items.addFieldMenu.defaultFieldLabel": "Default label for custom field, {0} is the field number",
   "items.attachmentUnavailable": "Tooltip on an attachment whose file data could not be loaded",
+  "items.autofillVisibility.hidden": "Short note on an item whose Show in autofill switch is off: the item is not offered in autofill suggestions",
+  "items.autofillVisibility.show": "Switch in the item edit form, on by default: whether this saved item is offered in the autofill suggestions on websites (and in the mobile keyboard and autofill lists)",
   "items.delete.deleteItemDescription": "Confirmation message shown in the delete-item modal. Placeholder {0} is the trash retention period in days.",
   "items.delete.deleteItemNotFoundError": "Error message when item is not found during deletion",
   "items.delete.deleteSuccessMessage": "Success message after item deletion",

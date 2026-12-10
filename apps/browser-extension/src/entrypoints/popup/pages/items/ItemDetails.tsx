@@ -185,7 +185,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
             {item.IsHiddenFromAutofill && (
               <p id="item-autofill-hidden" className="mt-1 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
                 <Icon name="eye-off" className="w-3.5 h-3.5" />
-                {t('items.hiddenFromAutofill')}
+                {t('items.autofillVisibility.hidden')}
               </p>
             )}
           </div>
