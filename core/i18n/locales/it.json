@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Abilita Pulizia degli Appunti in Background",
     "blockScreenshots": "Blocco screenshots",
     "blockScreenshotsDescription": "Blocca screenshots e registrazioni dello schermo dell'app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Cancella tutti i siti disabilitati",
     "clipboardClear": "Cancella appunti",
     "clipboardClear10Seconds": "Cancella dopo 10 secondi",
