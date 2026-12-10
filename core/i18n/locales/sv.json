@@ -1235,7 +1235,7 @@
       "pageDescription": "Installera webbläsartillägg och mobilappar för att komma åt ditt valv från alla dina enheter och fyll automatiskt uppgifter på webbplatser.",
       "pageTitle": "Tillägg och appar"
     },
-    "autoCopyTotpOnAutofill": "Autokopiera 2FA till urklipp",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Kopiera automatiskt den första 2FA-koden till urklipp efter du autofyllt inloggningsuppgifter.",
     "autoLock": "Timeout för automatisk låsning",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Lås valvet automatiskt efter en period av inaktivitet",
     "autoLockTimeoutHelp": "Valvet kommer endast att låsas efter den angivna perioden av inaktivitet (ingen användning av autofyll eller öppnande av tilläggsruta). Valvet kommer alltid att låsa när webbläsaren stängs, oavsett inställning.",
     "autofill": "Autofyll & Passkeys",
-    "autofillMatching": "Autofyllsmatchning",
     "autofillMatchingDefault": "URL + subdomän + namn wildcard",
     "autofillMatchingMode": "Autofyll matchningsläge",
     "autofillMatchingModeDescription": "Avgör vilka uppgifter som anses vara en matchning och visas som förslag i autofyllrutan för en viss webbplats.",
     "autofillMatchingUrlExact": "Endast exakt URL domän",
     "autofillMatchingUrlSubdomain": "URL + subdomän",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Inställningar för Autofyll",
     "autofillSetup": {
       "alreadyConfigured": "Jag har redan konfigurerat det",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Aktivera rensning av urklipp i bakgrunden",
     "blockScreenshots": "Blockera skärmdumpar",
     "blockScreenshotsDescription": "Blockerar skärmbilder och skärminspelningar av appen.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Rensa alla inaktiverade sajter",
     "clipboardClear": "Rensa urklipp",
     "clipboardClear10Seconds": "Rensa efter 10 sekunder",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Inställningar för snabbmenyn",
     "copyTotpOnFill": "Kopiera TOTP kod med autofyll.",
     "copyTotpOnFillDescription": "När du autofyller en uppgift med 2FA, kopiera automatiskt dess TOTP kod till urklipp så du kan klistra in den i nästa fält.",
-    "credentialAutofill": "Autofyll för inloggningsuppgifter",
-    "credentialAutofillDescription": "Visa popup för autofyll när användarnamn/lösenordsfält upptäcks",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Dölj appens innehåll",
     "hideAppContentsDescription": "Döljer appens innehåll i appväxlaren.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identitetsgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Ange åldersintervall för generering av nya identiteter.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server-version",
     "sessionsAndLogs": "Sessioner och loggar",
     "sessionsAndLogsDescription": "Se var du är inloggad och granska de senaste inloggningsförsöken.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Webbplatsspecifika inställningar",
     "storageInsights": {
       "breakdownLogosLabel": "Logotyper",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "fram till",
     "theme": "Tema",
-    "totpAutofill": "Autofyll för 2FA-kod",
-    "totpAutofillDescription": "Visa popup för autofyll när 2FA-kodfält upptäcks",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
