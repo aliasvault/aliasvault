@@ -37,7 +37,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
           id="item-type-selector"
           onClick={() => onDropdownToggle(!showDropdown)}
           aria-expanded={showDropdown}
-          className="group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left"
+          className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-primary-100 dark:bg-primary-900/40' : 'hover:bg-primary-100 dark:hover:bg-primary-900/40'}`}
         >
           {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0 text-primary-700 dark:text-primary-400" />}
           <span className="flex-1 min-w-0 text-sm font-medium text-primary-900 dark:text-primary-300 truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>

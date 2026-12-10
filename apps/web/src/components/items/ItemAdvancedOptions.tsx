@@ -63,13 +63,13 @@ const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHiddenFromA
         title={t('settings.advancedOptions')}
         aria-label={t('settings.advancedOptions')}
         aria-expanded={isOpen}
-        className={`flex items-center px-2 rounded-r-full focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${isOpen ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/50 dark:text-primary-200' : 'text-primary-600 hover:text-primary-900 dark:text-primary-400 dark:hover:text-primary-300'}`}
+        className={`flex items-center px-2.5 rounded-r-[7px] focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${isOpen ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/50 dark:text-primary-200' : 'text-primary-600 hover:text-primary-900 hover:bg-primary-100 dark:text-primary-400 dark:hover:text-primary-300 dark:hover:bg-primary-900/40'}`}
       >
-        <Icon name="cog" className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
+        <Icon name="cog" className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
       </button>
       {isOpen && (
         <>
-          <div className="absolute right-[10px] top-full mt-[3px] w-2.5 h-2.5 rotate-45 border-l border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 z-30" />
+          <div className="absolute right-[13px] top-full mt-[3px] w-2.5 h-2.5 rotate-45 border-l border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 z-30" />
           <div
             role="dialog"
             aria-label={t('settings.advancedOptions')}

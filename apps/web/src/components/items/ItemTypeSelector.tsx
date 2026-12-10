@@ -36,7 +36,7 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
 
   if (!onClick) {
     return (
-      <span title={t(descriptionKey)} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full">
+      <span title={t(descriptionKey)} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md">
         <span className="shrink-0 text-gray-500 dark:text-gray-400"><ItemTypeIcon itemType={itemType} className="w-3.5 h-3.5" /></span>
         <span className="text-xs font-medium whitespace-nowrap text-gray-700 dark:text-gray-300">{t(titleKey)}</span>
       </span>
@@ -44,12 +44,12 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
   }
 
   return (
-    <div className="inline-flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-full">
-      <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-0.5 hover:bg-primary-100 dark:hover:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${actions ? 'rounded-l-full' : 'rounded-full'}`}>
-        <span className="shrink-0 text-primary-600 dark:text-primary-400"><ItemTypeIcon itemType={itemType} className="w-3.5 h-3.5" /></span>
-        <span className="text-xs font-medium whitespace-nowrap text-primary-900 dark:text-primary-300">{t(titleKey)}</span>
+    <div className="inline-flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
+      <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className={`inline-flex items-center gap-1.5 pl-3 pr-2.5 py-1 hover:bg-primary-100 dark:hover:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'}`}>
+        <span className="shrink-0 text-primary-600 dark:text-primary-400"><ItemTypeIcon itemType={itemType} className="w-4 h-4" /></span>
+        <span className="text-sm font-medium whitespace-nowrap text-primary-900 dark:text-primary-300">{t(titleKey)}</span>
         <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
-        <Icon name="chevron-down" className={`w-3 h-3 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <Icon name="chevron-down" className={`w-3.5 h-3.5 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {actions && <div className="flex items-stretch border-l border-primary-200 dark:border-primary-800">{actions}</div>}
     </div>
