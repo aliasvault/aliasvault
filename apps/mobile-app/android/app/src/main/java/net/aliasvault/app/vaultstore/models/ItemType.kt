@@ -34,9 +34,14 @@ object ItemType {
     const val IDENTITY = "Identity"
 
     /**
+     * Wifi item type.
+     */
+    const val WIFI = "Wifi"
+
+    /**
      * All available item types.
      */
-    val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY)
+    val all = listOf(LOGIN, ALIAS, NOTE, CREDIT_CARD, IDENTITY, WIFI)
 
     /**
      * The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).

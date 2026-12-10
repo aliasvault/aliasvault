@@ -192,6 +192,24 @@ export const FieldKey = {
    * Type: Text
    */
   IdentityCountry: 'identity.country',
+
+  /**
+   * Wi-Fi network name (SSID) field
+   * Type: Text
+   */
+  WifiSsid: 'wifi.ssid',
+
+  /**
+   * Wi-Fi network password field
+   * Type: Hidden
+   */
+  WifiPassword: 'wifi.password',
+
+  /**
+   * Wi-Fi hidden network field ("true" when the network does not broadcast its name)
+   * Type: Checkbox
+   */
+  WifiHidden: 'wifi.hidden',
 } as const;
 
 /**

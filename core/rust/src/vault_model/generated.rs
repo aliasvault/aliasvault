@@ -114,12 +114,15 @@ pub static SYSTEM_FIELDS: &[SystemField] = &[
     SystemField { key: "identity.city", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 65 },
     SystemField { key: "identity.state", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 70 },
     SystemField { key: "identity.country", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 75 },
+    SystemField { key: "wifi.ssid", field_type: "Text", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 10 },
+    SystemField { key: "wifi.password", field_type: "Hidden", is_hidden: true, is_multi_value: false, enable_history: true, default_display_order: 20 },
+    SystemField { key: "wifi.hidden", field_type: "Checkbox", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 30 },
     SystemField { key: "notes.content", field_type: "TextArea", is_hidden: false, is_multi_value: false, enable_history: false, default_display_order: 100 },
 ];
 
 /// System field keys whose field holds one value. A key in neither list is a field this build does
 /// not know (a newer writer's), whose rows the codec leaves as it found them.
-pub static SINGLE_VALUE_FIELD_KEYS: &[&str] = &["login.email", "login.username", "login.password", "alias.first_name", "alias.last_name", "alias.gender", "alias.birthdate", "card.cardholder_name", "card.number", "card.expiry_month", "card.expiry_year", "card.cvv", "card.pin", "identity.first_name", "identity.middle_name", "identity.last_name", "identity.birthdate", "identity.gender", "identity.company", "identity.email", "identity.phone", "identity.address_line1", "identity.address_line2", "identity.postal_code", "identity.city", "identity.state", "identity.country", "notes.content"];
+pub static SINGLE_VALUE_FIELD_KEYS: &[&str] = &["login.email", "login.username", "login.password", "alias.first_name", "alias.last_name", "alias.gender", "alias.birthdate", "card.cardholder_name", "card.number", "card.expiry_month", "card.expiry_year", "card.cvv", "card.pin", "identity.first_name", "identity.middle_name", "identity.last_name", "identity.birthdate", "identity.gender", "identity.company", "identity.email", "identity.phone", "identity.address_line1", "identity.address_line2", "identity.postal_code", "identity.city", "identity.state", "identity.country", "wifi.ssid", "wifi.password", "wifi.hidden", "notes.content"];
 
 /// The per-manifest delivery-keypair table. Every manifest carries its own asymmetric keypair(s),
 /// stamped with that manifest's id (`ManifestId`).

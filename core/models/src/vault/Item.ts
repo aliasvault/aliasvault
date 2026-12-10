@@ -7,6 +7,7 @@ export const ItemTypes = {
   Note: 'Note',
   CreditCard: 'CreditCard',
   Identity: 'Identity',
+  Wifi: 'Wifi',
 } as const;
 
 /**
@@ -120,6 +121,7 @@ export const FieldTypes = {
   Number: 'Number',
   Phone: 'Phone',
   TextArea: 'TextArea',
+  Checkbox: 'Checkbox',
   // Custom field that starts a section: the custom fields after this field, by display order, are displayed as part of it.
   Section: 'Section',
 } as const;

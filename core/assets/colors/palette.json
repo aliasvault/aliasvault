@@ -16,7 +16,8 @@
     "alias": "primary.500",
     "note": "primary.500",
     "creditCard": "#8b5cf6",
-    "identity": "#ec4899"
+    "identity": "#ec4899",
+    "wifi": "#0ea5e9"
   },
   "theme": {
     "light": {

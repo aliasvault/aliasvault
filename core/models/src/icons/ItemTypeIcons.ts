@@ -25,6 +25,10 @@ export const ItemTypeIconSvgs = {
   <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" stroke="#ec4899" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,
 
+  'wifi': `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" stroke="#0ea5e9" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`,
+
   'credit-card': `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
   <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke="#8b5cf6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`,

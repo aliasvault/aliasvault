@@ -347,6 +347,11 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/view-grid-add"
     },
+    "wifi": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/wifi",
+      "iosImage": true
+    },
     "x": {
       "source": "heroicons@1.0.6",
       "icon": "outline/x",
@@ -375,6 +380,10 @@
     "identity": {
       "source": "heroicons@1.0.6",
       "icon": "outline/identification"
+    },
+    "wifi": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/wifi"
     },
     "credit-card": {
       "source": "heroicons@1.0.6",

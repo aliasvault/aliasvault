@@ -52,6 +52,11 @@ const accountName = (item: ShownItem): string => fieldText(item, FieldKey.LoginU
 const fullName = (item: ShownItem): string => [fieldText(item, FieldKey.IdentityFirstName), fieldText(item, FieldKey.IdentityLastName)].filter(Boolean).join(' ');
 
 /**
+ * A Wi-Fi item's network name.
+ */
+const networkName = (item: ShownItem): string => fieldText(item, FieldKey.WifiSsid);
+
+/**
  * The last four digits of the card number behind a mask.
  */
 const maskedCardNumber = (item: ShownItem): string => {
@@ -163,6 +168,19 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     subtitle: fullName,
     typeIcon: fixedIcon('identity'),
   },
+  [ItemTypes.Wifi]: {
+    type: ItemTypes.Wifi,
+    icon: 'wifi',
+    color: ItemTypeColors.wifi,
+    titleKey: 'itemTypes.wifi.title',
+    descriptionKey: 'itemTypes.wifi.description',
+    addNewKey: 'itemTypes.wifi.addNew',
+    primary: false,
+    autoDetectName: false,
+    supportsAutofill: false,
+    subtitle: networkName,
+    typeIcon: fixedIcon('wifi'),
+  },
 };
 
 /**
@@ -173,6 +191,7 @@ export const ITEM_TYPE_MERGE_GROUPS: readonly (readonly ItemType[])[] = [
   [ItemTypes.Note, ItemTypes.Login, ItemTypes.Alias],
   [ItemTypes.Note, ItemTypes.CreditCard],
   [ItemTypes.Note, ItemTypes.Identity],
+  [ItemTypes.Note, ItemTypes.Wifi],
 ];
 
 /**

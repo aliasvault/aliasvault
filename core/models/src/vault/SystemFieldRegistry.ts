@@ -26,6 +26,7 @@ export const FieldCategories = {
   Personal: 'Personal',
   Contact: 'Contact',
   Address: 'Address',
+  Wifi: 'Wifi',
   Custom: 'Custom',
   Notes: 'Notes',
   Metadata: 'Metadata',
@@ -109,6 +110,7 @@ const COUNTRY_OPTIONS: readonly FieldOption[] = COUNTRY_CODES.map(code => ({ Val
  * - Alias: Login with pre-filled alias identity fields shown by default
  * - CreditCard: Payment card information
  * - Identity: A real person's name, contact details and address
+ * - Wifi: A Wi-Fi network name, password and whether the network is hidden
  */
 export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
   /* =================== LOGIN FIELDS =================== */
@@ -492,6 +494,47 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
     Options: COUNTRY_OPTIONS
   },
 
+  /* =================== WI-FI FIELDS =================== */
+  'wifi.ssid': {
+    FieldKey: 'wifi.ssid',
+    LabelKey: 'fieldLabels.networkName',
+    FieldType: 'Text',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Wifi: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Wifi,
+    DefaultDisplayOrder: 10
+  },
+  'wifi.password': {
+    FieldKey: 'wifi.password',
+    LabelKey: 'fieldLabels.password',
+    FieldType: 'Hidden',
+    IsHidden: true,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Wifi: { ShowByDefault: true }
+    },
+    EnableHistory: true,
+    Category: FieldCategories.Wifi,
+    DefaultDisplayOrder: 20
+  },
+  'wifi.hidden': {
+    FieldKey: 'wifi.hidden',
+    LabelKey: 'fieldLabels.hiddenNetwork',
+    FieldType: 'Checkbox',
+    IsHidden: false,
+    IsMultiValue: false,
+    ApplicableToTypes: {
+      Wifi: { ShowByDefault: true }
+    },
+    EnableHistory: false,
+    Category: FieldCategories.Wifi,
+    DefaultDisplayOrder: 30
+  },
+
   /* =================== NOTES FIELDS =================== */
   'notes.content': {
     FieldKey: 'notes.content',
@@ -503,8 +546,9 @@ export const SystemFieldRegistry: Record<string, SystemFieldDefinition> = {
       Login: { ShowByDefault: false },
       Alias: { ShowByDefault: false },
       CreditCard: { ShowByDefault: false },
-      Note: { ShowByDefault: true },
-      Identity: { ShowByDefault: false }
+      Note: { ShowByDefault: false },
+      Identity: { ShowByDefault: false },
+      Wifi: { ShowByDefault: false }
     },
     EnableHistory: false,
     Category: FieldCategories.Notes,
@@ -632,5 +676,6 @@ export function isSystemFieldPrefix(fieldKey: string): boolean {
          fieldKey.startsWith('alias.') ||
          fieldKey.startsWith('card.') ||
          fieldKey.startsWith('identity.') ||
+         fieldKey.startsWith('wifi.') ||
          fieldKey.startsWith('notes.');
 }

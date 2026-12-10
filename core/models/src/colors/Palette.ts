@@ -29,6 +29,7 @@ export const ItemTypeColors = {
   note: '#f49541',
   creditCard: '#8b5cf6',
   identity: '#ec4899',
+  wifi: '#0ea5e9',
 } as const;
 
 /**

@@ -153,4 +153,19 @@ object FieldKey {
      * Type: Text.
      */
     const val IDENTITY_COUNTRY = "identity.country"
+
+    /**
+     * Type: Text.
+     */
+    const val WIFI_SSID = "wifi.ssid"
+
+    /**
+     * Type: Hidden.
+     */
+    const val WIFI_PASSWORD = "wifi.password"
+
+    /**
+     * Type: Checkbox.
+     */
+    const val WIFI_HIDDEN = "wifi.hidden"
 }

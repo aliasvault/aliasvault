@@ -15,6 +15,7 @@ export const ItemFilter = {
   CreditCard: ItemTypes.CreditCard,
   Note: ItemTypes.Note,
   Identity: ItemTypes.Identity,
+  Wifi: ItemTypes.Wifi,
 } as const;
 
 /**
