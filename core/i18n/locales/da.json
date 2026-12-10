@@ -706,6 +706,10 @@
       "message": "Autofyld bør nu tilbyde disse legitimationsoplysninger, næste gang du åbner appen.",
       "title": "Oplysninger linket"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Undgå tvetydige tegn (o, 0 osv.)",
     "avoidAmbiguousChars": "Undgå tvetydige tegn",
     "capitalization": "Kapitalisering",
