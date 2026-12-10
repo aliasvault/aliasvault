@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Activează ștergerea clipboard-ului în fundal",
     "blockScreenshots": "Blochează capturile de ecran",
     "blockScreenshotsDescription": "Blochează capturile de ecran și înregistrările de ecran ale aplicației.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Șterge toate site-urile dezactivate",
     "clipboardClear": "Golește clipboardul",
     "clipboardClear10Seconds": "După 10 secunde",
