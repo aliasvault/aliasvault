@@ -707,8 +707,8 @@
       "title": "Dintiúir nasctha"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Faoi cheilt ón líonadh uathoibríoch",
+      "show": "Taispeáin i líonadh uathoibríoch"
     },
     "avoidAmbiguousCharacters": "Seachain carachtair débhríoch (o, 0, srl.)",
     "avoidAmbiguousChars": "Seachain Carachtair Débhríocha",
@@ -1239,7 +1239,7 @@
       "pageDescription": "Suiteáil síntí brabhsálaí agus aipeanna soghluaiste chun rochtain a fháil ar do chruinneachán ó do ghléasanna go léir agus dintiúir a líonadh go huathoibríoch ar shuíomhanna gréasáin.",
       "pageTitle": "Síneadh & Aipeanna"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Cóipeáil cód 2FA go huathoibríoch",
     "autoCopyTotpOnAutofillDescription": "Cóipeáil an chéad chód 2FA go huathoibríoch chuig an ngearrthaisce tar éis na dintiúir a líonadh go huathoibríoch",
     "autoLock": "Am Teorann Uathghlasála",
     "autoLockOptions": {
@@ -1263,8 +1263,8 @@
     "autofillMatchingModeDescription": "Cinneann sé cé na dintiúir a mheastar a bheith ina gcomhoiriúnacht agus a thaispeántar mar mholtaí sa bhfuinneog aníos uathlíonta do shuíomh Gréasáin ar leith.",
     "autofillMatchingUrlExact": "Fearann ​​URL cruinn amháin",
     "autofillMatchingUrlSubdomain": "URL + fo-fhearann",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Preab aníos oscailte go huathoibríoch",
+    "autofillPopupAutoOpenDescription": "Osclaítear an preab aníos um líonadh uathoibríoch nuair a chliceálann tú réimse. Má tá an ghné seo múchta, cliceáil deilbhín AliasVault sa réimse ina ionad sin.",
     "autofillSettings": "Socruithe Autofill",
     "autofillSetup": {
       "alreadyConfigured": "Tá sé cumraithe agam cheana féin",
@@ -1590,7 +1590,7 @@
     "serverVersion": "Leagan an fhreastalaí",
     "sessionsAndLogs": "Seisiúin & Logaí",
     "sessionsAndLogsDescription": "Féach cá bhfuil tú logáilte isteach agus déan athbhreithniú ar iarrachtaí logála isteach le déanaí.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Taispeáin uathlíonadh le haghaidh",
     "siteSpecificSettings": "Socruithe Sonracha don Suíomh",
     "storageInsights": {
       "breakdownLogosLabel": "Lógónna",
