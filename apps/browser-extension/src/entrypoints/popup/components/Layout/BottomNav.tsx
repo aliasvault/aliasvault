@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 
+import CountBadge from '@/entrypoints/popup/components/CountBadge';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
+import { useDefaultPasswordManagerReminder } from '@/entrypoints/popup/hooks/useDefaultPasswordManagerReminder';
 
 type TabName = 'items' | 'emails' | 'settings';
 
@@ -66,6 +68,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [currentTab, setCurrentTab] = useState<TabName>('items');
+  const isDefaultPasswordManagerReminderShown = useDefaultPasswordManagerReminder();
 
   // Add effect to update currentTab based on route
   useEffect(() => {
@@ -144,7 +147,10 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
             currentTab === 'settings' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
           }`}
         >
-          <Icon name="cog" className="w-6 h-6" />
+          <span className="relative">
+            <Icon name="cog" className="w-6 h-6" />
+            {isDefaultPasswordManagerReminderShown && <CountBadge count={1} className="absolute -top-1 -right-2" />}
+          </span>
           <span className="text-sm mt-1">{t('common.settings')}</span>
         </button>
       </div>

@@ -17,6 +17,7 @@ import { useCapabilities } from '@/entrypoints/popup/context/CapabilityContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
+import { useDefaultPasswordManagerReminder } from '@/entrypoints/popup/hooks/useDefaultPasswordManagerReminder';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
 import { openWebApp } from '@/entrypoints/popup/utils/ApiUrlUtility';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
@@ -39,6 +40,7 @@ const Settings: React.FC = () => {
   const { setIsInitialLoading } = useLoading();
   const navigate = useNavigate();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const isDefaultPasswordManagerReminderShown = useDefaultPasswordManagerReminder();
   const pageRef = useRef<HTMLDivElement>(null);
   const navigationType = useNavigationType();
   useListScrollRestore({ key: 'settings', isReady: true, canRestore: navigationType === 'POP', rowsRef: pageRef });
@@ -198,9 +200,11 @@ const Settings: React.FC = () => {
 
         <SettingsGroup title={t('settings.autofill')}>
           <SettingsRow
+            id="autofill-settings-button"
             label={t('settings.autofillSettings')}
             onClick={() => navigate('/settings/autofill')}
             icon={SETTINGS_ICONS.autofill}
+            count={isDefaultPasswordManagerReminderShown ? 1 : undefined}
           />
           <SettingsRow
             label={t('settings.passkeySettings')}

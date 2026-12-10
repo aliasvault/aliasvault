@@ -83,6 +83,8 @@ export const StorageKeys = {
   AUTO_COPY_TOTP_ON_AUTOFILL: 'local:aliasvault_auto_copy_totp_on_autofill',
   /** How item URLs are matched against the current page. */
   AUTOFILL_MATCHING_MODE: 'local:aliasvault_autofill_matching_mode',
+  /** Whether the reminder to disable the browser's own autofill is handled, which hides the settings badge. */
+  BROWSER_AUTOFILL_REMINDER_DISMISSED: 'local:aliasvault_browser_autofill_reminder_dismissed',
   /** Recently used custom email addresses. */
   CUSTOM_EMAIL_HISTORY: 'local:aliasvault_custom_email_history',
   /** Recently used custom usernames. */
@@ -166,6 +168,7 @@ export const LOCAL_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.AUTOFILL_POPUP_ON_FOCUS,
   StorageKeys.AUTO_COPY_TOTP_ON_AUTOFILL,
   StorageKeys.AUTOFILL_MATCHING_MODE,
+  StorageKeys.BROWSER_AUTOFILL_REMINDER_DISMISSED,
   StorageKeys.CUSTOM_EMAIL_HISTORY,
   StorageKeys.CUSTOM_USERNAME_HISTORY,
   StorageKeys.SHOW_FOLDERS,
