@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Ativar limpeza da área de transferência em segundo plano",
     "blockScreenshots": "Bloquear capturas de tela",
     "blockScreenshotsDescription": "Bloqueia capturas e gravações de tela no aplicativo.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Limpar todos os sites desabilitados",
     "clipboardClear": "Limpar área de transferência",
     "clipboardClear10Seconds": "Limpar após 10 segundos",
