@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Activer le nettoyage du presse-papier en arrière-plan",
     "blockScreenshots": "Bloquer les captures d'écran",
     "blockScreenshotsDescription": "Bloque les captures d'écran et les enregistrements d'écran de l'application.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Effacer tous les sites désactivés",
     "clipboardClear": "Effacer le presse-papiers",
     "clipboardClear10Seconds": "Effacer après 10 secondes",
