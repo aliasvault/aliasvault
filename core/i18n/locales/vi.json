@@ -1235,7 +1235,7 @@
       "pageDescription": "Install browser extensions and mobile apps to access your vault from all your devices and automatically fill credentials on websites.",
       "pageTitle": "Extensions & Apps"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "Auto-lock Timeout",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Automatically lock the vault after a period of inactivity",
     "autoLockTimeoutHelp": "The vault will only lock after the specified period of inactivity (no autofill usage or extension popup opened). The vault will always lock when the browser is closed, regardless of this setting.",
     "autofill": "Tự động điền & Passkey",
-    "autofillMatching": "Autofill Matching",
     "autofillMatchingDefault": "URL + subdomain + name wildcard",
     "autofillMatchingMode": "Autofill matching mode",
     "autofillMatchingModeDescription": "Determines which credentials are considered a match and shown as suggestions in the autofill popup for a given website.",
     "autofillMatchingUrlExact": "Exact URL domain only",
     "autofillMatchingUrlSubdomain": "URL + subdomain",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Autofill Settings",
     "autofillSetup": {
       "alreadyConfigured": "I already configured it",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Enable Background Clipboard Clearing",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Clear Clipboard",
     "clipboardClear10Seconds": "Clear after 10 seconds",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Context Menu Settings",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "Credential autofill",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identity Generator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Set the age range for generating new identities.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Site-Specific Settings",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "until",
     "theme": "Theme",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
