@@ -26,6 +26,8 @@ export type ItemTypeInfo = {
   primary: boolean;
   /** Whether a new item takes its name from the website the user is on. */
   autoDetectName: boolean;
+  /** Whether autofill can fill items of the type, which gives them the "Show in autofill" setting. */
+  supportsAutofill: boolean;
   /** Translation key of the action that creates an item of the type ("Add new login"). */
   addNewKey: TranslationKey;
   /** The second line of an item in lists and pickers. */
@@ -105,6 +107,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     addNewKey: 'itemTypes.login.addNew',
     primary: true,
     autoDetectName: true,
+    supportsAutofill: true,
     subtitle: accountName,
     typeIcon: fixedIcon('placeholder'),
   },
@@ -117,6 +120,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     addNewKey: 'itemTypes.alias.addNew',
     primary: true,
     autoDetectName: true,
+    supportsAutofill: true,
     subtitle: accountName,
     typeIcon: fixedIcon('alias'),
   },
@@ -129,6 +133,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     addNewKey: 'itemTypes.note.addNew',
     primary: true,
     autoDetectName: false,
+    supportsAutofill: false,
     subtitle: noSubtitle,
     typeIcon: fixedIcon('note'),
   },
@@ -141,6 +146,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     addNewKey: 'itemTypes.creditCard.addNew',
     primary: false,
     autoDetectName: false,
+    supportsAutofill: true,
     subtitle: maskedCardNumber,
     typeIcon: cardBrandIcon,
   },
@@ -153,6 +159,7 @@ const ITEM_TYPE_INFO: Record<ItemType, ItemTypeInfo> = {
     addNewKey: 'itemTypes.identity.addNew',
     primary: false,
     autoDetectName: false,
+    supportsAutofill: true,
     subtitle: fullName,
     typeIcon: fixedIcon('identity'),
   },
@@ -216,6 +223,13 @@ export function getItemSubtitle(item: ShownItem): string {
  */
 export function getItemTypeIcon(item: ShownItem): ItemTypeIconKey {
   return getItemTypeInfo(item.ItemType)?.typeIcon(item) ?? 'placeholder';
+}
+
+/**
+ * Whether autofill can fill items of a type, and so whether they have the "Show in autofill" setting; false for a type this build does not know.
+ */
+export function itemTypeSupportsAutofill(type: string): boolean {
+  return getItemTypeInfo(type)?.supportsAutofill ?? false;
 }
 
 /**
