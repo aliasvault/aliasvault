@@ -1235,7 +1235,7 @@
       "pageDescription": "Instala las extensiones del navegador y las aplicaciones móviles para acceder a tu bóveda desde todos tus dispositivos y rellena automáticamente las credenciales en los sitios web.",
       "pageTitle": "Extensiones y aplicaciones"
     },
-    "autoCopyTotpOnAutofill": "Auto-copiar 2FA al portapapeles",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Copiar automáticamente el primer código 2FA al portapapeles después de rellenar automáticamente las credenciales",
     "autoLock": "Tiempo de bloqueo automático",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Bloquear automáticamente la bóveda después de un período de inactividad",
     "autoLockTimeoutHelp": "La bóveda sólo se bloqueará después del período especificado de inactividad (no se abrirá el uso de autocompletado o la ventana emergente). La bóveda siempre se bloqueará cuando el navegador esté cerrado, independientemente de esta configuración.",
     "autofill": "Autorrelleno y Claves de acceso",
-    "autofillMatching": "Coincidencia de autocompletado",
     "autofillMatchingDefault": "URL + subdominio + nombre wildcard",
     "autofillMatchingMode": "Modo de coincidencia de autocompletado",
     "autofillMatchingModeDescription": "Determina qué credenciales se consideran coincidentes y se muestran como sugerencias en el popup de autorrelleno de un sitio web determinado.",
     "autofillMatchingUrlExact": "Solo URL exacta",
     "autofillMatchingUrlSubdomain": "URL + subdominio",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Ajustes de autocompletado",
     "autofillSetup": {
       "alreadyConfigured": "Ya lo he configurado",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Activar limpieza del portapapeles en segundo plano",
     "blockScreenshots": "Bloquear capturas de pantalla",
     "blockScreenshotsDescription": "Bloquea capturas de pantalla y grabaciones de pantalla de la aplicación.",
-    "cardAutofill": "Autocompletado de tarjetas",
-    "cardAutofillDescription": "Mostrar la ventana emergente de autocompletado cuando se detecten campos de tarjeta",
     "clearAllDisabledSites": "Borrar todos los sitios desactivados",
     "clipboardClear": "Limpiar portapapeles",
     "clipboardClear10Seconds": "Limpiar después 10 segundos",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Ajustes del menú contextual",
     "copyTotpOnFill": "Copiar código TOTP al autorrellenar",
     "copyTotpOnFillDescription": "Cuando autorrellenes una credencial con 2FA, copia automáticamente tu código TOTP al portapapeles para que puedas pegarlo en el siguiente campo.",
-    "credentialAutofill": "Autorrelleno de credenciales",
-    "credentialAutofillDescription": "Mostrar ventana emergente de autorrelleno cuando se detectan campos de nombre de usuario/contraseña",
     "credentialExchange": {
       "description": "Transfiere tus contraseñas, claves de acceso y códigos de 2FA directamente desde AliasVault a otro gestor de contraseñas en este dispositivo.",
       "exportTitle": "Exportar a otra aplicación",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Ocultar contenido de la aplicación",
     "hideAppContentsDescription": "Oculta el contenido de la aplicación en el interruptor de la aplicación.",
-    "identityAutofill": "Autocompletado de credenciales",
-    "identityAutofillDescription": "Mostrar ventana emergente de autocompletado cuando se detectan campos de nombre y dirección",
     "identityGenerator": "Generador de identidad",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Establecer el rango de edad para generar nuevas identidades.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Versión del servidor",
     "sessionsAndLogs": "Sesiones y registros",
     "sessionsAndLogsDescription": "Comprueba en qué dispositivos has iniciado sesión y revisa los intentos de inicio de sesión recientes.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Ajustes específicos del sitio",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "hasta",
     "theme": "Tema",
-    "totpAutofill": "Codigo 2FA de autorelleno",
-    "totpAutofillDescription": "Mostrar ventana emergente de autorrelleno cuando se detectan campos de código 2FA",
     "twoColumnLayout": "Diseño en dos columnas",
     "twoColumnLayoutDescription": "Muestra la lista y el elemento seleccionado uno al lado del otro en horizontal.",
     "unlockMethod": {
