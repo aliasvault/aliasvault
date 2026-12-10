@@ -1235,7 +1235,7 @@
       "pageDescription": "Installer browserudvidelser og mobilapps for at få adgang til din boks fra alle dine enheder og udfyld automatisk loginoplysninger på websteder.",
       "pageTitle": "Udvidelser & apps"
     },
-    "autoCopyTotpOnAutofill": "Auto-kopiere 2FA til udklipsholder",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Kopier automatisk den første 2FA-kode til udklipsholderen efter automatisk udfyldning af legitimationsoplysninger",
     "autoLock": "Tidsafbrydelse for autolås",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Lås automatisk boksen efter en periode med inaktivitet",
     "autoLockTimeoutHelp": "Boksen vil kun låse efter den angivne periode med inaktivitet (ingen brug af autofyld eller åbning af udvidelsen). Boksen vil altid låse, når browseren lukkes, uanset denne indstilling.",
     "autofill": "Autofyld & Passkeys",
-    "autofillMatching": "Autofyld-matching",
     "autofillMatchingDefault": "URL + underdomæne + navn wildcard",
     "autofillMatchingMode": "Matching-tilstand for autofyld",
     "autofillMatchingModeDescription": "Bestemmer hvilke logonoplysninger der anses for at være et match og vises som forslag i autofyld-popup'en for et givet websted.",
     "autofillMatchingUrlExact": "Kun eksakt URL-domæne",
     "autofillMatchingUrlSubdomain": "URL + underdomæne",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Indstillinger for autofyld",
     "autofillSetup": {
       "alreadyConfigured": "Jeg har allerede konfigureret det",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Aktiver rydning af udklipsholder i baggrunden",
     "blockScreenshots": "Bloker Skærmfotos",
     "blockScreenshotsDescription": "Blokerer skærmbilleder og skærmoptagelser af appen.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Ryd alle deaktiverede websteder",
     "clipboardClear": "Ryd udklipsholder",
     "clipboardClear10Seconds": "Ryd efter 10 sekunder",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Indstillinger for kontekstmenu",
     "copyTotpOnFill": "Kopier TOTP kode ved autofyld",
     "copyTotpOnFillDescription": "Når du automatisk udfylder legitimationsoplysninger med 2FA, kopieres dens TOTP-kode automatisk til klippebordet, så du kan indsætte den i det næste felt.",
-    "credentialAutofill": "Loginoplysninger autofyld",
-    "credentialAutofillDescription": "Vis popup for automatisk udfyldning når brugernavn/adgangskodefelter detekteres",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Skjul Appindhold",
     "hideAppContentsDescription": "Skjuler appens indhold i app-skifteren.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Identitetsgenerator",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Indstil aldersgruppen for generering af nye identiteter.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessioner Og Log filer",
     "sessionsAndLogsDescription": "Se hvor du er logget ind og se seneste loginforsøg.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Webstedsspecifikke indstillinger",
     "storageInsights": {
       "breakdownLogosLabel": "Logoer",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "indtil",
     "theme": "Tema",
-    "totpAutofill": "2FA kode autofyld",
-    "totpAutofillDescription": "Vis popup for autofyld når 2FA-kode felter detekteres",
     "twoColumnLayout": "To-kolonne layout",
     "twoColumnLayoutDescription": "Viser listen og det valgte emne side om side i oversigten.",
     "unlockMethod": {
