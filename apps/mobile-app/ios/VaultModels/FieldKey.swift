@@ -93,4 +93,13 @@ public struct FieldKey {
 
     /// Type: Text
     public static let identityCountry = "identity.country"
+
+    /// Type: Text
+    public static let wifiSsid = "wifi.ssid"
+
+    /// Type: Hidden
+    public static let wifiPassword = "wifi.password"
+
+    /// Type: Checkbox
+    public static let wifiHidden = "wifi.hidden"
 }

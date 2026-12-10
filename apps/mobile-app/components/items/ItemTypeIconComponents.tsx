@@ -29,6 +29,12 @@ export const IdentityIcon = ({ width = 32, height = 32 }: { width?: number; heig
   </Svg>
 );
 
+export const WifiIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
+  <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
+    <Path d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" stroke="#0ea5e9" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
 export const CreditCardIcon = ({ width = 32, height = 32 }: { width?: number; height?: number }): React.ReactElement => (
   <Svg width={width} height={height} viewBox="0 0 24 24" fill="none">
     <Path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke="#8b5cf6" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
@@ -74,6 +80,7 @@ export const itemTypeIconComponents = {
   'alias': AliasIcon,
   'note': NoteIcon,
   'identity': IdentityIcon,
+  'wifi': WifiIcon,
   'credit-card': CreditCardIcon,
   'visa': VisaIcon,
   'mastercard': MastercardIcon,

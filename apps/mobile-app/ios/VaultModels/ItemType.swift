@@ -21,8 +21,11 @@ public struct ItemType {
     /// Identity item type.
     public static let identity = "Identity"
 
+    /// Wifi item type.
+    public static let wifi = "Wifi"
+
     /// All available item types.
-    public static let all = [login, alias, note, creditCard, identity]
+    public static let all = [login, alias, note, creditCard, identity, wifi]
 
     /// The item types autofill offers to fill a login form (itemTypeSupportsLoginAutofill in core/models).
     public static let loginAutofill: Set<String> = [login, alias]
