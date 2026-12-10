@@ -83,6 +83,7 @@ export type AvuxItem = {
   folderId: string | null;
   logoId: string | null;
   archivedAt: string | null;
+  isHiddenFromAutofill: boolean;
   fieldValues: AvuxFieldValue[];
   fieldHistories: AvuxFieldHistory[];
   attachments: AvuxAttachment[];

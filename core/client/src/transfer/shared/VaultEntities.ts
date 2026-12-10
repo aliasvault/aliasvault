@@ -9,6 +9,7 @@ export type ItemEntity = {
   ItemType: ItemType;
   FolderId: string | null;
   ArchivedAt: Date | null;
+  IsHiddenFromAutofill: boolean;
   CreatedAt: Date;
   UpdatedAt: Date;
   IsDeleted: boolean;

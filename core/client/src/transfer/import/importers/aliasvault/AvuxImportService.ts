@@ -203,6 +203,7 @@ export class AvuxImportService {
       ItemType: credential.ItemType ?? ItemTypes.Login,
       FolderId: null,
       ArchivedAt: parseDateTime(item.archivedAt),
+      IsHiddenFromAutofill: item.isHiddenFromAutofill,
       ...row,
       // A value or history record is either a system field or a custom field whose definition the file holds.
       FieldValues: item.fieldValues.filter(fv => fv.fieldKey || definitionOf(fv.fieldDefinitionId)).map(fv => {
