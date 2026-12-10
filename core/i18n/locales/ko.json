@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "백그라운드 클립보드 지우기 활성화",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "비활성화된 사이트 모두 지우기",
     "clipboardClear": "클립보드 지우기",
     "clipboardClear10Seconds": "10초 후 지우기",
