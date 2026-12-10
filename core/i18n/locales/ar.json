@@ -706,6 +706,10 @@
       "message": "يجب أن يعرض الملء التلقائي بيانات الاعتماد هذه في المرة التالية التي تفتح فيها التطبيق.",
       "title": "تم ربط بيانات الاعتماد"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "تجنب الأحرف الغامضة (o و0 وغيرها)",
     "avoidAmbiguousChars": "تجنب الأحرف الغامضة",
     "capitalization": "حالة الأحرف",
