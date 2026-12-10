@@ -1235,7 +1235,7 @@
       "pageDescription": "ניתן להתקין הרחבות דפדפן ויישומונים לניידים כדי לגשת לכספת שלך מכל המכשירים שלך ולהשלים פרטי גישה אוטומטית באתרים.",
       "pageTitle": "הרחבות ויישומים"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "תום המתנה לנעילה אוטומטית",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "לנעול את הכספת אוטומטית לאחר פרק זמן של חוסר פעילות",
     "autoLockTimeoutHelp": "הכספת תינעל רק לאחר משך זמן של חוסר פעילות (אין שימוש בהשלמה אוטומטית או פתיחת חלונית הרחבה). הכספת תמיד תינעל עם סגירת הדפדפן, ללא תלות בהגדרה הזאת.",
     "autofill": "מילוי אוטומטי ומפתחות גישה",
-    "autofillMatching": "התאמת השלמה אוטומטית",
     "autofillMatchingDefault": "כתובת + שם תת־תחום + תו כל על שם",
     "autofillMatchingMode": "מצב התאמת השלמה אוטומטית",
     "autofillMatchingModeDescription": "הגדרה אילו פרטי גישה נחשבים תואמים ויופיעו כהצעות בחלונית ההשלמה האוטומטית לאתר מסוים.",
     "autofillMatchingUrlExact": "תחום כתובת מדויקת בלבד",
     "autofillMatchingUrlSubdomain": "כתובת + שם תת־תחום",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "הגדרות השלמה אוטומטית",
     "autofillSetup": {
       "alreadyConfigured": "כבר הגדרתי את זה",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "הפעלת פינוי לוח הגזירים ברקע",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "איפוס כל האתרים המושבתים",
     "clipboardClear": "פינוי לוח הגזירים",
     "clipboardClear10Seconds": "לפנות אחרי 10 שניות",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "הגדרות תפריט הקשר",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "מילוי פרטי גישה אוטומטי",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "מייצר זהויות",
     "identityGeneratorSettings": {
       "ageRangeDescription": "הגדרת טווח גילים ליצירת זהויות חדשות.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "גרסת שרת",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "הגדרות תואמות אתר",
     "storageInsights": {
       "breakdownLogosLabel": "לוגואים",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "עד",
     "theme": "ערכת עיצוב",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
