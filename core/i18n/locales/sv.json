@@ -706,6 +706,10 @@
       "message": "Autofyll bör nu föreslå dessa uppgifter nästa gång du öppnar appen.",
       "title": "Post länkad"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Undvik tvetydiga tecken (o, 0, etc.)",
     "avoidAmbiguousChars": "Undvik tvetydiga tecken",
     "capitalization": "Versalisering",
