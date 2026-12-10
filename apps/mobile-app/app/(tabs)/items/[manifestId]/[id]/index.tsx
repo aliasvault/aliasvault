@@ -33,6 +33,7 @@ import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
@@ -321,6 +322,12 @@ export default function ItemDetailsScreen() : React.ReactNode {
               {item.Name}
             </ThemedText>
             {renderUrls()}
+            {item.IsHiddenFromAutofill && (
+              <View style={styles.isHiddenFromAutofill} testID="item-autofill-hidden">
+                <UiIcon name="eye-off" size={13} color={colors.textMuted} />
+                <ThemedText style={[styles.isHiddenFromAutofillText, { color: colors.textMuted }]}>{t('items.hiddenFromAutofill')}</ThemedText>
+              </View>
+            )}
           </View>
         </ThemedView>
         <EmailPreview email={email} manifestId={item.ManifestId} />
@@ -336,6 +343,15 @@ export default function ItemDetailsScreen() : React.ReactNode {
 }
 
 const styles = StyleSheet.create({
+  isHiddenFromAutofill: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+    marginTop: 4,
+  },
+  isHiddenFromAutofillText: {
+    fontSize: 12,
+  },
   header: {
     alignItems: 'center',
     flexDirection: 'row',

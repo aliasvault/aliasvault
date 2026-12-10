@@ -49,6 +49,7 @@ import { ResizableTextArea } from '@/components/form/ResizableTextArea';
 import { SelectField } from '@/components/form/SelectField';
 import { AttachmentUploader } from '@/components/items/details/AttachmentUploader';
 import { TotpEditor } from '@/components/items/details/TotpEditor';
+import { ItemAdvancedOptions, hasAdvancedOptions } from '@/components/items/ItemAdvancedOptions';
 import { ItemLogoPicker } from '@/components/items/ItemLogoPicker';
 import { ItemTypeSelector } from '@/components/items/ItemTypeSelector';
 import LoadingOverlay from '@/components/LoadingOverlay';
@@ -1399,6 +1400,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             <ItemTypeSelector
               selectedType={item.ItemType}
               onTypeChange={handleTypeChange}
+              actions={hasAdvancedOptions(item) ? (
+                <ItemAdvancedOptions isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem(prev => prev ? { ...prev, IsHiddenFromAutofill: hidden } : prev)} />
+              ) : undefined}
             />
 
             {/* Item Name and Primary Fields Section */}
