@@ -9,7 +9,10 @@ import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
 import { useDisplayFormat } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
+import { useDefaultPasswordManagerReminder } from '@/entrypoints/popup/hooks/useDefaultPasswordManagerReminder';
 
+import { getBrowserName } from '@/utils/BrowserName';
+import { DefaultPasswordManager } from '@/utils/DefaultPasswordManager';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 
 import type { TranslationKey } from '@aliasvault/i18n';
@@ -113,6 +116,28 @@ const SiteList: React.FC<SiteListProps> = ({ title, description, entries, clearA
 };
 
 /**
+ * The one-time question to turn off the browser's built-in autofill, shown while the reminder is active.
+ */
+const BrowserAutofillReminder: React.FC<{ onTurnOff: () => void }> = ({ onTurnOff }) => {
+  const { t } = useTranslation();
+
+  return (
+    <section id="browser-autofill-reminder" className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 ring-2 ring-primary-400 dark:ring-primary-500">
+      <p className="text-gray-900 dark:text-white">{t('settings.browserAutofill.title', { browser: getBrowserName() })}</p>
+      <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{t('settings.browserAutofill.description')}</p>
+      <div className="mt-3 flex items-center justify-between gap-4">
+        <button type="button" onClick={onTurnOff} className="px-4 py-2 text-sm font-medium text-white bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors">
+          {t('settings.browserAutofill.turnOff')}
+        </button>
+        <button type="button" onClick={() => void DefaultPasswordManager.dismissReminder()} className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors">
+          {t('common.dismiss')}
+        </button>
+      </div>
+    </section>
+  );
+};
+
+/**
  * Autofill settings page component.
  */
 const AutofillSettings: React.FC = () => {
@@ -135,6 +160,8 @@ const AutofillSettings: React.FC = () => {
     isEnabled: false,
     blockedDomains: []
   });
+  const [isBrowserAutofillOff, setIsBrowserAutofillOff] = useState(false);
+  const isReminderShown = useDefaultPasswordManagerReminder();
 
   /**
    * Load settings.
@@ -172,6 +199,7 @@ const AutofillSettings: React.FC = () => {
       blockedDomains: loginSaveBlockedDomains
     });
 
+    setIsBrowserAutofillOff(await DefaultPasswordManager.isEnabled());
     setSettings({
       disabledUrls,
       temporaryDisabledUrls: cleanedTemporaryDisabledUrls,
@@ -237,6 +265,21 @@ const AutofillSettings: React.FC = () => {
   };
 
   /**
+   * Turn off the browser's built-in autofill; must run straight from the click for the permission prompt.
+   */
+  const turnOffBrowserAutofill = async () : Promise<void> => {
+    setIsBrowserAutofillOff(await DefaultPasswordManager.enable());
+  };
+
+  /**
+   * Hand autofill back to the browser.
+   */
+  const turnOnBrowserAutofill = async () : Promise<void> => {
+    await DefaultPasswordManager.disable();
+    setIsBrowserAutofillOff(false);
+  };
+
+  /**
    * Remove a domain from the blocked list.
    */
   const removeBlockedDomain = async (domain: string) : Promise<void> => {
@@ -291,6 +334,8 @@ const AutofillSettings: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageTitle>{t('settings.autofillSettings')}</PageTitle>
+
+      {isReminderShown && <BrowserAutofillReminder onTurnOff={turnOffBrowserAutofill} />}
 
       <SettingsGroup title={t('settings.showAutofillFor')}>
         {AUTOFILL_TYPE_ROWS.map(({ key, labelKey, icon, save }) => (
@@ -352,6 +397,15 @@ const AutofillSettings: React.FC = () => {
             <option value={AutofillMatchingMode.URL_EXACT}>{t('settings.autofillMatchingUrlExact')}</option>
           </Select>
         </div>
+        {DefaultPasswordManager.isSupported() && (
+          <SettingsToggleRow
+            id="browser-autofill-switch"
+            label={t('settings.browserAutofill.title', { browser: getBrowserName() })}
+            description={t('settings.browserAutofill.description')}
+            checked={!isBrowserAutofillOff}
+            onChange={isBrowserAutofillOff ? turnOnBrowserAutofill : turnOffBrowserAutofill}
+          />
+        )}
       </SettingsGroup>
     </div>
   );

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import CountBadge from '@/entrypoints/popup/components/CountBadge';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 import type { UiIconName } from '@aliasvault/models/icons';
@@ -68,6 +69,7 @@ type SettingsRowProps = {
   icon: UiIconName;
   onClick: () => void;
   badge?: string;
+  count?: number;
   external?: boolean;
   danger?: boolean;
   disabled?: boolean;
@@ -77,7 +79,7 @@ type SettingsRowProps = {
 /**
  * One navigation row in a settings group.
  */
-export const SettingsRow: React.FC<SettingsRowProps> = ({ id, label, icon, onClick, badge, external, danger, disabled, disabledReason }) => (
+export const SettingsRow: React.FC<SettingsRowProps> = ({ id, label, icon, onClick, badge, count, external, danger, disabled, disabledReason }) => (
   <button
     id={id}
     onClick={onClick}
@@ -94,7 +96,10 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ id, label, icon, onCli
         </span>
       )}
     </div>
-    <Icon name={external ? 'external-link' : 'chevron-right'} className="w-4 h-4 text-gray-400" />
+    <div className="flex items-center gap-2">
+      {count !== undefined && count > 0 && <CountBadge count={count} />}
+      <Icon name={external ? 'external-link' : 'chevron-right'} className="w-4 h-4 text-gray-400" />
+    </div>
   </button>
 );
 

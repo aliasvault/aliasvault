@@ -105,6 +105,8 @@ export default defineConfig({
         default_title: "AliasVault"
       },
       permissions,
+      // Requested from the autofill settings to turn off the browser's built-in password manager (Safari has no privacy API)
+      ...(browser === 'safari' ? {} : { optional_permissions: ["privacy"] }),
       host_permissions: [
         "<all_urls>"
       ],

@@ -500,4 +500,19 @@ export const LocalPreferencesService = {
   async setAutoCopyTotpOnAutofill(enabled: boolean): Promise<void> {
     await storage.setItem(StorageKeys.AUTO_COPY_TOTP_ON_AUTOFILL, enabled);
   },
+
+  /**
+   * Get whether the reminder to disable the browser's own autofill is handled. Defaults to false.
+   */
+  async getBrowserAutofillReminderDismissed(): Promise<boolean> {
+    const value = await storage.getItem(StorageKeys.BROWSER_AUTOFILL_REMINDER_DISMISSED) as boolean | null;
+    return value === true;
+  },
+
+  /**
+   * Mark the reminder to disable the browser's own autofill as handled.
+   */
+  async setBrowserAutofillReminderDismissed(dismissed: boolean): Promise<void> {
+    await storage.setItem(StorageKeys.BROWSER_AUTOFILL_REMINDER_DISMISSED, dismissed);
+  },
 };
