@@ -1235,7 +1235,7 @@
       "pageDescription": "Install browser extensions and mobile apps to access your vault from all your devices and automatically fill credentials on websites.",
       "pageTitle": "Розширення та додатки"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "Тайм-аут автоматичного блокування",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Автоматично блокувати сховище після періоду бездіяльності",
     "autoLockTimeoutHelp": "Сховище буде заблоковано лише після зазначеного періоду бездіяльності (не використовується автозаповнення або не відкривається спливне вікно розширення). Сховище завжди блокуватиметься, коли браузер закривається, незалежно від цього налаштування.",
     "autofill": "Автозаповнення та ключі доступу",
-    "autofillMatching": "Автозаповнення відповідності",
     "autofillMatchingDefault": "URL-адреса + піддомен + універсальне ім'я",
     "autofillMatchingMode": "Режим автозаповнення відповідностей",
     "autofillMatchingModeDescription": "Визначає, які облікові дані вважаються відповідними та будуть показуватися як пропозиції у спливному вікні автозаповнення для певного вебсайту.",
     "autofillMatchingUrlExact": "Лише точний домен URL-адреси",
     "autofillMatchingUrlSubdomain": "URL-адреса + піддомен",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Налаштування автозаповнення",
     "autofillSetup": {
       "alreadyConfigured": "Я вже це налаштував",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Увімкнути очищення буфера обміну у фоновому режимі",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Очистити буфер обміну",
     "clipboardClear10Seconds": "Очистити після 10 секунд",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Налаштування контекстного меню",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "Credential autofill",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Генератор ідентифікаційних даних",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Встановіть віковий діапазон для створення нових ідентифікаційних даних.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Налаштування, специфічні для сайту",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "until",
     "theme": "Тема",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
