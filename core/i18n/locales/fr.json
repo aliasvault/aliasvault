@@ -706,6 +706,10 @@
       "message": "Le remplissage automatique devrait maintenant proposer cet identifiant la prochaine fois que vous ouvrirez l'application.",
       "title": "Identifiant lié"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Éviter les caractères ambigus (o, 0, etc.)",
     "avoidAmbiguousChars": "Éviter les caractères ambigus",
     "capitalization": "Mise en majuscules",
