@@ -471,6 +471,21 @@ export const LocalPreferencesService = {
   },
 
   /**
+   * Get whether focusing a field opens the autofill popup; when off only the icon shows. Defaults to true.
+   */
+  async getAutofillPopupOnFocus(): Promise<boolean> {
+    const value = await storage.getItem(StorageKeys.AUTOFILL_POPUP_ON_FOCUS) as boolean | null;
+    return value !== false;
+  },
+
+  /**
+   * Set whether focusing a field opens the autofill popup.
+   */
+  async setAutofillPopupOnFocus(enabled: boolean): Promise<void> {
+    await storage.setItem(StorageKeys.AUTOFILL_POPUP_ON_FOCUS, enabled);
+  },
+
+  /**
    * Get whether to automatically copy TOTP code to clipboard after autofill.
    * @returns Whether to auto-copy TOTP. Defaults to true (enabled by default).
    */

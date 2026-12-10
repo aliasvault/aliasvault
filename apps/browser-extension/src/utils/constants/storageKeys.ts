@@ -77,6 +77,8 @@ export const StorageKeys = {
   CARD_AUTOFILL_ENABLED: 'local:aliasvault_card_autofill_enabled',
   /** Whether focusing a name or address field offers identity autofill. */
   IDENTITY_AUTOFILL_ENABLED: 'local:aliasvault_identity_autofill_enabled',
+  /** Whether focusing a field opens the autofill popup, instead of only showing the icon. */
+  AUTOFILL_POPUP_ON_FOCUS: 'local:aliasvault_autofill_popup_on_focus',
   /** Whether the TOTP code is copied to the clipboard on autofill. */
   AUTO_COPY_TOTP_ON_AUTOFILL: 'local:aliasvault_auto_copy_totp_on_autofill',
   /** How item URLs are matched against the current page. */
@@ -161,6 +163,7 @@ export const LOCAL_PREFERENCE_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.TOTP_AUTOFILL_ENABLED,
   StorageKeys.CARD_AUTOFILL_ENABLED,
   StorageKeys.IDENTITY_AUTOFILL_ENABLED,
+  StorageKeys.AUTOFILL_POPUP_ON_FOCUS,
   StorageKeys.AUTO_COPY_TOTP_ON_AUTOFILL,
   StorageKeys.AUTOFILL_MATCHING_MODE,
   StorageKeys.CUSTOM_EMAIL_HISTORY,

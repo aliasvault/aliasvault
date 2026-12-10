@@ -134,6 +134,17 @@ function takeIdentityAutoOpen(input: HTMLInputElement): boolean {
 }
 
 /**
+ * Whether focusing the field opens the popup of `popupType`: the user has the popup on focus turned on, and the type opens on focus.
+ */
+async function opensOnFocus(input: HTMLInputElement, popupType: PopupType): Promise<boolean> {
+  if (!(await sendMessage('CONTENT_GET_SETTINGS')).popupOnFocus) {
+    devLog('[Autofill] Popup not opened on focus: turned off in settings (icon still shown)', input);
+    return false;
+  }
+  return POPUP_RUNTIME[popupType].openOnFocus(input);
+}
+
+/**
  * The popup types that can fill a field, the one that claims it first, and whether they may be stored on the field for its next
  * focus. While the vault holds no identity (or is locked) the identity type counts as turned off.
  * @param includeDisabled - Also detect the form types that are turned off, for an explicit request to open the popup.
@@ -356,7 +367,7 @@ export default defineContentScript({
               return;
             }
 
-            if (POPUP_RUNTIME[popupTypes[0]].openOnFocus(inputElement)) {
+            if (await opensOnFocus(inputElement, popupTypes[0])) {
               devLog(`[Autofill] Showing ${popupTypes.join(' + ')} popup`, inputElement);
               await showPopupWithAuthCheck(inputElement, container, popupTypes);
             }
@@ -543,8 +554,10 @@ export default defineContentScript({
             return;
           }
 
+          // A popup that is already open is refreshed, so passkeys that arrive or go away later also show in one opened from the icon.
+          const popupIsOpen = container.querySelector('#aliasvault-credential-popup') !== null;
           injectIcon(inputElement, container, popupTypes);
-          if (forceShow || POPUP_RUNTIME[popupTypes[0]].openOnFocus(inputElement)) {
+          if (forceShow || popupIsOpen || await opensOnFocus(inputElement, popupTypes[0])) {
             await showPopupWithAuthCheck(inputElement, container, popupTypes, forceShow);
           }
         }

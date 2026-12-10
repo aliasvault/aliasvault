@@ -140,6 +140,7 @@ type SettingsToggleRowProps = {
   id?: string;
   label: string;
   description?: string;
+  icon?: UiIconName;
   checked: boolean;
   onChange: () => void;
 };
@@ -147,11 +148,14 @@ type SettingsToggleRowProps = {
 /**
  * A settings row with a label and an on/off switch.
  */
-export const SettingsToggleRow: React.FC<SettingsToggleRowProps> = ({ id, label, description, checked, onChange }) => (
+export const SettingsToggleRow: React.FC<SettingsToggleRowProps> = ({ id, label, description, icon, checked, onChange }) => (
   <div className="px-4 py-3 flex items-center justify-between gap-4">
-    <div className="min-w-0">
-      <p className="text-gray-900 dark:text-white">{label}</p>
-      {description && <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{description}</p>}
+    <div className="flex items-center min-w-0">
+      {icon && <Icon name={icon} className="w-5 h-5 mr-3 shrink-0 text-gray-600 dark:text-gray-400" />}
+      <div className="min-w-0">
+        <p className="text-gray-900 dark:text-white">{label}</p>
+        {description && <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{description}</p>}
+      </div>
     </div>
     <ToggleSwitch id={id} label={label} checked={checked} onChange={onChange} />
   </div>

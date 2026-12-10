@@ -8,6 +8,7 @@ export type ContentSettings = {
   totpPopupEnabled: boolean;
   cardPopupEnabled: boolean;
   identityPopupEnabled: boolean;
+  popupOnFocus: boolean;
   autoCopyTotpOnAutofill: boolean;
   matchingMode: AutofillMatchingMode;
   vaultLockedDismissUntil: number;
