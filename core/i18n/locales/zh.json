@@ -1235,7 +1235,7 @@
       "pageDescription": "安装浏览器扩展和移动应用，以便从所有设备访问您的密码库，并在网站上自动填写凭据。",
       "pageTitle": "扩展与应用"
     },
-    "autoCopyTotpOnAutofill": "自动将双因素验证码复制到剪贴板",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "自动填充凭据后，自动将第一个双因素验证码复制到剪贴板",
     "autoLock": "自动锁定超时时间",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "无操作一段时间后自动锁定密码库",
     "autoLockTimeoutHelp": "密码库仅在达到指定的无操作时长后才会锁定（未使用自动填充功能或未打开扩展弹窗）。无论此设置如何，关闭浏览器时密码库始终会锁定。",
     "autofill": "自动填充与通行密钥",
-    "autofillMatching": "自动填充匹配",
     "autofillMatchingDefault": "URL + 子域名 + 名称通配符",
     "autofillMatchingMode": "自动填充匹配模式",
     "autofillMatchingModeDescription": "用于判定哪些凭据会被视为匹配项，并在指定网站的自动填充弹窗中显示为建议选项。",
     "autofillMatchingUrlExact": "精确匹配 URL 域名",
     "autofillMatchingUrlSubdomain": "URL + 子域名",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "自动填充设置",
     "autofillSetup": {
       "alreadyConfigured": "我已完成配置",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "启用后台清除剪贴板",
     "blockScreenshots": "阻止屏幕截图",
     "blockScreenshotsDescription": "阻止对应用进行截图和录屏。",
-    "cardAutofill": "支付卡自动填充",
-    "cardAutofillDescription": "检测到支付卡字段时显示自动填充弹窗",
     "clearAllDisabledSites": "清除所有禁用的网站",
     "clipboardClear": "清除剪贴板",
     "clipboardClear10Seconds": "10 秒后清除",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "上下文菜单设置",
     "copyTotpOnFill": "复制 TOTP 验证码到自动填充",
     "copyTotpOnFillDescription": "自动填充双因素验证凭据时，自动将其 TOTP 验证码复制到剪贴板，以便您可以将其粘贴到下一个字段中。",
-    "credentialAutofill": "凭据自动填充",
-    "credentialAutofillDescription": "检测到用户名/密码字段时显示自动填充弹窗",
     "credentialExchange": {
       "description": "将您的密码、通行密钥和双因素验证码直接从 AliasVault 转移到本设备上的另一个密码管理器。",
       "exportTitle": "导出到其他应用",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "隐藏应用内容",
     "hideAppContentsDescription": "在应用切换器中隐藏应用内容。",
-    "identityAutofill": "身份自动填充",
-    "identityAutofillDescription": "检测到姓名和地址字段时，显示自动填充弹窗",
     "identityGenerator": "身份生成器",
     "identityGeneratorSettings": {
       "ageRangeDescription": "设置生成新身份的年龄范围。",
@@ -1591,6 +1586,7 @@
     "serverVersion": "服务器版本",
     "sessionsAndLogs": "会话与日志",
     "sessionsAndLogsDescription": "查看您的登录位置，并检查近期的登录尝试。",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "网站特定设置",
     "storageInsights": {
       "breakdownLogosLabel": "徽标",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "直到",
     "theme": "主题",
-    "totpAutofill": "双因素验证码自动填充",
-    "totpAutofillDescription": "检测到双因素验证码字段时显示自动填充弹窗",
     "twoColumnLayout": "双列布局",
     "twoColumnLayoutDescription": "横屏时将列表与所选项目并排显示。",
     "unlockMethod": {
