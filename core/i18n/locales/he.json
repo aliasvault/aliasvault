@@ -706,6 +706,10 @@
       "message": "Autofill should now offer this credential the next time you open the app.",
       "title": "Credential linked"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "עדיף להימנע מאותיות וספרות שדומים זה לזה (o,‏ 0 וכו׳)",
     "avoidAmbiguousChars": "כדאי להימנע מאותיות ותווים שדומים חזותית",
     "capitalization": "Capitalization",
