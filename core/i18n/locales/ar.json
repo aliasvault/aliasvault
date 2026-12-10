@@ -1235,7 +1235,7 @@
       "pageDescription": "ثبّت إضافات المتصفح وتطبيقات الجوال للوصول إلى خزنتك من جميع أجهزتك وملء بيانات الاعتماد تلقائيًا على المواقع.",
       "pageTitle": "الإضافات والتطبيقات"
     },
-    "autoCopyTotpOnAutofill": "النسخ التلقائي 2FA إلى الحافظة",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "نسخ أول رمز 2FA إلى الحافظة تلقائيًا بعد ملء بيانات الاعتماد تلقائيًا",
     "autoLock": "مهلة القفل التلقائي",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "قفل الخزنة تلقائيًا بعد فترة من عدم النشاط",
     "autoLockTimeoutHelp": "لن تُقفل الخزنة إلا بعد الفترة المحددة من عدم النشاط (عدم استخدام الملء التلقائي أو فتح نافذة الإضافة). وستُقفل الخزنة دائمًا عند إغلاق المتصفح، بغض النظر عن هذا الإعداد.",
     "autofill": "الملء التلقائي ومفاتيح المرور",
-    "autofillMatching": "مطابقة الملء التلقائي",
     "autofillMatchingDefault": "الرابط + النطاق الفرعي + الاسم مع أحرف بديلة",
     "autofillMatchingMode": "وضع مطابقة الملء التلقائي",
     "autofillMatchingModeDescription": "يحدد بيانات الاعتماد التي تُعتبر مطابقة وتُعرض كاقتراحات في نافذة الملء التلقائي لموقع معين.",
     "autofillMatchingUrlExact": "نطاق الرابط الدقيق فقط",
     "autofillMatchingUrlSubdomain": "الرابط + النطاق الفرعي",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "إعدادات الملء التلقائي",
     "autofillSetup": {
       "alreadyConfigured": "لقد قمت بتهيئته بالفعل",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "تفعيل مسح الحافظة في الخلفية",
     "blockScreenshots": "حظر لقطات الشاشة",
     "blockScreenshotsDescription": "يحظر لقطات الشاشة وتسجيلات الشاشة للتطبيق.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "مسح جميع المواقع المعطلة",
     "clipboardClear": "مسح الحافظة",
     "clipboardClear10Seconds": "المسح بعد 10 ثوانٍ",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "إعدادات قائمة السياق",
     "copyTotpOnFill": "نسخ رمز TOTP عند الملء",
     "copyTotpOnFillDescription": "عند ملء بيانات اعتماد تتضمن 2FA تلقائيًا، انسخ رمز TOTP الخاص بها إلى الحافظة تلقائيًا حتى تتمكن من لصقه في الحقل التالي.",
-    "credentialAutofill": "الملء التلقائي لبيانات الاعتماد",
-    "credentialAutofillDescription": "إظهار نافذة الملء التلقائي عند اكتشاف حقول اسم المستخدم/كلمة المرور",
     "credentialExchange": {
       "description": "انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.",
       "exportTitle": "تصدير إلى تطبيق آخر",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "إخفاء محتويات التطبيق",
     "hideAppContentsDescription": "يخفي محتويات التطبيق في مبدّل التطبيقات.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "مولّد الهوية",
     "identityGeneratorSettings": {
       "ageRangeDescription": "عيّن نطاق العمر لتوليد هويات جديدة.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "إصدار الخادم",
     "sessionsAndLogs": "الجلسات والسجلات",
     "sessionsAndLogsDescription": "اعرف أين سجّلت الدخول وراجع محاولات تسجيل الدخول الأخيرة.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "إعدادات خاصة بالموقع",
     "storageInsights": {
       "breakdownLogosLabel": "الشعارات",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "حتى",
     "theme": "السمة",
-    "totpAutofill": "الملء التلقائي لرمز 2FA",
-    "totpAutofillDescription": "إظهار نافذة الملء التلقائي عند اكتشاف حقول رمز 2FA",
     "twoColumnLayout": "تخطيط بعمودين",
     "twoColumnLayoutDescription": "يعرض القائمة والعنصر المحدد جنبًا إلى جنب في الوضع الأفقي.",
     "unlockMethod": {
