@@ -1,9 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { View, StyleSheet, TouchableHighlight } from 'react-native';
+import { Pressable, View, StyleSheet, TouchableHighlight } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { ThemedText } from '@/components/themed/ThemedText';
 
 type CustomFieldLabelProps = {
@@ -11,6 +12,8 @@ type CustomFieldLabelProps = {
   onEdit: () => void;
   onDelete?: () => void;
   drag?: () => void;
+  /** Makes the label the toggle of a checkbox field, with the box before it. */
+  checkbox?: { checked: boolean; onToggle: () => void };
 }
 
 /** Label row for a custom field with edit and delete buttons. */
@@ -18,7 +21,8 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
   label,
   onEdit,
   onDelete,
-  drag
+  drag,
+  checkbox
 }) => {
   const colors = useColors();
 
@@ -27,6 +31,17 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
       borderRadius: 4,
       marginLeft: 4,
       padding: 2,
+    },
+    checkboxLabel: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: 16,
+    },
+    checkboxToggle: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      flexShrink: 1,
+      minHeight: 44,
     },
     container: {
       alignItems: 'center',
@@ -52,7 +67,14 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
 
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.label}>{label}</ThemedText>
+      {checkbox ? (
+        <Pressable style={styles.checkboxToggle} onPress={checkbox.onToggle} accessibilityRole="checkbox" accessibilityState={{ checked: checkbox.checked }} accessibilityLabel={label}>
+          <SelectCheckbox isSelected={checkbox.checked} />
+          <ThemedText style={styles.checkboxLabel}>{label}</ThemedText>
+        </Pressable>
+      ) : (
+        <ThemedText style={styles.label}>{label}</ThemedText>
+      )}
       <TouchableHighlight
         style={styles.editButton}
         onPress={onEdit}

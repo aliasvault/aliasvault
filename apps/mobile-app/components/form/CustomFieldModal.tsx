@@ -30,6 +30,7 @@ const FIELD_TYPE_OPTIONS: { value: FieldType; labelKey: string }[] = [
   { value: FieldTypes.Phone, labelKey: 'itemTypes.fieldTypes.phone' },
   { value: FieldTypes.Number, labelKey: 'itemTypes.fieldTypes.number' },
   { value: FieldTypes.Date, labelKey: 'itemTypes.fieldTypes.date' },
+  { value: FieldTypes.Checkbox, labelKey: 'itemTypes.fieldTypes.checkbox' },
 ];
 
 type CustomFieldModalProps = {

@@ -1,4 +1,5 @@
 import { moveCustomField, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary } from '@aliasvault/client/items/CustomFieldSections';
+import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes, groupBySection } from '@aliasvault/models/vault';
 import React, { useRef, useState } from 'react';
@@ -181,22 +182,30 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
    */
   const renderField = (field: FieldEdit): React.ReactNode => {
     const inputId = `custom-${field.FieldKey}`;
+    const isCheckbox = field.FieldType === FieldTypes.Checkbox;
+    const checked = isCheckboxChecked(field.Value);
+
+    /**
+     * Flip a checkbox field.
+     */
+    const toggleCheckbox = (): void => onValueChange(field.FieldKey, checkboxValue(!checked));
     return (
       <React.Fragment key={field.FieldKey}>
         {fieldDrag && dropIndex === others.indexOf(field) && placeholder}
         <div data-drag-block data-drag-item={field.FieldKey} style={drag?.blockKeys.has(field.FieldKey) && !drag.isSection ? DRAGGED_STYLE : undefined} className="relative bg-white dark:bg-gray-800 rounded-lg group">
           <div className="relative cursor-grab active:cursor-grabbing" draggable onDragStart={e => handleDragStart(e, field)} onDragEnd={endDrag}>
-            <CustomFieldLabel htmlFor={inputId} label={field.Label} onEdit={() => setEditingField(field)} onDelete={() => onDelete(field.FieldKey)} />
+            <CustomFieldLabel htmlFor={inputId} label={field.Label} onEdit={() => setEditingField(field)} onDelete={() => onDelete(field.FieldKey)} checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined} />
             <Icon name="grip-vertical" className="absolute right-0 top-0 w-4 h-4 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
 
+          {/* A checkbox gets no input below its label: the box sits in the label row itself (see CustomFieldLabel). */}
           {field.FieldType === FieldTypes.TextArea ? (
             <div className="relative">
               <FormInput id={inputId} multiline value={field.Value} onValueChange={next => onValueChange(field.FieldKey, next)} />
             </div>
           ) : field.FieldType === FieldTypes.Password ? (
             <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons />
-          ) : field.FieldType === FieldTypes.Date ? (
+          ) : isCheckbox ? null : field.FieldType === FieldTypes.Date ? (
             <EditDateFormRow id={inputId} label="" value={field.Value} onChange={next => onValueChange(field.FieldKey, next)} error={fieldErrorMessage(fieldErrors, field.FieldKey, field.Value)} />
           ) : field.IsHidden || field.FieldType === FieldTypes.Hidden ? (
             <EditPasswordFormRow id={inputId} label="" value={field.Value} onChange={v => onValueChange(field.FieldKey, v)} showPassword={false} showGenerateButtons={false} />

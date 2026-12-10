@@ -163,13 +163,25 @@ export function groupCustomFieldsBySection(item: Pick<Item, 'Fields'>): CustomFi
 }
 
 /**
- * The custom field groups an item page shows: fields without a value are left out, and so are groups left empty.
+ * The value a checked checkbox field stores; an unchecked one stores an empty value.
+ */
+export const CHECKBOX_CHECKED_VALUE = 'true';
+
+/**
+ * Whether the value of a checkbox field is checked.
+ */
+export function isCheckboxChecked(value: string | null | undefined): boolean {
+  return value?.trim().toLowerCase() === CHECKBOX_CHECKED_VALUE;
+}
+
+/**
+ * The custom field groups an item page shows: fields without a value (or unchecked checkboxes) are left out, and so are groups left empty.
  */
 export function groupFilledCustomFieldsBySection(item: Pick<Item, 'Fields'>): CustomFieldSection[] {
   /**
-   * Whether a field holds a non-blank value.
+   * Whether a field holds a non-blank value, or is a checked checkbox.
    */
-  const isFilled = (field: ItemField): boolean => (Array.isArray(field.Value) ? field.Value : [field.Value]).some(value => typeof value === 'string' && value.trim().length > 0);
+  const isFilled = (field: ItemField): boolean => (Array.isArray(field.Value) ? field.Value : [field.Value]).some(value => typeof value === 'string' && (field.FieldType === FieldTypes.Checkbox ? isCheckboxChecked(value) : value.trim().length > 0));
   return groupCustomFieldsBySection(item).map(group => ({ ...group, Fields: group.Fields.filter(isFilled) })).filter(group => group.Fields.length > 0);
 }
 

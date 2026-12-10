@@ -1,3 +1,4 @@
+import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
@@ -126,7 +127,8 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
   }, [hasHistoryEnabled, itemId, manifestId, field.FieldKey, field.Value, dbContext?.sqliteClient]);
 
   // Skip rendering if no value
-  if (!field.Value || (typeof field.Value === 'string' && field.Value.trim() === '')) {
+  const isUncheckedCheckbox = field.FieldType === FieldTypes.Checkbox && !isCheckboxChecked(Array.isArray(field.Value) ? field.Value[0] : field.Value);
+  if (isUncheckedCheckbox || !field.Value || (typeof field.Value === 'string' && field.Value.trim() === '')) {
     return null;
   }
 
@@ -183,6 +185,17 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
 
   // Render based on field type
   switch (field.FieldType) {
+    case FieldTypes.Checkbox:
+      return (
+        <div>
+          <span className="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{label}</span>
+          <span id={field.FieldKey} className="inline-flex items-center gap-1.5 text-sm text-gray-900 dark:text-white">
+            <Icon name="check" className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+            {t('common.yes')}
+          </span>
+        </div>
+      );
+
     case FieldTypes.Password:
     case FieldTypes.Hidden:
       return (

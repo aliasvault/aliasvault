@@ -12,6 +12,7 @@ import DraggableFlatList, {
 import type { FieldType } from '@aliasvault/models/vault';
 import { FieldTypes, isSectionField } from '@aliasvault/models/vault';
 import { applyCustomFieldDrag, sectionBlockRange } from '@aliasvault/client/items/CustomFieldSections';
+import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
@@ -66,6 +67,14 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
   onDelete,
   drag,
 }) => {
+  const isCheckbox = field.fieldType === FieldTypes.Checkbox;
+  const checked = isCheckboxChecked(value);
+
+  /**
+   * Flip a checkbox field.
+   */
+  const toggleCheckbox = (): void => onValueChange(checkboxValue(!checked));
+
   /**
    * Renders the appropriate input field based on field type
    */
@@ -92,6 +101,11 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
 
     if (field.fieldType === FieldTypes.Date) {
       return <DateField label="" value={value} onChange={onValueChange} error={error} />;
+    }
+
+    // A checkbox gets no input below its label: the box sits in the label row itself (see CustomFieldLabel).
+    if (isCheckbox) {
+      return null;
     }
 
     if (field.isHidden || field.fieldType === FieldTypes.Hidden) {
@@ -122,6 +136,7 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
           onEdit={onEdit}
           onDelete={onDelete}
           drag={drag}
+          checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined}
         />
       </View>
       {/* Input field */}

@@ -1,4 +1,5 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
+import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict } from '@aliasvault/client/items/ItemMerge';
 import { getItemSubtitle, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { FieldTypes, type ItemType, getFieldLabelKey, getSystemField } from '@aliasvault/models/vault';
@@ -282,7 +283,8 @@ export function ItemMergeForm({ items, onClose, onMerged }: ItemMergeFormProps):
     const choice = side === target ? 'target' : 'source';
     const isChosen = choiceOf(conflict) === choice;
     const masked = conflict.isHidden && !revealed.includes(conflict.key);
-    const shownValue = getSystemField(conflict.key)?.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
+    const fieldType = getSystemField(conflict.key)?.FieldType;
+    const shownValue = fieldType === FieldTypes.Date ? dates.calendarDate(value) : fieldType === FieldTypes.Checkbox ? t(isCheckboxChecked(value) ? 'common.yes' : 'common.no') : value;
     return (
       <Pressable
         key={keyOf(side)}

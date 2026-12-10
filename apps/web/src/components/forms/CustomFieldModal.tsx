@@ -25,6 +25,7 @@ const FIELD_TYPE_OPTIONS: [string, string][] = [
   [FieldTypes.Phone, 'itemTypes.fieldTypes.phone'],
   [FieldTypes.Number, 'itemTypes.fieldTypes.number'],
   [FieldTypes.Date, 'itemTypes.fieldTypes.date'],
+  [FieldTypes.Checkbox, 'itemTypes.fieldTypes.checkbox'],
 ];
 
 /**

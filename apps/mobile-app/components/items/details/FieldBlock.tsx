@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
 
+import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
@@ -14,6 +15,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
+import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import FormInputCopyToClipboard from '@/components/form/FormInputCopyToClipboard';
 import FieldHistoryModal from '@/components/items/FieldHistoryModal';
 
@@ -88,13 +90,27 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   }, [hasHistoryEnabled, itemId, itemManifestId, field.FieldKey, field.Value, dbContext?.sqliteClient]);
 
   // Skip rendering if no value
-  if (!field.Value || (typeof field.Value === 'string' && field.Value.trim() === '')) {
+  const isUncheckedCheckbox = field.FieldType === FieldTypes.Checkbox && !isCheckboxChecked(Array.isArray(field.Value) ? field.Value[0] : field.Value);
+  if (isUncheckedCheckbox || !field.Value || (typeof field.Value === 'string' && field.Value.trim() === '')) {
     return null;
   }
 
   const values = Array.isArray(field.Value) ? field.Value : [field.Value];
 
   const styles = StyleSheet.create({
+    checkboxContainer: {
+      alignItems: 'center',
+      backgroundColor: colors.accentBackground,
+      borderRadius: 8,
+      flexDirection: 'row',
+      marginBottom: 8,
+      padding: 12,
+    },
+    checkboxLabel: {
+      color: colors.text,
+      flexShrink: 1,
+      fontSize: 16,
+    },
     container: {
       // Used for TextArea wrapper
     },
@@ -266,6 +282,14 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
 
   // Render based on field type
   switch (field.FieldType) {
+    case FieldTypes.Checkbox:
+      return (
+        <View style={styles.checkboxContainer} accessible accessibilityRole="checkbox" accessibilityState={{ checked: true, disabled: true }} accessibilityLabel={label}>
+          <SelectCheckbox isSelected />
+          {!hideLabel && <Text style={styles.checkboxLabel}>{label}</Text>}
+        </View>
+      );
+
     case FieldTypes.Password:
     case FieldTypes.Hidden:
       return (
