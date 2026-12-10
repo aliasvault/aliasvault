@@ -612,7 +612,7 @@
   "itemTypes": {
     "addCustomField": "Cuir Réimse Saincheaptha leis",
     "addField": "Cuir Réimse leis",
-    "addSection": "Add Section",
+    "addSection": "Cuir Rannán leis",
     "alias": {
       "addNew": "Cuir ailias nua leis",
       "description": "Logáil isteach le hainm agus seoladh ríomhphoist a gineadh.",
@@ -624,10 +624,10 @@
       "title": "Cárta"
     },
     "deleteCustomField": "Scrios réimse saincheaptha",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Scriosfar gach réimse sa rannán seo freisin.",
+    "deleteSectionTitle": "Scrios an rannán \"{{name}}\"?",
     "editCustomField": "Cuir Réimse Saincheaptha in Eagar",
-    "editSection": "Edit Section",
+    "editSection": "Cuir an Rannán in Eagar",
     "enterFieldName": "Cuir isteach ainm na réimse",
     "fieldLabel": "Lipéad Réimse",
     "fieldType": "Cineál Réimse",
@@ -663,7 +663,7 @@
       "description": "Téacs tábhachtach nó rúnda, ar nós cóid aisghabhála nó cóid PIN.",
       "title": "Nóta"
     },
-    "sectionName": "Section Name",
+    "sectionName": "Ainm na Rannóige",
     "typeLabel": "Cineál Mír"
   },
   "items": {
