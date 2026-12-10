@@ -214,7 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Nie udało się pobrać załącznika",
     "attachments": "Załączniki",
-    "automatic": "Automatic",
+    "automatic": "Automatyczny",
     "back": "Powrót",
     "backspace": "Usuń znak",
     "beforeYouContinue": "Zanim przejdziesz dalej:",
@@ -300,7 +300,7 @@
     "lockVault": "Zablokuj sejf",
     "loggedIn": "Zalogowano",
     "logout": "Wyloguj się",
-    "more": "More",
+    "more": "Więcej",
     "moreOptions": "Więcej opcji",
     "never": "Nigdy",
     "next": "Dalej",
@@ -379,20 +379,20 @@
     "yes": "Tak"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Uzupełnij kartę",
     "autofillConfirm": {
       "description": "Wypełnij ten login tylko wtedy, gdy sam go wybrałeś i zaufałeś tej witrynie.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Zamierzasz wypełnić tożsamość na {{host}}.",
       "fillOn": "Zamierzasz wypełnić login na {{host}}.",
       "title": "Potwierdź autouzupełnianie"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Uzupełnij tożsamość",
     "autofillTotp": "Autouzupełnianie uwierzytelniania dwuskładnikowego",
     "autofillWithAliasVault": "Autouzupełnianie nazwy użytkownika/hasła",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Wybierz kartę do wypełnienia {{host}}.",
+      "frameNotice": "Formularz płatności na tej stronie jest obsługiwany przez {{host}}.",
+      "warning": "Kontynuuj tylko, jeśli sam to uruchomiłeś i zaufałeś tej witrynie."
     },
     "dismissPopup": "Zamknij wyskakujące okienko",
     "generateRandomPassword": "Wygeneruj losowe hasło (skopiuj do schowka)",
@@ -465,13 +465,13 @@
     "toColumn": "Do"
   },
   "fieldLabels": {
-    "addressLine2": "Address Line 2",
+    "addressLine2": "Pole adresowe 2",
     "birthDate": "Data urodzenia",
     "cardNumber": "Numer karty",
     "cardholderName": "Imię i nazwisko posiadacza karty",
-    "city": "City",
-    "company": "Company",
-    "country": "Country",
+    "city": "Miasto",
+    "company": "Firma",
+    "country": "Kraj",
     "cvv": "Kod CVV",
     "email": "Adres e-mail",
     "expiryMonth": "Miesiąc wygaśnięcia",
@@ -479,14 +479,14 @@
     "firstName": "Imię",
     "gender": "Płeć",
     "lastName": "Nazwisko",
-    "middleName": "Middle Name",
+    "middleName": "Drugie imię",
     "notes": "Notatki",
     "password": "Hasło",
     "phone": "Numer telefonu",
     "pin": "Kod PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "postalCode": "Kod pocztowy",
+    "state": "Województwo",
+    "streetAddress": "Ulica i numer",
     "username": "Nazwa użytkownika",
     "websiteUrl": "URL strony internetowej"
   },
@@ -527,7 +527,7 @@
       "decryptionErrorGeneric": "Nie udało się odszyfrować pliku. Sprawdź, czy plik nie jest uszkodzony i spróbuj ponownie.",
       "decryptionPasswordHint": "To jest hasło ustawione podczas tworzenia zaszyfrowanego eksportu (plik .avex), a nie Twoje hasło główne sejfu.",
       "decryptionPasswordLabel": "Hasło deszyfrowania",
-      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "Znaleziono {{count}} powielonych danych logowania i nie zostaną zaimportowane.",
       "encryptedFilePasswordPrompt": "Ten plik jest zaszyfrowany. Wprowadź hasło, którego użyłeś podczas tworzenia eksportu.",
       "existingItemsUpdateInfo": "{{count}} istniejący(ch) element(ów) zostaną zaktualizowane nowymi danymi.",
       "extractFaviconsLabel": "Wyodrębnij faviconów dla usług z adresami URL",
@@ -545,11 +545,11 @@
       "importFoldersLabel": "Importuj foldery",
       "importFromServiceTitle": "Importuj z {{service}}",
       "importPartialFailureWarning": "{{count}} rzeczy nie można przeanalizować i zostaną pominięte.",
-      "importSuccessMessage": "Successfully imported {{count}} items.",
+      "importSuccessMessage": "Pomyślnie zaimportowano {{count}} elementów.",
       "moreCredentials": "... i {{count}} więcej danych logowania",
       "newItemsImportInfo": "{{count}} nowe elementy zostaną zaimportowane.",
       "noLogoText": "Bez logo",
-      "noNewCredentials": "No new items were found to import.",
+      "noNewCredentials": "Nie znaleziono nowych elementów do zaimportowania.",
       "previewInstructions": "Sprawdź, czy następujące dane logowania wyglądają poprawnie przed kontynuowaniem:",
       "savingCredentials": "Zapisywanie poświadczeń w sejfie... {{current}} / {{total}}",
       "serviceColumn": "Usługa",
@@ -614,14 +614,14 @@
     "addField": "Dodaj pole",
     "addSection": "Dodaj Sekcję",
     "alias": {
-      "addNew": "Add new alias",
-      "description": "A login with a generated name and email address.",
+      "addNew": "Dodaj nowy alias",
+      "description": "Login z wygenerowaną nazwą i adresem e-mail.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "addNew": "Dodaj nową kartę",
+      "description": "Karta kredytowa lub debetowa z jej numerem, datą ważności i kodem bezpieczeństwa.",
+      "title": "Karta"
     },
     "deleteCustomField": "Usuń własne pole",
     "deleteSectionDescription": "Wszystkie pola w tej sekcji również zostaną usunięte.",
@@ -644,23 +644,23 @@
       "url": "adres URL"
     },
     "identity": {
-      "addNew": "Add new identity",
-      "description": "Name, address and contact details for you or your family.",
+      "addNew": "Dodaj nową tożsamość",
+      "description": "Nazwa, adres i dane kontaktowe dla Ciebie lub Twojej rodziny.",
       "sections": {
-        "address": "Address",
-        "contact": "Contact",
-        "personal": "Personal"
+        "address": "Adres",
+        "contact": "Kontakt",
+        "personal": "Osobisty"
       },
-      "title": "Identity"
+      "title": "Tożsamość"
     },
     "login": {
-      "addNew": "Add new login",
-      "description": "A username and password for a website or app.",
+      "addNew": "Dodaj nowy login",
+      "description": "Nazwa użytkownika i hasło dla witryny lub aplikacji.",
       "title": "Logowanie"
     },
     "note": {
-      "addNew": "Add new note",
-      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "addNew": "Dodaj nową notatkę",
+      "description": "Ważny lub tajny tekst, taki jak kody odzyskiwania lub kody PIN.",
       "title": "Notatka"
     },
     "sectionName": "Nazwa Sekcji",
@@ -707,8 +707,8 @@
       "title": "Utworzone dane logowania"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Ukryte przed autouzupełnianiem",
+      "show": "Pokaż w autouzupełnianiu"
     },
     "avoidAmbiguousCharacters": "Unikaj dwuznacznych znaków (o, 0, itp.)",
     "avoidAmbiguousChars": "Unikaj niejednoznacznych znaków",
@@ -928,7 +928,7 @@
     "saveItem": "Zapisz element",
     "search": {
       "noResultsFoundMessage": "Nie znaleziono wyników",
-      "searchEntireVault": "Search entire vault",
+      "searchEntireVault": "Szukaj w całym sejfie",
       "searchHelpText": "Wpisz wyszukiwane hasło, może to być nazwa usługi, opis lub adres e-mail.",
       "searchTooShortMessage": "Wpisz więcej znaków",
       "searchingForMessage": "Wyszukiwanie „{{search}}”",
@@ -1239,7 +1239,7 @@
       "pageDescription": "Zainstaluj rozszerzenia przeglądarki i aplikacje mobilne, aby uzyskać dostęp do swojego sejfu ze wszystkich urządzeń i automatycznie wypełniać dane logowania na stronach internetowych.",
       "pageTitle": "Rozszerzenia i aplikacje"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Automatycznie kopiuj kod 2FA",
     "autoCopyTotpOnAutofillDescription": "Automatycznie skopiuj pierwszy kod 2FA do schowka po automatycznym wypełnianiu danych logowania",
     "autoLock": "Automatyczne blokowanie",
     "autoLockOptions": {
@@ -1263,8 +1263,8 @@
     "autofillMatchingModeDescription": "Określa, które dane logowania są uważane za dopasowane i wyświetlane jako sugestie w oknie autouzupełniania dla danej strony internetowej.",
     "autofillMatchingUrlExact": "Dokładna domena adresu URL",
     "autofillMatchingUrlSubdomain": "Adres URL + subdomena",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Automatycznie otwieraj wyskakujące okno",
+    "autofillPopupAutoOpenDescription": "Otwórz okno autouzupełniania, gdy klikniesz pole. Po wyłączeniu, kliknij ikonę AliasVault w polu.",
     "autofillSettings": "Ustawienia autouzupełniania",
     "autofillSetup": {
       "alreadyConfigured": "Już to skonfigurowałem",
@@ -1322,9 +1322,9 @@
       "clipboardClearLimitationNote": "Uwaga: Schowek wyczyści się tylko przy aktywnej karcie.\nJeśli przełączysz kartę, dane znikną po powrocie.",
       "clipboardClearSecondsDescription": "Automatycznie czyść zawartość schowka po skopiowaniu haseł lub innych poufnych danych.",
       "clipboardClearSecondsLabel": "Automatyczne czyszczenie schowka po skopiowaniu",
-      "dateFormatLabel": "Date format",
-      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
-      "dateTimeTitle": "Date and time",
+      "dateFormatLabel": "Format daty",
+      "dateTimeDescription": "Jak daty i godziny są widoczne we wszystkich aplikacjach AliasVault.",
+      "dateTimeTitle": "Data i godzina",
       "defaultEmailDomainDescription": "Ustaw domyślną domenę poczty e-mail, która będzie używana podczas tworzenia nowych poświadczeń.",
       "defaultEmailDomainDescriptionNote": "Uwaga: wiadomości e-mail otrzymane na prywatnych domenach są szyfrowane od początku do końca i mogą być odczytane tylko przez Ciebie, natomiast wiadomości e-mail otrzymane na domenach publicznych mogą być odczytane przez każdą osobę znającą adres e-mail odbiorcy.",
       "defaultEmailDomainLabel": "Domyślna domena poczty e-mail",
@@ -1333,8 +1333,8 @@
       "privateDomainsDisabledLabel": "Nie skonfigurowano żadnych prywatnych domen poczty elektronicznej",
       "privateDomainsLabel": "Domeny prywatne",
       "publicDomainsLabel": "Domeny publiczne",
-      "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeFormatLabel": "Format czasu",
+      "timeZoneLabel": "Strefa czasowa"
     },
     "globalSettings": "Ustawienia ogólne",
     "groups": {
@@ -1354,7 +1354,7 @@
       "genderOptions": {
         "female": "Kobieta",
         "male": "Mężczyzna",
-        "other": "Other",
+        "other": "Inne",
         "random": "Losowy"
       },
       "languageDescription": "Ustaw język, który będzie używany podczas generowania nowych tożsamości."
@@ -1375,8 +1375,8 @@
     },
     "keyboardShortcuts": "Skróty klawiaturowe",
     "language": "Język",
-    "languageAndRegion": "Language and region",
-    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
+    "languageAndRegion": "Język i region",
+    "languageAndRegionDescription": "Ustaw język aplikacji oraz sposób wyświetlania dat i godzin.",
     "languageSystemMessage": "Aby zmienić język aplikacji, skonfiguruj preferowany język dla AliasVault w ustawieniach urządzenia.",
     "light": "Jasny",
     "lock": "Zablokuj",
@@ -1533,7 +1533,7 @@
       },
       "description": "Zarządzaj ustawieniami bezpieczeństwa swojego konta i sejfu.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Wprowadź kod z aplikacji uwierzytelniającej lub jeden z kodów, których jeszcze nie używałeś.",
         "confirmDisableButton": "Potwierdź wyłączenie uwierzytelniania dwuskładnikowego (2FA)",
         "failedToDisable2Fa": "Nie udało się wyłączyć uwierzytelniania dwuskładnikowego (2FA).",
         "pageDescription": "Wyłączenie uwierzytelniania dwuskładnikowego oznacza, że będziesz mógł zalogować się tylko za pomocą hasła.",
@@ -1590,7 +1590,7 @@
     "serverVersion": "Wersja serwera",
     "sessionsAndLogs": "Sesje i dzienniki",
     "sessionsAndLogsDescription": "Zobacz, gdzie jesteś zalogowany i przejrzyj ostatnie próby logowania.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Pokaż autouzupełnianie dla",
     "siteSpecificSettings": "Ustawienia dotyczące witryny",
     "storageInsights": {
       "breakdownLogosLabel": "Loga",
@@ -1766,8 +1766,8 @@
     "yourVault": "Wersja Twojego sejfu:"
   },
   "validation": {
-    "digitCount": "Please enter {{min}} to {{max}} digits",
-    "invalidDate": "Please enter a valid date ({{format}})",
+    "digitCount": "Proszę wpisać cyfry {{min}} do {{max}}",
+    "invalidDate": "Wprowadź prawidłową datę ({{format}})",
     "passwordRequired": "Wymagane jest podanie hasła",
     "required": "To pole jest wymagane"
   },
