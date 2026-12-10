@@ -527,4 +527,80 @@ test.describe('20. Items', () => {
       await expect(card('Drag move')).toBeVisible();
     });
   });
+
+  test('20.11 should create a hidden Wi-Fi item and show its QR code', async ({ app }) => {
+    const { page } = app;
+
+    await test.step('create a Wi-Fi item from the list of all types', async () => {
+      await app.openVault();
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#quickIdentityType_more').click();
+      await page.locator('#select-item-type-Wifi').click();
+      await page.locator('#service-name').fill('Home network');
+      await page.locator('#wifi-ssid').fill('HomeNet');
+      await page.locator('#wifi-password').fill('wifi;secret');
+      await page.locator('#wifi-hidden').click();
+      await expect(page.locator('#wifi-hidden')).toHaveAttribute('aria-checked', 'true');
+      await app.saveItemButton().click();
+      await app.expectItemView('Home network');
+    });
+
+    await test.step('the QR code button opens the join QR code', async () => {
+      await expect(page.locator('#wifi-ssid')).toHaveValue('HomeNet');
+      await expect(page.locator('#wifi-hidden')).toContainText('Yes');
+      await page.locator('#show-wifi-qr-code').click();
+      await expect(page.locator('#wifi-qr-code')).toBeVisible();
+      await expect(page.locator('#wifi-qr-code-modal')).toContainText('HomeNet');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#wifi-qr-code')).toHaveCount(0);
+    });
+
+    await test.step('the list shows the network name under the item', async () => {
+      await app.openVault();
+      await expect(page.locator('.credential-card', { hasText: 'Home network' }).getByText('HomeNet')).toBeVisible();
+    });
+  });
+
+  test('20.12 should let a note drop its notes field and open without it once it holds custom fields', async ({ app }) => {
+    const { page } = app;
+
+    /**
+     * The remove button of the notes section on the form.
+     */
+    const removeNotes = (): ReturnType<typeof page.locator> => page.locator('div').filter({ has: page.getByRole('heading', { name: 'Notes', exact: true }) }).last().getByTitle('Delete');
+
+    await test.step('a new note opens with the notes field, which can be removed and added back', async () => {
+      await app.openVault();
+      await page.locator('#topBarQuickCreateButton').click();
+      await page.locator('#quickIdentityType_more').click();
+      await page.locator('#select-item-type-Note').click();
+      await page.locator('#service-name').fill('Fields only');
+      await expect(page.locator('#notes')).toBeVisible();
+      await removeNotes().click();
+      await expect(page.locator('#notes')).toHaveCount(0);
+      await page.locator('[data-add-field-menu]').last().click();
+      await page.getByRole('button', { name: 'Notes', exact: true }).click();
+      await expect(page.locator('#notes')).toBeVisible();
+      await removeNotes().click();
+    });
+
+    await test.step('save it with a custom field only', async () => {
+      await page.locator('[data-add-field-menu]').last().click();
+      await page.locator('#add-custom-fields').click();
+      await page.locator('#custom-field-label-input').fill('Locker code');
+      await page.getByRole('button', { name: 'Add', exact: true }).click();
+      await page.getByLabel('Locker code').fill('1234');
+      await app.saveItemButton().click();
+      await app.expectItemView('Fields only');
+    });
+
+    await test.step('editing it shows no notes field until it is added', async () => {
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await expect(page.getByLabel('Locker code')).toHaveValue('1234');
+      await expect(page.locator('#notes')).toHaveCount(0);
+      await page.locator('[data-add-field-menu]').last().click();
+      await page.getByRole('button', { name: 'Notes', exact: true }).click();
+      await expect(page.locator('#notes')).toBeVisible();
+    });
+  });
 });
