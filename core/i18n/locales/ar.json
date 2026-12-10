@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "تفعيل مسح الحافظة في الخلفية",
     "blockScreenshots": "حظر لقطات الشاشة",
     "blockScreenshotsDescription": "يحظر لقطات الشاشة وتسجيلات الشاشة للتطبيق.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "مسح جميع المواقع المعطلة",
     "clipboardClear": "مسح الحافظة",
     "clipboardClear10Seconds": "المسح بعد 10 ثوانٍ",
