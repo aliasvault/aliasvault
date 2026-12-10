@@ -1235,7 +1235,7 @@
       "pageDescription": "Installez l'extension de navigateur et l'application mobile pour accéder à votre coffre-fort depuis tous vos appareils et remplir automatiquement les identifiants sur les sites Web.",
       "pageTitle": "Extensions et Applications"
     },
-    "autoCopyTotpOnAutofill": "Copie automatique du code à authentification à deux facteurs dans le presse-papiers",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Copier automatiquement le premier code 2FA dans le presse-papiers après le remplissage automatique des identifiants",
     "autoLock": "Délai de verrouillage automatique",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Verrouiller automatiquement le coffre-fort après une période d'inactivité",
     "autoLockTimeoutHelp": "Le coffre-fort ne se verrouille qu'après la période d'inactivité spécifiée (aucune fenêtre pop-up de saisie automatique ou d'extension). Le coffre-fort sera toujours verrouillé lorsque le navigateur sera fermé, quel que soit ce paramètre.",
     "autofill": "Remplissage automatique et clés d'accès",
-    "autofillMatching": "Correspondance de remplissage automatique",
     "autofillMatchingDefault": "URL + sous-domaine + nom générique",
     "autofillMatchingMode": "Remplir automatiquement le mode correspondant",
     "autofillMatchingModeDescription": "Détermine quels identifiants sont considérés comme une correspondance et sont affichés comme des suggestions dans la fenêtre de saisie automatique pour un site web donné.",
     "autofillMatchingUrlExact": "Domaine d'URL exact uniquement",
     "autofillMatchingUrlSubdomain": "URL + sous-domaine",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Paramètres du remplissage automatique",
     "autofillSetup": {
       "alreadyConfigured": "Je l'ai déjà configuré",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Activer le nettoyage du presse-papier en arrière-plan",
     "blockScreenshots": "Bloquer les captures d'écran",
     "blockScreenshotsDescription": "Bloque les captures d'écran et les enregistrements d'écran de l'application.",
-    "cardAutofill": "Remplissage automatique de la carte",
-    "cardAutofillDescription": "Afficher la popup de saisie automatique lorsque des champs de carte sont détectés",
     "clearAllDisabledSites": "Effacer tous les sites désactivés",
     "clipboardClear": "Effacer le presse-papiers",
     "clipboardClear10Seconds": "Effacer après 10 secondes",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Paramètres du menu contextuel",
     "copyTotpOnFill": "Copier le code à usage unique lors de la saisie automatique",
     "copyTotpOnFillDescription": "Lorsque vous remplissez automatiquement un mot de passe avec 2FA, copiez automatiquement son code à usage unique dans le presse-papiers afin de pouvoir le coller dans le champ suivant.",
-    "credentialAutofill": "Remplissage automatique des identifiants",
-    "credentialAutofillDescription": "Afficher un popup de saisie automatique lorsque les champs nom d'utilisateur/mot de passe sont détectés",
     "credentialExchange": {
       "description": "Transférez vos mots de passe, clés d'accès et codes 2FA directement depuis AliasVault vers un autre gestionnaire de mots de passe sur cet appareil.",
       "exportTitle": "Exporter vers une autre application",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Masquer le contenu de l'application",
     "hideAppContentsDescription": "Masque le contenu de l'application dans le sélecteur d'application.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Générateur d'identité",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Définir la tranche d'âge pour la génération de nouvelles identités.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Version du serveur",
     "sessionsAndLogs": "Sessions & Journaux",
     "sessionsAndLogsDescription": "Voyez où vous êtes connecté et vérifiez les récentes tentatives de connexion.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Paramètres spécifiques au site",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "jusqu'au",
     "theme": "Thème",
-    "totpAutofill": "Remplissage automatique du code d'authentification à deux facteurs",
-    "totpAutofillDescription": "Afficher le popup de saisie automatique lorsque des champs de code 2FA sont détectés",
     "twoColumnLayout": "Disposition en deux colonnes",
     "twoColumnLayoutDescription": "Affiche la liste et l'élément sélectionné côte à côte en paysage.",
     "unlockMethod": {
