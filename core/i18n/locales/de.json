@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Löschen der Zwischenablage im Hintergrund aktivieren",
     "blockScreenshots": "Bildschirmfotos unterbinden",
     "blockScreenshotsDescription": "Blockiert Screenshots und Bildschirmaufzeichnungen der App.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "List der deaktivierten Webseiten leeren",
     "clipboardClear": "Zwischenablage leeren",
     "clipboardClear10Seconds": "Nach 10 Sekunden löschen",
