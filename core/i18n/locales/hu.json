@@ -706,6 +706,10 @@
       "message": "A következő alkalommal már kitöltésre kerülnek az app rubrikái.",
       "title": "Bejegyzés hozzátársítva"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Kerülje a félreérthető karaktereket (o, 0, stb.)",
     "avoidAmbiguousChars": "Kerülje a félreérthető karaktereket",
     "capitalization": "Nagybetűs",
