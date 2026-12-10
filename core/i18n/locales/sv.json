@@ -92,6 +92,7 @@
       "credentialsRequired": "Användarnamn och lösenord krävs",
       "enterPassword": "Ange ditt lösenord",
       "httpError": "HTTP-fel: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Nätverksanropet misslyckades. Kontrollera din internetanslutning och försök igen.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Kunde inte ladda ned bilaga",
     "attachments": "Bilagor",
+    "automatic": "Automatic",
     "back": "Tillbaka",
     "backspace": "Baksteg",
     "beforeYouContinue": "Innan du fortsätter:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Kopiera till urklipp",
     "create": "Skapa",
     "createAsNewItem": "Create as new item",
-    "credentials": "Inloggningsuppgifter",
     "customFields": "Anpassade fält",
+    "datePlaceholder": "ÅÅÅÅ-MM-DD",
     "delete": "Radera",
     "deleteItemConfirmDescription": "Är du säker på att du vill radera det här objektet?",
     "disabled": "Inaktiverad",
@@ -298,6 +300,7 @@
     "lockVault": "Lås valvet",
     "loggedIn": "Inloggad",
     "logout": "Logga ut",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Aldrig",
     "next": "Nästa",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Tjänstens namn",
     "settings": "Inställningar",
     "share": "Dela",
     "show": "Visa",
@@ -377,13 +379,21 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofyll 2FA",
     "autofillWithAliasVault": "Autofyll användarnamn och lösenord",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Stäng popup-fönster",
     "generateRandomPassword": "Generera slumpmässigt lösenord (kopiera till urklipp)",
     "hideFor1Hour": "Dölj i 1 timme (den här webbplatsen)",
@@ -455,29 +465,30 @@
     "toColumn": "Till"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Födelsedatum",
-      "first_name": "Förnamn",
-      "gender": "Kön",
-      "last_name": "Efternamn"
-    },
-    "card": {
-      "cardholder_name": "Kortinnehavarens namn",
-      "cvv": "Säkerhetskod",
-      "expiry_month": "Utgångsmånad",
-      "expiry_year": "Utgångsår",
-      "number": "Kortnummer",
-      "pin": "PIN-kod"
-    },
-    "login": {
-      "email": "E-post",
-      "password": "Lösenord",
-      "url": "Webbplatsadress",
-      "username": "Användarnamn"
-    },
-    "notes": {
-      "content": "Anteckningar"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Födelsedatum",
+    "cardNumber": "Kortnummer",
+    "cardholderName": "Kortinnehavarens namn",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "Säkerhetskod",
+    "email": "E-post",
+    "expiryMonth": "Utgångsmånad",
+    "expiryYear": "Utgångsår",
+    "firstName": "Förnamn",
+    "gender": "Kön",
+    "lastName": "Efternamn",
+    "middleName": "Middle Name",
+    "notes": "Anteckningar",
+    "password": "Lösenord",
+    "phone": "Telefon",
+    "pin": "PIN-kod",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Användarnamn",
+    "websiteUrl": "Webbplatsadress"
   },
   "importExport": {
     "exportAvexButton": "Exportera krypterat valv (.avex)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "Det gick inte att dekryptera filen. Kontrollera att filen inte är skadad och försök igen.",
       "decryptionPasswordHint": "Detta är lösenordet du angav när du skapade den krypterade exporten (.avex-filen), inte valvets huvudlösenord.",
       "decryptionPasswordLabel": "Dekrypteringslösenord",
-      "duplicateCredentialsWarning": "{{count}} dubblett(er) hittades och kommer inte att importeras.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Den här filen är krypterad. Ange lösenordet du använde när du skapade exporten.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Extrahera favicons för tjänster med URL: er",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Importera mappar",
       "importFromServiceTitle": "Importera från {{service}}",
       "importPartialFailureWarning": "{{count}} objekt kunde inte tolkas och kommer hoppas över.",
-      "importSuccessMessage": "Importerade {{count}} uppgifter.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... och {{count}} fler inloggningsuppgifter",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Ingen logga",
-      "noNewCredentials": "Inga nya autentiseringsuppgifter hittades för import.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Kontrollera om följande autentiseringsuppgifter ser korrekta ut innan du fortsätter:",
       "savingCredentials": "Sparar uppgifter i valvet... {{current}} / {{total}}",
       "serviceColumn": "Tjänst",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "Lägg till anpassat fält",
     "addField": "Lägg till fält",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Kreditkort"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Radera anpassat fält",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Redigera anpassat fält",
+    "editSection": "Edit Section",
     "enterFieldName": "Ange fältets namn",
     "fieldLabel": "Fältetikett",
     "fieldType": "Fälttyp",
@@ -624,13 +643,27 @@
       "textArea": "Textfält",
       "url": "Webbadress"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Inloggning"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Anteckning"
     },
-    "secureNote": "Säker anteckning",
+    "sectionName": "Section Name",
     "typeLabel": "Objekttyp"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "Detta passkey kommer raderas när du sparar detta objekt.",
       "removeField": "Ta bort fält",
       "savingVaultMessage": "Sparar valv...",
-      "serviceNamePlaceholder": "T.ex. Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "Autofyll bör nu föreslå dessa uppgifter nästa gång du öppnar appen.",
       "title": "Post länkad"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Undvik tvetydiga tecken (o, 0, etc.)",
     "avoidAmbiguousChars": "Undvik tvetydiga tecken",
-    "birthDatePlaceholder": "ÅÅÅÅ-MM-DD",
     "capitalization": "Versalisering",
     "cardInformation": "Kortinformation",
     "changePasswordComplexity": "Ändra lösenordets komplexitet",
@@ -759,7 +794,6 @@
       "folder": "Mapp",
       "folderName": "Mappens namn",
       "folderNamePlaceholder": "Exempelvis Arbete, Personligt",
-      "folderNameRequired": "Mappnamn krävs",
       "modal": {
         "folderNamePlaceholder": "Ange mappnamn"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Fel vid skapande av ett nytt objekt. Försök igen (senare) eller logga ut och in igen.",
       "createNewAliasTitle": "Skapa nytt alias",
-      "createNewCreditCardTitle": "Skapa nytt kort",
       "createNewLoginTitle": "Skapa ny inloggning",
       "createNewNoteTitle": "Skapa ny anteckning",
       "creatingNewAliasMessage": "Skapar nytt alias...",
-      "namePlaceholderCard": "T.ex. Mastercard",
-      "namePlaceholderNote": "T.ex. Passinformation",
-      "newAliasButtonText": "+ Nytt",
-      "typeCard": "Kort",
-      "typeLogin": "Inloggning"
+      "newAliasButtonText": "+ Nytt"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alla objekt raderades permanent",
@@ -899,6 +928,7 @@
     "saveItem": "Spara objekt",
     "search": {
       "noResultsFoundMessage": "Inga resultat hittades",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Ange en term att söka efter, detta kan vara tjänstens namn, beskrivning eller e-postadress.",
       "searchTooShortMessage": "Ange fler tecken",
       "searchingForMessage": "Söker efter \"{{search}}\"",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Valvet har synkroniserats",
     "vaultUpToDate": "Valvet är uppdaterat",
     "view": {
-      "cardSection": "Kortuppgifter",
       "generatedItemDescription": "Nedan kan du visa och kopiera de genererade detaljerna för detta objekt. Eventuella e-postmeddelanden som skickas till den visade adressen visas automatiskt på denna sida.",
       "itemNotFoundError": "Det här objektet finns inte (längre). Försök igen.",
-      "loginDetailsSection": "Inloggningsuppgifter",
       "passkeyHelpText": "Passkeys skapas genom webbläsartillägget eller mobilappar när en webbplats tillfrågas. De kan inte redigeras manuellt eller skapas via webbappen. För att ta bort denna passkey, redigera detta objekt och radera passkeyn. För att ersätta eller skapa en ny passkey, besök webbplatsen och följ dess anvisningar.",
       "storedItemDescription": "Nedan kan du visa och kopiera de lagrade inloggningsuppgifterna för detta objekt.",
       "viewItemTitle": "Visa objekt"
     },
     "viewHistory": "Visa historik",
-    "welcomeDescription": "För att använda webbläsartillägget AliasVault: navigera till en webbplats och använd AliasVault-autofyllrutan för att skapa en ny inloggningsuppgift.",
     "welcomeTitle": "Välkommen till AliasVault!",
     "wordCount": "Ord"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "Installera webbläsartillägg och mobilappar för att komma åt ditt valv från alla dina enheter och fyll automatiskt uppgifter på webbplatser.",
       "pageTitle": "Tillägg och appar"
     },
-    "autoCopyTotpOnAutofill": "Autokopiera 2FA till urklipp",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Kopiera automatiskt den första 2FA-koden till urklipp efter du autofyllt inloggningsuppgifter.",
     "autoLock": "Timeout för automatisk låsning",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "Lås valvet automatiskt efter en period av inaktivitet",
     "autoLockTimeoutHelp": "Valvet kommer endast att låsas efter den angivna perioden av inaktivitet (ingen användning av autofyll eller öppnande av tilläggsruta). Valvet kommer alltid att låsa när webbläsaren stängs, oavsett inställning.",
     "autofill": "Autofyll & Passkeys",
-    "autofillMatching": "Autofyllsmatchning",
     "autofillMatchingDefault": "URL + subdomän + namn wildcard",
     "autofillMatchingMode": "Autofyll matchningsläge",
     "autofillMatchingModeDescription": "Avgör vilka uppgifter som anses vara en matchning och visas som förslag i autofyllrutan för en viss webbplats.",
     "autofillMatchingUrlExact": "Endast exakt URL domän",
     "autofillMatchingUrlSubdomain": "URL + subdomän",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Inställningar för Autofyll",
     "autofillSetup": {
       "alreadyConfigured": "Jag har redan konfigurerat det",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Aktivera rensning av urklipp i bakgrunden",
     "blockScreenshots": "Blockera skärmdumpar",
     "blockScreenshotsDescription": "Blockerar skärmbilder och skärminspelningar av appen.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Rensa alla inaktiverade sajter",
     "clipboardClear": "Rensa urklipp",
     "clipboardClear10Seconds": "Rensa efter 10 sekunder",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "Inställningar för snabbmenyn",
     "copyTotpOnFill": "Kopiera TOTP kod med autofyll.",
     "copyTotpOnFillDescription": "När du autofyller en uppgift med 2FA, kopiera automatiskt dess TOTP kod till urklipp så du kan klistra in den i nästa fält.",
-    "credentialAutofill": "Autofyll för inloggningsuppgifter",
-    "credentialAutofillDescription": "Visa popup för autofyll när användarnamn/lösenordsfält upptäcks",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Ange standardspråk som ska användas vid generering av nya identiteter.",
       "appLanguageDescription": "Ställ in språket för applikationsgränssnittet.",
       "appLanguageTitle": "Appspråk",
-      "autoEmailRefreshLabel": "Uppdatera e-postlistan automatiskt när nya e-postmeddelanden kommer in",
       "clipboardClearLimitationNote": "OBS: Att rensa urklipp i webbappen är endast möjligt när fliken är aktiv. Om fliken förlorar fokus, rensas urklipp först när den kommer tillbaka i fokus.",
       "clipboardClearSecondsDescription": "Ta automatiskt bort urklipp efter att ha kopierat lösenord eller andra känsliga data.",
       "clipboardClearSecondsLabel": "Automatisk rensning av urklipp efter kopiering",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Ange standarddomänen för e-post som ska användas när du skapar nya uppgifter.",
       "defaultEmailDomainDescriptionNote": "OBS: E-post som tas emot på privata domäner är end-to-end-krypterad och kan endast läsas av dig, medan e-post mottagen på offentliga domäner kan läsas av alla som känner den mottagande e-postadressen.",
       "defaultEmailDomainLabel": "Standarddomän för e-post",
       "defaultEmailDomainLearnMore": "Läs mer om skillnaden",
       "emailSettingsTitle": "E-post inställningar",
-      "pageDescription": "Konfigurera allmänna AliasVault-inställningar.",
-      "pageTitle": "Allmänna inställningar",
       "privateDomainsDisabledLabel": "Inga privata e-postdomäner konfigurerade",
       "privateDomainsLabel": "Privata domäner",
-      "publicDomainsLabel": "Offentliga domäner"
+      "publicDomainsLabel": "Offentliga domäner",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Globala inställningar",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "Kvinna",
         "male": "Man",
+        "other": "Other",
         "random": "Slumpad"
       },
       "languageDescription": "Ange vilket språk som ska användas vid generering av nya identiteter."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Kortkommandon",
     "language": "Språk",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Om du vill ändra appens språk, konfigurera det önskade språket för AliasVault i enhetens inställningar.",
     "light": "Ljust",
     "lock": "Lås",
@@ -1502,6 +1538,7 @@
       },
       "description": "Hantera dina säkerhetsinställningar för konto och valv.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Bekräfta inaktivering av tvåfaktorsautentisering",
         "failedToDisable2Fa": "Det gick inte att inaktivera tvåfaktorsautentisering.",
         "pageDescription": "Inaktivering av tvåfaktorsautentisering innebär att du endast behöver logga in med ditt lösenord.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Ditt valv är för närvarande endast tillgängligt via ditt huvudlösenord. Vi rekommenderar att aktivera tvåfaktorsautentisering för att förbättra ditt kontos säkerhet."
       }
     },
-    "selectLanguage": "Välj Språk",
     "serverConfiguration": "Serverkonfiguration",
     "serverUrl": "Serverns webbadress",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Server-version",
     "sessionsAndLogs": "Sessioner och loggar",
     "sessionsAndLogsDescription": "Se var du är inloggad och granska de senaste inloggningsförsöken.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Webbplatsspecifika inställningar",
     "storageInsights": {
       "breakdownLogosLabel": "Logotyper",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "fram till",
     "theme": "Tema",
-    "totpAutofill": "Autofyll för 2FA-kod",
-    "totpAutofillDescription": "Visa popup för autofyll när 2FA-kodfält upptäcks",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Använd standard",
     "validation": {
       "apiUrlInvalid": "Ange en giltig API-URL",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Valvupplåsningsmetod",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "Din valvversion:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Lösenord krävs",
-    "required": "Detta fält är obligatoriskt",
-    "secretKeyRequired": "Hemlig nyckel krävs",
-    "serviceNameRequired": "Tjänstens namn krävs"
+    "required": "Detta fält är obligatoriskt"
   },
   "vault": {
     "checkingForVaultUpdates": "Söker efter valvuppdateringar",

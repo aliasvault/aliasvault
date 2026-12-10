@@ -92,6 +92,7 @@
       "credentialsRequired": "Kullanıcı adı ve parola gerekiyor",
       "enterPassword": "Lütfen parolanızı girin",
       "httpError": "HTTP hatası: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Ağ isteği başarısız oldu. Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Ek dosya indirilemedi",
     "attachments": "Ekler",
+    "automatic": "Automatic",
     "back": "Geri",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Pano'ya kopyala",
     "create": "Oluştur",
     "createAsNewItem": "Create as new item",
-    "credentials": "Kimlik Bilgileri",
     "customFields": "Custom Fields",
+    "datePlaceholder": "YYYY-AA-GG",
     "delete": "Sil",
     "deleteItemConfirmDescription": "Are you sure you want to delete this item?",
     "disabled": "Disabled",
@@ -298,6 +300,7 @@
     "lockVault": "Kasayı kilitle",
     "loggedIn": "Logged in",
     "logout": "Çıkış yap",
+    "more": "More",
     "moreOptions": "Daha Fazla Seçenek",
     "never": "Asla",
     "next": "İleri",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Hizmet Adı",
     "settings": "Ayarlar",
     "share": "Paylaş",
     "show": "Göster",
@@ -377,13 +379,21 @@
     "yes": "Onayla"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Dismiss popup",
     "generateRandomPassword": "Rastgele şifre oluştur (Panoya kopyala)",
     "hideFor1Hour": "Hide for 1 hour (current site)",
@@ -455,29 +465,30 @@
     "toColumn": "Alıcı"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Doğum Tarihi",
-      "first_name": "Adı",
-      "gender": "Cinsiyet",
-      "last_name": "Soyadı"
-    },
-    "card": {
-      "cardholder_name": "Cardholder Name",
-      "cvv": "CVV",
-      "expiry_month": "Expiry Month",
-      "expiry_year": "Expiry Year",
-      "number": "Card Number",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "E-Posta",
-      "password": "Parola",
-      "url": "Website URL",
-      "username": "Kullanıcı Adı"
-    },
-    "notes": {
-      "content": "Notlar"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Doğum Tarihi",
+    "cardNumber": "Card Number",
+    "cardholderName": "Cardholder Name",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-Posta",
+    "expiryMonth": "Expiry Month",
+    "expiryYear": "Expiry Year",
+    "firstName": "Adı",
+    "gender": "Cinsiyet",
+    "lastName": "Soyadı",
+    "middleName": "Middle Name",
+    "notes": "Notlar",
+    "password": "Parola",
+    "phone": "Telefon",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Kullanıcı Adı",
+    "websiteUrl": "Website URL"
   },
   "importExport": {
     "exportAvexButton": "Export encrypted vault (.avex)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "Failed to decrypt the file. Please check that the file is not corrupted and try again.",
       "decryptionPasswordHint": "This is the password you set when creating the encrypted export (.avex file), not your vault master password.",
       "decryptionPasswordLabel": "Decryption Password",
-      "duplicateCredentialsWarning": "{{count}} duplicate credential(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "This file is encrypted. Please enter the password you used when creating the export.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Extract favicons for services with URLs",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Import folders",
       "importFromServiceTitle": "Import from {{service}}",
       "importPartialFailureWarning": "{{count}} item(s) could not be parsed and will be skipped.",
-      "importSuccessMessage": "Successfully imported {{count}} credentials.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... and {{count}} more credentials",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "No logo",
-      "noNewCredentials": "No new credentials were found to import.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Check if the following detected credentials look correct before continuing:",
       "savingCredentials": "Saving credentials to vault... {{current}} / {{total}}",
       "serviceColumn": "Hizmet",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "Add Custom Field",
     "addField": "Add Field",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Kredi Kartı"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Edit Custom Field",
+    "editSection": "Edit Section",
     "enterFieldName": "Enter field name",
     "fieldLabel": "Field Label",
     "fieldType": "Field Type",
@@ -624,13 +643,27 @@
       "textArea": "Text Area",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Giriş"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Not"
     },
-    "secureNote": "Güvenlik Notu",
+    "sectionName": "Section Name",
     "typeLabel": "Item Type"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "Remove field",
       "savingVaultMessage": "Kasa Kaydediliyor...",
-      "serviceNamePlaceholder": "E.g. Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "Autofill should now offer this credential the next time you open the app.",
       "title": "Credential linked"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Avoid ambiguous characters (o, 0, etc.)",
     "avoidAmbiguousChars": "Belirsiz Karakterler Kullanmayınız",
-    "birthDatePlaceholder": "YYYY-AA-GG",
     "capitalization": "Capitalization",
     "cardInformation": "Card Information",
     "changePasswordComplexity": "Change password complexity",
@@ -759,7 +794,6 @@
       "folder": "Folder",
       "folderName": "Folder Name",
       "folderNamePlaceholder": "e.g., Work, Personal",
-      "folderNameRequired": "Folder name is required",
       "modal": {
         "folderNamePlaceholder": "Enter folder name"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Error creating a new item. Please try again (later) or log-out and in again.",
       "createNewAliasTitle": "Create New Alias",
-      "createNewCreditCardTitle": "Create New Card",
       "createNewLoginTitle": "Create New Login",
       "createNewNoteTitle": "Create New Note",
       "creatingNewAliasMessage": "Creating new alias...",
-      "namePlaceholderCard": "E.g. Mastercard",
-      "namePlaceholderNote": "E.g. Passport Details",
-      "newAliasButtonText": "+ New",
-      "typeCard": "Card",
-      "typeLogin": "Giriş"
+      "newAliasButtonText": "+ New"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "All items permanently deleted",
@@ -899,6 +928,7 @@
     "saveItem": "Save Item",
     "search": {
       "noResultsFoundMessage": "No results found",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Type a term to search for, this can be the service name, description or email address.",
       "searchTooShortMessage": "Please type more chars",
       "searchingForMessage": "Searching for \"{{search}}\"",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Kasa başarıyla senkronize edildi",
     "vaultUpToDate": "Kasa güncel",
     "view": {
-      "cardSection": "Card Details",
       "generatedItemDescription": "Below you can view and copy the generated details for this item. Any emails sent to the shown address will automatically appear on this page.",
       "itemNotFoundError": "This item does not exist (anymore). Please try again.",
-      "loginDetailsSection": "Login details",
       "passkeyHelpText": "Passkeys are created through the browser extension or mobile apps when prompted by a website. They cannot be manually edited or created through the web app. To remove this passkey, edit this item and delete the passkey. To replace or create a new passkey, visit the website and follow its prompts.",
       "storedItemDescription": "Below you can view and copy the stored login details for this item.",
       "viewItemTitle": "View item"
     },
     "viewHistory": "View history",
-    "welcomeDescription": "To use the AliasVault browser extension: navigate to a website and use the AliasVault autofill popup to create a new credential.",
     "welcomeTitle": "Welcome to AliasVault!",
     "wordCount": "Words"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "Install browser extensions and mobile apps to access your vault from all your devices and automatically fill credentials on websites.",
       "pageTitle": "Extensions & Apps"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "Otomatik Kilit Süresi",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "Automatically lock the vault after a period of inactivity",
     "autoLockTimeoutHelp": "Kasa, yalnızca belirtilen süre boyunca herhangi bir işlem yapılmadığında (otomatik doldurma kullanılmadığında veya uzantı açılmadığında) kilitlenecektir. Ancak, bu ayardan bağımsız olarak tarayıcı kapatıldığında her zaman kilitlenir.",
     "autofill": "Otomatik doldurma ve Geçiş anahtarları",
-    "autofillMatching": "Autofill Matching",
     "autofillMatchingDefault": "URL + subdomain + name wildcard",
     "autofillMatchingMode": "Autofill matching mode",
     "autofillMatchingModeDescription": "Determines which credentials are considered a match and shown as suggestions in the autofill popup for a given website.",
     "autofillMatchingUrlExact": "Exact URL domain only",
     "autofillMatchingUrlSubdomain": "URL + subdomain",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Autofill Settings",
     "autofillSetup": {
       "alreadyConfigured": "Yapılandırma tamamlandı",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Enable Background Clipboard Clearing",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Panoyu Temizle",
     "clipboardClear10Seconds": "Clear after 10 seconds",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "Context Menu Settings",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "Credential autofill",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Set the default language that will be used when generating new identities.",
       "appLanguageDescription": "Set the language for the application interface.",
       "appLanguageTitle": "Application Language",
-      "autoEmailRefreshLabel": "Auto refresh emails content when new ones arrive",
       "clipboardClearLimitationNote": "Note: clearing the clipboard in the web app is only possible when the tab is active. If the tab loses focus, the clipboard will be cleared when it comes back into focus.",
       "clipboardClearSecondsDescription": "Automatically clear clipboard contents after copying passwords or other sensitive data.",
       "clipboardClearSecondsLabel": "Auto-clear clipboard after copying",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Set the default email domain that will be used when creating new credentials.",
       "defaultEmailDomainDescriptionNote": "Note: Email received on private domains are end-to-end encrypted and can only be read by you, while email received on public domains can be read by anyone that knows the receiving email address.",
       "defaultEmailDomainLabel": "Default email domain",
       "defaultEmailDomainLearnMore": "Learn more about the difference",
       "emailSettingsTitle": "Email Settings",
-      "pageDescription": "Configure general AliasVault settings.",
-      "pageTitle": "General settings",
       "privateDomainsDisabledLabel": "No private email domains configured",
       "privateDomainsLabel": "Private Domains",
-      "publicDomainsLabel": "Public Domains"
+      "publicDomainsLabel": "Public Domains",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Global Settings",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "Kadın",
         "male": "Erkek",
+        "other": "Other",
         "random": "Rastgele"
       },
       "languageDescription": "Yeni kimlikler oluşturulurken kullanılacak dili belirleyin."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Keyboard Shortcuts",
     "language": "Dil",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Uygulama dilini değiştirmek için, cihaz ayarlarınızdan AliasVault için tercih edilen dili yapılandırın.",
     "light": "Light",
     "lock": "Lock",
@@ -1502,6 +1538,7 @@
       },
       "description": "Hesabınızı ve kasa güvenliği ayarlarınızı yönetin.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Confirm Disable Two-Factor Authentication",
         "failedToDisable2Fa": "Failed to disable two-factor authentication.",
         "pageDescription": "Disabling two-factor authentication means you will be able to login with only your password.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Select Language",
     "serverConfiguration": "Server Configuration",
     "serverUrl": "Server URL",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Site-Specific Settings",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "until",
     "theme": "Theme",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Use default",
     "validation": {
       "apiUrlInvalid": "Please enter a valid API URL",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Kasa Açma Yöntemi",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "Your vault version:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Parola gerekli",
-    "required": "Bu alan zorunludur",
-    "secretKeyRequired": "Gizli anahtar gereklidir",
-    "serviceNameRequired": "Service name is required"
+    "required": "Bu alan zorunludur"
   },
   "vault": {
     "checkingForVaultUpdates": "Kasa güncellemeleri kontrol ediliyor",

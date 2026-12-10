@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Der opstod en ukendt fejl. Prøv venligst igen.",
     "USERNAME_ALREADY_IN_USE": "Brugernavnet er allerede i brug.",
     "USERNAME_AVAILABLE": "Brugernavnet er ledigt.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Ændring af dit brugernavn er deaktiveret på denne server.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Du har ændret dit brugernavn for meget for nylig. Prøv igen senere.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Brugernavn kan ikke være tomt eller bestå af mellemrum.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Brugernavn indeholder ugyldige tegn. Kun disse tegn er tilladte: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Brugernavnet skal starte og slutte med et bogstav eller tal.",
     "USERNAME_MISMATCH": "Brugernavnet matcher ikke den nuværende bruger.",
     "USERNAME_REQUIRED": "Brugernavn er påkrævet.",
     "USERNAME_TOO_LONG": "Brugernavn er for langt: kan ikke være længere end 40 tegn.",
@@ -40,8 +40,8 @@
       "customProxyHeadersDescription": "Tilføj HTTP-headere, der sendes med alle anmodninger til din AliasVault-server. Kan bruges til selvhostede opsætninger bag en omvendt proxy, der kontrollerer brugerdefinerede overskrifter (f.eks Pangolin, Cloudflare Access).",
       "headerName": "Header navn",
       "headerNamePlaceholder": "X-Custom-Header",
-      "headerNameInvalid": "Not a valid HTTP header name.",
-      "headerNameReserved": "AliasVault already sends this HTTP header.",
+      "headerNameInvalid": "Ikke et gyldigt HTTP-header navn.",
+      "headerNameReserved": "AliasVault sender allerede denne HTTP-header.",
       "headerValue": "Header værdi",
       "selfHosted": "Selvhostet",
       "version": "Version: {{version}}"
@@ -92,9 +92,10 @@
       "credentialsRequired": "Brugernavn og adgangskode er påkrævet",
       "enterPassword": "Indtast venligst din adgangskode",
       "httpError": "HTTP-fejl: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "Netværksanmodning mislykkedes. Tjek venligst din internetforbindelse og prøv igen.",
-      "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
-      "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
+      "selfHostedServerUnreachable": "Kunne ikke nå din AliasVault-server på {{apiUrl}}. Kontroller, at serverens URL er korrekt, at serveren er tilgængelig, og at dens SSL-certifikat er gyldigt.",
+      "serverCertificateNotTrusted": "Kunne ikke oprette en sikker forbindelse til AliasVault-serveren: dens SSL-certifikat er ugyldigt eller ikke betroet af denne enhed. Hvis din server bruger et selvsigneret certifikat, skal du først installere og stole på certifikatet på denne enhed."
     },
     "forgotPassword": {
       "contactAdministrator": "Hvis du for nylig har ændret din adgangskode og oplever problemer med at logge ind med din nye adgangskode, skal du være opmærksom på, at serveradministratoren muligvis kan gendanne en tidligere backup af din boks (vault) for at hjælpe dig. Hvis dette er tilfældet, bedes du kontakte serveradministratoren.",
@@ -209,10 +210,11 @@
   },
   "common": {
     "add": "Tilføj",
-    "added": "Added",
+    "added": "Tilføjet",
     "alias": "Alias",
     "attachmentDownloadFailed": "Kunne ikke downloade vedhæftet fil",
     "attachments": "Vedhæftede filer",
+    "automatic": "Automatic",
     "back": "Tilbage",
     "backspace": "Slet tegn",
     "beforeYouContinue": "Før du fortsætter:",
@@ -227,9 +229,9 @@
     "copiedShort": "Kopieret!",
     "copyToClipboard": "Kopier til udklipsholder",
     "create": "Opret",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Logonoplysninger",
+    "createAsNewItem": "Opret som nyt emne",
     "customFields": "Brugerdefinerede felter",
+    "datePlaceholder": "ÅÅÅÅ-MM-DD",
     "delete": "Slet",
     "deleteItemConfirmDescription": "Er du sikker på, at du vil slette dette element?",
     "disabled": "Deaktiveret",
@@ -280,7 +282,7 @@
     },
     "expand": "Udvid",
     "generate": "Generer",
-    "goToVault": "Go to vault",
+    "goToVault": "Gå til boks",
     "help": "Hjælp",
     "hide": "Skjul",
     "hideDetails": "Skjul detaljer",
@@ -298,6 +300,7 @@
     "lockVault": "Lås boks",
     "loggedIn": "Logget ind",
     "logout": "Log ud",
+    "more": "More",
     "moreOptions": "Flere valgmuligheder",
     "never": "Aldrig",
     "next": "Næste",
@@ -338,7 +341,6 @@
       "enable": "Aktiver valg",
       "selectAll": "Vælg alle"
     },
-    "serviceName": "Tjenestenavn",
     "settings": "Indstillinger",
     "share": "Del",
     "show": "Vis",
@@ -367,7 +369,7 @@
     },
     "twoFactorAuthentication": "To-faktor-godkendelse",
     "unavailable": "Utilgængelig",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Jeg forstår alt det ovenstående",
     "undo": "Fortryd",
     "updateApp": "Opdater app",
     "use": "Brug",
@@ -377,13 +379,21 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Udfyld kun dette login, hvis du selv valgte det og stoler på denne hjemmeside.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "Du er ved at udfylde et login på {{host}}.",
       "title": "Bekræft autofyld"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofyld 2FA",
     "autofillWithAliasVault": "Autoudfyld brugernavn/adgangskode",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Luk popup",
     "generateRandomPassword": "Generer tilfældig adgangskode (kopier til udklipsholder)",
     "hideFor1Hour": "Skjul i 1 time (nuværende side)",
@@ -396,7 +406,7 @@
     "savePrompt": {
       "neverForThisSite": "Aldrig for dette websted",
       "title": "Gem i AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Opdater adgangskode i AliasVault?"
     },
     "vaultLocked": "AliasVault er låst.",
     "vaultUpgradeRequired": "Opgradering af boks påkrævet."
@@ -455,29 +465,30 @@
     "toColumn": "Til"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Fødselsdato",
-      "first_name": "Fornavn",
-      "gender": "Køn",
-      "last_name": "Efternavn"
-    },
-    "card": {
-      "cardholder_name": "Kortholders navn",
-      "cvv": "CVV",
-      "expiry_month": "Udløbsmåned",
-      "expiry_year": "Udløbsår",
-      "number": "Kortnummer",
-      "pin": "PIN-kode"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Adgangskode",
-      "url": "Websted-URL",
-      "username": "Brugernavn"
-    },
-    "notes": {
-      "content": "Noter"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Fødselsdato",
+    "cardNumber": "Kortnummer",
+    "cardholderName": "Kortholders navn",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "E-mail",
+    "expiryMonth": "Udløbsmåned",
+    "expiryYear": "Udløbsår",
+    "firstName": "Fornavn",
+    "gender": "Køn",
+    "lastName": "Efternavn",
+    "middleName": "Middle Name",
+    "notes": "Noter",
+    "password": "Adgangskode",
+    "phone": "Telefon",
+    "pin": "PIN-kode",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Brugernavn",
+    "websiteUrl": "Websted-URL"
   },
   "importExport": {
     "exportAvexButton": "Eksporter krypteret boks (.avex)",
@@ -510,15 +521,15 @@
     "recommendedLabel": "Anbefalet",
     "serviceCard": {
       "attachmentsDetected": "{{count}} vedhæftning(er), {{size}}",
-      "confirmImportQuestion": "Are you sure you want to continue? Note: the import process can take a short while.",
+      "confirmImportQuestion": "Er du sikker på, at du vil fortsætte? Bemærk: Importprocessen kan tage et kort stykke tid.",
       "decryptAndContinueButton": "Dekrypter og fortsæt",
       "decryptingFile": "Dekrypterer fil...",
       "decryptionErrorGeneric": "Kunne ikke dekryptere filen. Kontroller, at filen ikke er beskadiget, og prøv igen.",
       "decryptionPasswordHint": "Dette er den adgangskode, du indstiller, når du opretter den krypterede eksport (.avex fil), ikke din boks hovedadgangskode.",
       "decryptionPasswordLabel": "Dekryptering Kode",
-      "duplicateCredentialsWarning": "{{count}} duplikerede loginoplysninger blev fundet og vil ikke blive importeret.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "Denne fil er krypteret. Angiv den adgangskode, du brugte, da du oprettede eksporten.",
-      "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
+      "existingItemsUpdateInfo": "{{count}} eksisterende emne(r) vil blive opdateret med nye data.",
       "extractFaviconsLabel": "Udpak favicons for tjenester med URL'er",
       "extractingFavicons": "Udpakker favicons... {{current}} / {{total}}",
       "faviconExtractionNote": "Bemærk: Favicon-udpakning er aktiveret. Denne proces kan tage flere minutter afhængigt af antallet af loginoplysninger med URL'er. Venligst hold siden åben.",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Importer mapper",
       "importFromServiceTitle": "Importer fra {{service}}",
       "importPartialFailureWarning": "{{count}} element(er) kunne ikke fortolkes og vil blive sprunget over.",
-      "importSuccessMessage": "Importerede med succes {{count}} loginoplysninger.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... og {{count}} flere loginoplysninger",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Intet logo",
-      "noNewCredentials": "Der blev ikke fundet nogen nye loginoplysninger at importere.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Kontroller om følgende fundne loginoplysninger ser korrekte ud, før du fortsætter:",
       "savingCredentials": "Gemmer loginoplysninger til boks... {{current}} / {{total}}",
       "serviceColumn": "Tjeneste",
@@ -547,7 +558,7 @@
       "uploadExportFileText": "Upload din {{service}} eksportfil:"
     },
     "services": {
-      "aegisInstructionsPart1": "In order to import your Aegis codes, you need to export them as an unencrypted JSON file. You can do this in Aegis by going to 'Settings' > 'Import & Export' > 'Export', selecting 'Aegis (.JSON)' and turning off encryption.",
+      "aegisInstructionsPart1": "For at importere dine Aegis koder, skal du eksportere dem som en ukrypteret JSON fil. Du kan gøre dette i Aegis ved at gå til 'Indstillinger' > 'Importér og eksportér' > 'Eksportér', vælge 'Aegis (.JSON)' og slå kryptering fra.",
       "aliasVaultDescription": "Importer fra AliasVault backup",
       "aliasVaultInstructionsPart1": "Importer din tidligere oprettede AliasVault backup.",
       "bitwardenDescription": "Importer adgangskoder fra din Bitwarden-boks",
@@ -563,7 +574,7 @@
       "edgeInstructionsPart1": "For at importere dine Microsoft Edge-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at gå til Menu > Indstillinger > Adgangskoder og autofyld > Microsoft Password Manager > ... > Eksportér adgangskoder.",
       "enpassDescription": "Importer adgangskoder fra Enpass",
       "enpassInstructionsPart1": "For at importere dine Enpass-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne Enpass, gå til 'Menu' > 'File' (Fil) > 'Export' (Eksportér) og vælge 'CSV file (.csv)'.",
-      "enteAuthInstructionsPart1": "In order to import your Ente Auth codes, you need to export them as plain text. You can do this in Ente Auth by going to 'Settings' > 'Data' > 'Export codes' and selecting 'Plain text'.",
+      "enteAuthInstructionsPart1": "For at importere dine Ente Auth koder, skal du eksportere dem som almindelig tekst. Du kan gøre dette i Ente Auth ved at gå til 'Indstillinger' > 'Data' > 'Eksportér koder' og vælge 'Almindelig tekst'.",
       "firefoxDescription": "Importer adgangskoder fra din Firefox Password Manager",
       "firefoxInstructionsPart1": "For at importere dine Firefox-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne din Firefox-browser, gå til menuen > 'Adgangskoder'. Klik derefter på menuikonet i øverste højre hjørne og vælg 'Eksportér adgangskoder'.",
       "genericCsvDescription": "Importer loginoplysninger ved hjælp af et generisk CSV-skabelonformat",
@@ -583,8 +594,8 @@
       "nordPassInstructionsPart1": "For at importere dine NordPass-adgangskoder skal du eksportere dem som en CSV-fil. Du kan gøre dette ved at åbne NordPass-appen eller webboksen, gå til 'Indstillinger' > 'Eksportér emner' og vælge CSV-formatet.",
       "onePasswordDescription": "Importer adgangskoder fra din 1Password-boks",
       "onePasswordInstructionsPart1": "For at importere din 1Password boks, skal du eksportere den. Du kan gøre dette ved at logge ind på din 1Password konto i 1Password 8 desktop app (Windows / MacOS / Linux), gå til menuen 'Fil' og vælge 'Eksport'.",
-      "otpAuthListDescription": "Import 2FA codes from a list of otpauth:// URLs",
-      "otpAuthListInstructionsPart1": "Upload a text file (.txt) with one otpauth:// URL per line. Many authenticator apps can export their codes in this format.",
+      "otpAuthListDescription": "Importér 2FA-koder fra en liste over otpauth:// URL'er",
+      "otpAuthListInstructionsPart1": "Upload en tekstfil (.txt) med en otpauth:// URL pr. linje. Mange autentificeringsapps kan eksportere deres koder i dette format.",
       "protonPassDescription": "Importer adgangskoder fra Proton Pass",
       "protonPassInstructionsPart1": "For at importere din Proton Pass boks skal du eksportere den. Du kan gøre dette i Proton Pass browserudvidelsen ved at gå til 'Indstillinger' > 'Eksporter'.",
       "roboformDescription": "Importer adgangskoder fra RoboForm",
@@ -592,7 +603,7 @@
       "strongboxDescription": "Importer adgangskoder fra Strongbox",
       "strongboxInstructionsPart1": "For at importere din Strongbox-boks skal du eksportere den som en CSV-fil. Du kan gøre dette ved at gå til menuen 'File' (Fil) og vælge 'Export Database' (Eksportér database) til CSV.",
       "template": "skabelon",
-      "twoFactorAppDescription": "Import 2FA codes from {{service}}",
+      "twoFactorAppDescription": "Importer 2FA-koder fra {{service}}",
       "twoFactorMergeHint": "Each code is imported as a separate item. To add a code to an existing login, right-click it and choose 'Merge'.",
       "twoFasInstructionsPart1": "In order to import your 2FAS codes, you need to export them as a backup file without a password. You can do this in 2FAS by going to 'Settings' > '2FAS Backup' > 'Export to file'.",
       "uploadInstructions": "Når du har eksporteret filen, kan du uploade den nedenfor."
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "Tilføj brugerdefineret felt",
     "addField": "Tilføj felt",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Kreditkort"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Slet brugerdefineret felt",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Rediger brugerdefineret felt",
+    "editSection": "Edit Section",
     "enterFieldName": "Indtast feltnavn",
     "fieldLabel": "Feltmærkat",
     "fieldType": "Felttype",
@@ -624,13 +643,27 @@
       "textArea": "Tekstområde",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Log på"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "Note"
     },
-    "secureNote": "Sikker note",
+    "sectionName": "Section Name",
     "typeLabel": "Elementtype"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer dette element.",
       "removeField": "Fjern felt",
       "savingVaultMessage": "Gemmer boks...",
-      "serviceNamePlaceholder": "F.eks. Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "Autofyld bør nu tilbyde disse legitimationsoplysninger, næste gang du åbner appen.",
       "title": "Oplysninger linket"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Undgå tvetydige tegn (o, 0 osv.)",
     "avoidAmbiguousChars": "Undgå tvetydige tegn",
-    "birthDatePlaceholder": "ÅÅÅÅ-MM-DD",
     "capitalization": "Kapitalisering",
     "cardInformation": "Kortoplysninger",
     "changePasswordComplexity": "Skift adgangskodens kompleksitet",
@@ -759,7 +794,6 @@
       "folder": "Mappe",
       "folderName": "Mappenavn",
       "folderNamePlaceholder": "f.eks. Arbejde, Privat",
-      "folderNameRequired": "Mappenavn er påkrævet",
       "modal": {
         "folderNamePlaceholder": "Angiv mappenavn"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Der opstod en fejl under oprettelse af elementet. Prøv venligst igen senere, eller log ud og ind igen.",
       "createNewAliasTitle": "Opret nyt alias",
-      "createNewCreditCardTitle": "Opret nyt kort",
       "createNewLoginTitle": "Opret nyt login",
       "createNewNoteTitle": "Opret ny note",
       "creatingNewAliasMessage": "Opretter nyt alias...",
-      "namePlaceholderCard": "F.eks. Mastercard",
-      "namePlaceholderNote": "F.eks. Pasoplysninger",
-      "newAliasButtonText": "+ Ny",
-      "typeCard": "Kort",
-      "typeLogin": "Log på"
+      "newAliasButtonText": "+ Ny"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle elementer er slettet permanent",
@@ -899,6 +928,7 @@
     "saveItem": "Gem element",
     "search": {
       "noResultsFoundMessage": "Ingen resultater fundet",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Indtast et søgeord; dette kan være tjenestenavn, beskrivelse eller e-mailadresse.",
       "searchTooShortMessage": "Indtast venligst flere tegn",
       "searchingForMessage": "Søger efter \"{{search}}\"",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Boks synkroniseret korrekt",
     "vaultUpToDate": "Boksen er opdateret",
     "view": {
-      "cardSection": "Kortoplysninger",
       "generatedItemDescription": "Nedenfor kan du se og kopiere de genererede detaljer for dette element. Alle e-mails sendt til den viste adresse vil automatisk fremgå på denne side.",
       "itemNotFoundError": "Dette element eksisterer ikke (længere). Prøv venligst igen.",
-      "loginDetailsSection": "Loginoplysninger",
       "passkeyHelpText": "Adgangsnøgler oprettes via browserudvidelsen eller mobilapps, når et websted beder om det. De kan ikke redigeres eller oprettes manuelt via webappen. For at fjerne denne adgangsnøgle skal du redigere dette element og slette adgangsnøglen. For at erstatte eller oprette en ny adgangsnøgle skal du besøge webstedet og følge dets anvisninger.",
       "storedItemDescription": "Nedenfor kan du se og kopiere de gemte loginoplysninger for dette element.",
       "viewItemTitle": "Vis element"
     },
     "viewHistory": "Vis historik",
-    "welcomeDescription": "For at bruge AliasVault-browserudvidelsen: Gå til et websted og brug AliasVault-autofyld-popup'en til at oprette en ny logonoplysning.",
     "welcomeTitle": "Velkommen til AliasVault!",
     "wordCount": "Ord"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "Installer browserudvidelser og mobilapps for at få adgang til din boks fra alle dine enheder og udfyld automatisk loginoplysninger på websteder.",
       "pageTitle": "Udvidelser & apps"
     },
-    "autoCopyTotpOnAutofill": "Auto-kopiere 2FA til udklipsholder",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Kopier automatisk den første 2FA-kode til udklipsholderen efter automatisk udfyldning af legitimationsoplysninger",
     "autoLock": "Tidsafbrydelse for autolås",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "Lås automatisk boksen efter en periode med inaktivitet",
     "autoLockTimeoutHelp": "Boksen vil kun låse efter den angivne periode med inaktivitet (ingen brug af autofyld eller åbning af udvidelsen). Boksen vil altid låse, når browseren lukkes, uanset denne indstilling.",
     "autofill": "Autofyld & Passkeys",
-    "autofillMatching": "Autofyld-matching",
     "autofillMatchingDefault": "URL + underdomæne + navn wildcard",
     "autofillMatchingMode": "Matching-tilstand for autofyld",
     "autofillMatchingModeDescription": "Bestemmer hvilke logonoplysninger der anses for at være et match og vises som forslag i autofyld-popup'en for et givet websted.",
     "autofillMatchingUrlExact": "Kun eksakt URL-domæne",
     "autofillMatchingUrlSubdomain": "URL + underdomæne",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Indstillinger for autofyld",
     "autofillSetup": {
       "alreadyConfigured": "Jeg har allerede konfigureret det",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Aktiver rydning af udklipsholder i baggrunden",
     "blockScreenshots": "Bloker Skærmfotos",
     "blockScreenshotsDescription": "Blokerer skærmbilleder og skærmoptagelser af appen.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Ryd alle deaktiverede websteder",
     "clipboardClear": "Ryd udklipsholder",
     "clipboardClear10Seconds": "Ryd efter 10 sekunder",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "Indstillinger for kontekstmenu",
     "copyTotpOnFill": "Kopier TOTP kode ved autofyld",
     "copyTotpOnFillDescription": "Når du automatisk udfylder legitimationsoplysninger med 2FA, kopieres dens TOTP-kode automatisk til klippebordet, så du kan indsætte den i det næste felt.",
-    "credentialAutofill": "Loginoplysninger autofyld",
-    "credentialAutofillDescription": "Vis popup for automatisk udfyldning når brugernavn/adgangskodefelter detekteres",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Indstil det standardsprog, der skal bruges ved generering af nye identiteter.",
       "appLanguageDescription": "Indstil sproget for applikationens brugerflade.",
       "appLanguageTitle": "Applikationssprog",
-      "autoEmailRefreshLabel": "Opdater automatisk e-mailindhold, når der kommer nye beskeder",
       "clipboardClearLimitationNote": "Bemærk: Rydning af udklipsholderen i webappen er kun mulig, når fanen er aktiv. Hvis fanen mister fokus, vil udklipsholderen blive ryddet, når den igen kommer i fokus.",
       "clipboardClearSecondsDescription": "Ryd automatisk indholdet af udklipsholderen efter kopiering af adgangskoder eller andre følsomme data.",
       "clipboardClearSecondsLabel": "Ryd automatisk udklipsholder efter kopiering",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Indstil det standard e-maildomæne, der skal bruges ved oprettelse af nye legitimationsoplysninger.",
       "defaultEmailDomainDescriptionNote": "Bemærk: E-mail modtaget på private domæner er end-to-end krypteret og kan kun læses af dig, mens e-mail modtaget på offentlige domæner kan læses af alle, der kender den modtagende e-mailadresse.",
       "defaultEmailDomainLabel": "Standard e-maildomæne",
       "defaultEmailDomainLearnMore": "Læs mere om forskellen",
       "emailSettingsTitle": "E-mail-indstillinger",
-      "pageDescription": "Konfigurer generelle AliasVault-indstillinger.",
-      "pageTitle": "Generelle indstillinger",
       "privateDomainsDisabledLabel": "Ingen private e-maildomæner konfigureret",
       "privateDomainsLabel": "Private domæner",
-      "publicDomainsLabel": "Offentlige domæner"
+      "publicDomainsLabel": "Offentlige domæner",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Globale indstillinger",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "Kvinde",
         "male": "Mand",
+        "other": "Other",
         "random": "Tilfældig"
       },
       "languageDescription": "Indstil det sprog, der skal bruges ved generering af nye identiteter."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Tastaturgenveje",
     "language": "Sprog",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "For at ændre app-sproget skal du konfigurere det foretrukne sprog for AliasVault i din enheds indstillinger.",
     "light": "Lys",
     "lock": "Lås",
@@ -1502,6 +1538,7 @@
       },
       "description": "Administrer dine konto- og boks-sikkerhedsindstillinger.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Bekræft deaktivering af tofaktorautentificering",
         "failedToDisable2Fa": "Kunne ikke deaktivere tofaktorautentificering.",
         "pageDescription": "Deaktivering af tofaktorautentificering betyder, at du vil kunne logge ind med kun din adgangskode.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Din boks er i øjeblikket kun tilgængelig via din hovedadgangskode. Vi anbefaler, at du aktiverer to-faktor godkendelse for at forbedre din kontosikkerhed."
       }
     },
-    "selectLanguage": "Vælg sprog",
     "serverConfiguration": "Serverkonfiguration",
     "serverUrl": "Server-URL",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Server version",
     "sessionsAndLogs": "Sessioner Og Log filer",
     "sessionsAndLogsDescription": "Se hvor du er logget ind og se seneste loginforsøg.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Webstedsspecifikke indstillinger",
     "storageInsights": {
       "breakdownLogosLabel": "Logoer",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "indtil",
     "theme": "Tema",
-    "totpAutofill": "2FA kode autofyld",
-    "totpAutofillDescription": "Vis popup for autofyld når 2FA-kode felter detekteres",
     "twoColumnLayout": "To-kolonne layout",
     "twoColumnLayoutDescription": "Viser listen og det valgte emne side om side i oversigten.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Brug standard",
     "validation": {
       "apiUrlInvalid": "Indtast venligst en gyldig API-URL",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Metode til oplåsning af boks",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "Din boks-version:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Adgangskode er påkrævet",
-    "required": "Dette felt er påkrævet",
-    "secretKeyRequired": "Hemmelig nøgle er påkrævet",
-    "serviceNameRequired": "Navn på tjeneste er påkrævet"
+    "required": "Dette felt er påkrævet"
   },
   "vault": {
     "checkingForVaultUpdates": "Tjekker for opdateringer til boks",

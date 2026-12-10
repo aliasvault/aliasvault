@@ -92,6 +92,7 @@
       "credentialsRequired": "שם המשתמש והסיסמה הם חובה",
       "enterPassword": "נא למלא את הסיסמה שלך",
       "httpError": "שגיאת HTTP:‏ {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "הבקשה דרך הרשת נכשלה. נא לבדוק שהחיבור שלך לאינטרנט תקין ולנסות שוב.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "כינוי",
     "attachmentDownloadFailed": "הורדת הצרופה נכשלה",
     "attachments": "צרופות",
+    "automatic": "Automatic",
     "back": "חזרה",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "העתקה ללוח הגזירים",
     "create": "יצירה",
     "createAsNewItem": "Create as new item",
-    "credentials": "פרטי גישה",
     "customFields": "שדות מותאמים אישית",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "מחיקה",
     "deleteItemConfirmDescription": "למחוק את הפריט הזה?",
     "disabled": "כבוי",
@@ -298,6 +300,7 @@
     "lockVault": "נעילת כספת",
     "loggedIn": "נכנסת",
     "logout": "יציאה",
+    "more": "More",
     "moreOptions": "More options",
     "never": "אף פעם",
     "next": "הבא",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "שם השירות",
     "settings": "הגדרות",
     "share": "Share",
     "show": "הצגה",
@@ -377,13 +379,21 @@
     "yes": "כן"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill username/password",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "התעלמות מחלונית",
     "generateRandomPassword": "יצירת סיסמה אקראית (העתקה ללוח הגזירים)",
     "hideFor1Hour": "הסתרה למשך שעה (האתר הנוכחי)",
@@ -455,29 +465,30 @@
     "toColumn": "אל"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "תאריך לידה",
-      "first_name": "שם פרטי",
-      "gender": "מגדר",
-      "last_name": "שם משפחה"
-    },
-    "card": {
-      "cardholder_name": "שם בעלי הכרטיס",
-      "cvv": "קוד אימות/CVV",
-      "expiry_month": "חודש תפוגה",
-      "expiry_year": "שנת תפוגה",
-      "number": "מספר כרטיס",
-      "pin": "קוד אישי/PIN"
-    },
-    "login": {
-      "email": "דוא״ל",
-      "password": "סיסמה",
-      "url": "כתובת האתר",
-      "username": "שם משתמש"
-    },
-    "notes": {
-      "content": "הערות"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "תאריך לידה",
+    "cardNumber": "מספר כרטיס",
+    "cardholderName": "שם בעלי הכרטיס",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "קוד אימות/CVV",
+    "email": "דוא״ל",
+    "expiryMonth": "חודש תפוגה",
+    "expiryYear": "שנת תפוגה",
+    "firstName": "שם פרטי",
+    "gender": "מגדר",
+    "lastName": "שם משפחה",
+    "middleName": "Middle Name",
+    "notes": "הערות",
+    "password": "סיסמה",
+    "phone": "טלפון",
+    "pin": "קוד אישי/PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "שם משתמש",
+    "websiteUrl": "כתובת האתר"
   },
   "importExport": {
     "exportAvexButton": "Export encrypted vault (.avex)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "Failed to decrypt the file. Please check that the file is not corrupted and try again.",
       "decryptionPasswordHint": "This is the password you set when creating the encrypted export (.avex file), not your vault master password.",
       "decryptionPasswordLabel": "Decryption Password",
-      "duplicateCredentialsWarning": "{{count}} duplicate credential(s) were found and will not be imported.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "This file is encrypted. Please enter the password you used when creating the export.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Extract favicons for services with URLs",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Import folders",
       "importFromServiceTitle": "ייבוא מתוך {{service}}",
       "importPartialFailureWarning": "{{count}} item(s) could not be parsed and will be skipped.",
-      "importSuccessMessage": "Successfully imported {{count}} credentials.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... and {{count}} more credentials",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "אין לוגו",
-      "noNewCredentials": "No new credentials were found to import.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Check if the following detected credentials look correct before continuing:",
       "savingCredentials": "Saving credentials to vault... {{current}} / {{total}}",
       "serviceColumn": "שירות",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "הוספת שדה מותאם אישית",
     "addField": "הוספת שדה",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "כינוי"
     },
     "creditCard": {
-      "title": "כרטיס אשראי"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "מחיקת שדה מותאם אישית",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "עריכת שדה מותאם אישית",
+    "editSection": "Edit Section",
     "enterFieldName": "מילוי שם השדה",
     "fieldLabel": "תווית שדה",
     "fieldType": "סוג שדה",
@@ -624,13 +643,27 @@
       "textArea": "אזור טקסט",
       "url": "כתובת"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "כניסה"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "הערה"
     },
-    "secureNote": "הערה מאובטחת",
+    "sectionName": "Section Name",
     "typeLabel": "סוג פריט"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "הסרת שדה",
       "savingVaultMessage": "הכספת נשמרת…",
-      "serviceNamePlaceholder": "למשל: פייסבוק",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "Autofill should now offer this credential the next time you open the app.",
       "title": "Credential linked"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "עדיף להימנע מאותיות וספרות שדומים זה לזה (o,‏ 0 וכו׳)",
     "avoidAmbiguousChars": "כדאי להימנע מאותיות ותווים שדומים חזותית",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "Capitalization",
     "cardInformation": "Card Information",
     "changePasswordComplexity": "החלפת מורכבת הסיסמה",
@@ -759,7 +794,6 @@
       "folder": "תיקייה",
       "folderName": "שם התיקייה",
       "folderNamePlaceholder": "למשל: עבודה, אישי",
-      "folderNameRequired": "שם התיקייה נחוץ",
       "modal": {
         "folderNamePlaceholder": "נא למלא שם לתיקייה"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "שגיאה ביצירת פריט חדש. נא לנסות שוב (בהמשך) או לצאת ולהיכנס שוב.",
       "createNewAliasTitle": "יצירת כינוי חדש",
-      "createNewCreditCardTitle": "יצירת כרטיס חדש",
       "createNewLoginTitle": "Create New Login",
       "createNewNoteTitle": "יצירת הערה חדשה",
       "creatingNewAliasMessage": "נוצר כינוי חדש…",
-      "namePlaceholderCard": "למשל: מסטרקארד",
-      "namePlaceholderNote": "למשל: פרטי דרכון",
-      "newAliasButtonText": "+ חדש",
-      "typeCard": "כרטיס",
-      "typeLogin": "כניסה"
+      "newAliasButtonText": "+ חדש"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "כל הפריטים נמחקו לצמיתות",
@@ -899,6 +928,7 @@
     "saveItem": "שמירת פריט",
     "search": {
       "noResultsFoundMessage": "לא נמצאו תוצאות",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "נא להקליד מונח לחיפוש, זה יכול להיות שם שירות, תיאור או כתובת דוא״ל.",
       "searchTooShortMessage": "נא להקליד תווים נוספים",
       "searchingForMessage": "מתבצע חיפוש אחר „{{search}}”",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "הכספת סונכרנה בהצלחה",
     "vaultUpToDate": "הכספת עדכנית",
     "view": {
-      "cardSection": "פרטי כרטיס",
       "generatedItemDescription": "Below you can view and copy the generated details for this item. Any emails sent to the shown address will automatically appear on this page.",
       "itemNotFoundError": "הפריט הזה לא קיים (יותר). נא לנסות שוב.",
-      "loginDetailsSection": "פרטי גישה",
       "passkeyHelpText": "Passkeys are created through the browser extension or mobile apps when prompted by a website. They cannot be manually edited or created through the web app. To remove this passkey, edit this item and delete the passkey. To replace or create a new passkey, visit the website and follow its prompts.",
       "storedItemDescription": "Below you can view and copy the stored login details for this item.",
       "viewItemTitle": "הצגת פריט"
     },
     "viewHistory": "הצגת ההיסטוריה",
-    "welcomeDescription": "כדי להשתמש בהרחבת הדפדפן של AliasVault: יש לנווט לאתר ולהשתמש בחלונית ההשלמה האוטומטית של AliasVault כדי ליצור פרטי גישה חדשים.",
     "welcomeTitle": "ברוך בואך ל־AliasVault!",
     "wordCount": "מילים"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "ניתן להתקין הרחבות דפדפן ויישומונים לניידים כדי לגשת לכספת שלך מכל המכשירים שלך ולהשלים פרטי גישה אוטומטית באתרים.",
       "pageTitle": "הרחבות ויישומים"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA to clipboard",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "תום המתנה לנעילה אוטומטית",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "לנעול את הכספת אוטומטית לאחר פרק זמן של חוסר פעילות",
     "autoLockTimeoutHelp": "הכספת תינעל רק לאחר משך זמן של חוסר פעילות (אין שימוש בהשלמה אוטומטית או פתיחת חלונית הרחבה). הכספת תמיד תינעל עם סגירת הדפדפן, ללא תלות בהגדרה הזאת.",
     "autofill": "מילוי אוטומטי ומפתחות גישה",
-    "autofillMatching": "התאמת השלמה אוטומטית",
     "autofillMatchingDefault": "כתובת + שם תת־תחום + תו כל על שם",
     "autofillMatchingMode": "מצב התאמת השלמה אוטומטית",
     "autofillMatchingModeDescription": "הגדרה אילו פרטי גישה נחשבים תואמים ויופיעו כהצעות בחלונית ההשלמה האוטומטית לאתר מסוים.",
     "autofillMatchingUrlExact": "תחום כתובת מדויקת בלבד",
     "autofillMatchingUrlSubdomain": "כתובת + שם תת־תחום",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "הגדרות השלמה אוטומטית",
     "autofillSetup": {
       "alreadyConfigured": "כבר הגדרתי את זה",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "הפעלת פינוי לוח הגזירים ברקע",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "איפוס כל האתרים המושבתים",
     "clipboardClear": "פינוי לוח הגזירים",
     "clipboardClear10Seconds": "לפנות אחרי 10 שניות",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "הגדרות תפריט הקשר",
     "copyTotpOnFill": "Copy TOTP code on autofill",
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
-    "credentialAutofill": "מילוי פרטי גישה אוטומטי",
-    "credentialAutofillDescription": "Show autofill popup when username/password fields are detected",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "נא להגדיר את השפה שתשמש ליצירת זהויות חדשות כברירת מחדל.",
       "appLanguageDescription": "הגדרת שפת ממשק המשתמש.",
       "appLanguageTitle": "שפת היישום",
-      "autoEmailRefreshLabel": "לרענן תוכן הודעות דוא״ל כשמגיעה הודעה חדשה",
       "clipboardClearLimitationNote": "לתשומת ליבך: פינוי לוח הגזירים ביישום האתר/דפדפן אפשרי רק כאשר הלשונית פעילה. אם הלשונית מאבדת מיקוד, לוח הגזירים יפונה רק כשמיקוד חוזר ללשונית.",
       "clipboardClearSecondsDescription": "לנקות את תוכן לוח הגזירים אוטומטית לאחר העתקת סיסמאות או נתונים רגישים אחרים.",
       "clipboardClearSecondsLabel": "לפנות את לוח הגזירים אוטומטית לאחר העתקה",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "נא להגדיר את שם תחום דוא״ל ברירת המחדל לשימוש בעת יצירת פרטי גישה חדשים.",
       "defaultEmailDomainDescriptionNote": "לתשומת ליבך: הודעות דוא״ל שמגיעות לשמות תחום פרטיים מוצפנות מקצה לקצה ורק לך יש איך לקרוא אותן, בעוד שהודעות דוא״ל שמגיעות לשמות תחום ציבוריים פתוחים לקריאה באופן ציבורי לכל מי שיודע את כתובת הדוא״ל שאמורה לקבל את ההודעה.",
       "defaultEmailDomainLabel": "שם תחום דוא״ל כברירת מחדל",
       "defaultEmailDomainLearnMore": "מידע נוסף על ההבדל",
       "emailSettingsTitle": "הגדרות דוא״ל",
-      "pageDescription": "הגדרות כלליות של AliasVault.",
-      "pageTitle": "הגדרות כלליות",
       "privateDomainsDisabledLabel": "לא הוגדרו שמות תחום דוא״ל פרטיים",
       "privateDomainsLabel": "שמות תחום פרטיים",
-      "publicDomainsLabel": "שמות תחום ציבוריים"
+      "publicDomainsLabel": "שמות תחום ציבוריים",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "הגדרות מקיפות",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "נקבה",
         "male": "זכר",
+        "other": "Other",
         "random": "אקראי"
       },
       "languageDescription": "נא להגדיר את השפה שתשמש ליצירת זהויות חדשות."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "קיצורי מקלדת",
     "language": "שפה",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "כדי לשנות את שפת היישומון, יש להגדיר את השפה המועדפת עבור AliasVault בהגדרות המכשיר שלך.",
     "light": "בהירה",
     "lock": "נעילה",
@@ -1502,6 +1538,7 @@
       },
       "description": "ניהול הגדרות האבטחה של החשבון והכספת שלך.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "אישור כיבוי אימות דו־שלבי",
         "failedToDisable2Fa": "כיבוי אימות דו־שלבי נכשל.",
         "pageDescription": "השבתת אימות דו־שלבי תגרור לכך שאפשר יהיה להיכנס עם הסיסמה שלך בלבד.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "בחירת שפה",
     "serverConfiguration": "הגדרות שרת",
     "serverUrl": "כתובת שרת",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "גרסת שרת",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "הגדרות תואמות אתר",
     "storageInsights": {
       "breakdownLogosLabel": "לוגואים",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "עד",
     "theme": "ערכת עיצוב",
-    "totpAutofill": "2FA code autofill",
-    "totpAutofillDescription": "Show autofill popup when 2FA code fields are detected",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "להשתמש בברירת המחדל",
     "validation": {
       "apiUrlInvalid": "נא למלא כתובת API תקפה",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "שיטת שחרור נעילת כספת",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "גרסת הכספת שלך:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "סיסמה חובה",
-    "required": "שדה חובה",
-    "secretKeyRequired": "מפתח סודי הכרחי",
-    "serviceNameRequired": "שם השירות חובה"
+    "required": "שדה חובה"
   },
   "vault": {
     "checkingForVaultUpdates": "מתבצעת בדיקה לשינויים בכספת",

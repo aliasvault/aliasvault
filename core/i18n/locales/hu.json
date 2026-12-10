@@ -92,6 +92,7 @@
       "credentialsRequired": "Felhasználónév és jelszó szükséges",
       "enterPassword": "Kérem, adja meg a jelszavát",
       "httpError": "HTTP hiba: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "A hálózati kérés sikertelen. Kérem, ellenőrizze internet kapcsolatát, és próbálkozzon újra.",
       "selfHostedServerUnreachable": "Could not reach your AliasVault server at {{apiUrl}}. Please check that the server URL is correct, that the server is reachable and that its SSL certificate is valid.",
       "serverCertificateNotTrusted": "Could not set up a secure connection to the AliasVault server: its SSL certificate is invalid or not trusted by this device. If your server uses a self-signed certificate, install and trust that certificate on this device first."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Sikertelen csatolmány letöltés",
     "attachments": "Csatolmányok",
+    "automatic": "Automatic",
     "back": "Vissza",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Másolás vágólapra",
     "create": "Létrehozás",
     "createAsNewItem": "Create as new item",
-    "credentials": "Bejegyzések",
     "customFields": "Egyedi mezők",
+    "datePlaceholder": "ÉÉÉÉ-HH-NN",
     "delete": "Törlés",
     "deleteItemConfirmDescription": "Biztosan ki akarja törölni az elemet?",
     "disabled": "Kikapcsolva",
@@ -298,6 +300,7 @@
     "lockVault": "Széf zárása",
     "loggedIn": "Bejelentkezve",
     "logout": "Kijelentkezés",
+    "more": "More",
     "moreOptions": "More options",
     "never": "Soha",
     "next": "Következő",
@@ -338,7 +341,6 @@
       "enable": "Enable selection",
       "selectAll": "Select all"
     },
-    "serviceName": "Szolgáltató neve",
     "settings": "Beállítások",
     "share": "Share",
     "show": "Megjelenítés",
@@ -377,13 +379,21 @@
     "yes": "Igen"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "Only fill this login if you picked it yourself and trust this website.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "You are about to fill a login on {{host}}.",
       "title": "Confirm autofill"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "Kétlépcsős kitöltés",
     "autofillWithAliasVault": "Felhasználónév/jelszó kitöltése",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "Felugró ablak figyelmen kívül hagyása",
     "generateRandomPassword": "Véletlenszerű jelszó generálása (vágólapra másolás)",
     "hideFor1Hour": "Elrejtés 1 órára (jelenlegi oldal)",
@@ -455,29 +465,30 @@
     "toColumn": "Címzett:"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Születési dátum",
-      "first_name": "Keresztnév",
-      "gender": "Neme",
-      "last_name": "Vezetéknév"
-    },
-    "card": {
-      "cardholder_name": "Kártyatulajdonos neve",
-      "cvv": "CVC kód",
-      "expiry_month": "Lejárat hónapja",
-      "expiry_year": "Lejárat éve",
-      "number": "Kártya szám",
-      "pin": "PIN kód"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Jelszó",
-      "url": "Webcím",
-      "username": "Felhasználónév"
-    },
-    "notes": {
-      "content": "Jegyzetek"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "Születési dátum",
+    "cardNumber": "Kártya szám",
+    "cardholderName": "Kártyatulajdonos neve",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVC kód",
+    "email": "E-mail",
+    "expiryMonth": "Lejárat hónapja",
+    "expiryYear": "Lejárat éve",
+    "firstName": "Keresztnév",
+    "gender": "Neme",
+    "lastName": "Vezetéknév",
+    "middleName": "Middle Name",
+    "notes": "Jegyzetek",
+    "password": "Jelszó",
+    "phone": "Telefon",
+    "pin": "PIN kód",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "Felhasználónév",
+    "websiteUrl": "Webcím"
   },
   "importExport": {
     "exportAvexButton": "Titkosított széf exportálása (.avux)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "A fájl dekódolása sikertelen. Kérem ellenőrizze, hogy hibás e a fájl, és próbálja újra.",
       "decryptionPasswordHint": "Ez az a jelszó, amit megad a titkosított (.avex fájl) export létrehozásnál, nem pedig a mester jelszava.",
       "decryptionPasswordLabel": "Dekódoló jelszó",
-      "duplicateCredentialsWarning": "A rendszer {{count}} dupla bejegyzést talált, és importálja azokat.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "A fájl titkosított. Adja meg a jelszót, amit az exportálásnál használt.",
       "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
       "extractFaviconsLabel": "Hivatkozással rendelkező bejegyzések ikonjainak letöltése",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Mappák importálása",
       "importFromServiceTitle": "Improtálás {{service}}-ból",
       "importPartialFailureWarning": "{{count}} elemet nem lehetett elemezni, ezért átugrásra kerülnek.",
-      "importSuccessMessage": "{{count}} sikeresen importálásra került.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... további {{count}} bejegyzés",
       "newItemsImportInfo": "{{count}} new item(s) will be imported.",
       "noLogoText": "Nincs logó",
-      "noNewCredentials": "Nincs új importálható bejegyzés.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "Ellenőrizze a következő észlelt bejegyzéseket a folytatás előtt:",
       "savingCredentials": "Bejegyzések mentése a széfbe... {{current}} / {{total}}",
       "serviceColumn": "Szolgáltatás",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "Egyedi mező hozzáadása",
     "addField": "Mező hozzáadása",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Bankkártya"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "Delete custom field",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Edit Custom Field",
+    "editSection": "Edit Section",
     "enterFieldName": "Adja meg a mező nevét",
     "fieldLabel": "Mező cím",
     "fieldType": "Mező típus",
@@ -624,13 +643,27 @@
       "textArea": "Szövegterület",
       "url": "Webcím"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "Bejelentkezés"
     },
     "note": {
-      "title": "Megjegyzés"
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
+      "title": "Jegyzet"
     },
-    "secureNote": "Biztonsági jegyzet",
+    "sectionName": "Section Name",
     "typeLabel": "Elem típus"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "Ez az azonosítókulcs törlésre kerül ha menti az elemet.",
       "removeField": "Mező eltávolítása",
       "savingVaultMessage": "Széf mentése...",
-      "serviceNamePlaceholder": "pl: Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "A következő alkalommal már kitöltésre kerülnek az app rubrikái.",
       "title": "Bejegyzés hozzátársítva"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Kerülje a félreérthető karaktereket (o, 0, stb.)",
     "avoidAmbiguousChars": "Kerülje a félreérthető karaktereket",
-    "birthDatePlaceholder": "ÉÉÉÉ-HH-NN",
     "capitalization": "Nagybetűs",
     "cardInformation": "Kártya információ",
     "changePasswordComplexity": "Jelszó összetétel módosítása",
@@ -759,7 +794,6 @@
       "folder": "Mappa",
       "folderName": "Mappa neve",
       "folderNamePlaceholder": "pl: Munka, Magán",
-      "folderNameRequired": "Mappa név megadása szükséges",
       "modal": {
         "folderNamePlaceholder": "Mappa név megadása"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Hiba lépett fel az elem létrehozásánál. Próbálja meg (később) vagy jelentkezzen ki majd újból be.",
       "createNewAliasTitle": "Új alias létrehozása",
-      "createNewCreditCardTitle": "Új kártya létrehozása",
       "createNewLoginTitle": "Új belépés létrehozása",
       "createNewNoteTitle": "Új megjegyzés létrehozása",
       "creatingNewAliasMessage": "Új alias létrehozása...",
-      "namePlaceholderCard": "pl: Mastercard",
-      "namePlaceholderNote": "pl: Útlevél adatok",
-      "newAliasButtonText": "+ Új",
-      "typeCard": "Kártya",
-      "typeLogin": "Bejelentkezés"
+      "newAliasButtonText": "+ Új"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Minden elem véglegesen törölve",
@@ -899,6 +928,7 @@
     "saveItem": "Elem mentése",
     "search": {
       "noResultsFoundMessage": "Nincs találat",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "Próbáljon egy szóra keresni. Ez lehet a szolgáltatás neve, leírása, Type a term to search for, this can be the service name, description or email address.",
       "searchTooShortMessage": "Nem elégséges karakterszám",
       "searchingForMessage": "\"{{search}}\" keresése",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Sikeres széf szinkronizálás",
     "vaultUpToDate": "A széf naprakész",
     "view": {
-      "cardSection": "Kártya adatok",
       "generatedItemDescription": "Lent megtekintheti és másolhatja az elem generált részleteit. Bármilyen e-mail, amit erre a címre küldenek, itt jelenik majd meg.",
       "itemNotFoundError": "Ez az elem már nem létezik. Kérem próbálja újra.",
-      "loginDetailsSection": "Bejelentkezési adatok",
       "passkeyHelpText": "Az azonosítókulcs a böngésző bővítményen vagy a mobil app-on keresztül jön létre a weboldal kérésére. Nem szerkeszthető kézzel vagy hozható létre a web appon keresztül. Az azonosítókulcs törléséhez szerkessze az elemet és törölje. Ha ki akarja cserélni vagy újat akar létrehozni, kövesse a hozzá tartozó weboldal utasításait.",
       "storedItemDescription": "Lent megtekintheti és másolhatja a mentett bejelentkezési adatokat az elemnél.",
       "viewItemTitle": "Eleme megtekintése"
     },
     "viewHistory": "Előzmények megtekintése",
-    "welcomeDescription": "Az AliasVault böngésző bővítmény kezeléséhez navigáljon egy oldalra, és használja az AliasVault kitöltés felugró panelt az új bejegyzés létrehozásához.",
     "welcomeTitle": "Üdvözöljük az AliasVault-ban!",
     "wordCount": "Szavak"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "Telepítse a böngésző bővítményt vagy telefon applikációt, hogy elérhesse széfjét minden eszközéről, és ki tuja tölteni a mezőket az oldalakon.",
       "pageTitle": "Bővítmények & Applikációk"
     },
-    "autoCopyTotpOnAutofill": "Kétlépcsős kód automata másolása vágólapra",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Az elem kitöltést követően a kétlépcsős kód automatikus másolása a vágólapra",
     "autoLock": "Auto-zárolás időtúllépés",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "Automatikusan zárolja a széfet bizonyos idejű inaktivitást követően",
     "autoLockTimeoutHelp": "A széf csak a megadott időtartamot követően záródik (kitöltés vagy felugró bővítmény használata nélkül). A széf mindig záródik ha a böngésző bezárásra kerül ettől a beállítástól függetlenül.",
     "autofill": "Kitöltés & Azonosítókulcsok",
-    "autofillMatching": "Kitöltés egyezés",
     "autofillMatchingDefault": "Webcím + altartomány + név helyettesítő",
     "autofillMatchingMode": "Kitöltés egyezés mód",
     "autofillMatchingModeDescription": "Meghatározza mely elem számít találatnak, és ezáltal felajánlja a rendszer a felugró kitöltő ablakhoz adott weboldal esetén.",
     "autofillMatchingUrlExact": "Csak a pontos webcím esetén",
     "autofillMatchingUrlSubdomain": "Webcím + altartomány",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Kitöltés beállítások",
     "autofillSetup": {
       "alreadyConfigured": "Már beállítottam",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Háttér vágólap tisztítás bekapcsolása",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Minden kikapcsolt oldal visszaállítása",
     "clipboardClear": "Vágólap ürítése",
     "clipboardClear10Seconds": "Ürítés 10 mp után",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "Kontextus menü beállítások",
     "copyTotpOnFill": "TOTP kód másolása kitöltéskor",
     "copyTotpOnFillDescription": "Amikor egy bejegyzést illeszt be amely 2FA-val rendelkezik, automatikusan másolja a jelenlegi TOTP kódot is a vágólapra.",
-    "credentialAutofill": "Bejegyzések kitöltése",
-    "credentialAutofillDescription": "Felugró kitöltő ablak megjelenítése ha felhasználónév/jelszó mezőt érzékel",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Állítsa be a személyiség generáláshoz preferált alap nyelvet.",
       "appLanguageDescription": "Állítsa be az alkalmazás nyelvét.",
       "appLanguageTitle": "Alkalmazás nyelve",
-      "autoEmailRefreshLabel": "Új érkezésekor automatikusan frissítésre kerülnek az e-mailek",
       "clipboardClearLimitationNote": "Megjegyzés: A web appban csak akkor lehet üríteni a vágólapot, ha maga a fül aktív. Ha nem azon van a fókusz, akkor legközelebb akkor kerül ürítésre, amikor visszatér a fülre.",
       "clipboardClearSecondsDescription": "Jelszó vagy más egyéb szenzitív adat bemásolását követően kitörli a vágólapot.",
       "clipboardClearSecondsLabel": "Beillesztést követően üríti a vágólapot",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Adja meg melyik tartományt akarja használni az új adatok létrehozásánál.",
       "defaultEmailDomainDescriptionNote": "Megjegyzés: A privát tartományos e-mailek a végpontokban titkosítottak, ezért csak Ön tudja őket elolvasni. Ezzel szemben a publikus tartományok esetén mindenki el tudja olvasni, aki ismeri a befogadó e-mailt.",
       "defaultEmailDomainLabel": "Alap e-mail tartomány",
       "defaultEmailDomainLearnMore": "Tudjon meg többet a különbségről",
       "emailSettingsTitle": "E-mail beállítások",
-      "pageDescription": "Általános AliasVault beállítások konfigurálása.",
-      "pageTitle": "Általános beállítások",
       "privateDomainsDisabledLabel": "Nincs beállítva privát e-mail tartomány",
       "privateDomainsLabel": "Privát tartományok",
-      "publicDomainsLabel": "Nyilvános tartományok"
+      "publicDomainsLabel": "Nyilvános tartományok",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "Általános beállítások",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "Nő",
         "male": "Férfi",
+        "other": "Other",
         "random": "Véletlenszerű"
       },
       "languageDescription": "Állítsa be a személyazonosság generáláshoz használt nyelvet."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Gyorsbillentyűk",
     "language": "Nyelv",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Az app nyelvváltáshoz az eszköz beállításokban változtassa meg az AliasVault nyelvét.",
     "light": "Világos",
     "lock": "Zárolás",
@@ -1502,6 +1538,7 @@
       },
       "description": "Kezelje a fiókját, és széf biztonsági beállításait.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "Kétlépcsős hitelesítő kikapcsolásának jóváhagyása",
         "failedToDisable2Fa": "A kétlépcsős hitelesítőt nem sikerült kikapcsolni.",
         "pageDescription": "Ha kikapcsolja a kétlépcsős hitelesítőt, akkor elégséges lesz a jelszavai a is a belépéshez.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Your vault is currently accessible via your master password only. We recommend to enable two-factor authentication to improve your account security."
       }
     },
-    "selectLanguage": "Nyelv kiválasztása",
     "serverConfiguration": "Szerver konfiguráció",
     "serverUrl": "Kiszolgáló webcím",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
     "serverVersion": "Szerver verzió",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Oldal specifikus beállítások",
     "storageInsights": {
       "breakdownLogosLabel": "Logók",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "amíg",
     "theme": "Téma",
-    "totpAutofill": "Kétlépcsős kód kitöltés",
-    "totpAutofillDescription": "Felugró kitöltő ablak megjelenítése ha kétlépcsős mezőt érzékel",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Alap használata",
     "validation": {
       "apiUrlInvalid": "Kérem adjon meg egy helyes API webcímet",
-      "serverUrlInvalid": "Please enter a valid server URL",
-      "serverUrlRequired": "Server URL is required"
+      "serverUrlInvalid": "Please enter a valid server URL"
     },
     "vaultUnlock": "Széf feloldási mód",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "A széf verziója:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "Jelszó szükséges",
-    "required": "Ez a mező kötelező",
-    "secretKeyRequired": "Titkos kulcs szükséges",
-    "serviceNameRequired": "Szolgáltató név kötelező"
+    "required": "Ez a mező kötelező"
   },
   "vault": {
     "checkingForVaultUpdates": "Széf frissülések ellenőrzése",

@@ -92,6 +92,7 @@
       "credentialsRequired": "اسم المستخدم وكلمة المرور مطلوبان",
       "enterPassword": "يرجى إدخال كلمة المرور",
       "httpError": "خطأ HTTP: {{status}}",
+      "httpsRequired": "The server URL must start with https://. Unsecured http:// connections are not supported.",
       "networkError": "تعذّر طلب الشبكة. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.",
       "selfHostedServerUnreachable": "تعذّر الوصول إلى خادم AliasVault الخاص بك على {{apiUrl}}. يرجى التحقق من أن رابط الخادم صحيح، وأن الخادم يمكن الوصول إليه، وأن شهادة SSL الخاصة به صالحة.",
       "serverCertificateNotTrusted": "تعذّر إنشاء اتصال آمن بخادم AliasVault: شهادة SSL الخاصة به غير صالحة أو غير موثوق بها على هذا الجهاز. إذا كان خادمك يستخدم شهادة موقعة ذاتيًا، فقم بتثبيت تلك الشهادة والوثوق بها على هذا الجهاز أولًا."
@@ -213,6 +214,7 @@
     "alias": "الاسم المستعار",
     "attachmentDownloadFailed": "تعذّر تنزيل المرفق",
     "attachments": "المرفقات",
+    "automatic": "Automatic",
     "back": "رجوع",
     "backspace": "مسافة للخلف",
     "beforeYouContinue": "قبل المتابعة:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "نسخ إلى الحافظة",
     "create": "إنشاء",
     "createAsNewItem": "Create as new item",
-    "credentials": "بيانات الاعتماد",
     "customFields": "حقول مخصصة",
+    "datePlaceholder": "YYYY-MM-DD",
     "delete": "حذف",
     "deleteItemConfirmDescription": "هل أنت متأكد أنك تريد حذف هذا العنصر؟",
     "disabled": "معطل",
@@ -298,6 +300,7 @@
     "lockVault": "قفل الخزنة",
     "loggedIn": "تم تسجيل الدخول",
     "logout": "تسجيل الخروج",
+    "more": "More",
     "moreOptions": "خيارات أخرى",
     "never": "أبدًا",
     "next": "التالي",
@@ -338,7 +341,6 @@
       "enable": "تفعيل التحديد",
       "selectAll": "تحديد الكل"
     },
-    "serviceName": "اسم الخدمة",
     "settings": "الإعدادات",
     "share": "مشاركة",
     "show": "إظهار",
@@ -377,13 +379,21 @@
     "yes": "نعم"
   },
   "content": {
+    "autofillCard": "Autofill card",
     "autofillConfirm": {
       "description": "املأ بيانات تسجيل الدخول هذه فقط إذا كنت قد اخترتها بنفسك وتثق بهذا الموقع.",
+      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
       "fillOn": "أنت على وشك ملء بيانات تسجيل دخول على {{host}}.",
       "title": "تأكيد الملء التلقائي"
     },
+    "autofillIdentity": "Autofill identity",
     "autofillTotp": "الملء التلقائي 2FA",
     "autofillWithAliasVault": "الملء التلقائي لاسم المستخدم/كلمة المرور",
+    "cardFill": {
+      "chooseFor": "Choose the card to fill on {{host}}.",
+      "frameNotice": "The payment form on this page is provided by {{host}}.",
+      "warning": "Only continue if you started this yourself and trust this website."
+    },
     "dismissPopup": "تجاهل النافذة المنبثقة",
     "generateRandomPassword": "توليد كلمة مرور عشوائية (نسخ إلى الحافظة)",
     "hideFor1Hour": "إخفاء لمدة ساعة واحدة (الموقع الحالي)",
@@ -455,29 +465,30 @@
     "toColumn": "إلى"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "تاريخ الميلاد",
-      "first_name": "الاسم الأول",
-      "gender": "الجنس",
-      "last_name": "اسم العائلة"
-    },
-    "card": {
-      "cardholder_name": "اسم حامل البطاقة",
-      "cvv": "CVV",
-      "expiry_month": "شهر الانتهاء",
-      "expiry_year": "سنة الانتهاء",
-      "number": "رقم البطاقة",
-      "pin": "PIN"
-    },
-    "login": {
-      "email": "البريد الإلكتروني",
-      "password": "كلمة المرور",
-      "url": "رابط الموقع",
-      "username": "اسم المستخدم"
-    },
-    "notes": {
-      "content": "ملاحظات"
-    }
+    "addressLine2": "Address Line 2",
+    "birthDate": "تاريخ الميلاد",
+    "cardNumber": "رقم البطاقة",
+    "cardholderName": "اسم حامل البطاقة",
+    "city": "City",
+    "company": "Company",
+    "country": "Country",
+    "cvv": "CVV",
+    "email": "البريد الإلكتروني",
+    "expiryMonth": "شهر الانتهاء",
+    "expiryYear": "سنة الانتهاء",
+    "firstName": "الاسم الأول",
+    "gender": "الجنس",
+    "lastName": "اسم العائلة",
+    "middleName": "Middle Name",
+    "notes": "ملاحظات",
+    "password": "كلمة المرور",
+    "phone": "هاتف",
+    "pin": "PIN",
+    "postalCode": "Postal Code",
+    "state": "State",
+    "streetAddress": "Street Address",
+    "username": "اسم المستخدم",
+    "websiteUrl": "رابط الموقع"
   },
   "importExport": {
     "exportAvexButton": "تصدير الخزنة المشفرة (.avex)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "تعذّر فك تشفير الملف. يرجى التحقق من أن الملف غير تالف والمحاولة مرة أخرى.",
       "decryptionPasswordHint": "هذه هي كلمة المرور التي عيّنتها عند إنشاء التصدير المشفر (ملف avex)، وليست كلمة المرور الرئيسية لخزنتك.",
       "decryptionPasswordLabel": "كلمة مرور فك التشفير",
-      "duplicateCredentialsWarning": "تم العثور على {{count}} من بيانات الاعتماد المكررة ولن يتم استيرادها.",
+      "duplicateCredentialsWarning": "{{count}} duplicate item(s) were found and will not be imported.",
       "encryptedFilePasswordPrompt": "هذا الملف مشفر. يرجى إدخال كلمة المرور التي استخدمتها عند إنشاء التصدير.",
       "existingItemsUpdateInfo": "سيتم تحديث {{count}} عنصرًا موجودًا ببيانات جديدة.",
       "extractFaviconsLabel": "استخراج الأيقونات المفضلة للخدمات ذات الروابط",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "استيراد المجلدات",
       "importFromServiceTitle": "استيراد من {{service}}",
       "importPartialFailureWarning": "تعذّر تحليل {{count}} عنصرًا وسيتم تخطيها.",
-      "importSuccessMessage": "تم استيراد {{count}} من بيانات الاعتماد بنجاح.",
+      "importSuccessMessage": "Successfully imported {{count}} items.",
       "moreCredentials": "... و{{count}} من بيانات الاعتماد الأخرى",
       "newItemsImportInfo": "سيتم استيراد {{count}} عنصرًا جديدًا.",
       "noLogoText": "لا يوجد شعار",
-      "noNewCredentials": "لم يتم العثور على بيانات اعتماد جديدة للاستيراد.",
+      "noNewCredentials": "No new items were found to import.",
       "previewInstructions": "تحقق مما إذا كانت بيانات الاعتماد المكتشفة التالية تبدو صحيحة قبل المتابعة:",
       "savingCredentials": "جارٍ حفظ بيانات الاعتماد في الخزنة... {{current}} / {{total}}",
       "serviceColumn": "الخدمة",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "إضافة حقل مخصص",
     "addField": "إضافة حقل",
+    "addSection": "Add Section",
     "alias": {
+      "addNew": "Add new alias",
+      "description": "A login with a generated name and email address.",
       "title": "الاسم المستعار"
     },
     "creditCard": {
-      "title": "بطاقة ائتمان"
+      "addNew": "Add new card",
+      "description": "A credit or debit card with its number, expiry date and security code.",
+      "title": "Card"
     },
     "deleteCustomField": "حذف حقل مخصص",
+    "deleteSectionDescription": "All fields in this section will also be deleted.",
+    "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "تعديل حقل مخصص",
+    "editSection": "Edit Section",
     "enterFieldName": "أدخل اسم الحقل",
     "fieldLabel": "تسمية الحقل",
     "fieldType": "نوع الحقل",
@@ -624,13 +643,27 @@
       "textArea": "منطقة نصية",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Add new identity",
+      "description": "Name, address and contact details for you or your family.",
+      "sections": {
+        "address": "Address",
+        "contact": "Contact",
+        "personal": "Personal"
+      },
+      "title": "Identity"
+    },
     "login": {
+      "addNew": "Add new login",
+      "description": "A username and password for a website or app.",
       "title": "تسجيل الدخول"
     },
     "note": {
+      "addNew": "Add new note",
+      "description": "Important or secret text, such as recovery codes or PIN codes.",
       "title": "ملاحظة"
     },
-    "secureNote": "ملاحظة آمنة",
+    "sectionName": "Section Name",
     "typeLabel": "نوع العنصر"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "سيتم حذف مفتاح المرور هذا عند حفظ هذا العنصر.",
       "removeField": "إزالة الحقل",
       "savingVaultMessage": "جارٍ حفظ الخزنة...",
-      "serviceNamePlaceholder": "مثال: Facebook",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
     },
@@ -674,9 +706,12 @@
       "message": "يجب أن يعرض الملء التلقائي بيانات الاعتماد هذه في المرة التالية التي تفتح فيها التطبيق.",
       "title": "تم ربط بيانات الاعتماد"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "تجنب الأحرف الغامضة (o و0 وغيرها)",
     "avoidAmbiguousChars": "تجنب الأحرف الغامضة",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "حالة الأحرف",
     "cardInformation": "معلومات البطاقة",
     "changePasswordComplexity": "تغيير تعقيد كلمة المرور",
@@ -759,7 +794,6 @@
       "folder": "مجلد",
       "folderName": "اسم المجلد",
       "folderNamePlaceholder": "مثال: العمل، شخصي",
-      "folderNameRequired": "اسم المجلد مطلوب",
       "modal": {
         "folderNamePlaceholder": "أدخل اسم المجلد"
       },
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "خطأ أثناء إنشاء عنصر جديد. يرجى المحاولة مرة أخرى (لاحقًا) أو تسجيل الخروج والدخول مرة أخرى.",
       "createNewAliasTitle": "إنشاء اسم مستعار جديد",
-      "createNewCreditCardTitle": "إنشاء بطاقة جديدة",
       "createNewLoginTitle": "إنشاء تسجيل دخول جديد",
       "createNewNoteTitle": "إنشاء ملاحظة جديدة",
       "creatingNewAliasMessage": "جارٍ إنشاء اسم مستعار جديد...",
-      "namePlaceholderCard": "مثال: Mastercard",
-      "namePlaceholderNote": "مثال: تفاصيل جواز السفر",
-      "newAliasButtonText": "+ جديد",
-      "typeCard": "بطاقة",
-      "typeLogin": "تسجيل الدخول"
+      "newAliasButtonText": "+ جديد"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "تم حذف جميع العناصر نهائيًا",
@@ -899,6 +928,7 @@
     "saveItem": "حفظ العنصر",
     "search": {
       "noResultsFoundMessage": "لم يتم العثور على نتائج",
+      "searchEntireVault": "Search entire vault",
       "searchHelpText": "اكتب مصطلحًا للبحث عنه، ويمكن أن يكون اسم الخدمة أو الوصف أو عنوان البريد الإلكتروني.",
       "searchTooShortMessage": "يرجى كتابة المزيد من الأحرف",
       "searchingForMessage": "جارٍ البحث عن \"{{search}}\"",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "تمت مزامنة الخزنة بنجاح",
     "vaultUpToDate": "الخزنة محدَّثة",
     "view": {
-      "cardSection": "تفاصيل البطاقة",
       "generatedItemDescription": "أدناه يمكنك عرض التفاصيل المولّدة لهذا العنصر ونسخها. ستظهر أي رسائل بريد إلكتروني تُرسل إلى العنوان المعروض تلقائيًا في هذه الصفحة.",
       "itemNotFoundError": "لم يعد هذا العنصر موجودًا. يرجى المحاولة مرة أخرى.",
-      "loginDetailsSection": "تفاصيل تسجيل الدخول",
       "passkeyHelpText": "يتم إنشاء مفاتيح المرور عبر إضافة المتصفح أو تطبيقات الجوال عند طلب موقع ويب ذلك. ولا يمكن تعديلها أو إنشاؤها يدويًا عبر تطبيق الويب. لإزالة مفتاح المرور هذا، عدّل هذا العنصر واحذف مفتاح المرور. لاستبدال مفتاح المرور أو إنشاء مفتاح جديد، زر الموقع واتبع تعليماته.",
       "storedItemDescription": "أدناه يمكنك عرض تفاصيل تسجيل الدخول المخزنة لهذا العنصر ونسخها.",
       "viewItemTitle": "عرض العنصر"
     },
     "viewHistory": "عرض المحفوظات",
-    "welcomeDescription": "لاستخدام إضافة متصفح AliasVault: انتقل إلى موقع ويب واستخدم نافذة الملء التلقائي في AliasVault لإنشاء بيانات اعتماد جديدة.",
     "welcomeTitle": "مرحبًا بك في AliasVault!",
     "wordCount": "كلمات"
   },
@@ -1212,7 +1239,7 @@
       "pageDescription": "ثبّت إضافات المتصفح وتطبيقات الجوال للوصول إلى خزنتك من جميع أجهزتك وملء بيانات الاعتماد تلقائيًا على المواقع.",
       "pageTitle": "الإضافات والتطبيقات"
     },
-    "autoCopyTotpOnAutofill": "النسخ التلقائي 2FA إلى الحافظة",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "نسخ أول رمز 2FA إلى الحافظة تلقائيًا بعد ملء بيانات الاعتماد تلقائيًا",
     "autoLock": "مهلة القفل التلقائي",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "قفل الخزنة تلقائيًا بعد فترة من عدم النشاط",
     "autoLockTimeoutHelp": "لن تُقفل الخزنة إلا بعد الفترة المحددة من عدم النشاط (عدم استخدام الملء التلقائي أو فتح نافذة الإضافة). وستُقفل الخزنة دائمًا عند إغلاق المتصفح، بغض النظر عن هذا الإعداد.",
     "autofill": "الملء التلقائي ومفاتيح المرور",
-    "autofillMatching": "مطابقة الملء التلقائي",
     "autofillMatchingDefault": "الرابط + النطاق الفرعي + الاسم مع أحرف بديلة",
     "autofillMatchingMode": "وضع مطابقة الملء التلقائي",
     "autofillMatchingModeDescription": "يحدد بيانات الاعتماد التي تُعتبر مطابقة وتُعرض كاقتراحات في نافذة الملء التلقائي لموقع معين.",
     "autofillMatchingUrlExact": "نطاق الرابط الدقيق فقط",
     "autofillMatchingUrlSubdomain": "الرابط + النطاق الفرعي",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "إعدادات الملء التلقائي",
     "autofillSetup": {
       "alreadyConfigured": "لقد قمت بتهيئته بالفعل",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "تفعيل مسح الحافظة في الخلفية",
     "blockScreenshots": "حظر لقطات الشاشة",
     "blockScreenshotsDescription": "يحظر لقطات الشاشة وتسجيلات الشاشة للتطبيق.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "مسح جميع المواقع المعطلة",
     "clipboardClear": "مسح الحافظة",
     "clipboardClear10Seconds": "المسح بعد 10 ثوانٍ",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "إعدادات قائمة السياق",
     "copyTotpOnFill": "نسخ رمز TOTP عند الملء",
     "copyTotpOnFillDescription": "عند ملء بيانات اعتماد تتضمن 2FA تلقائيًا، انسخ رمز TOTP الخاص بها إلى الحافظة تلقائيًا حتى تتمكن من لصقه في الحقل التالي.",
-    "credentialAutofill": "الملء التلقائي لبيانات الاعتماد",
-    "credentialAutofillDescription": "إظهار نافذة الملء التلقائي عند اكتشاف حقول اسم المستخدم/كلمة المرور",
     "credentialExchange": {
       "description": "انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.",
       "exportTitle": "تصدير إلى تطبيق آخر",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "عيّن اللغة الافتراضية التي ستُستخدم عند توليد هويات جديدة.",
       "appLanguageDescription": "عيّن لغة واجهة التطبيق.",
       "appLanguageTitle": "لغة التطبيق",
-      "autoEmailRefreshLabel": "التحديث التلقائي لمحتوى رسائل البريد الإلكتروني عند وصول رسائل جديدة",
       "clipboardClearLimitationNote": "ملاحظة: مسح الحافظة في تطبيق الويب ممكن فقط عندما يكون التبويب نشطًا. إذا فقد التبويب التركيز، فسيتم مسح الحافظة عندما يعود التركيز إليه.",
       "clipboardClearSecondsDescription": "مسح محتويات الحافظة تلقائيًا بعد نسخ كلمات المرور أو بيانات حساسة أخرى.",
       "clipboardClearSecondsLabel": "المسح التلقائي للحافظة بعد النسخ",
+      "dateFormatLabel": "Date format",
+      "dateTimeDescription": "How dates and times are shown in all AliasVault apps.",
+      "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "عيّن نطاق البريد الإلكتروني الافتراضي الذي سيُستخدم عند إنشاء بيانات اعتماد جديدة.",
       "defaultEmailDomainDescriptionNote": "ملاحظة: رسائل البريد الإلكتروني الواردة على النطاقات الخاصة مشفرة من الطرف إلى الطرف ولا يمكن قراءتها إلا بواسطتك، بينما يمكن قراءة رسائل البريد الإلكتروني الواردة على النطاقات العامة من قبل أي شخص يعرف عنوان البريد الإلكتروني المستلِم.",
       "defaultEmailDomainLabel": "نطاق البريد الإلكتروني الافتراضي",
       "defaultEmailDomainLearnMore": "اعرف المزيد عن الفرق",
       "emailSettingsTitle": "إعدادات البريد الإلكتروني",
-      "pageDescription": "تهيئة إعدادات AliasVault العامة.",
-      "pageTitle": "الإعدادات العامة",
       "privateDomainsDisabledLabel": "لا توجد نطاقات بريد إلكتروني خاصة مهيأة",
       "privateDomainsLabel": "النطاقات الخاصة",
-      "publicDomainsLabel": "النطاقات العامة"
+      "publicDomainsLabel": "النطاقات العامة",
+      "timeFormatLabel": "Time format",
+      "timeZoneLabel": "Time zone"
     },
     "globalSettings": "الإعدادات العامة",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "أنثى",
         "male": "ذكر",
+        "other": "Other",
         "random": "عشوائي"
       },
       "languageDescription": "عيّن اللغة التي ستُستخدم عند توليد هويات جديدة."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "اختصارات لوحة المفاتيح",
     "language": "اللغة",
+    "languageAndRegion": "Language and region",
+    "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "لتغيير لغة التطبيق، قم بتهيئة اللغة المفضلة لـ AliasVault في إعدادات جهازك.",
     "light": "فاتح",
     "lock": "قفل",
@@ -1502,6 +1538,7 @@
       },
       "description": "إدارة إعدادات أمان حسابك وخزنتك.",
       "disable2fa": {
+        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
         "confirmDisableButton": "تأكيد تعطيل المصادقة الثنائية",
         "failedToDisable2Fa": "تعذّر تعطيل المصادقة الثنائية.",
         "pageDescription": "يعني تعطيل المصادقة الثنائية أنك ستتمكن من تسجيل الدخول باستخدام كلمة المرور فقط.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "خزنتك قابلة للوصول حاليًا عبر كلمة المرور الرئيسية فقط. نوصي بتفعيل المصادقة الثنائية لتحسين أمان حسابك."
       }
     },
-    "selectLanguage": "اختيار اللغة",
     "serverConfiguration": "تهيئة الخادم",
     "serverUrl": "رابط الخادم",
     "serverUrlHint": "عنوان نسخة AliasVault المستضافة ذاتيًا الخاصة بك",
     "serverVersion": "إصدار الخادم",
     "sessionsAndLogs": "الجلسات والسجلات",
     "sessionsAndLogsDescription": "اعرف أين سجّلت الدخول وراجع محاولات تسجيل الدخول الأخيرة.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "إعدادات خاصة بالموقع",
     "storageInsights": {
       "breakdownLogosLabel": "الشعارات",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "حتى",
     "theme": "السمة",
-    "totpAutofill": "الملء التلقائي لرمز 2FA",
-    "totpAutofillDescription": "إظهار نافذة الملء التلقائي عند اكتشاف حقول رمز 2FA",
     "twoColumnLayout": "تخطيط بعمودين",
     "twoColumnLayoutDescription": "يعرض القائمة والعنصر المحدد جنبًا إلى جنب في الوضع الأفقي.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "استخدام الافتراضي",
     "validation": {
       "apiUrlInvalid": "يرجى إدخال رابط API صحيح",
-      "serverUrlInvalid": "يرجى إدخال رابط خادم صالح",
-      "serverUrlRequired": "رابط الخادم مطلوب"
+      "serverUrlInvalid": "يرجى إدخال رابط خادم صالح"
     },
     "vaultUnlock": "طريقة فتح قفل الخزنة",
     "vaultUnlockSettings": {
@@ -1737,10 +1771,10 @@
     "yourVault": "إصدار خزنتك:"
   },
   "validation": {
+    "digitCount": "Please enter {{min}} to {{max}} digits",
+    "invalidDate": "Please enter a valid date ({{format}})",
     "passwordRequired": "كلمة المرور مطلوبة",
-    "required": "هذا الحقل مطلوب",
-    "secretKeyRequired": "المفتاح السري مطلوب",
-    "serviceNameRequired": "اسم الخدمة مطلوب"
+    "required": "هذا الحقل مطلوب"
   },
   "vault": {
     "checkingForVaultUpdates": "جارٍ التحقق من تحديثات الخزنة",

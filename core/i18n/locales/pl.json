@@ -19,11 +19,11 @@
     "UNKNOWN_ERROR": "Wystąpił nieznany błąd. Spróbuj ponownie.",
     "USERNAME_ALREADY_IN_USE": "Nazwa użytkownika jest już używana.",
     "USERNAME_AVAILABLE": "Nazwa użytkownika jest dostępna.",
-    "USERNAME_CHANGE_DISABLED": "Changing your username is disabled on this server.",
-    "USERNAME_CHANGE_LIMIT_REACHED": "You have changed your username too often recently. Please try again later.",
+    "USERNAME_CHANGE_DISABLED": "Zmiana nazwy użytkownika jest wyłączona na tym serwerze.",
+    "USERNAME_CHANGE_LIMIT_REACHED": "Zbyt często zmieniłeś nazwę użytkownika. Proszę spróbować ponownie później.",
     "USERNAME_EMPTY_OR_WHITESPACE": "Nazwa użytkownika nie może być pusta ani zawierać spacji.",
-    "USERNAME_INVALID_CHARACTERS": "Username contains invalid characters. Only these characters are allowed: {{allowedUsernameCharacters}}",
-    "USERNAME_INVALID_START_OR_END": "Username must start and end with a letter or digit.",
+    "USERNAME_INVALID_CHARACTERS": "Nazwa użytkownika zawiera nieprawidłowe znaki. Dozwolone są tylko te znaki: {{allowedUsernameCharacters}}",
+    "USERNAME_INVALID_START_OR_END": "Nazwa użytkownika musi zaczynać i kończyć się literą lub cyfrą.",
     "USERNAME_MISMATCH": "Nazwa użytkownika nie pasuje do aktualnego użytkownika.",
     "USERNAME_REQUIRED": "Nazwa użytkownika jest wymagana.",
     "USERNAME_TOO_LONG": "Nazwa użytkownika jest zbyt długa: nie może przekraczać 40 znaków.",
@@ -92,6 +92,7 @@
       "credentialsRequired": "Wymagana jest nazwa użytkownika i hasło",
       "enterPassword": "Wprowadź swoje hasło",
       "httpError": "Błąd HTTP: {{status}}",
+      "httpsRequired": "Adres URL serwera musi zaczynać się od https://. Niezabezpieczone połączenia http:// nie są obsługiwane.",
       "networkError": "Wystąpił błąd żądania sieciowego. Sprawdź połączenie internetowe i spróbuj ponownie.",
       "selfHostedServerUnreachable": "Nie można połączyć się z serwerem AliasVault w {{apiUrl}}. Sprawdź, czy adres URL serwera jest prawidłowy, czy serwer jest osiągalny i czy jego certyfikat SSL jest ważny.",
       "serverCertificateNotTrusted": "Nie udało się nawiązać bezpiecznego połączenia z serwerem AliasVault: jego certyfikat SSL jest nieprawidłowy lub niezaufany na tym urządzeniu. Jeśli serwer używa certyfikatu podpisanego, najpierw zainstaluj i dodaj ten certyfikat do zaufanych na tym urządzeniu."
@@ -209,10 +210,11 @@
   },
   "common": {
     "add": "Dodaj",
-    "added": "Added",
+    "added": "Dodane",
     "alias": "Alias",
     "attachmentDownloadFailed": "Nie udało się pobrać załącznika",
     "attachments": "Załączniki",
+    "automatic": "Automatyczny",
     "back": "Powrót",
     "backspace": "Usuń znak",
     "beforeYouContinue": "Zanim przejdziesz dalej:",
@@ -227,9 +229,9 @@
     "copiedShort": "Skopiowano!",
     "copyToClipboard": "Skopiuj do schowka",
     "create": "Utwórz",
-    "createAsNewItem": "Create as new item",
-    "credentials": "Dane logowania",
+    "createAsNewItem": "Utwórz nowy element",
     "customFields": "Pola niestandardowe",
+    "datePlaceholder": "RRRR-MM-DD",
     "delete": "Usuń",
     "deleteItemConfirmDescription": "Czy na pewno chcesz usunąć ten element?",
     "disabled": "Nie aktywne",
@@ -298,6 +300,7 @@
     "lockVault": "Zablokuj sejf",
     "loggedIn": "Zalogowano",
     "logout": "Wyloguj się",
+    "more": "Więcej",
     "moreOptions": "Więcej opcji",
     "never": "Nigdy",
     "next": "Dalej",
@@ -338,7 +341,6 @@
       "enable": "Włącz zaznaczenie",
       "selectAll": "Zaznacz wszystko"
     },
-    "serviceName": "Nazwa usługi",
     "settings": "Ustawienia",
     "share": "Udostępnij",
     "show": "Pokaż",
@@ -367,7 +369,7 @@
     },
     "twoFactorAuthentication": "Weryfikacja dwuskładnikowa",
     "unavailable": "Niedostępny",
-    "understandAllOfTheAbove": "I understand all of the above",
+    "understandAllOfTheAbove": "Rozumiem wszystkie powyższe",
     "undo": "Cofnij",
     "updateApp": "Aktualizuj aplikację",
     "use": "Użyj",
@@ -377,13 +379,21 @@
     "yes": "Tak"
   },
   "content": {
+    "autofillCard": "Uzupełnij kartę",
     "autofillConfirm": {
       "description": "Wypełnij ten login tylko wtedy, gdy sam go wybrałeś i zaufałeś tej witrynie.",
+      "fillIdentityOn": "Zamierzasz wypełnić tożsamość na {{host}}.",
       "fillOn": "Zamierzasz wypełnić login na {{host}}.",
       "title": "Potwierdź autouzupełnianie"
     },
+    "autofillIdentity": "Uzupełnij tożsamość",
     "autofillTotp": "Autouzupełnianie uwierzytelniania dwuskładnikowego",
     "autofillWithAliasVault": "Autouzupełnianie nazwy użytkownika/hasła",
+    "cardFill": {
+      "chooseFor": "Wybierz kartę do wypełnienia {{host}}.",
+      "frameNotice": "Formularz płatności na tej stronie jest obsługiwany przez {{host}}.",
+      "warning": "Kontynuuj tylko, jeśli sam to uruchomiłeś i zaufałeś tej witrynie."
+    },
     "dismissPopup": "Zamknij wyskakujące okienko",
     "generateRandomPassword": "Wygeneruj losowe hasło (skopiuj do schowka)",
     "hideFor1Hour": "Ukryj na 1 godzinę (bieżąca strona)",
@@ -396,7 +406,7 @@
     "savePrompt": {
       "neverForThisSite": "Nigdy dla tej strony",
       "title": "Zapisać w AliasVault?",
-      "updateTitle": "Update password in AliasVault?"
+      "updateTitle": "Zaktualizować hasło w AliasVault?"
     },
     "vaultLocked": "AliasVault jest zablokowany.",
     "vaultUpgradeRequired": "Wymagana aktualizacja sejfu."
@@ -455,29 +465,30 @@
     "toColumn": "Do"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Data urodzenia",
-      "first_name": "Imię",
-      "gender": "Płeć",
-      "last_name": "Nazwisko"
-    },
-    "card": {
-      "cardholder_name": "Imię i nazwisko posiadacza karty",
-      "cvv": "Kod CVV",
-      "expiry_month": "Miesiąc wygaśnięcia",
-      "expiry_year": "Rok wygaśnięcia",
-      "number": "Numer karty",
-      "pin": "Kod PIN"
-    },
-    "login": {
-      "email": "Adres e-mail",
-      "password": "Hasło",
-      "url": "URL strony internetowej",
-      "username": "Nazwa użytkownika"
-    },
-    "notes": {
-      "content": "Notatki"
-    }
+    "addressLine2": "Pole adresowe 2",
+    "birthDate": "Data urodzenia",
+    "cardNumber": "Numer karty",
+    "cardholderName": "Imię i nazwisko posiadacza karty",
+    "city": "Miasto",
+    "company": "Firma",
+    "country": "Kraj",
+    "cvv": "Kod CVV",
+    "email": "Adres e-mail",
+    "expiryMonth": "Miesiąc wygaśnięcia",
+    "expiryYear": "Rok wygaśnięcia",
+    "firstName": "Imię",
+    "gender": "Płeć",
+    "lastName": "Nazwisko",
+    "middleName": "Drugie imię",
+    "notes": "Notatki",
+    "password": "Hasło",
+    "phone": "Numer telefonu",
+    "pin": "Kod PIN",
+    "postalCode": "Kod pocztowy",
+    "state": "Województwo",
+    "streetAddress": "Ulica i numer",
+    "username": "Nazwa użytkownika",
+    "websiteUrl": "URL strony internetowej"
   },
   "importExport": {
     "exportAvexButton": "Eksportuj zaszyfrowany sejf (.avex)",
@@ -509,8 +520,8 @@
     "passwordVerificationFailed": "Wystąpił błąd podczas weryfikacji hasła. Spróbuj ponownie.",
     "recommendedLabel": "Zalecane",
     "serviceCard": {
-      "attachmentsDetected": "Załączniki {{count}}, {{size}}",
-      "confirmImportQuestion": "Are you sure you want to continue? Note: the import process can take a short while.",
+      "attachmentsDetected": "Załącznik(i) {{count}}, {{size}}",
+      "confirmImportQuestion": "Czy na pewno chcesz zaimportować poświadczenia ()? Uwaga: proces importu może potrwać chwilę.",
       "decryptAndContinueButton": "Odszyfruj i kontynuuj",
       "decryptingFile": "Odszyfrowywanie pliku...",
       "decryptionErrorGeneric": "Nie udało się odszyfrować pliku. Sprawdź, czy plik nie jest uszkodzony i spróbuj ponownie.",
@@ -518,7 +529,7 @@
       "decryptionPasswordLabel": "Hasło deszyfrowania",
       "duplicateCredentialsWarning": "Znaleziono {{count}} powielonych danych logowania i nie zostaną zaimportowane.",
       "encryptedFilePasswordPrompt": "Ten plik jest zaszyfrowany. Wprowadź hasło, którego użyłeś podczas tworzenia eksportu.",
-      "existingItemsUpdateInfo": "{{count}} existing item(s) will be updated with new data.",
+      "existingItemsUpdateInfo": "{{count}} istniejący(ch) element(ów) zostaną zaktualizowane nowymi danymi.",
       "extractFaviconsLabel": "Wyodrębnij faviconów dla usług z adresami URL",
       "extractingFavicons": "Rozpakowywanie ikon... {{current}} / {{total}}",
       "faviconExtractionNote": "Uwaga: Rozpakowywanie Favicon jest włączone. Ten proces może potrwać kilka minut w zależności od liczby poświadczeń z adresami URL. Proszę zachować otwartą stronę.",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Importuj foldery",
       "importFromServiceTitle": "Importuj z {{service}}",
       "importPartialFailureWarning": "{{count}} rzeczy nie można przeanalizować i zostaną pominięte.",
-      "importSuccessMessage": "Pomyślnie zaimportowano {{count}} dane logowania.",
+      "importSuccessMessage": "Pomyślnie zaimportowano {{count}} elementów.",
       "moreCredentials": "... i {{count}} więcej danych logowania",
-      "newItemsImportInfo": "{{count}} new item(s) will be imported.",
+      "newItemsImportInfo": "{{count}} nowe elementy zostaną zaimportowane.",
       "noLogoText": "Bez logo",
-      "noNewCredentials": "Nie znaleziono nowych danych logowania do zaimportowania.",
+      "noNewCredentials": "Nie znaleziono nowych elementów do zaimportowania.",
       "previewInstructions": "Sprawdź, czy następujące dane logowania wyglądają poprawnie przed kontynuowaniem:",
       "savingCredentials": "Zapisywanie poświadczeń w sejfie... {{current}} / {{total}}",
       "serviceColumn": "Usługa",
@@ -601,14 +612,22 @@
   "itemTypes": {
     "addCustomField": "Dodaj pole niestandardowe",
     "addField": "Dodaj pole",
+    "addSection": "Dodaj Sekcję",
     "alias": {
+      "addNew": "Dodaj nowy alias",
+      "description": "Login z wygenerowaną nazwą i adresem e-mail.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Karta płatnicza"
+      "addNew": "Dodaj nową kartę",
+      "description": "Karta kredytowa lub debetowa z jej numerem, datą ważności i kodem bezpieczeństwa.",
+      "title": "Karta"
     },
     "deleteCustomField": "Usuń własne pole",
+    "deleteSectionDescription": "Wszystkie pola w tej sekcji również zostaną usunięte.",
+    "deleteSectionTitle": "Usuń sekcję \"{{name}}\"?",
     "editCustomField": "Edytuj własne pola",
+    "editSection": "Edytuj sekcję",
     "enterFieldName": "Wprowadź nazwę pola",
     "fieldLabel": "Etykieta pola",
     "fieldType": "Typ pola",
@@ -624,13 +643,27 @@
       "textArea": "Obszar tekst",
       "url": "adres URL"
     },
+    "identity": {
+      "addNew": "Dodaj nową tożsamość",
+      "description": "Nazwa, adres i dane kontaktowe dla Ciebie lub Twojej rodziny.",
+      "sections": {
+        "address": "Adres",
+        "contact": "Kontakt",
+        "personal": "Osobisty"
+      },
+      "title": "Tożsamość"
+    },
     "login": {
+      "addNew": "Dodaj nowy login",
+      "description": "Nazwa użytkownika i hasło dla witryny lub aplikacji.",
       "title": "Logowanie"
     },
     "note": {
-      "title": "Uwaga"
+      "addNew": "Dodaj nową notatkę",
+      "description": "Ważny lub tajny tekst, taki jak kody odzyskiwania lub kody PIN.",
+      "title": "Notatka"
     },
-    "secureNote": "Bezpieczna notatka",
+    "sectionName": "Nazwa Sekcji",
     "typeLabel": "Typ elementu"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "Ten klucz dostępu zostanie usunięty po zapisaniu tych danych logowania.",
       "removeField": "Usuń pole",
       "savingVaultMessage": "Zapisywanie sejfu...",
-      "serviceNamePlaceholder": "np. Facebook",
       "typeChangeRemovesFields": "Zmiana typu elementu usunie następujące elementy z tego przedmiotu: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Pola zostaną usunięte"
     },
@@ -674,9 +706,12 @@
       "message": "Autouzupełnianie powinno teraz zaoferować te dane logowania przy następnym otwarciu aplikacji.",
       "title": "Utworzone dane logowania"
     },
+    "autofillVisibility": {
+      "hidden": "Ukryte przed autouzupełnianiem",
+      "show": "Pokaż w autouzupełnianiu"
+    },
     "avoidAmbiguousCharacters": "Unikaj dwuznacznych znaków (o, 0, itp.)",
     "avoidAmbiguousChars": "Unikaj niejednoznacznych znaków",
-    "birthDatePlaceholder": "RRRR-MM-DD",
     "capitalization": "Stosowanie wielkich liter",
     "cardInformation": "Informacje o karcie",
     "changePasswordComplexity": "Zmień komplikację hasła",
@@ -759,7 +794,6 @@
       "folder": "Katalog",
       "folderName": "Nazwa folderu",
       "folderNamePlaceholder": "np. Praca, Osobiste",
-      "folderNameRequired": "Nazwa folderu jest wymagana",
       "modal": {
         "folderNamePlaceholder": "Wprowadź nazwę folderu"
       },
@@ -840,7 +874,7 @@
     "noMatchingItems": "Żaden element nie pasuje do wybranego filtra.",
     "noMatchingItemsSearch": "Nie znaleziono żadnych elementów pasujących do „{{search}}”",
     "noMatchingItemsWithFilter": "Brak elementów {{filter}} pasujących do „{{search}}”",
-    "numberOfItemMatchesFound": "{{count}} znalezionych przedmiotów",
+    "numberOfItemMatchesFound": "{{count}} znalezionych elementów",
     "passphraseLanguage": "Język hasła",
     "passwordLength": "Długość hasła",
     "passwordSettings": "Ustawienia hasła",
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Błąd podczas tworzenia nowych danych logowania. Spróbuj ponownie (później) lub wyloguj się i zaloguj ponownie.",
       "createNewAliasTitle": "Utwórz nowy alias",
-      "createNewCreditCardTitle": "Utwórz nową kartę",
       "createNewLoginTitle": "Utwórz nowy login",
       "createNewNoteTitle": "Utwórz nową notatkę",
       "creatingNewAliasMessage": "Tworzenie nowego aliasu...",
-      "namePlaceholderCard": "Np. MasterCard",
-      "namePlaceholderNote": "Np. dane paszportu",
-      "newAliasButtonText": "+ Nowy",
-      "typeCard": "Karta",
-      "typeLogin": "Logowanie"
+      "newAliasButtonText": "+ Nowy"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Wszystkie elementy zostały trwale usunięte",
@@ -899,6 +928,7 @@
     "saveItem": "Zapisz element",
     "search": {
       "noResultsFoundMessage": "Nie znaleziono wyników",
+      "searchEntireVault": "Szukaj w całym sejfie",
       "searchHelpText": "Wpisz wyszukiwane hasło, może to być nazwa usługi, opis lub adres e-mail.",
       "searchTooShortMessage": "Wpisz więcej znaków",
       "searchingForMessage": "Wyszukiwanie „{{search}}”",
@@ -926,15 +956,15 @@
     "separator": "Separator",
     "serviceUrl": "Adres URL usługi",
     "sort": {
-      "dateCreated": "Date created",
+      "dateCreated": "Data utworzenia",
       "groups": {
-        "last30Days": "Last 30 days",
-        "last7Days": "Last 7 days",
-        "older": "Older",
-        "today": "Today"
+        "last30Days": "Ostatnie 30 dni",
+        "last7Days": "Ostatnie 7 dni",
+        "older": "Starsze",
+        "today": "Dzisiaj"
       },
-      "lastModified": "Last modified",
-      "lastUsed": "Last used",
+      "lastModified": "Ostatnio zmodyfikowane",
+      "lastUsed": "Ostatnio używane",
       "name": "Nazwa",
       "title": "Sortuj według"
     },
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Synchronizacja sejfu zakończona sukcesem",
     "vaultUpToDate": "Sejf jest aktualny",
     "view": {
-      "cardSection": "Dane karty",
       "generatedItemDescription": "Poniżej możesz wyświetlić i skopiować wygenerowane dane logowania do tego konta. Wszelkie wiadomości e-mail wysłane na podany adres będą automatycznie wyświetlane na tej stronie.",
       "itemNotFoundError": "Dane logowania nie istnieją (już). Spróbuj ponownie.",
-      "loginDetailsSection": "Szczegóły logowania",
       "passkeyHelpText": "Klucze dostępu są tworzone za pomocą rozszerzenia przeglądarki lub aplikacji mobilnych po wyświetleniu monitu przez witrynę internetową. Nie można ich ręcznie edytować ani tworzyć za pomocą aplikacji internetowej. Aby usunąć ten klucz dostępu, można go usunąć z tych danych logowania. Aby zastąpić lub utworzyć nowy klucz dostępu, należy odwiedzić witrynę internetową i postępować zgodnie z wyświetlanymi wskazówkami.",
       "storedItemDescription": "Poniżej możesz wyświetlić i skopiować zapisane dane logowania do tego konta.",
       "viewItemTitle": "Pokaż element"
     },
     "viewHistory": "Pokaż historię",
-    "welcomeDescription": "Aby skorzystać z rozszerzenia przeglądarki AliasVault, przejdź do strony internetowej i użyj okienka autozupelniania, aby utworzyć nowa tożsamość.",
     "welcomeTitle": "Witamy w AliasVault!",
     "wordCount": "Słowa"
   },
@@ -1086,8 +1113,8 @@
     "passkeyAddToExisting": "Lub dodaj klucz dostępu do istniejącego elementu",
     "passkeyAddToExistingLabel": "Lub dodaj klucz dostępu do istniejącego elementu:",
     "passkeyAuthenticating": "Uwierzytelnianie...",
-    "passkeyBlockedMessage": "AliasVault could not verify that {{app}} may use passkeys for {{domain}}, so the request was blocked. If you think this is a mistake, contact the developer of the app.",
-    "passkeyBlockedTitle": "Blocked by AliasVault",
+    "passkeyBlockedMessage": "AliasVault nie mógł zweryfikować, czy {{app}} może używać haseł dla {{domain}}, więc żądanie zostało zablokowane. Jeśli uważasz, że to błąd, skontaktuj się z twórcą aplikacji.",
+    "passkeyBlockedTitle": "Zablokowane przez AliasVault",
     "passkeyCheckingConnection": "Sprawdzanie połączenia...",
     "passkeyCreating": "Generowanie klucz dostępu...",
     "passkeyCreationFailed": "Nie udało się utworzyć klucza dostępu",
@@ -1212,7 +1239,7 @@
       "pageDescription": "Zainstaluj rozszerzenia przeglądarki i aplikacje mobilne, aby uzyskać dostęp do swojego sejfu ze wszystkich urządzeń i automatycznie wypełniać dane logowania na stronach internetowych.",
       "pageTitle": "Rozszerzenia i aplikacje"
     },
-    "autoCopyTotpOnAutofill": "Automatycznie skopiuj 2FA do schowka",
+    "autoCopyTotpOnAutofill": "Automatycznie kopiuj kod 2FA",
     "autoCopyTotpOnAutofillDescription": "Automatycznie skopiuj pierwszy kod 2FA do schowka po automatycznym wypełnianiu danych logowania",
     "autoLock": "Automatyczne blokowanie",
     "autoLockOptions": {
@@ -1231,12 +1258,13 @@
     "autoLockTimeoutDescription": "Automatycznie zablokuj sejf po okresie bezczynności",
     "autoLockTimeoutHelp": "Sejf zostanie zablokowany dopiero po określonym okresie nieaktywności (żadne użycie autouzupełniania lub okienko rozszerzenia nie zostało otwarte). Sejf zostanie zablokowany, gdy przeglądarka zostanie zamknięta, niezależnie od tego ustawienia.",
     "autofill": "Autouzupełnianie i klucze dostępu",
-    "autofillMatching": "Dopasowanie autouzupełniania",
     "autofillMatchingDefault": "Adres URL + subdomena + nazwa wieloznaczna",
     "autofillMatchingMode": "Tryb dopasowania autouzupełniania",
     "autofillMatchingModeDescription": "Określa, które dane logowania są uważane za dopasowane i wyświetlane jako sugestie w oknie autouzupełniania dla danej strony internetowej.",
     "autofillMatchingUrlExact": "Dokładna domena adresu URL",
     "autofillMatchingUrlSubdomain": "Adres URL + subdomena",
+    "autofillPopupAutoOpen": "Automatycznie otwieraj wyskakujące okno",
+    "autofillPopupAutoOpenDescription": "Otwórz okno autouzupełniania, gdy klikniesz pole. Po wyłączeniu, kliknij ikonę AliasVault w polu.",
     "autofillSettings": "Ustawienia autouzupełniania",
     "autofillSetup": {
       "alreadyConfigured": "Już to skonfigurowałem",
@@ -1248,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Włącz czyszczenie schowka w tle",
     "blockScreenshots": "Blokuj wykonywanie zrzutów ekranu",
     "blockScreenshotsDescription": "Blokuje zrzuty ekranu i nagrywania ekranu aplikacji.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Usuń wszystkie wyłączone witryny",
     "clipboardClear": "Wyczyść schowek",
     "clipboardClear10Seconds": "Wyczyść po 10 sekundach",
@@ -1268,15 +1301,13 @@
     "contextMenuSettings": "Ustawienia menu kontekstowego",
     "copyTotpOnFill": "Skopiuj kod TOTP przy autouzupełnianiu",
     "copyTotpOnFillDescription": "Gdy autouzupełniasz dane logowania za pomocą 2FA, automatycznie kopiuj swój kod TOTP do schowka, aby można było wkleić go do następnego pola.",
-    "credentialAutofill": "Autouzupełnianie",
-    "credentialAutofillDescription": "Pokaż wyskakujące okienko autouzupełniania, gdy zostaną wykryte pola nazwy użytkownika/hasła",
     "credentialExchange": {
       "description": "Przenieś swoje hasła, hasła i kody 2FA bezpośrednio z AliasVault do innego menedżera haseł na tym urządzeniu.",
       "exportTitle": "Eksportuj do innej aplikacji",
       "importInstructionsIos": "Otwórz aplikację, z której chcesz importować hasła, na przykład iOS Passwords, a następnie wybierz \"Eksportuj dane do innej aplikacji\" i wybierz AliasVault. AliasVault następnie otwiera się, abyś mógł przejrzeć elementy zanim zostaną zapisane.",
       "importTitle": "Importuj z innej aplikacji",
       "summaryCustomFields": "{{count}} element(ów) typu AliasVault nie zostały zapisane jako pola niestandardowe.",
-      "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
+      "summaryUnsupported": "{{count}} danych uwierzytelniających, których nie można zapisać w AliasVault, zostały pominięte."
     },
     "customApiUrl": "Adres URL interfejsu API",
     "dark": "Ciemny",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Ustaw domyślny język, który będzie używany podczas generowania nowych tożsamości.",
       "appLanguageDescription": "Ustaw język interfejsu aplikacji.",
       "appLanguageTitle": "Język aplikacji",
-      "autoEmailRefreshLabel": "Automatyczne odświeżanie treści wiadomości e-mail po nadejściu nowych wiadomości",
       "clipboardClearLimitationNote": "Uwaga: Schowek wyczyści się tylko przy aktywnej karcie.\nJeśli przełączysz kartę, dane znikną po powrocie.",
       "clipboardClearSecondsDescription": "Automatycznie czyść zawartość schowka po skopiowaniu haseł lub innych poufnych danych.",
       "clipboardClearSecondsLabel": "Automatyczne czyszczenie schowka po skopiowaniu",
+      "dateFormatLabel": "Format daty",
+      "dateTimeDescription": "Jak daty i godziny są widoczne we wszystkich aplikacjach AliasVault.",
+      "dateTimeTitle": "Data i godzina",
       "defaultEmailDomainDescription": "Ustaw domyślną domenę poczty e-mail, która będzie używana podczas tworzenia nowych poświadczeń.",
       "defaultEmailDomainDescriptionNote": "Uwaga: wiadomości e-mail otrzymane na prywatnych domenach są szyfrowane od początku do końca i mogą być odczytane tylko przez Ciebie, natomiast wiadomości e-mail otrzymane na domenach publicznych mogą być odczytane przez każdą osobę znającą adres e-mail odbiorcy.",
       "defaultEmailDomainLabel": "Domyślna domena poczty e-mail",
       "defaultEmailDomainLearnMore": "Zobacz różnice",
       "emailSettingsTitle": "Ustawienia poczty e-mail",
-      "pageDescription": "Skonfiguruj ogólne ustawienia AliasVault.",
-      "pageTitle": "Ustawienia ogólne",
       "privateDomainsDisabledLabel": "Nie skonfigurowano żadnych prywatnych domen poczty elektronicznej",
       "privateDomainsLabel": "Domeny prywatne",
-      "publicDomainsLabel": "Domeny publiczne"
+      "publicDomainsLabel": "Domeny publiczne",
+      "timeFormatLabel": "Format czasu",
+      "timeZoneLabel": "Strefa czasowa"
     },
     "globalSettings": "Ustawienia ogólne",
     "groups": {
@@ -1326,6 +1359,7 @@
       "genderOptions": {
         "female": "Kobieta",
         "male": "Mężczyzna",
+        "other": "Inne",
         "random": "Losowy"
       },
       "languageDescription": "Ustaw język, który będzie używany podczas generowania nowych tożsamości."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Skróty klawiaturowe",
     "language": "Język",
+    "languageAndRegion": "Język i region",
+    "languageAndRegionDescription": "Ustaw język aplikacji oraz sposób wyświetlania dat i godzin.",
     "languageSystemMessage": "Aby zmienić język aplikacji, skonfiguruj preferowany język dla AliasVault w ustawieniach urządzenia.",
     "light": "Jasny",
     "lock": "Zablokuj",
@@ -1388,7 +1424,7 @@
       "pageTitle": "Zresetuj sejf",
       "resetVaultConfirmButton": "Resetuj mój sejf",
       "resetVaultConfirmUsernameLabel": "Aby kontynuować, wpisz swoją nazwę użytkownika w celu potwierdzenia",
-      "resetVaultContinueButton": "Kontynuuj resetowanie sejfu",
+      "resetVaultContinueButton": "Continue with vault reset",
       "resetVaultDeletionIrreversibleNote": "Usunięcie jest nieodwracalne i nie można go cofnąć",
       "resetVaultEmailAliasesKeptNote": "Twoje aliasy e-mailowe zostaną zachowane i będą mogły być ponownie użyte po zresetowaniu sejfu",
       "resetVaultEnterPasswordLabel": "Wprowadź hasło, aby potwierdzić",
@@ -1406,7 +1442,7 @@
         "description": "Ta opcja pozwala całkowicie opróżnić sejf, zachowując jednocześnie konto i aliasy e-mail. Użyj jej, jeśli chcesz zacząć od nowa po zaimportowaniu danych z innego menedżera haseł lub jeśli chcesz wyczyścić wszystkie istniejące dane uwierzytelniające, aby zacząć od nowa."
       }
     },
-    "rightClickContextMenu": "Aktywacja menu kontekstowego",
+    "rightClickContextMenu": "Menu kontekstowe w prawym przycisku",
     "security": "Bezpieczeństwo",
     "securitySettings": {
       "activeSessions": {
@@ -1429,15 +1465,15 @@
       "authLogs": {
         "client": "Klient",
         "deviceColumn": "Urządzenie",
-        "eventTypeColumn": "Rodzaj wydarzenia",
-        "failed": "Nie powiodło się",
+        "eventTypeColumn": "Rodzaj zdarzenia",
+        "failed": "Niepowodzenie",
         "failedToLoad": "Nie udało się załadować dzienników uwierzytelniania",
         "headerText": "Poniżej znajduje się przegląd ostatnich prób logowania do Twojego konta.",
         "ipAddress": "Adres IP",
         "noLogs": "Nie znaleziono żadnych dzienników uwierzytelniania",
         "noLogsMessage": "Nie znaleziono żadnych dzienników uwierzytelniania.",
         "success": "Gotowe",
-        "time": "Czas",
+        "time": "Time",
         "timestampColumn": "Znacznik czasu"
       },
       "changeMasterPassword": "Zmień hasło główne",
@@ -1462,14 +1498,14 @@
         "userNotAuthenticated": "Użytkownik nie został zweryfikowany"
       },
       "changeUsername": {
-        "currentUsername": "Current Username",
-        "description": "Change the username you log in with.",
-        "newUsername": "New Username",
-        "newUsernameLogin": "From now on, you log in with your new username on every device.",
-        "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
-        "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
-        "title": "Change Username",
-        "usernameChanged": "Your username has been changed to {{username}}."
+        "currentUsername": "Aktualna nazwa użytkownika",
+        "description": "Zmień nazwę użytkownika, z którą się zalogowałeś.",
+        "newUsername": "Nowa nazwa użytkownika",
+        "newUsernameLogin": "Od teraz logujesz się za pomocą nowej nazwy użytkownika na każdym urządzeniu.",
+        "oldUsernameFreed": "Twoja stara nazwa użytkownika jest dostępna od razu, aby każdy mógł ją zarejestrować.",
+        "otherDevicesSignedOut": "Wszystkie inne urządzenia są wylogowane i muszą zalogować się ponownie przy użyciu nowej nazwy użytkownika.",
+        "title": "Zmień nazwę użytkownika",
+        "usernameChanged": "Twoja nazwa użytkownika została zmieniona na {{username}}."
       },
       "deleteAccount": {
         "accountDeleted": "Konto zostało pomyślnie usunięte",
@@ -1502,6 +1538,7 @@
       },
       "description": "Zarządzaj ustawieniami bezpieczeństwa swojego konta i sejfu.",
       "disable2fa": {
+        "codeHint": "Wprowadź kod z aplikacji uwierzytelniającej lub jeden z kodów, których jeszcze nie używałeś.",
         "confirmDisableButton": "Potwierdź wyłączenie uwierzytelniania dwuskładnikowego (2FA)",
         "failedToDisable2Fa": "Nie udało się wyłączyć uwierzytelniania dwuskładnikowego (2FA).",
         "pageDescription": "Wyłączenie uwierzytelniania dwuskładnikowego oznacza, że będziesz mógł zalogować się tylko za pomocą hasła.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Twój sejf jest obecnie dostępny tylko za pomocą hasła głównego. Zalecamy włączenie uwierzytelniania dwuskładnikowego w celu poprawy bezpieczeństwa konta."
       }
     },
-    "selectLanguage": "Wybierz język",
     "serverConfiguration": "Konfiguracja serwera",
     "serverUrl": "Adres URL serwera",
     "serverUrlHint": "Adres Twojej instancji AliasVault uruchomionej na własnym serwerze",
     "serverVersion": "Wersja serwera",
     "sessionsAndLogs": "Sesje i dzienniki",
     "sessionsAndLogsDescription": "Zobacz, gdzie jesteś zalogowany i przejrzyj ostatnie próby logowania.",
+    "showAutofillFor": "Pokaż autouzupełnianie dla",
     "siteSpecificSettings": "Ustawienia dotyczące witryny",
     "storageInsights": {
       "breakdownLogosLabel": "Loga",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "do",
     "theme": "Motyw",
-    "totpAutofill": "Autouzupełnianie kodów 2FA",
-    "totpAutofillDescription": "Pokaż wyskakujące okienko autouzupełniania 2FA, po wykryciu pól logowania",
     "twoColumnLayout": "Układ dwukolumnowy",
     "twoColumnLayoutDescription": "Wyświetla listę i wybrany element obok siebie w orientacji poziomej.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Użyj domyślnego",
     "validation": {
       "apiUrlInvalid": "Wprowadź poprawny adres URL API",
-      "serverUrlInvalid": "Wprowadź prawidłowy adres URL serwera",
-      "serverUrlRequired": "Wymagany jest Adres URL serwera"
+      "serverUrlInvalid": "Wprowadź prawidłowy adres URL serwera"
     },
     "vaultUnlock": "Blokada sejfu",
     "vaultUnlockSettings": {
@@ -1693,9 +1727,9 @@
     "secretKey": "Tajny klucz",
     "secretKeyPlaceholder": "Wpisz tajny klucz (ręczny wpis)",
     "setup": {
-      "addToExisting": "Add to an existing item",
-      "confirmMessage": "Add the 2FA code to \"{{item}}\"?",
-      "intro": "Choose the item this 2FA code belongs to, or create a new item for it."
+      "addToExisting": "Dodaj do istniejącego elementu",
+      "confirmMessage": "Dodać kod 2FA do \"{{item}}\"?",
+      "intro": "Wybierz element, do którego należy kod 2FA lub utwórz nowy element."
     },
     "totpInstructions": "Jeśli strona internetowa oferuje lub wymaga weryfikacji 2FA dla Twojego konta, skopiuj tajny klucz lub adres URL kodu QR i wklej go poniżej.",
     "viewer": {
@@ -1737,10 +1771,10 @@
     "yourVault": "Wersja Twojego sejfu:"
   },
   "validation": {
+    "digitCount": "Proszę wpisać cyfry {{min}} do {{max}}",
+    "invalidDate": "Wprowadź prawidłową datę ({{format}})",
     "passwordRequired": "Wymagane jest podanie hasła",
-    "required": "To pole jest wymagane",
-    "secretKeyRequired": "Wymagany jest tajny klucz",
-    "serviceNameRequired": "Nazwa usługi jest wymagana"
+    "required": "To pole jest wymagane"
   },
   "vault": {
     "checkingForVaultUpdates": "Sprawdzanie aktualizacji sejfu",

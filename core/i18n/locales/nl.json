@@ -62,9 +62,9 @@
     "vaultError": {
       "copyErrorDetails": "Foutdetails kopiëren",
       "description": "Er is een fout opgetreden tijdens het laden van de vault. Als dit probleem aanhoudt, neem dan contact op met support.",
-      "hideDetails": "Verberg foutdetails",
-      "showDetails": "Toon foutdetails",
-      "title": "Vault fout"
+      "hideDetails": "Foutdetails verbergen",
+      "showDetails": "Foutdetails weergeven",
+      "title": "Vault-fout"
     }
   },
   "attachmentUploader": {
@@ -80,7 +80,7 @@
     "authCode": "Authenticatiecode",
     "authCodeNote": "Opmerking: als je geen toegang hebt tot je authenticator, kunt je je 2FA resetten door met een herstelcode in te loggen via de website.",
     "biometricPrompt": "Wil je {{biometric}} gebruiken om je vault te ontgrendelen?",
-    "browseVault": "Bekijk vault inhoud",
+    "browseVault": "Vault-inhoud bladeren",
     "confirmLogout": "Weet je zeker dat je wilt uitloggen? Je moet opnieuw inloggen met je hoofdwachtwoord om toegang te krijgen tot je vault.",
     "connectingTo": "Verbinden met",
     "createNewVault": "Nieuwe vault aanmaken",
@@ -92,6 +92,7 @@
       "credentialsRequired": "Gebruikersnaam en wachtwoord zijn vereist",
       "enterPassword": "Voer je wachtwoord in",
       "httpError": "HTTP fout: {{status}}",
+      "httpsRequired": "De server-URL moet beginnen met https://. Onbeveiligde http:// verbindingen worden niet ondersteund.",
       "networkError": "Netwerkfout. Controleer de verbinding en probeer het opnieuw.",
       "selfHostedServerUnreachable": "Kan de AliasVault server niet bereiken op {{apiUrl}}. Controleer of de server-URL juist is, dat de server bereikbaar is en dat het SSL-certificaat geldig is.",
       "serverCertificateNotTrusted": "Kan geen beveiligde verbinding maken met de AliasVault-server: het SSL-certificaat is ongeldig of niet vertrouwd door dit apparaat. Als de server een zelfondertekend certificaat gebruikt, installeer en vertrouw dan eerst het certificaat op dit apparaat."
@@ -129,7 +130,7 @@
     "masterPassword": "Hoofdwachtwoord",
     "maxAttemptsReached": "Te veel mislukte ontgrendel pogingen. Je bent uitgelogd om veiligheidsredenen.",
     "mobileUnlock": {
-      "scanQrCodeDescription": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je kluis te ontgrendelen."
+      "scanQrCodeDescription": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je vault te ontgrendelen."
     },
     "mobileUnlockVerificationCode": "Wanneer de app erom vraagt, voer dit nummer in.",
     "noAccountYet": "Nog geen account?",
@@ -144,7 +145,7 @@
       "usernameOrEmailLabel": "Je gebruikersnaam of e-mail"
     },
     "rememberMe": "Onthoud mij",
-    "scanQrCode": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je kluis te ontgrendelen.",
+    "scanQrCode": "Scan deze QR-code met de AliasVault mobiele app om in te loggen en je vault te ontgrendelen.",
     "setup": {
       "createAccountButton": "Account aanmaken",
       "creatingStepTitle": "Vault aanmaken",
@@ -167,7 +168,7 @@
         "assistantAvatarAlt": "AliasVault Assistent",
         "enterUsernameInstructions": "Voer een gebruikersnaam in die je wilt gebruiken. Dit kan je e-mailadres zijn of een andere unieke naam.",
         "rememberUsernameNote": "Onthoud: Dit is wat je later gebruikt om in te loggen, dus zorg ervoor dat het iets is wat je zult herinneren!",
-        "serverCommunicationError": "Er is een fout opgetreden tijdens de communicatie met de AliasVault-server.",
+        "serverCommunicationError": "Er is een fout opgetreden in de communicatie met de AliasVault-server.",
         "usernamePlaceholder": "Voer je gewenste gebruikersnaam of e-mail in",
         "validatingUsernameMessage": "Gebruikersnaam valideren...",
         "welcomeMessage": "Welkom! Laten we beginnen met het kiezen van een gebruikersnaam voor je account."
@@ -213,6 +214,7 @@
     "alias": "Alias",
     "attachmentDownloadFailed": "Downloaden van bijlage mislukt",
     "attachments": "Bijlagen",
+    "automatic": "Automatisch",
     "back": "Terug",
     "backspace": "Backspace",
     "beforeYouContinue": "Voordat je verdergaat:",
@@ -228,8 +230,8 @@
     "copyToClipboard": "Naar klembord kopiëren",
     "create": "Aanmaken",
     "createAsNewItem": "Als nieuw item aanmaken",
-    "credentials": "Credentials",
     "customFields": "Extra velden",
+    "datePlaceholder": "jjjj-mm-dd",
     "delete": "Verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
     "disabled": "Uitgeschakeld",
@@ -262,9 +264,9 @@
       "mobileLoginRequestExpired": "De QR-code is verlopen. Herlaad de pagina en probeer opnieuw.",
       "passwordChanged": "Je wachtwoord is veranderd sinds de laatste keer dat je bent ingelogd. Log opnieuw in.",
       "serverNotAvailable": "De AliasVault server is niet beschikbaar. Probeer het later opnieuw of neem contact op met de ondersteuning als het probleem aanhoudt.",
-      "serverOutdated": "De AliasVault server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.",
+      "serverOutdated": "De AliasVault-server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.",
       "sessionExpired": "Je sessie is verlopen. Log opnieuw in.",
-      "syncConflictMaxRetries": "Kan de vault niet synchroniseren na meerdere pogingen. Probeer het later opnieuw.",
+      "syncConflictMaxRetries": "Meerdere pogingen om de vault te synchroniseren zijn mislukt. Probeer het later opnieuw.",
       "unexpectedErrorContactSupport": "Er is een onverwachte fout opgetreden. Probeer het opnieuw of neem contact op met support als het probleem aanhoudt.",
       "unknownError": "Er is een onbekende fout opgetreden.",
       "unknownErrorTryAgain": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
@@ -282,8 +284,8 @@
     "generate": "Genereren",
     "goToVault": "Ga naar de kluis",
     "help": "Hulp",
-    "hide": "Verberg",
-    "hideDetails": "Verberg details",
+    "hide": "Verbergen",
+    "hideDetails": "Details verbergen",
     "hidePassword": "Wachtwoord verbergen",
     "highRiskAction": "Dit is een zeer riskante actie.",
     "home": "Home",
@@ -298,6 +300,7 @@
     "lockVault": "Kluis vergrendelen",
     "loggedIn": "Ingelogd",
     "logout": "Uitloggen",
+    "more": "Meer",
     "moreOptions": "Meer opties",
     "never": "Nooit",
     "next": "Volgende",
@@ -334,11 +337,10 @@
     "selectItemMessage": "Selecteer een item om de details te bekijken",
     "selection": {
       "count": "{{count}} geselecteerd",
-      "disable": "Schakel selectie uit",
-      "enable": "Schakel selectie in",
+      "disable": "Selectie uitschakelen",
+      "enable": "Selectie inschakelen",
       "selectAll": "Alles selecteren"
     },
-    "serviceName": "Naam",
     "settings": "Instellingen",
     "share": "Delen",
     "show": "Toon",
@@ -377,16 +379,24 @@
     "yes": "Ja"
   },
   "content": {
+    "autofillCard": "Kaart automatisch invullen",
     "autofillConfirm": {
       "description": "Vul deze login alleen in als je deze zelf hebt gekozen en deze website vertrouwt.",
+      "fillIdentityOn": "Je staat op het punt een identiteit in te vullen op {{host}}.",
       "fillOn": "Je staat op het punt een inlognaam in te vullen op {{host}}.",
       "title": "Automatisch invullen bevestigen"
     },
+    "autofillIdentity": "Identiteit automatisch invullen",
     "autofillTotp": "Autofill 2FA",
     "autofillWithAliasVault": "Autofill gebruikersnaam/wachtwoord",
+    "cardFill": {
+      "chooseFor": "Kies de kaart om in te vullen op {{host}}.",
+      "frameNotice": "Het betaalformulier op deze pagina wordt verstrekt door {{host}}.",
+      "warning": "Ga alleen verder als je dit zelf hebt gestart en deze website vertrouwt."
+    },
     "dismissPopup": "Pop-up sluiten",
     "generateRandomPassword": "Willekeurig wachtwoord genereren (kopiëren naar klembord)",
-    "hideFor1Hour": "Verberg voor 1 uur (huidige site)",
+    "hideFor1Hour": "1 uur verbergen (huidige site)",
     "hidePermanently": "Permanent verbergen (huidige site)",
     "loginWithPasskey": "Log in met passkey",
     "new": "Nieuw",
@@ -455,29 +465,30 @@
     "toColumn": "Naar"
   },
   "fieldLabels": {
-    "alias": {
-      "birthdate": "Geboortedatum",
-      "first_name": "Voornaam",
-      "gender": "Geslacht",
-      "last_name": "Achternaam"
-    },
-    "card": {
-      "cardholder_name": "Naam kaarthouder",
-      "cvv": "CVC",
-      "expiry_month": "Vervalmaand",
-      "expiry_year": "Vervaljaar",
-      "number": "Kaartnummer",
-      "pin": "Pincode"
-    },
-    "login": {
-      "email": "E-mail",
-      "password": "Wachtwoord",
-      "url": "Website-URL",
-      "username": "Gebruikersnaam"
-    },
-    "notes": {
-      "content": "Notities"
-    }
+    "addressLine2": "Adresregel 2",
+    "birthDate": "Geboortedatum",
+    "cardNumber": "Kaartnummer",
+    "cardholderName": "Naam kaarthouder",
+    "city": "Stad",
+    "company": "Bedrijf",
+    "country": "Land",
+    "cvv": "CVC",
+    "email": "E-mail",
+    "expiryMonth": "Vervalmaand",
+    "expiryYear": "Vervaljaar",
+    "firstName": "Voornaam",
+    "gender": "Geslacht",
+    "lastName": "Achternaam",
+    "middleName": "Tweede voornaam",
+    "notes": "Notities",
+    "password": "Wachtwoord",
+    "phone": "Telefoon",
+    "pin": "Pincode",
+    "postalCode": "Postcode",
+    "state": "Staat/provincie",
+    "streetAddress": "Adres",
+    "username": "Gebruikersnaam",
+    "websiteUrl": "Website-URL"
   },
   "importExport": {
     "exportAvexButton": "Versleutelde vault exporteren (.avex)",
@@ -516,7 +527,7 @@
       "decryptionErrorGeneric": "Het decrypten van het bestand is mislukt. Controleer of het bestand niet beschadigd is en probeer het opnieuw.",
       "decryptionPasswordHint": "Dit is het wachtwoord dat je hebt ingesteld bij het maken van de versleutelde export (.avex bestand), niet het hoofdwachtwoord van je vault.",
       "decryptionPasswordLabel": "Decryptie wachtwoord",
-      "duplicateCredentialsWarning": "{{count}} dubbele credential(s) werden gevonden en worden niet geïmporteerd.",
+      "duplicateCredentialsWarning": "{{count}} dubbele item(s) gevonden die niet worden geïmporteerd.",
       "encryptedFilePasswordPrompt": "Dit bestand is versleuteld. Voer het wachtwoord in dat je hebt gebruikt bij het maken van de export.",
       "existingItemsUpdateInfo": "{{count}} bestaande item(s) worden bijgewerkt met nieuwe gegevens.",
       "extractFaviconsLabel": "Favicons ophalen voor services met URLs",
@@ -534,11 +545,11 @@
       "importFoldersLabel": "Importeer mappen",
       "importFromServiceTitle": "Importeren van {{service}}",
       "importPartialFailureWarning": "{{count}} item(s) konden niet worden verwerkt en zullen worden overgeslagen.",
-      "importSuccessMessage": "Succesvol {{count}} credentials geïmporteerd.",
+      "importSuccessMessage": "{{count}} items succesvol geïmporteerd.",
       "moreCredentials": "... en {{count}} meer credentials",
       "newItemsImportInfo": "{{count}} nieuwe item(s) worden geïmporteerd.",
       "noLogoText": "Geen logo",
-      "noNewCredentials": "Geen nieuwe credentials gevonden om te importeren.",
+      "noNewCredentials": "Geen nieuwe items gevonden om te importeren.",
       "previewInstructions": "Controleer of de volgende gedetecteerde credentials correct zijn voordat je verdergaat:",
       "savingCredentials": "Gegevens worden opgeslagen in vault... {{current}} / {{total}}",
       "serviceColumn": "Service",
@@ -599,16 +610,24 @@
     }
   },
   "itemTypes": {
-    "addCustomField": "Aangepast veld toevoegen",
+    "addCustomField": "Extra veld toevoegen",
     "addField": "Veld toevoegen",
+    "addSection": "Sectie toevoegen",
     "alias": {
+      "addNew": "Nieuwe alias toevoegen",
+      "description": "Een login met een gegenereerde naam en e-mailadres.",
       "title": "Alias"
     },
     "creditCard": {
-      "title": "Creditcard"
+      "addNew": "Nieuwe betaalkaart toevoegen",
+      "description": "Een creditcard of debitcard met zijn nummer, vervaldatum en beveiligingscode.",
+      "title": "Betaalkaart"
     },
-    "deleteCustomField": "Aangepast veld verwijderen",
-    "editCustomField": "Aangepast veld bewerken",
+    "deleteCustomField": "Extra veld verwijderen",
+    "deleteSectionDescription": "Alle velden in deze sectie worden ook verwijderd.",
+    "deleteSectionTitle": "Sectie \"{{name}}\" verwijderen?",
+    "editCustomField": "Extra veld bewerken",
+    "editSection": "Sectie bewerken",
     "enterFieldName": "Voer de veldnaam in",
     "fieldLabel": "Veldlabel",
     "fieldType": "Type veld",
@@ -624,13 +643,27 @@
       "textArea": "Tekstvak",
       "url": "URL"
     },
+    "identity": {
+      "addNew": "Nieuwe identiteit toevoegen",
+      "description": "Naam, adres en contactgegevens voor jou of je familie.",
+      "sections": {
+        "address": "Adres",
+        "contact": "Contact",
+        "personal": "Persoonlijk"
+      },
+      "title": "Identiteit"
+    },
     "login": {
+      "addNew": "Nieuwe login toevoegen",
+      "description": "Een gebruikersnaam en wachtwoord voor een website of app.",
       "title": "Login"
     },
     "note": {
-      "title": "Opmerking"
+      "addNew": "Nieuwe notitie toevoegen",
+      "description": "Belangrijke of geheime tekst, zoals herstelcodes of PIN-codes.",
+      "title": "Notitie"
     },
-    "secureNote": "Veilige notitie",
+    "sectionName": "Sectienaam",
     "typeLabel": "Type item"
   },
   "items": {
@@ -643,7 +676,6 @@
       "passkeyWillBeDeleted": "Deze passkey zal worden verwijderd wanneer je dit item opslaat.",
       "removeField": "Verwijder veld",
       "savingVaultMessage": "Vault opslaan...",
-      "serviceNamePlaceholder": "Bijv. Facebook",
       "typeChangeRemovesFields": "Het wijzigen van het type item verwijdert het volgende van dit item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Velden worden verwijderd"
     },
@@ -674,9 +706,12 @@
       "message": "Autofill zal nu deze credential tonen de volgende keer dat je de app opent.",
       "title": "Credential gekoppeld"
     },
+    "autofillVisibility": {
+      "hidden": "Verborgen voor autofill",
+      "show": "Weergeven in autofill"
+    },
     "avoidAmbiguousCharacters": "Onduidelijke tekens vermijden (o, 0, etc.)",
     "avoidAmbiguousChars": "Onduidelijke tekens vermijden",
-    "birthDatePlaceholder": "YYYY-MM-DD",
     "capitalization": "Hoofdlettergebruik",
     "cardInformation": "Kaartgegevens",
     "changePasswordComplexity": "Wijzig wachtwoord complexiteit",
@@ -759,7 +794,6 @@
       "folder": "Map",
       "folderName": "Mapnaam",
       "folderNamePlaceholder": "b.v. werk, persoonlijk",
-      "folderNameRequired": "Mapnaam is verplicht",
       "modal": {
         "folderNamePlaceholder": "Voer mapnaam in"
       },
@@ -853,7 +887,7 @@
       "passwordLengthLabel": "Wachtwoordlengte: {{length}}",
       "previewLabel": "Voorbeeld",
       "saveGloballyButton": "Globaal opslaan",
-      "settingsUpdatedMessage": "Wachtwoordgenerator instellingen zijn globaal bijgewerkt.",
+      "settingsUpdatedMessage": "Instellingen voor de wachtwoordgenerator zijn globaal bijgewerkt.",
       "useJustOnceButton": "Eenmalig gebruiken"
     },
     "passwordTypeDiceware": "Wachtwoordzin",
@@ -866,15 +900,10 @@
     "quickCreate": {
       "createItemErrorMessage": "Fout bij het aanmaken van een nieuw item. Probeer het opnieuw (later) of log uit en in opnieuw.",
       "createNewAliasTitle": "Nieuwe alias aanmaken",
-      "createNewCreditCardTitle": "Nieuwe creditcard aanmaken",
       "createNewLoginTitle": "Nieuwe login aanmaken",
       "createNewNoteTitle": "Nieuwe notitie aanmaken",
       "creatingNewAliasMessage": "Nieuwe alias aanmaken...",
-      "namePlaceholderCard": "Bijv. Mastercard",
-      "namePlaceholderNote": "Bijv. Paspoort",
-      "newAliasButtonText": "+ Nieuw",
-      "typeCard": "Creditcard",
-      "typeLogin": "Login"
+      "newAliasButtonText": "+ Nieuw"
     },
     "recentlyDeleted": {
       "allItemsDeleted": "Alle items permanent verwijderd",
@@ -895,10 +924,11 @@
       "restore": "Herstel",
       "title": "Recent verwijderd"
     },
-    "salt": "Zout",
+    "salt": "Toevoeging",
     "saveItem": "Item opslaan",
     "search": {
       "noResultsFoundMessage": "Geen resultaten gevonden",
+      "searchEntireVault": "Gehele vault doorzoeken",
       "searchHelpText": "Typ een zoekterm, dit kan de servicenaam, beschrijving of e-mailadres zijn.",
       "searchTooShortMessage": "Typ meer tekens",
       "searchingForMessage": "Zoeken naar \"{{search}}\"",
@@ -926,7 +956,7 @@
     "separator": "Scheidingsteken",
     "serviceUrl": "Service-URL",
     "sort": {
-      "dateCreated": "Datum aangemaakt",
+      "dateCreated": "Aanmaakdatum",
       "groups": {
         "last30Days": "Afgelopen 30 dagen",
         "last7Days": "Afgelopen 7 dagen",
@@ -983,16 +1013,13 @@
     "vaultSyncedSuccessfully": "Vault succesvol gesynchroniseerd",
     "vaultUpToDate": "Vault is up-to-date",
     "view": {
-      "cardSection": "Kaartgegevens",
       "generatedItemDescription": "Hieronder kun je de gegenereerde logingegevens voor dit account bekijken en kopiëren. E-mails die naar het getoonde adres worden gestuurd, verschijnen automatisch op deze pagina.",
       "itemNotFoundError": "Dit item bestaat niet (meer). Probeer het opnieuw.",
-      "loginDetailsSection": "Login gegevens",
       "passkeyHelpText": "Passkeys worden gemaakt via de browserextensie of mobiele apps wanneer er door een website om wordt gevraagd. Ze kunnen niet handmatig worden bewerkt of aangemaakt via de web-app. Om deze passkey te verwijderen kun je deze verwijderen uit dit item. Om een nieuwe passkey maken of te vervangen, bezoek de website in kwestie en volg de instructies.",
       "storedItemDescription": "Hieronder kun je de opgeslagen login gegevens voor dit account bekijken en kopiëren.",
       "viewItemTitle": "Item weergeven"
     },
     "viewHistory": "Toon geschiedenis",
-    "welcomeDescription": "Om de AliasVault browser extensie te gebruiken: navigeer naar een website en gebruik de AliasVault autofill popup om nieuwe credentials aan te maken.",
     "welcomeTitle": "Welkom bij AliasVault!",
     "wordCount": "Woorden"
   },
@@ -1045,7 +1072,7 @@
     "autofillVaultLocked": "Vault vergrendeld",
     "biometricStoreKeySubtitle": "Authenticeer om je encryptiesleutel veilig op te slaan in de Android Keystore. Hiermee kun je vervolgens veilig inloggen op je vault.",
     "biometricStoreKeyTitle": "Encryption key opslaan",
-    "biometricUnlockVaultSubtitle": "Verifieer om toegang te krijgen tot je vault",
+    "biometricUnlockVaultSubtitle": "Authenriceren voor toegang tot je vault",
     "checkingConnection": "Verbinding controleren",
     "chooseUsernameMessage": "Deze website vereist mogelijk je gebruikersnaam of e-mailadres om in te loggen",
     "commonCopy": "Kopiëren",
@@ -1179,12 +1206,12 @@
       "contactSupport": "Contact support",
       "documentation": "Documentatie",
       "privacyPolicy": "Privacybeleid",
-      "reportIssue": "Meld een probleem",
+      "reportIssue": "Een probleem melden",
       "sourceCode": "Broncode",
       "title": "Over",
       "website": "Website"
     },
-    "accountSecurity": "Account beveiliging",
+    "accountSecurity": "Accountbeveiliging",
     "advancedOptions": "Geavanceerde opties",
     "androidAutofillSettings": {
       "buttonTip": "Als bovenstaande knop niet werkt, dan zou deze geblokkeerd kunnen worden vanwege beveiligingsinstellingen. Open in dit geval handmatig Android Instellingen → Algemeen → Wachtwoorden en Automatisch invullen.",
@@ -1193,13 +1220,13 @@
       "openAutofillSettings": "Open Autofill-instellingen",
       "showSearchText": "Toon zoektekst",
       "showSearchTextDescription": "Toon de zoektekst die AliasVault ontvangt van Android om te zoeken naar overeenkomende credentials",
-      "step1": "1. Open Android Instellingen via de onderstaande knop en verander de \"Autofill preferred service\" naar \"AliasVault\"",
+      "step1": "1. Open Android Instellingen via de onderstaande knop en verander de \"Voorkeursservice\" voor wachtwoorden naar \"AliasVault\"",
       "step2": "2. Sommige apps, bijvoorbeeld Google Chrome, vereisen handmatige configuratie om third-party apps toe te staan voor autofill. De meeste apps zouden echter standaard met autofill moeten werken.",
       "trustedApps": "Vertrouwde apps",
       "trustedAppsDescription": "Apps die je hebt toegestaan om wachtwoorden en passkeys op te vragen uit je vault, ook al kon AliasVault ze niet automatisch verifiëren. Verwijder een app om er opnieuw om gevraagd te worden."
     },
     "apiUrlHint": "De API endpoint URL (meestal client URL + /api)",
-    "appVersion": "App versie",
+    "appVersion": "App-versie",
     "appearance": "Uiterlijk",
     "apps": {
       "browserExtensionsDescription": "De AliasVault browserextensie stelt je in staat om bestaande inloggegevens automatisch in te vullen op elke website. Het stelt je ook in staat om nieuwe aliassen te genereren tijdens registratie, ontvangen e-mails op al je aliassen te bekijken, en je aliassen en identiteiten te bekijken.",
@@ -1212,7 +1239,7 @@
       "pageDescription": "Installeer browserextensies en mobiele apps om toegang te krijgen tot je vault vanaf al je apparaten en gebruik te maken van autofill functionaliteit.",
       "pageTitle": "Extensies & Apps"
     },
-    "autoCopyTotpOnAutofill": "2FA automatisch naar klembord kopiëren",
+    "autoCopyTotpOnAutofill": "2FA-code automatisch kopiëren",
     "autoCopyTotpOnAutofillDescription": "Automatisch de eerste 2FA-code kopiëren naar het klembord na het invullen van de inloggegevens",
     "autoLock": "Automatisch vergrendelen",
     "autoLockOptions": {
@@ -1230,13 +1257,14 @@
     },
     "autoLockTimeoutDescription": "Vergrendel de vault automatisch na inactiviteit",
     "autoLockTimeoutHelp": "De vault zal alleen vergrendelen na de opgegeven periode van inactiviteit (geen automatisch invullen of extensie geopend). De vault wordt altijd vergrendeld wanneer de browser wordt afgesloten, ongeacht deze instelling.",
-    "autofill": "Autofill & passkeys",
-    "autofillMatching": "Autofill matching",
+    "autofill": "Autofill & Passkey's",
     "autofillMatchingDefault": "URL + subdomein + naam wildcard",
     "autofillMatchingMode": "Autofill matching modus",
     "autofillMatchingModeDescription": "Bepaalt op welke manier credentials worden beschouwd als matches en worden getoond als suggestie in de autofill popup voor een bepaalde website.",
     "autofillMatchingUrlExact": "Exacte URL-domein",
     "autofillMatchingUrlSubdomain": "URL + subdomein",
+    "autofillPopupAutoOpen": "Pop-up automatisch openen",
+    "autofillPopupAutoOpenDescription": "Open de autofill-popup wanneer u op een veld klikt. Is deze optie uitgeschakeld, klik dan op het AliasVault-pictogram in het veld.",
     "autofillSettings": "Autofill-instellingen",
     "autofillSetup": {
       "alreadyConfigured": "Al geconfigureerd",
@@ -1246,8 +1274,13 @@
     "batteryOptimizationDisabled": "Achtergrond klembord wissen ingeschakeld",
     "batteryOptimizationHelpDescription": "Batterij optimalisatie van Android voorkomt dat de app op de achtergrond taken uit kan voeren. Het uitschakelen van deze batterij optimalisatie voor AliasVault zorgt ervoor dat het wissen van het klembord zo nauwkeurig mogelijk werkt.",
     "batteryOptimizationHelpTitle": "Achtergrond klembord wissen inschakelen",
-    "blockScreenshots": "Blokkeer schermafbeeldingen",
+    "blockScreenshots": "Schermopnames blokkeren",
     "blockScreenshotsDescription": "Blokkeert schermafbeeldingen en schermopnames van de app.",
+    "browserAutofill": {
+      "description": "Uitschakelen zodat alleen AliasVault suggesties voor automatisch vullen toont.",
+      "title": "{{browser}} ingebouwde autofill",
+      "turnOff": "Uitschakelen"
+    },
     "clearAllDisabledSites": "Alle uitgeschakelde sites wissen",
     "clipboardClear": "Klembord wissen",
     "clipboardClear10Seconds": "Wis na 10 seconden",
@@ -1268,8 +1301,6 @@
     "contextMenuSettings": "Contextmenu-instellingen",
     "copyTotpOnFill": "TOTP-code kopiëren bij automatisch invullen",
     "copyTotpOnFillDescription": "Wanneer je autofill gebruikt met een credential voorzien van een 2FA code, wordt de 2FA-code automatisch naar het klembord gekopieerd, zodat je deze handmatig in het volgende veld kunt plakken.",
-    "credentialAutofill": "Automatisch invullen van inloggegevens",
-    "credentialAutofillDescription": "Automatisch invullen popup weergeven wanneer gebruikersnaam/wachtwoord velden worden gedetecteerd",
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
       "exportTitle": "Exporteren naar een andere app",
@@ -1293,20 +1324,22 @@
       "aliasGenerationLanguageDescription": "Stel de standaardtaal in die wordt gebruikt bij het genereren van nieuwe identiteiten.",
       "appLanguageDescription": "Stel de taal in voor de applicatie interface.",
       "appLanguageTitle": "Taal van de applicatie",
-      "autoEmailRefreshLabel": "Automatisch e-mailinhoud verversen wanneer nieuwe berichten aankomen",
       "clipboardClearLimitationNote": "Klembord wissen in de webapp is alleen mogelijk als het tabblad actief is. Wanneer het tabblad de focus verliest, zal het klembord gewist worden wanneer het tabblad weer actief wordt.",
       "clipboardClearSecondsDescription": "Automatisch de inhoud van klembord wissen na het kopiëren van wachtwoorden of andere gevoelige gegevens.",
       "clipboardClearSecondsLabel": "Automatisch klembord wissen na kopiëren",
+      "dateFormatLabel": "Datumnotatie",
+      "dateTimeDescription": "Hoe datums en tijden in alle AliasVault apps worden weergegeven.",
+      "dateTimeTitle": "Datum en tijd",
       "defaultEmailDomainDescription": "Stel het standaard e-maildomein in dat wordt gebruikt bij het aanmaken van nieuwe inloggegevens.",
       "defaultEmailDomainDescriptionNote": "Let op: e-mails die worden ontvangen op privédomeinen zijn beveiligd met end-to-end versleuteling en uitsluitend door jou te lezen. E-mails die worden ontvangen op openbare domeinen kunnen daarentegen door iedereen worden gelezen die het ontvangende e-mailadres kent.",
       "defaultEmailDomainLabel": "Standaard e-maildomein",
       "defaultEmailDomainLearnMore": "Lees meer over het verschil",
       "emailSettingsTitle": "E-mail instellingen",
-      "pageDescription": "Configureer algemene AliasVault instellingen.",
-      "pageTitle": "Algemene instellingen",
       "privateDomainsDisabledLabel": "Geen privé e-maildomeinen geconfigureerd",
       "privateDomainsLabel": "Privé Domeinen",
-      "publicDomainsLabel": "Publieke Domeinen"
+      "publicDomainsLabel": "Publieke Domeinen",
+      "timeFormatLabel": "Tijdnotatie",
+      "timeZoneLabel": "Tijdzone"
     },
     "globalSettings": "Globale Instellingen",
     "groups": {
@@ -1315,17 +1348,18 @@
       "generators": "Generators",
       "screenPrivacy": "Scherm privacy"
     },
-    "hideAppContents": "Verberg App inhoud",
+    "hideAppContents": "App-inhoud verbergen",
     "hideAppContentsDescription": "Verbergt de inhoud van de app in de app switcher.",
-    "identityGenerator": "Identiteit generator",
+    "identityGenerator": "Identiteitgenerator",
     "identityGeneratorSettings": {
-      "ageRangeDescription": "Stel de standaard leeftijdsrange in voor het genereren van nieuwe identiteiten.",
-      "ageRangeSection": "Leeftijdsrange",
+      "ageRangeDescription": "Stel de standaard leeftijdsbereik in voor het genereren van nieuwe identiteiten.",
+      "ageRangeSection": "Leeftijdsbereik",
       "description": "Configureer de standaardtaal en geslachtsvoorkeur voor het genereren van nieuwe identiteiten.",
       "genderDescription": "Stel de geslachtsvoorkeur in voor het genereren van nieuwe identiteiten.",
       "genderOptions": {
         "female": "Vrouwelijk",
         "male": "Mannelijk",
+        "other": "Anders",
         "random": "Willekeurig"
       },
       "languageDescription": "Stel de taal in die wordt gebruikt bij het genereren van nieuwe identiteiten."
@@ -1346,6 +1380,8 @@
     },
     "keyboardShortcuts": "Sneltoetsen",
     "language": "Taal",
+    "languageAndRegion": "Taal en regio",
+    "languageAndRegionDescription": "Stel de taal van de app in en hoe datums en tijden worden weergegeven.",
     "languageSystemMessage": "Wijzig de app-taal via de app instellingen.",
     "light": "Licht",
     "lock": "Vergrendelen",
@@ -1356,7 +1392,7 @@
       "description": "Toon een melding om inloggegevens op te slaan wanneer je inlogt op een website.",
       "title": "Inloggegevens opslaan"
     },
-    "openSettings": "Open Instellingen",
+    "openSettings": "Instellingen openen",
     "openWebApp": "Web-app openen",
     "passkeySettings": "Passkey-instellingen",
     "passwordConfirm": {
@@ -1365,8 +1401,8 @@
     "passwordGenerator": "Wachtwoordgenerator",
     "passwordGeneratorSettings": {
       "configureButton": "Configureren",
-      "description": "Configureer de standaard wachtwoord generator instellingen voor nieuw aangemaakte items, inclusief de lengte van het wachtwoord, tekensets, en de wachtwoordzin.",
-      "passwordGeneratorSettingsLabel": "Standaard wachtwoord generator instellingen"
+      "description": "Configureer de standaard instellingen voor de wachtwoordgenerator voor nieuw aangemaakte items, inclusief de lengte van het wachtwoord, tekensets, en de wachtwoordzin.",
+      "passwordGeneratorSettingsLabel": "Standaard instellingen wachtwoordgenerator"
     },
     "qrScanner": {
       "mobileLogin": {
@@ -1380,7 +1416,7 @@
         "selectCode": "Tik op het getal dat wordt weergegeven op het andere apparaat",
         "successDescription": "Succesvol ingelogd op het andere apparaat."
       },
-      "scanningMessage": "Scan AliasVault QR-code",
+      "scanningMessage": "AliasVault QR-code scannen",
       "title": "QR-code scanner"
     },
     "resetAllSiteSettings": "Alle site-specifieke instellingen resetten",
@@ -1502,6 +1538,7 @@
       },
       "description": "Beheer je account en vault beveiligingsinstellingen.",
       "disable2fa": {
+        "codeHint": "Voer een code in van je authenticator-app, of een van de herstelcodes die je nog niet hebt gebruikt.",
         "confirmDisableButton": "Bevestig tweestapsverificatie uitschakelen",
         "failedToDisable2Fa": "Tweestapsverificatie uitschakelen mislukt.",
         "pageDescription": "Als je tweestapsverificatie uitschakelt, kun je inloggen en toegang krijgen tot je vault met alleen je wachtwoord.",
@@ -1552,13 +1589,13 @@
         "notEnabledWarning": "Je vault is momenteel toegankelijk met alleen je hoofdwachtwoord. We raden je aan om ook tweestapsverificatie in te schakelen om de veiligheid van je account te verbeteren."
       }
     },
-    "selectLanguage": "Selecteer taal",
     "serverConfiguration": "Serverconfiguratie",
     "serverUrl": "Server-URL",
     "serverUrlHint": "Het adres van de eigen gehoste AliasVault",
-    "serverVersion": "Server versie",
+    "serverVersion": "Server-versie",
     "sessionsAndLogs": "Sessies & logbestanden",
     "sessionsAndLogsDescription": "Zie waar je bent ingelogd en bekijk de recente aanmeldpogingen.",
+    "showAutofillFor": "Automatisch invullen tonen voor",
     "siteSpecificSettings": "Site-specifieke Instellingen",
     "storageInsights": {
       "breakdownLogosLabel": "Logo's",
@@ -1592,8 +1629,6 @@
     },
     "temporaryUntil": "tot",
     "theme": "Thema",
-    "totpAutofill": "Automatisch invullen van 2FA code",
-    "totpAutofillDescription": "Automatisch invullen popup tonen wanneer 2FA code-velden worden gedetecteerd",
     "twoColumnLayout": "Twee kolommen lay-out",
     "twoColumnLayoutDescription": "Toont de lijst en het geselecteerde item naast elkaar in liggend formaat.",
     "unlockMethod": {
@@ -1613,8 +1648,7 @@
     "useDefault": "Standaard gebruiken",
     "validation": {
       "apiUrlInvalid": "Voer een geldige API URL in",
-      "serverUrlInvalid": "Voer een geldige server-URL in",
-      "serverUrlRequired": "Server-URL is vereist"
+      "serverUrlInvalid": "Voer een geldige server-URL in"
     },
     "vaultUnlock": "Vault ontgrendelmethode",
     "vaultUnlockSettings": {
@@ -1631,7 +1665,7 @@
       "featureRequiresPasscode": "Deze functie vereist een toegangscode om te kunnen worden ingeschakeld op uw apparaat.",
       "keystoreAndroid": "Android Sleutelopslag",
       "keystoreIOS": "iOS Sleutelhanger",
-      "passwordHelp": "Voer je volledige hoofdwachtwoord opnieuw in om je vault te ontgrendelen. Dit is altijd ingeschakeld als fallback optie.",
+      "passwordHelp": "Voer het hoofdwachtwoord opnieuw in om de vault te ontgrendelen. Dit is altijd ingeschakeld als terugvaloptie.",
       "pin": "Pincode",
       "pinDescription": "Gebruik een eigen pincode om je vault sneller te ontgrendelen.",
       "pinDisabled": "Pincode is uitgeschakeld",
@@ -1689,7 +1723,7 @@
     "parameterSummary": "{{algorithm}} · {{digits}} digits · {{period}}s",
     "period": "Tijdstap",
     "saveToViewCode": "Opslaan om code te bekijken",
-    "scanQrCode": "Scan QR code",
+    "scanQrCode": "QR-code scannen",
     "secretKey": "Secret key",
     "secretKeyPlaceholder": "Voer geheime sleutel in (handmatige invoer)",
     "setup": {
@@ -1734,13 +1768,13 @@
     "versionInformation": "Versie-informatie",
     "whatsNew": "Wat is er nieuw",
     "whatsNewDescription": "Een upgrade is vereist vanwege de volgende wijzigingen:",
-    "yourVault": "Jouw vault versie:"
+    "yourVault": "Jouw vault-versie:"
   },
   "validation": {
+    "digitCount": "Voer {{min}} tot {{max}} cijfers in",
+    "invalidDate": "Voer een geldige datum ({{format}}) in",
     "passwordRequired": "Wachtwoord is vereist",
-    "required": "Dit veld is verplicht",
-    "secretKeyRequired": "Secret key is vereist",
-    "serviceNameRequired": "Servicenaam is verplicht"
+    "required": "Dit veld is verplicht"
   },
   "vault": {
     "checkingForVaultUpdates": "Controleren op vault updates",
