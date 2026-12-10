@@ -706,6 +706,10 @@
       "message": "下次打开应用时，自动填充应该会提供此凭据。",
       "title": "凭据已链接"
     },
+    "autofillVisibility": {
+      "hidden": "在自动填充中隐藏",
+      "show": "在自动填充中显示"
+    },
     "avoidAmbiguousCharacters": "避免易混淆字符（o、0 等）",
     "avoidAmbiguousChars": "避免使用歧义字符",
     "capitalization": "大写",
