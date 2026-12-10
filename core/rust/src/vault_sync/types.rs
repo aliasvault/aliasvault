@@ -21,6 +21,8 @@ pub enum SyncOperation {
     MigrationStatus,
     /// Run the local storage-model migration and push it.
     MigrateManifest,
+    /// Rebuild a stale local schema onto the current one locally (no sync to server).
+    RebuildLocalSchema,
     /// Run a status check.
     StatusCheck,
     /// Open the account's key chain with the password-derived key right after login.
@@ -219,6 +221,19 @@ pub struct MigrateManifestResult {
     pub success: bool,
     /// Whether the migrated vault reached the server; false leaves it dirty for the next sync.
     pub pushed: bool,
+    #[serde(flatten)]
+    pub failure: FailureFields,
+}
+
+/// Outcome of the local schema rebuild.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RebuildLocalSchemaResult {
+    pub success: bool,
+    /// Whether the local vault was rebuilt; false when it was already on the current schema.
+    pub rebuilt: bool,
+    /// Only the app's upgrade gate can bring this vault up to date (legacy chain, or no key chain yet).
+    pub vault_upgrade_required: bool,
     #[serde(flatten)]
     pub failure: FailureFields,
 }

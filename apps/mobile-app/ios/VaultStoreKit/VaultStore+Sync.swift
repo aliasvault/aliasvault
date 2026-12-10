@@ -52,6 +52,11 @@ extension VaultStore {
         return await sync.migrateVaultManifest(using: webApiService)
     }
 
+    /// Rebuild a stale local schema without the server (see VaultSync.rebuildStaleLocalSchema).
+    public func rebuildStaleLocalSchema(using webApiService: WebApiService) async throws {
+        try await sync.rebuildStaleLocalSchema(using: webApiService)
+    }
+
     /// Run a sharing operation of the sync engine (see VaultSync.runSharingOperation).
     public func runSharingOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> VaultSharingResult {
         return await sync.runSharingOperation(operation, params: params, using: webApiService)

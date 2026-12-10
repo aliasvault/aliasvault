@@ -23,7 +23,7 @@ import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 /** The sharing operations, which take `VaultSyncSharingParams`. */
 export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'transferEmailClaim' | 'approveMobileLogin';
 
-export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
+export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
 
 /** What a key rotation works with (the Rust `KeyRotationParams`): the password proof and the new unlock method come from the host. */
 export type VaultSyncKeyRotationParams = {

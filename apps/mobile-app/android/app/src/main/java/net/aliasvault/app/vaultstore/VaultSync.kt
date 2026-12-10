@@ -152,6 +152,23 @@ class VaultSync(
     }
 
     /**
+     * Rebuild a vault an older app version stored onto the current schema; the next sync pushes it. 
+     * Throws [AppError.VaultOutdated] when only the app's upgrade page can bring the vault up to date.
+     */
+    suspend fun rebuildStaleLocalSchema(webApiService: WebApiService) {
+        val result = run("rebuildLocalSchema", webApiService)
+        if (result.optBoolean("vaultUpgradeRequired", false)) {
+            throw AppError.VaultOutdated()
+        }
+        if (!result.optBoolean("success", false)) {
+            throw syncError(result)
+        }
+        if (result.optBoolean("rebuilt", false)) {
+            Log.i(TAG, "Rebuilt the local vault onto the current schema")
+        }
+    }
+
+    /**
      * Run a sharing operation of the engine, one of SHARING_OPERATIONS.
      */
     suspend fun runSharingOperation(operation: String, params: JSONObject, webApiService: WebApiService): VaultSharingResult {

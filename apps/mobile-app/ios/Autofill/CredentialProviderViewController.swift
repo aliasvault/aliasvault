@@ -149,11 +149,7 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
                         try vaultStore.unlockVault()
 
                         // Unlock succeeded - process the credential request
-                        if let passkeyRequest = self.quickReturnPasskeyRequest {
-                            self.handleQuickReturnPasskeyCredential(vaultStore: vaultStore, request: passkeyRequest)
-                        } else if let passwordRequest = self.quickReturnPasswordRequest {
-                            self.handleQuickReturnPasswordCredential(vaultStore: vaultStore, request: passwordRequest)
-                        }
+                        Task { await self.completeQuickReturnRequest(vaultStore: vaultStore) }
                         return
                     } catch let error as NSError {
                         print("Quick return biometric unlock failed: \(error)")
@@ -246,13 +242,7 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
                 try vaultStore.unlockVault()
 
                 // Process the credential request
-                await MainActor.run {
-                    if let passkeyRequest = self.quickReturnPasskeyRequest {
-                        self.handleQuickReturnPasskeyCredential(vaultStore: vaultStore, request: passkeyRequest)
-                    } else if let passwordRequest = self.quickReturnPasswordRequest {
-                        self.handleQuickReturnPasswordCredential(vaultStore: vaultStore, request: passwordRequest)
-                    }
-                }
+                await self.completeQuickReturnRequest(vaultStore: vaultStore)
             },
             cancelHandler: { [weak self] in
                 // User cancelled or PIN was disabled - just cancel
@@ -276,6 +266,26 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
 
         hostingController.didMove(toParent: self)
         currentHostingController = hostingController
+    }
+
+    /// Rebuild a vault an older app version stored before anything reads it, then complete the quick return request.
+    private func completeQuickReturnRequest(vaultStore: VaultStore) async {
+        do {
+            try await vaultStore.rebuildStaleLocalSchema(using: WebApiService())
+        } catch {
+            print("Quick return failed: the vault could not be brought onto the current schema: \(error)")
+            extensionContext.cancelRequest(withError: NSError(
+                domain: ASExtensionErrorDomain,
+                code: ASExtensionError.failed.rawValue,
+                userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("loading_error_message", comment: "")]
+            ))
+            return
+        }
+        if let passkeyRequest = quickReturnPasskeyRequest {
+            handleQuickReturnPasskeyCredential(vaultStore: vaultStore, request: passkeyRequest)
+        } else if let passwordRequest = quickReturnPasswordRequest {
+            handleQuickReturnPasswordCredential(vaultStore: vaultStore, request: passwordRequest)
+        }
     }
 
     private func setupView(vaultStore: VaultStore) throws {
@@ -354,6 +364,9 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
             },
             onCancel: { [weak self] in
                 self?.handleCancel()
+            },
+            onError: { [weak self] _ in
+                self?.showLoadingError()
             }
         )
 
@@ -421,20 +434,25 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
             }
         } catch {
             print("Failed to setup view: \(error)")
-            let alert = UIAlertController(
-                title: NSLocalizedString("loading_error", comment: ""),
-                message: NSLocalizedString("loading_error_message", comment: ""),
-                preferredStyle: .alert
-            )
-            alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) { [weak self] _ in
-                self?.extensionContext.cancelRequest(withError: NSError(
-                    domain: ASExtensionErrorDomain,
-                    code: ASExtensionError.failed.rawValue,
-                    userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("failed_to_load_credentials", comment: "")]
-                ))
-            })
-            present(alert, animated: true)
+            showLoadingError()
         }
+    }
+
+    /// Tell the user the vault could not be loaded and the app can fix it, then fail the request.
+    private func showLoadingError() {
+        let alert = UIAlertController(
+            title: NSLocalizedString("loading_error", comment: ""),
+            message: NSLocalizedString("loading_error_message", comment: ""),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: NSLocalizedString("ok", comment: ""), style: .default) { [weak self] _ in
+            self?.extensionContext.cancelRequest(withError: NSError(
+                domain: ASExtensionErrorDomain,
+                code: ASExtensionError.failed.rawValue,
+                userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("failed_to_load_credentials", comment: "")]
+            ))
+        })
+        present(alert, animated: true)
     }
 
     // MARK: - Passkey Support

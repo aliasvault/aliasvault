@@ -836,6 +836,13 @@ class VaultStore(
     }
 
     /**
+     * Rebuild a stale local schema without the server (see VaultSync.rebuildStaleLocalSchema).
+     */
+    suspend fun rebuildStaleLocalSchema(webApiService: net.aliasvault.app.webapi.WebApiService) {
+        sync.rebuildStaleLocalSchema(webApiService)
+    }
+
+    /**
      * Run a sharing operation of the sync engine (see VaultSync.runSharingOperation).
      */
     suspend fun runSharingOperation(

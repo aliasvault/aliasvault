@@ -108,6 +108,21 @@ internal final class VaultSync {
         return VaultMigrationResult(success: true, pushed: pushed)
     }
 
+    /// Rebuild a vault an older app version stored onto the current schema locally. 
+    /// Throws `vaultOutdated` when only the app's upgrade page can bring the vault up to date.
+    func rebuildStaleLocalSchema(using webApiService: WebApiService) async throws {
+        let result = try await run("rebuildLocalSchema", using: webApiService)
+        if result["vaultUpgradeRequired"] as? Bool == true {
+            throw AppError.vaultOutdated
+        }
+        guard result["success"] as? Bool == true else {
+            throw Self.syncError(from: result)
+        }
+        if result["rebuilt"] as? Bool == true {
+            print("[VaultSync] Rebuilt the local vault onto the current schema")
+        }
+    }
+
     /// Run a sharing operation of the engine.
     func runSharingOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> VaultSharingResult {
         guard Self.sharingOperations.contains(operation) else {
