@@ -109,7 +109,8 @@ object AutofillDatasetBuilder {
     }
 
     private fun loginsMatching(items: List<Item>, query: String?): List<Item> {
-        val logins = items.filter { it.itemType in ItemType.loginAutofill }
+        // An item hidden from autofill is never suggested.
+        val logins = items.filter { it.itemType in ItemType.loginAutofill && !it.isHiddenFromAutofill }
         return query?.let { RustItemMatcher.filterItemsByAppInfo(logins, it) }.orEmpty().filter { !it.password.isNullOrEmpty() }
     }
 

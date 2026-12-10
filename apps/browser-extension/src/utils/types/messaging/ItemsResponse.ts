@@ -9,7 +9,8 @@ export type AutofillItemSummary = ItemRef & {
     /** The logo as an image source, or null to show the type icon. */
     LogoSrc: string | null,
     TypeIcon: ItemTypeIconKey,
-    Details: string
+    Details: string,
+    IsHiddenFromAutofill?: boolean
 };
 
 export type ItemsResponse = {

@@ -34,6 +34,7 @@ export type ItemRow = {
   UpdatedAt: string;
   DeletedAt?: string | null;
   ArchivedAt?: string | null;
+  IsHiddenFromAutofill?: number;
   LastChangedAt?: string | null;
   LastUsedAt?: string | null;
 }
@@ -41,12 +42,12 @@ export type ItemRow = {
 /**
  * An active item as the folder counts need it: its key, its folder and the flags the type filters read.
  */
-export type ItemSummary = Pick<Item, 'Id' | 'ManifestId' | 'ItemType' | 'FolderId' | 'HasPasskey' | 'HasAttachment' | 'HasTotp'>;
+export type ItemSummary = Pick<Item, 'Id' | 'ManifestId' | 'ItemType' | 'FolderId' | 'HasPasskey' | 'HasAttachment' | 'HasTotp' | 'IsHiddenFromAutofill'>;
 
 /**
  * Raw summary row from database query.
  */
-export type ItemSummaryRow = Pick<ItemRow, 'Id' | 'ManifestId' | 'ItemType' | 'FolderId' | 'HasPasskey' | 'HasAttachment' | 'HasTotp'>;
+export type ItemSummaryRow = Pick<ItemRow, 'Id' | 'ManifestId' | 'ItemType' | 'FolderId' | 'HasPasskey' | 'HasAttachment' | 'HasTotp' | 'IsHiddenFromAutofill'>;
 
 /**
  * Raw tag row from database query.
@@ -92,6 +93,7 @@ export class ItemMapper {
       HasPasskey: row.HasPasskey === 1,
       HasAttachment: row.HasAttachment === 1,
       HasTotp: row.HasTotp === 1,
+      IsHiddenFromAutofill: row.IsHiddenFromAutofill === 1,
       CreatedAt: row.CreatedAt,
       UpdatedAt: row.UpdatedAt,
       LastChangedAt: row.LastChangedAt ?? undefined,
@@ -134,7 +136,8 @@ export class ItemMapper {
       FolderId: row.FolderId,
       HasPasskey: row.HasPasskey === 1,
       HasAttachment: row.HasAttachment === 1,
-      HasTotp: row.HasTotp === 1
+      HasTotp: row.HasTotp === 1,
+      IsHiddenFromAutofill: row.IsHiddenFromAutofill === 1
     }));
   }
 

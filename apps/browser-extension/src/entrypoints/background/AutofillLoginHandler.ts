@@ -113,6 +113,13 @@ async function getFillApproval(item: Item, pageUrl: string, tabId: number | unde
 }
 
 /**
+ * Whether the item may be suggested for the page. A hidden item only leaves the page's matches: search and a recent pick still reach it.
+ */
+function isSuggested(item: Item): boolean {
+  return !item.IsHiddenFromAutofill;
+}
+
+/**
  * Filter items by URL matching.
  *
  * @param items - The items to filter
@@ -225,7 +232,7 @@ export async function handleGetFilteredItems(
 
     const sqliteClient = await createVaultSqliteClient();
     const allItems = sqliteClient.items.getAll().filter(canFillLoginForm).filter((item) => !message.onlyAliases || item.ItemType === ItemTypes.Alias);
-    const filteredItems = await filterItemsByUrl(allItems, sender.pageUrl, message.pageTitle, message.matchingMode);
+    const filteredItems = await filterItemsByUrl(allItems.filter(isSuggested), sender.pageUrl, message.pageTitle, message.matchingMode);
 
     // Prioritize recently selected item for multi-step login flows (opt-in only)
     if (message.includeRecentlySelected) {
@@ -339,7 +346,7 @@ export async function handleGetItemsWithTotp(
     const itemsWithTotp = allItems.filter((item: Item) => item.HasTotp === true);
 
     // Then filter by URL matching using shared logic
-    const filteredItems = await filterItemsByUrl(itemsWithTotp, sender.pageUrl, message.pageTitle, message.matchingMode);
+    const filteredItems = await filterItemsByUrl(itemsWithTotp.filter(isSuggested), sender.pageUrl, message.pageTitle, message.matchingMode);
 
     // Prioritize recently selected item for multi-step login flows
     const rootDomain = await extractRootDomainFromUrl(sender.pageUrl);

@@ -13,6 +13,7 @@ public struct Item: Codable, Hashable, Equatable {
     public let hasPasskey: Bool
     public let hasAttachment: Bool
     public let hasTotp: Bool
+    public let isHiddenFromAutofill: Bool
     public let createdAt: Date
     public let updatedAt: Date
 
@@ -28,6 +29,7 @@ public struct Item: Codable, Hashable, Equatable {
         hasPasskey: Bool,
         hasAttachment: Bool,
         hasTotp: Bool,
+        isHiddenFromAutofill: Bool = false,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -42,6 +44,7 @@ public struct Item: Codable, Hashable, Equatable {
         self.hasPasskey = hasPasskey
         self.hasAttachment = hasAttachment
         self.hasTotp = hasTotp
+        self.isHiddenFromAutofill = isHiddenFromAutofill
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

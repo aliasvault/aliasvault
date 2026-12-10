@@ -208,6 +208,7 @@ extension VaultStore {
             hasPasskey: row.hasPasskey,
             hasAttachment: row.hasAttachment,
             hasTotp: row.hasTotp,
+            isHiddenFromAutofill: row.isHiddenFromAutofill,
             createdAt: date(row.createdAtMs),
             updatedAt: date(row.updatedAtMs)
         )

@@ -108,7 +108,7 @@ export async function handleGetIdentityItems(sender: FrameSender): Promise<Items
 
   try {
     const identities = sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.Identity), CredentialSortOrder.RecentlyUsedFirst);
-    const items = identities.map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item) }));
+    const items = identities.map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item), IsHiddenFromAutofill: item.IsHiddenFromAutofill }));
     return { success: true, items };
   } catch (error) {
     logFailure('Error getting identity items', error);
@@ -117,7 +117,7 @@ export async function handleGetIdentityItems(sender: FrameSender): Promise<Items
 }
 
 /**
- * Whether the vault holds an identity; false while it is locked.
+ * Whether the vault holds an identity that is not hidden from autofill; false while it is locked.
  */
 export async function handleHasIdentityItems(sender: FrameSender): Promise<boolean> {
   if (!secureFrameUrl(sender.frameUrl) || !await handleGetEncryptionKey()) {
@@ -125,7 +125,7 @@ export async function handleHasIdentityItems(sender: FrameSender): Promise<boole
   }
 
   try {
-    return (await createVaultSqliteClient()).items.getAllSummaries().some((item) => item.ItemType === ItemTypes.Identity);
+    return (await createVaultSqliteClient()).items.getAllSummaries().some((item) => item.ItemType === ItemTypes.Identity && !item.IsHiddenFromAutofill);
   } catch (error) {
     logFailure('Error checking for identity items', error);
     return false;
