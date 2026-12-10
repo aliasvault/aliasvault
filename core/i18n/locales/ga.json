@@ -706,6 +706,10 @@
       "message": "Ba chóir go dtairgfeadh an líonadh uathoibríoch an dintiúir seo an chéad uair eile a osclóidh tú an aip.",
       "title": "Dintiúir nasctha"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Seachain carachtair débhríoch (o, 0, srl.)",
     "avoidAmbiguousChars": "Seachain Carachtair Débhríocha",
     "capitalization": "Caipitliú",
