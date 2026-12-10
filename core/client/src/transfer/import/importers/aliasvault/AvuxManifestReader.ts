@@ -39,6 +39,7 @@ function parseAvuxItem(obj: JsonObject): AvuxItem {
     folderId: readString(obj, 'folderId'),
     logoId: readString(obj, 'logoId'),
     archivedAt: readString(obj, 'archivedAt'),
+    isHiddenFromAutofill: readBoolean(obj, 'isHiddenFromAutofill') ?? false,
     fieldValues: readObjectArray(obj, 'fieldValues', parseAvuxFieldValue) ?? [],
     fieldHistories: readObjectArray(obj, 'fieldHistories', parseAvuxFieldHistory) ?? [],
     attachments: readObjectArray(obj, 'attachments', parseAvuxAttachment) ?? [],

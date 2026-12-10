@@ -80,6 +80,7 @@ export class AvuxExportService {
       folderId: item.FolderId,
       logoId: item.Logo && !item.Logo.IsDeleted ? item.Logo.Id : null,
       archivedAt: item.ArchivedAt ? item.ArchivedAt.toISOString() : null,
+      isHiddenFromAutofill: item.IsHiddenFromAutofill,
       fieldValues: item.FieldValues.filter(fv => !fv.IsDeleted).map(AvuxExportService.mapFieldValueToAvux),
       fieldHistories: item.FieldHistories.filter(fh => !fh.IsDeleted).map(AvuxExportService.mapFieldHistoryToAvux),
       attachments: item.Attachments.filter(a => !a.IsDeleted).map(AvuxExportService.mapAttachmentToAvux),

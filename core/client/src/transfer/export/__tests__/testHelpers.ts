@@ -32,6 +32,7 @@ export function createTestItem(name: string, itemType: ItemType, fields: Record<
     FolderId: null,
     Logo: null,
     ArchivedAt: null,
+    IsHiddenFromAutofill: false,
     CreatedAt: now,
     UpdatedAt: now,
     IsDeleted: false,

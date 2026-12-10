@@ -84,8 +84,8 @@ export class ImportExportRepository extends BaseRepository {
   public *getExportData(): DbOp<VaultExportData> {
     const manifestId = yield* this.exportManifestId();
 
-    const itemRows = yield* this.query<{ Id: string; ManifestId: string; Name: string | null; ItemType: string; FolderId: string | null; LogoId: string | null; ArchivedAt: string | null; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT Id, ManifestId, Name, ItemType, FolderId, LogoId, ArchivedAt, CreatedAt, UpdatedAt FROM Items WHERE IsDeleted = 0 AND DeletedAt IS NULL AND ManifestId = ? ORDER BY CreatedAt',
+    const itemRows = yield* this.query<{ Id: string; ManifestId: string; Name: string | null; ItemType: string; FolderId: string | null; LogoId: string | null; ArchivedAt: string | null; IsHiddenFromAutofill: number; CreatedAt: string; UpdatedAt: string }>(
+      'SELECT Id, ManifestId, Name, ItemType, FolderId, LogoId, ArchivedAt, IsHiddenFromAutofill, CreatedAt, UpdatedAt FROM Items WHERE IsDeleted = 0 AND DeletedAt IS NULL AND ManifestId = ? ORDER BY CreatedAt',
       [manifestId]
     );
 
@@ -219,6 +219,7 @@ export class ImportExportRepository extends BaseRepository {
         FolderId: row.FolderId,
         Logo: row.LogoId ? logosById.get(row.LogoId) ?? null : null,
         ArchivedAt: row.ArchivedAt ? fromStandardFormat(row.ArchivedAt) : null,
+        IsHiddenFromAutofill: row.IsHiddenFromAutofill === 1,
         CreatedAt: fromStandardFormat(row.CreatedAt),
         UpdatedAt: fromStandardFormat(row.UpdatedAt),
         IsDeleted: false,
@@ -355,8 +356,8 @@ export class ImportExportRepository extends BaseRepository {
     const manifestId = yield* this.writeManifestId();
 
     yield* this.execute(
-      'INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, ArchivedAt, CreatedAt, UpdatedAt, IsDeleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)',
-      [item.Id, item.Name, item.ItemType, logoId, item.FolderId, manifestId, item.ArchivedAt ? toStandardFormat(item.ArchivedAt) : null, toStandardFormat(item.CreatedAt), toStandardFormat(item.UpdatedAt)]
+      'INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, ArchivedAt, IsHiddenFromAutofill, CreatedAt, UpdatedAt, IsDeleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)',
+      [item.Id, item.Name, item.ItemType, logoId, item.FolderId, manifestId, item.ArchivedAt ? toStandardFormat(item.ArchivedAt) : null, item.IsHiddenFromAutofill ? 1 : 0, toStandardFormat(item.CreatedAt), toStandardFormat(item.UpdatedAt)]
     );
 
     // Custom field definitions come before the values and history that reference them.

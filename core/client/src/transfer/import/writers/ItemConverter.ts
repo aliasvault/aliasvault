@@ -50,6 +50,7 @@ export function convertToItem(credential: ImportedCredential, folderPathToId: Ma
     FolderId: folderPathToId && !isBlank(credential.FolderPath) ? folderPathToId.get(credential.FolderPath) ?? null : null,
     Logo: null,
     ArchivedAt: null,
+    IsHiddenFromAutofill: false,
     ...row,
     FieldValues: [],
     FieldHistories: [],
