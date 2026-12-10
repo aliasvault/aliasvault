@@ -61,6 +61,11 @@ public class Item : ManifestScopedEntity
     public DateTime? ArchivedAt { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the item is left out of client-side (native) autofill suggestions, but stays visible in the item list and search.
+    /// </summary>
+    public bool IsHiddenFromAutofill { get; set; }
+
+    /// <summary>
     /// Gets or sets the folder ID foreign key.
     /// </summary>
     public Guid? FolderId { get; set; }

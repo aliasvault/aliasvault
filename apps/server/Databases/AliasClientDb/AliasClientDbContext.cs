@@ -277,6 +277,7 @@ public class AliasClientDbContext : DbContext
          */
         modelBuilder.Entity<FieldValue>().Property(fv => fv.IsDisabled).HasDefaultValue(false);
         modelBuilder.Entity<FieldValue>().Property(fv => fv.ValueIndex).HasDefaultValue(0);
+        modelBuilder.Entity<Item>().Property(i => i.IsHiddenFromAutofill).HasDefaultValue(false);
 
         // Configure indexes for FieldValue
         modelBuilder.Entity<FieldValue>()
