@@ -11,6 +11,7 @@ import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation'
 import { getItemTypeInfo, isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
+import { isNotesFieldShownByDefault } from '@aliasvault/client/items/NotesField';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -159,6 +160,7 @@ const ItemAddEdit: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
+  const [notesShownByDefault, setNotesShownByDefault] = useState(false);
   const [identityEmails, setIdentityEmails] = useState<string[]>([]);
   const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -298,6 +300,9 @@ const ItemAddEdit: React.FC = () => {
     manuallyAddedFields.forEach(key => keys.add(key));
     // Add fields that were initially visible (had values)
     initiallyVisibleFields.forEach(key => keys.add(key));
+    if (notesShownByDefault) {
+      keys.add(FieldKey.NotesContent);
+    }
     // Add fields with current values
     Object.keys(fieldValues).forEach(key => {
       const value = fieldValues[key];
@@ -306,7 +311,7 @@ const ItemAddEdit: React.FC = () => {
       }
     });
     return keys;
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, fieldValues]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, notesShownByDefault, fieldValues]);
 
   /**
    * Check if a field should be shown for the current item type.
@@ -329,12 +334,15 @@ const ItemAddEdit: React.FC = () => {
     if (initiallyVisibleFields.has(field.FieldKey)) {
       return true;
     }
+    if (field.FieldKey === FieldKey.NotesContent && notesShownByDefault) {
+      return true;
+    }
     const systemField = applicableSystemFields.find(f => f.FieldKey === field.FieldKey);
     if (!systemField) {
       return true; // Custom fields are always shown
     }
     return isFieldShownByDefault(systemField, item.ItemType);
-  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, loginIdentifiers]);
+  }, [item, applicableSystemFields, manuallyAddedFields, initiallyVisibleFields, notesShownByDefault, loginIdentifiers]);
 
   /**
    * Primary fields (like URL) that should be shown in the name block.
@@ -382,6 +390,7 @@ const ItemAddEdit: React.FC = () => {
         };
 
         setItem(newItem);
+        setNotesShownByDefault(isNotesFieldShownByDefault(effectiveType, false, false));
 
         /*
          * Initialize email field mode based on item type
@@ -540,6 +549,7 @@ const ItemAddEdit: React.FC = () => {
         if (itemAttachments.length > 0) {
           setShowAttachments(true);
         }
+        setNotesShownByDefault(isNotesFieldShownByDefault(result.ItemType, existingCustomFields.length > 0, itemAttachments.length > 0));
 
         // Restore any unsaved draft for this item that was persisted when the popup closed mid-edit.
         const skipFormRestore = await LocalPreferencesService.getSkipFormRestore();
@@ -1090,6 +1100,7 @@ const ItemAddEdit: React.FC = () => {
       };
       setManuallyAddedFields(prev => new Set([...[...prev].filter(applies), ...switched.restored]));
       setInitiallyVisibleFields(prev => new Set([...prev].filter(applies)));
+      setNotesShownByDefault(isNotesFieldShownByDefault(newType, customFields.length > 0, attachments.some(a => !a.IsDeleted)));
       setLoginIdentifiers(initialLoginIdentifiers((nextValues[FieldKey.LoginUsername] as string) ?? '', (nextValues[FieldKey.LoginEmail] as string) ?? ''));
     }
 
@@ -1123,7 +1134,7 @@ const ItemAddEdit: React.FC = () => {
     });
 
     setShowTypeDropdown(false);
-  }, [item, isEditMode, fieldValues, typeSwitchStash]);
+  }, [item, isEditMode, fieldValues, typeSwitchStash, customFields.length, attachments]);
 
   /**
    * Remove notes section - clears value and removes from manually added fields.
@@ -1138,6 +1149,12 @@ const ItemAddEdit: React.FC = () => {
       newSet.delete('notes.content');
       return newSet;
     });
+    setInitiallyVisibleFields(prev => {
+      const newSet = new Set(prev);
+      newSet.delete('notes.content');
+      return newSet;
+    });
+    setNotesShownByDefault(false);
   }, []);
 
   /**
@@ -1614,16 +1631,14 @@ const ItemAddEdit: React.FC = () => {
         <FormSection
           title={t('common.notes')}
           actions={
-            !shouldShowField(notesField) ? (
-              <button
-                type="button"
-                onClick={handleRemoveNotesSection}
-                className="p-1.5 text-gray-400 hover:text-red-500 focus:outline-none"
-                title={t('common.delete')}
-              >
-                <Icon name="x" className='w-4 h-4' />
-              </button>
-            ) : undefined
+            <button
+              type="button"
+              onClick={handleRemoveNotesSection}
+              className="p-1.5 text-gray-400 hover:text-red-500 focus:outline-none"
+              title={t('common.delete')}
+            >
+              <Icon name="x" className='w-4 h-4' />
+            </button>
           }
         >
           {renderFieldInput(
