@@ -1235,7 +1235,7 @@
       "pageDescription": "Suiteáil síntí brabhsálaí agus aipeanna soghluaiste chun rochtain a fháil ar do chruinneachán ó do ghléasanna go léir agus dintiúir a líonadh go huathoibríoch ar shuíomhanna gréasáin.",
       "pageTitle": "Síneadh & Aipeanna"
     },
-    "autoCopyTotpOnAutofill": "Uathchóipeáil 2FA chuig an ngearrthaisce",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Cóipeáil an chéad chód 2FA go huathoibríoch chuig an ngearrthaisce tar éis na dintiúir a líonadh go huathoibríoch",
     "autoLock": "Am Teorann Uathghlasála",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Glasáil an cruinneachán go huathoibríoch tar éis tréimhse neamhghníomhaíochta",
     "autoLockTimeoutHelp": "Ní ghlasálfar an cruinneachán ach amháin tar éis na tréimhse neamhghníomhaíochta sonraithe (gan úsáid uathlíonta ná fuinneog aníos síneadh oscailte). Glasálfar an cruinneachán i gcónaí nuair a dhúnfar an brabhsálaí, beag beann ar an socrú seo.",
     "autofill": "Líonadh Uathoibríoch & Eochracha Pas",
-    "autofillMatching": "Meaitseáil Uathlíonta",
     "autofillMatchingDefault": "URL + fo-fhearann ​​+ ainm cartán fiáin",
     "autofillMatchingMode": "Mód meaitseála uathlíonta",
     "autofillMatchingModeDescription": "Cinneann sé cé na dintiúir a mheastar a bheith ina gcomhoiriúnacht agus a thaispeántar mar mholtaí sa bhfuinneog aníos uathlíonta do shuíomh Gréasáin ar leith.",
     "autofillMatchingUrlExact": "Fearann ​​URL cruinn amháin",
     "autofillMatchingUrlSubdomain": "URL + fo-fhearann",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Socruithe Autofill",
     "autofillSetup": {
       "alreadyConfigured": "Tá sé cumraithe agam cheana féin",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Cumasaigh Glanadh an Ghearrthaisce Cúlra",
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
-    "cardAutofill": "Uathlíonadh cártaí",
-    "cardAutofillDescription": "Taispeáin an fhuinneog aníos um líonadh uathoibríoch nuair a bhraitheann tú réimsí cártaí",
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
     "clipboardClear10Seconds": "Glan tar éis 10 soicind",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Socruithe Roghchláir Comhthéacs",
     "copyTotpOnFill": "Cóipeáil cód TOTP ar uathlíonadh",
     "copyTotpOnFillDescription": "Nuair a líonann tú dintiúir go huathoibríoch le 2FA, cóipeáiltear a chód TOTP go huathoibríoch chuig an ghearrthaisce ionas gur féidir leat é a ghreamú sa chéad réimse eile.",
-    "credentialAutofill": "Uathlíonadh creidiúnaithe",
-    "credentialAutofillDescription": "Taispeáin aníos aníos uathoibríoch nuair a aimsítear réimsí ainm úsáideora/focal faire",
     "credentialExchange": {
       "description": "Aistrigh do phasfhocail, eochracha pas agus cóid 2FA go díreach ó AliasVault chuig bainisteoir pasfhocal eile ar an ngléas seo.",
       "exportTitle": "Easpórtáil chuig aip eile",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Folaigh Ábhar an Aip",
     "hideAppContentsDescription": "Folaíonn sé ábhar an aip sa roghnóir aipeanna.",
-    "identityAutofill": "Uathlíonadh céannachta",
-    "identityAutofillDescription": "Taispeáin an aníos líonta uathoibríoch nuair a bhraitear réimsí ainm agus seolta",
     "identityGenerator": "Gineadóir Céannachta",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Socraigh an raon aoise chun céannachtaí nua a ghiniúint.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Leagan an fhreastalaí",
     "sessionsAndLogs": "Seisiúin & Logaí",
     "sessionsAndLogsDescription": "Féach cá bhfuil tú logáilte isteach agus déan athbhreithniú ar iarrachtaí logála isteach le déanaí.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Socruithe Sonracha don Suíomh",
     "storageInsights": {
       "breakdownLogosLabel": "Lógónna",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "go dtí",
     "theme": "Téama",
-    "totpAutofill": "Cód 2FA go huathoibríoch",
-    "totpAutofillDescription": "Taispeáin aníos aníos uathoibríoch nuair a aimsítear réimsí cód 2FA",
     "twoColumnLayout": "Leagan amach dhá cholún",
     "twoColumnLayoutDescription": "Taispeánann sé an liosta agus an mhír roghnaithe taobh le taobh i mód tírdhreacha.",
     "unlockMethod": {
