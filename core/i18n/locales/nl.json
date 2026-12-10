@@ -1277,9 +1277,9 @@
     "blockScreenshots": "Schermopnames blokkeren",
     "blockScreenshotsDescription": "Blokkeert schermafbeeldingen en schermopnames van de app.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Uitschakelen zodat alleen AliasVault suggesties voor automatisch vullen toont.",
+      "title": "{{browser}} ingebouwde autofill",
+      "turnOff": "Uitschakelen"
     },
     "clearAllDisabledSites": "Alle uitgeschakelde sites wissen",
     "clipboardClear": "Klembord wissen",
