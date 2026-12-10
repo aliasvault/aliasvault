@@ -323,9 +323,9 @@ export default function ItemDetailsScreen() : React.ReactNode {
             </ThemedText>
             {renderUrls()}
             {item.IsHiddenFromAutofill && (
-              <View style={styles.isHiddenFromAutofill} testID="item-autofill-hidden">
+              <View style={styles.hiddenFromAutofill} testID="item-autofill-hidden">
                 <UiIcon name="eye-off" size={13} color={colors.textMuted} />
-                <ThemedText style={[styles.isHiddenFromAutofillText, { color: colors.textMuted }]}>{t('items.hiddenFromAutofill')}</ThemedText>
+                <ThemedText style={[styles.hiddenFromAutofillText, { color: colors.textMuted }]}>{t('items.autofillVisibility.hidden')}</ThemedText>
               </View>
             )}
           </View>
@@ -343,13 +343,13 @@ export default function ItemDetailsScreen() : React.ReactNode {
 }
 
 const styles = StyleSheet.create({
-  isHiddenFromAutofill: {
+  hiddenFromAutofill: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 4,
     marginTop: 4,
   },
-  isHiddenFromAutofillText: {
+  hiddenFromAutofillText: {
     fontSize: 12,
   },
   header: {

@@ -9,6 +9,7 @@
  * 1. Login form inside a modal dialog (top layer)
  * 2. Input components that stop focusin from bubbling to the document
  * 3. Popup on field focus turned off: focus only shows the icon, which opens the popup
+ * 4. An item hidden from autofill: not suggested, found by search, still hidden after a sync
  */
 import type { Page } from '@playwright/test';
 
@@ -30,12 +31,14 @@ async function pickCredential(page: Page): Promise<void> {
 
 test.describe.serial('63. Autofill Popup', () => {
   let client: TestClient;
+  let account: { apiUrl: string; username: string; password: string };
 
   test.afterAll(async () => {
     await client?.cleanup();
   });
 
   test('63.1 should login and create a credential for the test domain', async ({ testUser, apiUrl }) => {
+    account = { apiUrl, username: testUser.username, password: testUser.password };
     client = await TestClient.create();
     await client.login(apiUrl, testUser.username, testUser.password);
 
@@ -118,6 +121,39 @@ test.describe.serial('63. Autofill Popup', () => {
     await testPage.screenshot({ path: 'tests/screenshots/63.4-popup-from-icon-only.png' });
     await testPage.close();
     await setPopupOnFocus(client, true);
+  });
+
+  test('63.5 should leave an item hidden from autofill out of the suggestions, find it by searching, and keep it hidden after a sync', async () => {
+    await client.goToVault().then((c) => c.clickCredential(CREDENTIAL_NAME)).then((c) => c.openEditForm());
+    await client.popup.locator('#item-advanced-options').click();
+    await client.popup.locator('#item-show-in-autofill').click();
+    await client.saveCredential();
+    await expect(client.popup.locator('#item-autofill-hidden')).toBeVisible();
+    await client.waitForServerSync();
+
+    // 63.4 just filled this login, and a pick made in the last minute is offered again on purpose (multi-step logins).
+    await client.popup.evaluate(() => chrome.storage.session.remove('aliasvault_recently_selected_item'));
+
+    const testPage = await openTestPage(client.context, PAGE_URL);
+    const usernameInput = testPage.locator('input#username');
+    await usernameInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).not.toContain(CREDENTIAL_NAME);
+
+    await testPage.locator('aliasvault-ui #aliasvault-search-input').fill('Example');
+    await expect.poll(() => waitForAutofillPopupCredentials(testPage)).toContain(CREDENTIAL_NAME);
+    await pickCredential(testPage);
+    await expect(usernameInput).toHaveValue(CREDENTIAL_USERNAME);
+    await testPage.close();
+
+    // A fresh login reads the item back from the server, so the setting must have survived the round trip.
+    const secondClient = await TestClient.create();
+    try {
+      await secondClient.login(account.apiUrl, account.username, account.password);
+      await secondClient.goToVault().then((c) => c.clickCredential(CREDENTIAL_NAME));
+      await expect(secondClient.popup.locator('#item-autofill-hidden')).toBeVisible();
+    } finally {
+      await secondClient.cleanup();
+    }
   });
 });
 

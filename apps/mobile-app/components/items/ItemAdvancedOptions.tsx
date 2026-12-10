@@ -101,12 +101,12 @@ export const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHidd
                   </RobustPressable>
                 </View>
                 <View style={styles.option}>
-                  <ThemedText style={styles.label}>{t('items.addEdit.showInAutofill')}</ThemedText>
+                  <ThemedText style={styles.label}>{t('items.autofillVisibility.show')}</ThemedText>
                   <Switch
                     value={!isHiddenFromAutofill}
                     onValueChange={(shown) => onHiddenFromAutofillChange(!shown)}
                     trackColor={{ false: colors.accentBorder, true: colors.primary }}
-                    accessibilityLabel={t('items.addEdit.showInAutofill')}
+                    accessibilityLabel={t('items.autofillVisibility.show')}
                     testID="item-show-in-autofill"
                   />
                 </View>

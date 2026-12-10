@@ -76,8 +76,8 @@ const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHiddenFromA
             aria-label={t('settings.advancedOptions')}
             className="absolute right-0 top-full mt-2 w-56 p-3 flex items-center justify-between gap-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 z-20"
           >
-            <span className="min-w-0 text-sm font-medium text-gray-900 dark:text-white">{t('items.addEdit.showInAutofill')}</span>
-            <ToggleSwitch id="item-show-in-autofill" label={t('items.addEdit.showInAutofill')} checked={!isHiddenFromAutofill} onChange={() => onHiddenFromAutofillChange(!isHiddenFromAutofill)} />
+            <span className="min-w-0 text-sm font-medium text-gray-900 dark:text-white">{t('items.autofillVisibility.show')}</span>
+            <ToggleSwitch id="item-show-in-autofill" label={t('items.autofillVisibility.show')} checked={!isHiddenFromAutofill} onChange={() => onHiddenFromAutofillChange(!isHiddenFromAutofill)} />
           </div>
         </>
       )}
