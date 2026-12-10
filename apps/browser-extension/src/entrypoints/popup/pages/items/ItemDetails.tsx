@@ -1,5 +1,6 @@
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
+import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
 import { FieldCategories, FieldKey, FieldTypes, ItemTypes, getFieldValue, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import { groupFieldsByCategory, groupFilledCustomFieldsBySection } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -16,6 +17,7 @@ import {
   FieldBlock,
   PasskeyBlock
 } from '@/entrypoints/popup/components/Items/Details';
+import WifiQrCodeModal from '@/entrypoints/popup/components/Items/Details/WifiQrCodeModal';
 import ItemIcon from '@/entrypoints/popup/components/Items/ItemIcon';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
@@ -41,6 +43,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
   const navigate = useNavigate();
   const dbContext = useDb();
   const [item, setItem] = useState<Item | null>(null);
+  const [showWifiQrCode, setShowWifiQrCode] = useState(false);
   const { setIsInitialLoading } = useLoading();
   const { setHeaderButtons } = useHeaderButtons();
   const refreshVault = useVaultRefresh();
@@ -136,6 +139,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
   const customFieldSections = groupFilledCustomFieldsBySection(itemWithoutUrls);
   const showPasskeys = itemTypeSupportsPasskeys(item.ItemType) && !!item.HasPasskey;
   const email = getFieldValue(item, FieldKey.LoginEmail);
+  const wifiQrCodeText = getWifiQrCodeText(item);
 
   return (
     <div className="space-y-4">
@@ -221,9 +225,17 @@ const ItemDetails: React.FC = (): React.ReactElement => {
             const withPasskeys = section.category === FieldCategories.Login && showPasskeys;
             return (fields.length > 0 || withPasskeys) && (
               <div key={section.category} className="space-y-2">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                  {t(section.titleKey)}
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                    {t(section.titleKey)}
+                  </h2>
+                  {section.category === FieldCategories.Wifi && wifiQrCodeText && (
+                    <button type="button" id="show-wifi-qr-code" onClick={() => setShowWifiQrCode(true)} className="inline-flex items-center gap-1.5 px-2.5 py-1 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                      <Icon name="qrcode" className="w-4 h-4" />
+                      <span>{t('common.qrCode')}</span>
+                    </button>
+                  )}
+                </div>
                 {fields.map((field) => (
                   <FieldBlock key={field.FieldKey} field={field} itemId={item.Id} manifestId={item.ManifestId} />
                 ))}
@@ -256,6 +268,10 @@ const ItemDetails: React.FC = (): React.ReactElement => {
             </div>
           ))}
         </>
+      )}
+
+      {wifiQrCodeText && (
+        <WifiQrCodeModal isOpen={showWifiQrCode} networkName={getFieldValue(item, FieldKey.WifiSsid) ?? ''} qrCodeText={wifiQrCodeText} onClose={() => setShowWifiQrCode(false)} />
       )}
 
       {/* Attachments - shown at bottom */}

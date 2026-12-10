@@ -1,17 +1,20 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
+import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
 import type { Item, ItemField, Passkey } from '@aliasvault/models/vault';
-import { FieldCategories, groupFieldsByCategory } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, getFieldValue, groupFieldsByCategory } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
 import FieldBlock from '@/components/items/details/FieldBlock';
+import { WifiQrCodeModal } from '@/components/items/details/WifiQrCodeModal';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 
 type FieldSectionDetailsProps = {
@@ -34,6 +37,7 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
   const colors = useColors();
   const dbContext = useDb();
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
+  const [showWifiQrCode, setShowWifiQrCode] = useState(false);
 
   useEffect(() => {
     const sqliteClient = dbContext?.sqliteClient;
@@ -57,6 +61,7 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
   }, [item, dbContext?.sqliteClient]);
 
   const groupedFields = groupFieldsByCategory(item);
+  const wifiQrCodeText = getWifiQrCodeText(item);
 
   const passkeyStyles = StyleSheet.create({
     container: {
@@ -109,7 +114,18 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
 
     return (
       <ThemedView key={section.category} style={styles.section}>
-        <ThemedText type="subtitle">{t(section.titleKey)}</ThemedText>
+        <View style={styles.header}>
+          <ThemedText type="subtitle">{t(section.titleKey)}</ThemedText>
+          {section.category === FieldCategories.Wifi && wifiQrCodeText && (
+            <TouchableOpacity testID="show-wifi-qr-code" onPress={() => setShowWifiQrCode(true)} style={[styles.qrCodeButton, { backgroundColor: colors.accentBackground }]}>
+              <UiIcon name="qrcode" size={16} color={colors.textMuted} />
+              <ThemedText style={[styles.qrCodeButtonText, { color: colors.textMuted }]}>{t('common.qrCode')}</ThemedText>
+            </TouchableOpacity>
+          )}
+        </View>
+        {section.category === FieldCategories.Wifi && wifiQrCodeText && (
+          <WifiQrCodeModal isOpen={showWifiQrCode} networkName={getFieldValue(item, FieldKey.WifiSsid) ?? ''} qrCodeText={wifiQrCodeText} onClose={() => setShowWifiQrCode(false)} />
+        )}
         {fields.map(field => <FieldBlock key={field.FieldKey} field={field} item={item} />)}
         {sectionPasskeys.map(passkey => (
           <View key={passkey.Id} style={passkeyStyles.container}>
@@ -134,6 +150,23 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
 };
 
 const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  qrCodeButton: {
+    alignItems: 'center',
+    borderRadius: 8,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  qrCodeButtonText: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
   section: {
     gap: 8,
     paddingTop: 16,

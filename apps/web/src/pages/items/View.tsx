@@ -1,6 +1,7 @@
 import { FIELD_SECTIONS, type FieldSection } from '@aliasvault/client/items/FieldSections';
 import { isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
+import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
 import { FieldCategories, FieldKey, ItemTypes, TRASH_RETENTION_DEFAULT_DAYS, getFieldValue, type Attachment, type Item, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ import FieldBlock from '@/components/items/FieldBlock';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import ItemIcon from '@/components/items/ItemIcon';
 import { ItemTypePill } from '@/components/items/ItemTypeSelector';
+import WifiQrCodeModal from '@/components/items/WifiQrCodeModal';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
@@ -88,6 +90,7 @@ const ItemView: React.FC = () => {
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showWifiQrCode, setShowWifiQrCode] = useState(false);
 
   /**
    * Load the item and everything shown with it.
@@ -174,6 +177,7 @@ const ItemView: React.FC = () => {
   const firstName = aliasFields.find(f => f.FieldKey === FieldKey.AliasFirstName)?.Value ?? '';
   const lastName = aliasFields.find(f => f.FieldKey === FieldKey.AliasLastName)?.Value ?? '';
   const passkey = passkeys[0];
+  const wifiQrCodeText = getWifiQrCodeText(item);
 
   /**
    * A field section with values: login and alias are laid out by hand, other sections show their fields in the grid.
@@ -230,6 +234,21 @@ const ItemView: React.FC = () => {
               </div>
             </form>
           </Section>
+        );
+      case FieldCategories.Wifi:
+        return fields.length > 0 && (
+          <Card key={section.category} variant="section">
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <SectionTitle className="">{t(section.titleKey)}</SectionTitle>
+              {wifiQrCodeText && (
+                <button type="button" id="show-wifi-qr-code" onClick={() => setShowWifiQrCode(true)} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                  <Icon name="qrcode" className="w-4 h-4" />
+                  <span>{t('common.qrCode')}</span>
+                </button>
+              )}
+            </div>
+            <FieldGrid fields={fields} item={item} fullWidth={(f): boolean => inSideColumn || shouldBeFullWidth(f, fields)} />
+          </Card>
         );
       default:
         return fields.length > 0 && (
@@ -323,6 +342,10 @@ const ItemView: React.FC = () => {
           </div>
         </div>
       </PageContent>
+
+      {showWifiQrCode && wifiQrCodeText && (
+        <WifiQrCodeModal networkName={getFieldValue(item, FieldKey.WifiSsid) ?? ''} qrCodeText={wifiQrCodeText} onClose={() => setShowWifiQrCode(false)} />
+      )}
 
       <FormModal
         isOpen={showDeleteModal}
