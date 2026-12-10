@@ -706,6 +706,10 @@
       "message": "Autocompletar ahora debería ofrecer esta credencial la próxima vez que abras la aplicación.",
       "title": "Credencial vinculada"
     },
+    "autofillVisibility": {
+      "hidden": "Oculto en el autocompletado",
+      "show": "Mostrar en autocompletado"
+    },
     "avoidAmbiguousCharacters": "Evita caracteres ambiguos (o, 0, etc.)",
     "avoidAmbiguousChars": "Evitar caracteres ambiguos",
     "capitalization": "Uso de mayúsculas",
@@ -1235,7 +1239,7 @@
       "pageDescription": "Instala las extensiones del navegador y las aplicaciones móviles para acceder a tu bóveda desde todos tus dispositivos y rellena automáticamente las credenciales en los sitios web.",
       "pageTitle": "Extensiones y aplicaciones"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Copiar automáticamente el código 2FA",
     "autoCopyTotpOnAutofillDescription": "Copiar automáticamente el primer código 2FA al portapapeles después de rellenar automáticamente las credenciales",
     "autoLock": "Tiempo de bloqueo automático",
     "autoLockOptions": {
@@ -1259,8 +1263,8 @@
     "autofillMatchingModeDescription": "Determina qué credenciales se consideran coincidentes y se muestran como sugerencias en el popup de autorrelleno de un sitio web determinado.",
     "autofillMatchingUrlExact": "Solo URL exacta",
     "autofillMatchingUrlSubdomain": "URL + subdominio",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Abrir ventana emergente automáticamente",
+    "autofillPopupAutoOpenDescription": "Abrir la ventana emergente de autocompletado cuando haga clic en un campo. Cuando está desactivado, haga clic en el icono de AliasVault en su lugar.",
     "autofillSettings": "Ajustes de autocompletado",
     "autofillSetup": {
       "alreadyConfigured": "Ya lo he configurado",
@@ -1586,7 +1590,7 @@
     "serverVersion": "Versión del servidor",
     "sessionsAndLogs": "Sesiones y registros",
     "sessionsAndLogsDescription": "Comprueba en qué dispositivos has iniciado sesión y revisa los intentos de inicio de sesión recientes.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Mostrar autocompletado para",
     "siteSpecificSettings": "Ajustes específicos del sitio",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
