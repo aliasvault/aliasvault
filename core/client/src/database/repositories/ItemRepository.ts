@@ -318,7 +318,7 @@ export class ItemRepository extends BaseRepository {
       const logoId = await this.resolveLogoId(item, manifestId, currentDateTime, null, logoSelection);
 
       // 3. Insert Item
-      await this.run(this.execute(ItemQueries.INSERT_ITEM, [itemId, item.Name ?? null, item.ItemType, logoId, folderId, manifestId, currentDateTime, currentDateTime, 0]));
+      await this.run(this.execute(ItemQueries.INSERT_ITEM, [itemId, item.Name ?? null, item.ItemType, logoId, folderId, manifestId, item.IsHiddenFromAutofill ? 1 : 0, currentDateTime, currentDateTime, 0]));
 
       /*
        * 4-6. Insert the child rows into the manifest the item was just written into.
@@ -364,8 +364,8 @@ export class ItemRepository extends BaseRepository {
      * 1. Copy the item row itself (same logo, folder and type).
      */
     yield* this.execute(`
-      INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, CreatedAt, UpdatedAt, IsDeleted)
-      SELECT ?, ?, ItemType, LogoId, FolderId, ManifestId, ?, ?, 0 FROM Items WHERE Id = ? AND ManifestId = ?`,
+      INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, IsHiddenFromAutofill, CreatedAt, UpdatedAt, IsDeleted)
+      SELECT ?, ?, ItemType, LogoId, FolderId, ManifestId, IsHiddenFromAutofill, ?, ?, 0 FROM Items WHERE Id = ? AND ManifestId = ?`,
     [newItemId, newName, currentDateTime, currentDateTime, ref.Id, ref.ManifestId]);
 
     /*
@@ -629,6 +629,7 @@ export class ItemRepository extends BaseRepository {
         ItemType: number;
         FolderId: string | null;
         LogoId: string | null;
+        IsHiddenFromAutofill: number;
       }>(ItemQueries.GET_ITEM_FIELDS, [ref.Id, ref.ManifestId])))[0];
       if (!existing) {
         return null;
@@ -649,10 +650,12 @@ export class ItemRepository extends BaseRepository {
       const itemTypeChanged = String(item.ItemType) !== String(existing.ItemType);
       const folderChanged = folderId !== existing.FolderId || manifestId !== ref.ManifestId;
       const logoIdChanged = logoId !== existing.LogoId;
+      const isHiddenFromAutofill = item.IsHiddenFromAutofill ?? existing.IsHiddenFromAutofill === 1;
+      const isHiddenFromAutofillChanged = isHiddenFromAutofill !== (existing.IsHiddenFromAutofill === 1);
 
-      if (nameChanged || itemTypeChanged || folderChanged || logoIdChanged) {
+      if (nameChanged || itemTypeChanged || folderChanged || logoIdChanged || isHiddenFromAutofillChanged) {
         // A move across manifests re-stamps the item; the schema trigger takes its child rows along.
-        await this.run(this.execute(ItemQueries.UPDATE_ITEM_WITH_LOGO, [item.Name ?? null, item.ItemType, folderId, manifestId, logoId, currentDateTime, ref.Id, ref.ManifestId]));
+        await this.run(this.execute(ItemQueries.UPDATE_ITEM_WITH_LOGO, [item.Name ?? null, item.ItemType, folderId, manifestId, logoId, isHiddenFromAutofill ? 1 : 0, currentDateTime, ref.Id, ref.ManifestId]));
       }
 
       // 3. Track history for fields that have EnableHistory=true before updating

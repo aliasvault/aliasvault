@@ -16,6 +16,7 @@ public struct AutofillCredential: Codable, Hashable, Equatable {
     public let notes: String?
     public let passkey: Passkey?
     public let totp: TotpCode?
+    public let isHiddenFromAutofill: Bool
     public let createdAt: Date
     public let updatedAt: Date
 
@@ -37,6 +38,7 @@ public struct AutofillCredential: Codable, Hashable, Equatable {
         notes: String?,
         passkey: Passkey?,
         totp: TotpCode? = nil,
+        isHiddenFromAutofill: Bool = false,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -52,6 +54,7 @@ public struct AutofillCredential: Codable, Hashable, Equatable {
         self.notes = notes
         self.passkey = passkey
         self.totp = totp
+        self.isHiddenFromAutofill = isHiddenFromAutofill
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
@@ -74,6 +77,7 @@ public struct AutofillCredential: Codable, Hashable, Equatable {
         self.notes = item.getFieldValue(FieldKey.notesContent)
         self.passkey = passkey
         self.totp = totp
+        self.isHiddenFromAutofill = item.isHiddenFromAutofill
         self.createdAt = item.createdAt
         self.updatedAt = item.updatedAt
     }
