@@ -275,6 +275,12 @@ const ItemView: React.FC = () => {
                         : <span className="text-gray-700 break-all dark:text-gray-300">{url}</span>}
                     </div>
                   ))}
+                  {item.IsHiddenFromAutofill && (
+                    <p id="item-autofill-hidden" className="mt-1 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                      <Icon name="eye-off" className="w-3.5 h-3.5" />
+                      {t('items.hiddenFromAutofill')}
+                    </p>
+                  )}
                   {folder && (
                     <Link to={folderRoute(folder)} className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
                       <FolderIcon isShared={isSharedFolder(folder, dbContext.sqliteClient?.getPersonalManifestId())} className="w-4 h-4 text-primary-500" badgeClassName="bg-gray-100 dark:bg-gray-700 ring-gray-200 dark:ring-gray-600" />
