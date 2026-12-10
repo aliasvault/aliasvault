@@ -17,6 +17,7 @@ import java.util.UUID
  * @property hasPasskey Whether this item has an associated passkey.
  * @property hasAttachment Whether this item has attachments.
  * @property hasTotp Whether this item has TOTP codes.
+ * @property isHiddenFromAutofill Left out of autofill suggestions, but still found by search.
  * @property createdAt The timestamp when this item was created.
  * @property updatedAt The timestamp when this item was last updated.
  */
@@ -32,6 +33,7 @@ data class Item(
     val hasPasskey: Boolean,
     val hasAttachment: Boolean,
     val hasTotp: Boolean,
+    val isHiddenFromAutofill: Boolean = false,
     val createdAt: Date,
     val updatedAt: Date,
 ) {

@@ -34,20 +34,15 @@ public class CredentialIdentityStore {
         let passkeyIdentities = createPasskeyIdentities(from: credentials)
         allIdentities.append(contentsOf: passkeyIdentities)
 
+        // First, remove all existing credential identities to ensure a clean replacement.
+        try await store.removeAllCredentialIdentities()
+
         guard !allIdentities.isEmpty else {
             return
         }
 
-        do {
-            // First, remove all existing credential identities to ensure a clean replacement
-            try await store.removeAllCredentialIdentities()
-
-            // Then save the new credential identities
-            try await store.saveCredentialIdentities(allIdentities)
-        } catch {
-            // Re-throw the error so the caller knows the operation failed
-            throw error
-        }
+        // Then save the new credential identities
+        try await store.saveCredentialIdentities(allIdentities)
     }
 
     /// Remove all credentials from iOS credential store.
@@ -76,6 +71,11 @@ public class CredentialIdentityStore {
         return credentials.flatMap { credential -> [ASPasswordCredentialIdentity] in
             guard !credential.hasPasskey else {
                 // Skip if this record has a passkey as they will be saved in createPasskeyIdentities
+                return []
+            }
+
+            guard !credential.isHiddenFromAutofill else {
+                // Hidden from autofill suggestions.
                 return []
             }
 

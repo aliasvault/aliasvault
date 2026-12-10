@@ -134,7 +134,7 @@ export async function handleGetCardFillPrompt(data: { requestId: string }): Prom
   }
 
   try {
-    const cards = (await getCards()).map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item) }));
+    const cards = (await getCards()).map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item), IsHiddenFromAutofill: item.IsHiddenFromAutofill }));
     return { ...details, cards };
   } catch (error) {
     logFailure('Error reading cards', error);

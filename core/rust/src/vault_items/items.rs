@@ -20,7 +20,7 @@ const GET_ALL_ACTIVE: &str = "
       EXISTS (SELECT 1 FROM Passkeys pk WHERE pk.ItemId = i.Id AND pk.ManifestId = i.ManifestId AND pk.IsDeleted = 0) AS HasPasskey,
       EXISTS (SELECT 1 FROM Attachments att WHERE att.ItemId = i.Id AND att.ManifestId = i.ManifestId AND att.IsDeleted = 0) AS HasAttachment,
       EXISTS (SELECT 1 FROM TotpCodes tc WHERE tc.ItemId = i.Id AND tc.ManifestId = i.ManifestId AND tc.IsDeleted = 0) AS HasTotp,
-      i.CreatedAt, i.UpdatedAt
+      i.IsHiddenFromAutofill, i.CreatedAt, i.UpdatedAt
     FROM Items i
     LEFT JOIN Logos l ON l.Id = i.LogoId AND l.ManifestId = i.ManifestId
     WHERE i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ArchivedAt IS NULL
@@ -77,6 +77,7 @@ pub fn get_all_active_items(conn: &Connection) -> VaultResult<Vec<VaultItem>> {
                 has_passkey: row.get("HasPasskey")?,
                 has_attachment: row.get("HasAttachment")?,
                 has_totp: row.get("HasTotp")?,
+                is_hidden_from_autofill: row.get("IsHiddenFromAutofill")?,
                 created_at_ms: timestamp_ms(row.get("CreatedAt")?),
                 updated_at_ms: timestamp_ms(row.get("UpdatedAt")?),
                 id,

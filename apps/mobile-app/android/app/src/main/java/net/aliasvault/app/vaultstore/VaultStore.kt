@@ -537,6 +537,7 @@ class VaultStore(
             hasPasskey = row.hasPasskey,
             hasAttachment = row.hasAttachment,
             hasTotp = row.hasTotp,
+            isHiddenFromAutofill = row.isHiddenFromAutofill,
             createdAt = Date(row.createdAtMs),
             updatedAt = Date(row.updatedAtMs),
         )

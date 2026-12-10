@@ -231,15 +231,16 @@ async function loadIdentityTabs(input: HTMLInputElement, rootContainer: HTMLElem
   }
 
   const identities = response.items ?? [];
+  const suggested = identities.filter(item => !item.IsHiddenFromAutofill);
   const noMatchesText = await t('content.noMatchesFound');
   return [{
-    label: tabLabel(await t('itemTypes.identity.title'), identities.length),
-    count: identities.length,
+    label: tabLabel(await t('itemTypes.identity.title'), suggested.length),
+    count: suggested.length,
     /**
      * The identities whose name or details hold the search term.
      */
     rows: async (searchTerm): Promise<HTMLElement[]> => {
-      const shown = identities.filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm.toLowerCase()));
+      const shown = searchTerm === '' ? suggested : identities.filter(item => `${item.Name} ${item.Details}`.toLowerCase().includes(searchTerm.toLowerCase()));
       return createItemList(shown, input, rootContainer, noMatchesText, null, fillIdentity);
     },
     // A new identity is rarely made on a website; a new login is, and starts with the email of an identity just filled.

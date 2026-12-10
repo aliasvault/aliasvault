@@ -33,6 +33,7 @@ export type ItemEdit = {
   ServiceName: string;
   FolderId: string | null;
   CreatedAt: string;
+  IsHiddenFromAutofill: boolean;
   Fields: FieldEdit[];
   Attachments: Attachment[];
   TotpCodes: TotpCode[];
@@ -72,7 +73,7 @@ const newSystemFieldEdit = (fieldKey: string, value: string): FieldEdit | null =
  */
 export function createNewItemEdit(folder: FolderRef | null, personalManifestId: string | null): ItemEdit {
   const now = new Date().toISOString();
-  let edit: ItemEdit = { Id: crypto.randomUUID(), ManifestId: manifestForItemIn(folder, personalManifestId), ItemType: ItemTypes.Login, ServiceName: '', FolderId: folder?.Id ?? null, CreatedAt: now, Fields: [], Attachments: [], TotpCodes: [], Passkeys: [] };
+  let edit: ItemEdit = { Id: crypto.randomUUID(), ManifestId: manifestForItemIn(folder, personalManifestId), ItemType: ItemTypes.Login, ServiceName: '', FolderId: folder?.Id ?? null, CreatedAt: now, IsHiddenFromAutofill: false, Fields: [], Attachments: [], TotpCodes: [], Passkeys: [] };
   edit = setFieldValue(edit, 'alias.birthdate', '');
   return edit;
 }
@@ -107,6 +108,7 @@ export function itemEditFromItem(item: Item, totpCodes: TotpCode[], attachments:
     ServiceName: item.Name ?? '',
     FolderId: item.FolderId ?? null,
     CreatedAt: item.CreatedAt,
+    IsHiddenFromAutofill: item.IsHiddenFromAutofill ?? false,
     Fields: fields,
     Attachments: attachments.filter(a => !a.IsDeleted),
     TotpCodes: totpCodes.filter(t => !t.IsDeleted),
@@ -313,6 +315,7 @@ export function itemEditToItem(edit: ItemEdit): Item {
     Name: edit.ServiceName,
     ItemType: edit.ItemType,
     FolderId: edit.FolderId,
+    IsHiddenFromAutofill: edit.IsHiddenFromAutofill,
     Fields: fields,
     CreatedAt: edit.CreatedAt,
     UpdatedAt: new Date().toISOString(),

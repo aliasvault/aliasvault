@@ -405,11 +405,8 @@ public class CredentialProviderViewModel: ObservableObject {
         // Use RustItemMatcher when iOS provides a URL (autofill context)
         // Use ItemSearchMatcher when user manually types (free-text search)
         if let serviceUrl = serviceUrl, searchText == serviceUrl {
-            // iOS provided URL - use Rust matcher for domain-aware matching
-            filteredCredentials = RustItemMatcher.filterCredentials(
-                credentials,
-                searchText: searchText
-            )
+            // iOS provided URL - use Rust matcher for domain-aware matching; items hidden from autofill only show up in a typed search
+            filteredCredentials = RustItemMatcher.filterCredentials(credentials.filter { !$0.isHiddenFromAutofill }, searchText: searchText)
         } else {
             // User-typed search - use substring matching across all fields
             filteredCredentials = ItemSearchMatcher.filterCredentials(

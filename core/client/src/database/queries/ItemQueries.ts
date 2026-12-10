@@ -44,6 +44,7 @@ export class ItemQueries {
       i.CreatedAt,
       i.UpdatedAt,
       i.ArchivedAt,
+      i.IsHiddenFromAutofill,
       ${ItemQueries.LAST_CHANGED_AT} AS LastChangedAt,
       ${ItemQueries.LAST_USED_AT} AS LastUsedAt
     FROM Items i
@@ -95,7 +96,8 @@ export class ItemQueries {
       i.FolderId,
       CASE WHEN EXISTS (SELECT 1 FROM Passkeys pk WHERE pk.ItemId = i.Id AND pk.ManifestId = i.ManifestId AND pk.IsDeleted = 0) THEN 1 ELSE 0 END as HasPasskey,
       CASE WHEN EXISTS (SELECT 1 FROM Attachments att WHERE att.ItemId = i.Id AND att.ManifestId = i.ManifestId AND att.IsDeleted = 0) THEN 1 ELSE 0 END as HasAttachment,
-      CASE WHEN EXISTS (SELECT 1 FROM TotpCodes tc WHERE tc.ItemId = i.Id AND tc.ManifestId = i.ManifestId AND tc.IsDeleted = 0) THEN 1 ELSE 0 END as HasTotp
+      CASE WHEN EXISTS (SELECT 1 FROM TotpCodes tc WHERE tc.ItemId = i.Id AND tc.ManifestId = i.ManifestId AND tc.IsDeleted = 0) THEN 1 ELSE 0 END as HasTotp,
+      i.IsHiddenFromAutofill
     FROM Items i
     WHERE i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ArchivedAt IS NULL`;
 
@@ -137,7 +139,8 @@ export class ItemQueries {
       CASE WHEN EXISTS (SELECT 1 FROM TotpCodes tc WHERE tc.ItemId = i.Id AND tc.ManifestId = i.ManifestId AND tc.IsDeleted = 0) THEN 1 ELSE 0 END as HasTotp,
       i.CreatedAt,
       i.UpdatedAt,
-      i.ArchivedAt
+      i.ArchivedAt,
+      i.IsHiddenFromAutofill
     FROM Items i
     LEFT JOIN Logos l ON i.LogoId = l.Id AND l.ManifestId = i.ManifestId
     WHERE i.Id = ? AND i.ManifestId = ? AND i.IsDeleted = 0 AND i.DeletedAt IS NULL`;
@@ -244,8 +247,8 @@ export class ItemQueries {
    * Insert a new item into the manifest the caller names, which is its folder's own.
    */
   public static readonly INSERT_ITEM = `
-    INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, CreatedAt, UpdatedAt, IsDeleted)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    INSERT INTO Items (Id, Name, ItemType, LogoId, FolderId, ManifestId, IsHiddenFromAutofill, CreatedAt, UpdatedAt, IsDeleted)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
   /**
    * Update an existing item with explicit LogoId setting (can clear LogoId to null).
@@ -257,6 +260,7 @@ export class ItemQueries {
         FolderId = ?,
         ManifestId = ?,
         LogoId = ?,
+        IsHiddenFromAutofill = ?,
         UpdatedAt = ?
     WHERE Id = ? AND ManifestId = ?`;
 
@@ -387,7 +391,7 @@ export class ItemQueries {
    * Get item-level fields for change detection during updates.
    */
   public static readonly GET_ITEM_FIELDS = `
-    SELECT Name, ItemType, FolderId, LogoId
+    SELECT Name, ItemType, FolderId, LogoId, IsHiddenFromAutofill
     FROM Items
     WHERE Id = ? AND ManifestId = ? AND IsDeleted = 0`;
 }
