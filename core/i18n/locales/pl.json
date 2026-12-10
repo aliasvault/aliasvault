@@ -1235,7 +1235,7 @@
       "pageDescription": "Zainstaluj rozszerzenia przeglądarki i aplikacje mobilne, aby uzyskać dostęp do swojego sejfu ze wszystkich urządzeń i automatycznie wypełniać dane logowania na stronach internetowych.",
       "pageTitle": "Rozszerzenia i aplikacje"
     },
-    "autoCopyTotpOnAutofill": "Automatycznie skopiuj 2FA do schowka",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Automatycznie skopiuj pierwszy kod 2FA do schowka po automatycznym wypełnianiu danych logowania",
     "autoLock": "Automatyczne blokowanie",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Automatycznie zablokuj sejf po okresie bezczynności",
     "autoLockTimeoutHelp": "Sejf zostanie zablokowany dopiero po określonym okresie nieaktywności (żadne użycie autouzupełniania lub okienko rozszerzenia nie zostało otwarte). Sejf zostanie zablokowany, gdy przeglądarka zostanie zamknięta, niezależnie od tego ustawienia.",
     "autofill": "Autouzupełnianie i klucze dostępu",
-    "autofillMatching": "Dopasowanie autouzupełniania",
     "autofillMatchingDefault": "Adres URL + subdomena + nazwa wieloznaczna",
     "autofillMatchingMode": "Tryb dopasowania autouzupełniania",
     "autofillMatchingModeDescription": "Określa, które dane logowania są uważane za dopasowane i wyświetlane jako sugestie w oknie autouzupełniania dla danej strony internetowej.",
     "autofillMatchingUrlExact": "Dokładna domena adresu URL",
     "autofillMatchingUrlSubdomain": "Adres URL + subdomena",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Ustawienia autouzupełniania",
     "autofillSetup": {
       "alreadyConfigured": "Już to skonfigurowałem",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Włącz czyszczenie schowka w tle",
     "blockScreenshots": "Blokuj wykonywanie zrzutów ekranu",
     "blockScreenshotsDescription": "Blokuje zrzuty ekranu i nagrywania ekranu aplikacji.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Usuń wszystkie wyłączone witryny",
     "clipboardClear": "Wyczyść schowek",
     "clipboardClear10Seconds": "Wyczyść po 10 sekundach",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Ustawienia menu kontekstowego",
     "copyTotpOnFill": "Skopiuj kod TOTP przy autouzupełnianiu",
     "copyTotpOnFillDescription": "Gdy autouzupełniasz dane logowania za pomocą 2FA, automatycznie kopiuj swój kod TOTP do schowka, aby można było wkleić go do następnego pola.",
-    "credentialAutofill": "Autouzupełnianie",
-    "credentialAutofillDescription": "Pokaż wyskakujące okienko autouzupełniania, gdy zostaną wykryte pola nazwy użytkownika/hasła",
     "credentialExchange": {
       "description": "Przenieś swoje hasła, hasła i kody 2FA bezpośrednio z AliasVault do innego menedżera haseł na tym urządzeniu.",
       "exportTitle": "Eksportuj do innej aplikacji",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Ukryj zawartość aplikacji",
     "hideAppContentsDescription": "Ukrywa zawartość aplikacji w przełączniku.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Generator tożsamości",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Ustaw zakres wieku dla generowania nowych tożsamości.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Wersja serwera",
     "sessionsAndLogs": "Sesje i dzienniki",
     "sessionsAndLogsDescription": "Zobacz, gdzie jesteś zalogowany i przejrzyj ostatnie próby logowania.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Ustawienia dotyczące witryny",
     "storageInsights": {
       "breakdownLogosLabel": "Loga",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "do",
     "theme": "Motyw",
-    "totpAutofill": "Autouzupełnianie kodów 2FA",
-    "totpAutofillDescription": "Pokaż wyskakujące okienko autouzupełniania 2FA, po wykryciu pól logowania",
     "twoColumnLayout": "Układ dwukolumnowy",
     "twoColumnLayoutDescription": "Wyświetla listę i wybrany element obok siebie w orientacji poziomej.",
     "unlockMethod": {
