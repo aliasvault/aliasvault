@@ -15,7 +15,6 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
-import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import FormInputCopyToClipboard from '@/components/form/FormInputCopyToClipboard';
 import FieldHistoryModal from '@/components/items/FieldHistoryModal';
 
@@ -99,17 +98,25 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
 
   const styles = StyleSheet.create({
     checkboxContainer: {
-      alignItems: 'center',
       backgroundColor: colors.accentBackground,
       borderRadius: 8,
-      flexDirection: 'row',
       marginBottom: 8,
       padding: 12,
     },
     checkboxLabel: {
+      color: colors.textMuted,
+      fontSize: 12,
+      marginBottom: 4,
+    },
+    checkboxValue: {
       color: colors.text,
-      flexShrink: 1,
       fontSize: 16,
+      fontWeight: '500',
+    },
+    checkboxValueRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 6,
     },
     container: {
       // Used for TextArea wrapper
@@ -284,9 +291,12 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   switch (field.FieldType) {
     case FieldTypes.Checkbox:
       return (
-        <View style={styles.checkboxContainer} accessible accessibilityRole="checkbox" accessibilityState={{ checked: true, disabled: true }} accessibilityLabel={label}>
-          <SelectCheckbox isSelected />
+        <View style={styles.checkboxContainer}>
           {!hideLabel && <Text style={styles.checkboxLabel}>{label}</Text>}
+          <View style={styles.checkboxValueRow}>
+            <MaterialIcons name="check" size={18} color={colors.primary} />
+            <Text style={styles.checkboxValue}>{t('common.yes')}</Text>
+          </View>
         </View>
       );
 
