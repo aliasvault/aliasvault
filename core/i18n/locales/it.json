@@ -1235,7 +1235,7 @@
       "pageDescription": "Installa le estensioni del browser e le app per dispositivi mobili per accedere alla cassaforte da tutti i dispositivi e riempire automaticamente le credenziali sui siti web.",
       "pageTitle": "Estensioni & Applicazioni"
     },
-    "autoCopyTotpOnAutofill": "Copia automaticamente 2FA negli appunti",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Copia automaticamente il primo codice 2FA negli appunti dopo l'auto-compilazione delle credenziali",
     "autoLock": "Blocco automatico per Timeout",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Blocca automaticamente la cassaforte dopo un periodo di inattività",
     "autoLockTimeoutHelp": "La cassaforte si bloccherà solo dopo il periodo specificato di inattività (nessun utilizzo di riempimento automatico o estensione popup aperto). La cassaforte si bloccherà sempre quando il browser è chiuso, indipendentemente da questa impostazione.",
     "autofill": "Riempimento Automatico & Passkeys",
-    "autofillMatching": "Riconoscimento campi automatica.",
     "autofillMatchingDefault": "URL + sottodominio + nome wildcard",
     "autofillMatchingMode": "Modalità riconoscimento capi automatica",
     "autofillMatchingModeDescription": "Determina quali credenziali vengono considerate corrispondenti e mostrate come suggerimenti nel popup di compilazione automatica per un determinato sito web.",
     "autofillMatchingUrlExact": "Solo dominio URL esatto",
     "autofillMatchingUrlSubdomain": "URL + sottodominio",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Impostazioni di riempimento automatico",
     "autofillSetup": {
       "alreadyConfigured": "Ho già configurato",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Abilita Pulizia degli Appunti in Background",
     "blockScreenshots": "Blocco screenshots",
     "blockScreenshotsDescription": "Blocca screenshots e registrazioni dello schermo dell'app.",
-    "cardAutofill": "Compilazione automatica della carta",
-    "cardAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati i campi della carta",
     "clearAllDisabledSites": "Cancella tutti i siti disabilitati",
     "clipboardClear": "Cancella appunti",
     "clipboardClear10Seconds": "Cancella dopo 10 secondi",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Preferenze menu contestuale",
     "copyTotpOnFill": "Copia il codice TOTP con il riempimento automatico",
     "copyTotpOnFillDescription": "Quando è attivo il riempimento automatico di una credenziale con 2FA, copia automaticamente il suo codice TOTP negli appunti in modo da poterlo incollare nel campo successivo.",
-    "credentialAutofill": "Riempimento automatico credenziali",
-    "credentialAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati campi username/password",
     "credentialExchange": {
       "description": "Trasferisci password e codici 2FA direttamente da AliasVault a un altro gestore di password su questo dispositivo.",
       "exportTitle": "Esporta in un'altra app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Nascondi Contenuti App",
     "hideAppContentsDescription": "Nasconde i contenuti dell'app nel commutatore dell'app.",
-    "identityAutofill": "Compilazione automatica dell'identità",
-    "identityAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati campi di nome e indirizzo",
     "identityGenerator": "Generatore di identità",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Imposta la fascia di età per generare nuove identità.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Versione server",
     "sessionsAndLogs": "Sessioni & Log",
     "sessionsAndLogsDescription": "Visualizza dove si è connessi e controlla i recenti tentativi di accesso.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Impostazioni specifiche per sito",
     "storageInsights": {
       "breakdownLogosLabel": "Loghi",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "fino al",
     "theme": "Tema",
-    "totpAutofill": "Codice di autoriempimento 2FA",
-    "totpAutofillDescription": "Mostra popup di riempimento automatico quando vengono rilevati i campi del codice 2FA",
     "twoColumnLayout": "Layout a due colonne",
     "twoColumnLayoutDescription": "Mostra l'elenco e l'elemento selezionato fianco a fianco in orizzontale.",
     "unlockMethod": {
