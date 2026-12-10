@@ -706,6 +706,10 @@
       "message": "O preenchimento automático agora deve oferecer esta credencial de acesso na próxima vez que você abrir o aplicativo.",
       "title": "Credencial conectada"
     },
+    "autofillVisibility": {
+      "hidden": "Hidden from autofill",
+      "show": "Show in autofill"
+    },
     "avoidAmbiguousCharacters": "Evitar caracteres ambíguos (o, 0, etc.)",
     "avoidAmbiguousChars": "Evitar caracteres ambíguos",
     "capitalization": "Capitalização",
