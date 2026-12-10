@@ -9,6 +9,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import FolderBreadcrumb from '@/entrypoints/popup/components/Folders/FolderBreadcrumb';
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
+import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import {
   TotpBlock,
   AttachmentBlock,
@@ -180,6 +181,12 @@ const ItemDetails: React.FC = (): React.ReactElement => {
                   });
                 })}
               </div>
+            )}
+            {item.IsHiddenFromAutofill && (
+              <p id="item-autofill-hidden" className="mt-1 flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                <Icon name="eye-off" className="w-3.5 h-3.5" />
+                {t('items.hiddenFromAutofill')}
+              </p>
             )}
           </div>
         </div>

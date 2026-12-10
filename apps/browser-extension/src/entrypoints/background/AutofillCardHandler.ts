@@ -54,10 +54,10 @@ function toCardFillData(item: Item): CardFillData {
 }
 
 /**
- * The card items of the vault, last used first.
+ * The card items of the vault that are not hidden from autofill, last used first.
  */
 async function getCards(): Promise<Item[]> {
-  return sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.CreditCard), CredentialSortOrder.RecentlyUsedFirst);
+  return sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.CreditCard && !item.IsHiddenFromAutofill), CredentialSortOrder.RecentlyUsedFirst);
 }
 
 /**
@@ -134,7 +134,7 @@ export async function handleGetCardFillPrompt(data: { requestId: string }): Prom
   }
 
   try {
-    const cards = (await getCards()).map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item), IsHiddenFromAutofill: item.IsHiddenFromAutofill }));
+    const cards = (await getCards()).map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item) }));
     return { ...details, cards };
   } catch (error) {
     logFailure('Error reading cards', error);

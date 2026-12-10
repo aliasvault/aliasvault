@@ -29,6 +29,7 @@ import AddFieldMenu from '@/components/items/AddFieldMenu';
 import { isPinnedHalfWidth, splitSectionColumns } from '@/components/items/DisplayField';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import FolderSelector from '@/components/items/FolderSelector';
+import ItemAdvancedOptions, { hasAdvancedOptions } from '@/components/items/ItemAdvancedOptions';
 import ItemLogoPicker from '@/components/items/ItemLogoPicker';
 import ItemTypeSelector from '@/components/items/ItemTypeSelector';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
@@ -108,7 +109,7 @@ const ItemAddEditForm: React.FC = () => {
 
   const [loading, setLoading] = useState(true);
   const initializedFor = useRef<string | null>(null);
-  const [edit, setEdit] = useState<ItemEdit>(() => ({ Id: '', ManifestId: '', ItemType: ItemTypes.Login, ServiceName: '', FolderId: null, CreatedAt: '', Fields: [], Attachments: [], TotpCodes: [], Passkeys: [] }));
+  const [edit, setEdit] = useState<ItemEdit>(() => ({ Id: '', ManifestId: '', ItemType: ItemTypes.Login, ServiceName: '', FolderId: null, CreatedAt: '', IsHiddenFromAutofill: false, Fields: [], Attachments: [], TotpCodes: [], Passkeys: [] }));
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [passkeyMarkedForDeletion, setPasskeyMarkedForDeletion] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
@@ -744,7 +745,9 @@ const ItemAddEditForm: React.FC = () => {
         titleSuffix={!loading && (
           <ItemTypeSelector selectedType={edit.ItemType} onSelectedTypeChange={(type) => {
             void handleItemTypeChange(edit, type).then(setEdit);
-          }} showDropdown={showTypeDropdown} onShowDropdownChange={setShowTypeDropdown} />
+          }} showDropdown={showTypeDropdown} onShowDropdownChange={setShowTypeDropdown} actions={hasAdvancedOptions(edit) ? (
+            <ItemAdvancedOptions isHiddenFromAutofill={edit.IsHiddenFromAutofill} onHiddenFromAutofillChange={hidden => update(current => ({ ...current, IsHiddenFromAutofill: hidden }))} />
+          ) : undefined} />
         )}
         customActions={(
           <>

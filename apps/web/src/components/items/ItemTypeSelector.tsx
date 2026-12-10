@@ -12,6 +12,7 @@ type ItemTypeSelectorProps = {
   onSelectedTypeChange: (itemType: ItemType) => void;
   showDropdown: boolean;
   onShowDropdownChange: (show: boolean) => void;
+  actions?: React.ReactNode;
 };
 
 type ItemTypePillProps = {
@@ -19,12 +20,13 @@ type ItemTypePillProps = {
   /** Makes the pill the dropdown toggle of the edit page; without it the pill is a muted read-only label. */
   onClick?: () => void;
   isOpen?: boolean;
+  actions?: React.ReactNode;
 };
 
 /**
  * Pill showing the item type, with its description as a tooltip on the read-only pill; nothing for a type this build does not know.
  */
-export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, isOpen = false }) => {
+export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, isOpen = false, actions }) => {
   const { t } = useTranslation();
   const info = getItemTypeInfo(itemType);
   if (!info) {
@@ -42,19 +44,22 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
   }
 
   return (
-    <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className="inline-flex items-center gap-1.5 pl-2.5 pr-2 py-0.5 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-full hover:bg-primary-100 dark:hover:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors">
-      <span className="shrink-0 text-primary-600 dark:text-primary-400"><ItemTypeIcon itemType={itemType} className="w-3.5 h-3.5" /></span>
-      <span className="text-xs font-medium whitespace-nowrap text-primary-900 dark:text-primary-300">{t(titleKey)}</span>
-      <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
-      <Icon name="chevron-down" className={`w-3 h-3 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-    </button>
+    <div className="inline-flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-full">
+      <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className={`inline-flex items-center gap-1.5 pl-2.5 pr-2 py-0.5 hover:bg-primary-100 dark:hover:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${actions ? 'rounded-l-full' : 'rounded-full'}`}>
+        <span className="shrink-0 text-primary-600 dark:text-primary-400"><ItemTypeIcon itemType={itemType} className="w-3.5 h-3.5" /></span>
+        <span className="text-xs font-medium whitespace-nowrap text-primary-900 dark:text-primary-300">{t(titleKey)}</span>
+        <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
+        <Icon name="chevron-down" className={`w-3 h-3 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+      {actions && <div className="flex items-stretch border-l border-primary-200 dark:border-primary-800">{actions}</div>}
+    </div>
   );
 };
 
 /**
  * Dropdown to pick the item type.
  */
-const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSelectedTypeChange, showDropdown, onShowDropdownChange }) => {
+const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSelectedTypeChange, showDropdown, onShowDropdownChange, actions }) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => onShowDropdownChange(false), [onShowDropdownChange]);
@@ -78,7 +83,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
 
   return (
     <div ref={containerRef} className="relative inline-block">
-      <ItemTypePill itemType={selectedType} onClick={() => onShowDropdownChange(!showDropdown)} isOpen={showDropdown} />
+      <ItemTypePill itemType={selectedType} onClick={() => onShowDropdownChange(!showDropdown)} isOpen={showDropdown} actions={actions} />
 
       {showDropdown && (
         <div className="absolute left-0 z-20 mt-2 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden">

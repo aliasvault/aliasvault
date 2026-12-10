@@ -40,6 +40,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import AttachmentUploader from '@/entrypoints/popup/components/Items/Details/AttachmentUploader';
 import PasskeyEditor from '@/entrypoints/popup/components/Items/Details/PasskeyEditor';
 import TotpEditor, { type TotpEditorState } from '@/entrypoints/popup/components/Items/Details/TotpEditor';
+import ItemAdvancedOptions, { hasAdvancedOptions } from '@/entrypoints/popup/components/Items/ItemAdvancedOptions';
 import ItemLogoPicker from '@/entrypoints/popup/components/Items/ItemLogoPicker';
 import ItemNameInput from '@/entrypoints/popup/components/Items/ItemNameInput';
 import ItemTypeSelector from '@/entrypoints/popup/components/Items/ItemTypeSelector';
@@ -1487,6 +1488,9 @@ const ItemAddEdit: React.FC = () => {
         showDropdown={showTypeDropdown}
         onDropdownToggle={setShowTypeDropdown}
         onTypeChange={handleTypeChange}
+        actions={hasAdvancedOptions(item) ? (
+          <ItemAdvancedOptions isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem({ ...item, IsHiddenFromAutofill: hidden })} />
+        ) : undefined}
       />
 
       {/* Item Name and Primary fields block */}

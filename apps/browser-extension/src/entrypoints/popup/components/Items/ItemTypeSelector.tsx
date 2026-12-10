@@ -11,16 +11,19 @@ type ItemTypeSelectorProps = {
   showDropdown: boolean;
   onDropdownToggle: (show: boolean) => void;
   onTypeChange: (type: ItemType) => void;
+  /** Controls at the right end of the bar, behind a divider. */
+  actions?: React.ReactNode;
 };
 
 /**
- * Item type selector component with dropdown menu.
+ * The bar above the item form: the item type as a dropdown, and room for item actions at the right.
  */
 const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   selectedType,
   showDropdown,
   onDropdownToggle,
-  onTypeChange
+  onTypeChange,
+  actions
 }) => {
   const { t } = useTranslation();
 
@@ -28,61 +31,55 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 
   return (
     <div className="relative">
-      <div className="relative w-full px-4 py-2 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg flex items-center gap-2">
+      <div className="flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
         <button
           type="button"
           id="item-type-selector"
           onClick={() => onDropdownToggle(!showDropdown)}
-          className="peer absolute inset-0 rounded-lg"
-          aria-label={t('itemTypes.typeLabel')}
-        />
-        <span className="relative flex items-center gap-2 min-w-0 pointer-events-none peer-hover:opacity-80 transition-opacity">
-          <span className="shrink-0 text-primary-600 dark:text-primary-400">
-            {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-5 h-5" />}
-          </span>
-          <span className="text-primary-700 dark:text-primary-300 font-medium text-sm truncate">
-            {selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}
-          </span>
-        </span>
-        <span className="relative flex-1 flex items-center justify-end gap-1 min-w-0 pointer-events-none peer-hover:opacity-80 transition-opacity">
-          <span className="text-xs text-primary-600/80 dark:text-primary-400/80 truncate">
-            {t('itemTypes.typeLabel')}
-          </span>
-          <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-500 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
-        </span>
+          aria-expanded={showDropdown}
+          className="group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left"
+        >
+          {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0 text-primary-700 dark:text-primary-400" />}
+          <span className="flex-1 min-w-0 text-sm font-medium text-primary-900 dark:text-primary-300 truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>
+          <span className="shrink-0 text-xs text-primary-900/75 dark:text-primary-400/80">{t('itemTypes.typeLabel')}</span>
+          <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-700 group-hover:text-primary-900 dark:text-primary-400 dark:group-hover:text-primary-300 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+        </button>
+        {actions && (
+          <div className="flex items-stretch border-l border-primary-200 dark:border-primary-800">
+            {actions}
+          </div>
+        )}
       </div>
 
-      {/* Type Dropdown Menu */}
       {showDropdown && (
         <>
           <div
             className="fixed inset-0 z-10"
             onClick={() => onDropdownToggle(false)}
           />
-          <div className="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg">
-            {ITEM_TYPES.map((option) => (
-              <button
-                key={option.type}
-                type="button"
-                id={`item-type-option-${option.type}`}
-                onClick={() => onTypeChange(option.type)}
-                className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
-                  selectedType === option.type
-                    ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
-                    : 'text-gray-900 dark:text-white'
-                }`}
-              >
-                <span className={selectedType === option.type ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}>
-                  <Icon name={option.icon} className="w-5 h-5" />
-                </span>
-                <span className="font-medium text-sm">
-                  {t(option.titleKey)}
-                </span>
-                {selectedType === option.type && (
-                  <Icon name="check" className="w-5 h-5 ml-auto text-primary-600 dark:text-primary-400" />
-                )}
-              </button>
-            ))}
+          <div className="absolute z-20 left-0 right-0 top-full mt-1 overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10">
+            {ITEM_TYPES.map((option) => {
+              const isSelected = selectedType === option.type;
+              return (
+                <button
+                  key={option.type}
+                  type="button"
+                  id={`item-type-option-${option.type}`}
+                  onClick={() => onTypeChange(option.type)}
+                  className={`w-full px-4 py-2.5 text-left flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${
+                    isSelected ? 'bg-gray-50 dark:bg-gray-700/50' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
+                  }`}
+                >
+                  <span className={isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}>
+                    <Icon name={option.icon} className="w-5 h-5" />
+                  </span>
+                  <span className="font-medium text-sm text-gray-900 dark:text-white">{t(option.titleKey)}</span>
+                  {isSelected && (
+                    <Icon name="check" className="w-5 h-5 ml-auto shrink-0 text-primary-600 dark:text-primary-400" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </>
       )}
