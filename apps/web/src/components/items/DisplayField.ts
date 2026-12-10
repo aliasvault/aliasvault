@@ -97,7 +97,7 @@ export function getUrlValues(item: Item): string[] {
 }
 
 /** Field types that always span the full width. */
-const ALWAYS_FULL_WIDTH_TYPES: string[] = [FieldTypes.Password, FieldTypes.Hidden, FieldTypes.TextArea, FieldTypes.URL];
+const ALWAYS_FULL_WIDTH_TYPES: string[] = [FieldTypes.Password, FieldTypes.Hidden, FieldTypes.TextArea, FieldTypes.URL, FieldTypes.Checkbox];
 
 /** Field keys that always span the full width. */
 const ALWAYS_FULL_WIDTH_KEYS: string[] = [FieldKey.CardCardholderName];

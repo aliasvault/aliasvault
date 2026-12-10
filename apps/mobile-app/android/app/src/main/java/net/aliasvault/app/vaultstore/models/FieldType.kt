@@ -54,6 +54,11 @@ object FieldType {
     const val TEXT_AREA = "TextArea"
 
     /**
+     * Checkbox field type.
+     */
+    const val CHECKBOX = "Checkbox"
+
+    /**
      * Section field type.
      */
     const val SECTION = "Section"
@@ -61,7 +66,7 @@ object FieldType {
     /**
      * All available field types.
      */
-    val all = listOf(TEXT, PASSWORD, HIDDEN, EMAIL, U_R_L, DATE, NUMBER, PHONE, TEXT_AREA, SECTION)
+    val all = listOf(TEXT, PASSWORD, HIDDEN, EMAIL, U_R_L, DATE, NUMBER, PHONE, TEXT_AREA, CHECKBOX, SECTION)
 
     /**
      * Checks if a string value is a valid field type.

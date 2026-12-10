@@ -1,3 +1,4 @@
+import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
@@ -115,6 +116,16 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
           <div className={widthClass}>
             {labelElement}
             <CopyPastePasswordFormRow id={fieldId} label="" value={field.Value} formattedValue={formatCardValue(field.FieldKey, field.Value)} item={item} />
+          </div>
+        );
+      case FieldTypes.Checkbox:
+        return isCheckboxChecked(field.Value) && (
+          <div className={widthClass}>
+            {labelElement}
+            <p id={fieldId} className="flex items-center gap-2 text-sm text-gray-900 dark:text-white">
+              <Icon name="check" className="w-4 h-4 text-primary-600 dark:text-primary-400" />
+              {t('common.yes')}
+            </p>
           </div>
         );
       case FieldTypes.TextArea:

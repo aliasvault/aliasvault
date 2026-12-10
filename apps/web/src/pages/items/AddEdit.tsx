@@ -13,6 +13,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import AttachmentUploader from '@/components/attachments/AttachmentUploader';
 import DraggableCustomFieldsList from '@/components/forms/DraggableCustomFieldsList';
+import EditCheckboxFormRow from '@/components/forms/EditCheckboxFormRow';
 import EditDateFormRow from '@/components/forms/EditDateFormRow';
 import EditFormRow from '@/components/forms/EditFormRow';
 import EditPasswordFormRow from '@/components/forms/EditPasswordFormRow';
@@ -615,6 +616,8 @@ const ItemAddEditForm: React.FC = () => {
     let input: React.ReactNode;
     if (definition.Options) {
       input = <EditSelectFormRow id={inputId} fieldKey={definition.FieldKey} label={label} value={value} onChange={onChange} />;
+    } else if (definition.FieldType === FieldTypes.Checkbox) {
+      input = <EditCheckboxFormRow id={inputId} label={label} checked={isCheckboxChecked(value)} onChange={checked => onChange(checkboxValue(checked))} />;
     } else if (definition.FieldType === FieldTypes.Date) {
       input = <EditDateFormRow id={inputId} label={label} value={value} onChange={onChange} error={fieldErrorMessage(fieldErrors, definition.FieldKey, value)} />;
     } else if (definition.FieldType === FieldTypes.Hidden) {

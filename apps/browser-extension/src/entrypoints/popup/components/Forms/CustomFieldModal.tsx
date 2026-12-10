@@ -135,6 +135,7 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
             <option value={FieldTypes.Phone}>{t('itemTypes.fieldTypes.phone')}</option>
             <option value={FieldTypes.Number}>{t('itemTypes.fieldTypes.number')}</option>
             <option value={FieldTypes.Date}>{t('itemTypes.fieldTypes.date')}</option>
+            <option value={FieldTypes.Checkbox}>{t('itemTypes.fieldTypes.checkbox')}</option>
           </select>
         </div>}
       </div>

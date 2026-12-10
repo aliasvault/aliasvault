@@ -35,6 +35,7 @@ import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { AddFieldMenu, type OptionalSection } from '@/components/form/AddFieldMenu';
 import { AdvancedPasswordField } from '@/components/form/AdvancedPasswordField';
+import { CheckboxField } from '@/components/form/CheckboxField';
 import { DateField } from '@/components/form/DateField';
 import { DraggableCustomFieldsList, isSectionDefinition, type CustomFieldDefinition } from '@/components/form/DraggableCustomFieldsList';
 import { EmailDomainField, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/components/form/EmailDomainField';
@@ -1086,6 +1087,9 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     switch (fieldType) {
       case FieldTypes.Date:
         return <DateField label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)} testID={testID} />;
+
+      case FieldTypes.Checkbox:
+        return <CheckboxField label={label} value={stringValue} onChange={(val) => handleFieldChange(fieldKey, val)} testID={testID} />;
 
       case FieldTypes.Password:
         return (

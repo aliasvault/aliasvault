@@ -1,4 +1,5 @@
 import { moveCustomField, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary } from '@aliasvault/client/items/CustomFieldSections';
+import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes, groupBySection } from '@aliasvault/models/vault';
 import {
@@ -82,6 +83,13 @@ interface ICustomFieldBlockProps {
  */
 const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, error, style, onValueChange, onEdit, onDelete }) => {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id: field.tempId });
+  const isCheckbox = field.fieldType === FieldTypes.Checkbox;
+  const checked = isCheckboxChecked(value);
+
+  /**
+   * Flip a checkbox field.
+   */
+  const toggleCheckbox = (): void => onValueChange(checkboxValue(!checked));
 
   /**
    * Renders the appropriate input field based on field type
@@ -103,6 +111,11 @@ const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, erro
       return <PasswordField id={field.tempId} label="" value={value} onChange={onValueChange} />;
     }
 
+    // A checkbox gets no input below its label: the box sits in the label row itself (see CustomFieldLabel).
+    if (isCheckbox) {
+      return null;
+    }
+
     if (field.fieldType === FieldTypes.Date) {
       return <DateField id={field.tempId} label="" value={value} onChange={onValueChange} error={error} />;
     }
@@ -117,7 +130,7 @@ const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, erro
   return (
     <div ref={setNodeRef} data-drag-item={field.tempId} data-drag-block={field.tempId} style={style}>
       <div ref={setActivatorNodeRef} className="cursor-grab active:cursor-grabbing" {...attributes} {...listeners}>
-        <CustomFieldLabel htmlFor={field.tempId} label={field.label} onEdit={onEdit} onDelete={onDelete} />
+        <CustomFieldLabel htmlFor={field.tempId} label={field.label} onEdit={onEdit} onDelete={onDelete} checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined} />
       </div>
       {renderFieldInput()}
     </div>

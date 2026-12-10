@@ -1,4 +1,5 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
+import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { MergeConflictKeys, planMerge, suggestTarget, type MergeChoice, type MergeChoices, type MergeConflict, type MergeSide } from '@aliasvault/client/items/ItemMerge';
 import { getItemSubtitle, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { FieldTypes, type ItemType, getFieldLabelKey, getSystemField } from '@aliasvault/models/vault';
@@ -73,6 +74,17 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
   };
 
   /**
+   * A conflicting field value as the item page shows it.
+   */
+  const shownValue = (key: string, value: string): string => {
+    const fieldType = getSystemField(key)?.FieldType;
+    if (fieldType === FieldTypes.Checkbox) {
+      return isCheckboxChecked(value) ? t('common.yes') : t('common.no');
+    }
+    return fieldType === FieldTypes.Date ? dates.calendarDate(value) : value;
+  };
+
+  /**
    * The translated name of an item type.
    */
   const typeName = (type: ItemType): string => {
@@ -126,7 +138,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
         className={`flex-1 min-w-0 text-left px-3 py-2 rounded-lg border text-sm ${isChosen ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10 text-gray-900 dark:text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
       >
         {label && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">{label}</span>}
-        <span className="block truncate">{masked ? '••••••••' : getSystemField(conflict.key)?.FieldType === FieldTypes.Date ? dates.calendarDate(value) : value}</span>
+        <span className="block truncate">{masked ? '••••••••' : shownValue(conflict.key, value)}</span>
       </button>
     );
   };

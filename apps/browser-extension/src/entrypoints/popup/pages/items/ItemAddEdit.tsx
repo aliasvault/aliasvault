@@ -22,6 +22,7 @@ import ContextMenu, { MenuItem } from '@/entrypoints/popup/components/ContextMen
 import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import AddFieldButton from '@/entrypoints/popup/components/Forms/AddFieldButton';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
+import CheckboxField from '@/entrypoints/popup/components/Forms/CheckboxField';
 import DateField from '@/entrypoints/popup/components/Forms/DateField';
 import DraggableCustomFieldsList, { isSectionDefinition, type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
 import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/entrypoints/popup/components/Forms/EmailDomainField';
@@ -1331,6 +1332,9 @@ const ItemAddEdit: React.FC = () => {
     }
 
     switch (fieldType) {
+      case FieldTypes.Checkbox:
+        return wrapWithRemoveButton(<CheckboxField id={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} />, false);
+
       case FieldTypes.Date:
         return wrapWithRemoveButton(<DateField id={fieldKey} label={label} value={stringValue} onChange={next => handleFieldChange(fieldKey, next)} error={fieldErrorMessage(fieldErrors, fieldKey, stringValue)} />);
 

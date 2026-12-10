@@ -29,7 +29,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({ breadcrumbItems = [], title, de
             <div className="flex flex-wrap items-center gap-3">
               <H1>{title}</H1>
               {/* Centering uses the heading's line box, whose descender space makes the glyphs sit lower; nudge down to match. */}
-              <div className="translate-y-0.5">{titleSuffix}</div>
+              <div className="relative top-0.5">{titleSuffix}</div>
             </div>
           ) : <H1>{title}</H1>)}
           {customActions && (
