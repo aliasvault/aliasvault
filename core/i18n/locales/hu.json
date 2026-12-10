@@ -1235,7 +1235,7 @@
       "pageDescription": "Telepítse a böngésző bővítményt vagy telefon applikációt, hogy elérhesse széfjét minden eszközéről, és ki tuja tölteni a mezőket az oldalakon.",
       "pageTitle": "Bővítmények & Applikációk"
     },
-    "autoCopyTotpOnAutofill": "Kétlépcsős kód automata másolása vágólapra",
+    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
     "autoCopyTotpOnAutofillDescription": "Az elem kitöltést követően a kétlépcsős kód automatikus másolása a vágólapra",
     "autoLock": "Auto-zárolás időtúllépés",
     "autoLockOptions": {
@@ -1254,12 +1254,13 @@
     "autoLockTimeoutDescription": "Automatikusan zárolja a széfet bizonyos idejű inaktivitást követően",
     "autoLockTimeoutHelp": "A széf csak a megadott időtartamot követően záródik (kitöltés vagy felugró bővítmény használata nélkül). A széf mindig záródik ha a böngésző bezárásra kerül ettől a beállítástól függetlenül.",
     "autofill": "Kitöltés & Azonosítókulcsok",
-    "autofillMatching": "Kitöltés egyezés",
     "autofillMatchingDefault": "Webcím + altartomány + név helyettesítő",
     "autofillMatchingMode": "Kitöltés egyezés mód",
     "autofillMatchingModeDescription": "Meghatározza mely elem számít találatnak, és ezáltal felajánlja a rendszer a felugró kitöltő ablakhoz adott weboldal esetén.",
     "autofillMatchingUrlExact": "Csak a pontos webcím esetén",
     "autofillMatchingUrlSubdomain": "Webcím + altartomány",
+    "autofillPopupAutoOpen": "Auto-open popup",
+    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
     "autofillSettings": "Kitöltés beállítások",
     "autofillSetup": {
       "alreadyConfigured": "Már beállítottam",
@@ -1271,8 +1272,6 @@
     "batteryOptimizationHelpTitle": "Háttér vágólap tisztítás bekapcsolása",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
-    "cardAutofill": "Card autofill",
-    "cardAutofillDescription": "Show autofill popup when card fields are detected",
     "clearAllDisabledSites": "Minden kikapcsolt oldal visszaállítása",
     "clipboardClear": "Vágólap ürítése",
     "clipboardClear10Seconds": "Ürítés 10 mp után",
@@ -1293,8 +1292,6 @@
     "contextMenuSettings": "Kontextus menü beállítások",
     "copyTotpOnFill": "TOTP kód másolása kitöltéskor",
     "copyTotpOnFillDescription": "Amikor egy bejegyzést illeszt be amely 2FA-val rendelkezik, automatikusan másolja a jelenlegi TOTP kódot is a vágólapra.",
-    "credentialAutofill": "Bejegyzések kitöltése",
-    "credentialAutofillDescription": "Felugró kitöltő ablak megjelenítése ha felhasználónév/jelszó mezőt érzékel",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
@@ -1344,8 +1341,6 @@
     },
     "hideAppContents": "Hide App Contents",
     "hideAppContentsDescription": "Hides the app contents in the app switcher.",
-    "identityAutofill": "Identity autofill",
-    "identityAutofillDescription": "Show autofill popup when name and address fields are detected",
     "identityGenerator": "Személyiség Generátor",
     "identityGeneratorSettings": {
       "ageRangeDescription": "Állítsa be a személyiség generáláshoz használt kor intervallumot.",
@@ -1591,6 +1586,7 @@
     "serverVersion": "Szerver verzió",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
+    "showAutofillFor": "Show autofill for",
     "siteSpecificSettings": "Oldal specifikus beállítások",
     "storageInsights": {
       "breakdownLogosLabel": "Logók",
@@ -1624,8 +1620,6 @@
     },
     "temporaryUntil": "amíg",
     "theme": "Téma",
-    "totpAutofill": "Kétlépcsős kód kitöltés",
-    "totpAutofillDescription": "Felugró kitöltő ablak megjelenítése ha kétlépcsős mezőt érzékel",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
