@@ -1276,6 +1276,11 @@
     "batteryOptimizationHelpTitle": "Háttér vágólap tisztítás bekapcsolása",
     "blockScreenshots": "Block Screenshots",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
+    "browserAutofill": {
+      "description": "Turn off so only AliasVault shows autofill suggestions.",
+      "title": "{{browser}} built-in autofill",
+      "turnOff": "Turn off"
+    },
     "clearAllDisabledSites": "Minden kikapcsolt oldal visszaállítása",
     "clipboardClear": "Vágólap ürítése",
     "clipboardClear10Seconds": "Ürítés 10 mp után",
