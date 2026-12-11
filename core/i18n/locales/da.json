@@ -478,8 +478,10 @@
     "expiryYear": "Udløbsår",
     "firstName": "Fornavn",
     "gender": "Køn",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Efternavn",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Noter",
     "password": "Adgangskode",
     "phone": "Telefon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Feltmærkat",
     "fieldType": "Felttype",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Dato",
       "email": "E-mail",
       "hidden": "Skjult",
@@ -664,7 +667,13 @@
       "title": "Note"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Elementtype"
+    "typeLabel": "Elementtype",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
