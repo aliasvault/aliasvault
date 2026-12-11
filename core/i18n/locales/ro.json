@@ -478,8 +478,10 @@
     "expiryYear": "An expirare",
     "firstName": "Prenume",
     "gender": "Gen",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Nume",
     "middleName": "Al doilea prenume",
+    "networkName": "Network Name",
     "notes": "Notițe",
     "password": "Parolă",
     "phone": "Telefon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Etichetă câmp",
     "fieldType": "Tip câmp",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Dată",
       "email": "E-mail",
       "hidden": "Ascuns",
@@ -664,7 +667,13 @@
       "title": "Notiță"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Tip element"
+    "typeLabel": "Tip element",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
