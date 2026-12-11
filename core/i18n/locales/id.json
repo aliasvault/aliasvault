@@ -478,8 +478,10 @@
     "expiryYear": "Tahun Kedaluwarsa",
     "firstName": "Nama Depan",
     "gender": "Jenis kelamin",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Nama Belakang",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Catatan",
     "password": "Kata sandi",
     "phone": "Telepon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Bidang Label",
     "fieldType": "Tipe kolom",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Tanggal",
       "email": "Email",
       "hidden": "Tersembunyi",
@@ -664,7 +667,13 @@
       "title": "Catatan"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Tipe Item"
+    "typeLabel": "Tipe Item",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
