@@ -478,8 +478,10 @@
     "expiryYear": "Expiry Year",
     "firstName": "First Name",
     "gender": "Gender",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Last Name",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "မှတ်စုများ",
     "password": "စကားဝှက်",
     "phone": "Phone",
@@ -632,6 +634,7 @@
     "fieldLabel": "Field Label",
     "fieldType": "Field Type",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Date",
       "email": "အီးမေးလ်",
       "hidden": "Hidden",
@@ -664,7 +667,13 @@
       "title": "Note"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Item Type"
+    "typeLabel": "Item Type",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
