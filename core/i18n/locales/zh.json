@@ -478,8 +478,10 @@
     "expiryYear": "到期年份",
     "firstName": "名",
     "gender": "性别",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "姓",
     "middleName": "中间名",
+    "networkName": "Network Name",
     "notes": "备注",
     "password": "密码",
     "phone": "手机",
@@ -632,6 +634,7 @@
     "fieldLabel": "字段标签",
     "fieldType": "字段类型",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "日期",
       "email": "邮箱",
       "hidden": "隐藏",
@@ -664,7 +667,13 @@
       "title": "笔记"
     },
     "sectionName": "部分名称",
-    "typeLabel": "项目类型"
+    "typeLabel": "项目类型",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
