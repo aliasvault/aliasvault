@@ -478,8 +478,10 @@
     "expiryYear": "Ablaufjahr",
     "firstName": "Vorname",
     "gender": "Geschlecht",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Nachname",
     "middleName": "Weitere Vornamen",
+    "networkName": "Network Name",
     "notes": "Notizen",
     "password": "Passwort",
     "phone": "Telefon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Feldbezeichnung",
     "fieldType": "Feldtyp",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Datum",
       "email": "E-Mail",
       "hidden": "Versteckt",
@@ -664,7 +667,13 @@
       "title": "Notiz"
     },
     "sectionName": "Abschnittsname",
-    "typeLabel": "Elementtyp"
+    "typeLabel": "Elementtyp",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
