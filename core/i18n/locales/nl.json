@@ -478,8 +478,10 @@
     "expiryYear": "Vervaljaar",
     "firstName": "Voornaam",
     "gender": "Geslacht",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Achternaam",
     "middleName": "Tweede voornaam",
+    "networkName": "Network Name",
     "notes": "Notities",
     "password": "Wachtwoord",
     "phone": "Telefoon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Veldlabel",
     "fieldType": "Type veld",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Datum",
       "email": "E-mail",
       "hidden": "Verborgen",
@@ -664,7 +667,13 @@
       "title": "Notitie"
     },
     "sectionName": "Sectienaam",
-    "typeLabel": "Type item"
+    "typeLabel": "Type item",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
