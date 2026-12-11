@@ -478,8 +478,10 @@
     "expiryYear": "Rok wygaśnięcia",
     "firstName": "Imię",
     "gender": "Płeć",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Nazwisko",
     "middleName": "Drugie imię",
+    "networkName": "Network Name",
     "notes": "Notatki",
     "password": "Hasło",
     "phone": "Numer telefonu",
@@ -632,6 +634,7 @@
     "fieldLabel": "Etykieta pola",
     "fieldType": "Typ pola",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Data",
       "email": "Adres e-mail",
       "hidden": "Ukryte",
@@ -664,7 +667,13 @@
       "title": "Notatka"
     },
     "sectionName": "Nazwa Sekcji",
-    "typeLabel": "Typ elementu"
+    "typeLabel": "Typ elementu",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
