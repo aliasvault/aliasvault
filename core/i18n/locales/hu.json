@@ -478,8 +478,10 @@
     "expiryYear": "Lejárat éve",
     "firstName": "Keresztnév",
     "gender": "Neme",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Vezetéknév",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Jegyzetek",
     "password": "Jelszó",
     "phone": "Telefon",
@@ -632,6 +634,7 @@
     "fieldLabel": "Mező cím",
     "fieldType": "Mező típus",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Dátum",
       "email": "E-mail",
       "hidden": "Rejtett",
@@ -664,7 +667,13 @@
       "title": "Jegyzet"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Elem típus"
+    "typeLabel": "Elem típus",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
