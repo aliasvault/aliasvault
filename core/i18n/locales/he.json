@@ -478,8 +478,10 @@
     "expiryYear": "שנת תפוגה",
     "firstName": "שם פרטי",
     "gender": "מגדר",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "שם משפחה",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "הערות",
     "password": "סיסמה",
     "phone": "טלפון",
@@ -632,6 +634,7 @@
     "fieldLabel": "תווית שדה",
     "fieldType": "סוג שדה",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "תאריך",
       "email": "דוא״ל",
       "hidden": "מוסתר",
@@ -664,7 +667,13 @@
       "title": "הערה"
     },
     "sectionName": "Section Name",
-    "typeLabel": "סוג פריט"
+    "typeLabel": "סוג פריט",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
