@@ -478,8 +478,10 @@
     "expiryYear": "سنة الانتهاء",
     "firstName": "الاسم الأول",
     "gender": "الجنس",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "اسم العائلة",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "ملاحظات",
     "password": "كلمة المرور",
     "phone": "هاتف",
@@ -632,6 +634,7 @@
     "fieldLabel": "تسمية الحقل",
     "fieldType": "نوع الحقل",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "التاريخ",
       "email": "البريد الإلكتروني",
       "hidden": "مخفي",
@@ -664,7 +667,13 @@
       "title": "ملاحظة"
     },
     "sectionName": "Section Name",
-    "typeLabel": "نوع العنصر"
+    "typeLabel": "نوع العنصر",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {

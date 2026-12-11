@@ -478,8 +478,10 @@
     "expiryYear": "Año de expiración",
     "firstName": "Nombre",
     "gender": "Género",
+    "hiddenNetwork": "Red oculta",
     "lastName": "Apellido",
     "middleName": "Apellido",
+    "networkName": "Nombre de la red",
     "notes": "Notas",
     "password": "Contraseña",
     "phone": "Teléfono",
@@ -632,6 +634,7 @@
     "fieldLabel": "Etiqueta de campo",
     "fieldType": "Tipo de campo",
     "fieldTypes": {
+      "checkbox": "Casilla",
       "date": "Fecha",
       "email": "Correo",
       "hidden": "Oculto",
@@ -664,7 +667,13 @@
       "title": "Nota"
     },
     "sectionName": "Nombre de la sección",
-    "typeLabel": "Tipo de elemento"
+    "typeLabel": "Tipo de elemento",
+    "wifi": {
+      "addNew": "Añadir nueva red wifi",
+      "description": "Nombre y contraseña de una red wifi, con un código QR para unirse a la red.",
+      "qrCodeDescription": "Escanea este código QR con la cámara de un teléfono para unirte a la red.",
+      "title": "Wifi"
+    }
   },
   "items": {
     "addEdit": {
@@ -1277,9 +1286,9 @@
     "blockScreenshots": "Bloquear capturas de pantalla",
     "blockScreenshotsDescription": "Bloquea capturas de pantalla y grabaciones de pantalla de la aplicación.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Desactívalo para que solo AliasVault muestre sugerencias de autocompletado.",
+      "title": "Autocompletado de {{browser}}",
+      "turnOff": "Deshabilitar"
     },
     "clearAllDisabledSites": "Borrar todos los sitios desactivados",
     "clipboardClear": "Limpiar portapapeles",

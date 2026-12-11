@@ -478,8 +478,10 @@
     "expiryYear": "만료 연도",
     "firstName": "이름",
     "gender": "성별",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "성",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "메모",
     "password": "비밀번호",
     "phone": "전화번호",
@@ -632,6 +634,7 @@
     "fieldLabel": "필드 라벨",
     "fieldType": "필드 유형",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "날짜",
       "email": "이메일",
       "hidden": "숨김",
@@ -664,7 +667,13 @@
       "title": "노트"
     },
     "sectionName": "Section Name",
-    "typeLabel": "항목 유형"
+    "typeLabel": "항목 유형",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {

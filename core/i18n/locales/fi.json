@@ -478,8 +478,10 @@
     "expiryYear": "Vanhenemisvuosi",
     "firstName": "Etunimi",
     "gender": "Sukupuoli",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Sukunimi",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Muistiinpanot",
     "password": "Salasana",
     "phone": "Puhelin",
@@ -632,6 +634,7 @@
     "fieldLabel": "Kentän otsikko",
     "fieldType": "Kentän tyyppi",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Päiväys",
       "email": "Sähköposti",
       "hidden": "Piilotettu",
@@ -664,7 +667,13 @@
       "title": "Muistiinpano"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Item Type"
+    "typeLabel": "Item Type",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {

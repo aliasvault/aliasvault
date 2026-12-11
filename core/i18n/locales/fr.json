@@ -382,11 +382,11 @@
     "autofillCard": "Remplissage automatique de la carte",
     "autofillConfirm": {
       "description": "Ne remplissez ce login que si vous l'avez choisi vous-même et faites confiance à ce site.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Vous êtes sur le point de remplir une identité sur {{host}}.",
       "fillOn": "Vous êtes sur le point de remplir une connexion sur {{host}}.",
       "title": "Confirmer la saisie automatique"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Remplir l'automatiquement l'identité",
     "autofillTotp": "Remplissage automatique 2FA",
     "autofillWithAliasVault": "Saisie automatique du nom d'utilisateur/mot de passe",
     "cardFill": {
@@ -478,8 +478,10 @@
     "expiryYear": "Année d'expiration",
     "firstName": "Prénom",
     "gender": "Genre",
+    "hiddenNetwork": "Réseau masqué",
     "lastName": "Nom",
     "middleName": "Deuxième prénom",
+    "networkName": "Nom du réseau",
     "notes": "Notes",
     "password": "Mot de passe",
     "phone": "Téléphone",
@@ -612,7 +614,7 @@
   "itemTypes": {
     "addCustomField": "Ajouter un champ personnalisé",
     "addField": "Ajouter un champ",
-    "addSection": "Add Section",
+    "addSection": "Ajouter une section",
     "alias": {
       "addNew": "Ajouter un nouvel alias",
       "description": "Un login avec un nom et une adresse e-mail générés.",
@@ -624,14 +626,15 @@
       "title": "Carte"
     },
     "deleteCustomField": "Supprimer le champ personnalisé",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Tous les champs de cette section seront également supprimés.",
+    "deleteSectionTitle": "Supprimer la section \"{{name}} \" ?",
     "editCustomField": "Modifier le champ personnalisé",
-    "editSection": "Edit Section",
+    "editSection": "Éditer la section",
     "enterFieldName": "Entrez le nom du champ",
     "fieldLabel": "Étiquette du champ",
     "fieldType": "Type de champ",
     "fieldTypes": {
+      "checkbox": "Case à cocher",
       "date": "Date",
       "email": "Email",
       "hidden": "Masqué",
@@ -663,8 +666,14 @@
       "description": "Texte important ou secret, comme les codes de récupération ou les codes PIN.",
       "title": "Note"
     },
-    "sectionName": "Section Name",
-    "typeLabel": "Type d'élément"
+    "sectionName": "Nom de la section",
+    "typeLabel": "Type d'élément",
+    "wifi": {
+      "addNew": "Ajouter un nouveau réseau Wi-Fi",
+      "description": "Un nom de réseau Wi-Fi et un mot de passe, avec un code QR pour rejoindre le réseau.",
+      "qrCodeDescription": "Scannez ce code QR avec une caméra du téléphone pour rejoindre le réseau.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -707,8 +716,8 @@
       "title": "Identifiant lié"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Masqué du remplissage automatique",
+      "show": "Afficher dans le remplissage automatique"
     },
     "avoidAmbiguousCharacters": "Éviter les caractères ambigus (o, 0, etc.)",
     "avoidAmbiguousChars": "Éviter les caractères ambigus",
@@ -1239,7 +1248,7 @@
       "pageDescription": "Installez l'extension de navigateur et l'application mobile pour accéder à votre coffre-fort depuis tous vos appareils et remplir automatiquement les identifiants sur les sites Web.",
       "pageTitle": "Extensions et Applications"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Copie automatique du code 2FA",
     "autoCopyTotpOnAutofillDescription": "Copier automatiquement le premier code 2FA dans le presse-papiers après le remplissage automatique des identifiants",
     "autoLock": "Délai de verrouillage automatique",
     "autoLockOptions": {
@@ -1263,8 +1272,8 @@
     "autofillMatchingModeDescription": "Détermine quels identifiants sont considérés comme une correspondance et sont affichés comme des suggestions dans la fenêtre de saisie automatique pour un site web donné.",
     "autofillMatchingUrlExact": "Domaine d'URL exact uniquement",
     "autofillMatchingUrlSubdomain": "URL + sous-domaine",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Ouverture automatique de la popup",
+    "autofillPopupAutoOpenDescription": "Ouvrez la popup de saisie automatique lorsque vous cliquez sur un champ. Lorsque désactivé, cliquez sur l'icône AliasVault dans le champ à la place.",
     "autofillSettings": "Paramètres du remplissage automatique",
     "autofillSetup": {
       "alreadyConfigured": "Je l'ai déjà configuré",
@@ -1277,9 +1286,9 @@
     "blockScreenshots": "Bloquer les captures d'écran",
     "blockScreenshotsDescription": "Bloque les captures d'écran et les enregistrements d'écran de l'application.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Désactiver pour que seul AliasVault affiche les suggestions de remplissage automatique.",
+      "title": "Remplissage automatique intégré de {{browser}}",
+      "turnOff": "Désactiver"
     },
     "clearAllDisabledSites": "Effacer tous les sites désactivés",
     "clipboardClear": "Effacer le presse-papiers",
@@ -1595,7 +1604,7 @@
     "serverVersion": "Version du serveur",
     "sessionsAndLogs": "Sessions & Journaux",
     "sessionsAndLogsDescription": "Voyez où vous êtes connecté et vérifiez les récentes tentatives de connexion.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Afficher le remplissage automatique pour",
     "siteSpecificSettings": "Paramètres spécifiques au site",
     "storageInsights": {
       "breakdownLogosLabel": "Logos",

@@ -478,8 +478,10 @@
     "expiryYear": "Год окончания",
     "firstName": "Имя",
     "gender": "Пол",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Фамилия",
     "middleName": "Отчество",
+    "networkName": "Network Name",
     "notes": "Заметки",
     "password": "Пароль",
     "phone": "Телефон",
@@ -632,6 +634,7 @@
     "fieldLabel": "Название поля",
     "fieldType": "Тип поля",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Дата",
       "email": "Почта",
       "hidden": "Скрытое",
@@ -664,7 +667,13 @@
       "title": "Заметка"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Тип записи"
+    "typeLabel": "Тип записи",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {

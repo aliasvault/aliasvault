@@ -379,20 +379,20 @@
     "yes": "Da"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Autocompletare card",
     "autofillConfirm": {
       "description": "Completează această autentificare doar dacă ai ales-o tu și ai încredere în acest site.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Ești pe cale să completezi o identitate pe {{host}}.",
       "fillOn": "Ești pe cale să completezi datele de autentificare pe {{host}}.",
       "title": "Confirmă completarea automată"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Autocompletare identitate",
     "autofillTotp": "Completare automată 2FA",
     "autofillWithAliasVault": "Completează automat numele de utilizator/parola",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Alege cardul de completat pe {{host}}.",
+      "frameNotice": "Formularul de plată de pe această pagină este furnizat de {{host}}.",
+      "warning": "Continuă doar dacă ai inițiat tu acțiunea și ai încredere în acest site."
     },
     "dismissPopup": "Închide fereastra",
     "generateRandomPassword": "Generează o parolă aleatorie (copiază în clipboard)",
@@ -478,8 +478,10 @@
     "expiryYear": "An expirare",
     "firstName": "Prenume",
     "gender": "Gen",
+    "hiddenNetwork": "Rețea ascunsă",
     "lastName": "Nume",
     "middleName": "Al doilea prenume",
+    "networkName": "Nume rețea",
     "notes": "Notițe",
     "password": "Parolă",
     "phone": "Telefon",
@@ -612,26 +614,27 @@
   "itemTypes": {
     "addCustomField": "Adaugă câmp personalizat",
     "addField": "Adaugă Câmp",
-    "addSection": "Add Section",
+    "addSection": "Adaugă o secțiune",
     "alias": {
       "addNew": "Adaugă un alias nou",
       "description": "O autentificare cu un nume și o adresă de e-mail generate.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
+      "addNew": "Adaugă un card nou",
+      "description": "Un card de credit sau de debit, cu numărul, data de expirare și codul de securitate.",
       "title": "Card"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Toate câmpurile din această secțiune vor fi șterse de asemenea.",
+    "deleteSectionTitle": "Ștergi secțiunea „{{name}}”?",
     "editCustomField": "Editează câmpul personalizat",
-    "editSection": "Edit Section",
+    "editSection": "Editează secțiunea",
     "enterFieldName": "Introdu numele câmpului",
     "fieldLabel": "Etichetă câmp",
     "fieldType": "Tip câmp",
     "fieldTypes": {
+      "checkbox": "Casetă de selectare",
       "date": "Dată",
       "email": "E-mail",
       "hidden": "Ascuns",
@@ -663,8 +666,14 @@
       "description": "Text important sau secret, cum ar fi coduri de recuperare sau coduri PIN.",
       "title": "Notiță"
     },
-    "sectionName": "Section Name",
-    "typeLabel": "Tip element"
+    "sectionName": "Nume secțiune",
+    "typeLabel": "Tip element",
+    "wifi": {
+      "addNew": "Adaugă o rețea Wi-Fi nouă",
+      "description": "Un nume de rețea Wi-Fi și o parolă, cu un cod QR pentru conectarea la rețea.",
+      "qrCodeDescription": "Scanează acest cod QR cu camera telefonului pentru a te conecta la rețea.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -707,8 +716,8 @@
       "title": "Date de autentificare asociate"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Ascuns la completarea automată",
+      "show": "Afișează la completarea automată"
     },
     "avoidAmbiguousCharacters": "Evită caracterele ambigue (o, 0, etc.)",
     "avoidAmbiguousChars": "Evită caracterele ambigue",
@@ -1239,7 +1248,7 @@
       "pageDescription": "Instalează extensiile de browser și aplicațiile mobile pentru a-ți accesa seiful de pe toate dispozitivele și pentru a completa automat datele de autentificare pe site-uri.",
       "pageTitle": "Extensii și Aplicații"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Copiază automat codul 2FA",
     "autoCopyTotpOnAutofillDescription": "Copiază automat primul cod 2FA în clipboard după completarea automată a datelor de autentificare",
     "autoLock": "Interval auto-blocare",
     "autoLockOptions": {
@@ -1263,8 +1272,8 @@
     "autofillMatchingModeDescription": "Determină care date de autentificare sunt considerate potrivite și afișate ca sugestii în fereastra de completare automată pentru un anumit site web.",
     "autofillMatchingUrlExact": "Doar domeniul exact al URL-ului",
     "autofillMatchingUrlSubdomain": "URL + subdomeniu",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Deschide automat fereastra pop-up",
+    "autofillPopupAutoOpenDescription": "Deschide fereastra pop-up de completare automată când dai clic pe un câmp. Când este dezactivată, dă clic în schimb pe pictograma AliasVault din câmp.",
     "autofillSettings": "Setări completare automată",
     "autofillSetup": {
       "alreadyConfigured": "Am configurat deja",
@@ -1277,9 +1286,9 @@
     "blockScreenshots": "Blochează capturile de ecran",
     "blockScreenshotsDescription": "Blochează capturile de ecran și înregistrările de ecran ale aplicației.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Dezactivează pentru ca doar AliasVault să afișeze sugestii de completare automată.",
+      "title": "Completarea automată integrată în {{browser}}",
+      "turnOff": "Dezactivează"
     },
     "clearAllDisabledSites": "Șterge toate site-urile dezactivate",
     "clipboardClear": "Golește clipboardul",
@@ -1538,7 +1547,7 @@
       },
       "description": "Gestionează setările de securitate ale contului și seifului.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Introdu un cod din aplicația ta de autentificare sau unul dintre codurile de recuperare pe care nu le-ai folosit încă.",
         "confirmDisableButton": "Confirmă dezactivarea autentificării cu doi factori",
         "failedToDisable2Fa": "Dezactivarea autentificării cu doi factori a eșuat.",
         "pageDescription": "Dezactivarea autentificării cu doi factori înseamnă că te vei putea autentifica folosind doar parola.",
@@ -1595,7 +1604,7 @@
     "serverVersion": "Versiune server",
     "sessionsAndLogs": "Sesiuni și jurnale",
     "sessionsAndLogsDescription": "Vezi unde ești autentificat și verifică încercările recente de autentificare.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Afișează completarea automată pentru",
     "siteSpecificSettings": "Setări specifice site-ului",
     "storageInsights": {
       "breakdownLogosLabel": "Logo-uri",

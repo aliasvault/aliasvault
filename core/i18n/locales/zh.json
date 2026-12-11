@@ -478,8 +478,10 @@
     "expiryYear": "到期年份",
     "firstName": "名",
     "gender": "性别",
+    "hiddenNetwork": "隐藏网络",
     "lastName": "姓",
     "middleName": "中间名",
+    "networkName": "网络名称",
     "notes": "备注",
     "password": "密码",
     "phone": "手机",
@@ -632,6 +634,7 @@
     "fieldLabel": "字段标签",
     "fieldType": "字段类型",
     "fieldTypes": {
+      "checkbox": "复选框",
       "date": "日期",
       "email": "邮箱",
       "hidden": "隐藏",
@@ -664,7 +667,13 @@
       "title": "笔记"
     },
     "sectionName": "部分名称",
-    "typeLabel": "项目类型"
+    "typeLabel": "项目类型",
+    "wifi": {
+      "addNew": "添加新的 WLAN 网络",
+      "description": "一个 WLAN 网络名称和密码，以及一个用于加入网络的二维码。",
+      "qrCodeDescription": "使用手机相机扫描此二维码即可加入网络。",
+      "title": "WLAN"
+    }
   },
   "items": {
     "addEdit": {
@@ -1277,9 +1286,9 @@
     "blockScreenshots": "阻止屏幕截图",
     "blockScreenshotsDescription": "阻止对应用进行截图和录屏。",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "关闭后，只有 AliasVault 显示自动填充建议。",
+      "title": "{{browser}} 内置自动填充",
+      "turnOff": "关闭"
     },
     "clearAllDisabledSites": "清除所有禁用的网站",
     "clipboardClear": "清除剪贴板",

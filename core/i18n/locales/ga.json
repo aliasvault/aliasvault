@@ -478,8 +478,10 @@
     "expiryYear": "Bliain Éaga",
     "firstName": "Céad Ainm",
     "gender": "Inscne",
+    "hiddenNetwork": "Líonra i bhFolach",
     "lastName": "Sloinne",
     "middleName": "Ainm Láir",
+    "networkName": "Ainm an Líonra",
     "notes": "Nótaí",
     "password": "Pasfhocal",
     "phone": "Fón",
@@ -632,6 +634,7 @@
     "fieldLabel": "Lipéad Réimse",
     "fieldType": "Cineál Réimse",
     "fieldTypes": {
+      "checkbox": "Bosca seiceála",
       "date": "Dáta",
       "email": "Ríomhphost",
       "hidden": "I bhfolach",
@@ -664,7 +667,13 @@
       "title": "Nóta"
     },
     "sectionName": "Ainm na Rannóige",
-    "typeLabel": "Cineál Mír"
+    "typeLabel": "Cineál Mír",
+    "wifi": {
+      "addNew": "Cuir líonra Wi-Fi nua leis",
+      "description": "Ainm líonra Wi-Fi agus pasfhocal, mar aon le cód QR chun dul isteach sa líonra.",
+      "qrCodeDescription": "Scan an cód QR seo le ceamara fón chun dul isteach sa líonra.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -1277,9 +1286,9 @@
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Múch é ionas nach dtaispeánfaidh ach AliasVault moltaí uathlíonta.",
+      "title": "uathlíonadh ionsuite {{browser}}",
+      "turnOff": "Múch"
     },
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
