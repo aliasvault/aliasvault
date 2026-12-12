@@ -176,7 +176,6 @@ const MobileUnlockModal: React.FC<IMobileUnlockModalProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title={title}
-      showHeaderBorder={false}
       bodyClassName="px-6 pb-6"
     >
       <div className="flex items-start justify-between gap-3 mb-4">

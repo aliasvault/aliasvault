@@ -366,11 +366,11 @@ test.describe('20. Items', () => {
     };
 
     /**
-     * Add a field to a section with "Add Custom Field" in its "+" menu.
+     * Add a field to a section with "Add Field" in its "+" menu.
      */
     const addField = async (section: string, name: string): Promise<void> => {
       await openSectionMenu(section);
-      await page.getByRole('menuitem', { name: 'Add Custom Field', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Add Field', exact: true }).click();
       await nameIt(name);
     };
 

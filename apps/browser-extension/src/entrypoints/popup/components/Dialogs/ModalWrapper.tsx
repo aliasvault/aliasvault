@@ -15,11 +15,11 @@ type ModalWrapperProps = {
   showCloseButton?: boolean;
   /** Optional footer actions */
   footer?: React.ReactNode;
-  /** Whether to show header border (default: true) */
-  showHeaderBorder?: boolean;
-  /** Custom body padding class (default: 'px-6 py-4') */
+  /** Custom body padding class (default: 'px-6 pb-4', plus 'pt-5' without a title) */
   bodyClassName?: string;
 };
+
+const closeButtonClass = 'p-1 shrink-0 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-700';
 
 /**
  * A generic modal wrapper component that provides consistent behavior:
@@ -34,11 +34,11 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
   maxWidth = 'max-w-md',
   showCloseButton = true,
   footer,
-  showHeaderBorder = true,
-  bodyClassName = 'px-6 py-4'
+  bodyClassName
 }) => {
   const { t } = useTranslation();
   const hasBody = React.Children.toArray(children).length > 0;
+  const bodyClass = bodyClassName ?? (title ? 'px-6 pb-4' : 'px-6 pt-5 pb-4');
 
   /**
    * Handle escape key press to close modal.
@@ -84,18 +84,14 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
           <div className={`relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-600 dark:bg-gray-800 dark:shadow-2xl w-full ${maxWidth}`}>
             {/* Header */}
             {title && (
-              <div className={`px-6 py-4 flex items-center justify-between ${showHeaderBorder && hasBody ? 'border-b border-gray-200 dark:border-gray-700' : ''}`}>
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+              <div className="px-6 pt-5 pb-4 flex items-start justify-between gap-4">
+                <h2 className="min-w-0 text-lg font-semibold leading-6 text-gray-900 dark:text-white break-words">
                   {title}
                 </h2>
                 {showCloseButton && (
-                  <button
-                    type="button"
-                    className="text-gray-400 hover:text-gray-500 focus:outline-none"
-                    onClick={onClose}
-                  >
+                  <button type="button" className={`-m-1 ${closeButtonClass}`} onClick={onClose}>
                     <span className="sr-only">{t('common.close')}</span>
-                    <Icon name="x" className="h-6 w-6" strokeWidth={1.5} />
+                    <Icon name="x" className="h-5 w-5" />
                   </button>
                 )}
               </div>
@@ -103,25 +99,21 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
 
             {/* Floating close button when no title */}
             {!title && showCloseButton && (
-              <button
-                type="button"
-                className="absolute top-3 right-3 text-gray-400 hover:text-gray-500 focus:outline-none z-10"
-                onClick={onClose}
-              >
+              <button type="button" className={`absolute top-3 right-3 z-10 ${closeButtonClass}`} onClick={onClose}>
                 <span className="sr-only">{t('common.close')}</span>
-                <Icon name="x" className="h-6 w-6" strokeWidth={1.5} />
+                <Icon name="x" className="h-5 w-5" />
               </button>
             )}
 
             {/* Body */}
             {hasBody && (
-              <div className={bodyClassName}>
+              <div className={bodyClass}>
                 {children}
               </div>
             )}
 
             {footer && (
-              <div className={`px-6 ${hasBody || !title ? 'py-4 border-t border-gray-200 dark:border-gray-700' : 'pt-1 pb-4'}`}>
+              <div className={`px-6 pb-5 ${title || hasBody ? '' : 'pt-5'}`}>
                 {footer}
               </div>
             )}

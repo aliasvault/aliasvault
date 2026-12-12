@@ -106,11 +106,11 @@ test.describe.serial('20. Create Credential', () => {
     };
 
     /**
-     * Add a field to a section with "Add Custom Field" in the "+" menu in its title.
+     * Add a field to a section with "Add Field" in the "+" menu in its title.
      */
     const addField = async (section: string, name: string): Promise<void> => {
       await sectionCard(section).getByTitle('Add Field').click();
-      await popup.getByRole('menuitem', { name: 'Add Custom Field', exact: true }).click();
+      await popup.getByRole('menuitem', { name: 'Add Field', exact: true }).click();
       await nameField(name);
     };
 

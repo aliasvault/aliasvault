@@ -37,7 +37,6 @@ const Modal: React.FC<IModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       maxWidth="max-w-lg"
-      showHeaderBorder={false}
       bodyClassName="px-4 pb-4 pt-5"
     >
       {/* Content */}

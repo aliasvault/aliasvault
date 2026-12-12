@@ -75,7 +75,6 @@ const LogoutConfirmModal: React.FC<ILogoutConfirmModalProps> = ({
         isOpen={isOpen}
         onClose={onClose}
         maxWidth="max-w-sm"
-        showHeaderBorder={false}
         showCloseButton={false}
         bodyClassName="p-6"
       >
@@ -117,7 +116,6 @@ const LogoutConfirmModal: React.FC<ILogoutConfirmModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       maxWidth="max-w-sm"
-      showHeaderBorder={false}
       showCloseButton={false}
       bodyClassName="p-6"
     >
