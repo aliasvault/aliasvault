@@ -86,7 +86,7 @@ const EditDateFormRow: React.FC<EditDateFormRowProps> = ({ id, label, value, onC
     <>
       {label && <FormLabel htmlFor={id}>{label}</FormLabel>}
       <div className="relative">
-        <FormInput id={id} value={typed ?? formatDateValue(value, format)} onValueChange={updateText} onBlur={handleBlur} inputMode="numeric" placeholder={placeholder} aria-invalid={Boolean(error)} />
+        <FormInput id={id} value={typed ?? formatDateValue(value, format)} onValueChange={updateText} onBlur={handleBlur} inputMode="numeric" placeholder={placeholder} dimPlaceholder aria-invalid={Boolean(error)} />
         <input ref={pickerRef} type="date" tabIndex={-1} aria-hidden="true" value={isoValue ?? ''} max={formatDate(new Date(), { ...format, dateFormat: DateFormats.YearMonthDayDash })} onChange={e => updateFromPicker(e.target.value)} className="absolute right-0 bottom-0 w-10 h-full opacity-0 pointer-events-none" />
         <button type="button" onClick={openPicker} aria-label={label || t('itemTypes.fieldTypes.date')} className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
           <Icon name="calendar" className="w-5 h-5" />

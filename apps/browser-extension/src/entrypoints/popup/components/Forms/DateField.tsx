@@ -102,7 +102,7 @@ const DateField: React.FC<DateFieldProps> = ({ id, label, value, onChange, error
           inputMode="numeric"
           autoComplete="off"
           aria-invalid={Boolean(error)}
-          className={`block text-sm w-full rounded-lg shadow-sm border ${error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} text-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 py-2 pl-3 pr-10`}
+          className={`block text-sm w-full rounded-lg shadow-sm border ${error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} text-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white dark:placeholder-gray-500 py-2 pl-3 pr-10`}
         />
         <input
           ref={pickerRef}

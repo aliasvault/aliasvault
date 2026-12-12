@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { EMPTY_CHOICE_LABEL, getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -24,7 +24,7 @@ type SelectFieldProps = {
 };
 
 /**
- * Labeled dropdown of a field with fixed options, with an empty first choice for not set; a native menu anchored to the field
+ * Labeled dropdown of a field with fixed options, showing a dimmed en dash when not set; a native menu anchored to the field
  * with a checkmark on the current choice, or a searchable list for a long one.
  */
 export function SelectField({ fieldKey, label, value, onChange, testID }: SelectFieldProps): React.ReactNode {
@@ -33,7 +33,7 @@ export function SelectField({ fieldKey, label, value, onChange, testID }: Select
   const [isListOpen, setIsListOpen] = useState(false);
   const [search, setSearch] = useState('');
   const { choices, selected } = getFieldChoices(fieldKey, value, t, i18n.language);
-  const entries = [{ value: '', title: '-' }, ...choices.map(choice => ({ value: choice.value, title: choice.label }))];
+  const entries = [{ value: '', title: EMPTY_CHOICE_LABEL }, ...choices.map(choice => ({ value: choice.value, title: choice.label }))];
   const selectedEntry = entries.find(entry => entry.value === selected) ?? entries[0];
   const query = search.trim().toLowerCase();
   const results = query ? entries.filter(entry => entry.value && (entry.title.toLowerCase().includes(query) || entry.value.toLowerCase() === query)) : entries;
@@ -76,6 +76,9 @@ export function SelectField({ fieldKey, label, value, onChange, testID }: Select
       flex: 1,
       fontSize: 16,
     },
+    placeholder: {
+      color: colors.secondary,
+    },
     text: {
       color: colors.text,
       flex: 1,
@@ -94,7 +97,7 @@ export function SelectField({ fieldKey, label, value, onChange, testID }: Select
 
   const box = (
     <View style={styles.box} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityValue={{ text: selectedEntry.title }} testID={testID}>
-      <ThemedText style={styles.text} numberOfLines={1}>{selectedEntry.title}</ThemedText>
+      <ThemedText style={[styles.text, !selectedEntry.value && styles.placeholder]} numberOfLines={1}>{selectedEntry.title}</ThemedText>
       <UiIcon name="chevron-down" size={16} color={colors.textMuted} style={{ marginRight: 10 }} />
     </View>
   );

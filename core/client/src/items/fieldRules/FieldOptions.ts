@@ -6,6 +6,11 @@ import { normalizeCardValue } from './CreditCardRules';
 import type { Translate } from './FieldValidation';
 
 /**
+ * Label of the empty "not set" choice of a dropdown: an en dash, shown dimmed.
+ */
+export const EMPTY_CHOICE_LABEL = '\u2013';
+
+/**
  * A choice in the dropdown of a field with options and its label; a stored value outside the options is its own label.
  */
 export type FieldChoice = {

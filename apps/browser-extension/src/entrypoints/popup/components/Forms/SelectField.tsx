@@ -1,4 +1,4 @@
-import { getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { EMPTY_CHOICE_LABEL, getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +13,7 @@ type SelectFieldProps = {
 };
 
 /**
- * Labeled dropdown of a field with fixed options, with an empty first choice for not set; it has its own chevron so the text lines up with the text inputs.
+ * Labeled dropdown of a field with fixed options, showing a dimmed en dash when not set; it has its own chevron so the text lines up with the text inputs.
  */
 const SelectField: React.FC<SelectFieldProps> = ({ id, fieldKey, label, value, onChange }) => {
   const { t, i18n } = useTranslation();
@@ -23,9 +23,9 @@ const SelectField: React.FC<SelectFieldProps> = ({ id, fieldKey, label, value, o
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
       <div className="relative mt-1">
-        <select id={id} value={selected} onChange={e => onChange(e.target.value)} className="appearance-none block text-sm w-full rounded-lg shadow-sm border border-gray-300 dark:border-gray-600 text-gray-900 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white py-2 pl-3 pr-9">
-          <option value="">-</option>
-          {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+        <select id={id} value={selected} onChange={e => onChange(e.target.value)} className={`appearance-none block text-sm w-full rounded-lg shadow-sm border border-gray-300 dark:border-gray-600 ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'} focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 py-2 pl-3 pr-9`}>
+          <option value="">{EMPTY_CHOICE_LABEL}</option>
+          {choices.map(choice => <option key={choice.value} value={choice.value} className="text-gray-900 dark:text-white">{choice.label}</option>)}
         </select>
         <Icon name="chevron-down" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400" />
       </div>

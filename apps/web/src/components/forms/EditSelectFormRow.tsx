@@ -1,4 +1,4 @@
-import { getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
+import { EMPTY_CHOICE_LABEL, getFieldChoices } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +14,7 @@ type EditSelectFormRowProps = {
 };
 
 /**
- * Labeled dropdown of a field with fixed options, with an empty first choice for not set.
+ * Labeled dropdown of a field with fixed options, showing a dimmed en dash when not set.
  */
 const EditSelectFormRow: React.FC<EditSelectFormRowProps> = ({ id, fieldKey, label, value, onChange }) => {
   const { t, i18n } = useTranslation();
@@ -23,9 +23,9 @@ const EditSelectFormRow: React.FC<EditSelectFormRowProps> = ({ id, fieldKey, lab
   return (
     <>
       <FormLabel htmlFor={id}>{label}</FormLabel>
-      <Select id={id} value={selected} onChange={e => onChange(e.target.value)}>
-        <option value="">-</option>
-        {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
+      <Select id={id} value={selected} isPlaceholder={!selected} onChange={e => onChange(e.target.value)}>
+        <option value="">{EMPTY_CHOICE_LABEL}</option>
+        {choices.map(choice => <option key={choice.value} value={choice.value} className="text-gray-900 dark:text-white">{choice.label}</option>)}
       </Select>
     </>
   );
