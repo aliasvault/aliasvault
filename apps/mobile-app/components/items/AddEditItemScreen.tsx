@@ -3,7 +3,7 @@ import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/Cus
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
-import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
+import { fieldErrorMessage, itemNameErrorMessage, normalizeFieldValue, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
@@ -848,11 +848,14 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       ...applicableSystemFields.map(field => ({ key: field.FieldKey, fieldType: field.FieldType, value: fieldValues[field.FieldKey] })),
       ...customFields.filter(field => !isSectionDefinition(field)).map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
     ];
-    const errors = validateFields(formFields, displayFormat.dateFormat, t);
+    const errors = validateItemForm(item.Name, formFields, displayFormat.dateFormat, t);
     setFieldErrors(errors);
     const firstError = Object.values(errors)[0];
     if (firstError) {
       toast.error(firstError.message);
+      if (itemNameErrorMessage(errors, item.Name)) {
+        itemNameRef.current?.focus();
+      }
       return;
     }
 
@@ -901,7 +904,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     let itemToSave: Item = {
       ...item,
       Id: editRef ? editRef.Id : crypto.randomUUID(),
-      Name: item.Name || t('items.untitled'),
+      Name: item.Name,
       Fields: fields,
       UpdatedAt: new Date().toISOString()
     };
@@ -1435,6 +1438,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                   setItem(prev => prev ? { ...prev, Name: value } : prev);
                   setHasUnsavedChanges(true);
                 }}
+                error={itemNameErrorMessage(fieldErrors, item.Name)}
                 folders={folders}
                 selectedFolder={item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null}
                 onFolderChange={(folder) => {

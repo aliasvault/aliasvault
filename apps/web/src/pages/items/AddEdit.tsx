@@ -1,6 +1,6 @@
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { fieldErrorMessage, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
+import { fieldErrorMessage, itemNameErrorMessage, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections, type ItemTypeSection } from '@aliasvault/client/items/FieldSections';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
@@ -132,7 +132,6 @@ const ItemAddEditForm: React.FC = () => {
   const [loginIdentifiers, setLoginIdentifiers] = useState<LoginIdentifierState>(DEFAULT_LOGIN_IDENTIFIERS);
   const [emailFieldKey, setEmailFieldKey] = useState(0);
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
-  const [nameError, setNameError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const originalTotpCodeIds = useRef<string[]>([]);
@@ -236,7 +235,7 @@ const ItemAddEditForm: React.FC = () => {
       setNotesShownByDefault(false);
       setLoginIdentifiers(DEFAULT_LOGIN_IDENTIFIERS);
       setPasskeyMarkedForDeletion(false);
-      setNameError('');
+      setFieldErrors({});
       const allFolders = client.folders.getAll();
       setEmailDomains(await vaultStore.getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS);
       setIdentityEmails(client.items.getMostUsedIdentityEmails(2));
@@ -479,12 +478,7 @@ const ItemAddEditForm: React.FC = () => {
     if (isSaving) {
       return;
     }
-    if (edit.ServiceName.trim().length === 0) {
-      setNameError(t('validation.required'));
-      return;
-    }
-    setNameError('');
-    const errors = validateFields(edit.Fields.map(f => ({ key: f.FieldKey, fieldType: f.FieldType, value: f.Value })), displayFormat.dateFormat, t);
+    const errors = validateItemForm(edit.ServiceName, edit.Fields.map(f => ({ key: f.FieldKey, fieldType: f.FieldType, value: f.Value })), displayFormat.dateFormat, t);
     flushSync(() => setFieldErrors(errors));
     if (Object.keys(errors).length > 0) {
       document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -524,6 +518,7 @@ const ItemAddEditForm: React.FC = () => {
 
   const customFields = getCustomFields(edit);
   const passkey = editMode ? edit.Passkeys[0] : undefined;
+  const nameError = itemNameErrorMessage(fieldErrors, edit.ServiceName);
 
   /**
    * Add the custom fields (from the "+" menu, like notes and 2FA): a first section, with the add field dialog open so the
@@ -794,7 +789,7 @@ const ItemAddEditForm: React.FC = () => {
                 <Card variant="section">
                   <div className="grid gap-4">
                     <div className="col-span-6 sm:col-span-3">
-                      <FormLabel htmlFor="service-name">{t('items.itemName')}</FormLabel>
+                      <FormLabel htmlFor="service-name">{t('items.itemName')} <span className="text-red-500">*</span></FormLabel>
                       <div className="flex items-start gap-4">
                         <ItemLogoPicker
                           item={logoPreviewItem}
@@ -806,11 +801,8 @@ const ItemAddEditForm: React.FC = () => {
                           onFetchFromWebsite={() => void fetchLogoFromWebsite()}
                         />
                         <div className="flex-1 min-w-0">
-                          <FormInput id="service-name" value={edit.ServiceName} onValueChange={(next) => {
-                            setNameError('');
-                            update(current => ({ ...current, ServiceName: next }));
-                          }} />
-                          {nameError.length > 0 && <div className="validation-message text-red-600 dark:text-red-400 text-sm mt-1">{nameError}</div>}
+                          <FormInput id="service-name" value={edit.ServiceName} aria-required aria-invalid={Boolean(nameError)} onValueChange={next => update(current => ({ ...current, ServiceName: next }))} />
+                          {nameError && <div className="validation-message text-red-600 dark:text-red-400 text-sm mt-1">{nameError}</div>}
                           <FolderSelector selectedFolder={edit.FolderId ? { Id: edit.FolderId, ManifestId: edit.ManifestId } : null} onSelectedFolderChange={folder => update(current => setFolder(current, folder, dbContext.sqliteClient?.getPersonalManifestId() ?? null))} />
                         </div>
                       </div>

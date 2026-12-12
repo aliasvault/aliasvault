@@ -28,6 +28,7 @@ interface IItemNameFieldProps {
   selectedFolder: FolderRef | null | undefined;
   onFolderChange: (folder: FolderRef | null) => void;
   logoSlot?: React.ReactNode;
+  error?: string;
 }
 
 /**
@@ -40,6 +41,7 @@ export const ItemNameField = forwardRef<ItemNameFieldRef, IItemNameFieldProps>((
   selectedFolder: selectedFolderRef,
   onFolderChange,
   logoSlot,
+  error,
 }, ref) => {
   const { t } = useTranslation();
   const colors = useColors();
@@ -68,6 +70,14 @@ export const ItemNameField = forwardRef<ItemNameFieldRef, IItemNameFieldProps>((
       flexDirection: 'row',
       alignItems: 'center',
       overflow: 'hidden',
+    },
+    containerError: {
+      borderColor: colors.destructive,
+    },
+    errorText: {
+      color: colors.destructive,
+      fontSize: 12,
+      marginTop: 4,
     },
     folderButton: {
       alignItems: 'center',
@@ -110,7 +120,7 @@ export const ItemNameField = forwardRef<ItemNameFieldRef, IItemNameFieldProps>((
       <Text style={styles.label}>
         {t('items.itemName')} <Text style={styles.requiredAsterisk}>*</Text>
       </Text>
-      <View style={styles.container}>
+      <View style={[styles.container, error ? styles.containerError : null]}>
         {logoSlot}
         <TextInput
           ref={inputRef}
@@ -137,6 +147,7 @@ export const ItemNameField = forwardRef<ItemNameFieldRef, IItemNameFieldProps>((
           </RobustPressable>
         )}
       </View>
+      {error && <Text style={styles.errorText}>{error}</Text>}
 
       {/* Folder selector modal with tree view */}
       <FolderSelectorModal

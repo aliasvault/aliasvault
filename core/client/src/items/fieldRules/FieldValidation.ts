@@ -14,6 +14,11 @@ type FieldValue = string | string[] | undefined;
 export type Translate = (key: string, params?: Record<string, string>) => string;
 
 /**
+ * The key the item name error is stored under, next to the field keys (which never start with "item.").
+ */
+const ITEM_NAME_KEY = 'item.name';
+
+/**
  * A field of an item form, as checked before saving.
  */
 export type FormFieldToValidate = {
@@ -36,10 +41,14 @@ export type FieldError = {
 export type FieldErrors = Record<string, FieldError>;
 
 /**
- * Check the fields before saving against the fields custom rules (if any); the result is empty when all can be saved.
+ * Check an item form before saving: the name is required and the fields must pass their custom rules (if any). The result is
+ * empty when all can be saved.
  */
-export function validateFields(fields: FormFieldToValidate[], dateFormat: DateFormat, t: Translate): FieldErrors {
+export function validateItemForm(name: string | null | undefined, fields: FormFieldToValidate[], dateFormat: DateFormat, t: Translate): FieldErrors {
   const errors: FieldErrors = {};
+  if (!name?.trim()) {
+    errors[ITEM_NAME_KEY] = { message: t('validation.required'), value: name ?? '' };
+  }
   for (const field of fields) {
     if (typeof field.value !== 'string') {
       continue;
@@ -61,7 +70,14 @@ export function fieldErrorMessage(errors: FieldErrors, key: string, value: Field
 }
 
 /**
- * A field value as it is stored by the fields custom rules (if any), anything else as-is. Run validateFields first; a value that
+ * The error message of the item name, until it changes.
+ */
+export function itemNameErrorMessage(errors: FieldErrors, name: string | null | undefined): string | undefined {
+  return fieldErrorMessage(errors, ITEM_NAME_KEY, name ?? '');
+}
+
+/**
+ * A field value as it is stored by the fields custom rules (if any), anything else as-is. Run validateItemForm first; a value that
  * cannot be read is kept as-is.
  */
 export function normalizeFieldValue<T extends FieldValue>(fieldKey: string, fieldType: string, value: T, dateFormat: DateFormat): T {

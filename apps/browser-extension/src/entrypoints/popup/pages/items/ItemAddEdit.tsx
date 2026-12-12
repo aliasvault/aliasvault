@@ -3,7 +3,7 @@ import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
 import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { fieldErrorMessage, normalizeFieldValue, validateFields, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
+import { fieldErrorMessage, itemNameErrorMessage, normalizeFieldValue, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
@@ -964,7 +964,7 @@ const ItemAddEdit: React.FC = () => {
       ...applicableSystemFields.map(field => ({ key: field.FieldKey, fieldType: field.FieldType, value: fieldValues[field.FieldKey] })),
       ...customFields.filter(field => !isSectionDefinition(field)).map(field => ({ key: field.tempId, fieldType: field.fieldType, value: fieldValues[field.tempId] })),
     ];
-    const errors = validateFields(formFields, displayFormat.dateFormat, t);
+    const errors = validateItemForm(item?.Name, formFields, displayFormat.dateFormat, t);
     flushSync(() => setFieldErrors(errors));
     if (Object.keys(errors).length > 0) {
       document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -1520,6 +1520,7 @@ const ItemAddEdit: React.FC = () => {
           inputRef={nameInputRef}
           value={item.Name || ''}
           onChange={(name) => setItem({ ...item, Name: name })}
+          error={itemNameErrorMessage(fieldErrors, item.Name)}
           folders={folders}
           selectedFolder={item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null}
           onFolderChange={(folder) => setItem({ ...item, FolderId: folder?.Id ?? null, ManifestId: manifestForItemIn(folder, dbContext?.sqliteClient?.getPersonalManifestId()) })}

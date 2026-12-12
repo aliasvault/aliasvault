@@ -18,6 +18,7 @@ type ItemNameInputProps = {
   // Optional control rendered directly left of the input (the item logo).
   logoSlot?: React.ReactNode;
   suggestions?: string[];
+  error?: string;
 };
 
 /**
@@ -32,7 +33,8 @@ const ItemNameInput: React.FC<ItemNameInputProps> = ({
   selectedFolder: selectedFolderRef,
   onFolderChange,
   logoSlot,
-  suggestions = []
+  suggestions = [],
+  error
 }) => {
   const { t } = useTranslation();
   const dbContext = useDb();
@@ -84,8 +86,9 @@ const ItemNameInput: React.FC<ItemNameInputProps> = ({
               type="text"
               value={value}
               onChange={handleNameChange}
-              className={`w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white ${selectedFolderId ? 'pr-28' : 'pr-10'}`}
-              required
+              aria-required
+              aria-invalid={Boolean(error)}
+              className={`w-full px-3 py-2 border ${error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white ${selectedFolderId ? 'pr-28' : 'pr-10'}`}
             />
             {/* Folder Button inside input - always visible, width adjusts based on whether a folder is selected */}
             <button
@@ -112,6 +115,7 @@ const ItemNameInput: React.FC<ItemNameInputProps> = ({
             </button>
           </div>
         </div>
+        {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
       </div>
 
       {showFolderModal && (
