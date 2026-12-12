@@ -124,7 +124,7 @@ const ItemMergeModal: React.FC<ItemMergeModalProps> = ({ item: ref, onClose, onM
               placeholder={t('items.searchPlaceholder')}
               autoFocus
               autoComplete="off"
-              className="block w-full p-2.5 text-sm rounded-lg border border-gray-300 bg-gray-50 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+              className="block w-full p-2.5 text-sm rounded-lg border border-gray-300 bg-gray-50 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-500"
             />
           </div>
 

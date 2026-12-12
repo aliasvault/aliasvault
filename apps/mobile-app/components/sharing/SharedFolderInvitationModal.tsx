@@ -161,7 +161,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
             value={code}
             onChangeText={setCode}
             placeholder={sharingText.fingerprintPlaceholder}
-            placeholderTextColor={colors.textMuted}
+            placeholderTextColor={colors.secondary}
             keyboardType="number-pad"
             autoCorrect={false}
             editable={!busy}

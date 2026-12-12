@@ -1,12 +1,12 @@
 import { logoSourceTranslationKey } from '@aliasvault/client/items/ItemLogoView';
 import { BuiltinLogoSvgs, getAllBuiltinLogoKeys } from '@aliasvault/models/icons';
 import { LogoKinds } from '@aliasvault/models/vault';
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ItemIcon from '@/components/items/ItemIcon';
+import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import Modal from '@/components/shared/Modal';
 
 import type { Item, ItemLogo, LogoSelection } from '@aliasvault/models/vault';
 
@@ -24,19 +24,6 @@ type LogoPickerModalProps = {
  */
 const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ item, currentLogo, websiteSource, onSelect, onFetchFromWebsite, onClose }) => {
   const { t } = useTranslation();
-
-  useEffect(() => {
-    /**
-     * Escape closes the modal.
-     */
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return (): void => document.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
 
   /**
    * Apply a choice and close: the item's save is what actually writes it.
@@ -58,17 +45,8 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ item, currentLogo, we
   };
 
   return (
-    <Modal id="logoPickerModal" onBackdropClick={onClose} panelClassName="w-full max-w-md flex flex-col max-h-[90vh]">
-      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t('items.logo.chooseLogo')}</h2>
-          <button type="button" onClick={onClose} className="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300" title={t('common.close')} aria-label={t('common.close')}>
-            <Icon name="x" className="h-6 w-6" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+    <FormModal isOpen id="logoPickerModal" title={t('items.logo.chooseLogo')} maxWidth="md" scrollable showCloseButton showDefaultFooter={false} onClose={onClose}>
+      <div className="space-y-4">
         <div className="flex items-center gap-3 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600">
           <div className="flex items-center justify-center w-10 h-10 flex-shrink-0 rounded-md bg-gray-100 dark:bg-gray-700">
             <ItemIcon item={{ ...item, LogoInfo: currentLogo }} sizeClass="w-7 h-7" />
@@ -116,7 +94,7 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ item, currentLogo, we
           </button>
         )}
       </div>
-    </Modal>
+    </FormModal>
   );
 };
 

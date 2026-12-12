@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  /* Placeholders without a color class get the same dimmed gray in dark mode; light mode is gray-400 already. */
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: theme('colors.gray.500');
+  }
+}
+
 @layer utilities {
   /* Horizontally scrollable rows without a visible scrollbar taking up space. */
   .no-scrollbar {

@@ -107,7 +107,7 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
             onClick={copyToClipboard}
             className={`w-full pl-3 py-2.5 bg-white border ${
               copied ? 'border-green-500 border-2' : 'border-gray-300'
-            } text-gray-900 text-sm rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 truncate ${
+            } text-gray-900 text-sm rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-500 truncate ${
               type === 'password' ? 'pr-16' : 'pr-10'
             }`}
           />

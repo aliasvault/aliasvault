@@ -37,7 +37,7 @@ export const ThemedTextInput: React.FC<ThemedTextInputProps> = ({ error, style, 
       <View style={styles.inputContainer}>
         <TextInput
           style={[styles.input, style]}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={colors.secondary}
           autoCapitalize="none"
           autoComplete="off"
           autoCorrect={false}

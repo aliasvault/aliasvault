@@ -698,7 +698,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
                 </View>
                 <TextInput
                   style={[styles.input, formError && styles.inputError]}
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={colors.secondary}
                   value={formData.secretKey}
                   onChangeText={updateSecretKey}
                   autoCapitalize="characters"
@@ -728,7 +728,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
                     <TextInput
                       style={styles.input}
                       placeholder={t('totp.nameOptional')}
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={colors.secondary}
                       value={formData.name}
                       onChangeText={(text) => setFormData({ ...formData, name: text })}
                       autoCapitalize="words"
@@ -825,7 +825,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
                   <TextInput
                     style={[styles.input, { fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace' }]}
                     placeholder={t('totp.secretKey')}
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={colors.secondary}
                     value={editSecret}
                     onChangeText={setEditSecret}
                     autoCapitalize="characters"
@@ -848,7 +848,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
                       <TextInput
                         style={styles.input}
                         placeholder={t('totp.nameOptional')}
-                        placeholderTextColor={colors.textMuted}
+                        placeholderTextColor={colors.secondary}
                         value={editName}
                         onChangeText={setEditName}
                         autoCapitalize="words"

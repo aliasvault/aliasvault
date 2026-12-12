@@ -83,7 +83,7 @@ export function SearchField({ placeholder, value = '', onChangeText, onPress, au
       <TextInput
         style={styles.input}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.secondary}
         value={value}
         autoFocus={autoFocus}
         autoCorrect={false}

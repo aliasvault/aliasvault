@@ -329,7 +329,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
                 setSelected(null);
               }}
               placeholder={sharingText.fingerprintPlaceholder}
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.secondary}
               keyboardType="number-pad"
               autoCorrect={false}
               autoComplete="off"

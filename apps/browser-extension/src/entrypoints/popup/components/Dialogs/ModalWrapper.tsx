@@ -19,7 +19,7 @@ type ModalWrapperProps = {
   bodyClassName?: string;
 };
 
-const closeButtonClass = 'p-1 shrink-0 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-700';
+const closeButtonClass = 'p-1 shrink-0 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-gray-700';
 
 /**
  * A generic modal wrapper component that provides consistent behavior:

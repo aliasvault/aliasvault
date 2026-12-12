@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
+import ModalHeader from '@/components/shared/ModalHeader';
 
 type FormModalProps = {
   isOpen: boolean;
+  id?: string;
   title?: string;
+  headerActions?: React.ReactNode;
   icon?: React.ReactNode;
   iconBackgroundClass?: string;
   children?: React.ReactNode;
@@ -24,6 +27,7 @@ type FormModalProps = {
   showCloseButton?: boolean;
   /** Draws the modal on a gray background, for content in cards such as grouped lists. */
   grouped?: boolean;
+  scrollable?: boolean;
   onClose: () => void;
   onConfirm?: () => void;
 };
@@ -46,9 +50,9 @@ const getMaxWidthClass = (maxWidth: FormModalProps['maxWidth']): string => {
  * Generic modal for forms and content.
  */
 const FormModal: React.FC<FormModalProps> = ({
-  isOpen, title = '', icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
+  isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
   confirmText, cancelText, confirmDisabled = false, confirmButtonClass = 'bg-primary-600 hover:bg-primary-700', isLoading = false, maxWidth = 'lg',
-  closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, onClose, onConfirm,
+  closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, scrollable = false, onClose, onConfirm,
 }) => {
   const { t } = useTranslation();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -75,59 +79,57 @@ const FormModal: React.FC<FormModalProps> = ({
     }
   };
 
+  const header = (title || showCloseButton || headerActions) && <ModalHeader title={title} actions={headerActions} onClose={showCloseButton ? onClose : undefined} />;
+
+  const footer = footerContent || (showDefaultFooter && (
+    <>
+      <button
+        type="button"
+        onClick={onConfirm}
+        disabled={isLoading || confirmDisabled}
+        className={`inline-flex w-full justify-center rounded-md ${confirmButtonClass} px-3 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed`}>
+        {isLoading && (
+          <Icon name="spinner" className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" />
+        )}
+        {confirmText ?? t('common.confirm')}
+      </button>
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:hover:bg-gray-600">
+        {cancelText ?? t('common.cancel')}
+      </button>
+    </>
+  ));
+
   return (
-    <Modal panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
-      <div className={`px-4 pb-4 pt-5 sm:p-6 ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
-        <div className="sm:flex sm:items-start">
-          {icon && (
-            <div className={`mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${iconBackgroundClass} sm:mx-0 sm:h-10 sm:w-10`}>
-              {icon}
-            </div>
-          )}
-          <div className={`${icon ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : ''} flex-1 min-w-0`}>
-            {(title || showCloseButton) && (
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="min-w-0 text-lg font-semibold leading-6 text-gray-900 dark:text-white break-words">
-                  {title}
-                </h3>
-                {showCloseButton && (
-                  <button type="button" onClick={onClose} aria-label={t('common.close')} className="-m-1 p-1 shrink-0 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-700">
-                    <Icon name="x" className="w-5 h-5" />
-                  </button>
-                )}
+    <Modal id={id} panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
+      {scrollable ? (
+        <div className={`flex flex-col max-h-[90vh] ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
+          {header && <div className="px-4 pt-5 sm:px-6 sm:pt-6">{header}</div>}
+          <div className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 ${header ? 'pt-4' : 'pt-5 sm:pt-6'} ${footer ? 'pb-5 sm:pb-4' : 'pb-4 sm:pb-6'}`}>
+            {children}
+          </div>
+          {footer && <div className="px-4 pb-4 sm:px-6 sm:pb-6 sm:flex sm:flex-row-reverse gap-2">{footer}</div>}
+        </div>
+      ) : (
+        <div className={`px-4 pb-4 pt-5 sm:p-6 ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
+          <div className="sm:flex sm:items-start">
+            {icon && (
+              <div className={`mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full ${iconBackgroundClass} sm:mx-0 sm:h-10 sm:w-10`}>
+                {icon}
               </div>
             )}
-            <div className={title ? 'mt-4' : ''}>
-              {children}
+            <div className={`${icon ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : ''} flex-1 min-w-0`}>
+              {header}
+              <div className={title ? 'mt-4' : ''}>
+                {children}
+              </div>
             </div>
           </div>
+          {footer && <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2">{footer}</div>}
         </div>
-
-        {footerContent ? (
-          <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2">
-            {footerContent}
-          </div>
-        ) : showDefaultFooter && (
-          <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2">
-            <button
-              type="button"
-              onClick={onConfirm}
-              disabled={isLoading || confirmDisabled}
-              className={`inline-flex w-full justify-center rounded-md ${confirmButtonClass} px-3 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed`}>
-              {isLoading && (
-                <Icon name="spinner" className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" />
-              )}
-              {confirmText ?? t('common.confirm')}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:hover:bg-gray-600">
-              {cancelText ?? t('common.cancel')}
-            </button>
-          </div>
-        )}
-      </div>
+      )}
     </Modal>
   );
 };

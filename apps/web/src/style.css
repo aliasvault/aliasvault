@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: theme('colors.gray.500');
+  }
+}
+
 /*
 TODO: migrate all styles to native Tailwind CSS and components where possible.
 */

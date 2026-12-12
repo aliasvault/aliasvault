@@ -711,7 +711,7 @@ export default function LoginScreen() : React.ReactNode {
                       placeholder={t('auth.enterAuthCode')}
                       keyboardType="numeric"
                       maxLength={6}
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={colors.secondary}
                       multiline={false}
                       numberOfLines={1}
                     />
@@ -763,7 +763,7 @@ export default function LoginScreen() : React.ReactNode {
                       placeholder={t('auth.usernamePlaceholder')}
                       autoCapitalize="none"
                       autoCorrect={false}
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={colors.secondary}
                       multiline={false}
                       numberOfLines={1}
                       testID="username-input"
@@ -783,7 +783,7 @@ export default function LoginScreen() : React.ReactNode {
                       onChangeText={(text) => setCredentials({ ...credentials, password: text })}
                       placeholder={t('auth.passwordPlaceholder')}
                       secureTextEntry={!showPassword}
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={colors.secondary}
                       autoCorrect={false}
                       autoCapitalize="none"
                       multiline={false}

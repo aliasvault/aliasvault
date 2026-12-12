@@ -227,7 +227,7 @@ export default function ServerAdvancedSettingsScreen(): React.ReactNode {
               onChangeText={handleApiUrlChange}
               onBlur={() => setShowErrors(true)}
               placeholder={apiUrlFromServerUrl(serverFields.serverUrl) || 'https://aliasvault.example.com/api'}
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={colors.secondary}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
@@ -255,7 +255,7 @@ export default function ServerAdvancedSettingsScreen(): React.ReactNode {
                     value={header.name}
                     onChangeText={value => updateHeader(index, 'name', value)}
                     placeholder={t('app.loginSettings.headerNamePlaceholder')}
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={colors.secondary}
                     autoCapitalize="none"
                     autoCorrect={false}
                     accessibilityLabel={t('app.loginSettings.headerName')}
@@ -268,7 +268,7 @@ export default function ServerAdvancedSettingsScreen(): React.ReactNode {
                       value={header.value}
                       onChangeText={value => updateHeader(index, 'value', value)}
                       placeholder={t('app.loginSettings.headerValue')}
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={colors.secondary}
                       autoCapitalize="none"
                       autoCorrect={false}
                       secureTextEntry={!visibleValues[index]}

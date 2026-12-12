@@ -241,7 +241,7 @@ export default function ServerSettingsScreen() : React.ReactNode {
                   onChangeText={handleServerUrlChange}
                   onBlur={() => setShowErrors(true)}
                   placeholder="https://aliasvault.example.com"
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={colors.secondary}
                   autoCapitalize="none"
                   autoCorrect={false}
                   keyboardType="url"

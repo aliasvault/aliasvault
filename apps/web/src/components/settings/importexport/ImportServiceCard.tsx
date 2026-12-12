@@ -16,6 +16,7 @@ import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import Button from '@/components/shared/Button';
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
+import ModalHeader from '@/components/shared/ModalHeader';
 import Text from '@/components/shared/Text';
 import { formatTotpCode } from '@/components/totp/TotpViewer';
 import { useDb } from '@/context/DbContext';
@@ -603,6 +604,13 @@ const ImportServiceCard: React.FC<ImportServiceCardProps> = ({ serviceName, desc
   };
 
   const progressPercentage = (currentStep * 100) / LAST_STEP;
+
+  const importTitle = (
+    <span className="flex items-center gap-4">
+      <img src={logoUrl} alt={`${serviceName} logo`} className="w-7 h-7 shrink-0" />
+      {t('importExport.serviceCard.importFromServiceTitle', { service: serviceName })}
+    </span>
+  );
   const fileAcceptTypes = [...acceptedFileExtensions, 'application/octet-stream'].join(',');
 
   /**
@@ -662,7 +670,7 @@ const ImportServiceCard: React.FC<ImportServiceCardProps> = ({ serviceName, desc
           <div className="mb-4">
             <Text className="mb-4">{t('importExport.serviceCard.encryptedFilePasswordPrompt')}</Text>
             <label htmlFor="decryptionPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('importExport.serviceCard.decryptionPasswordLabel')}</label>
-            <input id="decryptionPassword" type="password" value={decryptionPassword} onChange={e => setDecryptionPassword(e.target.value)} onKeyDown={handlePasswordKeyDown} autoFocus autoComplete="off" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:outline-none focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" />
+            <input id="decryptionPassword" type="password" value={decryptionPassword} onChange={e => setDecryptionPassword(e.target.value)} onKeyDown={handlePasswordKeyDown} autoFocus autoComplete="off" className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:outline-none focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-500 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" />
           </div>
           <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-300 dark:bg-amber-500/10 dark:border-amber-500/40">
             <p className="text-sm text-amber-900 dark:text-amber-100">{t('importExport.serviceCard.decryptionPasswordHint')}</p>
@@ -909,27 +917,18 @@ const ImportServiceCard: React.FC<ImportServiceCardProps> = ({ serviceName, desc
       </div>
 
       {isModalOpen && (
-        <Modal id="importServiceModal" position="top" onKeyDown={handleModalKeyDown} onBackdropClick={currentStep === ImportStep.FileUpload && !isImporting ? closeModal : undefined} panelClassName="p-5 md:min-w-[32rem]">
-          <div className="p-4 w-full mx-auto">
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex">
-                <img src={logoUrl} alt={`${serviceName} logo`} className="w-8 h-8 float-left mr-4" />
-                <h3 className="text-xl font-semibold dark:text-white">{t('importExport.serviceCard.importFromServiceTitle', { service: serviceName })}</h3>
-              </div>
-              <button type="button" onClick={closeModal} aria-label={t('common.close')} className="-m-1 p-1 shrink-0 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-700">
-                <Icon name="x" className="w-5 h-5" />
-              </button>
-            </div>
+        <Modal id="importServiceModal" position="top" onKeyDown={handleModalKeyDown} onBackdropClick={currentStep === ImportStep.FileUpload && !isImporting ? closeModal : undefined} panelClassName="p-9 md:min-w-[32rem]">
+          {/* The wizard stays on the bare Modal: its preview table may widen it, which FormModal's fixed width would cut off. */}
+          <ModalHeader title={importTitle} size="large" onClose={closeModal} />
 
-            <div className="w-full bg-gray-200 rounded-full h-2.5 mb-4 dark:bg-gray-700">
-              <div className="bg-primary-600 h-2.5 rounded-full transition-all duration-300" style={{ width: `${progressPercentage}%` }}></div>
-            </div>
-
-            {currentStep === ImportStep.FileUpload && renderFileUploadStep()}
-            {currentStep === ImportStep.PasswordInput && renderPasswordInputStep()}
-            {currentStep === ImportStep.Preview && renderPreviewStep()}
-            {currentStep === ImportStep.Confirm && renderConfirmStep()}
+          <div className="w-full bg-gray-200 rounded-full h-2.5 my-4 dark:bg-gray-700">
+            <div className="bg-primary-600 h-2.5 rounded-full transition-all duration-300" style={{ width: `${progressPercentage}%` }}></div>
           </div>
+
+          {currentStep === ImportStep.FileUpload && renderFileUploadStep()}
+          {currentStep === ImportStep.PasswordInput && renderPasswordInputStep()}
+          {currentStep === ImportStep.Preview && renderPreviewStep()}
+          {currentStep === ImportStep.Confirm && renderConfirmStep()}
         </Modal>
       )}
     </>

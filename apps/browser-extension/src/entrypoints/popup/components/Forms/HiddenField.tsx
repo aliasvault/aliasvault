@@ -69,7 +69,7 @@ const HiddenField: React.FC<IHiddenFieldProps> = ({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             aria-invalid={Boolean(error)}
-            className="outline-0 text-sm shadow-sm border border-gray-300 bg-white text-gray-900 sm:text-sm rounded-l-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+            className="outline-0 text-sm shadow-sm border border-gray-300 bg-white text-gray-900 sm:text-sm rounded-l-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-500 dark:text-white"
           />
         </div>
         <div className="flex">

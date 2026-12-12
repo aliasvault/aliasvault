@@ -149,7 +149,7 @@ export const FolderModal: React.FC<IFolderModalProps> = ({
         value={folderName}
         onChangeText={setFolderName}
         placeholder={t('items.folders.folderNamePlaceholder')}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.secondary}
         maxLength={maxLength}
         autoFocus
         autoCapitalize="sentences"
