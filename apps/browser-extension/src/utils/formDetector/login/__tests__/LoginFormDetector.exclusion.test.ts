@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
+import { getFieldTexts } from '@/utils/formDetector/FieldDescription';
 import { DetectedFieldType } from '@/utils/formDetector/FormFields';
+import { IdentityFormDetector } from '@/utils/formDetector/identity/IdentityFormDetector';
 
 import { LoginFormDetector } from '../LoginFormDetector';
 
@@ -119,6 +121,30 @@ describe('LoginFormDetector - Field Exclusion Patterns', () => {
       const formDetector = new LoginFormDetector(document, uuidInput as HTMLElement);
 
       expect(formDetector.containsLoginForm()).toBe(true);
+    });
+  });
+
+  // A labelled select widget whose aria-describedby points at its selected option "One user".
+  describe('Real-world scenario: helpdesk request form with a select widget', () => {
+    const htmlFile = 'exclusion-helpdesk-combobox.html';
+
+    it('should not trigger autofill on the combobox', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const combobox = document.getElementById('customfield_10063') as HTMLElement;
+
+      const formDetector = new LoginFormDetector(document, combobox);
+      expect(formDetector.containsLoginForm()).toBe(false);
+      expect(formDetector.getDetectedFieldType()).toBeNull();
+      expect(new IdentityFormDetector(document, combobox).getDetectedFieldType()).toBeNull();
+    });
+
+    it('should read the aria-describedby texts only for a field without a label', () => {
+      const document = createTestDom(htmlFile).window.document;
+      const combobox = document.getElementById('customfield_10063') as HTMLElement;
+      expect(getFieldTexts(combobox, [])).not.toContain('one user');
+
+      document.querySelector('label[for="customfield_10063"]')?.remove();
+      expect(getFieldTexts(combobox, [])).toContain('one user');
     });
   });
 

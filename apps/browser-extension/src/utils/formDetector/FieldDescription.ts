@@ -71,44 +71,46 @@ function getSlotLabelTexts(element: HTMLElement): string[] {
 }
 
 /**
- * The texts that name the field itself, in lowercase: id, name, placeholder, aria-label, its labels, aria-describedby targets and
- * the slotted labels of its describing hosts.
+ * The texts that name the field itself, in lowercase: id, name, placeholder, its labels (label elements, aria-label and the slotted
+ * labels of its describing hosts) and, for a field without a label, its aria-describedby targets.
  */
 export function getFieldTexts(input: HTMLElement, describingHosts: HTMLElement[]): string[] {
   const texts = [input, ...describingHosts]
     .flatMap(element => [element.id, element.getAttribute('name'), element.getAttribute('placeholder')])
     .map(a => a?.toLowerCase() ?? '');
 
-  // Labels pointing at the input (or a describing host) by id or name, and labels wrapping it
+  // Labels pointing at the input (or a describing host) by id or name, labels wrapping it, its aria-label and slotted labels
+  const labels: string[] = [];
   for (const element of [input, ...describingHosts]) {
     const labelTarget = element.id || element.getAttribute('name');
     if (labelTarget) {
       const label = getQueryRoot(element).querySelector(`label[for="${labelTarget}"]`);
       if (label) {
-        texts.push(label.textContent?.toLowerCase() ?? '');
+        labels.push(label.textContent?.toLowerCase() ?? '');
       }
     }
   }
   for (const label of Array.from((input as HTMLInputElement).labels ?? [])) {
-    texts.push(label.textContent?.toLowerCase() ?? '');
+    labels.push(label.textContent?.toLowerCase() ?? '');
   }
-
-  // aria-describedby can contain multiple space-separated IDs, scoped to the tree the input lives in
-  const ariaDescribedBy = readFieldAttribute(input, describingHosts, 'aria-describedby');
-  for (const descId of ariaDescribedBy.split(/\s+/).filter(Boolean)) {
-    const describedByElement = getQueryRoot(input).getElementById(descId) ?? input.ownerDocument.getElementById(descId);
-    if (describedByElement) {
-      texts.push(describedByElement.textContent?.toLowerCase() ?? '');
-    }
-  }
-
-  const ariaLabel = readFieldAttribute(input, describingHosts, 'aria-label');
-  if (ariaLabel) {
-    texts.push(ariaLabel);
-  }
-
+  labels.push(readFieldAttribute(input, describingHosts, 'aria-label'));
   for (const host of describingHosts) {
-    texts.push(...getSlotLabelTexts(host));
+    labels.push(...getSlotLabelTexts(host));
+  }
+  texts.push(...labels);
+
+  /*
+   * A description only counts for a field without a label: it can hold the field's value instead of a hint, such as the selected
+   * option a select widget points its aria-describedby at.
+   */
+  if (labels.every(text => text.trim() === '')) {
+    // aria-describedby can contain multiple space-separated IDs, scoped to the tree the input lives in
+    for (const descId of readFieldAttribute(input, describingHosts, 'aria-describedby').split(/\s+/).filter(Boolean)) {
+      const describedByElement = getQueryRoot(input).getElementById(descId) ?? input.ownerDocument.getElementById(descId);
+      if (describedByElement) {
+        texts.push(describedByElement.textContent?.toLowerCase() ?? '');
+      }
+    }
   }
 
   return texts;
