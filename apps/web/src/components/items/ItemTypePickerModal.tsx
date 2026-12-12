@@ -24,7 +24,7 @@ const ItemTypePickerModal: React.FC<ItemTypePickerModalProps> = ({ onSelect, onC
   const renderType = ({ type, icon, color, titleKey, descriptionKey }: ItemTypeInfo): React.ReactNode => (
     <li key={type}>
       <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="group w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors">
-        <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-lg" style={{ backgroundColor: `${color}26`, color }}>
+        <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-gray-100 dark:bg-gray-700/50" style={{ color }}>
           <Icon name={icon} className="w-5 h-5" />
         </span>
         <span className="flex-1 min-w-0">

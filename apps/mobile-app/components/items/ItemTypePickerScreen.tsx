@@ -102,8 +102,10 @@ export function ItemTypePickerScreen(): React.ReactNode {
       paddingHorizontal: 40,
       textAlign: 'center',
     },
+    /* A neutral tile behind the icon in the type's color. */
     icon: {
       alignItems: 'center',
+      backgroundColor: colors.textMuted + '1A',
       borderRadius: 8,
       height: 36,
       justifyContent: 'center',
@@ -149,8 +151,7 @@ export function ItemTypePickerScreen(): React.ReactNode {
         <React.Fragment key={option.type}>
           {index > 0 && <View style={styles.separator} />}
           <Pressable style={({ pressed }) => [styles.row, isIos && pressed && styles.rowPressed]} android_ripple={{ color: colors.accentBorder }} onPress={() => selectType(option.type)} accessibilityRole="button" testID={`select-item-type-${option.type}`}>
-            {/* The type's color at about 15% opacity behind its icon. */}
-            <View style={[styles.icon, { backgroundColor: option.color + '26' }]}>
+            <View style={styles.icon}>
               <UiIcon name={option.icon} size={20} color={option.color} />
             </View>
             <View style={styles.text}>

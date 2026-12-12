@@ -16,7 +16,7 @@ type ShownItem = Pick<Item, 'ItemType' | 'Fields'>;
 export type ItemTypeInfo = {
   type: ItemType;
   icon: UiIconName;
-  /** The type's color (`#rrggbb`), for its icon tile in the list of item types to create. */
+  /** The type's color (`#rrggbb`), for its icon in the list of item types to create. */
   color: string;
   /** Translation key of the type's name. */
   titleKey: TranslationKey;

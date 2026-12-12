@@ -27,9 +27,9 @@ export const ItemTypeColors = {
   login: '#f49541',
   alias: '#f49541',
   note: '#f49541',
-  creditCard: '#8b5cf6',
-  identity: '#ec4899',
-  wifi: '#0ea5e9',
+  creditCard: '#8c75db',
+  identity: '#cc5d8f',
+  wifi: '#0094d7',
 } as const;
 
 /**
