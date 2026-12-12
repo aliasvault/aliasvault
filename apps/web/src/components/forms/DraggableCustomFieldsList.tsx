@@ -258,7 +258,7 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
                     <ContextMenu renderTrigger={(triggerProps) => (
                       <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
                     )}>
-                      <MenuItem onClick={() => onAddingToChange(section.FieldKey)}>{t('itemTypes.addCustomField')}</MenuItem>
+                      <MenuItem onClick={() => onAddingToChange(section.FieldKey)}>{t('itemTypes.addField')}</MenuItem>
                       <MenuItem onClick={() => onSectionAdd(section.FieldKey)}>{t('itemTypes.addSection')}</MenuItem>
                     </ContextMenu>
                   </div>

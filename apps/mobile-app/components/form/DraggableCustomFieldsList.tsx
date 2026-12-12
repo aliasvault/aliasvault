@@ -358,7 +358,7 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
             onEdit={() => onRenamingChange(item.tempId)}
             onDelete={() => deleteSection(index)}
             addMenu={[
-              { title: t('itemTypes.addCustomField'), onPress: (): void => onAddingToChange(item.tempId) },
+              { title: t('itemTypes.addField'), onPress: (): void => onAddingToChange(item.tempId) },
               { title: t('itemTypes.addSection'), onPress: (): void => onSectionAdd(item.tempId) },
             ]}
             drag={drag}

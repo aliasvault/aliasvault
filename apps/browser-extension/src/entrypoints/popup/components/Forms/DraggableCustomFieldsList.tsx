@@ -176,7 +176,7 @@ const SectionCard: React.FC<ISectionCardProps> = ({ section, style, onEdit, onDe
               <ContextMenu renderTrigger={(triggerProps) => (
                 <AddFieldButton title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
               )}>
-                <MenuItem onClick={onAddField}>{t('itemTypes.addCustomField')}</MenuItem>
+                <MenuItem onClick={onAddField}>{t('itemTypes.addField')}</MenuItem>
                 <MenuItem onClick={onAddSection}>{t('itemTypes.addSection')}</MenuItem>
               </ContextMenu>
             </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import FormInput from '@/components/forms/FormInput';
+import AddFieldButton from '@/components/items/AddFieldButton';
 import Icon from '@/components/shared/Icon';
 
 type MultiValueFormRowProps = {
@@ -78,15 +79,7 @@ const MultiValueFormRow: React.FC<MultiValueFormRowProps> = ({ id, label, values
     <>
       <div className="flex items-center justify-between mb-2">
         <label htmlFor={`${id}-0`} className="block text-sm font-medium text-gray-900 dark:text-white">{label}</label>
-        <button
-          type="button"
-          id={`add-${id}`}
-          onClick={add}
-          className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full transition-colors focus:outline-none text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 border border-dashed border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500"
-        >
-          <Icon name="plus" className="w-2.5 h-2.5 -ml-0.5" strokeWidth={2.5} />
-          <span>{addLabel}</span>
-        </button>
+        <AddFieldButton id={`add-${id}`} label={addLabel} onClick={add} />
       </div>
       <div className="space-y-2">
         {rows.map((row, index) => (
