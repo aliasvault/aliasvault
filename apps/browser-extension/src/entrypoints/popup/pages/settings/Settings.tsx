@@ -250,19 +250,6 @@ const Settings: React.FC = () => {
           />
         </SettingsGroup>
 
-        <SettingsGroup title={t('settings.groups.generators')}>
-          <SettingsRow
-            label={t('settings.passwordGenerator')}
-            onClick={() => navigate('/settings/password-generator')}
-            icon={SETTINGS_ICONS.passwordGenerator}
-          />
-          <SettingsRow
-            label={t('settings.identityGenerator')}
-            onClick={() => navigate('/settings/identity-generator')}
-            icon={SETTINGS_ICONS.identityGenerator}
-          />
-        </SettingsGroup>
-
         <SettingsGroup title={t('navigation.vault')}>
           {hasCapability(CapabilityKeys.VaultSharing) && (
             <SettingsRow
@@ -277,6 +264,19 @@ const Settings: React.FC = () => {
             label={t('settings.importExport')}
             onClick={() => navigate('/settings/import-export')}
             icon={SETTINGS_ICONS.importExport}
+          />
+        </SettingsGroup>
+
+        <SettingsGroup title={t('settings.groups.generators')}>
+          <SettingsRow
+            label={t('settings.passwordGenerator')}
+            onClick={() => navigate('/settings/password-generator')}
+            icon={SETTINGS_ICONS.passwordGenerator}
+          />
+          <SettingsRow
+            label={t('settings.identityGenerator')}
+            onClick={() => navigate('/settings/identity-generator')}
+            icon={SETTINGS_ICONS.identityGenerator}
           />
         </SettingsGroup>
 
