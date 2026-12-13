@@ -638,8 +638,6 @@
       "date": "Dato",
       "email": "E-mail",
       "hidden": "Skjult",
-      "hiddenMasked": "Skjult (maskeret tekst)",
-      "number": "Nummer",
       "password": "Adgangskode",
       "phone": "Telefon",
       "text": "Tekst",
