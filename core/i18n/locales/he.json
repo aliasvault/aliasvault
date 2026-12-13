@@ -212,6 +212,7 @@
     "add": "הוספה",
     "added": "Added",
     "alias": "כינוי",
+    "all": "All",
     "attachmentDownloadFailed": "הורדת הצרופה נכשלה",
     "attachments": "צרופות",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "הגדרות",
