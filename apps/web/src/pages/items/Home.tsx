@@ -1,9 +1,9 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { selectedItemKey, toSelectedItem, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
-import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
+import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
-import { ItemFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
@@ -26,7 +26,7 @@ import ItemTypeEmptyState from '@/components/items/ItemTypeEmptyState';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
-import { MenuHeading, MenuRadioItem, MenuSeparator } from '@/components/shared/ContextMenu';
+import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/components/shared/ContextMenu';
 import EllipsisMenu from '@/components/shared/EllipsisMenu';
 import Icon from '@/components/shared/Icon';
 import LinkButton from '@/components/shared/LinkButton';
@@ -340,6 +340,14 @@ const ItemsHome: React.FC = () => {
   }, [folderRef, allFolders, items, filteredAndSortedItems.length]);
 
   /**
+   * How many items each filter matches in the current folder tree, or in the whole vault at the root.
+   */
+  const filterCounts = useMemo(() => {
+    const allItems = items.map(e => e.item);
+    return countItemFilters(folderRef ? getItemsInFolderTree(folderRef, allItems, allFolders) : allItems);
+  }, [folderRef, allFolders, items]);
+
+  /**
    * Breadcrumbs for the folder hierarchy (the last folder is the current page).
    */
   const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
@@ -590,6 +598,7 @@ const ItemsHome: React.FC = () => {
     <>
       <PageHeader
         breadcrumbItems={breadcrumbItems}
+        homeUrl={buildItemsUrl(null, filterType)}
         title={getFilterTitle()}
         description={t('items.home.pageDescription')}
         titleActions={(
@@ -598,12 +607,10 @@ const ItemsHome: React.FC = () => {
             count={totalFilteredItems}
             titleFolder={filterType === ItemFilter.All && currentFolder && currentFolderName ? { isShared: isSharedFolder(currentFolder, dbContext.sqliteClient?.getPersonalManifestId()) } : undefined}
             activeFilter={filterType}
+            counts={filterCounts}
             recentlyDeletedCount={recentlyDeletedCount}
-            showFoldersToggle={!isInFolder}
-            showFolders={showFolders}
             onSelectFilter={setFilter}
             onSelectRecentlyDeleted={() => navigate('/items/recently-deleted')}
-            onToggleShowFolders={toggleShowFolders}
             titleActions={isInFolder ? (
               <>
                 {canShareCurrent && (
@@ -638,6 +645,13 @@ const ItemsHome: React.FC = () => {
                 <MenuRadioItem key={option.value} checked={viewMode === option.value} onClick={() => setViewMode(option.value)}>{t(option.labelKey)}</MenuRadioItem>
               ))}
               <MenuSeparator />
+              {!isInFolder && (
+                <>
+                  <MenuHeading>{t('common.show')}</MenuHeading>
+                  <MenuCheckboxItem id="list-show-folders" checked={showFolders} onClick={toggleShowFolders}>{t('items.filters.showFolders')}</MenuCheckboxItem>
+                  <MenuSeparator />
+                </>
+              )}
               <MenuHeading>{t('items.sort.title')}</MenuHeading>
               {ITEM_SORT_FIELDS.map(option => (
                 <MenuRadioItem key={option.field} checked={sortParts.field === option.field} onClick={() => setSortOrder(nextSortOrder(sortOrder, option.field))}>

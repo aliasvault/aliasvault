@@ -220,7 +220,8 @@ test.describe('20. Items', () => {
     await test.step('the empty identities filter offers to add a new identity', async () => {
       await app.openVault();
       await page.locator('h1', { hasText: 'Vault' }).click();
-      await page.getByRole('button', { name: 'Identity', exact: true }).click();
+      await page.locator('#item-filter-types').click();
+      await page.locator('#item-filter-type-Identity').click();
       await expect(page.getByText("Name, address and contact details for you or your family.")).toBeVisible();
       await page.getByRole('button', { name: 'Add new identity' }).click();
       await expect(page.locator('#identity-first-name')).toBeVisible();

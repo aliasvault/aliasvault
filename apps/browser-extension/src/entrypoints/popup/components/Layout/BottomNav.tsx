@@ -127,7 +127,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ scrollRef }) => {
             currentTab === 'items' ? 'text-primary-600 dark:text-primary-500' : 'text-gray-500 dark:text-gray-400'
           }`}
         >
-          <Icon name="key" className="w-6 h-6" />
+          <Icon name="archive" className="w-6 h-6" />
           <span className="text-sm mt-1">{t('navigation.vault')}</span>
         </button>
         <button

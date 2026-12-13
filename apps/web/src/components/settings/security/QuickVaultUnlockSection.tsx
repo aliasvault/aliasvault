@@ -52,7 +52,7 @@ const QuickVaultUnlockSection: React.FC = () => {
     <Card>
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <Icon name="key" className="flex-shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
+          <Icon name="user-key-lucide" className="flex-shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{t('settings.securitySettings.passkeyUnlock.title')}</h3>
         </div>
         <StatusPill id="passkey-unlock-status" enabled={enabled} size="md" />

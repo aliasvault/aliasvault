@@ -6,6 +6,7 @@ import H1 from '@/components/shared/H1';
 
 type PageHeaderProps = {
   breadcrumbItems?: BreadcrumbItem[];
+  homeUrl?: string;
   title: string;
   description?: string;
   titleActions?: React.ReactNode;
@@ -16,9 +17,9 @@ type PageHeaderProps = {
 /**
  * Page header with breadcrumbs, title, description and actions.
  */
-const PageHeader: React.FC<PageHeaderProps> = ({ breadcrumbItems = [], title, description = '', titleActions, titleSuffix, customActions }) => {
+const PageHeader: React.FC<PageHeaderProps> = ({ breadcrumbItems = [], homeUrl = '/', title, description = '', titleActions, titleSuffix, customActions }) => {
   const { t } = useTranslation();
-  const items: BreadcrumbItem[] = [{ displayName: t('common.home'), url: '/', showHomeIcon: true }, ...breadcrumbItems];
+  const items: BreadcrumbItem[] = [{ displayName: t('common.home'), url: homeUrl, showHomeIcon: true }, ...breadcrumbItems];
 
   return (
     <div className="grid grid-cols-1 px-4 pt-6 xl:grid-cols-3 xl:gap-4 dark:bg-gray-900">

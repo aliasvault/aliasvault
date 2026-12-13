@@ -70,6 +70,7 @@
   "auth.unlockPage.unlockWithMobileButton": "Button text for unlocking with mobile app",
   "auth.unlockPage.unlockWithWebAuthn": "Button text for WebAuthn unlock",
   "auth.unlockPage.webAuthnNotSupportedError": "Error message when WebAuthn is not supported",
+  "common.all": "The option that selects everything, without narrowing down, such as all item types in the item list filter.",
   "common.attachmentDownloadFailed": "Error message when attachment download fails",
   "common.attachments": "Email attachments section header",
   "common.automatic": "Setting option that follows the browser or device; the current result is shown after it in brackets",

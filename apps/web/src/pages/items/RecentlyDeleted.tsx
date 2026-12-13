@@ -172,11 +172,8 @@ const RecentlyDeleted: React.FC = () => {
             activeFilter={null}
             isRecentlyDeletedActive={true}
             recentlyDeletedCount={items.length}
-            showFoldersToggle={false}
-            showFolders={false}
             onSelectFilter={(filter: ItemFilterType) => navigate(`/items?filter=${filter}`)}
             onSelectRecentlyDeleted={() => undefined}
-            onToggleShowFolders={() => undefined}
           />
         )}
         customActions={items.length > 0 && (

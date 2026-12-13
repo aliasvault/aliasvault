@@ -58,6 +58,7 @@ import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDisplayFormat } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -1484,12 +1485,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                   return (
                     <View key={passkey.Id} style={[styles.passkeyContainer, isMarkedForDeletion && styles.passkeyDeletedContainer]}>
                       <View style={styles.passkeyHeader}>
-                        <MaterialIcons
-                          name="vpn-key"
-                          size={20}
-                          color={isMarkedForDeletion ? colors.errorText : colors.primary}
-                          style={styles.passkeyIcon}
-                        />
+                        <UiIcon name="user-key-lucide" size={20} color={isMarkedForDeletion ? colors.errorText : colors.primary} style={styles.passkeyIcon} />
                         <View style={styles.passkeyHeaderRight}>
                           <View style={styles.passkeyTitleRow}>
                             <ThemedText style={[styles.passkeyTitle, isMarkedForDeletion && styles.passkeyTitleDeleted]}>

@@ -182,7 +182,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
               )}
             </p>
             {item.HasPasskey && (
-              <Icon name="key" className="w-3.5 h-3.5 flex-shrink-0 text-gray-500 dark:text-gray-400" aria-label={t('items.hasPasskey')} />
+              <Icon name="user-key-lucide" className="w-3.5 h-3.5 flex-shrink-0 text-gray-500 dark:text-gray-400" aria-label={t('items.hasPasskey')} />
             )}
             {item.HasAttachment && (
               <Icon name="paper-clip" className="w-3.5 h-3.5 flex-shrink-0 text-gray-500 dark:text-gray-400" aria-label={t('items.hasAttachments')} />

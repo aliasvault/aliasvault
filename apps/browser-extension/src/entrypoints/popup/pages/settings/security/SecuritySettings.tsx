@@ -1,3 +1,4 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -59,7 +60,7 @@ const SecuritySettings: React.FC = () => {
           onClick={() => navigate('/settings/security/change-username')}
           disabled={dbContext.isOffline}
           disabledReason={offlineReason}
-          icon="user"
+          icon={SETTINGS_ICONS.changeUsername}
         />
         <SettingsRow
           id="delete-account-button"

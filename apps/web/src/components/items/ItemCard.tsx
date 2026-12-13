@@ -69,7 +69,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
               <Icon name="pin-material" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" aria-label={t('items.hasTotp')} />
             )}
             {entry.hasPasskey && (
-              <Icon name="key" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" aria-label={t('items.hasPasskey')} />
+              <Icon name="user-key-lucide" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" aria-label={t('items.hasPasskey')} />
             )}
             {entry.hasAttachment && (
               <Icon name="paper-clip" className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" aria-label={t('items.hasAttachments')} />

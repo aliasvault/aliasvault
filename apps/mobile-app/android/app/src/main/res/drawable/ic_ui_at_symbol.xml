@@ -6,7 +6,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M 16 7 a 4 4 0 1 1 -8 0 4 4 0 0 1 8 0 z M 12 14 a 7 7 0 0 0 -7 7 h 14 a 7 7 0 0 0 -7 -7 z"
+        android:pathData="M 16 12 a 4 4 0 1 0 -8 0 4 4 0 0 0 8 0 z m 0 0 v 1.5 a 2.5 2.5 0 0 0 5 0 V 12 a 9 9 0 1 0 -9 9 m 4.5 -1.206 a 8.959 8.959 0 0 1 -4.5 1.207"
         android:strokeColor="?android:attr/textColorPrimary"
         android:strokeWidth="2"
         android:strokeLineCap="round"

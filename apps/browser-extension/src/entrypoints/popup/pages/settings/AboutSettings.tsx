@@ -17,7 +17,7 @@ import { storage } from '#imports';
 const LINK_ICONS: Record<AboutLink['id'], UiIconName> = {
   contactSupport: 'mail',
   website: 'globe-alt',
-  documentation: 'document-text',
+  documentation: 'book-open',
   sourceCode: 'collection',
   privacyPolicy: 'shield-check',
   reportIssue: 'exclamation',

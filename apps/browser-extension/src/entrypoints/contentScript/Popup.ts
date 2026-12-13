@@ -1056,7 +1056,7 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
  * Build small passkey badge icon shown next to a service name to mark that the entry is (or has) a passkey.
  */
 function createPasskeyBadgeIcon(): SVGSVGElement {
-  const svg = createUiIconElement<SVGSVGElement>(document, 'key', { 'class': 'av-passkey-icon', 'aria-label': 'Has passkey' });
+  const svg = createUiIconElement<SVGSVGElement>(document, 'user-key-lucide', { 'class': 'av-passkey-icon', 'aria-label': 'Has passkey' });
   svg.style.width = '14px';
   svg.style.height = '14px';
   svg.style.flexShrink = '0';

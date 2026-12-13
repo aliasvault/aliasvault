@@ -198,7 +198,7 @@ const ItemView: React.FC = () => {
             {passkey && (
               <div className="mt-6 p-3 rounded-lg bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
                 <div className="flex items-start gap-3">
-                  <Icon name="key" className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
+                  <Icon name="user-key-lucide" className="w-5 h-5 text-gray-600 dark:text-gray-400 mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
                     <div className="mb-1">
                       <span className="text-sm font-semibold text-gray-900 dark:text-white">{t('passkeys.passkey')}</span>

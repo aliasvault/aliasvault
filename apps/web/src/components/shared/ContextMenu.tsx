@@ -194,6 +194,28 @@ export const MenuRadioItem: React.FC<MenuRadioItemProps> = ({ children, checked,
   );
 };
 
+type MenuCheckboxItemProps = {
+  children: React.ReactNode;
+  checked: boolean;
+  onClick: () => void;
+  id?: string;
+};
+
+/**
+ * An on/off option in a menu, with a checkbox in front.
+ */
+export const MenuCheckboxItem: React.FC<MenuCheckboxItemProps> = ({ children, checked, onClick, id }) => {
+  const close = useContext(MenuCloseContext);
+  return (
+    <button type="button" role="menuitemcheckbox" id={id} aria-checked={checked} onClick={() => {
+      close(); onClick();
+    }} className={`${itemClass} py-2 text-gray-700 dark:text-gray-300`}>
+      <Icon name={checked ? 'square-check' : 'square-feather'} className={`w-4 h-4 ${checked ? 'text-primary-500 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}`} />
+      {children}
+    </button>
+  );
+};
+
 /**
  * Small heading above a group of menu entries.
  */

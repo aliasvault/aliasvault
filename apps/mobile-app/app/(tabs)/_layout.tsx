@@ -75,7 +75,7 @@ export default function TabLayout() : React.ReactNode {
       })}
     >
       <NativeTabs.Trigger name="items" testID="tab-items">
-        <NativeTabs.Trigger.Icon sf="key.fill" src={<NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="key" />} />
+        <NativeTabs.Trigger.Icon sf="archivebox.fill" src={<NativeTabs.Trigger.VectorIcon family={MaterialIcons} name="archive" />} />
         <NativeTabs.Trigger.Label>{t('navigation.vault')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="emails" testID="tab-emails">

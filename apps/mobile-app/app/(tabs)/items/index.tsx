@@ -2,7 +2,7 @@ import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { selectedItemKey, toSelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
-import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
@@ -200,6 +200,11 @@ export function ItemsScreen(): React.ReactNode {
   }, [folders, itemsList, searchQuery, filterType, personalManifestId]);
 
   /**
+   * How many items each filter matches in the whole vault.
+   */
+  const filterCounts = useMemo(() => countItemFilters(itemsList), [itemsList]);
+
+  /**
    * Get the title based on the active filter.
    */
   const getFilterTitle = useCallback((): string => {
@@ -261,6 +266,14 @@ export function ItemsScreen(): React.ReactNode {
    * Turn selection mode on or off from the list menu.
    */
   const toggleSelectionMode = useCallback((): void => (selection.isActive ? exitSelection() : selection.enter()), [selection, exitSelection]);
+
+  /**
+   * Toggle grouping the items into folders from the list menu, and remember it.
+   */
+  const toggleShowFolders = useCallback((): void => {
+    setShowFolderItems(!showFolderItems);
+    LocalPreferencesService.setShowFolders(!showFolderItems);
+  }, [showFolderItems]);
 
   /**
    * Toggle one row from a tap or long-press; stable, so the memoized cards don't re-render for it.
@@ -946,22 +959,18 @@ export function ItemsScreen(): React.ReactNode {
       <ItemFilterMenu
         visible={showFilterMenu}
         activeFilter={filterType}
+        counts={filterCounts}
         recentlyDeletedCount={recentlyDeletedCount}
-        showFoldersToggle
-        showFolders={showFolderItems}
         onClose={() => setShowFilterMenu(false)}
         onSelectFilter={(filter) => setFilterType(filter)}
         onSelectRecentlyDeleted={() => router.push('/(tabs)/items/deleted')}
-        onToggleShowFolders={(next) => {
-          setShowFolderItems(next);
-          LocalPreferencesService.setShowFolders(next);
-        }}
       />
 
       {/* List menu overlay: selection mode and sort order */}
       <ListMenu
         visible={showSortMenu}
         selection={sortedItems.length > 0 || selection.isActive ? { isActive: selection.isActive, onToggle: toggleSelectionMode } : undefined}
+        showFolders={{ isOn: showFolderItems, onToggle: toggleShowFolders }}
         sortOrder={sortOrder}
         onSelect={async (order: CredentialSortOrder) => {
           setSortOrder(order);
@@ -1004,5 +1013,5 @@ export function ItemsScreen(): React.ReactNode {
  */
 export default function ItemsRoute(): React.ReactNode {
   const { t } = useTranslation();
-  return <TwoPaneRoot placeholderIcon="key" placeholderMessage={t('common.selectItemMessage')}><ItemsScreen /></TwoPaneRoot>;
+  return <TwoPaneRoot placeholderIcon="archive" placeholderMessage={t('common.selectItemMessage')}><ItemsScreen /></TwoPaneRoot>;
 }

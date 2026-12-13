@@ -78,9 +78,9 @@ export function CredentialExchangeCounts({ counts }: { counts: CredentialExchang
 
   return (
     <View>
-      {countRow(t('items.title'), counts.items, <UiIcon name="key" {...iconProps} />)}
+      {countRow(t('items.title'), counts.items, <UiIcon name="archive" {...iconProps} />)}
       {showDetails && itemTypeRows.map(info => countRow(t(info.titleKey), counts.itemTypes[info.type] ?? 0, <UiIcon name={info.icon} {...iconProps} />, true))}
-      {countRow(t('common.passkeys'), counts.passkeys, <MaterialIcons name="vpn-key" {...iconProps} />)}
+      {countRow(t('common.passkeys'), counts.passkeys, <UiIcon name="user-key-lucide" {...iconProps} />)}
       {countRow(t('common.twoFactorAuthentication'), counts.totpCodes, <MaterialIcons name="access-time" {...iconProps} />)}
       {itemTypeRows.length > 0 && (
         <TouchableOpacity style={styles.toggle} onPress={() => setShowDetails(!showDetails)} testID="credential-exchange-counts-toggle">

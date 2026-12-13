@@ -130,7 +130,7 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
         {sectionPasskeys.map(passkey => (
           <View key={passkey.Id} style={passkeyStyles.container}>
             <View style={passkeyStyles.contentRow}>
-              <MaterialIcons name="vpn-key" size={20} color={colors.textMuted} style={passkeyStyles.icon} />
+              <UiIcon name="user-key-lucide" size={20} color={colors.textMuted} style={passkeyStyles.icon} />
               <View style={passkeyStyles.infoContainer}>
                 <ThemedText style={passkeyStyles.label}>{t('passkeys.passkey')}</ThemedText>
                 {!!passkey.RpId.trim() && (

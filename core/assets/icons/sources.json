@@ -28,9 +28,18 @@
       "source": "heroicons@1.0.6",
       "icon": "outline/arrows-expand"
     },
+    "at-symbol": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/at-symbol",
+      "androidDrawable": true
+    },
     "backspace": {
       "source": "heroicons@1.0.6",
       "icon": "outline/backspace"
+    },
+    "book-open": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/book-open"
     },
     "calendar": {
       "source": "heroicons@1.0.6",
@@ -97,6 +106,10 @@
       "icon": "outline/credit-card",
       "iosImage": true
     },
+    "cursor-click": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/cursor-click"
+    },
     "database": {
       "source": "heroicons@1.0.6",
       "icon": "outline/database"
@@ -108,6 +121,10 @@
     "device-mobile": {
       "source": "heroicons@1.0.6",
       "icon": "outline/device-mobile"
+    },
+    "dices-lucide": {
+      "source": "lucide@1.91.0",
+      "icon": "dices"
     },
     "document-duplicate": {
       "source": "heroicons@1.0.6",
@@ -194,8 +211,7 @@
     "key": {
       "source": "heroicons@1.0.6",
       "icon": "outline/key",
-      "iosImage": true,
-      "androidDrawable": true
+      "iosImage": true
     },
     "keyboard": {
       "source": "custom",
@@ -223,7 +239,7 @@
       "icon": "outline/menu-alt-3"
     },
     "merge": {
-      "source": "lucide@0.469.0",
+      "source": "lucide@1.91.0",
       "icon": "merge",
       "androidDrawable": true
     },
@@ -263,6 +279,11 @@
     "question-mark-circle": {
       "source": "heroicons@1.0.6",
       "icon": "outline/question-mark-circle"
+    },
+    "rectangle-ellipsis-lucide": {
+      "source": "lucide@1.91.0",
+      "icon": "rectangle-ellipsis",
+      "androidDrawable": true
     },
     "refresh": {
       "source": "heroicons@1.0.6",
@@ -332,12 +353,19 @@
     "user": {
       "source": "heroicons@1.0.6",
       "icon": "outline/user",
-      "iosImage": true,
-      "androidDrawable": true
+      "iosImage": true
+    },
+    "user-add": {
+      "source": "heroicons@1.0.6",
+      "icon": "outline/user-add"
     },
     "user-group": {
       "source": "heroicons@1.0.6",
       "icon": "outline/user-group"
+    },
+    "user-key-lucide": {
+      "source": "lucide@1.91.0",
+      "icon": "user-key"
     },
     "users": {
       "source": "heroicons@1.0.6",

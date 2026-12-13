@@ -10,6 +10,7 @@ import { toast } from 'sonner-native';
 
 import { SelectableListRow } from '@/components/common/SelectableListRow';
 import { ItemIcon } from '@/components/items/ItemIcon';
+import { UiIcon } from '@/components/ui/UiIcon';
 import { useDialog } from '@/context/DialogContext';
 import { useDb } from '@/context/DbContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
@@ -200,13 +201,13 @@ function ItemCardComponent({ item, onItemDelete, onItemDuplicate, onItemMove, sh
 
     const copyActions: ContextMenuAction[] = [];
     if (getFieldValue(item, FieldKey.LoginUsername)) {
-      copyActions.push(action(t('items.contextMenu.copyUsername'), 'person', 'ic_ui_user'));
+      copyActions.push(action(t('items.contextMenu.copyUsername'), 'at', 'ic_ui_at_symbol'));
     }
     if (getFieldValue(item, FieldKey.LoginEmail)) {
       copyActions.push(action(t('items.contextMenu.copyEmail'), 'envelope', 'ic_ui_mail'));
     }
     if (getFieldValue(item, FieldKey.LoginPassword)) {
-      copyActions.push(action(t('items.contextMenu.copyPassword'), 'key', 'ic_ui_key'));
+      copyActions.push(action(t('items.contextMenu.copyPassword'), 'ellipsis.rectangle', 'ic_ui_rectangle_ellipsis_lucide'));
     }
     if (item.HasTotp) {
       copyActions.push(action(t('items.contextMenu.copyTotpCode'), 'number', 'ic_ui_hashtag'));
@@ -334,12 +335,7 @@ function ItemCardComponent({ item, onItemDelete, onItemDuplicate, onItemMove, sh
               {item.Name || t('items.untitled')}
             </Text>
             {item.HasPasskey && (
-              <MaterialIcons
-                name="vpn-key"
-                size={14}
-                color={colors.textMuted}
-                style={styles.iconStyle}
-              />
+              <UiIcon name="user-key-lucide" size={14} color={colors.textMuted} style={styles.iconStyle} />
             )}
             {item.HasAttachment && (
               <MaterialIcons

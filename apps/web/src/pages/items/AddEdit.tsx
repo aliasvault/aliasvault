@@ -88,10 +88,10 @@ const Section: React.FC<{ title?: React.ReactNode; children: React.ReactNode; cl
 const showsNotesByDefault = (edit: ItemEdit): boolean => isNotesFieldShownByDefault(edit.ItemType, getCustomFields(edit).length > 0, edit.Attachments.some(a => !a.IsDeleted));
 
 /**
- * The passkey key icon.
+ * The passkey icon.
  */
 const PasskeyIcon: React.FC<{ className: string }> = ({ className }) => (
-  <Icon name="key" className={className} />
+  <Icon name="user-key-lucide" className={className} />
 );
 
 /**

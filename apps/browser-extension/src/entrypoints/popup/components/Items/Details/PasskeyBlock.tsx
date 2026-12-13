@@ -18,7 +18,7 @@ type PasskeyBlockProps = {
  * Passkey icon component.
  */
 const PasskeyIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
-  <Icon name="key" className={className} />
+  <Icon name="user-key-lucide" className={className} />
 );
 
 /**

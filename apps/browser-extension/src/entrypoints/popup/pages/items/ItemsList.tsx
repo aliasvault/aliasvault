@@ -3,7 +3,7 @@ import { CredentialSortOrder } from '@aliasvault/client/database/repositories/Se
 import { selectedItemKey, toSelectedItem, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, getRecursiveItemCount, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
-import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
+import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
@@ -14,7 +14,7 @@ import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, use
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
-import { MenuHeading, MenuRadioItem, MenuSeparator } from '@/entrypoints/popup/components/ContextMenu';
+import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/entrypoints/popup/components/ContextMenu';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import EllipsisMenu from '@/entrypoints/popup/components/EllipsisMenu';
 import DeleteFolderModal from '@/entrypoints/popup/components/Folders/DeleteFolderModal';
@@ -836,6 +836,25 @@ const ItemsList: React.FC = () => {
   }, [currentFolderRef, items, dbContext?.sqliteClient, sortedItems.length]);
 
   /**
+   * How many items each filter matches in the current folder tree, or in the whole vault at the root.
+   */
+  const filterCounts = useMemo(() => {
+    if (!currentFolderRef || !dbContext?.sqliteClient) {
+      return countItemFilters(items);
+    }
+    return countItemFilters(getItemsInFolderTree(currentFolderRef, items, dbContext.sqliteClient.folders.getAll()));
+  }, [currentFolderRef, items, dbContext?.sqliteClient]);
+
+  /**
+   * Toggle grouping the items into folders, and remember it.
+   */
+  const toggleShowFolders = (): void => {
+    const next = !showFolders;
+    setShowFolders(next);
+    LocalPreferencesService.setShowFolders(next);
+  };
+
+  /**
    * Check if the current folder can have subfolders (not at max depth).
    * At root level (currentFolderId = null), we can always create folders.
    */
@@ -1031,13 +1050,8 @@ const ItemsList: React.FC = () => {
             count={sortedItems.length}
             titleFolder={filterType === ItemFilter.All && currentFolder && currentFolderName ? { isShared: isSharedFolder(currentFolder, dbContext.sqliteClient?.getPersonalManifestId()) } : undefined}
             activeFilter={filterType}
+            counts={filterCounts}
             recentlyDeletedCount={recentlyDeletedCount}
-            showFoldersToggle={!currentFolderId}
-            showFolders={showFolders}
-            onToggleShowFolders={(next) => {
-              setShowFolders(next);
-              LocalPreferencesService.setShowFolders(next);
-            }}
             onSelectFilter={(newFilter) => {
               setItemFilterType(newFilter);
               storeFilter(newFilter);
@@ -1083,6 +1097,13 @@ const ItemsList: React.FC = () => {
             {hasItems && (
               <>
                 <SelectionMenuItem isActive={isSelecting} onToggle={() => (isSelecting ? exitSelection() : selection.enter())} />
+                <MenuSeparator />
+              </>
+            )}
+            {!currentFolderId && (
+              <>
+                <MenuHeading>{t('common.show')}</MenuHeading>
+                <MenuCheckboxItem id="list-show-folders" checked={showFolders} onClick={toggleShowFolders}>{t('items.filters.showFolders')}</MenuCheckboxItem>
                 <MenuSeparator />
               </>
             )}

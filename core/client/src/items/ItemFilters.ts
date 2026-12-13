@@ -1,5 +1,7 @@
 import { FieldKey, FieldTypes, ItemTypes } from '@aliasvault/models/vault';
 
+import type { TranslationKey } from '@aliasvault/i18n';
+import type { UiIconName } from '@aliasvault/models/icons';
 import type { Item, ItemField, ItemType } from '@aliasvault/models/vault';
 
 /**
@@ -22,6 +24,15 @@ export const ItemFilter = {
  * A filter value for the items list.
  */
 export type ItemFilterType = typeof ItemFilter[keyof typeof ItemFilter];
+
+/**
+ * The filters on what an item holds rather than its type, in menu order.
+ */
+export const FEATURE_FILTERS: readonly { filter: ItemFilterType; icon: UiIconName; titleKey: TranslationKey }[] = [
+  { filter: ItemFilter.Passkeys, icon: 'user-key-lucide', titleKey: 'common.passkeys' },
+  { filter: ItemFilter.Attachments, icon: 'paper-clip', titleKey: 'common.attachments' },
+  { filter: ItemFilter.Totp, icon: 'pin-material', titleKey: 'items.filters.totp' },
+];
 
 /**
  * Check if a filter is an item type filter.
@@ -74,6 +85,34 @@ export function applyTypeFilter<T extends FilterableItem>(items: T[], filterType
     }
     return true;
   });
+}
+
+/**
+ * The number of items each filter matches.
+ */
+export type ItemFilterCounts = Record<ItemFilterType, number>;
+
+/**
+ * Count the items each filter matches.
+ */
+export function countItemFilters(items: readonly FilterableItem[]): ItemFilterCounts {
+  const counts = Object.fromEntries(Object.values(ItemFilter).map(filter => [filter, 0])) as ItemFilterCounts;
+  for (const item of items) {
+    counts[ItemFilter.All]++;
+    if (item.HasPasskey === true) {
+      counts[ItemFilter.Passkeys]++;
+    }
+    if (item.HasAttachment === true) {
+      counts[ItemFilter.Attachments]++;
+    }
+    if (item.HasTotp === true) {
+      counts[ItemFilter.Totp]++;
+    }
+    if (isItemTypeFilter(item.ItemType)) {
+      counts[item.ItemType]++;
+    }
+  }
+  return counts;
 }
 
 /**
