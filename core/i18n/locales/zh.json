@@ -212,6 +212,7 @@
     "add": "添加",
     "added": "已添加",
     "alias": "别名",
+    "all": "All",
     "attachmentDownloadFailed": "下载附件失败",
     "attachments": "附件",
     "automatic": "自动",
@@ -337,8 +338,6 @@
     "selectItemMessage": "选择一个项目查看详情",
     "selection": {
       "count": "已选择 {{count}} 项",
-      "disable": "禁用所选",
-      "enable": "启用所选",
       "selectAll": "全选"
     },
     "settings": "设置",
