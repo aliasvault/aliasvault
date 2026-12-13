@@ -212,6 +212,7 @@
     "add": "Lägg till",
     "added": "Added",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Kunde inte ladda ned bilaga",
     "attachments": "Bilagor",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "Inställningar",
