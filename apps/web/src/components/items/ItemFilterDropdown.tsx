@@ -63,18 +63,18 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
   /**
    * The classes of a menu row.
    */
-  const rowClass = (active: boolean): string => `w-full flex items-center gap-2 text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 ${active ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`;
+  const rowClass = (active: boolean): string => `w-full flex items-center gap-2 text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${active ? 'font-medium text-primary-600 dark:text-primary-400' : 'text-gray-700 dark:text-gray-300'}`;
 
   /**
    * The classes of a neutral row icon.
    */
-  const iconClass = (active: boolean): string => `w-5 h-5 shrink-0 ${active ? 'text-primary-500 dark:text-primary-400' : 'text-gray-600 dark:text-gray-400'}`;
+  const iconClass = (active: boolean): string => `w-5 h-5 shrink-0 ${active ? 'text-primary-600 dark:text-primary-400' : 'text-gray-600 dark:text-gray-400'}`;
 
   /**
    * The item count at the end of a row; nothing for zero or when counts are not known.
    */
   const renderCount = (value: number | undefined, active: boolean): React.ReactNode => (value ? (
-    <span className={`ml-auto pl-3 tabular-nums ${active ? 'text-primary-500 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}`}>{value}</span>
+    <span className={`ml-auto pl-3 tabular-nums ${active ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}`}>{value}</span>
   ) : null);
 
   /**
@@ -91,7 +91,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
         </span>
       </button>
 
-      <div className="border-t border-gray-200 dark:border-gray-600"></div>
+      <div className="border-t border-gray-200 dark:border-gray-700"></div>
 
       {FEATURE_FILTERS.map(({ filter, icon, titleKey }) => (
         <button key={filter} onClick={() => pickFilter(filter)} className={rowClass(isActive(filter))}>
@@ -101,7 +101,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
         </button>
       ))}
 
-      <div className="border-t border-gray-200 dark:border-gray-600"></div>
+      <div className="border-t border-gray-200 dark:border-gray-700"></div>
 
       <button onClick={() => {
         setIsOpen(false); onSelectRecentlyDeleted();
@@ -118,11 +118,11 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
    */
   const renderTypesPanel = (): React.ReactNode => (
     <>
-      <button onClick={() => setShowTypes(false)} aria-label={t('common.back')} className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-600">
+      <button onClick={() => setShowTypes(false)} aria-label={t('common.back')} className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
         <Icon name="chevron-left" className="w-5 h-5 shrink-0 text-gray-600 dark:text-gray-400" />
         <span>{t('items.title')}</span>
       </button>
-      <div className="border-t border-gray-200 dark:border-gray-600"></div>
+      <div className="border-t border-gray-200 dark:border-gray-700"></div>
       <button id="item-filter-type-all" onClick={() => pickFilter(ItemFilter.All)} className={rowClass(isActive(ItemFilter.All))}>
         <Icon name="collection" className={iconClass(isActive(ItemFilter.All))} />
         <span>{t('common.all')}</span>
@@ -154,7 +154,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({ title, count, t
       {titleActions}
 
       {isOpen && (
-        <div ref={menuRef} className="absolute left-0 top-full z-40 mt-2 w-64 origin-top-left overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-700">
+        <div ref={menuRef} className="absolute left-0 top-full z-40 mt-2 w-64 origin-top-left overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:shadow-xl dark:shadow-black/40 dark:ring-gray-600 dark:ring-opacity-100">
           {showTypes ? renderTypesPanel() : renderMainPanel()}
         </div>
       )}
