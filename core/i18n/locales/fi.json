@@ -638,8 +638,6 @@
       "date": "Päiväys",
       "email": "Sähköposti",
       "hidden": "Piilotettu",
-      "hiddenMasked": "Hidden (masked text)",
-      "number": "Numero",
       "password": "Salasana",
       "phone": "Puhelin",
       "text": "Teksti",
