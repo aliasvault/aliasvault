@@ -11,6 +11,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { folderRoute } from '@/utils/ItemRoute';
 
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
 /** A move waiting for the user to confirm it. */
@@ -32,9 +33,9 @@ export type ItemMove = {
 
 /**
  * Move items into a folder: confirm a move into or out of a shared folder, move them and report it.
- * @param onMoved - Called after a move, to refresh the list
+ * @param onMoved - Called after a move with where each moved item is now, to refresh the list
  */
-export function useItemMove(onMoved: () => void): ItemMove {
+export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
   const { t } = useTranslation();
   const dbContext = useDb();
   const notifications = useNotifications();
@@ -54,8 +55,9 @@ export function useItemMove(onMoved: () => void): ItemMove {
     }
     setIsWorking(true);
     try {
+      let moved: ItemRef[] = [];
       await executeVaultMutationAsync(async () => {
-        await client.items.moveMany(move.summary.toMove, move.target);
+        moved = await client.items.moveMany(move.summary.toMove, move.target);
       });
       const count = move.summary.toMove.length;
       const target = move.target;
@@ -72,7 +74,7 @@ export function useItemMove(onMoved: () => void): ItemMove {
         notifications.addSuccessMessage(t('items.selection.moved', { count }), true);
       }
       setPendingMove(null);
-      onMoved();
+      onMoved(moved);
     } catch (error) {
       // Failed push (e.g. server not reachable).
       if (!(error instanceof VaultPushFailedError)) {

@@ -7,7 +7,6 @@ import type { UiIconName } from '@aliasvault/models/icons';
 export enum HeaderIconType {
   EXPAND = 'expand',
   EDIT = 'edit',
-  DELETE = 'delete',
   SETTINGS = 'settings',
   RELOAD = 'reload',
   EXTERNAL_LINK = 'external_link',
@@ -20,7 +19,6 @@ export enum HeaderIconType {
 const HEADER_ICONS: Record<HeaderIconType, UiIconName> = {
   [HeaderIconType.EXPAND]: 'arrows-expand',
   [HeaderIconType.EDIT]: 'pencil-alt',
-  [HeaderIconType.DELETE]: 'trash',
   [HeaderIconType.SETTINGS]: 'cog',
   [HeaderIconType.RELOAD]: 'refresh',
   [HeaderIconType.EXTERNAL_LINK]: 'external-link',

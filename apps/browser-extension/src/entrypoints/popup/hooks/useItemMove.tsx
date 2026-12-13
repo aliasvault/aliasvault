@@ -1,5 +1,5 @@
 import { describeBulkMove, type BulkMoveSummary, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
@@ -7,6 +7,7 @@ import FolderPickerModal from '@/entrypoints/popup/components/Items/FolderPicker
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
 /** A move waiting for the user to confirm it. */
@@ -30,9 +31,9 @@ export type ItemMove = {
 
 /**
  * Move items into a folder: pick the folder, confirm when the move enters or leaves a shared folder, then move.
- * @param onMoved - called once the items moved.
+ * @param onMoved - called once the items moved, with where each moved item is now.
  */
-export function useItemMove(onMoved: () => void): ItemMove {
+export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
   const { t } = useTranslation();
   const dbContext = useDb();
   const { executeVaultMutationAsync } = useVaultMutate();
@@ -50,11 +51,12 @@ export function useItemMove(onMoved: () => void): ItemMove {
     }
     setIsMoving(true);
     try {
+      let moved: ItemRef[] = [];
       await executeVaultMutationAsync(async () => {
-        await dbContext.sqliteClient!.items.moveMany(move.summary.toMove, move.target);
+        moved = await dbContext.sqliteClient!.items.moveMany(move.summary.toMove, move.target);
       });
       setPendingMove(null);
-      onMoved();
+      onMoved(moved);
     } finally {
       setIsMoving(false);
     }
@@ -74,6 +76,11 @@ export function useItemMove(onMoved: () => void): ItemMove {
     }
     void performMove({ summary, target });
   };
+
+  /**
+   * Open the folder picker for the items; stable, so header buttons can use it.
+   */
+  const startMove = useCallback((items: SelectedItem[], selected: FolderRef | null): void => setPicking({ items, selected }), []);
 
   const moveDialogs = (
     <>
@@ -97,10 +104,7 @@ export function useItemMove(onMoved: () => void): ItemMove {
   );
 
   return {
-    /**
-     * Open the folder picker for the items.
-     */
-    startMove: (items, selected) => setPicking({ items, selected }),
+    startMove,
     moveTo,
     isMoving,
     dialogOpen: picking !== null || pendingMove !== null,

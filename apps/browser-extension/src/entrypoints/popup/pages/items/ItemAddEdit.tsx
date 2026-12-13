@@ -139,7 +139,6 @@ const ItemAddEdit: React.FC = () => {
   const [localLoading, setLocalLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
   const [item, setItem] = useState<Item | null>(null);
   const storedItemRef = useRef<Item | null>(null);
@@ -979,27 +978,6 @@ const ItemAddEdit: React.FC = () => {
   }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat, t]);
 
   /**
-   * Handle delete action.
-   */
-  const handleDelete = useCallback(async () => {
-    if (!item || !isEditMode || !manifestId || !dbContext?.sqliteClient) {
-      return;
-    }
-
-    try {
-      await executeVaultMutationAsync(async () => {
-        await dbContext.sqliteClient!.items.trash({ Id: item.Id, ManifestId: manifestId });
-      });
-
-      navigate('/items');
-    } catch (err) {
-      logFailure('Error deleting item', err);
-    } finally {
-      setShowDeleteModal(false);
-    }
-  }, [item, manifestId, isEditMode, dbContext, executeVaultMutationAsync, navigate]);
-
-  /**
    * Add a custom field at the end of the section with id `sectionId`.
    */
   const handleAddCustomField = useCallback((sectionId: string, label: string, fieldType: FieldType) => {
@@ -1256,15 +1234,6 @@ const ItemAddEdit: React.FC = () => {
   useEffect(() => {
     const headerButtonsJSX = (
       <div className="flex items-center gap-2">
-        {isEditMode && (
-          <HeaderButton
-            onClick={() => setShowDeleteModal(true)}
-            title={t('items.deleteItem')}
-            iconType={HeaderIconType.DELETE}
-            variant="danger"
-            disabled={isSaving}
-          />
-        )}
         <HeaderButton
           id="save-credential"
           onClick={handleSave}
@@ -1280,7 +1249,7 @@ const ItemAddEdit: React.FC = () => {
     setHeaderButtons(headerButtonsJSX);
 
     return (): void => setHeaderButtons(null);
-  }, [setHeaderButtons, isEditMode, t, handleSave, isSaving]);
+  }, [setHeaderButtons, t, handleSave, isSaving]);
 
   // Set back button title dynamically
   useEffect(() => {
@@ -1698,20 +1667,6 @@ const ItemAddEdit: React.FC = () => {
           onAddSystemField: handleAddOptionalField
         }}
       />
-
-      {/* Delete Confirmation Modal */}
-      {isEditMode && (
-        <Modal
-          isOpen={showDeleteModal}
-          onClose={() => setShowDeleteModal(false)}
-          title={t('items.deleteItem')}
-          message={t('common.deleteItemConfirmDescription')}
-          confirmText={t('common.delete')}
-          cancelText={t('common.cancel')}
-          onConfirm={handleDelete}
-          variant="danger"
-        />
-      )}
 
       {/* Item type change confirmation */}
       <Modal

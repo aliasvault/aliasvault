@@ -7,6 +7,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { MenuItem, MenuSeparator } from '@/entrypoints/popup/components/ContextMenu';
+import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
+import EllipsisMenu from '@/entrypoints/popup/components/EllipsisMenu';
 import FolderBreadcrumb from '@/entrypoints/popup/components/Folders/FolderBreadcrumb';
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
@@ -19,19 +22,21 @@ import {
 } from '@/entrypoints/popup/components/Items/Details';
 import WifiQrCodeModal from '@/entrypoints/popup/components/Items/Details/WifiQrCodeModal';
 import ItemIcon from '@/entrypoints/popup/components/Items/ItemIcon';
-import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useItemBackButtonTitle } from '@/entrypoints/popup/hooks/useItemBackButtonTitle';
+import { useItemMove } from '@/entrypoints/popup/hooks/useItemMove';
+import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/entrypoints/popup/hooks/useVaultRefresh';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 
 import { logExpected, logFailure } from '@/utils/Diagnostics';
-import { itemRoute } from '@/utils/ItemRoute';
+import { itemMergeRoute, itemRoute } from '@/utils/ItemRoute';
 
 import { EmailPreview } from '../../components/EmailPreview';
 
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { Item } from '@aliasvault/models/vault';
 
 /**
@@ -44,6 +49,8 @@ const ItemDetails: React.FC = (): React.ReactElement => {
   const dbContext = useDb();
   const [item, setItem] = useState<Item | null>(null);
   const [showWifiQrCode, setShowWifiQrCode] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const { executeVaultMutationAsync } = useVaultMutate();
   const { setIsInitialLoading } = useLoading();
   const { setHeaderButtons } = useHeaderButtons();
   const refreshVault = useVaultRefresh();
@@ -67,12 +74,10 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     }
   }, [id, manifestId, navigate]);
 
-  useEffect(() => {
-    if (PopoutUtility.isPopup() && id && manifestId) {
-      window.history.replaceState({}, '', `popup.html#/items`);
-      window.history.pushState({}, '', `popup.html#${itemRoute({ Id: id, ManifestId: manifestId })}`);
-    }
-
+  /**
+   * Read the item from the vault, going back to the list when it no longer exists.
+   */
+  const loadItem = useCallback((): void => {
     if (!dbContext?.sqliteClient || !id || !manifestId) {
       return;
     }
@@ -91,16 +96,82 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     }
   }, [dbContext.sqliteClient, id, manifestId, navigate, setIsInitialLoading, t]);
 
+  useEffect(() => {
+    if (PopoutUtility.isPopup() && id && manifestId) {
+      window.history.replaceState({}, '', `popup.html#/items`);
+      window.history.pushState({}, '', `popup.html#${itemRoute({ Id: id, ManifestId: manifestId })}`);
+    }
+    loadItem();
+  }, [id, manifestId, loadItem]);
+
+  /**
+   * After a move, open the item at its new place (another manifest), or reload it when it stayed in its manifest.
+   */
+  const itemMove = useItemMove(moved => {
+    const ref = moved[0];
+    if (ref && (ref.Id !== id || ref.ManifestId !== manifestId)) {
+      navigate(itemRoute(ref), { replace: true });
+    } else {
+      loadItem();
+    }
+  });
+  const { startMove } = itemMove;
+
+  /**
+   * Duplicate the item and open the copy.
+   */
+  const handleDuplicate = useCallback(async (): Promise<void> => {
+    if (!item || !dbContext?.sqliteClient) {
+      return;
+    }
+    let copy: ItemRef | null = null;
+    try {
+      await executeVaultMutationAsync(async () => {
+        copy = await dbContext.sqliteClient!.items.duplicate({ Id: item.Id, ManifestId: item.ManifestId });
+      });
+    } catch (err) {
+      logFailure('Error duplicating item', err);
+      return;
+    }
+    if (copy) {
+      navigate(itemRoute(copy));
+    }
+  }, [item, dbContext, executeVaultMutationAsync, navigate]);
+
+  /**
+   * Move the item to the trash and go back to the list.
+   */
+  const handleDelete = useCallback(async (): Promise<void> => {
+    if (!item || !dbContext?.sqliteClient) {
+      return;
+    }
+    try {
+      await executeVaultMutationAsync(async () => {
+        await dbContext.sqliteClient!.items.trash({ Id: item.Id, ManifestId: item.ManifestId });
+      });
+      navigate('/items');
+    } catch (err) {
+      logFailure('Error deleting item', err);
+    } finally {
+      setShowDeleteModal(false);
+    }
+  }, [item, dbContext, executeVaultMutationAsync, navigate]);
+
   // Set header buttons on mount and clear on unmount
   useEffect((): (() => void) => {
     const headerButtonsJSX = (
       <div className="flex items-center gap-2">
-        {!PopoutUtility.isPopup() && (
-          <HeaderButton
-            onClick={openInNewPopup}
-            title={t('common.openInNewWindow')}
-            iconType={HeaderIconType.EXPAND}
-          />
+        {item && (
+          <EllipsisMenu id="item-details-menu" label={t('common.moreOptions')}>
+            {!PopoutUtility.isPopup() && <MenuItem id="item-menu-expand" icon="arrows-expand" onClick={openInNewPopup}>{t('common.openInNewWindow')}</MenuItem>}
+            <MenuItem id="item-menu-refresh" icon="refresh" onClick={() => void refreshVault()}>{t('common.refresh')}</MenuItem>
+            <MenuSeparator />
+            <MenuItem icon="document-duplicate" onClick={() => void handleDuplicate()}>{t('common.duplicate')}</MenuItem>
+            <MenuItem id="item-menu-move" icon="folder" onClick={() => startMove([{ Id: item.Id, ManifestId: item.ManifestId, FolderId: item.FolderId }], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null)}>{t('items.selection.move')}</MenuItem>
+            <MenuItem id="item-menu-merge" icon="merge" onClick={() => navigate(itemMergeRoute(item))}>{t('items.merge.action')}</MenuItem>
+            <MenuSeparator />
+            <MenuItem id="item-menu-delete" icon="trash" danger onClick={() => setShowDeleteModal(true)}>{t('common.delete')}</MenuItem>
+          </EllipsisMenu>
         )}
         <HeaderButton
           onClick={handleEdit}
@@ -112,7 +183,7 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     );
     setHeaderButtons(headerButtonsJSX);
     return () => {};
-  }, [setHeaderButtons, handleEdit, openInNewPopup, t]);
+  }, [setHeaderButtons, handleEdit, openInNewPopup, t, item, handleDuplicate, startMove, navigate, refreshVault]);
 
   // Clear header buttons on unmount
   useEffect((): (() => void) => {
@@ -194,7 +265,6 @@ const ItemDetails: React.FC = (): React.ReactElement => {
             )}
           </div>
         </div>
-        <ReloadButton onClick={() => void refreshVault()} />
       </div>
 
       {/* Email block with recent emails */}
@@ -295,6 +365,17 @@ const ItemDetails: React.FC = (): React.ReactElement => {
           </div>
         </div>
       )}
+
+      {itemMove.moveDialogs}
+
+      <ConfirmDeleteModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title={t('items.deleteItem')}
+        message={t('common.deleteItemConfirmDescription')}
+        confirmText={t('common.delete')}
+      />
     </div>
   );
 };

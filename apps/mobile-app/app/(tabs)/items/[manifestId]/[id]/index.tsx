@@ -6,17 +6,20 @@ import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-rout
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, View, Text, StyleSheet, Linking, Platform, RefreshControl, Share, TouchableOpacity } from 'react-native';
-import ContextMenu from 'react-native-context-menu-view';
+import { ActivityIndicator, View, Text, StyleSheet, Linking, Platform, Pressable, RefreshControl, Share, TouchableOpacity } from 'react-native';
+import ContextMenu, { type ContextMenuAction } from 'react-native-context-menu-view';
 import { toast } from 'sonner-native';
 
 import { copyToClipboardWithExpiration } from '@/utils/ClipboardUtility';
 import type { DisplayItem } from '@/utils/DisplayItem';
 import emitter, { type ItemChangedEvent } from '@/utils/EventEmitter';
-import { itemEditRoute } from '@/utils/ItemRoute';
+import { itemEditRoute, itemMergeRoute, itemRoute } from '@/utils/ItemRoute';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useItemMove } from '@/hooks/useItemMove';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
+import { usePersonalManifestId } from '@/hooks/usePersonalManifestId';
+import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 
 import { FolderBreadcrumb } from '@/components/folders/FolderBreadcrumb';
@@ -35,8 +38,10 @@ import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
+import { useDialog } from '@/context/DialogContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
+import type { Folder } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { NativeSyntheticEvent } from 'react-native';
 import type { ContextMenuOnPressNativeEvent } from 'react-native-context-menu-view';
 
@@ -52,8 +57,12 @@ export default function ItemDetailsScreen() : React.ReactNode {
   const { id, manifestId } = useLocalSearchParams<{ manifestId: string; id: string }>();
   const [itemRef, setItemRef] = useState<ItemRef>({ Id: id, ManifestId: manifestId });
   const [item, setItem] = useState<DisplayItem | null>(null);
+  const [folders, setFolders] = useState<Folder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const dbContext = useDb();
+  const { executeVaultMutation } = useVaultMutate();
+  const { showConfirm } = useDialog();
+  const personalManifestId = usePersonalManifestId();
   const navigation = useNavigation();
   const colors = useColors();
   const verticalBarEdge = useVerticalBarEdgeIOS();
@@ -68,25 +77,6 @@ export default function ItemDetailsScreen() : React.ReactNode {
     navigate(() => router.push(itemEditRoute(itemRef)));
   }, [itemRef, router, navigate]);
 
-  // Header button on Android. On iOS it is a native bar button item (the toolbar below), which the iPhone Duo bar rail picks up.
-  useEffect(() => {
-    if (Platform.OS === 'ios') {
-      return;
-    }
-    navigation.setOptions({
-      /**
-       * Header right button.
-       */
-      headerRight: (): React.ReactNode => (
-        <View style={styles.headerRightContainer}>
-          <RobustPressable onPress={handleEdit} style={styles.headerRightButton}>
-            <MaterialIcons name="edit" size={24} color={colors.primary} />
-          </RobustPressable>
-        </View>
-      ),
-    });
-  }, [navigation, handleEdit, colors.primary]);
-
   /**
    * Load the item, returns false when it no longer exists.
    */
@@ -96,8 +86,9 @@ export default function ItemDetailsScreen() : React.ReactNode {
     }
 
     try {
-      const result = await dbContext.sqliteClient!.items.getById(itemRef);
+      const [result, allFolders] = await Promise.all([dbContext.sqliteClient!.items.getById(itemRef), dbContext.sqliteClient!.folders.getAll()]);
       setItem(result ? prepareItemForDisplay(result, t) : null);
+      setFolders(allFolders);
       return result !== null;
     } catch (err) {
       console.error('Error loading item:', err);
@@ -140,6 +131,107 @@ export default function ItemDetailsScreen() : React.ReactNode {
       toast.dismiss();
     };
   }, [itemRef, loadItem]);
+
+  // A move into or out of a shared folder lands the item in another manifest; the item changed listener above follows it.
+  const { startMove, movePickerElement } = useItemMove({
+    folders,
+    personalManifestId,
+    /**
+     * Report the move, so this screen and the list reload.
+     */
+    onMoved: async (moved) => {
+      emitter.emit('itemChanged', { previous: itemRef, current: moved[0] } as ItemChangedEvent);
+    },
+  });
+
+  /**
+   * Duplicate the item and open the copy.
+   */
+  const handleDuplicate = useCallback(async (): Promise<void> => {
+    let duplicate: ItemRef | null = null;
+    try {
+      await executeVaultMutation(async () => {
+        duplicate = await dbContext.sqliteClient!.items.duplicate(itemRef);
+      });
+    } catch (err) {
+      console.error('Failed to duplicate item:', err);
+      toast.error(t('common.errors.unknownError'));
+      return;
+    }
+    emitter.emit('itemChanged');
+    const created = duplicate as ItemRef | null;
+    if (created) {
+      navigate(() => router.push(itemRoute(created)));
+    }
+  }, [itemRef, dbContext.sqliteClient, executeVaultMutation, navigate, router, t]);
+
+  /**
+   * Open the folder picker to move the item.
+   */
+  const handleMove = useCallback((): void => {
+    const folderId = item?.FolderId;
+    startMove([{ Id: itemRef.Id, ManifestId: itemRef.ManifestId, FolderId: folderId ?? null }], folderId ? { Id: folderId, ManifestId: itemRef.ManifestId } : null);
+  }, [item?.FolderId, itemRef, startMove]);
+
+  /**
+   * Open the merge screen for the item.
+   */
+  const handleMerge = useCallback((): void => {
+    navigate(() => router.push(itemMergeRoute(itemRef)));
+  }, [itemRef, navigate, router]);
+
+  /**
+   * Confirm, then move the item to the trash and leave the screen.
+   */
+  const handleDelete = useCallback((): void => {
+    /**
+     * Trash the item and go back.
+     */
+    const deleteItem = async (): Promise<void> => {
+      await executeVaultMutation(async () => {
+        await dbContext.sqliteClient!.items.trash(itemRef);
+      });
+      emitter.emit('itemChanged', { previous: itemRef } as ItemChangedEvent);
+      // Leaving the screen dismisses its toasts, so show this one after that.
+      setTimeout(() => toast.success(t('items.toasts.itemDeleted')), 200);
+      router.back();
+    };
+    showConfirm(t('items.deleteItem'), t('items.deleteConfirm'), t('common.delete'), deleteItem, { confirmStyle: 'destructive' });
+  }, [itemRef, dbContext.sqliteClient, executeVaultMutation, showConfirm, router, t]);
+
+  // Header buttons on Android: edit and the ⋮ menu, which Android puts last. On iOS they are native bar button items (the toolbar below), which the iPhone Duo bar rail picks up.
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      return;
+    }
+    /**
+     * Duplicate without waiting.
+     */
+    const duplicate = (): void => void handleDuplicate();
+    const entries: Array<{ action: ContextMenuAction; run: () => void }> = [
+      { action: { title: t('common.duplicate'), icon: 'ic_ui_document_duplicate' }, run: duplicate },
+      { action: { title: t('items.selection.move'), icon: 'ic_ui_folder' }, run: handleMove },
+      { action: { title: t('items.merge.action'), icon: 'ic_ui_merge' }, run: handleMerge },
+      { action: { title: t('common.delete'), icon: 'ic_ui_trash', destructive: true }, run: handleDelete },
+    ];
+    navigation.setOptions({
+      /**
+       * Header right buttons.
+       */
+      headerRight: (): React.ReactNode => (
+        <View style={styles.headerRightContainer}>
+          <RobustPressable onPress={handleEdit} style={styles.headerRightButton}>
+            <MaterialIcons name="edit" size={24} color={colors.primary} />
+          </RobustPressable>
+          <ContextMenu actions={entries.map(entry => entry.action)} onPress={(event) => entries[event.nativeEvent.index]?.run()} dropdownMenuMode>
+            <Pressable onPress={() => undefined} style={styles.headerRightButton} android_ripple={{ color: colors.accentBorder, borderless: true, radius: 22 }} accessibilityRole="button" accessibilityLabel={t('common.moreOptions')}>
+              <MaterialIcons name="more-vert" size={24} color={colors.primary} />
+            </Pressable>
+          </ContextMenu>
+        </View>
+      ),
+    });
+  }, [navigation, handleEdit, handleDuplicate, handleMove, handleMerge, handleDelete, colors.primary, colors.accentBorder, t]);
 
   if (isLoading) {
     return (
@@ -298,6 +390,16 @@ export default function ItemDetailsScreen() : React.ReactNode {
       <Stack.Screen options={verticalBarEdge === null ? { title: t('items.view.viewItemTitle') } : { title: '', headerShown: false, headerBackground: noHeaderBackground }} />
       {Platform.OS === 'ios' && (
         <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
+            <Stack.Toolbar.Menu inline>
+              <Stack.Toolbar.MenuAction icon="plus.square.on.square" onPress={() => void handleDuplicate()}>{t('common.duplicate')}</Stack.Toolbar.MenuAction>
+              <Stack.Toolbar.MenuAction icon="folder" onPress={handleMove}>{t('items.selection.move')}</Stack.Toolbar.MenuAction>
+              <Stack.Toolbar.MenuAction icon="arrow.triangle.merge" onPress={handleMerge}>{t('items.merge.action')}</Stack.Toolbar.MenuAction>
+            </Stack.Toolbar.Menu>
+            <Stack.Toolbar.Menu inline>
+              <Stack.Toolbar.MenuAction icon="trash" destructive onPress={handleDelete}>{t('common.delete')}</Stack.Toolbar.MenuAction>
+            </Stack.Toolbar.Menu>
+          </Stack.Toolbar.Menu>
           <Stack.Toolbar.Button icon="pencil" onPress={handleEdit}>{t('common.edit')}</Stack.Toolbar.Button>
         </Stack.Toolbar>
       )}
@@ -338,6 +440,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
         <CustomFieldsSection item={item} />
         <AttachmentSection item={item} />
       </ThemedScrollView>
+      {movePickerElement}
     </ThemedContainer>
   );
 }

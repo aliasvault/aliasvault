@@ -2,7 +2,7 @@ import { FIELD_SECTIONS, type FieldSection } from '@aliasvault/client/items/Fiel
 import { isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
-import { FieldCategories, FieldKey, ItemTypes, TRASH_RETENTION_DEFAULT_DAYS, getFieldValue, type Attachment, type Item, type Passkey, type TotpCode } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, ItemTypes, getFieldValue, type Attachment, type Item, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -16,17 +16,15 @@ import FieldBlock from '@/components/items/FieldBlock';
 import { buildFolderBreadcrumbs } from '@/components/items/FolderBreadcrumbs';
 import ItemIcon from '@/components/items/ItemIcon';
 import { ItemTypePill } from '@/components/items/ItemTypeSelector';
+import ItemViewMenu from '@/components/items/ItemViewMenu';
 import WifiQrCodeModal from '@/components/items/WifiQrCodeModal';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
-import Button from '@/components/shared/Button';
 import Card from '@/components/shared/Card';
-import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import LinkButton from '@/components/shared/LinkButton';
 import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
-import RefreshButton from '@/components/shared/RefreshButton';
 import SectionTitle from '@/components/shared/SectionTitle';
 import TotpViewer from '@/components/totp/TotpViewer';
 import { useDb } from '@/context/DbContext';
@@ -35,7 +33,6 @@ import { useEmailDomains } from '@/hooks/useEmailDomains';
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut';
 import { LG_UP, useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 import { folderRoute, itemRoute } from '@/utils/ItemRoute';
 
@@ -78,7 +75,6 @@ const ItemView: React.FC = () => {
   const dbContext = useDb();
   const notifications = useNotifications();
   const domains = useEmailDomains();
-  const { executeVaultMutationAsync } = useVaultMutate();
   usePageTitle(t('items.view.viewItemTitle'));
 
   const [isLoading, setIsLoading] = useState(true);
@@ -88,8 +84,6 @@ const ItemView: React.FC = () => {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [showWifiQrCode, setShowWifiQrCode] = useState(false);
 
   /**
@@ -135,38 +129,11 @@ const ItemView: React.FC = () => {
       navigate(itemRoute(item, true));
     }
   });
-  useKeyboardShortcut('gd', () => setShowDeleteModal(true));
 
   const groupedFields = useMemo(() => item ? groupDisplayFields(item) : null, [item]);
   const customFieldGroups = useMemo(() => item ? groupDisplayCustomFields(item) : [], [item]);
   const urlValues = useMemo(() => item ? getUrlValues(item) : [], [item]);
   const emailAddress = item ? getFieldValue(item, FieldKey.LoginEmail) ?? '' : '';
-
-  /**
-   * Delete the item (move it to the trash / recently deleted items) and go back to the list.
-   */
-  const confirmDelete = async (): Promise<void> => {
-    if (isDeleting) {
-      return;
-    }
-    if (!item) {
-      notifications.addErrorMessage(t('items.delete.deleteItemNotFoundError'), true);
-      setShowDeleteModal(false);
-      return;
-    }
-
-    setIsDeleting(true);
-    try {
-      await executeVaultMutationAsync(async () => {
-        await dbContext.sqliteClient?.items.trash(item);
-      });
-      notifications.addSuccessMessage(t('items.delete.deleteSuccessMessage'));
-      navigate('/items');
-    } finally {
-      setIsDeleting(false);
-      setShowDeleteModal(false);
-    }
-  };
 
   if (isLoading || !item || !groupedFields) {
     return <LoadingIndicator />;
@@ -269,12 +236,8 @@ const ItemView: React.FC = () => {
         titleSuffix={<ItemTypePill itemType={item.ItemType} />}
         customActions={(
           <>
-            <RefreshButton onClick={refreshVault} buttonText={t('common.refresh')} iconOnly />
+            <ItemViewMenu item={{ Id: item.Id, ManifestId: item.ManifestId, FolderId: item.FolderId }} itemName={item.Name} onReload={loadEntry} onRefresh={refreshVault} />
             <LinkButton icon="pencil" text={t('items.editItem')} href={itemRoute(item, true)} color="primary" />
-            <Button color="danger" display="flex" onClick={() => setShowDeleteModal(true)}>
-              <Icon name="trash" className="w-[18px] h-[18px]" />
-              <span className="sr-only md:not-sr-only">{t('items.deleteItem')}</span>
-            </Button>
           </>
         )}
       />
@@ -347,29 +310,6 @@ const ItemView: React.FC = () => {
         <WifiQrCodeModal networkName={getFieldValue(item, FieldKey.WifiSsid) ?? ''} qrCodeText={wifiQrCodeText} onClose={() => setShowWifiQrCode(false)} />
       )}
 
-      <FormModal
-        isOpen={showDeleteModal}
-        title={t('items.deleteItem')}
-        iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
-        confirmText={t('items.delete.yesImSureButton')}
-        cancelText={t('items.delete.noCancelButton')}
-        confirmVariant="danger"
-        isLoading={isDeleting}
-        onConfirm={() => void confirmDelete()}
-        onClose={() => {
-          if (!isDeleting) {
-            setShowDeleteModal(false);
-          }
-        }}
-        icon={(
-          <Icon name="exclamation" className="h-6 w-6 text-red-600 dark:text-red-400" />
-        )}
-      >
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">{t('items.delete.deleteItemDescription', { days: TRASH_RETENTION_DEFAULT_DAYS })}</p>
-        <div className="bg-gray-50 dark:bg-gray-700/50 rounded-md p-3">
-          <p className="text-sm font-medium text-gray-900 dark:text-white break-all">{item.Name ?? ''}</p>
-        </div>
-      </FormModal>
     </>
   );
 };

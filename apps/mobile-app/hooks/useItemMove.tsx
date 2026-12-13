@@ -10,13 +10,13 @@ import { FolderSelectorModal } from '@/components/folders/FolderSelectorModal';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 
+import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
 type UseItemMoveOptions = {
   folders: Folder[];
   personalManifestId: string | null;
-  /** Runs after the items moved, e.g. to reload the list. */
-  onMoved: () => Promise<void>;
+  onMoved: (moved: ItemRef[]) => Promise<void>;
 };
 
 /**
@@ -62,13 +62,14 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
     }
     setIsMoving(true);
     try {
+      let movedRefs: ItemRef[] = [];
       await executeVaultMutation(async () => {
-        await dbContext.sqliteClient!.items.moveMany(summary.toMove, target);
+        movedRefs = await dbContext.sqliteClient!.items.moveMany(summary.toMove, target);
       });
       const moved = summary.toMove.length;
       const folder = target ? folders.find(f => f.Id === target.Id && f.ManifestId === target.ManifestId)?.Name : undefined;
       toast.success(folder ? t('items.selection.movedTo', { count: moved, folder }) : t('items.selection.moved', { count: moved }));
-      await onMoved();
+      await onMoved(movedRefs);
     } catch (error) {
       console.error('Moving items failed:', error);
       toast.error(t('common.errors.unknownError'));

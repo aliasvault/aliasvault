@@ -39,8 +39,9 @@ test.describe('20. Items', () => {
     const { page } = app;
     await app.createItem('Item to delete');
 
-    await test.step('delete it via the confirmation dialog', async () => {
-      await page.getByRole('button', { name: 'Delete item' }).click();
+    await test.step('delete it from the view page menu via the confirmation dialog', async () => {
+      await page.locator('#item-view-menu').click();
+      await page.locator('#item-menu-delete').click();
       await page.getByRole('button', { name: 'Yes, I\'m sure' }).click();
     });
 
