@@ -638,8 +638,6 @@
       "date": "Datum",
       "email": "E-post",
       "hidden": "Dold",
-      "hiddenMasked": "Dold (maskerad text)",
-      "number": "Nummer",
       "password": "Lösenord",
       "phone": "Telefon",
       "text": "Text",
