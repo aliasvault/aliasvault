@@ -7,6 +7,7 @@
 <resources>
   <color name="av_text">#11181c</color>
   <color name="av_text_muted">#4b5563</color>
+  <color name="av_placeholder">#6b7280</color>
   <color name="av_background">#f3f2f7</color>
   <color name="av_accent_background">#ffffff</color>
   <color name="av_accent_border">#d1d5db</color>

@@ -11,7 +11,7 @@ import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
-const INPUT_CLASS = 'w-full p-2 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
+const INPUT_CLASS = 'w-full p-2 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
 
 type SharedFolderInvitationModalProps = {
   invitation: ReceivedManifestInvitation | null;

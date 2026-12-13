@@ -3,10 +3,14 @@
 @tailwind utilities;
 
 @layer base {
-  /* Placeholders without a color class get the same dimmed gray in dark mode; light mode is gray-400 already. */
+  input::placeholder,
+  textarea::placeholder {
+    color: theme('colors.gray.500');
+  }
+
   .dark input::placeholder,
   .dark textarea::placeholder {
-    color: theme('colors.gray.500');
+    color: theme('colors.gray.400');
   }
 }
 

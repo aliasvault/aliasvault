@@ -76,7 +76,7 @@ const FolderModal: React.FC<FolderModalProps> = ({ isOpen, mode, initialName = '
         placeholder={t('items.folders.modal.folderNamePlaceholder')}
         maxLength={maxLength}
         autoFocus
-        className="block w-full rounded-md border-0 py-2 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:placeholder:text-gray-500 dark:focus:ring-primary-500" />
+        className="block w-full rounded-md border-0 py-2 px-3 text-gray-900 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm sm:leading-6 dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:focus:ring-primary-500" />
       {errorMessage && (
         <p className="mt-2 text-sm text-red-600 dark:text-red-400">{errorMessage}</p>
       )}

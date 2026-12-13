@@ -23,7 +23,7 @@ const SelectField: React.FC<SelectFieldProps> = ({ id, fieldKey, label, value, o
     <div>
       <label htmlFor={id} className="block text-sm font-medium text-gray-700 dark:text-gray-300">{label}</label>
       <div className="relative mt-1">
-        <select id={id} value={selected} onChange={e => onChange(e.target.value)} className={`appearance-none block text-sm w-full rounded-lg shadow-sm border border-gray-300 dark:border-gray-600 ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'} focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 py-2 pl-3 pr-9`}>
+        <select id={id} value={selected} onChange={e => onChange(e.target.value)} className={`appearance-none block text-sm w-full rounded-lg shadow-sm border border-gray-300 dark:border-gray-600 ${selected ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'} focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 py-2 pl-3 pr-9`}>
           <option value="">{EMPTY_CHOICE_LABEL}</option>
           {choices.map(choice => <option key={choice.value} value={choice.value} className="text-gray-900 dark:text-white">{choice.label}</option>)}
         </select>

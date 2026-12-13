@@ -160,7 +160,7 @@ export const MultiValueField: React.FC<MultiValueFieldProps> = ({ label, values,
             value={row}
             onChangeText={(text) => update(rows.map((value, i) => (i === index ? text : value)))}
             placeholder={placeholder}
-            placeholderTextColor={colors.secondary}
+            placeholderTextColor={colors.placeholder}
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect={false}

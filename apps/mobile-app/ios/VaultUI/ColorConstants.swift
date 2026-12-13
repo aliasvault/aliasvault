@@ -10,6 +10,7 @@ public struct ColorConstants {
     public struct Light {
         public static let text = SwiftUI.Color(hex: "#11181c")
         public static let textMuted = SwiftUI.Color(hex: "#4b5563")
+        public static let placeholder = SwiftUI.Color(hex: "#6b7280")
         public static let background = SwiftUI.Color(hex: "#f3f2f7")
         public static let accentBackground = SwiftUI.Color(hex: "#ffffff")
         public static let accentBorder = SwiftUI.Color(hex: "#d1d5db")
@@ -38,6 +39,7 @@ public struct ColorConstants {
     public struct Dark {
         public static let text = SwiftUI.Color(hex: "#ecedee")
         public static let textMuted = SwiftUI.Color(hex: "#9ba1a6")
+        public static let placeholder = SwiftUI.Color(hex: "#9ca3af")
         public static let background = SwiftUI.Color(hex: "#000000")
         public static let accentBackground = SwiftUI.Color(hex: "#202020")
         public static let accentBorder = SwiftUI.Color(hex: "#444444")
@@ -73,6 +75,7 @@ public struct ColorConstants {
     public protocol Colors {
         static var text: Color { get }
         static var textMuted: Color { get }
+        static var placeholder: Color { get }
         static var background: Color { get }
         static var accentBackground: Color { get }
         static var accentBorder: Color { get }

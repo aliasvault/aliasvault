@@ -28,7 +28,7 @@ const CopyPasteFormRow: React.FC<CopyPasteFormRowProps> = ({ id, label = null, v
         <FormLabel htmlFor={id}>{label}</FormLabel>
       )}
       <div className="relative flex-grow">
-        <input type="text" autoComplete="off" id={id} className={`outline-0 shadow-sm bg-gray-50 border ${copied ? 'border-green-500 border-2' : 'border-gray-300'} text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 ${openUrl ? 'pr-16' : 'pr-10'} dark:bg-gray-700 ${copied ? 'dark:border-green-500' : 'dark:border-gray-600'} dark:placeholder-gray-500 dark:text-white`} value={value} onClick={() => void copyToClipboard(value)} readOnly />
+        <input type="text" autoComplete="off" id={id} className={`outline-0 shadow-sm bg-gray-50 border ${copied ? 'border-green-500 border-2' : 'border-gray-300'} text-gray-900 sm:text-sm rounded-lg block w-full p-2.5 ${openUrl ? 'pr-16' : 'pr-10'} dark:bg-gray-700 ${copied ? 'dark:border-green-500' : 'dark:border-gray-600'} dark:text-white`} value={value} onClick={() => void copyToClipboard(value)} readOnly />
         <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center gap-2 pr-3">
           {copied && (
             <span className="text-green-500 dark:text-green-400">

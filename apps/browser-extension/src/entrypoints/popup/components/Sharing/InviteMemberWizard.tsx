@@ -57,7 +57,7 @@ const STEP_COUNT = 3;
 /** Seconds the close button of the last step stays disabled, so the instructions get read. */
 const CLOSE_DELAY_SECONDS = 3;
 
-const INPUT_CLASS = 'w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
+const INPUT_CLASS = 'w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
 
 /**
  * Three step wizard that picks somebody verified before or takes a new person's account fingerprint, confirms who gets invited, and hands

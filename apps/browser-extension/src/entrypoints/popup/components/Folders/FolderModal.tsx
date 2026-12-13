@@ -95,7 +95,7 @@ const FolderModal: React.FC<FolderModalProps> = ({
           onChange={(e) => setFolderName(e.target.value)}
           maxLength={maxLength}
           autoFocus
-          className="w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
+          className="w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500"
         />
         {error && (
           <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>

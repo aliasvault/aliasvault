@@ -134,7 +134,7 @@ const ServerAdvancedSettings: React.FC = () => {
                   aria-invalid={nameError !== undefined}
                   autoComplete="off"
                   spellCheck={false}
-                  className="block w-full px-4 py-3 text-sm bg-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+                  className="block w-full px-4 py-3 text-sm bg-transparent text-gray-900 dark:text-white focus:outline-none"
                 />
                 <div className="flex items-center">
                   <input
@@ -146,7 +146,7 @@ const ServerAdvancedSettings: React.FC = () => {
                     aria-label={t('app.loginSettings.headerValue')}
                     autoComplete="off"
                     spellCheck={false}
-                    className="flex-1 min-w-0 px-4 py-3 text-sm bg-transparent text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+                    className="flex-1 min-w-0 px-4 py-3 text-sm bg-transparent text-gray-900 dark:text-white focus:outline-none"
                   />
                   <button
                     type="button"

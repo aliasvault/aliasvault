@@ -23,6 +23,7 @@
     "light": {
       "text": "#11181c",
       "textMuted": "#4b5563",
+      "placeholder": "#6b7280",
       "background": "#f3f2f7",
       "accentBackground": "#ffffff",
       "accentBorder": "#d1d5db",
@@ -49,6 +50,7 @@
     "dark": {
       "text": "#ecedee",
       "textMuted": "#9ba1a6",
+      "placeholder": "#9ca3af",
       "background": "#000000",
       "accentBackground": "#202020",
       "accentBorder": "#444444",

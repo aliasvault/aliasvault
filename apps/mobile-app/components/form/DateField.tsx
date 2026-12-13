@@ -205,7 +205,7 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
           onChangeText={handleTyping}
           onBlur={handleBlur}
           placeholder={placeholder}
-          placeholderTextColor={colors.secondary}
+          placeholderTextColor={colors.placeholder}
           keyboardType="number-pad"
           autoComplete="off"
           autoCorrect={false}

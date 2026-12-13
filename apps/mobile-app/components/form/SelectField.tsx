@@ -77,7 +77,7 @@ export function SelectField({ fieldKey, label, value, onChange, testID }: Select
       fontSize: 16,
     },
     placeholder: {
-      color: colors.secondary,
+      color: colors.placeholder,
     },
     text: {
       color: colors.text,
