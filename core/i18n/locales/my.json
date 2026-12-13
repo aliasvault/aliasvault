@@ -212,6 +212,7 @@
     "add": "ပေါင်းထည့်",
     "added": "Added",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Failed to download attachment",
     "attachments": "ပူးတွဲဖိုင်များ",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "အပြင်အဆင်များ",
