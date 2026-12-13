@@ -28,14 +28,14 @@ public struct PinSetupView: View {
                 VStack(spacing: 0) {
                     // Header with cancel button
                     HStack {
-                        Spacer()
                         Button(action: {
                             viewModel.cancel()
                         }) {
                             Text(String(localized: "cancel", bundle: locBundle))
                                 .foregroundColor(colors.primary)
                         }
-                        .padding(.trailing, 20)
+                        .padding(.leading, 20)
+                        Spacer()
                     }
                     .padding(.top, 20)
                     .frame(height: 50)

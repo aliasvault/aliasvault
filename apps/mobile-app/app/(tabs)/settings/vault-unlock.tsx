@@ -79,6 +79,17 @@ export default function VaultUnlockSettingsScreen() : React.ReactNode {
         t('settings.vaultUnlockSettings.biometricDisabledMessage', { biometric: biometricDisplayName }),
         [
           {
+            text: t('common.cancel'),
+            style: 'cancel',
+            /**
+             * Handle the cancel press.
+             */
+            onPress: async () : Promise<void> => {
+              await AppUnlockUtility.disableAuthMethod('faceid');
+              setIsBiometricsEnabled(false);
+            },
+          },
+          {
             text: t('settings.openSettings'),
             style: 'default',
             /**
@@ -91,17 +102,6 @@ export default function VaultUnlockSettingsScreen() : React.ReactNode {
               } else {
                 Linking.openSettings();
               }
-            },
-          },
-          {
-            text: t('common.cancel'),
-            style: 'cancel',
-            /**
-             * Handle the cancel press.
-             */
-            onPress: async () : Promise<void> => {
-              await AppUnlockUtility.disableAuthMethod('faceid');
-              setIsBiometricsEnabled(false);
             },
           },
         ]

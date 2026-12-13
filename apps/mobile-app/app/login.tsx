@@ -200,7 +200,7 @@ export default function LoginScreen() : React.ReactNode {
         [
           {
             text: t('common.no'),
-            style: 'destructive',
+            style: 'cancel',
             /**
              * Handle disabling biometric authentication
              */
