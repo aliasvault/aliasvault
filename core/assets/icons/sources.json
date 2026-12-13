@@ -266,7 +266,8 @@
     },
     "plus": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/plus"
+      "icon": "outline/plus",
+      "androidDrawable": true
     },
     "plus-sm": {
       "source": "heroicons@1.0.6",
@@ -373,7 +374,8 @@
     },
     "view-grid-add": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/view-grid-add"
+      "icon": "outline/view-grid-add",
+      "androidDrawable": true
     },
     "wifi": {
       "source": "heroicons@1.0.6",

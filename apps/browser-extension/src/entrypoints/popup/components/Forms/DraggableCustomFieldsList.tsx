@@ -173,11 +173,11 @@ const SectionCard: React.FC<ISectionCardProps> = ({ section, style, onEdit, onDe
             </button>
             {/* Not bold like the card title it sits in, the same as the "+" menu of the other sections */}
             <div className="font-normal">
-              <ContextMenu renderTrigger={(triggerProps) => (
+              <ContextMenu widthClass="w-max min-w-40" renderTrigger={(triggerProps) => (
                 <AddFieldButton title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
               )}>
-                <MenuItem onClick={onAddField}>{t('itemTypes.addField')}</MenuItem>
-                <MenuItem onClick={onAddSection}>{t('itemTypes.addSection')}</MenuItem>
+                <MenuItem icon="plus" onClick={onAddField}>{t('itemTypes.addField')}</MenuItem>
+                <MenuItem icon="view-grid-add" onClick={onAddSection}>{t('itemTypes.addSection')}</MenuItem>
               </ContextMenu>
             </div>
           </>

@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, StyleSheet, TouchableHighlight } from 'react-native';
+import { View, StyleSheet, TouchableHighlight, Platform } from 'react-native';
 import ContextMenu from 'react-native-context-menu-view';
 import DraggableFlatList, {
   type DragEndParams,
@@ -149,8 +149,8 @@ type CustomFieldSectionHeaderProps = {
   label: string;
   onEdit: () => void;
   onDelete: () => void;
-  /** The entries of the dashed "+" menu, like the other form sections have. */
-  addMenu: { title: string; onPress: () => void }[];
+  /** The entries of the dashed "+" menu, like the other form sections have, with their iOS SF Symbol and Android drawable. */
+  addMenu: { title: string; iosIcon: string; androidIcon: string; onPress: () => void }[];
   drag: () => void;
 };
 
@@ -208,7 +208,7 @@ const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ lab
         <TouchableHighlight style={headerStyles.button} onPressIn={drag} underlayColor={colors.accentBackground}>
           <MaterialIcons name="drag-indicator" size={18} color={colors.textMuted} />
         </TouchableHighlight>
-        <ContextMenu dropdownMenuMode actions={addMenu.map(entry => ({ title: entry.title }))} onPress={(event) => addMenu[event.nativeEvent.index]?.onPress()}>
+        <ContextMenu dropdownMenuMode actions={addMenu.map(entry => ({ title: entry.title, ...(Platform.OS === 'ios' ? { systemIcon: entry.iosIcon } : { icon: entry.androidIcon }) }))} onPress={(event) => addMenu[event.nativeEvent.index]?.onPress()}>
           <View style={headerStyles.addButton} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.addField')}>
             <MaterialIcons name="add" size={18} color={colors.textMuted} />
           </View>
@@ -358,8 +358,8 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
             onEdit={() => onRenamingChange(item.tempId)}
             onDelete={() => deleteSection(index)}
             addMenu={[
-              { title: t('itemTypes.addField'), onPress: (): void => onAddingToChange(item.tempId) },
-              { title: t('itemTypes.addSection'), onPress: (): void => onSectionAdd(item.tempId) },
+              { title: t('itemTypes.addField'), iosIcon: 'plus', androidIcon: 'ic_ui_plus', onPress: (): void => onAddingToChange(item.tempId) },
+              { title: t('itemTypes.addSection'), iosIcon: 'rectangle.stack.badge.plus', androidIcon: 'ic_ui_view_grid_add', onPress: (): void => onSectionAdd(item.tempId) },
             ]}
             drag={drag}
           />

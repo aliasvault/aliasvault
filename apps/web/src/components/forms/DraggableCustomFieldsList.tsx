@@ -255,11 +255,11 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
                     <button type="button" onClick={() => deleteSection(section, group.Fields)} className="p-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300" title={t('common.delete')}>
                       <Icon name="trash" className="w-4 h-4" />
                     </button>
-                    <ContextMenu renderTrigger={(triggerProps) => (
+                    <ContextMenu widthClass="w-max min-w-40" renderTrigger={(triggerProps) => (
                       <AddFieldButton ref={triggerProps.ref} title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
                     )}>
-                      <MenuItem onClick={() => onAddingToChange(section.FieldKey)}>{t('itemTypes.addField')}</MenuItem>
-                      <MenuItem onClick={() => onSectionAdd(section.FieldKey)}>{t('itemTypes.addSection')}</MenuItem>
+                      <MenuItem icon="plus" onClick={() => onAddingToChange(section.FieldKey)}>{t('itemTypes.addField')}</MenuItem>
+                      <MenuItem icon="view-grid-add" onClick={() => onSectionAdd(section.FieldKey)}>{t('itemTypes.addSection')}</MenuItem>
                     </ContextMenu>
                   </div>
                   {renderFields(group.Fields, endSlot)}
