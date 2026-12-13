@@ -212,6 +212,7 @@
     "add": "Hinzufügen",
     "added": "Hinzugefügt",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Herunterladen des Anhangs ist fehlgeschlagen",
     "attachments": "Anhänge",
     "automatic": "Automatik",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Wähle ein Element, um seine Details anzuzeigen",
     "selection": {
       "count": "{{count}} ausgewählt",
-      "disable": "Auswahl deaktivieren",
-      "enable": "Auswahl aktivieren",
       "selectAll": "Alles auswählen"
     },
     "settings": "Einstellungen",
