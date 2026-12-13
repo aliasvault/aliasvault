@@ -98,7 +98,8 @@ Important notes:
 • They will need to log in again on each device.
 • This action cannot be undone.
 
-Do you want to proceed with revoking all tokens?"))
+Do you want to proceed with revoking all tokens?",
+            isDanger: true))
         {
             await OnRevokeAllTokens.InvokeAsync();
         }

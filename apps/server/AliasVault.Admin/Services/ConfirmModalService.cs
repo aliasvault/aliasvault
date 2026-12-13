@@ -48,14 +48,20 @@ public class ConfirmModalService
     public bool IsVisible { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether the confirm button is styled as destructive (red, with a warning icon).
+    /// </summary>
+    public bool IsDanger { get; private set; }
+
+    /// <summary>
     /// Shows the confirmation modal and waits for user response.
     /// </summary>
     /// <param name="title">The title of the modal.</param>
     /// <param name="message">The message to display in the modal.</param>
+    /// <param name="isDanger">Whether the action deletes, revokes or disables something.</param>
     /// <returns>A task that completes when the user responds, returning true if confirmed, false if cancelled.</returns>
-    public Task<bool> ShowConfirmation(string title, string message)
+    public Task<bool> ShowConfirmation(string title, string message, bool isDanger = false)
     {
-        return ShowConfirmation(title, message, "Confirm", "Cancel");
+        return ShowConfirmation(title, message, "Confirm", "Cancel", isDanger);
     }
 
     /// <summary>
@@ -65,13 +71,15 @@ public class ConfirmModalService
     /// <param name="message">The message to display in the modal.</param>
     /// <param name="confirmButtonText">The text for the confirm button.</param>
     /// <param name="cancelButtonText">The text for the cancel button.</param>
+    /// <param name="isDanger">Whether the action deletes, revokes or disables something.</param>
     /// <returns>A task that completes when the user responds, returning true if confirmed, false if cancelled.</returns>
-    public Task<bool> ShowConfirmation(string title, string message, string confirmButtonText, string cancelButtonText)
+    public Task<bool> ShowConfirmation(string title, string message, string confirmButtonText, string cancelButtonText, bool isDanger = false)
     {
         Title = title;
         Message = message;
         ConfirmButtonText = confirmButtonText;
         CancelButtonText = cancelButtonText;
+        IsDanger = isDanger;
         IsVisible = true;
         _modalTaskCompletionSource = new TaskCompletionSource<bool>();
         NotifyStateChanged();

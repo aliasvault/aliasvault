@@ -379,7 +379,7 @@ else
 
     private async Task DeleteLogsWithConfirmation()
     {
-        if (await ConfirmModalService.ShowConfirmation("Confirm Delete", "Are you sure you want to delete all logs? This action cannot be undone."))
+        if (await ConfirmModalService.ShowConfirmation("Confirm Delete", "Are you sure you want to delete all logs? This action cannot be undone.", isDanger: true))
         {
             await DeleteLogs();
         }

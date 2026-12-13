@@ -74,8 +74,8 @@ else
                                         }
                                     </div>
                                     <div class="flex space-x-2 pt-2">
-                                        <Button Color="danger" OnClick="ChangeUsername">Change Username</Button>
                                         <Button Color="secondary" OnClick="CancelEditingUsername">Cancel</Button>
+                                        <Button Color="danger" OnClick="ChangeUsername">Change Username</Button>
                                     </div>
                                 </div>
                             </div>
@@ -189,8 +189,8 @@ else
                                                         </div>
                                                     </div>
                                                     <div class="flex space-x-2 pt-2">
-                                                        <Button Color="success" OnClick="SaveEmailLimits">Save</Button>
                                                         <Button Color="secondary" OnClick="CancelEditingEmailLimits">Cancel</Button>
+                                                        <Button Color="success" OnClick="SaveEmailLimits">Save</Button>
                                                     </div>
                                                 </div>
                                             }
@@ -633,7 +633,8 @@ Do you want to proceed with the restoration?")) {
 
 This is meant as a recovery step for a migration that went wrong. All migrated data and any updates done since the migration will be lost. It cannot be undone.
 
-Do you want to proceed with the revert?"))
+Do you want to proceed with the revert?",
+                isDanger: true))
         {
             return;
         }
