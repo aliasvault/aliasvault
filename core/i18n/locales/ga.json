@@ -212,6 +212,7 @@
     "add": "Cuir leis",
     "added": "Curtha leis",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Theip ar an gceangaltán a íoslódáil",
     "attachments": "Ceangaltáin",
     "automatic": "Uathoibríoch",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Roghnaigh mír chun a sonraí a fheiceáil",
     "selection": {
       "count": "{{count}} roghnaithe",
-      "disable": "Díchumasaigh an roghnú",
-      "enable": "Cumasaigh roghnú",
       "selectAll": "Roghnaigh gach rud"
     },
     "settings": "Socruithe",
