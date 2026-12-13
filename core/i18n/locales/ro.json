@@ -212,6 +212,7 @@
     "add": "Adaugă",
     "added": "Adăugat",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Descărcarea atașamentului a eșuat",
     "attachments": "Atașamente",
     "automatic": "Automat",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Selectează un element pentru a-i vedea detaliile",
     "selection": {
       "count": "{{count}} selectate",
-      "disable": "Dezactivează selecția",
-      "enable": "Activează selecția",
       "selectAll": "Selectează tot"
     },
     "settings": "Setări",
