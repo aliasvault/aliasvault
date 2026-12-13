@@ -638,8 +638,6 @@
       "date": "Dátum",
       "email": "E-mail",
       "hidden": "Rejtett",
-      "hiddenMasked": "Rejtett (maszkolt szöveg)",
-      "number": "Szám",
       "password": "Jelszó",
       "phone": "Telefon",
       "text": "Szöveg",
