@@ -212,6 +212,7 @@
     "add": "Добавить",
     "added": "Добавлено",
     "alias": "Псевдоним",
+    "all": "All",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
     "automatic": "Авто",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Выберите запись для просмотра деталей",
     "selection": {
       "count": "{{count}} выбрано",
-      "disable": "Отменить выбор",
-      "enable": "Выбрать несколько",
       "selectAll": "Выбрать все"
     },
     "settings": "Настройки",
