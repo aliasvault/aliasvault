@@ -212,6 +212,7 @@
     "add": "Tilføj",
     "added": "Tilføjet",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Kunne ikke downloade vedhæftet fil",
     "attachments": "Vedhæftede filer",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Vælg et emne for at se dets detaljer",
     "selection": {
       "count": "{{count}} valgt",
-      "disable": "Deaktiver valg",
-      "enable": "Aktiver valg",
       "selectAll": "Vælg alle"
     },
     "settings": "Indstillinger",
