@@ -1,11 +1,11 @@
 import { ITEM_TYPES, getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { type ItemType } from '@aliasvault/models/vault';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ItemTypeIcon from '@/components/items/ItemTypeIcon';
 import Icon from '@/components/shared/Icon';
-import { useClickOutside } from '@/hooks/useClickOutside';
+import MenuBackdrop, { ABOVE_MENU_BACKDROP } from '@/components/shared/MenuBackdrop';
 
 type ItemTypeSelectorProps = {
   selectedType: ItemType;
@@ -51,7 +51,8 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
         <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
         <Icon name="chevron-down" className={`w-3.5 h-3.5 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
-      {actions && <div className="flex items-stretch border-l border-primary-200 dark:border-primary-800">{actions}</div>}
+      {/* While the menu is open a press on the actions falls through to the backdrop and closes the menu */}
+      {actions && <div className={`flex items-stretch border-l border-primary-200 dark:border-primary-800 ${isOpen ? 'pointer-events-none' : ''}`}>{actions}</div>}
     </div>
   );
 };
@@ -61,9 +62,7 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
  */
 const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSelectedTypeChange, showDropdown, onShowDropdownChange, actions }) => {
   const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => onShowDropdownChange(false), [onShowDropdownChange]);
-  useClickOutside([containerRef], close, showDropdown);
 
   useEffect(() => {
     if (!showDropdown) {
@@ -82,11 +81,14 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
   }, [showDropdown, close]);
 
   return (
-    <div ref={containerRef} className="relative inline-block">
-      <ItemTypePill itemType={selectedType} onClick={() => onShowDropdownChange(!showDropdown)} isOpen={showDropdown} actions={actions} />
+    <div className="relative inline-block">
+      {showDropdown && <MenuBackdrop onClose={close} />}
+      <div className={`relative inline-flex rounded-lg ${showDropdown ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
+        <ItemTypePill itemType={selectedType} onClick={() => onShowDropdownChange(!showDropdown)} isOpen={showDropdown} actions={actions} />
+      </div>
 
       {showDropdown && (
-        <div className="absolute left-0 z-20 mt-2 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden">
+        <div className={`absolute left-0 ${ABOVE_MENU_BACKDROP} mt-2 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden`}>
           {ITEM_TYPES.map(({ type: itemType, titleKey }) => {
             const selected = selectedType === itemType;
             return (

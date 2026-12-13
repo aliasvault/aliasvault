@@ -3,6 +3,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
+import MenuBackdrop, { ABOVE_MENU_BACKDROP } from '@/entrypoints/popup/components/MenuBackdrop';
 
 import type { SystemFieldDefinition } from '@aliasvault/models/vault';
 
@@ -187,44 +188,36 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   }
 
   return (
-    <>
-      <div className="relative">
-        <button
-          type="button"
-          id="add-field-menu"
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-md hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-white dark:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-[0.99] transition flex items-center justify-center gap-2"
-        >
-          <PlusIcon />
-        </button>
+    <div className="relative">
+      {isOpen && <MenuBackdrop onClose={() => setIsOpen(false)} />}
+      <button
+        type="button"
+        id="add-field-menu"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        className={`relative w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-[0.99] transition flex items-center justify-center gap-2 ${isOpen ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : 'hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-white dark:hover:bg-gray-800'}`}
+      >
+        <PlusIcon />
+      </button>
 
-        {/* Dropdown Menu */}
-        {isOpen && (
-          <>
-            {/* Dark overlay backdrop for better visibility */}
-            <div
-              className="fixed inset-0 z-10 bg-gray-600/50 backdrop-blur-sm dark:bg-black/70"
-              onClick={() => setIsOpen(false)}
-            />
-            <div className="absolute bottom-full left-0 right-0 mb-1 z-20 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg overflow-hidden">
-              {menuOptions.map((option) => (
-                <button
-                  key={option.key}
-                  type="button"
-                  onClick={option.action}
-                  className="w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 text-gray-700 dark:text-gray-300"
-                >
-                  <span className="text-gray-500 dark:text-gray-400">
-                    {option.icon}
-                  </span>
-                  <span>{option.label}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </>
+      {isOpen && (
+        <div className={`absolute bottom-full left-0 right-0 mb-2 ${ABOVE_MENU_BACKDROP} bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden`}>
+          {menuOptions.map((option) => (
+            <button
+              key={option.key}
+              type="button"
+              onClick={option.action}
+              className="w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 text-gray-900 dark:text-white"
+            >
+              <span className="text-gray-500 dark:text-gray-400">
+                {option.icon}
+              </span>
+              <span>{option.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 };
 

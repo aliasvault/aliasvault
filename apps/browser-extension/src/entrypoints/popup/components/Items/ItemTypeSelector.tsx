@@ -3,6 +3,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
+import MenuBackdrop, { ABOVE_MENU_BACKDROP } from '@/entrypoints/popup/components/MenuBackdrop';
 
 import type { ItemType } from '@aliasvault/models/vault';
 
@@ -31,32 +32,30 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 
   return (
     <div className="relative">
-      <div className="flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
-        <button
-          type="button"
-          id="item-type-selector"
-          onClick={() => onDropdownToggle(!showDropdown)}
-          aria-expanded={showDropdown}
-          className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-primary-100 dark:bg-primary-900/40' : 'hover:bg-primary-100 dark:hover:bg-primary-900/40'}`}
-        >
-          {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0 text-primary-700 dark:text-primary-400" />}
-          <span className="flex-1 min-w-0 text-sm font-medium text-primary-900 dark:text-primary-300 truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>
-          <span className="shrink-0 text-xs text-primary-900/75 dark:text-primary-400/80">{t('itemTypes.typeLabel')}</span>
-          <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-700 group-hover:text-primary-900 dark:text-primary-400 dark:group-hover:text-primary-300 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
-        </button>
-        {actions && (
-          <div className="flex items-stretch border-l border-primary-200 dark:border-primary-800">
-            {actions}
-          </div>
-        )}
-      </div>
+      {showDropdown && <MenuBackdrop onClose={() => onDropdownToggle(false)} />}
+      <div className={`relative rounded-lg ${showDropdown ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
+        <div className="flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
+          <button
+            type="button"
+            id="item-type-selector"
+            onClick={() => onDropdownToggle(!showDropdown)}
+            aria-expanded={showDropdown}
+            className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-primary-100 dark:bg-primary-900/40' : 'hover:bg-primary-100 dark:hover:bg-primary-900/40'}`}
+          >
+            {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0 text-primary-700 dark:text-primary-400" />}
+            <span className="flex-1 min-w-0 text-sm font-medium text-primary-900 dark:text-primary-300 truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>
+            <span className="shrink-0 text-xs text-primary-900/75 dark:text-primary-400/80">{t('itemTypes.typeLabel')}</span>
+            <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-700 group-hover:text-primary-900 dark:text-primary-400 dark:group-hover:text-primary-300 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+          </button>
+          {/* While the menu is open a press on the actions falls through to the backdrop and closes the menu */}
+          {actions && (
+            <div className={`flex items-stretch border-l border-primary-200 dark:border-primary-800 ${showDropdown ? 'pointer-events-none' : ''}`}>
+              {actions}
+            </div>
+          )}
+        </div>
 
-      {showDropdown && (
-        <>
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => onDropdownToggle(false)}
-          />
+        {showDropdown && (
           <div className="absolute z-20 left-0 right-0 top-full mt-1 overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10">
             {ITEM_TYPES.map((option) => {
               const isSelected = selectedType === option.type;
@@ -81,8 +80,8 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
               );
             })}
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   );
 };

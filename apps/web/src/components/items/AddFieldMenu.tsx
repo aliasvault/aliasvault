@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/components/shared/Icon';
+import MenuBackdrop, { ABOVE_MENU_BACKDROP } from '@/components/shared/MenuBackdrop';
 import MenuItem from '@/components/shared/MenuItem';
 
 type AddFieldMenuProps = {
@@ -47,43 +48,41 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visib
 
   return (
     <div className="relative">
-      <button type="button" data-add-field-menu aria-label={t('itemTypes.addField')} onClick={() => setIsOpen(v => !v)} className="w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-md hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-white dark:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-[0.99] transition flex items-center justify-center gap-2">
+      {isOpen && <MenuBackdrop onClose={() => setIsOpen(false)} />}
+      <button type="button" data-add-field-menu aria-label={t('itemTypes.addField')} aria-expanded={isOpen} onClick={() => setIsOpen(v => !v)} className={`relative w-full px-4 py-2 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-[0.99] transition flex items-center justify-center gap-2 ${isOpen ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : 'hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-white dark:hover:bg-gray-800'}`}>
         <Icon name="plus-sm" className="w-5 h-5" />
       </button>
 
       {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40 bg-black bg-opacity-50" onClick={() => setIsOpen(false)}></div>
-          <div className="absolute bottom-full left-0 right-0 mb-1 z-50 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
-            {hiddenFields.map(field => (
-              <MenuItem key={field.FieldKey} size="md" icon={<FieldIcon category={field.Category} />} label={t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })} onClick={() => {
-                onAddSystemField(field.FieldKey);
-                setIsOpen(false);
-              }} />
-            ))}
+        <div className={`absolute bottom-full left-0 right-0 mb-2 ${ABOVE_MENU_BACKDROP} bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl ring-1 ring-black/5 dark:ring-white/10 overflow-hidden max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700`}>
+          {hiddenFields.map(field => (
+            <MenuItem key={field.FieldKey} size="md" icon={<FieldIcon category={field.Category} />} label={t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey })} onClick={() => {
+              onAddSystemField(field.FieldKey);
+              setIsOpen(false);
+            }} />
+          ))}
 
-            {!show2FA && supportsTotp && (
-              <MenuItem size="md" icon={<Icon name="lock-closed" className="w-5 h-5" />} label={t('common.twoFactorAuthentication')} onClick={() => {
-                onAdd2FA();
-                setIsOpen(false);
-              }} />
-            )}
+          {!show2FA && supportsTotp && (
+            <MenuItem size="md" icon={<Icon name="lock-closed" className="w-5 h-5" />} label={t('common.twoFactorAuthentication')} onClick={() => {
+              onAdd2FA();
+              setIsOpen(false);
+            }} />
+          )}
 
-            {!showAttachments && (
-              <MenuItem size="md" icon={<Icon name="paper-clip" className="w-5 h-5" />} label={t('common.attachments')} onClick={() => {
-                onAddAttachments();
-                setIsOpen(false);
-              }} />
-            )}
+          {!showAttachments && (
+            <MenuItem size="md" icon={<Icon name="paper-clip" className="w-5 h-5" />} label={t('common.attachments')} onClick={() => {
+              onAddAttachments();
+              setIsOpen(false);
+            }} />
+          )}
 
-            {!hasCustomFields && (
-              <MenuItem id="add-custom-fields" size="md" icon={<Icon name="collection" className="w-5 h-5" />} label={t('common.customFields')} onClick={() => {
-                onAddCustomFields();
-                setIsOpen(false);
-              }} />
-            )}
-          </div>
-        </>
+          {!hasCustomFields && (
+            <MenuItem id="add-custom-fields" size="md" icon={<Icon name="collection" className="w-5 h-5" />} label={t('common.customFields')} onClick={() => {
+              onAddCustomFields();
+              setIsOpen(false);
+            }} />
+          )}
+        </div>
       )}
     </div>
   );
