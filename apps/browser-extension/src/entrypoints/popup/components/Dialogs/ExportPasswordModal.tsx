@@ -2,6 +2,7 @@ import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/Passw
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import PasswordStrengthIndicator from '@/entrypoints/popup/components/PasswordStrengthIndicator';
@@ -68,14 +69,10 @@ const ExportPasswordModal: React.FC<ExportPasswordModalProps> = ({ isOpen, onClo
         {isTooShort && <p className="text-sm text-red-600 dark:text-red-400">{t('settings.securitySettings.changePassword.passwordTooShort', { minLength: MIN_ACCEPTED_PASSWORD_LENGTH })}</p>}
         {!isTooShort && isMismatch && <p className="text-sm text-red-600 dark:text-red-400">{t('common.errorPasswordMismatch')}</p>}
 
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded">
-            {t('common.cancel')}
-          </button>
-          <button id="create-encrypted-export-button" type="submit" disabled={!isValid} className="px-4 py-2 text-sm bg-primary-500 text-white rounded hover:bg-primary-600 disabled:opacity-50">
-            {t('common.create')}
-          </button>
-        </div>
+        <ModalActions>
+          <ModalButton variant="secondary" onClick={onClose}>{t('common.cancel')}</ModalButton>
+          <ModalButton id="create-encrypted-export-button" type="submit" disabled={!isValid}>{t('common.create')}</ModalButton>
+        </ModalActions>
       </form>
     </ModalWrapper>
   );

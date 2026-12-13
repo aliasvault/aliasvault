@@ -2,6 +2,7 @@ import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
@@ -11,8 +12,6 @@ import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
 const INPUT_CLASS = 'w-full p-2 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
-const PRIMARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md bg-primary-500 hover:bg-primary-600 disabled:opacity-50 text-white';
-const DANGER_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white';
 
 type SharedFolderInvitationModalProps = {
   invitation: ReceivedManifestInvitation | null;
@@ -86,10 +85,10 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
   };
 
   const footer = (
-    <div className="flex justify-end gap-2">
-      <button id="decline-invitation" type="button" disabled={busy} onClick={() => void decline()} className={DANGER_BUTTON_CLASS}>{sharingText.decline}</button>
-      <button id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={busy || (needsFingerprint && code.trim().length === 0)} className={PRIMARY_BUTTON_CLASS}>{sharingText.accept}</button>
-    </div>
+    <ModalActions>
+      <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{sharingText.decline}</ModalButton>
+      <ModalButton id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={busy || (needsFingerprint && code.trim().length === 0)}>{sharingText.accept}</ModalButton>
+    </ModalActions>
   );
 
   return (

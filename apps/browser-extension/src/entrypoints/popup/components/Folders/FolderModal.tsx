@@ -2,6 +2,7 @@ import { hasErrorCode, getErrorMessage } from '@aliasvault/client/api/errors/App
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -72,29 +73,12 @@ const FolderModal: React.FC<FolderModalProps> = ({
       onClose={onClose}
       title={mode === 'create' ? t('items.folders.createFolder') : t('items.folders.editFolder')}
       footer={
-        <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
-          >
-            {t('common.cancel')}
-          </button>
-          <button
-            type="submit"
-            form="folder-form"
-            disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
-          >
-            {isSubmitting
-              ? t('common.saving')
-              : mode === 'create'
-                ? t('common.create')
-                : t('common.save')
-            }
-          </button>
-        </div>
+        <ModalActions>
+          <ModalButton variant="secondary" onClick={onClose} disabled={isSubmitting}>{t('common.cancel')}</ModalButton>
+          <ModalButton type="submit" form="folder-form" disabled={isSubmitting}>
+            {isSubmitting ? t('common.saving') : mode === 'create' ? t('common.create') : t('common.save')}
+          </ModalButton>
+        </ModalActions>
       }
     >
       <form id="folder-form" onSubmit={handleSubmit}>

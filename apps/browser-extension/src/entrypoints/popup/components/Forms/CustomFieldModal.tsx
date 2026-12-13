@@ -2,6 +2,7 @@ import { FieldTypes } from '@aliasvault/models/vault';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 
 import type { FieldType } from '@aliasvault/models/vault';
@@ -81,23 +82,10 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
       onClose={onClose}
       title={title}
       footer={
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            disabled={!label.trim()}
-            className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isEditMode ? t('common.save') : t('common.add')}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-          >
-            {t('common.cancel')}
-          </button>
-        </div>
+        <ModalActions>
+          <ModalButton variant="secondary" onClick={onClose}>{t('common.cancel')}</ModalButton>
+          <ModalButton onClick={handleSubmit} disabled={!label.trim()}>{isEditMode ? t('common.save') : t('common.add')}</ModalButton>
+        </ModalActions>
       }
     >
       <div className="space-y-4">

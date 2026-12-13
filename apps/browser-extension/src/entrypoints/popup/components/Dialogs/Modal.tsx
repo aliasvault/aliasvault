@@ -1,5 +1,6 @@
 import React from 'react';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
@@ -28,10 +29,6 @@ const Modal: React.FC<IModalProps> = ({
   cancelText = '',
   variant = 'default'
 }) => {
-  const confirmButtonClass = variant === 'danger'
-    ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
-    : 'bg-primary-600 hover:bg-primary-700 focus:ring-primary-500';
-
   return (
     <ModalWrapper
       isOpen={isOpen}
@@ -58,27 +55,10 @@ const Modal: React.FC<IModalProps> = ({
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-        {confirmText && (
-          <button
-            type="button"
-            className={`inline-flex w-full justify-center rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 sm:ml-3 sm:w-auto ${confirmButtonClass}`}
-            onClick={onConfirm}
-          >
-            {confirmText}
-          </button>
-        )}
-        {cancelText && (
-          <button
-            type="button"
-            className="mt-3 inline-flex w-full justify-center rounded-md bg-white dark:bg-gray-700 px-3 py-2 text-sm font-semibold text-gray-900 dark:text-gray-200 shadow-sm ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-primary-500 sm:mt-0 sm:w-auto"
-            onClick={onClose}
-          >
-            {cancelText}
-          </button>
-        )}
-      </div>
+      <ModalActions className="mt-5">
+        {cancelText && <ModalButton variant="secondary" onClick={onClose}>{cancelText}</ModalButton>}
+        {confirmText && <ModalButton variant={variant === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>{confirmText}</ModalButton>}
+      </ModalActions>
     </ModalWrapper>
   );
 };

@@ -2,6 +2,7 @@ import { sharingText, splitAround } from '@aliasvault/client/sharing/SharingView
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
@@ -57,8 +58,6 @@ const STEP_COUNT = 3;
 const CLOSE_DELAY_SECONDS = 3;
 
 const INPUT_CLASS = 'w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
-const PRIMARY_CLASS = 'px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50';
-const SECONDARY_CLASS = 'px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50';
 
 /**
  * Three step wizard that picks somebody verified before or takes a new person's account fingerprint, confirms who gets invited, and hands
@@ -144,13 +143,13 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
   };
 
   const footer = (
-    <div className="flex justify-end gap-3">
-      {step === 1 && <button type="button" onClick={close} disabled={isBusy} className={SECONDARY_CLASS}>{t('common.cancel')}</button>}
-      {step === 1 && <button id="invite-wizard-next" type="submit" form="invite-member-form" disabled={isBusy || (selected === null && trimmedCode.length === 0)} className={PRIMARY_CLASS}>{t('common.next')}</button>}
-      {step === 2 && <button type="button" onClick={() => setStep(1)} disabled={isBusy} className={SECONDARY_CLASS}>{t('common.back')}</button>}
-      {step === 2 && <button id="invite-wizard-confirm" type="button" onClick={() => void invite()} disabled={isBusy} className={PRIMARY_CLASS}>{sharingText.invite}</button>}
-      {step === 3 && <button id="invite-wizard-close" type="button" onClick={close} disabled={!canClose} className={PRIMARY_CLASS}>{closeCountdown > 0 ? sharingText.closeCountdown(closeCountdown) : t('common.close')}</button>}
-    </div>
+    <ModalActions>
+      {step === 1 && <ModalButton variant="secondary" onClick={close} disabled={isBusy}>{t('common.cancel')}</ModalButton>}
+      {step === 1 && <ModalButton id="invite-wizard-next" type="submit" form="invite-member-form" disabled={isBusy || (selected === null && trimmedCode.length === 0)}>{t('common.next')}</ModalButton>}
+      {step === 2 && <ModalButton variant="secondary" onClick={() => setStep(1)} disabled={isBusy}>{t('common.back')}</ModalButton>}
+      {step === 2 && <ModalButton id="invite-wizard-confirm" onClick={() => void invite()} disabled={isBusy}>{sharingText.invite}</ModalButton>}
+      {step === 3 && <ModalButton id="invite-wizard-close" onClick={close} disabled={!canClose}>{closeCountdown > 0 ? sharingText.closeCountdown(closeCountdown) : t('common.close')}</ModalButton>}
+    </ModalActions>
   );
 
   return (

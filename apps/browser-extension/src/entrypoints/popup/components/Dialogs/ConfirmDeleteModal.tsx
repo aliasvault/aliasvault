@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
@@ -40,20 +41,10 @@ const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
       title={title}
       maxWidth="max-w-sm"
       footer={
-        <div className="flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
-          >
-            {t('common.cancel')}
-          </button>
-          <button
-            onClick={onConfirm}
-            className={`px-4 py-2 text-sm text-white rounded ${variant === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-primary-500 hover:bg-primary-600'}`}
-          >
-            {confirmText}
-          </button>
-        </div>
+        <ModalActions>
+          <ModalButton variant="secondary" onClick={onClose}>{t('common.cancel')}</ModalButton>
+          <ModalButton variant={variant === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>{confirmText}</ModalButton>
+        </ModalActions>
       }
     >
       {message && (

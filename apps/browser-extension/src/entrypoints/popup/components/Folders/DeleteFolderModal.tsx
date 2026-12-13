@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
@@ -72,16 +73,7 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({
       onClose={handleClose}
       title={t('items.folders.deleteFolder')}
       footer={
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={handleClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50"
-          >
-            {t('common.cancel')}
-          </button>
-        </div>
+        <ModalButton variant="secondary" fullWidth onClick={handleClose} disabled={isSubmitting}>{t('common.cancel')}</ModalButton>
       }
     >
       <div className="space-y-4">
