@@ -212,6 +212,7 @@
     "add": "إضافة",
     "added": "تمت الإضافة",
     "alias": "الاسم المستعار",
+    "all": "All",
     "attachmentDownloadFailed": "تعذّر تنزيل المرفق",
     "attachments": "المرفقات",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "حدد عنصرًا لعرض تفاصيله",
     "selection": {
       "count": "تم تحديد {{count}}",
-      "disable": "تعطيل التحديد",
-      "enable": "تفعيل التحديد",
       "selectAll": "تحديد الكل"
     },
     "settings": "الإعدادات",
