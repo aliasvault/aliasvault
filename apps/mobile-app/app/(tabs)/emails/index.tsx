@@ -92,6 +92,7 @@ export function EmailsScreen() : React.ReactNode {
   const [showListMenu, setShowListMenu] = useState(false);
   const selection = useListSelection(emails, emailIdOf, emailKey);
   const { exit: exitSelection, toggle: toggleSelected, enter: enterSelection } = selection;
+  const canStartSelection = emails.length > 0 && !selection.isActive;
 
   const PAGE_SIZE = 50;
 
@@ -271,11 +272,6 @@ export function EmailsScreen() : React.ReactNode {
   }, [confirmAndDelete, t]);
 
   /**
-   * Turn selection mode on or off from the list menu.
-   */
-  const toggleSelectionMode = useCallback((): void => (selection.isActive ? exitSelection() : selection.enter()), [selection, exitSelection]);
-
-  /**
    * Toggle one row from a tap or long-press.
    */
   const toggleEmail = useCallback((entry: MailboxEmail): void => toggleSelected(entry, false), [toggleSelected]);
@@ -314,15 +310,15 @@ export function EmailsScreen() : React.ReactNode {
     }
     navigation.setOptions({
       /**
-       * List menu button.
+       * List menu button, while the menu has something to show.
        */
-      headerRight: (): React.ReactNode => (
+      headerRight: (): React.ReactNode => (canStartSelection ? (
         <TouchableOpacity style={{ padding: 8, marginRight: 8 }} onPress={() => setShowListMenu(prev => !prev)} accessibilityLabel={t('common.moreOptions')}>
           <MaterialIcons name="more-vert" size={24} color={colors.text} />
         </TouchableOpacity>
-      ),
+      ) : null),
     });
-  }, [navigation, colors.text, t]);
+  }, [navigation, colors.text, t, canStartSelection]);
 
   /**
    * Refresh the emails on pull to refresh.
@@ -409,11 +405,11 @@ export function EmailsScreen() : React.ReactNode {
     <View onLayout={scrollSelected.onListHeaderLayout}>
       <TitleContainer
         title={t('emails.title')}
-        right={(
+        right={canStartSelection ? (
           <TouchableOpacity style={{ padding: 8 }} onPress={() => setShowListMenu(prev => !prev)} accessibilityLabel={t('common.moreOptions')}>
             <MaterialIcons name="more-horiz" size={24} color={colors.textMuted} />
           </TouchableOpacity>
-        )}
+        ) : undefined}
       />
       {showsEmails && error && (
         <View style={styles.errorContainer}>
@@ -527,7 +523,7 @@ export function EmailsScreen() : React.ReactNode {
       )}
       <ListMenu
         visible={showListMenu}
-        selection={emails.length > 0 || selection.isActive ? { isActive: selection.isActive, onToggle: toggleSelectionMode } : undefined}
+        onStartSelection={canStartSelection ? enterSelection : undefined}
         onClose={() => setShowListMenu(false)}
       />
     </ThemedContainer>

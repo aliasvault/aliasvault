@@ -7,17 +7,10 @@ export type ListSelection<T, S> = {
   isActive: boolean;
   selection: S[];
   isSelected: (entry: T) => boolean;
-  enter: (entry?: T) => void;
   exit: () => void;
   toggle: (entry: T, range: boolean) => void;
   selectAll: () => void;
 };
-
-/**
- * How selection mode was entered: `explicit` from a menu stays open at zero selected,
- * `implicit` from a modifier-click closes again once the last entry is deselected.
- */
-type SelectionMode = 'off' | 'explicit' | 'implicit';
 
 /**
  * Multi-select state for a list.
@@ -26,7 +19,6 @@ type SelectionMode = 'off' | 'explicit' | 'implicit';
  * @param keyOf - the unique key of a selected entry
  */
 export function useListSelection<T, S>(entries: T[], toSelected: (entry: T) => S, keyOf: (selected: S) => string): ListSelection<T, S> {
-  const [mode, setMode] = useState<SelectionMode>('off');
   const [selection, setSelection] = useState<S[]>([]);
   const anchorKeyRef = useRef<string | null>(null);
 
@@ -38,20 +30,13 @@ export function useListSelection<T, S>(entries: T[], toSelected: (entry: T) => S
     return selection.filter(selected => entryKeys.has(keyOf(selected)));
   }, [entries, entryKey, selection, keyOf]);
 
-  const isActive = mode === 'explicit' || (mode === 'implicit' && visibleSelection.length > 0);
+  const isActive = visibleSelection.length > 0;
 
   const selectedKeys = useMemo(() => new Set(visibleSelection.map(keyOf)), [visibleSelection, keyOf]);
 
   const isSelected = useCallback((entry: T): boolean => selectedKeys.has(entryKey(entry)), [selectedKeys, entryKey]);
 
-  const enter = useCallback((entry?: T): void => {
-    setMode('explicit');
-    setSelection(entry ? [toSelected(entry)] : []);
-    anchorKeyRef.current = entry ? entryKey(entry) : null;
-  }, [toSelected, entryKey]);
-
   const exit = useCallback((): void => {
-    setMode('off');
     setSelection([]);
     anchorKeyRef.current = null;
   }, []);
@@ -59,7 +44,6 @@ export function useListSelection<T, S>(entries: T[], toSelected: (entry: T) => S
   const toggle = useCallback((entry: T, range: boolean): void => {
     const key = entryKey(entry);
     if (!isActive) {
-      setMode('implicit');
       setSelection([toSelected(entry)]);
       anchorKeyRef.current = key;
       return;
@@ -82,5 +66,5 @@ export function useListSelection<T, S>(entries: T[], toSelected: (entry: T) => S
 
   const selectAll = useCallback((): void => setSelection(entries.map(toSelected)), [entries, toSelected]);
 
-  return { isActive, selection: visibleSelection, isSelected, enter, exit, toggle, selectAll };
+  return { isActive, selection: visibleSelection, isSelected, exit, toggle, selectAll };
 }

@@ -13,13 +13,12 @@ import EmailPreview from '@/components/email/EmailPreview';
 import EmailPreviewSkeleton from '@/components/email/EmailPreviewSkeleton';
 import EmailRow, { type MailListEntry } from '@/components/email/EmailRow';
 import EmailRowSkeleton from '@/components/email/EmailRowSkeleton';
-import EllipsisMenu from '@/components/shared/EllipsisMenu';
 import Icon from '@/components/shared/Icon';
 import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import RefreshButton from '@/components/shared/RefreshButton';
 import ResponsivePaginator from '@/components/shared/ResponsivePaginator';
-import SelectionBar, { SelectionBarButton, SelectionMenuItem } from '@/components/shared/SelectionBar';
+import SelectionBar, { SelectionBarButton } from '@/components/shared/SelectionBar';
 import Text from '@/components/shared/Text';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
@@ -467,11 +466,6 @@ const EmailsHome: React.FC = () => {
           <>
             {currentPage === 1 && (
               <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
-            )}
-            {(emailList.length > 0 || selection.isActive) && (
-              <EllipsisMenu id="emails-list-menu" label={t('common.moreOptions')}>
-                <SelectionMenuItem isActive={selection.isActive} onToggle={() => (selection.isActive ? exitSelection() : selection.enter())} />
-              </EllipsisMenu>
             )}
             <RefreshButton onClick={onRefreshClick} buttonText={t('common.refresh')} />
           </>

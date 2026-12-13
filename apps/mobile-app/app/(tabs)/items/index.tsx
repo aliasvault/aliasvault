@@ -263,11 +263,6 @@ export function ItemsScreen(): React.ReactNode {
   const { exit: exitSelection, toggle: toggleSelected, enter: enterSelection } = selection;
 
   /**
-   * Turn selection mode on or off from the list menu.
-   */
-  const toggleSelectionMode = useCallback((): void => (selection.isActive ? exitSelection() : selection.enter()), [selection, exitSelection]);
-
-  /**
    * Toggle grouping the items into folders from the list menu, and remember it.
    */
   const toggleShowFolders = useCallback((): void => {
@@ -969,7 +964,7 @@ export function ItemsScreen(): React.ReactNode {
       {/* List menu overlay: selection mode and sort order */}
       <ListMenu
         visible={showSortMenu}
-        selection={sortedItems.length > 0 || selection.isActive ? { isActive: selection.isActive, onToggle: toggleSelectionMode } : undefined}
+        onStartSelection={sortedItems.length > 0 && !selection.isActive ? enterSelection : undefined}
         showFolders={{ isOn: showFolderItems, onToggle: toggleShowFolders }}
         sortOrder={sortOrder}
         onSelect={async (order: CredentialSortOrder) => {

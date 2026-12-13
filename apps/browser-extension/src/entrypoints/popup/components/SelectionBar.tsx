@@ -2,7 +2,6 @@ import { type UiIconName } from '@aliasvault/models/icons';
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { MenuItem } from '@/entrypoints/popup/components/ContextMenu';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 type SelectionBarProps = {
@@ -84,23 +83,6 @@ export const SelectionBarButton: React.FC<SelectionBarButtonProps> = ({ icon, la
     <Icon name={icon} className="w-[18px] h-[18px]" />
   </button>
 );
-
-type SelectionMenuItemProps = {
-  isActive: boolean;
-  onToggle: () => void;
-};
-
-/**
- * Menu entry that turns selection mode on or off.
- */
-export const SelectionMenuItem: React.FC<SelectionMenuItemProps> = ({ isActive, onToggle }) => {
-  const { t } = useTranslation();
-  return (
-    <MenuItem id="list-select" standalone icon={isActive ? 'square-feather' : 'square-check'} onClick={onToggle}>
-      {isActive ? t('common.selection.disable') : t('common.selection.enable')}
-    </MenuItem>
-  );
-};
 
 /**
  * The checkbox look of a row in selection mode; the row itself handles the click.

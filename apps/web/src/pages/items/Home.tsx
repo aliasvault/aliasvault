@@ -33,7 +33,6 @@ import LinkButton from '@/components/shared/LinkButton';
 import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import RefreshButton from '@/components/shared/RefreshButton';
-import { SelectionMenuItem } from '@/components/shared/SelectionBar';
 import type { SortDirection } from '@/components/shared/SortableTable';
 import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
 import SharedFolderInvitationModal from '@/components/sharing/SharedFolderInvitationModal';
@@ -634,9 +633,9 @@ const ItemsHome: React.FC = () => {
         customActions={(
           <>
             <EllipsisMenu id="items-list-menu" label={t('common.moreOptions')}>
-              {(selectableItems.length > 0 || selection.isActive) && (
+              {!isInFolder && (
                 <>
-                  <SelectionMenuItem isActive={selection.isActive} onToggle={() => (selection.isActive ? selection.exit() : selection.enter())} />
+                  <MenuCheckboxItem id="list-show-folders" checked={showFolders} onClick={toggleShowFolders}>{t('items.filters.showFolders')}</MenuCheckboxItem>
                   <MenuSeparator />
                 </>
               )}
@@ -645,13 +644,6 @@ const ItemsHome: React.FC = () => {
                 <MenuRadioItem key={option.value} checked={viewMode === option.value} onClick={() => setViewMode(option.value)}>{t(option.labelKey)}</MenuRadioItem>
               ))}
               <MenuSeparator />
-              {!isInFolder && (
-                <>
-                  <MenuHeading>{t('common.show')}</MenuHeading>
-                  <MenuCheckboxItem id="list-show-folders" checked={showFolders} onClick={toggleShowFolders}>{t('items.filters.showFolders')}</MenuCheckboxItem>
-                  <MenuSeparator />
-                </>
-              )}
               <MenuHeading>{t('items.sort.title')}</MenuHeading>
               {ITEM_SORT_FIELDS.map(option => (
                 <MenuRadioItem key={option.field} checked={sortParts.field === option.field} onClick={() => setSortOrder(nextSortOrder(sortOrder, option.field))}>

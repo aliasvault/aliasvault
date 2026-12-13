@@ -35,14 +35,8 @@ test.describe('23. Bulk Selection', () => {
       await expect(popup.locator('[role="listbox"] button', { hasText: folderName })).toBeVisible({ timeout: Timeouts.MEDIUM });
     });
 
-    await test.step('select two items from the menu and move them into the folder', async () => {
-      await popup.locator('#items-list-menu').click();
-      await popup.locator('#list-select').click();
-      await client.itemCard('Bulk one').click();
-      await client.itemCard('Bulk one').click();
-      // Selection mode turned on from the menu stays open with nothing selected.
-      await expect(bar).toContainText('0 selected');
-      await client.itemCard('Bulk one').click();
+    await test.step('select two items and move them into the folder', async () => {
+      await client.itemCard('Bulk one').click({ modifiers: ['ControlOrMeta'] });
       await client.itemCard('Bulk two').click();
       await expect(bar).toContainText('2 selected');
       await popup.locator('#selection-move').click();

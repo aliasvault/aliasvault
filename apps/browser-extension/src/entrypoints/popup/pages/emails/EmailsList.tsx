@@ -5,7 +5,6 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
-import EllipsisMenu from '@/entrypoints/popup/components/EllipsisMenu';
 import EmailCard from '@/entrypoints/popup/components/EmailCard';
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
@@ -13,7 +12,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
-import SelectionBar, { SelectionBarButton, SelectionMenuItem } from '@/entrypoints/popup/components/SelectionBar';
+import SelectionBar, { SelectionBarButton } from '@/entrypoints/popup/components/SelectionBar';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
@@ -269,9 +268,6 @@ const EmailsList: React.FC = () => {
       <div className="flex justify-between items-center mb-4">
         <PageTitle>{t('emails.title')}</PageTitle>
         <div className="flex items-center gap-2">
-          <EllipsisMenu id="emails-list-menu" label={t('common.moreOptions')}>
-            <SelectionMenuItem isActive={selection.isActive} onToggle={() => (selection.isActive ? exitSelection() : selection.enter())} />
-          </EllipsisMenu>
           <ReloadButton onClick={() => loadEmails(true)} />
         </div>
       </div>

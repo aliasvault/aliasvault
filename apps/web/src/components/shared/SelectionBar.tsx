@@ -2,7 +2,6 @@ import { type UiIconName } from '@aliasvault/models/icons';
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { MenuItem } from '@/components/shared/ContextMenu';
 import Icon from '@/components/shared/Icon';
 import { isTypingTarget } from '@/hooks/useKeyboardShortcut';
 
@@ -83,22 +82,5 @@ export const SelectionBarButton: React.FC<SelectionBarButtonProps> = ({ icon, la
     <span className="hidden sm:inline">{label}</span>
   </button>
 );
-
-type SelectionMenuItemProps = {
-  isActive: boolean;
-  onToggle: () => void;
-};
-
-/**
- * Menu entry that turns selection mode on or off.
- */
-export const SelectionMenuItem: React.FC<SelectionMenuItemProps> = ({ isActive, onToggle }) => {
-  const { t } = useTranslation();
-  return (
-    <MenuItem id="list-select" standalone icon={isActive ? 'square-feather' : 'square-check'} onClick={onToggle}>
-      {isActive ? t('common.selection.disable') : t('common.selection.enable')}
-    </MenuItem>
-  );
-};
 
 export default SelectionBar;

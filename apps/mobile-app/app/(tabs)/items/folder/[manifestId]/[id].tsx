@@ -170,11 +170,6 @@ export default function FolderViewScreen(): React.ReactNode {
   const { exit: exitSelection, toggle: toggleSelected, enter: enterSelection } = selection;
 
   /**
-   * Turn selection mode on or off from the list menu.
-   */
-  const toggleSelectionMode = useCallback((): void => (selection.isActive ? exitSelection() : selection.enter()), [selection, exitSelection]);
-
-  /**
    * Toggle one row from a tap or long-press.
    */
   const toggleItem = useCallback((entry: DisplayItem): void => toggleSelected(entry, false), [toggleSelected]);
@@ -971,9 +966,9 @@ export default function FolderViewScreen(): React.ReactNode {
           )}
           {hasRail && (
             <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
-              {(sortedItems.length > 0 || selection.isActive) && (
+              {sortedItems.length > 0 && !selection.isActive && (
                 <Stack.Toolbar.Menu inline>
-                  <Stack.Toolbar.MenuAction icon="checkmark.circle" onPress={toggleSelectionMode}>{selection.isActive ? t('common.selection.disable') : t('common.selection.enable')}</Stack.Toolbar.MenuAction>
+                  <Stack.Toolbar.MenuAction icon="checkmark.circle" onPress={() => enterSelection()}>{t('common.select')}</Stack.Toolbar.MenuAction>
                 </Stack.Toolbar.Menu>
               )}
               <Stack.Toolbar.Menu inline title={t('items.sort.title')}>
@@ -1076,7 +1071,7 @@ export default function FolderViewScreen(): React.ReactNode {
       {/* List menu overlay */}
       <ListMenu
         visible={showSortMenu}
-        selection={sortedItems.length > 0 || selection.isActive ? { isActive: selection.isActive, onToggle: toggleSelectionMode } : undefined}
+        onStartSelection={sortedItems.length > 0 && !selection.isActive ? enterSelection : undefined}
         sortOrder={sortOrder}
         onSelect={changeSortOrder}
         actions={folderMenuActions}

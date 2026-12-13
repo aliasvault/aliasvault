@@ -32,7 +32,6 @@ import ItemSelectionBar from '@/entrypoints/popup/components/Items/ItemSelection
 import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmptyState';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
-import { SelectionMenuItem } from '@/entrypoints/popup/components/SelectionBar';
 import SharedFolderAccessModal from '@/entrypoints/popup/components/Sharing/SharedFolderAccessModal';
 import SharedFolderInvitationModal from '@/entrypoints/popup/components/Sharing/SharedFolderInvitationModal';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
@@ -873,7 +872,6 @@ const ItemsList: React.FC = () => {
    * Check if all items are in folders (no items at root level but items exist in folders).
    * This is used to show a helpful message when the user has imported credentials that were all in folders.
    */
-  const hasItems = items.length > 0;
   const hasItemsInFoldersOnly = items.length > 0 && items.every((item: Item) => item.FolderId !== null);
 
   /**
@@ -1094,15 +1092,8 @@ const ItemsList: React.FC = () => {
         </div>
         <div className="flex items-center gap-2">
           <EllipsisMenu id="items-list-menu" label={t('common.moreOptions')}>
-            {hasItems && (
-              <>
-                <SelectionMenuItem isActive={isSelecting} onToggle={() => (isSelecting ? exitSelection() : selection.enter())} />
-                <MenuSeparator />
-              </>
-            )}
             {!currentFolderId && (
               <>
-                <MenuHeading>{t('common.show')}</MenuHeading>
                 <MenuCheckboxItem id="list-show-folders" checked={showFolders} onClick={toggleShowFolders}>{t('items.filters.showFolders')}</MenuCheckboxItem>
                 <MenuSeparator />
               </>
