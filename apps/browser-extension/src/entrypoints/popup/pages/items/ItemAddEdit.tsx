@@ -1430,9 +1430,6 @@ const ItemAddEdit: React.FC = () => {
           </div>
         );
 
-      case FieldTypes.URL:
-      case FieldTypes.Phone:
-      case FieldTypes.Text:
       default:
         // Use UsernameField with a regenerate button for login.username
         if (fieldKey === 'login.username') {

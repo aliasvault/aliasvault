@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, Platform, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
+import { View, Text, Platform, TouchableOpacity, StyleSheet, Animated, Easing, Linking } from 'react-native';
 import { toast } from 'sonner-native';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
@@ -20,14 +20,15 @@ import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 type FormInputCopyToClipboardProps = {
   label: string;
   value: string | undefined;
-  /** The value as shown once revealed; copying keeps the value. */
   formattedValue?: string;
   type?: 'text' | 'password';
-  /** Optional element to render next to the label (e.g., history button) */
+  openUrl?: string | null;
   labelSuffix?: React.ReactNode;
-  /** The item the value belongs to, whose usage statistics count the copy */
   item?: ItemRef;
 }
+
+/** Height of a one-line field row, for value boxes without an inner label that should line up with it. */
+export const FIELD_ROW_HEIGHT = 60;
 
 /**
  * Form input copy to clipboard component.
@@ -37,6 +38,7 @@ const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> = ({
   value,
   formattedValue,
   type = 'text',
+  openUrl,
   labelSuffix,
   item,
 }) : React.ReactNode => {
@@ -144,7 +146,6 @@ const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> = ({
     inputContainer: {
       backgroundColor: colors.accentBackground,
       borderRadius: 8,
-      marginBottom: 8,
       overflow: 'hidden',
       position: 'relative',
     },
@@ -208,6 +209,16 @@ const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> = ({
           </Text>
         </View>
         <View style={styles.actions}>
+          {openUrl && (
+            <TouchableOpacity
+              onPress={() => void Linking.openURL(openUrl)}
+              style={styles.iconButton}
+              accessibilityRole="link"
+              accessibilityLabel={t('common.open')}
+            >
+              <MaterialIcons name="open-in-new" size={20} color={colors.primary} />
+            </TouchableOpacity>
+          )}
           {type === 'password' && (
             <TouchableOpacity
               onPress={() => setIsPasswordVisible(!isPasswordVisible)}

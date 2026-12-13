@@ -15,11 +15,10 @@ type FormInputCopyToClipboardProps = {
   id: string;
   label: string;
   value: string;
-  /** The value as shown once revealed; copying keeps the value. */
   formattedValue?: string;
   type?: 'text' | 'password';
+  openUrl?: string | null;
   labelSuffix?: React.ReactNode;
-  /** The item this field belongs to. Copying it counts as a use; omit where the value has no item. */
   itemId?: string;
   manifestId?: string;
 }
@@ -35,6 +34,7 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
   value,
   formattedValue,
   type = 'text',
+  openUrl,
   labelSuffix,
   itemId,
   manifestId
@@ -108,11 +108,33 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
             className={`w-full pl-3 py-2.5 bg-white border ${
               copied ? 'border-green-500 border-2' : 'border-gray-300'
             } text-gray-900 text-sm rounded-lg shadow-sm focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-500 truncate ${
-              type === 'password' ? 'pr-16' : 'pr-10'
+              type === 'password' || openUrl ? 'pr-16' : 'pr-10'
             }`}
           />
         )}
+        {/* Copy stays the rightmost button on every row; field-specific buttons go to its left. */}
         <div className={`absolute right-2 flex items-center gap-2 ${isRevealedPassword ? 'top-2' : 'top-1/2 -translate-y-1/2'}`}>
+          {openUrl && (
+            <a
+              href={openUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors duration-200"
+              title={t('common.open')}
+            >
+              <Icon name="external-link" className="w-4 h-4" />
+            </a>
+          )}
+          {type === 'password' && (
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="p-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors duration-200"
+              title={showPassword ? t('common.hidePassword') : t('common.showPassword')}
+            >
+              <Icon name={showPassword ? 'eye-off' : 'eye'} className="w-4 h-4" />
+            </button>
+          )}
           {copied ? (
             <button
               type="button"
@@ -129,16 +151,6 @@ export const FormInputCopyToClipboard: React.FC<FormInputCopyToClipboardProps> =
               title={t('common.copyToClipboard')}
             >
               <Icon name="duplicate" className="w-4 h-4" />
-            </button>
-          )}
-          {type === 'password' && (
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="p-1 text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors duration-200"
-              title={showPassword ? t('common.hidePassword') : t('common.showPassword')}
-            >
-              <Icon name={showPassword ? 'eye-off' : 'eye'} className="w-4 h-4" />
             </button>
           )}
         </div>

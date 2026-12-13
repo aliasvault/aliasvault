@@ -1194,9 +1194,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
           />
         );
 
-      case FieldTypes.Text:
-      case FieldTypes.URL:
-      case FieldTypes.Phone:
       default:
         // Use username field with regenerate button for login.username
         if (fieldKey === 'login.username') {

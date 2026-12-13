@@ -1,7 +1,7 @@
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
-import { FieldCategories, FieldKey, FieldTypes, ItemTypes, getFieldValue, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, ItemTypes, getFieldValue, itemTypeSupportsPasskeys, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import { groupFieldsByCategory, groupFilledCustomFieldsBySection } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -125,13 +125,13 @@ const ItemDetails: React.FC = (): React.ReactElement => {
     return <div>{t('common.loading')}</div>;
   }
 
-  // Extract URL fields for prominent display
-  const urlFields = item.Fields.filter(field => field.FieldType === FieldTypes.URL && field.Value);
+  // Extract the website URL field for prominent display
+  const urlFields = item.Fields.filter(field => field.FieldKey === FieldKey.LoginUrl && field.Value);
 
-  // Create a modified item without URL fields for grouping
+  // Create a modified item without the website URL field for grouping
   const itemWithoutUrls = {
     ...item,
-    Fields: item.Fields.filter(field => field.FieldType !== FieldTypes.URL)
+    Fields: item.Fields.filter(field => field.FieldKey !== FieldKey.LoginUrl)
   };
 
   // Group fields by category for organized display (excluding URLs)

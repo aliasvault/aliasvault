@@ -7,6 +7,7 @@ import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxR
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
+import { getLinkHref, splitTextLinks } from '@aliasvault/client/utilities/TextLinks';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { ItemField } from '@aliasvault/models/vault';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
@@ -15,7 +16,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
-import FormInputCopyToClipboard from '@/components/form/FormInputCopyToClipboard';
+import FormInputCopyToClipboard, { FIELD_ROW_HEIGHT } from '@/components/form/FormInputCopyToClipboard';
 import FieldHistoryModal from '@/components/items/FieldHistoryModal';
 
 type FieldBlockProps = {
@@ -24,25 +25,6 @@ type FieldBlockProps = {
   /** Whether to hide the label (useful when label is already shown as section header) */
   hideLabel?: boolean;
 }
-
-/**
- * Convert URLs in text to clickable links.
- */
-const extractUrls = (text: string): { url: string; start: number; end: number }[] => {
-  const urlPattern = /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/g;
-  const matches: { url: string; start: number; end: number }[] = [];
-  let match;
-
-  while ((match = urlPattern.exec(text)) !== null) {
-    matches.push({
-      url: match[0],
-      start: match.index,
-      end: match.index + match[0].length
-    });
-  }
-
-  return matches;
-};
 
 /**
  * Dynamic field block component that renders based on field type.
@@ -100,7 +82,6 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
     checkboxContainer: {
       backgroundColor: colors.accentBackground,
       borderRadius: 8,
-      marginBottom: 8,
       padding: 12,
     },
     checkboxLabel: {
@@ -128,13 +109,13 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
     textAreaContainer: {
       backgroundColor: colors.accentBackground,
       borderRadius: 8,
-      marginBottom: 8,
+      justifyContent: 'center',
+      minHeight: FIELD_ROW_HEIGHT,
       padding: 12,
     },
     textAreaLabel: {
       color: colors.textMuted,
       fontSize: 12,
-      marginBottom: 8,
     },
     textAreaLabelRow: {
       alignItems: 'center',
@@ -143,8 +124,8 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
     },
     textAreaText: {
       color: colors.text,
-      fontSize: 14,
-      lineHeight: 20,
+      fontSize: 16,
+      lineHeight: 22,
     },
     linkText: {
       color: colors.primary,
@@ -159,63 +140,18 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
    * Render TextArea field type with URL detection.
    */
   const renderTextArea = (value: string): React.ReactNode => {
-    const urls = extractUrls(value);
-
-    if (urls.length === 0) {
-      // No URLs, render plain text
-      return (
-        <View>
-          {!hideLabel && (
-            <View style={styles.textAreaLabelRow}>
-              <Text style={styles.textAreaLabel}>{label}</Text>
-              {HistoryButton}
-            </View>
-          )}
-          <View style={styles.textAreaContainer}>
-            <Text style={styles.textAreaText} selectable={true}>{value}</Text>
-          </View>
-        </View>
-      );
-    }
-
-    // Build text segments with clickable URLs
-    const segments: React.ReactNode[] = [];
-    let lastEnd = 0;
-
-    urls.forEach((urlMatch, idx) => {
-      // Add text before URL
-      if (urlMatch.start > lastEnd) {
-        segments.push(
-          <Text key={`text-${idx}`} style={styles.textAreaText} selectable={true}>
-            {value.substring(lastEnd, urlMatch.start)}
-          </Text>
-        );
-      }
-
-      // Add clickable URL
-      const href = urlMatch.url.startsWith('http') ? urlMatch.url : `http://${urlMatch.url}`;
-      segments.push(
-        <Text
-          key={`url-${idx}`}
-          style={[styles.textAreaText, styles.linkText]}
-          onPress={() => Linking.openURL(href)}
-          selectable={true}
-        >
-          {urlMatch.url}
+    const segments = splitTextLinks(value).map((part, idx) => {
+      const href = part.href;
+      return href ? (
+        <Text key={idx} style={[styles.textAreaText, styles.linkText]} onPress={() => void Linking.openURL(href)} selectable={true}>
+          {part.text}
+        </Text>
+      ) : (
+        <Text key={idx} style={styles.textAreaText} selectable={true}>
+          {part.text}
         </Text>
       );
-
-      lastEnd = urlMatch.end;
     });
-
-    // Add remaining text after last URL
-    if (lastEnd < value.length) {
-      segments.push(
-        <Text key="text-end" style={styles.textAreaText} selectable={true}>
-          {value.substring(lastEnd)}
-        </Text>
-      );
-    }
 
     return (
       <View>
@@ -324,11 +260,6 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
         </View>
       );
 
-    case FieldTypes.Email:
-    case FieldTypes.URL:
-    case FieldTypes.Phone:
-    case FieldTypes.Date:
-    case FieldTypes.Text:
     default:
       return (
         <>
@@ -336,6 +267,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
             label={hideLabel ? '' : label}
             value={displayValue}
             type="text"
+            openUrl={getLinkHref(value)}
             labelSuffix={HistoryButton}
             item={item}
           />

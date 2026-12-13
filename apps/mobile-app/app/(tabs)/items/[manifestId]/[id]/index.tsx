@@ -1,6 +1,6 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
-import { FieldTypes, getFieldValue, FieldKey } from '@aliasvault/models/vault';
+import { getFieldValue, FieldKey } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
@@ -153,8 +153,8 @@ export default function ItemDetailsScreen() : React.ReactNode {
     return null;
   }
 
-  // Extract URL fields for display
-  const urlFields = item.Fields.filter(field => field.FieldType === FieldTypes.URL && field.Value);
+  // Extract the website URL field for display
+  const urlFields = item.Fields.filter(field => field.FieldKey === FieldKey.LoginUrl && field.Value);
 
   // Get email for EmailPreview
   const email = getFieldValue(item, FieldKey.LoginEmail);

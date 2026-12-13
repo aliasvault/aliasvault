@@ -194,7 +194,7 @@ const SearchWeight = {
  * The search weight of a field's value: URL, then username and email, then the rest.
  */
 function fieldSearchWeight(field: ItemField): number {
-  if (field.FieldKey === FieldKey.LoginUrl || field.FieldType === FieldTypes.URL) {
+  if (field.FieldKey === FieldKey.LoginUrl) {
     return SearchWeight.Url;
   }
   if (field.FieldKey === FieldKey.LoginUsername || field.FieldKey === FieldKey.LoginEmail || field.FieldType === FieldTypes.Email) {

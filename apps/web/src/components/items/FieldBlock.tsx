@@ -2,6 +2,7 @@ import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxR
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
+import { getLinkHref, splitTextLinks } from '@aliasvault/client/utilities/TextLinks';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,16 +58,13 @@ export function useFieldLabel(field: DisplayField): string {
 /**
  * Text with http(s) links made clickable.
  */
-const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
-  const parts = text.split(/(https?:\/\/[^\s<>"]+)/g);
-  return (
-    <>
-      {parts.map((part, index) => /^https?:\/\//.test(part)
-        ? <a key={index} href={part} target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-primary-400 hover:underline">{part}</a>
-        : <React.Fragment key={index}>{part}</React.Fragment>)}
-    </>
-  );
-};
+const TextWithLinks: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {splitTextLinks(text).map((part, index) => part.href
+      ? <a key={index} href={part.href} target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-primary-400 hover:underline">{part.text}</a>
+      : <React.Fragment key={index}>{part.text}</React.Fragment>)}
+  </>
+);
 
 /**
  * Renders a single item field by its type.
@@ -137,23 +135,11 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, fullWidth = false,
             </div>
           </div>
         );
-      case FieldTypes.URL: {
-        // A URL without a scheme opens as https, any scheme other than http(s) is not a link.
-        const href = /^[a-z][a-z0-9+.-]*:\/\//i.test(field.Value) ? (/^https?:\/\//i.test(field.Value) ? field.Value : null) : `https://${field.Value}`;
-        return (
-          <div className="col-span-6">
-            {labelElement}
-            {field.Value.length > 0 && (href
-              ? <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary-600 dark:text-primary-400 hover:underline break-all">{field.Value}</a>
-              : <span className="text-gray-700 dark:text-gray-300 break-all">{field.Value}</span>)}
-          </div>
-        );
-      }
       default:
         return (
           <div className={widthClass}>
             {labelElement}
-            <CopyPasteFormRow id={fieldId} label="" value={displayValue} item={item} />
+            <CopyPasteFormRow id={fieldId} label="" value={displayValue} openUrl={getLinkHref(field.Value)} item={item} />
           </div>
         );
     }

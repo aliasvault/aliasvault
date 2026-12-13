@@ -2,6 +2,7 @@ import { isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxR
 import { formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { getFieldOptionLabel } from '@aliasvault/client/items/fieldRules/FieldOptions';
 import { previousFieldValues } from '@aliasvault/client/utilities/FieldHistory';
+import { getLinkHref, splitTextLinks } from '@aliasvault/client/utilities/TextLinks';
 import { FieldTypes, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,69 +26,24 @@ type FieldBlockProps = {
   hideLabel?: boolean;
 }
 
-/** URL pattern for detecting links in text */
-const URL_PATTERN = /(https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|www\.[a-zA-Z0-9][a-zA-Z0-9-]+[a-zA-Z0-9]\.[^\s]{2,}|https?:\/\/(?:www\.|(?!www))[a-zA-Z0-9]+\.[^\s]{2,}|www\.[a-zA-Z0-9]+\.[^\s]{2,})/g;
-
-/**
- * Split text into parts, separating URLs from regular text.
- */
-const splitTextAndUrls = (text: string): { type: 'text' | 'url'; content: string; href?: string }[] => {
-  const parts: { type: 'text' | 'url'; content: string; href?: string }[] = [];
-  let lastIndex = 0;
-  let match;
-
-  // Reset regex state
-  URL_PATTERN.lastIndex = 0;
-
-  while ((match = URL_PATTERN.exec(text)) !== null) {
-    // Add text before the URL
-    if (match.index > lastIndex) {
-      parts.push({ type: 'text', content: text.slice(lastIndex, match.index) });
-    }
-
-    // Add the URL
-    const url = match[0];
-    const href = url.startsWith('http') ? url : `http://${url}`;
-    parts.push({ type: 'url', content: url, href });
-
-    lastIndex = match.index + url.length;
-  }
-
-  // Add remaining text
-  if (lastIndex < text.length) {
-    parts.push({ type: 'text', content: text.slice(lastIndex) });
-  }
-
-  return parts;
-};
-
 /**
  * Render text with clickable links.
  */
-const TextWithLinks: React.FC<{ text: string }> = ({ text }) => {
-  const parts = splitTextAndUrls(text);
-
-  return (
-    <>
-      {parts.map((part, index) => {
-        if (part.type === 'url') {
-          return (
-            <a
-              key={index}
-              href={part.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
-            >
-              {part.content}
-            </a>
-          );
-        }
-        return <React.Fragment key={index}>{part.content}</React.Fragment>;
-      })}
-    </>
-  );
-};
+const TextWithLinks: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {splitTextLinks(text).map((part, index) => part.href ? (
+      <a
+        key={index}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
+      >
+        {part.text}
+      </a>
+    ) : <React.Fragment key={index}>{part.text}</React.Fragment>)}
+  </>
+);
 
 /**
  * Dynamic field block component that renders based on field type.
@@ -231,11 +187,6 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
         </div>
       );
 
-    case FieldTypes.Email:
-    case FieldTypes.URL:
-    case FieldTypes.Phone:
-    case FieldTypes.Date:
-    case FieldTypes.Text:
     default:
       return (
         <>
@@ -244,6 +195,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
             label={label}
             value={displayValue}
             type="text"
+            openUrl={getLinkHref(value)}
             labelSuffix={HistoryButton}
             itemId={itemId}
             manifestId={manifestId}
