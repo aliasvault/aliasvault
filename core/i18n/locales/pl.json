@@ -212,6 +212,7 @@
     "add": "Dodaj",
     "added": "Dodane",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Nie udało się pobrać załącznika",
     "attachments": "Załączniki",
     "automatic": "Automatyczny",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Wybierz element, aby wyświetlić jego szczegóły",
     "selection": {
       "count": "{{count}} Zaznaczony",
-      "disable": "Wyłącz zaznaczenie",
-      "enable": "Włącz zaznaczenie",
       "selectAll": "Zaznacz wszystko"
     },
     "settings": "Ustawienia",
