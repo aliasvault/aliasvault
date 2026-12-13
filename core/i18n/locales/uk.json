@@ -638,8 +638,6 @@
       "date": "Дата",
       "email": "Пошта",
       "hidden": "Hidden",
-      "hiddenMasked": "Hidden (masked text)",
-      "number": "Number",
       "password": "Пароль",
       "phone": "Phone",
       "text": "Text",
