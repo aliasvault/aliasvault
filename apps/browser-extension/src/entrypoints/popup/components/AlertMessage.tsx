@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
-export type AlertType = 'error' | 'success' | 'warning' | 'info';
+import { type AlertVariant, VARIANT_ICONS } from '@/entrypoints/popup/components/Alert';
+import Icon from '@/entrypoints/popup/components/Icons/Icon';
+
+export type AlertType = AlertVariant;
 
 interface IAlertMessageProps {
   type: AlertType;
@@ -29,7 +32,7 @@ const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className =
    * @returns CSS class string.
    */
   const getAlertClasses = (): string => {
-    const baseClasses = 'p-3 border rounded-md text-sm';
+    const baseClasses = 'flex items-start gap-2 p-3 border rounded-md text-sm';
 
     switch (type) {
       case 'error':
@@ -47,7 +50,8 @@ const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className =
 
   return (
     <div ref={alertRef} className={`${getAlertClasses()} scroll-mt-16 ${className}`}>
-      {message}
+      <Icon name={VARIANT_ICONS[type].name} className={`shrink-0 w-5 h-5 ${VARIANT_ICONS[type].className}`} />
+      <div className="flex-1 min-w-0">{message}</div>
     </div>
   );
 };

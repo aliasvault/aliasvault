@@ -4,7 +4,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 import type { UiIconName } from '@aliasvault/models/icons';
 
-type AlertVariant = 'info' | 'warning' | 'error' | 'success';
+export type AlertVariant = 'info' | 'warning' | 'error' | 'success';
 
 interface IAlertProps {
   variant: AlertVariant;
@@ -23,7 +23,7 @@ const VARIANT_STYLES: Record<AlertVariant, string> = {
 };
 
 /** Icon and its color per variant. */
-const VARIANT_ICONS: Record<AlertVariant, { name: UiIconName; className: string }> = {
+export const VARIANT_ICONS: Record<AlertVariant, { name: UiIconName; className: string }> = {
   info: { name: 'information-circle', className: 'text-blue-600 dark:text-blue-400' },
   warning: { name: 'exclamation', className: 'text-amber-600 dark:text-amber-500' },
   error: { name: 'x-circle', className: 'text-red-600 dark:text-red-400' },
