@@ -55,10 +55,10 @@ describe('OnePassword1puxImporter', () => {
 
     // 1Password has no boolean field; the fields of the untitled section stay outside a section, the others keep theirs.
     expect(fieldsOf(imported, 'AV Login Custom Fields')).toEqual([
-      'AV Link=https://link.example.org (URL)',
+      'AV Link=https://link.example.org (Text)',
       'AV Date=2030-12-31 (Date)',
-      'AV Email=field@example.com (Email)',
-      'AV Phone=+31201234567 (Phone)',
+      'AV Email=field@example.com (Text)',
+      'AV Phone=+31201234567 (Text)',
       '[AV Section]',
       'AV Text=Region EU (Text)',
       'AV Hidden=1234 (Hidden)',

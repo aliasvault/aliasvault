@@ -1,4 +1,4 @@
-import { FieldTypes, getSystemField, isSystemField } from '@aliasvault/models/vault';
+import { FieldTypes, customFieldType, getSystemField, isSystemField } from '@aliasvault/models/vault';
 
 import { scopedKey } from '../ItemRef';
 
@@ -148,7 +148,7 @@ export class FieldMapper {
         ManifestId: row.ManifestId,
         FieldKey: row.FieldDefinitionId || '', // Use FieldDefinitionId (UUID) as the key for custom fields
         Label: row.CustomLabel || '',
-        FieldType: row.CustomFieldType || FieldTypes.Text,
+        FieldType: customFieldType(row.CustomFieldType),
         IsHidden: row.CustomIsHidden || 0,
         Value: row.Value,
         DisplayOrder: row.DisplayOrder,
@@ -208,7 +208,7 @@ export class FieldMapper {
           uniqueFields.set(fieldKey, {
             FieldKey: fieldKey,
             Label: row.CustomLabel || '',
-            FieldType: row.CustomFieldType || FieldTypes.Text,
+            FieldType: customFieldType(row.CustomFieldType),
             IsHidden: row.CustomIsHidden || 0,
             DisplayOrder: row.DisplayOrder,
             IsCustomField: true,

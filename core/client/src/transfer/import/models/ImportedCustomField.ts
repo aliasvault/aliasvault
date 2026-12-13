@@ -1,4 +1,4 @@
-import { FieldTypes, type FieldType } from '@aliasvault/models/vault';
+import { FieldTypes, customFieldType, type FieldType } from '@aliasvault/models/vault';
 
 /**
  * A single custom (user-defined) field value with the metadata of its field definition.
@@ -26,20 +26,21 @@ export type ImportedCustomFieldSection = {
 };
 
 /**
- * A single-value custom field, hidden when it is a Hidden or Password field.
+ * A single-value custom field, hidden when it is a Hidden or Password field; a retired field type becomes Text.
  * @param label - The field label
  * @param value - The field value
  * @param fieldType - The field type
  * @returns The custom field
  */
 export function buildCustomField(label: string, value: string, fieldType: FieldType): ImportedCustomField {
+  const type = customFieldType(fieldType);
   return {
     DefinitionId: crypto.randomUUID(),
     Label: label,
     Value: value,
-    FieldType: fieldType,
+    FieldType: type,
     IsMultiValue: false,
-    IsHidden: fieldType === FieldTypes.Hidden || fieldType === FieldTypes.Password,
+    IsHidden: type === FieldTypes.Hidden || type === FieldTypes.Password,
     EnableHistory: false,
     Weight: 0,
     ApplicableToTypes: null,

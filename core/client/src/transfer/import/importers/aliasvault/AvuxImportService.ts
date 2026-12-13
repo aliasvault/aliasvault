@@ -1,4 +1,4 @@
-import { FieldTypes, isItemType, ItemTypes, LogoKinds, normalizeTotpParameters, type FieldType, type LogoKind } from '@aliasvault/models/vault';
+import { customFieldType, isItemType, ItemTypes, LogoKinds, normalizeTotpParameters, type LogoKind } from '@aliasvault/models/vault';
 
 import { base64ToBytes } from '../../../../utilities/Base64';
 import { guidToBytes } from '../../../../utilities/Guid';
@@ -132,7 +132,7 @@ export class AvuxImportService {
 
     const definitions = new Map(manifest.fieldDefinitions.map((definition): [string, FieldDefinitionEntity] => [definition.id, {
       Id: crypto.randomUUID(),
-      FieldType: AvuxImportService.toFieldType(definition.fieldType),
+      FieldType: customFieldType(definition.fieldType),
       Label: definition.label,
       IsMultiValue: definition.isMultiValue,
       IsHidden: definition.isHidden,
@@ -268,7 +268,7 @@ export class AvuxImportService {
             DefinitionId: definition.id,
             Label: definition.label,
             Value: fieldValue.value,
-            FieldType: AvuxImportService.toFieldType(definition.fieldType),
+            FieldType: customFieldType(definition.fieldType),
             IsMultiValue: definition.isMultiValue,
             IsHidden: definition.isHidden,
             EnableHistory: definition.enableHistory,
@@ -351,15 +351,6 @@ export class AvuxImportService {
           break;
       }
     }
-  }
-
-  /**
-   * Read a field type, keeping one this build does not know as-is (it renders as text, like on sync); Text when empty.
-   * @param value - The field type text
-   * @returns The field type
-   */
-  private static toFieldType(value: string | null | undefined): FieldType {
-    return value ? value as FieldType : FieldTypes.Text;
   }
 
   /**

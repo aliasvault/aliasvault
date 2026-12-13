@@ -118,7 +118,6 @@ export const FieldTypes = {
   Email: 'Email',
   URL: 'URL',
   Date: 'Date',
-  Number: 'Number',
   Phone: 'Phone',
   TextArea: 'TextArea',
   Checkbox: 'Checkbox',

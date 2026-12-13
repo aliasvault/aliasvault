@@ -533,10 +533,6 @@ function fieldTypeOf(fieldType: string): FieldType {
   switch (fieldType) {
     case 'concealed-string':
       return FieldTypes.Hidden;
-    case 'email':
-      return FieldTypes.Email;
-    case 'number':
-      return FieldTypes.Number;
     case 'date':
       return FieldTypes.Date;
     case 'boolean':

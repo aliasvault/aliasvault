@@ -553,18 +553,18 @@ function applyIdentity(credential: ImportedCredential, content: ProtonPassConten
     addCustomField(credential, 'Organization', content.Organization);
   }
   addCustomField(credential, 'County', content.County);
-  addCustomField(credential, 'Website', content.Website, FieldTypes.URL);
+  addCustomField(credential, 'Website', content.Website);
   addCustomField(credential, 'X handle', content.XHandle);
-  addCustomField(credential, 'Second phone number', content.SecondPhoneNumber, FieldTypes.Phone);
+  addCustomField(credential, 'Second phone number', content.SecondPhoneNumber);
   addCustomField(credential, 'LinkedIn', content.Linkedin);
   addCustomField(credential, 'Reddit', content.Reddit);
   addCustomField(credential, 'Facebook', content.Facebook);
   addCustomField(credential, 'Yahoo', content.Yahoo);
   addCustomField(credential, 'Instagram', content.Instagram);
   addCustomField(credential, 'Job title', content.JobTitle);
-  addCustomField(credential, 'Personal website', content.PersonalWebsite, FieldTypes.URL);
-  addCustomField(credential, 'Work phone number', content.WorkPhoneNumber, FieldTypes.Phone);
-  addCustomField(credential, 'Work email', content.WorkEmail, FieldTypes.Email);
+  addCustomField(credential, 'Personal website', content.PersonalWebsite);
+  addCustomField(credential, 'Work phone number', content.WorkPhoneNumber);
+  addCustomField(credential, 'Work email', content.WorkEmail);
   addProtonPassExtraFields(credential, content.IdentityExtraFields);
   for (const section of content.IdentityExtraSections) {
     addCustomFieldSection(credential, section.SectionName, () => addProtonPassExtraFields(credential, section.Fields));

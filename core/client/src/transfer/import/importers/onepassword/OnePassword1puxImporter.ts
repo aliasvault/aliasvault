@@ -75,10 +75,10 @@ const DEFAULT_TOTP_TITLE = 'one-time password';
 const TEXT_VALUE_MEMBERS: readonly ['String' | 'Concealed' | 'Url' | 'CreditCardNumber' | 'Menu' | 'Phone', FieldType][] = [
   ['String', FieldTypes.Text],
   ['Concealed', FieldTypes.Hidden],
-  ['Url', FieldTypes.URL],
+  ['Url', FieldTypes.Text],
   ['CreditCardNumber', FieldTypes.Text],
   ['Menu', FieldTypes.Text],
-  ['Phone', FieldTypes.Phone],
+  ['Phone', FieldTypes.Text],
 ];
 
 /**
@@ -304,7 +304,7 @@ function resolveFieldValue(value: OnePasswordFieldValue): { value: string | null
   }
 
   if (value.Email?.EmailAddress !== null && value.Email?.EmailAddress !== undefined) {
-    return { value: value.Email.EmailAddress, fieldType: FieldTypes.Email };
+    return { value: value.Email.EmailAddress, fieldType: FieldTypes.Text };
   }
   if (value.Address) {
     const address = nonBlank([value.Address.Street, value.Address.City, value.Address.State, value.Address.Zip, value.Address.Country]).join(', ');
