@@ -638,8 +638,6 @@
       "date": "날짜",
       "email": "이메일",
       "hidden": "숨김",
-      "hiddenMasked": "숨김 (마스킹된 텍스트)",
-      "number": "숫자",
       "password": "비밀번호",
       "phone": "전화번호",
       "text": "텍스트",
