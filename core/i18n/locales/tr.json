@@ -638,8 +638,6 @@
       "date": "Tarih",
       "email": "E-Posta",
       "hidden": "Gizlendi",
-      "hiddenMasked": "Hidden (masked text)",
-      "number": "Numara",
       "password": "Parola",
       "phone": "Telefon",
       "text": "Text",
