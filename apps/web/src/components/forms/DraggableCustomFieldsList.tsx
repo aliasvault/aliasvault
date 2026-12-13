@@ -294,7 +294,7 @@ const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({ c
         title={t('itemTypes.deleteSectionTitle', { name: deletingSection?.section.Label ?? '' })}
         confirmText={t('common.delete')}
         cancelText={t('common.cancel')}
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmVariant="danger"
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
         icon={<Icon name="exclamation" className="h-6 w-6 text-red-600 dark:text-red-400" />}
         onClose={() => setDeletingSection(null)}

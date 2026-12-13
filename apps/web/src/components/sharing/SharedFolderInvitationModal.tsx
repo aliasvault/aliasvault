@@ -4,9 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
-import Button from '@/components/shared/Button';
 import FormModal from '@/components/shared/FormModal';
 import InputTextField from '@/components/shared/InputTextField';
+import { ModalButton } from '@/components/shared/ModalActions';
 import { useWebApi } from '@/context/WebApiContext';
 import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
 import { vaultStore } from '@/vault/VaultStore';
@@ -87,8 +87,8 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
 
   const footer = (
     <>
-      <Button id="accept-invitation" isDisabled={busy || (needsFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{sharingText.accept}</Button>
-      <Button id="decline-invitation" color="danger" isDisabled={busy} onClick={() => void decline()}>{sharingText.decline}</Button>
+      <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{sharingText.decline}</ModalButton>
+      <ModalButton id="accept-invitation" disabled={busy || (needsFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{sharingText.accept}</ModalButton>
     </>
   );
 

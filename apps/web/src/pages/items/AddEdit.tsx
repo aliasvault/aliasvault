@@ -766,13 +766,13 @@ const ItemAddEditForm: React.FC = () => {
         )}
         customActions={(
           <>
-            <Button color="success" display="flex" onClick={() => void save()}>
-              <Icon name="check" className="w-[18px] h-[18px]" />
-              <span className="sr-only md:not-sr-only">{t('items.saveItem')}</span>
-            </Button>
             <Button color="outline" display="flex" onClick={cancel}>
               <Icon name="x" className="w-[18px] h-[18px]" />
               <span className="sr-only md:not-sr-only">{t('common.cancel')}</span>
+            </Button>
+            <Button color="success" display="flex" onClick={() => void save()}>
+              <Icon name="check" className="w-[18px] h-[18px]" />
+              <span className="sr-only md:not-sr-only">{t('items.saveItem')}</span>
             </Button>
           </>
         )}
@@ -892,13 +892,13 @@ const ItemAddEditForm: React.FC = () => {
           </form>
 
           <StickyActionBar>
-            <Button color="success" display="flex" onClick={() => void save()}>
-              <Icon name="check" className="w-[18px] h-[18px]" />
-              <span>{t('items.saveItem')}</span>
-            </Button>
             <Button color="outline" display="flex" onClick={cancel}>
               <Icon name="x" className="w-[18px] h-[18px]" />
               <span>{t('common.cancel')}</span>
+            </Button>
+            <Button color="success" display="flex" onClick={() => void save()}>
+              <Icon name="check" className="w-[18px] h-[18px]" />
+              <span>{t('items.saveItem')}</span>
             </Button>
           </StickyActionBar>
         </PageContent>

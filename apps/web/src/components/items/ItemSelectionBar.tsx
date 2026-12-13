@@ -81,7 +81,7 @@ const ItemSelectionBar: React.FC<ItemSelectionBarProps> = ({ selection, visibleC
         title={t('items.selection.deleteTitle', { count })}
         confirmText={t('common.delete')}
         cancelText={t('common.cancel')}
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmVariant="danger"
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
         isLoading={isWorking}
         onConfirm={() => void confirmDelete()}

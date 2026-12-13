@@ -68,7 +68,6 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({ isOpen, isEditMode 
       title={isSection ? t('itemTypes.editSection') : t(isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField')}
       confirmText={isEditMode ? t('common.save') : t('common.add')}
       cancelText={t('common.cancel')}
-      confirmButtonClass="bg-primary-600 hover:bg-primary-500 dark:bg-primary-700 dark:hover:bg-primary-600"
       maxWidth="md"
       onClose={onClose}
       onConfirm={handleConfirm}

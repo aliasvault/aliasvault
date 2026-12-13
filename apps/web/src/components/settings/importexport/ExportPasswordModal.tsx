@@ -6,6 +6,7 @@ import AlertMessageError from '@/components/alerts/AlertMessageError';
 import PasswordInputField from '@/components/auth/PasswordInputField';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
+import { ModalButton } from '@/components/shared/ModalActions';
 import PasswordStrengthIndicator from '@/components/shared/PasswordStrengthIndicator';
 
 const VALIDATION_DEBOUNCE_MS = 800;
@@ -114,12 +115,8 @@ const ExportPasswordModal: React.FC<ExportPasswordModalProps> = ({ isOpen, title
       )}
       footerContent={(
         <>
-          <button type="button" onClick={handleSubmit} disabled={!isPasswordValid} className="inline-flex w-full justify-center rounded-md bg-primary-600 hover:bg-primary-700 px-3 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed">
-            {t('importExport.exportPasswordModal.createEncryptedExportButton')}
-          </button>
-          <button type="button" onClick={onClose} className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:hover:bg-gray-600">
-            {t('common.cancel')}
-          </button>
+          <ModalButton variant="secondary" onClick={onClose}>{t('common.cancel')}</ModalButton>
+          <ModalButton onClick={handleSubmit} disabled={!isPasswordValid}>{t('importExport.exportPasswordModal.createEncryptedExportButton')}</ModalButton>
         </>
       )}>
       <div onKeyDown={handleKeyDown}>

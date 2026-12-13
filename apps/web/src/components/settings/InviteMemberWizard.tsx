@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import AccountFingerprint from '@/components/settings/AccountFingerprint';
-import Button from '@/components/shared/Button';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import InlineSpinner from '@/components/shared/InlineSpinner';
 import InputTextField from '@/components/shared/InputTextField';
+import { ModalButton } from '@/components/shared/ModalActions';
 import { CheckboxBox } from '@/components/shared/SelectCheckbox';
 import StepProgress from '@/components/shared/StepProgress';
 
@@ -165,11 +165,11 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
 
   const footer = (
     <>
-      {step === 1 && <Button id="invite-wizard-next" isDisabled={isBusy || (selected === null && trimmedCode.length === 0)} onClick={confirm}>{t('common.next')}</Button>}
-      {step === 2 && <Button id="invite-wizard-confirm" isDisabled={isBusy} onClick={confirm}>{sharingText.invite}</Button>}
-      {step === 3 && <Button id="invite-wizard-close" isDisabled={!canClose} onClick={close}>{closeCountdown > 0 ? sharingText.closeCountdown(closeCountdown) : t('common.close')}</Button>}
-      {step === 1 && <Button color="secondary" isDisabled={isBusy} onClick={close}>{t('common.cancel')}</Button>}
-      {step === 2 && <Button color="secondary" isDisabled={isBusy} onClick={() => setStep(1)}>{t('common.back')}</Button>}
+      {step === 1 && <ModalButton variant="secondary" disabled={isBusy} onClick={close}>{t('common.cancel')}</ModalButton>}
+      {step === 1 && <ModalButton id="invite-wizard-next" disabled={isBusy || (selected === null && trimmedCode.length === 0)} onClick={confirm}>{t('common.next')}</ModalButton>}
+      {step === 2 && <ModalButton variant="secondary" disabled={isBusy} onClick={() => setStep(1)}>{t('common.back')}</ModalButton>}
+      {step === 2 && <ModalButton id="invite-wizard-confirm" disabled={isBusy} onClick={confirm}>{sharingText.invite}</ModalButton>}
+      {step === 3 && <ModalButton id="invite-wizard-close" disabled={!canClose} onClick={close}>{closeCountdown > 0 ? sharingText.closeCountdown(closeCountdown) : t('common.close')}</ModalButton>}
     </>
   );
 

@@ -240,7 +240,7 @@ const RecentlyDeleted: React.FC = () => {
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
         confirmText={t('items.recentlyDeleted.deletePermanently')}
         cancelText={t('common.cancel')}
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmVariant="danger"
         isLoading={isBusy}
         onConfirm={() => void confirmDelete()}
         onClose={() => !isBusy && setItemToDelete(null)}>
@@ -254,7 +254,7 @@ const RecentlyDeleted: React.FC = () => {
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
         confirmText={t('items.trash.emptyAll')}
         cancelText={t('common.cancel')}
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmVariant="danger"
         isLoading={isBusy}
         onConfirm={() => void confirmEmptyAll()}
         onClose={() => !isBusy && setShowEmptyAllModal(false)}>

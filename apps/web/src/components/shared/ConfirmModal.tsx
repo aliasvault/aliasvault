@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
+import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 
 /** The look of a confirm dialog: danger adds a warning icon and a red confirm button. */
 export type ConfirmVariant = 'default' | 'danger';
@@ -34,35 +35,26 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ title, message, confirmText
     return (): void => window.removeEventListener('keydown', onKeyDown, true);
   }, [onClose]);
 
+  const isDanger = variant === 'danger';
+
   return (
-    <Modal id="confirm-modal" zIndexClass="z-[1000]" panelClassName="p-5 w-96 max-w-full" onBackdropClick={() => onClose(false)}>
-      <div className="mt-3 text-center">
-        {variant === 'danger' && (
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900">
-            <Icon name="exclamation" className="h-6 w-6 text-red-600 dark:text-red-200" />
-          </div>
-        )}
-        <h3 className="text-lg leading-6 font-medium text-gray-900 dark:text-white">{title}</h3>
-        <div className="mt-2 px-7 py-3">
-          <p className="text-sm text-gray-500 dark:text-gray-300">
-            {message.split('\n').map((line, index) => (
-              <React.Fragment key={index}>
-                {index > 0 && <br />}
-                {line}
-              </React.Fragment>
-            ))}
-          </p>
-        </div>
-        <div className="items-center px-4 py-3">
-          <button id="confirmButton" className={`px-4 py-2 text-white text-base font-medium rounded-md w-full shadow-sm focus:outline-none focus:ring-2 ${variant === 'danger' ? 'bg-red-600 hover:bg-red-700 focus:ring-red-300 dark:focus:ring-red-800' : 'bg-primary-500 hover:bg-primary-700 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800'}`} onClick={() => onClose(true)}>
-            {confirmText}
-          </button>
-          {cancelText && (
-            <button id="cancelButton" className="mt-3 px-4 py-2 bg-gray-300 text-gray-800 text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 dark:bg-gray-500 dark:text-white dark:hover:bg-gray-600 dark:focus:ring-gray-400" onClick={() => onClose(false)}>
-              {cancelText}
-            </button>
+    <Modal id="confirm-modal" zIndexClass="z-[1000]" panelClassName="w-full sm:max-w-lg text-left" onBackdropClick={() => onClose(false)}>
+      <div className="px-4 pb-4 pt-5 sm:p-6">
+        <div className="sm:flex sm:items-start">
+          {isDanger && (
+            <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
+              <Icon name="exclamation" className="h-6 w-6 text-red-600 dark:text-red-400" />
+            </div>
           )}
+          <div className={`${isDanger ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : ''} flex-1 min-w-0`}>
+            <h3 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white break-words">{title}</h3>
+            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 whitespace-pre-line">{message}</p>
+          </div>
         </div>
+        <ModalActions className="mt-5 sm:mt-4">
+          {cancelText && <ModalButton id="cancelButton" variant="secondary" onClick={() => onClose(false)}>{cancelText}</ModalButton>}
+          <ModalButton id="confirmButton" variant={isDanger ? 'danger' : 'primary'} onClick={() => onClose(true)}>{confirmText}</ModalButton>
+        </ModalActions>
       </div>
     </Modal>
   );

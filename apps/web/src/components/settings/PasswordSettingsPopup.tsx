@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import CopyPasteFormRow from '@/components/forms/CopyPasteFormRow';
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
+import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 import TabButton from '@/components/shared/TabButton';
 import ToggleChip from '@/components/shared/ToggleChip';
 import { useDb } from '@/context/DbContext';
@@ -203,16 +204,10 @@ const PasswordSettingsPopup: React.FC<PasswordSettingsPopupProps> = ({ passwordS
             </>
           )}
 
-          <div className="flex justify-end pt-4 gap-2">
-            {isTemporary && (
-              <button type="button" className="px-4 py-2 bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-white rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500" onClick={onSaveTemporary}>
-                {t('items.passwordSettingsPopup.useJustOnceButton')}
-              </button>
-            )}
-            <button type="button" id="save-button" className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-primary-700 dark:hover:bg-primary-600" onClick={() => void onSaveGlobal()}>
-              {t('items.passwordSettingsPopup.saveGloballyButton')}
-            </button>
-          </div>
+          <ModalActions className="pt-4">
+            {isTemporary && <ModalButton variant="secondary" onClick={onSaveTemporary}>{t('items.passwordSettingsPopup.useJustOnceButton')}</ModalButton>}
+            <ModalButton id="save-button" onClick={() => void onSaveGlobal()}>{t('items.passwordSettingsPopup.saveGloballyButton')}</ModalButton>
+          </ModalActions>
         </div>
       </div>
     </Modal>

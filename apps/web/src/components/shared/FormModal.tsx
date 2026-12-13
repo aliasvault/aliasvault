@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
+import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 import ModalHeader from '@/components/shared/ModalHeader';
 
 type FormModalProps = {
@@ -18,7 +19,7 @@ type FormModalProps = {
   confirmText?: string;
   cancelText?: string;
   confirmDisabled?: boolean;
-  confirmButtonClass?: string;
+  confirmVariant?: 'primary' | 'danger';
   isLoading?: boolean;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   closeOnOverlayClick?: boolean;
@@ -51,7 +52,7 @@ const getMaxWidthClass = (maxWidth: FormModalProps['maxWidth']): string => {
  */
 const FormModal: React.FC<FormModalProps> = ({
   isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
-  confirmText, cancelText, confirmDisabled = false, confirmButtonClass = 'bg-primary-600 hover:bg-primary-700', isLoading = false, maxWidth = 'lg',
+  confirmText, cancelText, confirmDisabled = false, confirmVariant = 'primary', isLoading = false, maxWidth = 'lg',
   closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, scrollable = false, onClose, onConfirm,
 }) => {
   const { t } = useTranslation();
@@ -83,22 +84,13 @@ const FormModal: React.FC<FormModalProps> = ({
 
   const footer = footerContent || (showDefaultFooter && (
     <>
-      <button
-        type="button"
-        onClick={onConfirm}
-        disabled={isLoading || confirmDisabled}
-        className={`inline-flex w-full justify-center rounded-md ${confirmButtonClass} px-3 py-2 text-sm font-semibold text-white shadow-sm sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed`}>
-        {isLoading && (
-          <Icon name="spinner" className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" />
-        )}
-        {confirmText ?? t('common.confirm')}
-      </button>
-      <button
-        type="button"
-        onClick={onClose}
-        className="mt-3 inline-flex w-full justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 sm:mt-0 sm:w-auto dark:bg-gray-700 dark:text-white dark:ring-gray-600 dark:hover:bg-gray-600">
+      <ModalButton variant="secondary" onClick={onClose}>
         {cancelText ?? t('common.cancel')}
-      </button>
+      </ModalButton>
+      <ModalButton variant={confirmVariant} onClick={onConfirm} disabled={isLoading || confirmDisabled}>
+        {isLoading && <Icon name="spinner" className="animate-spin -ml-1 h-4 w-4 text-white" />}
+        {confirmText ?? t('common.confirm')}
+      </ModalButton>
     </>
   ));
 
@@ -110,7 +102,7 @@ const FormModal: React.FC<FormModalProps> = ({
           <div className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 ${header ? 'pt-4' : 'pt-5 sm:pt-6'} ${footer ? 'pb-5 sm:pb-4' : 'pb-4 sm:pb-6'}`}>
             {children}
           </div>
-          {footer && <div className="px-4 pb-4 sm:px-6 sm:pb-6 sm:flex sm:flex-row-reverse gap-2">{footer}</div>}
+          {footer && <ModalActions className="px-4 pb-4 sm:px-6 sm:pb-6">{footer}</ModalActions>}
         </div>
       ) : (
         <div className={`px-4 pb-4 pt-5 sm:p-6 ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
@@ -127,7 +119,7 @@ const FormModal: React.FC<FormModalProps> = ({
               </div>
             </div>
           </div>
-          {footer && <div className="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse gap-2">{footer}</div>}
+          {footer && <ModalActions className="mt-5 sm:mt-4">{footer}</ModalActions>}
         </div>
       )}
     </Modal>

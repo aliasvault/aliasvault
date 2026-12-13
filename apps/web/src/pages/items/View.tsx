@@ -353,7 +353,7 @@ const ItemView: React.FC = () => {
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
         confirmText={t('items.delete.yesImSureButton')}
         cancelText={t('items.delete.noCancelButton')}
-        confirmButtonClass="bg-red-600 hover:bg-red-700"
+        confirmVariant="danger"
         isLoading={isDeleting}
         onConfirm={() => void confirmDelete()}
         onClose={() => {
