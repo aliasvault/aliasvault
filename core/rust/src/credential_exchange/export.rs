@@ -466,11 +466,10 @@ fn read_fields(item: &VaultItem) -> ItemFields<'_> {
     fields
 }
 
+/// The CXF field type of a custom field; a legacy type (Email, Number, Phone, URL) goes out as a string, like the apps show it.
 fn custom_field_type(field_type: &str) -> &'static str {
     match field_type.to_lowercase().as_str() {
         "password" | "hidden" => "concealed-string",
-        "email" => "email",
-        "number" => "number",
         "date" => "date",
         _ => "string",
     }

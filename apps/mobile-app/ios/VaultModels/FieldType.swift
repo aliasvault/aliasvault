@@ -24,9 +24,6 @@ public struct FieldType {
     /// Date field type.
     public static let date = "Date"
 
-    /// Number field type.
-    public static let number = "Number"
-
     /// Phone field type.
     public static let phone = "Phone"
 
@@ -40,7 +37,7 @@ public struct FieldType {
     public static let section = "Section"
 
     /// All available field types.
-    public static let all = [text, password, hidden, email, uRL, date, number, phone, textArea, checkbox, section]
+    public static let all = [text, password, hidden, email, uRL, date, phone, textArea, checkbox, section]
 
     /// Checks if a string value is a valid field type.
     public static func isValid(_ value: String?) -> Bool {

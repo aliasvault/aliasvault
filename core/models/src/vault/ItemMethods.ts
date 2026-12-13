@@ -131,6 +131,26 @@ export function isSectionField(field: Pick<ItemField, 'FieldType'>): boolean {
   return field.FieldType === FieldTypes.Section;
 }
 
+/**
+ * The field types a user can pick for a custom field, in picker order.
+ */
+export const CUSTOM_FIELD_TYPES: readonly FieldType[] = [FieldTypes.Text, FieldTypes.TextArea, FieldTypes.Password, FieldTypes.Hidden, FieldTypes.Date, FieldTypes.Checkbox];
+
+/** Legacy custom field types that are now shown and saved as Text. */
+const RETIRED_CUSTOM_FIELD_TYPES: readonly string[] = [
+  'Email', // Field type was available in versions <= 0.32.0.
+  'Number', // Field type was available in versions <= 0.32.0.
+  'Phone', // Field type was available in versions <= 0.32.0.
+  'URL', // Field type was available in versions <= 0.32.0.
+];
+
+/**
+ * The type a custom field is shown and saved as: a retired type becomes Text, a type this build does not know is kept as-is.
+ */
+export function customFieldType(fieldType: string | null | undefined): FieldType {
+  return !fieldType || RETIRED_CUSTOM_FIELD_TYPES.includes(fieldType) ? FieldTypes.Text : fieldType as FieldType;
+}
+
 /*
  * Section membership is positional: a field belongs to the nearest section field above it in display order, and the
  * fields above the first section belong to none. groupBySection is the one place that defines this; every app groups

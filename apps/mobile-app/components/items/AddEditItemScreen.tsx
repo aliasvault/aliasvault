@@ -1196,7 +1196,6 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       case FieldTypes.Text:
       case FieldTypes.URL:
       case FieldTypes.Phone:
-      case FieldTypes.Number:
       default:
         // Use username field with regenerate button for login.username
         if (fieldKey === 'login.username') {
@@ -1228,7 +1227,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             value={stringValue}
             onChangeText={(val) => handleFieldChange(fieldKey, val)}
             label={label}
-            keyboardType={fieldType === FieldTypes.Phone ? 'phone-pad' : fieldType === FieldTypes.Number ? 'numeric' : 'default'}
+            keyboardType={fieldType === FieldTypes.Phone ? 'phone-pad' : 'default'}
             onRemove={onRemove}
             testID={testID}
           />

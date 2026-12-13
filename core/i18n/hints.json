@@ -317,7 +317,6 @@
   "itemTypes.fieldTypes.date": "Date field type option",
   "itemTypes.fieldTypes.email": "Email field type option",
   "itemTypes.fieldTypes.hidden": "Hidden field type option",
-  "itemTypes.fieldTypes.number": "Number field type option",
   "itemTypes.fieldTypes.password": "Password field type option",
   "itemTypes.fieldTypes.phone": "Phone field type option",
   "itemTypes.fieldTypes.text": "Text field type option",

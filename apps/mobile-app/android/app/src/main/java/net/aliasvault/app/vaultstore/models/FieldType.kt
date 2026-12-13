@@ -39,11 +39,6 @@ object FieldType {
     const val DATE = "Date"
 
     /**
-     * Number field type.
-     */
-    const val NUMBER = "Number"
-
-    /**
      * Phone field type.
      */
     const val PHONE = "Phone"
@@ -66,7 +61,7 @@ object FieldType {
     /**
      * All available field types.
      */
-    val all = listOf(TEXT, PASSWORD, HIDDEN, EMAIL, U_R_L, DATE, NUMBER, PHONE, TEXT_AREA, CHECKBOX, SECTION)
+    val all = listOf(TEXT, PASSWORD, HIDDEN, EMAIL, U_R_L, DATE, PHONE, TEXT_AREA, CHECKBOX, SECTION)
 
     /**
      * Checks if a string value is a valid field type.

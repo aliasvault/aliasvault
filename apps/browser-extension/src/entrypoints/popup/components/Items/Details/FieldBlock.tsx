@@ -235,7 +235,6 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, itemId, manifestId, hide
     case FieldTypes.URL:
     case FieldTypes.Phone:
     case FieldTypes.Date:
-    case FieldTypes.Number:
     case FieldTypes.Text:
     default:
       return (

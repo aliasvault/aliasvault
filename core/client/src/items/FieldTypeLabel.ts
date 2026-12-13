@@ -9,7 +9,6 @@ const FIELD_TYPE_KEYS: Record<FieldType, TranslationKey> = {
   [FieldTypes.Email]: 'itemTypes.fieldTypes.email',
   [FieldTypes.URL]: 'itemTypes.fieldTypes.url',
   [FieldTypes.Date]: 'itemTypes.fieldTypes.date',
-  [FieldTypes.Number]: 'itemTypes.fieldTypes.number',
   [FieldTypes.Phone]: 'itemTypes.fieldTypes.phone',
   [FieldTypes.TextArea]: 'itemTypes.fieldTypes.textArea',
   [FieldTypes.Checkbox]: 'itemTypes.fieldTypes.checkbox',

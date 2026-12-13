@@ -9,29 +9,14 @@ import {
   type TextInputInstance,
 } from 'react-native';
 
+import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import type { FieldType } from '@aliasvault/models/vault';
-import { FieldTypes } from '@aliasvault/models/vault';
+import { CUSTOM_FIELD_TYPES, FieldTypes } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ModalWrapper } from '@/components/common/ModalWrapper';
-
-/**
- * Available field types for custom fields.
- */
-const FIELD_TYPE_OPTIONS: { value: FieldType; labelKey: string }[] = [
-  { value: FieldTypes.Text, labelKey: 'itemTypes.fieldTypes.text' },
-  { value: FieldTypes.Password, labelKey: 'itemTypes.fieldTypes.password' },
-  { value: FieldTypes.Hidden, labelKey: 'itemTypes.fieldTypes.hidden' },
-  { value: FieldTypes.TextArea, labelKey: 'itemTypes.fieldTypes.textArea' },
-  { value: FieldTypes.URL, labelKey: 'itemTypes.fieldTypes.url' },
-  { value: FieldTypes.Email, labelKey: 'itemTypes.fieldTypes.email' },
-  { value: FieldTypes.Phone, labelKey: 'itemTypes.fieldTypes.phone' },
-  { value: FieldTypes.Number, labelKey: 'itemTypes.fieldTypes.number' },
-  { value: FieldTypes.Date, labelKey: 'itemTypes.fieldTypes.date' },
-  { value: FieldTypes.Checkbox, labelKey: 'itemTypes.fieldTypes.checkbox' },
-];
 
 type CustomFieldModalProps = {
   isOpen: boolean;
@@ -203,23 +188,23 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
             style={styles.fieldTypeScrollView}
             contentContainerStyle={styles.fieldTypeContainer}
           >
-            {FIELD_TYPE_OPTIONS.map(option => (
+            {CUSTOM_FIELD_TYPES.map(type => (
               <TouchableOpacity
-                key={option.value}
+                key={type}
                 style={[
                   styles.fieldTypeChip,
-                  fieldType === option.value && styles.fieldTypeChipSelected,
+                  fieldType === type && styles.fieldTypeChipSelected,
                 ]}
-                onPress={() => setFieldType(option.value)}
+                onPress={() => setFieldType(type)}
                 activeOpacity={0.7}
               >
                 <ThemedText
                   style={[
                     styles.fieldTypeChipText,
-                    fieldType === option.value && styles.fieldTypeChipTextSelected,
+                    fieldType === type && styles.fieldTypeChipTextSelected,
                   ]}
                 >
-                  {t(option.labelKey)}
+                  {t(fieldTypeLabelKey(type))}
                 </ThemedText>
               </TouchableOpacity>
             ))}

@@ -1,4 +1,5 @@
-import { FieldTypes } from '@aliasvault/models/vault';
+import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { CUSTOM_FIELD_TYPES, FieldTypes } from '@aliasvault/models/vault';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -114,16 +115,7 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
             onChange={(e) => setFieldType(e.target.value as FieldType)}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
           >
-            <option value={FieldTypes.Text}>{t('itemTypes.fieldTypes.text')}</option>
-            <option value={FieldTypes.Password}>{t('itemTypes.fieldTypes.password')}</option>
-            <option value={FieldTypes.Hidden}>{t('itemTypes.fieldTypes.hiddenMasked')}</option>
-            <option value={FieldTypes.TextArea}>{t('itemTypes.fieldTypes.textArea')}</option>
-            <option value={FieldTypes.URL}>{t('itemTypes.fieldTypes.url')}</option>
-            <option value={FieldTypes.Email}>{t('itemTypes.fieldTypes.email')}</option>
-            <option value={FieldTypes.Phone}>{t('itemTypes.fieldTypes.phone')}</option>
-            <option value={FieldTypes.Number}>{t('itemTypes.fieldTypes.number')}</option>
-            <option value={FieldTypes.Date}>{t('itemTypes.fieldTypes.date')}</option>
-            <option value={FieldTypes.Checkbox}>{t('itemTypes.fieldTypes.checkbox')}</option>
+            {CUSTOM_FIELD_TYPES.map(type => <option key={type} value={type}>{t(fieldTypeLabelKey(type))}</option>)}
           </select>
         </div>}
       </div>

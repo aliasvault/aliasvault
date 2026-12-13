@@ -84,11 +84,6 @@ async function expectLegacyItemContent(client: TestClient, item: LegacyVaultItem
   }
 
   for (const field of item.customFields) {
-    if (field.type === 'URL') {
-      // A custom URL field shows as a link next to the item's own URLs, without its label.
-      await expect(main.getByRole('link', { name: field.value, exact: true })).toBeVisible();
-      continue;
-    }
     await expect(main.getByText(field.label, { exact: true })).toBeVisible();
     if (field.type === 'TextArea') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();

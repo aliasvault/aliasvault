@@ -116,9 +116,7 @@ async function expectLegacyItemContent(app: WebApp, item: LegacyVaultItem): Prom
 
   for (const field of item.customFields) {
     await expect(main.getByText(field.label, { exact: true })).toBeVisible();
-    if (field.type === 'URL') {
-      await expect(main.getByRole('link', { name: field.value, exact: true })).toBeVisible();
-    } else if (field.type === 'TextArea') {
+    if (field.type === 'TextArea') {
       await expect(main.getByText(field.value, { exact: true })).toBeVisible();
     } else {
       await expect(main.getByLabel(field.label, { exact: true })).toHaveValue(await shownValue(page, field.type, field.value));

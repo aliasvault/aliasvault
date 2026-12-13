@@ -1,4 +1,5 @@
-import { FieldTypes } from '@aliasvault/models/vault';
+import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
+import { CUSTOM_FIELD_TYPES, FieldTypes } from '@aliasvault/models/vault';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,20 +14,6 @@ type CustomFieldModalProps = {
   onClose: () => void;
   onSubmit: (label: string, fieldType: string) => void;
 };
-
-/** The field types a custom field can have, with their translation keys. */
-const FIELD_TYPE_OPTIONS: [string, string][] = [
-  [FieldTypes.Text, 'itemTypes.fieldTypes.text'],
-  [FieldTypes.Password, 'itemTypes.fieldTypes.password'],
-  [FieldTypes.Hidden, 'itemTypes.fieldTypes.hidden'],
-  [FieldTypes.TextArea, 'itemTypes.fieldTypes.textArea'],
-  [FieldTypes.URL, 'itemTypes.fieldTypes.url'],
-  [FieldTypes.Email, 'itemTypes.fieldTypes.email'],
-  [FieldTypes.Phone, 'itemTypes.fieldTypes.phone'],
-  [FieldTypes.Number, 'itemTypes.fieldTypes.number'],
-  [FieldTypes.Date, 'itemTypes.fieldTypes.date'],
-  [FieldTypes.Checkbox, 'itemTypes.fieldTypes.checkbox'],
-];
 
 /**
  * Modal for creating and editing a custom field or a section.
@@ -83,7 +70,7 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({ isOpen, isEditMode 
         <div className={isSection ? 'hidden' : undefined}>
           <label htmlFor="custom-field-type-select" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('itemTypes.fieldType')}</label>
           <select id="custom-field-type-select" value={fieldType} onChange={e => setFieldType(e.target.value)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
-            {FIELD_TYPE_OPTIONS.map(([value, key]) => <option key={value} value={value}>{t(key)}</option>)}
+            {CUSTOM_FIELD_TYPES.map(type => <option key={type} value={type}>{t(fieldTypeLabelKey(type))}</option>)}
           </select>
         </div>
       </div>
