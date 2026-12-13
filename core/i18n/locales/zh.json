@@ -638,8 +638,6 @@
       "date": "日期",
       "email": "邮箱",
       "hidden": "隐藏",
-      "hiddenMasked": "隐藏（已遮挡文本）",
-      "number": "号码",
       "password": "密码",
       "phone": "手机",
       "text": "文本",
