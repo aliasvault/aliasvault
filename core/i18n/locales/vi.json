@@ -638,8 +638,6 @@
       "date": "Date",
       "email": "Email",
       "hidden": "Hidden",
-      "hiddenMasked": "Hidden (masked text)",
-      "number": "Number",
       "password": "Mật khẩu",
       "phone": "Phone",
       "text": "Text",
