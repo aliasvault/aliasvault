@@ -212,6 +212,7 @@
     "add": "Ekle",
     "added": "Added",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Ek dosya indirilemedi",
     "attachments": "Ekler",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "Ayarlar",
