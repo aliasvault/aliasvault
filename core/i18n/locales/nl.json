@@ -212,6 +212,7 @@
     "add": "Toevoegen",
     "added": "Toegevoegd",
     "alias": "Alias",
+    "all": "Alles",
     "attachmentDownloadFailed": "Downloaden van bijlage mislukt",
     "attachments": "Bijlagen",
     "automatic": "Automatisch",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Selecteer een item om de details te bekijken",
     "selection": {
       "count": "{{count}} geselecteerd",
-      "disable": "Selectie uitschakelen",
-      "enable": "Selectie inschakelen",
       "selectAll": "Alles selecteren"
     },
     "settings": "Instellingen",
