@@ -212,6 +212,7 @@
     "add": "추가",
     "added": "Added",
     "alias": "에일리어스",
+    "all": "All",
     "attachmentDownloadFailed": "첨부 파일을 다운로드하지 못했습니다",
     "attachments": "첨부 파일",
     "automatic": "Automatic",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "설정",
