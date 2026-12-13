@@ -40,16 +40,13 @@ const ItemTypeSelector: React.FC = () => {
       id={`select-item-type-${option.type}`}
       type="button"
       onClick={() => selectType(option.type)}
-      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors"
+      className="w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors"
     >
-      <span className="flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-gray-100 dark:bg-gray-700/50" style={{ color: option.color }}>
-        <Icon name={option.icon} className="w-5 h-5" />
-      </span>
+      <Icon name={option.icon} className="w-8 h-8 shrink-0" strokeWidth={1.5} style={{ color: option.color }} />
       <span className="flex-1 min-w-0">
         <span className="block font-medium text-gray-900 dark:text-white">{t(option.titleKey)}</span>
-        <span className="block text-sm leading-snug text-gray-600 dark:text-gray-400">{t(option.descriptionKey)}</span>
+        <span className="block text-sm text-gray-500 dark:text-gray-400">{t(option.descriptionKey)}</span>
       </span>
-      <Icon name="chevron-right" className="w-4 h-4 shrink-0 text-gray-400" />
     </button>
   );
 

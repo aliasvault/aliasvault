@@ -18,7 +18,7 @@ import { UiIcon } from '@/components/ui/UiIcon';
 const isIos = Platform.OS === 'ios';
 
 /** Left edge of the row text, where the separators start. */
-const TEXT_INSET = 16 + 36 + 12;
+const TEXT_INSET = 16 + 32 + 16;
 
 /**
  * All item types to create with a short explanation each, in a sheet sized to its content.
@@ -102,15 +102,6 @@ export function ItemTypePickerScreen(): React.ReactNode {
       paddingHorizontal: 40,
       textAlign: 'center',
     },
-    /* A neutral tile behind the icon in the type's color. */
-    icon: {
-      alignItems: 'center',
-      backgroundColor: colors.textMuted + '1A',
-      borderRadius: 8,
-      height: 36,
-      justifyContent: 'center',
-      width: 36,
-    },
     /* Sized to its rows, and shrinks to scroll once the sheet reaches its maximum height. */
     list: {
       flexGrow: 0,
@@ -119,7 +110,7 @@ export function ItemTypePickerScreen(): React.ReactNode {
     row: {
       alignItems: 'center',
       flexDirection: 'row',
-      gap: 12,
+      gap: 16,
       minHeight: 64,
       paddingHorizontal: 16,
       paddingVertical: 10,
@@ -151,9 +142,7 @@ export function ItemTypePickerScreen(): React.ReactNode {
         <React.Fragment key={option.type}>
           {index > 0 && <View style={styles.separator} />}
           <Pressable style={({ pressed }) => [styles.row, isIos && pressed && styles.rowPressed]} android_ripple={{ color: colors.accentBorder }} onPress={() => selectType(option.type)} accessibilityRole="button" testID={`select-item-type-${option.type}`}>
-            <View style={styles.icon}>
-              <UiIcon name={option.icon} size={20} color={option.color} />
-            </View>
+            <UiIcon name={option.icon} size={32} strokeWidth={1.5} color={option.color} />
             <View style={styles.text}>
               <ThemedText style={styles.title}>{t(option.titleKey)}</ThemedText>
               <ThemedText style={styles.description}>{t(option.descriptionKey)}</ThemedText>
