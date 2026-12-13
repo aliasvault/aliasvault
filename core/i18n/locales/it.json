@@ -212,6 +212,7 @@
     "add": "Aggiungi",
     "added": "Aggiunto",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Download allegato non riuscito",
     "attachments": "Allegati",
     "automatic": "Automatico",
@@ -337,8 +338,6 @@
     "selectItemMessage": "Seleziona un elemento per visualizzare i dettagli",
     "selection": {
       "count": "{{count}} selezionati",
-      "disable": "Disabilita selezione",
-      "enable": "Abilita selezione",
       "selectAll": "Seleziona tutti"
     },
     "settings": "Impostazioni",
