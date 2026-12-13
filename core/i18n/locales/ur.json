@@ -638,8 +638,6 @@
       "date": "Date",
       "email": "ای میل",
       "hidden": "Hidden",
-      "hiddenMasked": "Hidden (masked text)",
-      "number": "Number",
       "password": "پاس ورڈ",
       "phone": "Phone",
       "text": "Text",
