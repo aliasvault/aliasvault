@@ -638,8 +638,6 @@
       "date": "Tanggal",
       "email": "Email",
       "hidden": "Tersembunyi",
-      "hiddenMasked": "Tersembunyi (text disamarkan)",
-      "number": "Nomor",
       "password": "Kata sandi",
       "phone": "Telepon",
       "text": "Teks",
