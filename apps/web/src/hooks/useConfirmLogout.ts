@@ -15,8 +15,8 @@ export const useConfirmLogout = (): (() => Promise<void>) => {
 
   return useCallback(async (): Promise<void> => {
     const confirmed = await hasUnsyncedUserChanges()
-      ? await showConfirmation(t('logout.unsyncedChangesTitle'), t('logout.unsyncedChangesWarning'), t('logout.logoutAnyway'), t('common.cancel'))
-      : await showConfirmation(t('common.logout'), t('auth.logoutConfirm'), t('common.logout'), t('common.cancel'));
+      ? await showConfirmation(t('logout.unsyncedChangesTitle'), t('logout.unsyncedChangesWarning'), t('logout.logoutAnyway'), t('common.cancel'), 'danger')
+      : await showConfirmation(t('common.logout'), t('auth.logoutConfirm'), t('common.logout'), t('common.cancel'), 'danger');
     if (confirmed) {
       navigate('/user/logout');
     }
