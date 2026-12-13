@@ -183,52 +183,31 @@ const RecentlyDeleted: React.FC = () => {
             {t('items.recentlyDeleted.description', { days: TRASH_RETENTION_DEFAULT_DAYS })}
           </p>
 
-          <ul className="space-y-2">
+          <ul className="mb-4 overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm divide-y divide-gray-200 dark:bg-gray-800 dark:border-gray-700 dark:divide-gray-700">
             {items.map(item => {
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               const deletedAt = (item as any).DeletedAt;
               const daysRemaining = deletedAt ? getDaysRemaining(deletedAt) : TRASH_RETENTION_DEFAULT_DAYS;
 
               return (
-                <li key={scopedKey(item.ManifestId, item.Id)} className="relative">
-                  <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
-                    <div className="flex items-start gap-3">
-                      {/* Item card content (simplified) */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <ItemIcon item={item} className="w-6 h-6" />
-                          <span className="font-medium text-gray-900 dark:text-white truncate">
-                            {item.Name || t('items.untitled')}
-                          </span>
-                        </div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          {daysRemaining > 0 ? (
-                            t('items.recentlyDeleted.daysRemaining', { count: daysRemaining })
-                          ) : (
-                            <span className="text-red-500">{t('items.recentlyDeleted.expiringSoon')}</span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Action buttons */}
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleRestore(item)}
-                          className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded hover:bg-green-200 dark:hover:bg-green-900/50"
-                        >
-                          {t('items.recentlyDeleted.restore')}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setSelectedItem({ Id: item.Id, ManifestId: item.ManifestId });
-                            setShowConfirmDelete(true);
-                          }}
-                          className="px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded hover:bg-red-200 dark:hover:bg-red-900/50"
-                        >
-                          {t('common.delete')}
-                        </button>
-                      </div>
+                <li key={scopedKey(item.ManifestId, item.Id)} className="flex items-center gap-2 px-3 py-2.5">
+                  <ItemIcon item={item} className="w-8 h-8 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-gray-900 dark:text-white truncate">{item.Name || t('items.untitled')}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                      {daysRemaining > 0 ? t('items.recentlyDeleted.daysRemaining', { count: daysRemaining }) : <span className="text-amber-600 dark:text-amber-400">{t('items.recentlyDeleted.expiringSoon')}</span>}
                     </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button onClick={() => handleRestore(item)} className="px-2.5 py-1 text-sm font-medium rounded-md text-gray-700 bg-white ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:bg-gray-800 dark:ring-gray-600 dark:hover:bg-gray-700">
+                      {t('items.recentlyDeleted.restore')}
+                    </button>
+                    <button onClick={() => {
+                      setSelectedItem({ Id: item.Id, ManifestId: item.ManifestId });
+                      setShowConfirmDelete(true);
+                    }} className="px-2.5 py-1 text-sm font-medium rounded-md text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30">
+                      {t('common.delete')}
+                    </button>
                   </div>
                 </li>
               );

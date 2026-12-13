@@ -220,27 +220,27 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
       fontSize: 14,
     },
     itemExpiryWarning: {
-      color: colors.destructive,
+      color: colors.warning,
     },
     itemActions: {
       flexDirection: 'row',
-      gap: 8,
+      gap: 4,
     },
     restoreButton: {
-      backgroundColor: colors.primary + '15',
+      borderColor: colors.accentBorder,
       borderRadius: 6,
+      borderWidth: 1,
       paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingVertical: 5,
     },
     restoreButtonText: {
-      color: colors.primary,
+      color: colors.text,
       fontSize: 14,
       fontWeight: '500',
     },
     deleteButton: {
-      backgroundColor: colors.destructive + '15',
       borderRadius: 6,
-      paddingHorizontal: 12,
+      paddingHorizontal: 10,
       paddingVertical: 6,
     },
     deleteButtonText: {

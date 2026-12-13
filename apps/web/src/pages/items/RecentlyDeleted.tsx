@@ -187,38 +187,33 @@ const RecentlyDeleted: React.FC = () => {
         <LoadingIndicator />
       ) : (
         <PageContent className="mx-4">
-          <div className="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
+          <div className="mb-4 overflow-hidden bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
             {items.length === 0 ? (
-              <Text variant="muted">{t('items.trash.noItems')}</Text>
+              <div className="p-4">
+                <Text variant="muted">{t('items.trash.noItems')}</Text>
+              </div>
             ) : (
               <>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t('items.trash.description')}</p>
-                <ul className="space-y-2">
+                <p className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">{t('items.trash.description')}</p>
+                <ul className="divide-y divide-gray-200 dark:divide-gray-700">
                   {items.map(item => {
                     const daysRemaining = getDaysRemaining(item.DeletedAt);
                     return (
-                      <li key={scopedKey(item.ManifestId, item.Id)} data-item="deleted" className="relative">
-                        <div className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg p-3">
-                          <div className="flex items-start gap-3">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <ItemIcon item={item} sizeClass="w-6 h-6" />
-                                <span data-item-name className="font-medium text-gray-900 dark:text-white truncate">{item.Name || t('items.untitled')}</span>
-                              </div>
-                              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                {daysRemaining > 0 ? t('items.trash.daysRemaining', { days: daysRemaining }) : <span className="text-red-500">{t('items.recentlyDeleted.expiringSoon')}</span>}
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              <button type="button" data-action="restore" disabled={isBusy} onClick={() => void restoreItem(item)} className="px-3 py-1 text-sm bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded hover:bg-green-200 dark:hover:bg-green-900/50 disabled:opacity-50">
-                                {t('items.recentlyDeleted.restore')}
-                              </button>
-                              <button type="button" data-action="delete" disabled={isBusy} onClick={() => setItemToDelete({ Id: item.Id, ManifestId: item.ManifestId })} className="px-3 py-1 text-sm bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded hover:bg-red-200 dark:hover:bg-red-900/50 disabled:opacity-50">
-                                {t('common.delete')}
-                              </button>
-                            </div>
+                      <li key={scopedKey(item.ManifestId, item.Id)} data-item="deleted" className="flex items-center gap-3 px-4 py-3">
+                        <ItemIcon item={item} sizeClass="w-8 h-8" />
+                        <div className="flex-1 min-w-0">
+                          <div data-item-name className="font-medium text-gray-900 dark:text-white truncate">{item.Name || t('items.untitled')}</div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400">
+                            {daysRemaining > 0 ? t('items.trash.daysRemaining', { days: daysRemaining }) : <span className="text-amber-600 dark:text-amber-400">{t('items.recentlyDeleted.expiringSoon')}</span>}
                           </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button type="button" data-action="restore" disabled={isBusy} onClick={() => void restoreItem(item)} className="px-3 py-1 text-sm font-medium rounded-md text-gray-700 bg-white ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:text-gray-200 dark:bg-gray-800 dark:ring-gray-600 dark:hover:bg-gray-700 disabled:opacity-50">
+                            {t('items.recentlyDeleted.restore')}
+                          </button>
+                          <button type="button" data-action="delete" disabled={isBusy} onClick={() => setItemToDelete({ Id: item.Id, ManifestId: item.ManifestId })} className="px-3 py-1 text-sm font-medium rounded-md text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30 disabled:opacity-50">
+                            {t('common.delete')}
+                          </button>
                         </div>
                       </li>
                     );
