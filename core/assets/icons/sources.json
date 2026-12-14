@@ -14,11 +14,13 @@
     },
     "arrow-narrow-down": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/arrow-narrow-down"
+      "icon": "outline/arrow-narrow-down",
+      "androidDrawable": true
     },
     "arrow-narrow-up": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/arrow-narrow-up"
+      "icon": "outline/arrow-narrow-up",
+      "androidDrawable": true
     },
     "arrow-right": {
       "source": "heroicons@1.0.6",

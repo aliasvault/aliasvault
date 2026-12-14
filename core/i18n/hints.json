@@ -109,6 +109,8 @@
   "common.loadingVault": "Status text when vault is being loaded",
   "common.lockVault": "Tooltip text for lock vault button",
   "common.more": "Last entry of the add item menu, opens the less common item types (Card, Identity)",
+  "common.moveDown": "Menu action that moves a field or section one place down in a list.",
+  "common.moveUp": "Menu action that moves a field or section one place up in a list.",
   "common.next": "Button text for proceeding to the next step",
   "common.no": "Rejection button text",
   "common.notes": "Notes section heading",

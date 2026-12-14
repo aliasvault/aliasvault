@@ -1,6 +1,5 @@
-import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, View, StyleSheet, TouchableHighlight } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -9,29 +8,21 @@ import { ThemedText } from '@/components/themed/ThemedText';
 
 type CustomFieldLabelProps = {
   label: string;
-  onEdit: () => void;
-  onDelete?: () => void;
-  drag?: () => void;
+  /** The control at the end of the row: the field's menu. */
+  trailing?: React.ReactNode;
   /** Makes the label the toggle of a checkbox field, with the box before it. */
   checkbox?: { checked: boolean; onToggle: () => void };
 }
 
-/** Label row for a custom field with edit and delete buttons. */
+/** Label row for a custom field, with its controls at the end. */
 export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
   label,
-  onEdit,
-  onDelete,
-  drag,
+  trailing,
   checkbox
 }) => {
   const colors = useColors();
 
   const styles = StyleSheet.create({
-    actionButton: {
-      borderRadius: 4,
-      marginLeft: 4,
-      padding: 2,
-    },
     checkboxLabel: {
       color: colors.text,
       flexShrink: 1,
@@ -47,21 +38,15 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
       alignItems: 'center',
       flexDirection: 'row',
     },
-    deleteButton: {
-      marginLeft: 4,
-    },
-    dragHandle: {
-      marginLeft: 'auto',
-      padding: 2,
-    },
-    editButton: {
-      marginLeft: 4,
-      padding: 2,
-    },
     label: {
       color: colors.textMuted,
       flexShrink: 1,
       fontSize: 12,
+    },
+    trailing: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      marginLeft: 'auto',
     },
   });
 
@@ -75,31 +60,7 @@ export const CustomFieldLabel: React.FC<CustomFieldLabelProps> = ({
       ) : (
         <ThemedText style={styles.label}>{label}</ThemedText>
       )}
-      <TouchableHighlight
-        style={styles.editButton}
-        onPress={onEdit}
-        underlayColor={colors.accentBackground}
-      >
-        <MaterialIcons name="edit" size={14} color={colors.textMuted} />
-      </TouchableHighlight>
-      {onDelete && (
-        <TouchableHighlight
-          style={[styles.actionButton, styles.deleteButton]}
-          onPress={onDelete}
-          underlayColor={colors.accentBackground}
-        >
-          <MaterialIcons name="delete" size={14} color={colors.destructive} />
-        </TouchableHighlight>
-      )}
-      {drag && (
-        <TouchableHighlight
-          style={[styles.actionButton, styles.dragHandle]}
-          onPressIn={drag}
-          underlayColor={colors.accentBackground}
-        >
-          <MaterialIcons name="drag-indicator" size={18} color={colors.textMuted} />
-        </TouchableHighlight>
-      )}
+      {trailing && <View style={styles.trailing}>{trailing}</View>}
     </View>
   );
 };

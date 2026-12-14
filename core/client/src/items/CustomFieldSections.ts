@@ -84,27 +84,31 @@ export function moveCustomField<T>(fields: readonly T[], from: number, to: numbe
 }
 
 /**
- * Apply a drag that a list library reports as one row moving from `from` to `to` (array move semantics), keeping a
- * dragged section together with its fields.
+ * Move the entry at `index` one step up (-1) or down (1), or null when it cannot go that way. A field passes its neighbour
+ * and at a section's edge moves into the section above or below; a section passes the section next to it, with its fields.
  */
-export function applyCustomFieldDrag<T>(fields: readonly T[], from: number, to: number, isSection: IsSection<T>): T[] {
-  if (from < 0 || from >= fields.length || from === to) {
-    return [...fields];
+export function stepCustomField<T>(fields: readonly T[], index: number, direction: -1 | 1, isSection: IsSection<T>): T[] | null {
+  if (index < 0 || index >= fields.length) {
+    return null;
   }
-  const [start, end] = sectionBlockRange(fields, from, isSection);
-
-  // The rows that end up above the dragged row, minus the ones that move along with it.
-  let restIndex = 0;
-  for (let i = 0, position = 0; i < fields.length && position < to; i++) {
-    if (i === from) {
-      continue;
-    }
-    position++;
-    if (i < start || i >= end) {
-      restIndex++;
+  const [start, end] = sectionBlockRange(fields, index, isSection);
+  let to = index + direction;
+  if (isSection(fields[index])) {
+    if (direction === -1) {
+      to = start - 1;
+      while (to >= 0 && !isSection(fields[to])) {
+        to--;
+      }
+      if (to < 0) {
+        return null;
+      }
+    } else {
+      // The next section ends up right above this one, in the list without this one.
+      to = start + sectionBlockRange(fields, end, isSection)[1] - end;
     }
   }
-  return moveCustomField(fields, from, restIndex, isSection);
+  const moved = moveCustomField(fields, index, to, isSection);
+  return moved.some((field, i) => field !== fields[i]) ? moved : null;
 }
 
 /**

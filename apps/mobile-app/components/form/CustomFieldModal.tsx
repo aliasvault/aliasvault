@@ -1,22 +1,18 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  View,
-  StyleSheet,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  type TextInputInstance,
-} from 'react-native';
-
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
-import type { FieldType } from '@aliasvault/models/vault';
 import { CUSTOM_FIELD_TYPES, FieldTypes } from '@aliasvault/models/vault';
+import { MenuView } from '@react-native-menu/menu';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import type { FieldType } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { TaskSheet } from '@/components/common/TaskSheet';
+import { FormField } from '@/components/form/FormField';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 type CustomFieldModalProps = {
   isOpen: boolean;
@@ -27,9 +23,8 @@ type CustomFieldModalProps = {
 };
 
 /**
- * Modal for creating and editing a custom field. Both the label and the field
- * type can be changed, so an existing field is edited through the same form
- * that created it. A section only has a name.
+ * Task sheet for adding and editing a custom field: its label and its type, picked from a native menu that stays above the
+ * keyboard. An existing field is edited through the same form that created it; a section only has a name.
  */
 export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   isOpen,
@@ -43,10 +38,9 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   const isSection = initialValues?.fieldType === FieldTypes.Section;
   const [label, setLabel] = useState('');
   const [fieldType, setFieldType] = useState<FieldType>(FieldTypes.Text);
-  const inputRef = useRef<TextInputInstance>(null);
 
   /**
-   * Reset the form to the field being edited (or to defaults) whenever the modal opens.
+   * Reset the form to the field being edited (or to defaults) whenever the sheet opens.
    */
   useLayoutEffect(() => {
     if (isOpen) {
@@ -55,17 +49,8 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
     }
   }, [isOpen, initialValues]);
 
-  // Focus a section's name once the modal shows it, selected (selectTextOnFocus), so typing replaces it.
-  useEffect(() => {
-    if (!isOpen || !isSection) {
-      return;
-    }
-    const timer = setTimeout(() => inputRef.current?.focus(), 300);
-    return (): void => clearTimeout(timer);
-  }, [isOpen, isSection]);
-
   /**
-   * Submit the form and close the modal.
+   * Submit the form and close the sheet.
    */
   const handleSubmit = useCallback((): void => {
     if (!label.trim()) {
@@ -77,166 +62,69 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   }, [label, fieldType, onSubmit, onClose]);
 
   const styles = StyleSheet.create({
-    buttons: {
-      flexDirection: 'row',
-      gap: 12,
-      marginTop: 16,
-    },
-    button: {
+    select: {
       alignItems: 'center',
-      borderRadius: 8,
-      flex: 1,
-      paddingVertical: 12,
-    },
-    buttonPrimary: {
-      backgroundColor: colors.primary,
-    },
-    buttonSecondary: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: colors.background,
       borderColor: colors.accentBorder,
+      borderRadius: 6,
       borderWidth: 1,
-    },
-    buttonText: {
-      fontWeight: '600',
-    },
-    buttonTextPrimary: {
-      color: colors.primarySurfaceText,
-    },
-    buttonTextSecondary: {
-      color: colors.text,
-    },
-    input: {
-      backgroundColor: colors.modalSurfaceRaised,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      marginBottom: 16,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-    },
-    inputLabel: {
-      color: colors.text,
-      fontSize: 14,
-      fontWeight: '600',
-      marginBottom: 8,
-    },
-    fieldTypeChip: {
-      backgroundColor: colors.modalSurfaceRaised,
-      borderColor: colors.accentBorder,
-      borderRadius: 16,
-      borderWidth: 1,
-      marginRight: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-    },
-    fieldTypeChipSelected: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-    },
-    fieldTypeChipText: {
-      color: colors.text,
-      fontSize: 14,
-    },
-    fieldTypeChipTextSelected: {
-      color: colors.primarySurfaceText,
-    },
-    fieldTypeContainer: {
       flexDirection: 'row',
-      paddingBottom: 16,
     },
-    fieldTypeScrollView: {
-      marginBottom: 0,
+    selectGroup: {
+      marginTop: 12,
+    },
+    selectIcon: {
+      marginRight: 10,
+    },
+    selectLabel: {
+      color: colors.textMuted,
+      fontSize: 12,
+      marginBottom: 4,
+    },
+    selectText: {
+      color: colors.text,
+      flex: 1,
+      fontSize: 16,
+      padding: 10,
     },
   });
 
   return (
-    <ModalWrapper
+    <TaskSheet
       isOpen={isOpen}
       onClose={onClose}
       title={isSection ? t('itemTypes.editSection') : t(isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField')}
-      keyboardAvoiding
-      showHeaderBorder={false}
-      showFooterBorder={false}
+      primaryAction={{ label: isEditMode ? t('common.save') : t('common.add'), onPress: handleSubmit, disabled: label.trim() === '' }}
+      scrollable
+      testID="custom-field-sheet"
     >
-      <ThemedText style={styles.inputLabel}>
-        {t(isSection ? 'itemTypes.sectionName' : 'itemTypes.fieldLabel')}
-      </ThemedText>
-      <TextInput
-        ref={inputRef}
-        style={styles.input}
+      <FormField
+        label={t(isSection ? 'itemTypes.sectionName' : 'itemTypes.fieldLabel')}
         value={label}
         onChangeText={setLabel}
         onSubmitEditing={handleSubmit}
         placeholder={isSection ? undefined : t('itemTypes.enterFieldName')}
-        placeholderTextColor={colors.placeholder}
         returnKeyType="done"
-        autoFocus={!isEditMode && !isSection}
+        autoFocus
+        // A new section's name is selected, so typing replaces the default name.
         selectTextOnFocus={isSection}
+        testID="custom-field-label-input"
       />
 
       {!isSection && (
-        <>
-          <ThemedText style={styles.inputLabel}>
-            {t('itemTypes.fieldType')}
-          </ThemedText>
-          <ScrollView
-            horizontal
-            keyboardShouldPersistTaps="handled"
-            showsHorizontalScrollIndicator={false}
-            style={styles.fieldTypeScrollView}
-            contentContainerStyle={styles.fieldTypeContainer}
+        <View style={styles.selectGroup}>
+          <ThemedText style={styles.selectLabel}>{t('itemTypes.fieldType')}</ThemedText>
+          <MenuView
+            actions={CUSTOM_FIELD_TYPES.map(type => ({ id: type, title: t(fieldTypeLabelKey(type)), state: type === fieldType ? 'on' : 'off' }))}
+            onPressAction={({ nativeEvent }) => setFieldType(nativeEvent.event as FieldType)}
           >
-            {CUSTOM_FIELD_TYPES.map(type => (
-              <TouchableOpacity
-                key={type}
-                style={[
-                  styles.fieldTypeChip,
-                  fieldType === type && styles.fieldTypeChipSelected,
-                ]}
-                onPress={() => setFieldType(type)}
-                activeOpacity={0.7}
-              >
-                <ThemedText
-                  style={[
-                    styles.fieldTypeChipText,
-                    fieldType === type && styles.fieldTypeChipTextSelected,
-                  ]}
-                >
-                  {t(fieldTypeLabelKey(type))}
-                </ThemedText>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </>
+            <View style={styles.select} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.fieldType')} accessibilityValue={{ text: t(fieldTypeLabelKey(fieldType)) }} testID="custom-field-type-select">
+              <ThemedText style={styles.selectText} numberOfLines={1}>{t(fieldTypeLabelKey(fieldType))}</ThemedText>
+              <UiIcon name="chevron-down" size={16} color={colors.textMuted} style={styles.selectIcon} />
+            </View>
+          </MenuView>
+        </View>
       )}
-
-      <View style={styles.buttons}>
-        <TouchableOpacity
-          style={[styles.button, styles.buttonSecondary]}
-          onPress={onClose}
-          activeOpacity={0.7}
-        >
-          <ThemedText style={[styles.buttonText, styles.buttonTextSecondary]}>
-            {t('common.cancel')}
-          </ThemedText>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.button,
-            styles.buttonPrimary,
-            !label.trim() && { opacity: 0.5 },
-          ]}
-          onPress={handleSubmit}
-          disabled={!label.trim()}
-          activeOpacity={0.7}
-        >
-          <ThemedText style={[styles.buttonText, styles.buttonTextPrimary]}>
-            {isEditMode ? t('common.save') : t('common.add')}
-          </ThemedText>
-        </TouchableOpacity>
-      </View>
-    </ModalWrapper>
+    </TaskSheet>
   );
 };

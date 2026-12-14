@@ -37,8 +37,8 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { AddFieldMenu, type OptionalSection } from '@/components/form/AddFieldMenu';
 import { AdvancedPasswordField } from '@/components/form/AdvancedPasswordField';
 import { CheckboxField } from '@/components/form/CheckboxField';
+import { CustomFieldsList, isSectionDefinition, type CustomFieldDefinition } from '@/components/form/CustomFieldsList';
 import { DateField } from '@/components/form/DateField';
-import { DraggableCustomFieldsList, isSectionDefinition, type CustomFieldDefinition } from '@/components/form/DraggableCustomFieldsList';
 import { EmailDomainField, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/components/form/EmailDomainField';
 import { IdentityEmailSuggestions } from '@/components/form/IdentityEmailSuggestions';
 import { LoginIdentifierSwitcher } from '@/components/form/LoginIdentifierSwitcher';
@@ -1639,7 +1639,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
             )}
 
             {/* Custom fields, a card per section */}
-            <DraggableCustomFieldsList
+            <CustomFieldsList
               customFields={customFields}
               fieldValues={fieldValues}
               fieldErrors={fieldErrors}

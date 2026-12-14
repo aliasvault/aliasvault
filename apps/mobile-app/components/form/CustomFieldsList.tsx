@@ -1,26 +1,19 @@
-import { MaterialIcons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
-import React, { useCallback, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { View, StyleSheet, TouchableHighlight, Platform } from 'react-native';
-import ContextMenu from 'react-native-context-menu-view';
-import DraggableFlatList, {
-  type DragEndParams,
-  RenderItemParams,
-} from 'react-native-draggable-flatlist';
-
-import type { FieldType } from '@aliasvault/models/vault';
-import { FieldTypes, isSectionField } from '@aliasvault/models/vault';
-import { applyCustomFieldDrag, sectionBlockRange } from '@aliasvault/client/items/CustomFieldSections';
+import { sectionBlockRange, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
-import { HapticsUtility } from '@/utils/HapticsUtility';
+import { FieldTypes, groupBySection, isSectionField } from '@aliasvault/models/vault';
+import { MaterialIcons } from '@expo/vector-icons';
+import React, { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Platform, StyleSheet, View } from 'react-native';
+import ContextMenu from 'react-native-context-menu-view';
+
+import type { FieldType } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { useDialog } from '@/context/DialogContext';
-
 import { ThemedText } from '@/components/themed/ThemedText';
+import { useDialog } from '@/context/DialogContext';
 
 import { AdvancedPasswordField } from './AdvancedPasswordField';
 import { CustomFieldLabel } from './CustomFieldLabel';
@@ -45,14 +38,74 @@ export type CustomFieldDefinition = {
  */
 export const isSectionDefinition = (field: CustomFieldDefinition): boolean => isSectionField({ FieldType: field.fieldType });
 
+/**
+ * An entry of a native dropdown menu, with its iOS SF Symbol and Android drawable (generated from core/assets/icons).
+ */
+type MenuEntry = { title: string; iosIcon: string; androidIcon: string; onPress: () => void; destructive?: boolean; disabled?: boolean };
+
+type DropdownButtonProps = {
+  entries: MenuEntry[];
+  accessibilityLabel: string;
+  children: React.ReactNode;
+  style?: React.ComponentProps<typeof ContextMenu>['style'];
+};
+
+/**
+ * A button that opens a native dropdown menu.
+ */
+const DropdownButton: React.FC<DropdownButtonProps> = ({ entries, accessibilityLabel, children, style }) => (
+  <ContextMenu
+    dropdownMenuMode
+    // Android reads a flag whenever its key is present, so a flag is only set when true.
+    actions={entries.map(entry => ({ title: entry.title, ...(entry.destructive && { destructive: true }), ...(entry.disabled && { disabled: true }), ...(Platform.OS === 'ios' ? { systemIcon: entry.iosIcon } : { icon: entry.androidIcon }) }))}
+    onPress={(event) => entries[event.nativeEvent.index]?.onPress()}
+    style={style}
+  >
+    <View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+      {children}
+    </View>
+  </ContextMenu>
+);
+
+type CustomFieldMenuProps = {
+  onEdit: () => void;
+  onDelete: () => void;
+  /** Moves the field or section one step; null when it cannot go that way. */
+  onMoveUp: (() => void) | null;
+  onMoveDown: (() => void) | null;
+  /** Pulls the button into the rows above and below, so a short label row keeps its height. */
+  compact?: boolean;
+};
+
+/**
+ * The "more" menu of a field or section: edit, move up or down, and delete.
+ */
+const CustomFieldMenu: React.FC<CustomFieldMenuProps> = ({ onEdit, onDelete, onMoveUp, onMoveDown, compact }) => {
+  const { t } = useTranslation();
+  const colors = useColors();
+  const entries: MenuEntry[] = [
+    { title: t('common.edit'), iosIcon: 'pencil', androidIcon: 'ic_ui_pencil_alt', onPress: onEdit },
+    { title: t('common.moveUp'), iosIcon: 'arrow.up', androidIcon: 'ic_ui_arrow_narrow_up', onPress: (): void => onMoveUp?.(), disabled: onMoveUp === null },
+    { title: t('common.moveDown'), iosIcon: 'arrow.down', androidIcon: 'ic_ui_arrow_narrow_down', onPress: (): void => onMoveDown?.(), disabled: onMoveDown === null },
+    { title: t('common.delete'), iosIcon: 'trash', androidIcon: 'ic_ui_trash', onPress: onDelete, destructive: true },
+  ];
+
+  return (
+    <DropdownButton entries={entries} accessibilityLabel={t('common.moreOptions')} style={compact ? styles.compactButton : undefined}>
+      <View style={styles.menuButton}>
+        <MaterialIcons name={Platform.OS === 'ios' ? 'more-horiz' : 'more-vert'} size={20} color={colors.textMuted} />
+      </View>
+    </DropdownButton>
+  );
+};
+
 type CustomFieldItemProps = {
   field: CustomFieldDefinition;
   value: string;
   error?: string;
   onValueChange: (value: string) => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  drag: () => void;
+  /** The menu at the end of the label row. */
+  menu: React.ReactNode;
 };
 
 /**
@@ -63,9 +116,7 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
   value,
   error,
   onValueChange,
-  onEdit,
-  onDelete,
-  drag,
+  menu,
 }) => {
   const isCheckbox = field.fieldType === FieldTypes.Checkbox;
   const checked = isCheckboxChecked(value);
@@ -129,17 +180,13 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
 
   return (
     <View>
-      {/* Label row with inline, right-aligned drag handle */}
       <View style={styles.labelContainer}>
         <CustomFieldLabel
           label={field.label}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          drag={drag}
+          trailing={menu}
           checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined}
         />
       </View>
-      {/* Input field */}
       {renderFieldInput()}
     </View>
   );
@@ -147,17 +194,16 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
 
 type CustomFieldSectionHeaderProps = {
   label: string;
-  onEdit: () => void;
-  onDelete: () => void;
-  /** The entries of the dashed "+" menu, like the other form sections have, with their iOS SF Symbol and Android drawable. */
-  addMenu: { title: string; iosIcon: string; androidIcon: string; onPress: () => void }[];
-  drag: () => void;
+  /** The entries of the dashed "+" menu, like the other form sections have. */
+  addMenu: MenuEntry[];
+  /** The section's "more" menu, right-aligned with the ones of its fields. */
+  menu: React.ReactNode;
 };
 
 /**
- * The header of a section's card: its name with edit and delete buttons, then the drag handle and the "+" menu.
+ * The header of a section's card: its name, then the "+" menu and the "more" menu.
  */
-const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ label, onEdit, onDelete, addMenu, drag }) => {
+const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ label, addMenu, menu }) => {
   const { t } = useTranslation();
   const colors = useColors();
 
@@ -170,13 +216,8 @@ const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ lab
       borderWidth: 1,
       height: 28,
       justifyContent: 'center',
-      marginLeft: 4,
+      marginRight: 4,
       width: 28,
-    },
-    button: {
-      borderRadius: 4,
-      marginLeft: 4,
-      padding: 2,
     },
     container: {
       alignItems: 'center',
@@ -198,27 +239,19 @@ const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ lab
   return (
     <View style={headerStyles.container}>
       <ThemedText style={headerStyles.title} numberOfLines={1}>{label}</ThemedText>
-      <TouchableHighlight style={headerStyles.button} onPress={onEdit} underlayColor={colors.accentBackground}>
-        <MaterialIcons name="edit" size={16} color={colors.textMuted} />
-      </TouchableHighlight>
-      <TouchableHighlight style={headerStyles.button} onPress={onDelete} underlayColor={colors.accentBackground}>
-        <MaterialIcons name="delete" size={16} color={colors.destructive} />
-      </TouchableHighlight>
       <View style={headerStyles.trailing}>
-        <TouchableHighlight style={headerStyles.button} onPressIn={drag} underlayColor={colors.accentBackground}>
-          <MaterialIcons name="drag-indicator" size={18} color={colors.textMuted} />
-        </TouchableHighlight>
-        <ContextMenu dropdownMenuMode actions={addMenu.map(entry => ({ title: entry.title, ...(Platform.OS === 'ios' ? { systemIcon: entry.iosIcon } : { icon: entry.androidIcon }) }))} onPress={(event) => addMenu[event.nativeEvent.index]?.onPress()}>
-          <View style={headerStyles.addButton} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.addField')}>
+        <DropdownButton entries={addMenu} accessibilityLabel={t('itemTypes.addField')}>
+          <View style={headerStyles.addButton}>
             <MaterialIcons name="add" size={18} color={colors.textMuted} />
           </View>
-        </ContextMenu>
+        </DropdownButton>
+        {menu}
       </View>
     </View>
   );
 };
 
-type DraggableCustomFieldsListProps = {
+type CustomFieldsListProps = {
   customFields: CustomFieldDefinition[];
   fieldValues: Record<string, string | string[]>;
   fieldErrors: FieldErrors;
@@ -239,13 +272,11 @@ type DraggableCustomFieldsListProps = {
 };
 
 /**
- * The custom fields editor, the same as the web app's: a card per section (every custom field is in one), whose "+" menu
- * adds a field to it or a section after it; deleting a section deletes its fields too.
- *
- * The cards are drawn by the rows of one react-native-draggable-flatlist, each row painted as a slice of its card, since
- * the library cannot drag between lists: a field can still be dragged into any section.
+ * The custom fields editor: a card per section (every custom field is in one), whose "+" menu adds a field to it or a
+ * section after it; deleting a section deletes its fields too. The web app and extension reorder by dragging; on touch,
+ * the "more" menu of a field or section moves it one step instead, a field into the next section at a section's edge.
  */
-export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps> = ({
+export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
   customFields,
   fieldValues,
   fieldErrors,
@@ -276,29 +307,12 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
   const renamingValues = useMemo(() => ({ label: renamingLabel ?? '', fieldType: FieldTypes.Section }), [renamingLabel]);
 
   /**
-   * Open the edit dialog of a field or section.
+   * Open the edit dialog of a field.
    */
   const openEdit = useCallback((tempId: string) => {
     setEditingId(tempId);
     setIsEditOpen(true);
   }, []);
-
-  /**
-   * Handle drag begin
-   */
-  const handleDragBegin = useCallback(() => {
-    HapticsUtility.impact(Haptics.ImpactFeedbackStyle.Medium);
-  }, []);
-
-  /**
-   * Apply the drop to the list as it was before the drag, so a dragged section takes its fields along.
-   */
-  const handleDragEnd = useCallback(({ from, to }: DragEndParams<CustomFieldDefinition>) => {
-    if (from === to) {
-      return;
-    }
-    onFieldsReorder(applyCustomFieldDrag(customFields, from, to, isSectionDefinition));
-  }, [customFields, onFieldsReorder]);
 
   /**
    * Delete a section with its fields: at once when it is empty, else after the user confirms.
@@ -316,89 +330,63 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
     }, { confirmStyle: 'destructive' });
   }, [customFields, onFieldDelete, showConfirm, t]);
 
-  // The card slices, colored like FormSection: a section title starts a card, the row before the next one ends it.
-  const cardStyles = useMemo(() => StyleSheet.create({
-    cardEnd: {
-      borderBottomLeftRadius: 8,
-      borderBottomRightRadius: 8,
-      paddingBottom: 16,
-    },
-    cardGap: {
-      marginTop: 24,
-    },
-    cardStart: {
-      borderTopLeftRadius: 8,
-      borderTopRightRadius: 8,
-      paddingTop: 16,
-    },
-    rowGap: {
-      paddingBottom: 12,
-    },
-    slice: {
-      backgroundColor: colors.accentBackground,
-      paddingHorizontal: 16,
-    },
-  }), [colors.accentBackground]);
-
-  /**
-   * Render each draggable item as a slice of its section's card.
-   */
-  const renderItem = useCallback(({ item, drag, getIndex }: RenderItemParams<CustomFieldDefinition>) => {
-    const index = getIndex() ?? customFields.indexOf(item);
-    const next = customFields[index + 1];
-    const startsCard = isSectionDefinition(item);
-    const endsCard = next === undefined || isSectionDefinition(next);
-    const sliceStyle = [cardStyles.slice, startsCard && cardStyles.cardStart, startsCard && index > 0 && cardStyles.cardGap, endsCard ? cardStyles.cardEnd : cardStyles.rowGap];
-
-    return (
-      <View style={sliceStyle}>
-        {startsCard ? (
-          <CustomFieldSectionHeader
-            label={item.label}
-            onEdit={() => onRenamingChange(item.tempId)}
-            onDelete={() => deleteSection(index)}
-            addMenu={[
-              { title: t('itemTypes.addField'), iosIcon: 'plus', androidIcon: 'ic_ui_plus', onPress: (): void => onAddingToChange(item.tempId) },
-              { title: t('itemTypes.addSection'), iosIcon: 'rectangle.stack.badge.plus', androidIcon: 'ic_ui_view_grid_add', onPress: (): void => onSectionAdd(item.tempId) },
-            ]}
-            drag={drag}
-          />
-        ) : (
-          <CustomFieldItem
-            field={item}
-            value={(fieldValues[item.tempId] as string) || ''}
-            error={fieldErrorMessage(fieldErrors, item.tempId, fieldValues[item.tempId])}
-            onValueChange={(value) => onFieldValueChange(item.tempId, value)}
-            onEdit={() => openEdit(item.tempId)}
-            onDelete={() => onFieldDelete(item.tempId)}
-            drag={drag}
-          />
-        )}
-      </View>
-    );
-  }, [customFields, cardStyles, fieldValues, fieldErrors, onFieldValueChange, onFieldDelete, openEdit, onAddingToChange, onRenamingChange, onSectionAdd, deleteSection, t]);
-
-  /**
-   * Key extractor for FlatList
-   */
-  const keyExtractor = useCallback((item: CustomFieldDefinition) => item.tempId, []);
+  const cardStyle = useMemo(() => [styles.card, { backgroundColor: colors.accentBackground }], [colors.accentBackground]);
 
   if (customFields.length === 0) {
     return null;
   }
 
+  /**
+   * The menu of the field or section at `index`, with the moves it can make.
+   */
+  const renderMenu = (index: number, onEdit: () => void, onDelete: () => void, compact?: boolean): React.ReactNode => {
+    const up = stepCustomField(customFields, index, -1, isSectionDefinition);
+    const down = stepCustomField(customFields, index, 1, isSectionDefinition);
+    return (
+      <CustomFieldMenu
+        compact={compact}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onMoveUp={up && ((): void => onFieldsReorder(up))}
+        onMoveDown={down && ((): void => onFieldsReorder(down))}
+      />
+    );
+  };
+
   return (
     <>
-      <View style={styles.container}>
-        <DraggableFlatList
-          data={customFields}
-          onDragBegin={handleDragBegin}
-          onDragEnd={handleDragEnd}
-          keyExtractor={keyExtractor}
-          renderItem={renderItem}
-          scrollEnabled={false}
-        />
-      </View>
+      {groupBySection(customFields, isSectionDefinition).map((group) => {
+        const section = group.Section;
+        if (!section) {
+          // Every custom field is in a section, so the group above the first section is empty.
+          return null;
+        }
+        const sectionIndex = customFields.indexOf(section);
+
+        return (
+          <View key={section.tempId} style={cardStyle}>
+            <CustomFieldSectionHeader
+              label={section.label}
+              addMenu={[
+                { title: t('itemTypes.addField'), iosIcon: 'plus', androidIcon: 'ic_ui_plus', onPress: (): void => onAddingToChange(section.tempId) },
+                { title: t('itemTypes.addSection'), iosIcon: 'rectangle.stack.badge.plus', androidIcon: 'ic_ui_view_grid_add', onPress: (): void => onSectionAdd(section.tempId) },
+              ]}
+              menu={renderMenu(sectionIndex, () => onRenamingChange(section.tempId), () => deleteSection(sectionIndex))}
+            />
+            {group.Fields.map((field) => (
+              <View key={field.tempId} style={styles.row}>
+                <CustomFieldItem
+                  field={field}
+                  value={(fieldValues[field.tempId] as string) || ''}
+                  error={fieldErrorMessage(fieldErrors, field.tempId, fieldValues[field.tempId])}
+                  onValueChange={(value) => onFieldValueChange(field.tempId, value)}
+                  menu={renderMenu(customFields.indexOf(field), () => openEdit(field.tempId), () => onFieldDelete(field.tempId), true)}
+                />
+              </View>
+            ))}
+          </View>
+        );
+      })}
 
       <CustomFieldModal
         isOpen={isEditOpen && editingField !== undefined}
@@ -424,10 +412,24 @@ export const DraggableCustomFieldsList: React.FC<DraggableCustomFieldsListProps>
 };
 
 const styles = StyleSheet.create({
-  container: {
+  card: {
+    borderRadius: 8,
     marginBottom: 24,
+    padding: 16,
+  },
+  compactButton: {
+    marginVertical: -6,
   },
   labelContainer: {
     marginBottom: 4,
+  },
+  menuButton: {
+    alignItems: 'center',
+    height: 32,
+    justifyContent: 'center',
+    width: 32,
+  },
+  row: {
+    marginTop: 12,
   },
 });
