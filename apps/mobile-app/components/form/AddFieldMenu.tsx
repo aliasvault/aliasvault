@@ -1,14 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  View,
-  StyleSheet,
-  Modal,
-  ScrollView,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { UiIconName } from '@aliasvault/models/icons';
 import type { SystemFieldDefinition } from '@aliasvault/models/vault';
@@ -16,10 +9,18 @@ import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
 import { UiIcon } from '@/components/ui/UiIcon';
+
+const isIos = Platform.OS === 'ios';
+
+/** Time an iOS sheet takes to slide away; a picked action that opens a modal of its own (2FA, custom field) waits for it. */
+const IOS_SHEET_DISMISS_DELAY_MS = 400;
+
+/** Left edge of the option text, where the separators start. */
+const TEXT_INSET = 16 + 22 + 16;
 
 /**
  * Configuration for an optional section (not field-based).
@@ -106,9 +107,7 @@ const getSectionIcon = (key: string): UiIconName => {
 };
 
 /**
- * A dropdown menu for adding optional fields and sections to an item.
- * Dynamically determines which options to show based on system field registry
- * and current field visibility.
+ * The "Add Field" button and its task sheet of the optional fields and sections that can still be added to the item.
  */
 export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   optionalSystemFields,
@@ -119,6 +118,32 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   const { t } = useTranslation();
   const colors = useColors();
   const [isOpen, setIsOpen] = useState(false);
+  const pickedActionRef = useRef<(() => void) | null>(null);
+
+  /**
+   * Close the sheet and keep the picked action until it is gone.
+   */
+  const pick = useCallback((action: () => void): void => {
+    pickedActionRef.current = action;
+    setIsOpen(false);
+  }, []);
+
+  /**
+   * Run the picked action once the sheet closed: some open a modal of their own, which iOS cannot present while the sheet still
+   * slides away.
+   */
+  const runPickedAction = useCallback((): void => {
+    const action = pickedActionRef.current;
+    pickedActionRef.current = null;
+    if (!action) {
+      return;
+    }
+    if (isIos) {
+      setTimeout(action, IOS_SHEET_DISMISS_DELAY_MS);
+    } else {
+      action();
+    }
+  }, []);
 
   const styles = StyleSheet.create({
     addButton: {
@@ -137,53 +162,33 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       fontWeight: '600',
       marginLeft: 8,
     },
-    menuContainer: {
-      backgroundColor: colors.modalSurface,
-      borderColor: colors.accentBorder,
-      borderRadius: 12,
-      borderWidth: 1,
-      maxHeight: '80%',
+    group: {
+      backgroundColor: taskSheetRaisedColor(colors, 'fit'),
+      borderRadius: isIos ? 12 : 16,
       overflow: 'hidden',
     },
-    menuOption: {
+    row: {
       alignItems: 'center',
-      borderBottomColor: colors.accentBorder,
-      borderBottomWidth: 1,
       flexDirection: 'row',
+      gap: 16,
+      minHeight: 52,
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 10,
     },
-    menuOptionIcon: {
-      marginRight: 12,
+    rowPressed: {
+      backgroundColor: colors.accentBorder,
     },
-    menuOptionText: {
+    rowText: {
       color: colors.text,
-      fontSize: 16,
-      fontWeight: '500',
-    },
-    modalOverlay: {
       flex: 1,
-      justifyContent: 'flex-end',
-      paddingBottom: 40,
-      paddingHorizontal: 20,
+      fontSize: 16,
+    },
+    separator: {
+      backgroundColor: colors.accentBorder,
+      height: StyleSheet.hairlineWidth,
+      marginLeft: TEXT_INSET,
     },
   });
-
-  /**
-   * Handle adding a system field and closing menu.
-   */
-  const handleAddSystemField = useCallback((fieldKey: string): void => {
-    callbacks.onAddSystemField(fieldKey);
-    setIsOpen(false);
-  }, [callbacks]);
-
-  /**
-   * Handle adding an optional section and closing menu.
-   */
-  const handleAddSection = useCallback((onAdd: () => void): void => {
-    onAdd();
-    setIsOpen(false);
-  }, []);
 
   /**
    * Build menu options based on optional system fields and sections.
@@ -198,7 +203,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
           key: field.FieldKey,
           label: t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
           icon: getFieldIcon(field.Category),
-          action: (): void => handleAddSystemField(field.FieldKey),
+          action: (): void => pick(() => callbacks.onAddSystemField(field.FieldKey)),
         });
       }
     });
@@ -210,13 +215,13 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
           key: section.key,
           label: t(`common.${section.key === '2fa' ? 'twoFactorAuthentication' : section.key}`),
           icon: getSectionIcon(section.key),
-          action: (): void => handleAddSection(section.onAdd),
+          action: (): void => pick(section.onAdd),
         });
       }
     });
 
     return options;
-  }, [optionalSystemFields, visibleFieldKeys, optionalSections, t, handleAddSystemField, handleAddSection]);
+  }, [optionalSystemFields, visibleFieldKeys, optionalSections, t, callbacks, pick]);
 
   // Nothing left to add: no "Add Field" button at all, rather than one that opens an empty menu.
   if (menuOptions.length === 0) {
@@ -235,39 +240,19 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
         </ThemedText>
       </RobustPressable>
 
-      {/* Main Menu Modal - Action sheet style, slides from bottom */}
-      <Modal
-        visible={isOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsOpen(false)}
-      >
-        <ModalBackdrop />
-        <TouchableWithoutFeedback onPress={() => setIsOpen(false)}>
-          <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback>
-              <View style={styles.menuContainer}>
-                <ScrollView bounces={false}>
-                  {menuOptions.map((option, index) => (
-                    <TouchableOpacity
-                      key={option.key}
-                      style={[
-                        styles.menuOption,
-                        index === menuOptions.length - 1 && { borderBottomWidth: 0 },
-                      ]}
-                      onPress={option.action}
-                      activeOpacity={0.7}
-                    >
-                      <UiIcon name={option.icon} size={20} color={colors.textMuted} style={styles.menuOptionIcon} />
-                      <ThemedText style={styles.menuOptionText}>{option.label}</ThemedText>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+      <TaskSheet isOpen={isOpen} onClose={() => setIsOpen(false)} onDismiss={runPickedAction} title={t('itemTypes.addField')} size="fit" scrollable testID="add-field-sheet">
+        <View style={styles.group}>
+          {menuOptions.map((option, index) => (
+            <React.Fragment key={option.key}>
+              {index > 0 && <View style={styles.separator} />}
+              <Pressable style={({ pressed }) => [styles.row, isIos && pressed && styles.rowPressed]} android_ripple={{ color: colors.accentBorder }} onPress={option.action} accessibilityRole="button" testID={`add-field-${option.key}`}>
+                <UiIcon name={option.icon} size={22} color={colors.textMuted} />
+                <ThemedText style={styles.rowText}>{option.label}</ThemedText>
+              </Pressable>
+            </React.Fragment>
+          ))}
+        </View>
+      </TaskSheet>
     </>
   );
 };
