@@ -13,9 +13,9 @@
 "face_id" = "Face ID";
 "touch_id" = "Touch ID";
 "vault_syncing" = "Sincronizando cofre";
-"creating_passkey" = "Criando passkey";
+"creating_passkey" = "Criando chave de acesso";
 "connection_error_title" = "Erro de Conexão";
-"connection_error_message" = "Nenhuma conexão com oservidor pôde ser feita. Por favor, confira sua conexão com a internet e tente criar a passkey novamente.";
+"connection_error_message" = "Não foi possível conectar ao servidor. Verifique sua conexão com a internet e tente criar a chave de acesso novamente.";
 "checking_connection" = "Verificando conexão";
 "session_expired_title" = "Sessão Expirada";
 "session_expired_message" = "Sua sessão expirou. Por favor, faça login novamente.";
