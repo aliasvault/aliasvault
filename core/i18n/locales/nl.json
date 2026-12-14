@@ -1311,7 +1311,7 @@
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
       "exportTitle": "Exporteren naar een andere app",
-      "importInstructionsIos": "Open de app waaruit je wilt importeren, bijvoorbeeld Apple Passwords of Bitwarden, kies vervolgens \"Exporteer Data naar een andere App\" en selecteer AliasVault. AliasVault opent zich vervolgens zodat je de items kunt bekijken voordat ze worden opgeslagen.",
+      "importInstructionsIos": "Open de app van waaruit u wilt importeren, bijv. Apple Passwords of Bitwarden, kies \"Gegevens exporteren naar een andere App\" en selecteer AliasVault. Hierop wordt AliasVault geopend en kunt u de items controleren en opslaan.",
       "importTitle": "Importeren uit een andere app",
       "summaryCustomFields": "{{count}} item(s) van een type dat AliasVault niet heeft, zijn opgeslagen als aangepaste velden.",
       "summaryUnsupported": "{{count}} referentie(s) die niet in AliasVault kunnen worden opgeslagen, zijn overgeslagen."
