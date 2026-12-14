@@ -234,7 +234,7 @@
     "customFields": "Extra velden",
     "datePlaceholder": "jjjj-mm-dd",
     "delete": "Verwijderen",
-    "deleteAll": "Delete all",
+    "deleteAll": "Alles verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
     "disabled": "Uitgeschakeld",
     "dismiss": "Sluiten",
@@ -304,8 +304,8 @@
     "logout": "Uitloggen",
     "more": "Meer",
     "moreOptions": "Meer opties",
-    "moveDown": "Move Down",
-    "moveUp": "Move Up",
+    "moveDown": "Omlaag verplaatsen",
+    "moveUp": "Omhoog verplaatsen",
     "never": "Nooit",
     "next": "Volgende",
     "no": "Nee",
@@ -436,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "{{count}} e-mails verwijderen?",
       "claimDoesNotExistError": "Er is een fout opgetreden bij het laden van de e-mails. Probeer een credential te bewerken en op te slaan om de database te synchroniseren, en probeer het vervolgens opnieuw.",
       "noEmailClaimsMessage": "Je gebruikt (nog) geen privé e-mailadressen. Maak een nieuwe alias aan en gebruik een privé e-mailadres dat ondersteund wordt door AliasVault. Alle e-mails ontvangen op deze privé e-mailadressen zullen hier verschijnen.",
-      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
+      "noPrivateEmailsReceivedMessage": "Er zijn nog geen e-mails ontvangen. Deze pagina toont alleen e-mails die naar uw privé e-mailadressen worden verzonden. E-mails verzonden naar een openbaar tijdelijk e-mailadres worden weergegeven op het item dat het adres gebruikt.",
       "pageDescription": "Je kunt alle e-mails ontvangen op je privé e-mailadressen hieronder bekijken."
     },
     "item": "Item",
@@ -683,7 +683,7 @@
       "passkeyHelpText": "Passkeys worden gemaakt via de browserextensie of mobiele apps wanneer er door een website om wordt gevraagd. Ze kunnen niet handmatig worden bewerkt of aangemaakt via de web-app. Om deze passkey te verwijderen kun je deze verwijderen uit dit item. Om een nieuwe passkey maken of te vervangen, bezoek de website in kwestie en volg de instructies.",
       "passkeyWillBeDeleted": "Deze passkey zal worden verwijderd wanneer je dit item opslaat.",
       "removeField": "Verwijder veld",
-      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
+      "saveWithoutLoginNotSuggested": "Dit item heeft geen gebruikersnaam, e-mail of wachtwoord, dus het zal niet worden weergegeven in automatische invulsuggesties. Toch opslaan?",
       "savingVaultMessage": "Vault opslaan...",
       "typeChangeRemovesFields": "Het wijzigen van het type item verwijdert het volgende van dit item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Velden worden verwijderd"
@@ -845,7 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Bankieren",
-        "default": "Default",
+        "default": "Standaard",
         "dev": "Ontwikkeling",
         "game": "Spellen",
         "health": "Gezondheid",
@@ -920,7 +920,7 @@
       "confirmDeleteMessage": "Dit item zal permanent worden verwijderd en kan niet worden hersteld.",
       "confirmDeleteTitle": "Permanent verwijderen?",
       "confirmEmptyAllMessage": "Alle {{count}} items zullen permanent worden verwijderd en kunnen niet worden hersteld.",
-      "confirmEmptyAllTitle": "Delete all items?",
+      "confirmEmptyAllTitle": "Alle items verwijderen?",
       "daysRemaining_one": "{{count}} dag resterend",
       "daysRemaining_other": "{{count}} dagen resterend",
       "deletePermanently": "Permanent verwijderen",
@@ -995,7 +995,7 @@
       "confirmDeleteMessage": "Deze actie kan niet ongedaan worden gemaakt. Het item zal permanent uit je kluis worden verwijderd.",
       "confirmDeleteTitle": "Item definitief verwijderen?",
       "confirmEmptyAllMessage": "Dit zal {{count}} item(s) permanent verwijderen. Deze actie kan niet ongedaan worden gemaakt.",
-      "confirmEmptyAllTitle": "Delete all items?",
+      "confirmEmptyAllTitle": "Alle items verwijderen?",
       "daysRemaining": "Permanent verwijderd in {{days}} dagen",
       "deleteFailed": "Verwijderen van item is mislukt.",
       "description": "Deze items zullen na 30 dagen permanent verwijderd worden. Je kunt ze herstellen of ze direct verwijderen.",
@@ -1311,7 +1311,7 @@
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
       "exportTitle": "Exporteren naar een andere app",
-      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open de app waaruit je wilt importeren, bijvoorbeeld Apple Passwords of Bitwarden, kies vervolgens \"Exporteer Data naar een andere App\" en selecteer AliasVault. AliasVault opent zich vervolgens zodat je de items kunt bekijken voordat ze worden opgeslagen.",
       "importTitle": "Importeren uit een andere app",
       "summaryCustomFields": "{{count}} item(s) van een type dat AliasVault niet heeft, zijn opgeslagen als aangepaste velden.",
       "summaryUnsupported": "{{count}} referentie(s) die niet in AliasVault kunnen worden opgeslagen, zijn overgeslagen."
