@@ -39,7 +39,7 @@
     <item name="colorOnError">@android:color/white</item>
     <item name="colorErrorContainer">@color/av_toast_error_background</item>
     <item name="colorOnErrorContainer">@color/av_text</item>
-    <item name="android:textColorPrimary">@color/av_text</item>
+    <item name="android:textColorPrimary">@color/text_primary</item>
     <item name="android:textColorSecondary">@color/av_text_muted</item>
     <item name="android:textColorHint">@color/av_placeholder</item>
     <item name="android:textColorHighlight">@color/av_primary_ripple</item>
@@ -68,6 +68,7 @@
   </style>
   <style name="PopupMenuText" parent="@android:style/TextAppearance.DeviceDefault.Widget.PopupMenu.Large">
     <item name="android:textSize">13sp</item>
+    <item name="android:textColor">@color/text_primary</item>
   </style>
   <style name="ResetEditText" parent="@android:style/Widget.EditText">
     <item name="android:padding">0dp</item>

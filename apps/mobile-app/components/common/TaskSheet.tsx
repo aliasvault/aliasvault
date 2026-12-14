@@ -169,6 +169,20 @@ export function taskSheetRaisedColor(colors: ThemeColors, size: TaskSheetSize = 
   return hasPageHeaderFor(size) ? colors.accentBackground : colors.modalSurfaceRaised;
 }
 
+type TaskSheetSectionProps = {
+  children: React.ReactNode;
+  /** The size of the sheet it is in; defaults to full. */
+  size?: TaskSheetSize;
+};
+
+/**
+ * A card in a task sheet around input fields, as on the item form: inputs have the app background, which the sheet itself can have.
+ */
+export function TaskSheetSection({ children, size = 'full' }: TaskSheetSectionProps): React.ReactNode {
+  const colors = useColors();
+  return <View style={[styles.section, { backgroundColor: taskSheetRaisedColor(colors, size) }]}>{children}</View>;
+}
+
 /**
  * Screen options for the task-sheet route, the one registration each stack needs: `<Stack.Screen name="task-sheet" options={...} />`.
  */
@@ -398,6 +412,10 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 32,
+  },
+  section: {
+    borderRadius: Platform.OS === 'ios' ? 12 : 16,
+    padding: 16,
   },
   sheetHeader: {
     alignItems: 'center',

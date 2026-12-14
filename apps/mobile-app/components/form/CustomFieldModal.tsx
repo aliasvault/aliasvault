@@ -9,10 +9,66 @@ import type { FieldType } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, TaskSheetSection } from '@/components/common/TaskSheet';
 import { FormField } from '@/components/form/FormField';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
+
+type FieldTypeSelectProps = {
+  value: FieldType;
+  onChange: (fieldType: FieldType) => void;
+};
+
+/**
+ * The field type dropdown, styled like the form fields: a native menu with a checkmark on the current type.
+ */
+const FieldTypeSelect: React.FC<FieldTypeSelectProps> = ({ value, onChange }) => {
+  const { t } = useTranslation();
+  const colors = useColors();
+
+  const styles = StyleSheet.create({
+    container: {
+      marginTop: 12,
+    },
+    icon: {
+      marginRight: 10,
+    },
+    label: {
+      color: colors.textMuted,
+      fontSize: 12,
+      marginBottom: 4,
+    },
+    select: {
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      borderColor: colors.accentBorder,
+      borderRadius: 6,
+      borderWidth: 1,
+      flexDirection: 'row',
+    },
+    text: {
+      color: colors.text,
+      flex: 1,
+      fontSize: 16,
+      padding: 10,
+    },
+  });
+
+  return (
+    <View style={styles.container}>
+      <ThemedText style={styles.label}>{t('itemTypes.fieldType')}</ThemedText>
+      <MenuView
+        actions={CUSTOM_FIELD_TYPES.map(type => ({ id: type, title: t(fieldTypeLabelKey(type)), state: type === value ? 'on' : 'off' }))}
+        onPressAction={({ nativeEvent }) => onChange(nativeEvent.event as FieldType)}
+      >
+        <View style={styles.select} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.fieldType')} accessibilityValue={{ text: t(fieldTypeLabelKey(value)) }} testID="custom-field-type-select">
+          <ThemedText style={styles.text} numberOfLines={1}>{t(fieldTypeLabelKey(value))}</ThemedText>
+          <UiIcon name="chevron-down" size={16} color={colors.textMuted} style={styles.icon} />
+        </View>
+      </MenuView>
+    </View>
+  );
+};
 
 type CustomFieldModalProps = {
   isOpen: boolean;
@@ -33,7 +89,6 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   onSubmit,
 }) => {
   const { t } = useTranslation();
-  const colors = useColors();
   const isEditMode = initialValues !== undefined;
   const isSection = initialValues?.fieldType === FieldTypes.Section;
   const [label, setLabel] = useState('');
@@ -61,34 +116,6 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
     onClose();
   }, [label, fieldType, onSubmit, onClose]);
 
-  const styles = StyleSheet.create({
-    select: {
-      alignItems: 'center',
-      backgroundColor: colors.background,
-      borderColor: colors.accentBorder,
-      borderRadius: 6,
-      borderWidth: 1,
-      flexDirection: 'row',
-    },
-    selectGroup: {
-      marginTop: 12,
-    },
-    selectIcon: {
-      marginRight: 10,
-    },
-    selectLabel: {
-      color: colors.textMuted,
-      fontSize: 12,
-      marginBottom: 4,
-    },
-    selectText: {
-      color: colors.text,
-      flex: 1,
-      fontSize: 16,
-      padding: 10,
-    },
-  });
-
   return (
     <TaskSheet
       isOpen={isOpen}
@@ -98,33 +125,22 @@ export const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
       scrollable
       testID="custom-field-sheet"
     >
-      <FormField
-        label={t(isSection ? 'itemTypes.sectionName' : 'itemTypes.fieldLabel')}
-        value={label}
-        onChangeText={setLabel}
-        onSubmitEditing={handleSubmit}
-        placeholder={isSection ? undefined : t('itemTypes.enterFieldName')}
-        returnKeyType="done"
-        autoFocus
-        // A new section's name is selected, so typing replaces the default name.
-        selectTextOnFocus={isSection}
-        testID="custom-field-label-input"
-      />
+      <TaskSheetSection>
+        <FormField
+          label={t(isSection ? 'itemTypes.sectionName' : 'itemTypes.fieldLabel')}
+          value={label}
+          onChangeText={setLabel}
+          onSubmitEditing={handleSubmit}
+          placeholder={isSection ? undefined : t('itemTypes.enterFieldName')}
+          returnKeyType="done"
+          autoCapitalize="words"
+          autoFocus
+          selectTextOnFocus={isSection}
+          testID="custom-field-label-input"
+        />
 
-      {!isSection && (
-        <View style={styles.selectGroup}>
-          <ThemedText style={styles.selectLabel}>{t('itemTypes.fieldType')}</ThemedText>
-          <MenuView
-            actions={CUSTOM_FIELD_TYPES.map(type => ({ id: type, title: t(fieldTypeLabelKey(type)), state: type === fieldType ? 'on' : 'off' }))}
-            onPressAction={({ nativeEvent }) => setFieldType(nativeEvent.event as FieldType)}
-          >
-            <View style={styles.select} accessible accessibilityRole="button" accessibilityLabel={t('itemTypes.fieldType')} accessibilityValue={{ text: t(fieldTypeLabelKey(fieldType)) }} testID="custom-field-type-select">
-              <ThemedText style={styles.selectText} numberOfLines={1}>{t(fieldTypeLabelKey(fieldType))}</ThemedText>
-              <UiIcon name="chevron-down" size={16} color={colors.textMuted} style={styles.selectIcon} />
-            </View>
-          </MenuView>
-        </View>
-      )}
+        {!isSection && <FieldTypeSelect value={fieldType} onChange={setFieldType} />}
+      </TaskSheetSection>
     </TaskSheet>
   );
 };

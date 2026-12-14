@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, TaskSheetSection } from '@/components/common/TaskSheet';
 import { FolderIcon } from '@/components/folders/FolderIcon';
 import { FormField } from '@/components/form/FormField';
 
@@ -93,20 +93,22 @@ export const FolderModal: React.FC<IFolderModalProps> = ({
       <View style={styles.icon}>
         <FolderIcon isShared={isShared} size={72} color={colors.tint} />
       </View>
-      <FormField
-        label={t('items.folders.folderName')}
-        value={folderName}
-        onChangeText={setFolderName}
-        placeholder={t('items.folders.folderNamePlaceholder')}
-        maxLength={maxLength}
-        autoFocus
-        autoCapitalize="sentences"
-        returnKeyType="done"
-        onSubmitEditing={() => void handleSubmit()}
-        editable={!isSubmitting}
-        error={error ?? undefined}
-        testID="folder-name-input"
-      />
+      <TaskSheetSection>
+        <FormField
+          label={t('items.folders.folderName')}
+          value={folderName}
+          onChangeText={setFolderName}
+          placeholder={t('items.folders.folderNamePlaceholder')}
+          maxLength={maxLength}
+          autoFocus
+          autoCapitalize="sentences"
+          returnKeyType="done"
+          onSubmitEditing={() => void handleSubmit()}
+          editable={!isSubmitting}
+          error={error ?? undefined}
+          testID="folder-name-input"
+        />
+      </TaskSheetSection>
     </TaskSheet>
   );
 };
