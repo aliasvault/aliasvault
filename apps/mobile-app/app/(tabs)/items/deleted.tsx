@@ -1,10 +1,12 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { TRASH_RETENTION_DEFAULT_DAYS } from '@aliasvault/models/vault';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Stack, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -48,6 +50,7 @@ const getDaysRemaining = (deletedAt: string, retentionDays: number = TRASH_RETEN
 export default function RecentlyDeletedScreen(): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
+  const navigation = useNavigation();
   const headerInset = useHeaderInset();
   const dbContext = useDb();
   const { executeVaultMutation } = useVaultMutate();
@@ -152,29 +155,30 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
     setSelectedItem(null);
   }, []);
 
+  const canEmptyAll = !isLoadingItems && items.length > 0;
+
+  // Empty all button in the header on Android; iOS uses a native bar button item (the toolbar below).
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      return;
+    }
+    navigation.setOptions({
+      /**
+       * Empty all button, while there are items to delete.
+       */
+      headerRight: (): React.ReactNode => (canEmptyAll ? (
+        <TouchableOpacity style={{ padding: 8, marginRight: 8 }} onPress={() => setShowConfirmEmptyAll(true)} accessibilityRole="button" accessibilityLabel={t('common.deleteAll')}>
+          <MaterialIcons name="delete-sweep" size={24} color={colors.destructive} />
+        </TouchableOpacity>
+      ) : null),
+    });
+  }, [navigation, canEmptyAll, colors.destructive, t]);
+
   const styles = StyleSheet.create({
     headerText: {
       color: colors.textMuted,
       fontSize: 13,
       marginBottom: 16,
-    },
-    headerRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 8,
-    },
-    itemCount: {
-      color: colors.textMuted,
-      fontSize: 13,
-    },
-    emptyAllButton: {
-      paddingVertical: 4,
-    },
-    emptyAllButtonText: {
-      color: colors.destructive,
-      fontSize: 14,
-      fontWeight: '500',
     },
     emptyContainer: {
       alignItems: 'center',
@@ -312,6 +316,11 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
 
   return (
     <ThemedContainer>
+      {Platform.OS === 'ios' && canEmptyAll && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Button icon="trash" tintColor={colors.destructive} onPress={() => setShowConfirmEmptyAll(true)}>{t('common.deleteAll')}</Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      )}
 
       {isLoadingItems ? (
         <View style={styles.loadingContainer}>
@@ -321,19 +330,6 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
         <ThemedScrollView>
           {items.length > 0 ? (
             <>
-              <View style={styles.headerRow}>
-                <ThemedText style={styles.itemCount}>
-                  {items.length} {items.length === 1 ? 'item' : 'items'}
-                </ThemedText>
-                <TouchableOpacity
-                  style={styles.emptyAllButton}
-                  onPress={() => setShowConfirmEmptyAll(true)}
-                >
-                  <Text style={styles.emptyAllButtonText}>
-                    {t('items.recentlyDeleted.emptyAll')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
               <ThemedText style={styles.headerText}>
                 {t('items.recentlyDeleted.description', { days: TRASH_RETENTION_DEFAULT_DAYS })}
               </ThemedText>
@@ -371,7 +367,7 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
         message={t('items.recentlyDeleted.confirmEmptyAllMessage', { count: items.length })}
         buttons={[
           { text: t('common.cancel'), style: 'cancel' },
-          { text: t('items.recentlyDeleted.emptyAll'), style: 'destructive', onPress: handleEmptyAll },
+          { text: t('common.deleteAll'), style: 'destructive', onPress: handleEmptyAll },
         ]}
         onClose={() => setShowConfirmEmptyAll(false)}
       />

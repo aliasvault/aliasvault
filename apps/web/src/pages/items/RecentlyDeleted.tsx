@@ -178,7 +178,7 @@ const RecentlyDeleted: React.FC = () => {
         )}
         customActions={items.length > 0 && (
           <button type="button" onClick={() => setShowEmptyAllModal(true)} className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300">
-            {t('items.trash.emptyAll')}
+            {t('common.deleteAll')}
           </button>
         )}
       />
@@ -244,7 +244,7 @@ const RecentlyDeleted: React.FC = () => {
         title={t('items.trash.confirmEmptyAllTitle')}
         icon={<DeleteIcon />}
         iconBackgroundClass="bg-red-100 dark:bg-red-900/30"
-        confirmText={t('items.trash.emptyAll')}
+        confirmText={t('common.deleteAll')}
         cancelText={t('common.cancel')}
         confirmVariant="danger"
         isLoading={isBusy}

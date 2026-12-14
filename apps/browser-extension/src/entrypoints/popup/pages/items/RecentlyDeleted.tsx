@@ -167,7 +167,7 @@ const RecentlyDeleted: React.FC = () => {
             onClick={() => setShowConfirmEmptyAll(true)}
             className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
           >
-            {t('items.recentlyDeleted.emptyAll')}
+            {t('common.deleteAll')}
           </button>
         )}
       </div>
@@ -233,7 +233,7 @@ const RecentlyDeleted: React.FC = () => {
         onConfirm={handleEmptyAll}
         title={t('items.recentlyDeleted.confirmEmptyAllTitle')}
         message={t('items.recentlyDeleted.confirmEmptyAllMessage', { count: items.length })}
-        confirmText={t('items.recentlyDeleted.emptyAll')}
+        confirmText={t('common.deleteAll')}
       />
     </div>
   );
