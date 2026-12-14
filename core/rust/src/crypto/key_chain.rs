@@ -1,6 +1,7 @@
 //! The account key hierarchy: the KEK encrypts the Account Key, which encrypts the Vault Encryption Key, the account
-//! private key and the account signing private key. The KEK and SRP password hash are each HKDF-derived from the unlock
-//! key using separate labels.
+//! private key and the account signing private key. The unlock key is the 32-byte secret an unlock method provides: e.g.
+//! the master password's Argon2id output, a passkey's PRF output or any other future unlock method. The KEK is HKDF-derived 
+//! from it.
 
 use hkdf::Hkdf;
 use serde::{Deserialize, Serialize};
@@ -99,13 +100,13 @@ pub fn derive_kek_base64(unlock_key_base64: &str) -> VaultResult<Zeroizing<Strin
 }
 
 /// Encrypt the Account Key with the KEK derived from an unlock key.
-pub fn encrypt_account_key(account_key_base64: &str, unlock_key_base64: &str) -> VaultResult<String> {
+pub fn encrypt_account_key_with_unlock_key(account_key_base64: &str, unlock_key_base64: &str) -> VaultResult<String> {
     encrypt_key(account_key_base64, &derive_kek_base64(unlock_key_base64)?, aad::ACCOUNT_KEY)
 }
 
 /// Decrypt the Account Key with the KEK derived from an unlock key. Fails when the unlock key is not the one it was
-/// encrypted for (wrong password).
-pub fn decrypt_account_key(encrypted_account_key: &str, unlock_key_base64: &str) -> VaultResult<Zeroizing<String>> {
+/// encrypted for (wrong password or another passkey).
+pub fn decrypt_account_key_with_unlock_key(encrypted_account_key: &str, unlock_key_base64: &str) -> VaultResult<Zeroizing<String>> {
     decrypt_key(encrypted_account_key, &derive_kek_base64(unlock_key_base64)?, aad::ACCOUNT_KEY)
 }
 
@@ -166,10 +167,9 @@ pub struct OpenedKeyChain {
     pub account_private_key: Option<Zeroizing<String>>,
 }
 
-/// Open a key chain with the unlock key (the password's Argon2id output): the KEK derived from it decrypts the Account
-/// Key, which decrypts the VEK.
+/// Open a key chain with an unlock key: the KEK derived from it decrypts the Account Key, which decrypts the VEK.
 pub fn open_key_chain_with_unlock_key(unlock_key_base64: &str, encrypted_account_key: &str, encrypted_vek: &str, encrypted_account_private_key: Option<&str>) -> Result<OpenedKeyChain, KeyChainError> {
-    let account_key = decrypt_account_key(encrypted_account_key, unlock_key_base64).map_err(|_| KeyChainError::UnlockKeyRejected)?;
+    let account_key = decrypt_account_key_with_unlock_key(encrypted_account_key, unlock_key_base64).map_err(|_| KeyChainError::UnlockKeyRejected)?;
     let vault_encryption_key = decrypt_key(encrypted_vek, &account_key, aad::PERSONAL_VEK).map_err(|e| KeyChainError::KeyChainUnreadable(e.to_string()))?;
     let account_private_key = open_optional_account_private_key(encrypted_account_private_key, &account_key);
     Ok(OpenedKeyChain { vault_encryption_key, account_key, account_private_key })
@@ -197,7 +197,7 @@ pub fn create_account_key_hierarchy(unlock_key_base64: &str) -> VaultResult<Acco
     let account_public_key_message = signing::account_public_key_message(&key_pair.public_key);
 
     let account_keys = AccountKeyBlobs {
-        encrypted_account_key: encrypt_account_key(&account_key, unlock_key_base64)?,
+        encrypted_account_key: encrypt_account_key_with_unlock_key(&account_key, unlock_key_base64)?,
         encrypted_account_key_algorithm: account_key_encryption_algorithm(),
         encrypted_vek: encrypt_key(&vault_encryption_key, &account_key, aad::PERSONAL_VEK)?,
         account_public_key: key_pair.public_key.clone(),
@@ -222,7 +222,7 @@ pub struct ReencryptedAccountKey {
 
 /// Re-encrypt the Account Key under the KEK of a new unlock key (password change).
 pub fn reencrypt_account_key(encrypted_account_key: &str, old_unlock_key_base64: &str, new_unlock_key_base64: &str) -> Result<ReencryptedAccountKey, KeyChainError> {
-    let account_key = decrypt_account_key(encrypted_account_key, old_unlock_key_base64).map_err(|_| KeyChainError::UnlockKeyRejected)?;
-    let new_encrypted_account_key = encrypt_account_key(&account_key, new_unlock_key_base64).map_err(|e| KeyChainError::KeyChainUnreadable(e.to_string()))?;
+    let account_key = decrypt_account_key_with_unlock_key(encrypted_account_key, old_unlock_key_base64).map_err(|_| KeyChainError::UnlockKeyRejected)?;
+    let new_encrypted_account_key = encrypt_account_key_with_unlock_key(&account_key, new_unlock_key_base64).map_err(|e| KeyChainError::KeyChainUnreadable(e.to_string()))?;
     Ok(ReencryptedAccountKey { account_key: account_key.to_string(), new_encrypted_account_key })
 }

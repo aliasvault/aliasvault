@@ -378,7 +378,7 @@ async fn build_and_post(ctx: &mut Ctx, params: &KeyRotationParams, personal_mani
 /// server applies it, the old password no longer reaches any key, so a broken chain could not be recovered.
 fn ensure_key_chain_opens(params: &KeyRotationParams, rotated: &crypto::AccountKeyHierarchy, new_vek: &SecretString) -> SyncResult<()> {
     let blobs = &rotated.account_keys;
-    let account_key = crypto::decrypt_account_key(&blobs.encrypted_account_key, params.new_unlock_key.expose_secret()).ok().filter(|key| **key == rotated.account_key);
+    let account_key = crypto::decrypt_account_key_with_unlock_key(&blobs.encrypted_account_key, params.new_unlock_key.expose_secret()).ok().filter(|key| **key == rotated.account_key);
     ensure_opens(account_key.is_some(), "the new Account Key")?;
     let vek_opens = crypto::decrypt_key(&blobs.encrypted_vek, &rotated.account_key, crypto::aad::PERSONAL_VEK).is_ok_and(|key| *key == new_vek.expose_secret());
     ensure_opens(vek_opens, "the new vault key")?;

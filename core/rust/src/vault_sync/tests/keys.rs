@@ -34,7 +34,7 @@ fn resolve_vault_key_opens_the_chain_from_the_server() {
     assert!(host.store_calls.is_empty(), "resolving a key never touches the stored vault");
 
     // The operation takes the unlock key only: the Account Key itself is refused, never tried as a fallback.
-    let account_key = crypto::decrypt_account_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = crypto::decrypt_account_key_with_unlock_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
     let mut host = TestHost::new(&account_key);
     host.serve(&server);
     let result = host.run("resolveVaultKey");

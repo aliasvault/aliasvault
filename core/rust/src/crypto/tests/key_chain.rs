@@ -74,7 +74,7 @@ fn each_open_refuses_the_other_kind_of_key() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
     let blobs = &hierarchy.account_keys;
-    let account_key = decrypt_account_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
 
     assert_eq!(open_key_chain_with_account_key(&unlock_key, &blobs.encrypted_vek, None).err(), Some(KeyChainError::AccountKeyRejected));
     assert_eq!(open_key_chain_with_unlock_key(&account_key, &blobs.encrypted_account_key, &blobs.encrypted_vek, None).err(), Some(KeyChainError::UnlockKeyRejected));
@@ -92,7 +92,7 @@ fn chain_rejects_a_wrong_key() {
 fn chain_with_a_foreign_vek_is_unreadable_under_the_unlock_key() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
-    let account_key = decrypt_account_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
     let foreign_vek = encrypt_key(&generate_key(), &generate_key(), aad::PERSONAL_VEK).unwrap();
 
     // The Account Key opened, so the unlock key was right: a damaged chain, never a wrong password.
@@ -106,7 +106,7 @@ fn a_private_key_that_does_not_open_leaves_grants_closed_but_opens_the_vault() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
     let blobs = &hierarchy.account_keys;
-    let account_key = decrypt_account_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
 
     let opened = open_key_chain_with_account_key(&account_key, &blobs.encrypted_vek, Some(&blobs.encrypted_vek)).unwrap();
     assert_eq!(*opened.vault_encryption_key, hierarchy.vault_encryption_key);
@@ -119,7 +119,7 @@ fn hierarchy_carries_a_signing_key_that_signed_the_account_public_key() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
     let blobs = &hierarchy.account_keys;
-    let account_key = decrypt_account_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
 
     let signing_private_key = open_account_signing_private_key(&blobs.encrypted_signing_private_key, &account_key).unwrap();
     assert_eq!(*signing_private_key, hierarchy.signing_private_key);
@@ -164,7 +164,7 @@ fn chain_ciphertexts_do_not_open_in_each_others_slot() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
     let blobs = &hierarchy.account_keys;
-    let account_key = decrypt_account_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&blobs.encrypted_account_key, &unlock_key).unwrap();
 
     // The encrypted Account Key served as the encrypted VEK: refused, not read as the VEK.
     assert!(matches!(open_key_chain_with_unlock_key(&unlock_key, &blobs.encrypted_account_key, &blobs.encrypted_account_key, None), Err(KeyChainError::KeyChainUnreadable(_))));
@@ -178,7 +178,7 @@ fn chain_ciphertexts_do_not_open_in_each_others_slot() {
 fn an_account_key_encrypted_under_any_other_label_is_refused() {
     let unlock_key = generate_key();
     let hierarchy = create_account_key_hierarchy(&unlock_key).unwrap();
-    let account_key = decrypt_account_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
+    let account_key = decrypt_account_key_with_unlock_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
     let kek = derive_kek_base64(&unlock_key).unwrap();
     for label in [aad::PERSONAL_VEK, aad::ACCOUNT_PRIVATE_KEY, aad::ACCOUNT_SIGNING_PRIVATE_KEY, aad::MOBILE_LOGIN_ACCOUNT_KEY, aad::MOBILE_LOGIN_PAYLOAD_KEY, b""] {
         let foreign = encrypt_key(&account_key, &kek, label).unwrap();
