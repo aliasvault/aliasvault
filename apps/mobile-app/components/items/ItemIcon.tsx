@@ -102,14 +102,13 @@ export function ItemIcon({ item, style }: ItemIconProps) : React.ReactNode {
 
   // A built-in icon carries no bytes: every platform draws it from the shared catalog.
   if (item.LogoInfo?.Kind === LogoKinds.Builtin) {
-    const BuiltinIcon = getBuiltinLogoComponent(item.LogoInfo.Source);
-    if (BuiltinIcon) {
-      return (
-        <View style={[styles.iconContainer, style]}>
-          <BuiltinIcon width={width} height={height} />
-        </View>
-      );
-    }
+    // A key without a drawing (such as DEFAULT_BUILTIN_LOGO_KEY) shows the type icon, never a favicon.
+    const BuiltinIcon = getBuiltinLogoComponent(item.LogoInfo.Source) ?? FallbackIcon;
+    return (
+      <View style={[styles.iconContainer, style]}>
+        <BuiltinIcon width={width} height={height} />
+      </View>
+    );
   }
 
   // An uploaded image is shown like any other logo; a custom row without bytes falls through to the type's icon.

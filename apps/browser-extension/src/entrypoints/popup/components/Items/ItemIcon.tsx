@@ -36,10 +36,7 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, className = 'w-8 h-8' }) => {
    */
   const chosen = item.LogoInfo && item.LogoInfo.Kind !== LogoKinds.Favicon ? item.LogoInfo : null;
   if (chosen?.Kind === LogoKinds.Builtin) {
-    const builtinSvg = getBuiltinLogoSvg(chosen.Source);
-    if (builtinSvg) {
-      return <SvgIcon svg={builtinSvg} className={className} />;
-    }
+    return <SvgIcon svg={getBuiltinLogoSvg(chosen.Source) ?? ItemTypeIconSvgs[getItemTypeIcon(item)]} className={className} />;
   }
   if (chosen?.Kind === LogoKinds.Custom) {
     const uploadedSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;

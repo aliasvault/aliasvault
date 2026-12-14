@@ -26,10 +26,8 @@ const ItemIcon: React.FC<ItemIconProps> = ({ item, altText, sizeClass = 'w-10 h-
 
   const chosen = item.LogoInfo && item.LogoInfo.Kind !== LogoKinds.Favicon ? item.LogoInfo : null;
   if (chosen?.Kind === LogoKinds.Builtin) {
-    const builtinSvg = getBuiltinLogoSvg(chosen.Source);
-    if (builtinSvg) {
-      return <SvgIcon svg={builtinSvg} sizeClass={sizeClass} />;
-    }
+    // A key without a drawing (such as DEFAULT_BUILTIN_LOGO_KEY) shows the type icon, never a favicon.
+    return <SvgIcon svg={getBuiltinLogoSvg(chosen.Source) ?? ItemTypeIconSvgs[getItemTypeIcon(item)]} sizeClass={sizeClass} />;
   }
   if (chosen?.Kind === LogoKinds.Custom) {
     const uploadedSrc = item.Logo ? SqliteClient.imgSrcFromBytes(item.Logo) : null;

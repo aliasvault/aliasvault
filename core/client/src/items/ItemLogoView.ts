@@ -3,6 +3,11 @@ import { FieldTypes, LogoKinds } from '@aliasvault/models/vault';
 import type { Item, ItemField, ItemLogo, LogoSelection } from '@aliasvault/models/vault';
 
 /**
+ * The built-in logo key that shows the item type's own icon, so the item keeps it even when it has a URL.
+ */
+export const DEFAULT_BUILTIN_LOGO_KEY = 'default';
+
+/**
  * Whether a choice leaves the icon following the item's URL. No choice at all means the same.
  * @param selection - the unsaved choice, if any.
  */

@@ -1,4 +1,4 @@
-import { logoSourceTranslationKey } from '@aliasvault/client/items/ItemLogoView';
+import { DEFAULT_BUILTIN_LOGO_KEY, logoSourceTranslationKey } from '@aliasvault/client/items/ItemLogoView';
 import { getAllBuiltinLogoKeys } from '@aliasvault/models/icons';
 import { LogoKinds } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -12,7 +12,6 @@ import { HapticsUtility } from '@/utils/HapticsUtility';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ModalWrapper } from '@/components/common/ModalWrapper';
-import { builtinLogoComponents } from '@/components/items/BuiltinLogoComponents';
 import { ItemIcon } from '@/components/items/ItemIcon';
 
 import type { ItemLogo, LogoSelection } from '@aliasvault/models/vault';
@@ -136,6 +135,10 @@ export const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ isOpen, onClos
       paddingHorizontal: 4,
       paddingVertical: 8,
     },
+    tileIcon: {
+      height: 32,
+      width: 32,
+    },
     tileLabel: {
       color: colors.textMuted,
       fontSize: 11,
@@ -189,25 +192,23 @@ export const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ isOpen, onClos
 
       <Text style={styles.sectionLabel}>{t('items.logo.builtinLogos')}</Text>
       <View style={styles.grid}>
-        {getAllBuiltinLogoKeys().map(key => {
-          const Icon = builtinLogoComponents[key];
-          return (
-            <View key={key} style={styles.cell}>
-              <TouchableOpacity
-                style={styles.tile}
-                onPress={() => choose({ Kind: LogoKinds.Builtin, Source: key })}
-                accessibilityRole="button"
-                accessibilityLabel={t(`items.logo.builtin.${key}`)}
-                testID={`logo-builtin-${key}`}
-              >
-                <Icon width={32} height={32} />
-                <Text style={styles.tileLabel} numberOfLines={1}>
-                  {t(`items.logo.builtin.${key}`)}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })}
+        {/* The first tile is the item type's own icon. */}
+        {[DEFAULT_BUILTIN_LOGO_KEY, ...getAllBuiltinLogoKeys()].map(key => (
+          <View key={key} style={styles.cell}>
+            <TouchableOpacity
+              style={styles.tile}
+              onPress={() => choose({ Kind: LogoKinds.Builtin, Source: key })}
+              accessibilityRole="button"
+              accessibilityLabel={t(`items.logo.builtin.${key}`)}
+              testID={`logo-builtin-${key}`}
+            >
+              <ItemIcon item={{ ...item, LogoInfo: { Id: '', Kind: LogoKinds.Builtin, Source: key } }} style={styles.tileIcon} />
+              <Text style={styles.tileLabel} numberOfLines={1}>
+                {t(`items.logo.builtin.${key}`)}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ))}
       </View>
 
       {/* Only offered when the URL field contains a valid value. */}

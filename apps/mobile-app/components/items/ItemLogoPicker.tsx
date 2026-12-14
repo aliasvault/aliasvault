@@ -35,8 +35,10 @@ export const ItemLogoPicker: React.FC<ItemLogoPickerProps> = ({ item, pendingSel
     button: {
       alignItems: 'center',
       alignSelf: 'stretch',
+      borderBottomLeftRadius: 7,
       borderRightColor: colors.accentBorder,
       borderRightWidth: 1,
+      borderTopLeftRadius: 7,
       justifyContent: 'center',
       minWidth: 52,
       paddingHorizontal: 10,
@@ -52,6 +54,7 @@ export const ItemLogoPicker: React.FC<ItemLogoPickerProps> = ({ item, pendingSel
       <RobustPressable
         style={styles.button}
         onPress={() => setIsPickerOpen(true)}
+        hitSlop={16}
         testID="item-logo-picker"
       >
         {isFetching ? (

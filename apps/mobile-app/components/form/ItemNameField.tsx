@@ -69,7 +69,6 @@ export const ItemNameField = forwardRef<ItemNameFieldRef, IItemNameFieldProps>((
       borderWidth: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      overflow: 'hidden',
     },
     containerError: {
       borderColor: colors.destructive,

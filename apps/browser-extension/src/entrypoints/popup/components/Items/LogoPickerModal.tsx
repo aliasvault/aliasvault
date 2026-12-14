@@ -1,5 +1,5 @@
-import { logoSourceTranslationKey } from '@aliasvault/client/items/ItemLogoView';
-import { BuiltinLogoSvgs, getAllBuiltinLogoKeys } from '@aliasvault/models/icons';
+import { DEFAULT_BUILTIN_LOGO_KEY, logoSourceTranslationKey } from '@aliasvault/client/items/ItemLogoView';
+import { getAllBuiltinLogoKeys } from '@aliasvault/models/icons';
 import { LogoKinds } from '@aliasvault/models/vault';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +63,8 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ isOpen, onClose, item
         <div>
           <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('items.logo.builtinLogos')}</h3>
           <div className="grid grid-cols-5 gap-2">
-            {getAllBuiltinLogoKeys().map(key => (
+            {/* The first tile is the item type's own icon. */}
+            {[DEFAULT_BUILTIN_LOGO_KEY, ...getAllBuiltinLogoKeys()].map(key => (
               <button
                 key={key}
                 type="button"
@@ -71,7 +72,7 @@ const LogoPickerModal: React.FC<LogoPickerModalProps> = ({ isOpen, onClose, item
                 onClick={() => choose({ Kind: LogoKinds.Builtin, Source: key })}
                 className="flex items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-600 transition-colors hover:bg-primary-50 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500"
               >
-                <div className="w-7 h-7" dangerouslySetInnerHTML={{ __html: BuiltinLogoSvgs[key] }} />
+                <ItemIconComponent item={{ ...item, LogoInfo: { Id: '', Kind: LogoKinds.Builtin, Source: key } }} className="w-7 h-7" />
               </button>
             ))}
           </div>

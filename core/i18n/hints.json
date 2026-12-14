@@ -390,6 +390,7 @@
   "items.home.pageDescription": "Page description text",
   "items.home.tableViewOption": "Table view option in dropdown",
   "items.home.viewModeLabel": "Label for view mode dropdown",
+  "items.logo.builtin.default": "Icon choice in the item icon picker that shows the item type's standard icon, instead of a picked icon or the website's icon",
   "items.merge.differentTypes": "{{types}} is a comma-separated list of the two item type names, e.g. 'Login, Card'",
   "items.passwordSettings": "Title for password settings section",
   "items.passwordSettingsPopup.avoidAmbiguousCharsLabel": "Checkbox label for avoiding ambiguous characters",

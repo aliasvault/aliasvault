@@ -845,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Banking",
+        "default": "Default",
         "dev": "Development",
         "game": "Games",
         "health": "Health",
