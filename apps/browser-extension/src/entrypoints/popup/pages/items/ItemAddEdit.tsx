@@ -1468,6 +1468,9 @@ const ItemAddEdit: React.FC = () => {
 
   return (
     <form onSubmit={handleFormSubmit} className="space-y-4">
+      {/* Hidden submit button, to allow native enter-press to submit the form. */}
+      <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">{t('items.saveItem')}</button>
+
       {/* Item Type Selector */}
       <ItemTypeSelector
         selectedType={item.ItemType}

@@ -271,6 +271,14 @@ const ItemsList: React.FC = () => {
   }, [resetFilters, location.pathname, navigate]);
 
   /**
+   * Remove the active filter so all items show again.
+   */
+  const clearFilter = useCallback((): void => {
+    setItemFilterType(ItemFilter.All);
+    localStorage.removeItem(FILTER_STORAGE_KEY);
+  }, []);
+
+  /**
    * Handle add new item.
    * Navigate to add item page, pre-selecting the item type if filtering by type.
    * Also pre-selects the current folder if we're inside a folder.
@@ -1110,6 +1118,16 @@ const ItemsList: React.FC = () => {
         </div>
       </div>
 
+      {filterType !== ItemFilter.All && (
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+          <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
+          <button onClick={clearFilter} title={t('items.clearFilter')} className="inline-flex items-center gap-1 px-2.5 py-1 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors">
+            <span>{getFilterTitle()}</span>
+            <Icon name="x" className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {items.length > 0 ? (
         <div className="mb-4">
           <input
@@ -1190,11 +1208,8 @@ const ItemsList: React.FC = () => {
                 )}
                 {filterType !== ItemFilter.All && (
                   <button
-                    onClick={() => {
-                      setItemFilterType(ItemFilter.All);
-                      localStorage.removeItem(FILTER_STORAGE_KEY);
-                    }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-300 rounded-lg transition-colors"
+                    onClick={clearFilter}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}
@@ -1346,11 +1361,8 @@ const ItemsList: React.FC = () => {
                 )}
                 {filterType !== ItemFilter.All && (
                   <button
-                    onClick={() => {
-                      setItemFilterType(ItemFilter.All);
-                      localStorage.removeItem(FILTER_STORAGE_KEY);
-                    }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-700 dark:text-primary-300 rounded-lg transition-colors"
+                    onClick={clearFilter}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}
