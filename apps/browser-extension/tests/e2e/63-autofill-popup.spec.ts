@@ -10,15 +10,17 @@
  * 2. Input components that stop focusin from bubbling to the document
  * 3. Popup on field focus turned off: focus only shows the icon, which opens the popup
  * 4. An item hidden from autofill: not suggested, found by search, still hidden after a sync
+ * 5. A login created from the popup without a username or password: saving asks first
  */
 import type { Page } from '@playwright/test';
 
-import { test, expect, TestClient, openTestPage, isAutofillPopupOpen, waitForAutofillPopupCredentials } from '../fixtures';
+import { test, expect, TestClient, openTestPage, isAutofillPopupOpen, waitForAutofillPopupCredentials, ButtonSelectors, FieldSelectors, Timeouts } from '../fixtures';
 
 const PAGE_URL = 'https://example.com/login';
 const CREDENTIAL_NAME = 'Example Site Login';
 const CREDENTIAL_USERNAME = 'user@example.com';
 const CREDENTIAL_PASSWORD = 'ExamplePass123!';
+const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
 
 /**
  * Pick the test credential in the open autofill popup.
@@ -154,6 +156,48 @@ test.describe.serial('63. Autofill Popup', () => {
     } finally {
       await secondClient.cleanup();
     }
+  });
+
+  test('63.6 should ask before saving a login without a username or password created from the autofill popup', async () => {
+    const testPage = await openTestPage(client.context, NO_LOGIN_PAGE_URL);
+    await testPage.locator('input#username').click();
+    await waitForAutofillPopupCredentials(testPage);
+
+    // The popup only accepts a click once it has been visible for a while (clickjacking guard).
+    await testPage.waitForTimeout(1000);
+    const [createWindow] = await Promise.all([
+      client.context.waitForEvent('page'),
+      testPage.locator('aliasvault-ui #aliasvault-credential-popup .av-button-primary').click(),
+    ]);
+
+    // The window starts with the name and URL of the page only.
+    const nameInput = createWindow.locator(FieldSelectors.ITEM_NAME);
+    await expect(nameInput).not.toHaveValue('', { timeout: Timeouts.LONG });
+    const itemName = await nameInput.inputValue();
+
+    // Cancel keeps the window open to add a login.
+    await createWindow.click(ButtonSelectors.SAVE);
+    await createWindow.locator('#save-without-login-cancel').waitFor({ state: 'visible' });
+    await createWindow.screenshot({ path: 'tests/screenshots/63.6-save-without-login-dialog.png' });
+    await createWindow.locator('#save-without-login-cancel').click();
+    await expect(createWindow.locator('#save-without-login-confirm')).toBeHidden();
+    expect(createWindow.isClosed()).toBe(false);
+
+    // Saving anyway stores the item and closes the window.
+    await createWindow.click(ButtonSelectors.SAVE);
+    await Promise.all([createWindow.waitForEvent('close'), createWindow.locator('#save-without-login-confirm').click()]);
+
+    await client.triggerSync();
+    await client.goToVault().then((c) => c.waitForVaultReady());
+    await client.verifyCredentialExists(itemName);
+
+    // As the dialog said, autofill leaves it out.
+    await testPage.reload();
+    await testPage.locator('input#username').click();
+    expect(await waitForAutofillPopupCredentials(testPage)).not.toContain(itemName);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.6-no-login-item-not-suggested.png' });
+    await testPage.close();
   });
 });
 

@@ -19,7 +19,7 @@ import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptio
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
-import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, type Item } from '@aliasvault/models/vault';
+import { FieldKey, ItemTypes, LogoKinds, createSystemField, getFieldValue, getFieldValues, itemTypeSupportsLoginAutofill, type Item } from '@aliasvault/models/vault';
 
 import { clearAllSavePromptState } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
@@ -691,9 +691,32 @@ async function syncIsOnHold(): Promise<boolean> {
 }
 
 /**
- * How a captured login relates to the vault: already stored, a new login, or a new password for a stored login.
+ * How a captured login relates to the vault: already stored, a new login, a new password for a stored login, or the login of a
+ * stored item that has none yet.
  */
-export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string | null } | { kind: 'update'; item: ItemRef; itemName: string; logo: string | null };
+export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string | null } | { kind: 'update' | 'complete'; item: ItemRef; itemName: string; logo: string | null };
+
+/**
+ * Whether an item holds a username, email or password, which autofill needs to fill a login form.
+ */
+export function hasLoginCredentials(item: Item): boolean {
+  return [FieldKey.LoginUsername, FieldKey.LoginEmail, FieldKey.LoginPassword].some((key) => (getFieldValue(item, key) ?? '').trim() !== '');
+}
+
+/**
+ * Whether a captured login may go into an item that has none: a login item holding nothing but its URLs (2FA codes are not fields),
+ * such as one created from the autofill popup and saved at once. An item with other data, such as an API key, is never written to.
+ */
+function isLoginPlaceholder(item: Item): boolean {
+  return itemTypeSupportsLoginAutofill(item.ItemType) && (item.Fields ?? []).every(field => field.FieldKey === FieldKey.LoginUrl || [field.Value].flat().every(value => value.trim() === ''));
+}
+
+/**
+ * The field a captured login identifier is stored in: an email address goes to the email field.
+ */
+function capturedIdentifierField(username: string): string {
+  return username.includes('@') ? FieldKey.LoginEmail : FieldKey.LoginUsername;
+}
 
 /**
  * An item's logo as an image source, as the item view draws it: a built-in logo the user picked, else its own logo.
@@ -749,15 +772,17 @@ export async function classifyCapturedLogin(login: { url: string; domain: string
 
   const sameUser = username
     ? onDomain.filter(item => (getFieldValue(item, FieldKey.LoginUsername) ?? '').toLowerCase() === username || (getFieldValue(item, FieldKey.LoginEmail) ?? '').toLowerCase() === username)
-    : (onDomain.length === 1 ? onDomain : []);
+    : (onDomain.length === 1 && (hasLoginCredentials(onDomain[0]) || isLoginPlaceholder(onDomain[0])) ? onDomain : []);
 
   if (sameUser.some(item => getFieldValue(item, FieldKey.LoginPassword) === login.password)) {
     return { kind: 'none' };
   }
 
-  const target = sameUser.find(item => filledItem !== null && isSameItem(item, filledItem)) ?? sameUser[0];
+  const placeholders = onDomain.filter(isLoginPlaceholder);
+  const target = sameUser.find(item => filledItem !== null && isSameItem(item, filledItem)) ?? sameUser[0] ?? (placeholders.length === 1 ? placeholders[0] : undefined);
   if (target) {
-    return { kind: 'update', item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '', logo: itemLogoSrc(target) };
+    const kind = hasLoginCredentials(target) ? 'update' : 'complete';
+    return { kind, item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '', logo: itemLogoSrc(target) };
   }
   if (!username) {
     return { kind: 'none' };
@@ -790,7 +815,7 @@ export async function saveCapturedLogin(login: { serviceName: string; username: 
       fields.push(createSystemField(FieldKey.LoginUrl, { value: url }));
     }
     if (login.username) {
-      fields.push(createSystemField(login.username.includes('@') ? FieldKey.LoginEmail : FieldKey.LoginUsername, { value: login.username }));
+      fields.push(createSystemField(capturedIdentifierField(login.username), { value: login.username }));
     }
     fields.push(createSystemField(FieldKey.LoginPassword, { value: login.password }));
 
@@ -818,11 +843,12 @@ export async function saveCapturedLogin(login: { serviceName: string; username: 
 }
 
 /**
- * Replace the password of an existing item with a captured one.
+ * Write a captured login into an existing item: the password, and the username when the item has no username or email yet.
  * @param itemRef - The item to update.
+ * @param username - The captured username or email, empty when the page had none.
  * @param password - The new password.
  */
-export async function updateItemPassword(itemRef: ItemRef, password: string): Promise<SaveLoginResponse> {
+export async function updateItemLogin(itemRef: ItemRef, username: string, password: string): Promise<SaveLoginResponse> {
   const encryptionKey = await handleGetEncryptionKey();
   if (!encryptionKey) {
     return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
@@ -836,11 +862,18 @@ export async function updateItemPassword(itemRef: ItemRef, password: string): Pr
       return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_UPDATE_FAILED) };
     }
 
-    const passwordField = item.Fields?.find(f => f.FieldKey === FieldKey.LoginPassword);
-    if (passwordField) {
-      passwordField.Value = password;
-    } else {
-      item.Fields = [...(item.Fields ?? []), createSystemField(FieldKey.LoginPassword, { value: password })];
+    const hasIdentifier = [FieldKey.LoginUsername, FieldKey.LoginEmail].some((key) => (getFieldValue(item, key) ?? '').trim() !== '');
+    const updates: [string, string][] = [[FieldKey.LoginPassword, password]];
+    if (username && !hasIdentifier) {
+      updates.push([capturedIdentifierField(username), username]);
+    }
+    for (const [fieldKey, value] of updates) {
+      const field = item.Fields?.find(f => f.FieldKey === fieldKey);
+      if (field) {
+        field.Value = value;
+      } else {
+        item.Fields = [...(item.Fields ?? []), createSystemField(fieldKey, { value })];
+      }
     }
 
     item.UpdatedAt = new Date().toISOString();

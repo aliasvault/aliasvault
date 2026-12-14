@@ -31,7 +31,7 @@ export type LoginCaptureCallback = (login: CapturedLogin) => void;
  * What the save prompt shows for a pending login. The password stays in the background.
  */
 export type PendingLoginPrompt = {
-  kind: 'new' | 'update';
+  kind: 'new' | 'update' | 'complete';
   username: string;
   name: string;
   domain: string;

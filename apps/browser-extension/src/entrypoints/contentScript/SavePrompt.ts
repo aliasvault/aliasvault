@@ -87,9 +87,10 @@ export function isSavePromptVisible(): boolean {
  * Create the HTML for the save prompt.
  */
 async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
-  const isUpdate = prompt.kind === 'update';
+  // A login for a stored item names that item; only a password change reads as an update.
+  const isStoredItem = prompt.kind !== 'new';
   const [title, saveText, neverText, dismissText, nameLabel] = await Promise.all([
-    t(isUpdate ? 'content.savePrompt.updateTitle' : 'content.savePrompt.title'),
+    t(prompt.kind === 'update' ? 'content.savePrompt.updateTitle' : 'content.savePrompt.title'),
     t('common.save'),
     t('content.savePrompt.neverForThisSite'),
     t('common.dismiss'),
@@ -97,7 +98,7 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
   ]);
 
   // Only the name can be changed here, so only the name is a labelled field; the account and site are shown as context.
-  const name = isUpdate
+  const name = isStoredItem
     ? `<span class="av-save-prompt__item-name">${escapeHtml(prompt.name)}</span>`
     : `<input type="text" id="av-save-prompt-name" class="av-save-prompt__service-input" value="${escapeHtml(prompt.name)}" />`;
   const username = prompt.username
@@ -119,7 +120,7 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
         </button>
       </div>
       <div class="av-save-prompt__fields">
-        ${isUpdate ? '' : `<label class="av-save-prompt__label" for="av-save-prompt-name">${escapeHtml(nameLabel)}</label>`}
+        ${isStoredItem ? '' : `<label class="av-save-prompt__label" for="av-save-prompt-name">${escapeHtml(nameLabel)}</label>`}
         <div class="av-save-prompt__name-row">
           <div class="av-save-prompt__logo">${logo}</div>
           ${name}

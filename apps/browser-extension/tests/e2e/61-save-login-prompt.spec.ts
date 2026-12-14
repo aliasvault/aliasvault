@@ -12,10 +12,12 @@
  * 5. A rejected login, where the form stays on the page, does not prompt
  * 6. An unanswered prompt comes back on the next page of the same site
  * 7. A changed password for a saved login offers to update it
+ * 8. A login on a site whose item has no login yet is saved into that item, not into a new one
+ * 9. An item of the site without a login that holds other data (an API key) is left alone
  */
 import type { Locator, Page } from '@playwright/test';
 
-import { test, expect, TestClient, openTestPage, gotoTestPage, isAutofillPopupOpen } from '../fixtures';
+import { test, expect, TestClient, openTestPage, gotoTestPage, isAutofillPopupOpen, waitForAutofillPopupCredentials, waitForCredentialSaved, ButtonSelectors, FieldSelectors } from '../fixtures';
 
 /**
  * Get an element in the save prompt (open shadow DOM in E2E test mode).
@@ -369,6 +371,74 @@ test.describe.serial('61. Save Login Prompt', () => {
     expect(await savePrompt(testPage, '.av-save-prompt__title').textContent()).not.toBe(saveTitle);
 
     await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
+    await testPage.close();
+  });
+
+  test('61.9 should save the login into the item of the site that has no login yet', async () => {
+    const domain = 'complete-login-domain.com';
+    const itemName = 'Complete Login Site';
+    const username = 'completeuser';
+    const password = 'CompletePassword123!';
+
+    // An item with only a name and the site's URL, like one created from the autofill popup and saved at once.
+    await client.goToVault().then((c) => c.openAddCredentialForm());
+    await client.popup.fill(FieldSelectors.ITEM_NAME, itemName);
+    await client.popup.fill(FieldSelectors.LOGIN_URL, `https://${domain}`);
+    await client.popup.click(ButtonSelectors.SAVE);
+    await waitForCredentialSaved(client.popup, itemName);
+
+    const testPage = await openTestPage(client.context, `https://${domain}/login`);
+    await submitLoginForm(testPage, username, password);
+    await waitForSavePrompt(testPage);
+
+    // The prompt names the stored item instead of asking a name for a new one.
+    await expect(savePrompt(testPage, '.av-save-prompt__title')).toHaveText('Save to AliasVault?');
+    await expect(savePrompt(testPage, '.av-save-prompt__item-name')).toHaveText(itemName);
+    await expect(savePrompt(testPage, '.av-save-prompt__service-input')).toHaveCount(0);
+    await clickSavePromptButton(testPage, '.av-save-prompt__btn--save');
+    await expect.poll(() => isSavePromptVisible(testPage)).toBe(false);
+
+    // One item, which now holds the login.
+    await client.triggerSync();
+    await client.goToVault().then((c) => c.waitForVaultReady());
+    await expect(client.popup.locator('ul#items-list > li', { hasText: itemName })).toHaveCount(1);
+    await client.clickCredential(itemName).then((c) => c.openEditForm());
+    expect(await client.getFieldValue(FieldSelectors.LOGIN_USERNAME)).toBe(username);
+    expect(await client.getFieldValue(FieldSelectors.LOGIN_PASSWORD)).toBe(password);
+
+    // And autofill suggests it now.
+    await gotoTestPage(testPage, `https://${domain}/login`);
+    await testPage.locator('input#username').click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(itemName);
+
+    await testPage.close();
+  });
+
+  test('61.10 should not save the login into an item of the site that holds other data, such as an API key', async () => {
+    const domain = 'api-key-domain.com';
+    const itemName = 'API Key Site';
+
+    // An item with the site's URL and a custom field, but no username, email or password.
+    await client.goToVault().then((c) => c.openAddCredentialForm());
+    await client.popup.fill(FieldSelectors.ITEM_NAME, itemName);
+    await client.popup.fill(FieldSelectors.LOGIN_URL, `https://${domain}`);
+    await client.popup.locator(ButtonSelectors.ADD_FIELD_MENU).click();
+    await client.popup.locator(`${ButtonSelectors.ADD_FIELD_MENU} ~ div`).getByRole('button', { name: 'Custom Fields', exact: true }).click();
+    await client.popup.keyboard.type('API key');
+    await client.popup.getByRole('button', { name: 'Add', exact: true }).click();
+    await client.popup.getByLabel('API key').fill('sk-test-0123456789');
+    await client.popup.click(ButtonSelectors.SAVE);
+    await waitForCredentialSaved(client.popup, itemName);
+
+    const testPage = await openTestPage(client.context, `https://${domain}/login`);
+    await submitLoginForm(testPage, 'apikeyuser', 'ApiKeySitePassword123!');
+    await waitForSavePrompt(testPage);
+
+    // The prompt offers a new item instead of the stored one.
+    await expect(savePrompt(testPage, '.av-save-prompt__service-input')).toHaveCount(1);
+    await expect(savePrompt(testPage, '.av-save-prompt__item-name')).toHaveCount(0);
+
+    await clickSavePromptButton(testPage, '.av-save-prompt__btn--dismiss');
     await testPage.close();
   });
 });

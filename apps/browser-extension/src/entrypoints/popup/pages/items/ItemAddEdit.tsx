@@ -13,7 +13,7 @@ import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue 
 import { addableLoginIdentifier, DEFAULT_LOGIN_IDENTIFIERS, identifierOfMode, initialLoginIdentifiers, isLoginIdentifierField, loginIdentifierField, switchedLoginIdentifierValues, type LoginIdentifierMode, type LoginIdentifierState } from '@aliasvault/client/items/LoginIdentifierFields';
 import { isNotesFieldShownByDefault } from '@aliasvault/client/items/NotesField';
 import * as RustCore from '@aliasvault/client/rust/RustCore';
-import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
+import { FieldCategories, FieldKey, FieldTypes, ItemTypes, isItemType, getFieldValue, getSystemFieldsForItemType, getMenuOptionalFields, getSectionOptionalFields, isFieldHighlighted, isFieldShownByDefault, getSystemField, fieldAppliesToType, itemTypeHasWebsiteUrl, itemTypeSupportsLoginAutofill, itemTypeSupportsTotp, getFieldLabelKey } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -140,6 +140,7 @@ const ItemAddEdit: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
+  const [confirmSaveWithoutLogin, setConfirmSaveWithoutLogin] = useState(false);
   const [item, setItem] = useState<Item | null>(null);
   const storedItemRef = useRef<Item | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
@@ -974,8 +975,15 @@ const ItemAddEdit: React.FC = () => {
       setRemovedOnSave(removed);
       return;
     }
+    // Created from a page's autofill popup: without a login the item fills nothing and autofill leaves it out, so we ask user to confirm whether this was intended.
+    const isCreatedFromPage = !isEditMode && sourceTabIdParam !== null && sourceFrameIdParam !== null;
+    const hasLogin = [FieldKey.LoginUsername, FieldKey.LoginEmail, FieldKey.LoginPassword].some(key => String(fieldValues[key] ?? '').trim() !== '');
+    if (item && isCreatedFromPage && itemTypeSupportsLoginAutofill(item.ItemType) && !hasLogin) {
+      setConfirmSaveWithoutLogin(true);
+      return;
+    }
     void saveItem();
-  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat, t]);
+  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat, t, isEditMode, sourceTabIdParam, sourceFrameIdParam]);
 
   /**
    * Add a custom field at the end of the section with id `sectionId`.
@@ -1684,6 +1692,21 @@ const ItemAddEdit: React.FC = () => {
           void saveItem();
         }}
         variant="danger"
+      />
+
+      {/* Saving a login without a username, email or password from a page's autofill popup */}
+      <Modal
+        id="save-without-login"
+        isOpen={confirmSaveWithoutLogin}
+        onClose={() => setConfirmSaveWithoutLogin(false)}
+        title={t('items.saveItem')}
+        message={t('items.addEdit.saveWithoutLoginNotSuggested')}
+        confirmText={t('common.save')}
+        cancelText={t('common.cancel')}
+        onConfirm={() => {
+          setConfirmSaveWithoutLogin(false);
+          void saveItem();
+        }}
       />
     </form>
   );

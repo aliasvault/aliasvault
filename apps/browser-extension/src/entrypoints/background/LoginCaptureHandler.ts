@@ -7,7 +7,7 @@
 
 import { handleBlockLoginSaveForDomain, handleIsLoginSaveBlocked } from '@/entrypoints/background/ContentSettingsHandler';
 import { clearPendingLogin, getPendingLogin, isRelatedDomain, setPendingLogin, type PendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
-import { classifyCapturedLogin, handleCheckAuthStatus, handleGetEncryptionKey, saveCapturedLogin, updateItemPassword } from '@/entrypoints/background/VaultMessageHandler';
+import { classifyCapturedLogin, handleCheckAuthStatus, handleGetEncryptionKey, saveCapturedLogin, updateItemLogin } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -150,11 +150,11 @@ async function commit(login: PendingLogin, tabId: number): Promise<PendingLogin 
   const committed: PendingLogin = {
     ...login,
     committedAt: Date.now(),
-    item: match.kind === 'update' ? match.item : null,
+    item: match.kind === 'new' ? null : match.item,
     prompt: {
       kind: match.kind,
       username: login.username,
-      name: match.kind === 'update' ? match.itemName : login.suggestedName,
+      name: match.kind === 'new' ? login.suggestedName : match.itemName,
       domain: login.domain,
       logo: match.logo,
       dismissAt: Date.now() + PROMPT_DISMISS_MS,
@@ -222,7 +222,7 @@ export function handleGetPendingLoginPrompt(sender: LoginCaptureSender): Promise
 }
 
 /**
- * Save the pending login of the tab: as a new item, or as the new password of the matched item.
+ * Save the pending login of the tab: as a new item, or into the matched item.
  * @param data - The item name the user chose, for a new item.
  */
 export function handleSavePendingLogin(data: { serviceName: string }, sender: LoginCaptureSender): Promise<SaveLoginResponse> {
@@ -232,7 +232,7 @@ export function handleSavePendingLogin(data: { serviceName: string }, sender: Lo
       return { success: false };
     }
 
-    const result = login.item ? await updateItemPassword(login.item, login.password) : await saveCapturedLogin({ ...login, serviceName: data.serviceName });
+    const result = login.item ? await updateItemLogin(login.item, login.username, login.password) : await saveCapturedLogin({ ...login, serviceName: data.serviceName });
     if (result.success) {
       await clearPendingLogin(sender.tabId);
     }

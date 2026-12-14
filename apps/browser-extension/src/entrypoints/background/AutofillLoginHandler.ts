@@ -7,7 +7,7 @@ import { filterItems, AutofillMatchingMode, extractRootDomain } from '@aliasvaul
 import { FieldKey, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, ItemTypes, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
 import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
-import { addPageUrlToItem, createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
+import { addPageUrlToItem, createVaultSqliteClient, handleGetEncryptionKey, handleRecordItemUsage, hasLoginCredentials, itemLogoSrc } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -48,10 +48,7 @@ function toAutofillSummary(item: Item): AutofillItemSummary {
  * Whether an item has a login autofill type and carries a username, email or password, so it can fill a login form.
  */
 function canFillLoginForm(item: Item): boolean {
-  if (!itemTypeSupportsLoginAutofill(item.ItemType)) {
-    return false;
-  }
-  return [FieldKey.LoginUsername, FieldKey.LoginEmail, FieldKey.LoginPassword].some((key) => (getFieldValue(item, key) ?? '').trim() !== '');
+  return itemTypeSupportsLoginAutofill(item.ItemType) && hasLoginCredentials(item);
 }
 
 /**
