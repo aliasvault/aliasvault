@@ -24,8 +24,8 @@
   <string name="link_url_prompt_message">Dodać \"%1$s\" do %2$s więc AliasVault rozpozna tę aplikację lub stronę internetową następnym razem?</string>
   <string name="link_url_prompt_link_action">Połącz i wypełnij</string>
   <string name="link_url_prompt_skip_action">Wypełnij</string>
-  <string name="passkey_blocked_title">Blocked by AliasVault</string>
-  <string name="passkey_blocked_message">AliasVault could not verify that %1$s may use passkeys for %2$s, so the request was blocked. If you think this is a mistake, contact the developer of the app.</string>
+  <string name="passkey_blocked_title">Zablokowane przez AliasVault</string>
+  <string name="passkey_blocked_message">AliasVault nie mógł zweryfikować, czy %1$s może używać haseł dla %2$s, więc żądanie zostało zablokowane. Jeśli uważasz, że to błąd, skontaktuj się z twórcą aplikacji.</string>
   <string name="biometric_store_key_title">Klucz szyfrujący sejfu</string>
   <string name="biometric_store_key_subtitle">Uwierzytelnij się, aby bezpiecznie przechowywać klucz szyfrujący w magazynie kluczy systemu Android. Umożliwia to bezpieczny dostęp do sejfu.</string>
   <string name="biometric_unlock_vault_title">Odblokuj sejf</string>

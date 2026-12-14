@@ -9,7 +9,7 @@
   <string name="common_cancel">Annuleren</string>
   <string name="common_back">Terug</string>
   <string name="common_show_details">Toon details</string>
-  <string name="common_hide_details">Verberg details</string>
+  <string name="common_hide_details">Details verbergen</string>
   <string name="common_copy">Kopiëren</string>
   <string name="common_copied_to_clipboard">Gekopieerd naar klembord</string>
   <string name="unknown_error">Er is een onbekende fout opgetreden.</string>
@@ -29,7 +29,7 @@
   <string name="biometric_store_key_title">Encryption key opslaan</string>
   <string name="biometric_store_key_subtitle">Authenticeer om je encryptiesleutel veilig op te slaan in de Android Keystore. Hiermee kun je vervolgens veilig inloggen op je vault.</string>
   <string name="biometric_unlock_vault_title">Vault ontgrendelen</string>
-  <string name="biometric_unlock_vault_subtitle">Verifieer om toegang te krijgen tot je vault</string>
+  <string name="biometric_unlock_vault_subtitle">Authenriceren voor toegang tot je vault</string>
   <string name="passkey_registration_title">Passkey aanmaken</string>
   <string name="create_passkey_title">Nieuwe passkey aanmaken</string>
   <string name="create_passkey_subtitle">Registreer een nieuwe passkey voor deze website. Deze wordt veilig opgeslagen in je vault en wordt automatisch gesynchroniseerd met je andere apparaten.</string>
@@ -73,7 +73,7 @@
   <string name="network_error_title">Verbindingsfout</string>
   <string name="network_error_message">Er is een netwerkfout opgetreden. Controleer je verbinding en probeer het opnieuw.</string>
   <string name="server_version_not_supported_title">Server update vereist</string>
-  <string name="server_version_not_supported_message">De AliasVault server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.</string>
+  <string name="server_version_not_supported_message">De AliasVault-server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.</string>
   <string name="error_unlock_method_required">Schakel biometrische ontgrendeling of een pincode in de AliasVault-app in om passkeys te gebruiken</string>
   <string name="error_unlock_vault_first">Ontgrendel eerst de vault in de AliasVault app</string>
   <string name="error_vault_decrypt_failed">Ontsleutelen van vault mislukt</string>
