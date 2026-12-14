@@ -17,7 +17,7 @@ import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
 import FormInputCopyToClipboard, { FIELD_ROW_HEIGHT } from '@/components/form/FormInputCopyToClipboard';
-import FieldHistoryModal from '@/components/items/FieldHistoryModal';
+import FieldHistorySheet from '@/components/items/FieldHistorySheet';
 
 type FieldBlockProps = {
   field: ItemField;
@@ -37,7 +37,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   const colors = useColors();
   const dbContext = useDb();
   const dates = useDateDisplay();
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showHistorySheet, setShowHistorySheet] = useState(false);
   const [historyCount, setHistoryCount] = useState<number>(0);
 
   /* Get translated label for this field. System fields use fieldLabels.* translations, custom fields use their stored label */
@@ -174,7 +174,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   const HistoryButton = historyCount > 0 && itemId ? (
     <TouchableOpacity
       style={styles.historyButton}
-      onPress={() => setShowHistoryModal(true)}
+      onPress={() => setShowHistorySheet(true)}
       accessibilityLabel={t('items.viewHistory')}
     >
       <MaterialIcons
@@ -186,12 +186,12 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
   ) : null;
 
   /**
-   * Render history modal.
+   * Render the history sheet.
    */
-  const HistoryModal = showHistoryModal && itemId && itemManifestId ? (
-    <FieldHistoryModal
-      isOpen={showHistoryModal}
-      onClose={() => setShowHistoryModal(false)}
+  const HistorySheet = showHistorySheet && itemId && itemManifestId ? (
+    <FieldHistorySheet
+      isOpen={showHistorySheet}
+      onClose={() => setShowHistorySheet(false)}
       item={{ Id: itemId, ManifestId: itemManifestId }}
       fieldKey={field.FieldKey}
       fieldLabel={label}
@@ -215,7 +215,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
             item={item}
           />
         ))}
-        {HistoryModal}
+        {HistorySheet}
       </View>
     );
   }
@@ -248,7 +248,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
             labelSuffix={HistoryButton}
             item={item}
           />
-          {HistoryModal}
+          {HistorySheet}
         </>
       );
 
@@ -256,7 +256,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
       return (
         <View style={styles.container}>
           {renderTextArea(value)}
-          {HistoryModal}
+          {HistorySheet}
         </View>
       );
 
@@ -271,7 +271,7 @@ const FieldBlock: React.FC<FieldBlockProps> = ({ field, item, hideLabel = false 
             labelSuffix={HistoryButton}
             item={item}
           />
-          {HistoryModal}
+          {HistorySheet}
         </>
       );
   }

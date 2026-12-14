@@ -13,7 +13,7 @@ import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { type SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -51,7 +51,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   /** Whether the sheet makes way for a confirmation or the password prompt, which show on top of the screen. */
-  const [isHidden, setIsHidden] = useState(false);
   /** The notice of the invite wizard, shown once it closes rather than behind it. */
   const [inviteNotice, setInviteNotice] = useState<string | null>(null);
 
@@ -169,7 +168,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
-   * Open the invite wizard, which shows instead of the sheet.
+   * Open the invite wizard, on top of this sheet.
    */
   const openInviteWizard = (): void => {
     setError(null);
@@ -178,7 +177,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
-   * Close the invite wizard and show the sheet again, with the wizard's notice.
+   * Close the invite wizard, back on this sheet with the wizard's notice.
    */
   const closeInviteWizard = (): void => {
     setIsInviteOpen(false);
@@ -212,7 +211,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
   /**
    * Ask for confirmation, then for the master password, before taking a member's access away or handing back one's own.
-   * The sheet hides first, so the confirmation and the password prompt show on top of the screen.
    * @param target - the shared folder.
    * @param member - the member losing access.
    * @param isSelf - whether the member is the current user.
@@ -223,13 +221,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     const passwordPrompt = isSelf ? sharingText.leaveVaultPasswordPrompt(folder.Name) : sharingText.revokeAccessPasswordPrompt(member.username, folder.Name);
 
     /**
-     * Confirmed: ask for the password, then show the sheet with a spinner while the change runs and syncs in.
+     * Confirmed: ask for the password, then show a spinner while the change runs and syncs in.
      */
     const confirmed = async (): Promise<void> => {
       try {
         const done = await runWithPassword(title, passwordPrompt, title, async answerChallenge => {
           setBusy(true);
-          setIsHidden(false);
           await (isSelf
             ? SharingService.leaveSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge)
             : SharingService.revokeAccess(webApi, target.group.groupId, target.manifest.manifestId, member.userId, answerChallenge));
@@ -251,20 +248,13 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
         setError(sharingFailureMessage(removeError, sharingText.errors.revokeAccessFailed));
       } finally {
         setBusy(false);
-        setIsHidden(false);
       }
     };
 
     setError(null);
     setNotice(null);
-    setIsHidden(true);
-    /**
-     * Cancelled: show the sheet again.
-     */
-    const cancelled = (): void => setIsHidden(false);
-
     showDialog(title, message, [
-      { text: t('common.cancel'), style: 'cancel', onPress: cancelled },
+      { text: t('common.cancel'), style: 'cancel' },
       { text: title, style: 'destructive', onPress: confirmed },
     ]);
   };
@@ -274,7 +264,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * elsewhere) is personal again: turned back once when the sheet shows it, never while the invite wizard runs.
    */
   const revertCheckedRef = useRef<string | null>(null);
-  const emptyOwnedManifestId = current && current.group.role === 'owner' && !hasOthers && !busy && !isInviteOpen && !isHidden ? current.manifest.manifestId : null;
+  const emptyOwnedManifestId = current && current.group.role === 'owner' && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
   useEffect(() => {
     if (!emptyOwnedManifestId || revertCheckedRef.current === emptyOwnedManifestId) {
       return;
@@ -441,7 +431,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
   return (
     <>
-      <ModalWrapper isOpen={!isInviteOpen && !isHidden} onClose={onClose} isSubmitting={busy} title={folder.Name} showCloseButton scrollable maxScrollHeight={480}>
+      <TaskSheet isOpen onClose={onClose} busy={busy} title={folder.Name} scrollable testID="folder-people-sheet">
         {/* While something runs (sharing, inviting, taking access away, making the folder personal) the content makes way for a spinner. */}
         {busy ? (
           <View style={styles.busyBox}>
@@ -476,7 +466,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             )}
           </View>
         )}
-      </ModalWrapper>
+      </TaskSheet>
 
       <InviteMemberWizard
         isOpen={isInviteOpen}

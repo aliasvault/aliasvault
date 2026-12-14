@@ -1,5 +1,4 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -7,14 +6,13 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { FIELD_SECTIONS } from '@aliasvault/client/items/FieldSections';
 import { getWifiQrCodeText } from '@aliasvault/client/items/WifiQrCode';
 import type { Item, ItemField, Passkey } from '@aliasvault/models/vault';
-import { FieldCategories, groupFieldsByCategory } from '@aliasvault/models/vault';
-
-import { itemWifiQrRoute } from '@/utils/ItemRoute';
+import { FieldCategories, FieldKey, getFieldValue, groupFieldsByCategory } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
 
+import { TaskSheet } from '@/components/common/TaskSheet';
 import FieldBlock from '@/components/items/details/FieldBlock';
+import { WifiQrCode } from '@/components/items/details/WifiQrCode';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { UiIcon } from '@/components/ui/UiIcon';
@@ -40,8 +38,7 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
   const colors = useColors();
   const dbContext = useDb();
   const [passkeys, setPasskeys] = useState<Passkey[]>([]);
-  const router = useRouter();
-  const navigate = useNavigationDebounce();
+  const [showWifiQrCode, setShowWifiQrCode] = useState(false);
 
   useEffect(() => {
     const sqliteClient = dbContext?.sqliteClient;
@@ -121,12 +118,17 @@ export const FieldSectionDetails: React.FC<FieldSectionDetailsProps> = ({ item }
         <View style={styles.header}>
           <ThemedText type="subtitle">{t(section.titleKey)}</ThemedText>
           {section.category === FieldCategories.Wifi && wifiQrCodeText && (
-            <TouchableOpacity testID="show-wifi-qr-code" onPress={() => navigate(() => router.push(itemWifiQrRoute(item)))} style={[styles.qrCodeButton, { backgroundColor: colors.accentBackground }]}>
+            <TouchableOpacity testID="show-wifi-qr-code" onPress={() => setShowWifiQrCode(true)} style={[styles.qrCodeButton, { backgroundColor: colors.accentBackground }]}>
               <UiIcon name="qrcode" size={16} color={colors.textMuted} />
               <ThemedText style={[styles.qrCodeButtonText, { color: colors.textMuted }]}>{t('common.qrCode')}</ThemedText>
             </TouchableOpacity>
           )}
         </View>
+        {section.category === FieldCategories.Wifi && wifiQrCodeText && (
+          <TaskSheet isOpen={showWifiQrCode} onClose={() => setShowWifiQrCode(false)} title={getFieldValue(item, FieldKey.WifiSsid) ?? ''} testID="wifi-qr-code-sheet">
+            <WifiQrCode qrCodeText={wifiQrCodeText} />
+          </TaskSheet>
+        )}
         {fields.map(field => <FieldBlock key={field.FieldKey} field={field} item={item} />)}
         {sectionPasskeys.map(passkey => (
           <View key={passkey.Id} style={passkeyStyles.container}>

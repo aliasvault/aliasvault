@@ -9,6 +9,7 @@ import { useIsTwoPaneEnabled, useIsTwoPaneWindow, type ScreenParams } from '@/ho
 
 import FolderViewScreen from '@/app/(tabs)/items/folder/[manifestId]/[id]';
 import { ItemsScreen } from '@/app/(tabs)/items/index';
+import { taskSheetScreenOptions } from '@/components/common/TaskSheet';
 import { FolderRouteTitle } from '@/components/folders/FolderRouteTitle';
 import { ServerSyncIndicator } from '@/components/ServerSyncIndicator';
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
@@ -77,18 +78,6 @@ export default function ItemsLayout(): React.ReactNode {
               title: t('items.addItem'),
               presentation: Platform.OS === 'ios' ? 'modal' : 'card',
               ...defaultHeaderOptions,
-            }}
-          />
-          <Stack.Screen
-            name="add-type"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: 'fitToContents',
-              // iOS shows its native grabber; Android has none, so the screen draws a Material drag handle and the sheet gets the Material corner radius.
-              sheetGrabberVisible: true,
-              sheetCornerRadius: Platform.OS === 'android' ? 28 : undefined,
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.modalSurface },
             }}
           />
           <Stack.Screen
@@ -175,20 +164,8 @@ export default function ItemsLayout(): React.ReactNode {
               ...defaultHeaderOptions,
             }}
           />
-          <Stack.Screen
-            name="[manifestId]/[id]/wifi-qr"
-            options={Platform.OS === 'ios' ? {
-              // A full height native sheet, so the rest of the item stays hidden while someone scans the code.
-              presentation: 'formSheet',
-              sheetAllowedDetents: [1.0],
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.modalSurface },
-            } : {
-              // A full screen page with a back arrow, like the Share Wi-Fi screen of Android itself; the title is the network name.
-              title: t('common.qrCode'),
-              ...defaultHeaderOptions,
-            }}
-          />
+          {/* The one route of every <TaskSheet> opened from an items screen. */}
+          <Stack.Screen name="task-sheet" options={taskSheetScreenOptions(colors)} />
           <Stack.Screen
             name="email/[id]"
             options={{

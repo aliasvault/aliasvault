@@ -6,13 +6,12 @@ import {
   Text,
   TouchableOpacity,
   View,
-  ScrollView,
 } from 'react-native';
 
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { buildFolderTree, flattenFolderTree, getFolderIdPath, isSharedFolder, type FolderTreeNode } from '@aliasvault/client/items/FolderUtils';
 import { useColors } from '@/hooks/useColorScheme';
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { FolderIcon } from '@/components/folders/FolderIcon';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -100,12 +99,6 @@ export const FolderSelectorModal: React.FC<IFolderSelectorModalProps> = ({
       justifyContent: 'center',
       width: FOLDER_INDENT,
     },
-    closeButton: {
-      padding: 4,
-      position: 'absolute',
-      right: 0,
-      top: 0,
-    },
     folderOption: {
       alignItems: 'center',
       borderRadius: 8,
@@ -138,23 +131,6 @@ export const FolderSelectorModal: React.FC<IFolderSelectorModalProps> = ({
     folderOptionTextActive: {
       color: colors.tint,
       fontWeight: '600',
-    },
-    modalContainer: {
-      paddingVertical: 16,
-    },
-    modalHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 16,
-    },
-    modalTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: '600',
-    },
-    optionsList: {
-      maxHeight: 400,
     },
   });
 
@@ -209,61 +185,43 @@ export const FolderSelectorModal: React.FC<IFolderSelectorModalProps> = ({
   };
 
   const modalContent = (
-    <View style={styles.modalContainer}>
-      <View style={styles.modalHeader}>
-        <Text style={styles.modalTitle}>{t('items.folders.selectFolder')}</Text>
-        <TouchableOpacity
-          style={styles.closeButton}
-          onPress={onClose}
-        >
-          <MaterialIcons name="close" size={24} color={colors.textMuted} />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView style={styles.optionsList}>
-        {/* No folder option */}
-        <TouchableOpacity
+    <View>
+      {/* No folder option */}
+      <TouchableOpacity
+        style={[
+          styles.folderOption,
+          !selectedFolderId && styles.folderOptionActive,
+        ]}
+        onPress={() => handleSelectFolder(null)}
+      >
+        <MaterialIcons
+          name="inbox"
+          size={22}
+          color={!selectedFolderId ? colors.tint : colors.textMuted}
+          style={{ marginLeft: 8 }}
+        />
+        <Text
           style={[
-            styles.folderOption,
-            !selectedFolderId && styles.folderOptionActive,
+            styles.folderOptionText,
+            !selectedFolderId && styles.folderOptionTextActive,
           ]}
-          onPress={() => handleSelectFolder(null)}
         >
-          <MaterialIcons
-            name="inbox"
-            size={22}
-            color={!selectedFolderId ? colors.tint : colors.textMuted}
-            style={{ marginLeft: 8 }}
-          />
-          <Text
-            style={[
-              styles.folderOptionText,
-              !selectedFolderId && styles.folderOptionTextActive,
-            ]}
-          >
-            —
-          </Text>
-          {!selectedFolderId && (
-            <MaterialIcons name="check" size={20} color={colors.tint} />
-          )}
-        </TouchableOpacity>
+          —
+        </Text>
+        {!selectedFolderId && (
+          <MaterialIcons name="check" size={20} color={colors.tint} />
+        )}
+      </TouchableOpacity>
 
-        {/* Folder tree, one row per visible folder */}
-        {visibleFolders.map(renderFolderRow)}
-      </ScrollView>
+      {/* Folder tree, one row per visible folder */}
+      {visibleFolders.map(renderFolderRow)}
     </View>
   );
 
   return (
-    <ModalWrapper
-      isOpen={isOpen}
-      onClose={onClose}
-      onDismiss={onDismiss}
-      showHeaderBorder={false}
-      showFooterBorder={false}
-    >
+    <TaskSheet isOpen={isOpen} onClose={onClose} onDismiss={onDismiss} title={t('items.folders.selectFolder')} scrollable testID="folder-selector-sheet">
       {modalContent}
-    </ModalWrapper>
+    </TaskSheet>
   );
 };
 

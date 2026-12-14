@@ -50,6 +50,7 @@ import { ItemFilterMenu } from '@/components/items/ItemFilterMenu';
 import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeader';
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
+import { ItemTypePickerSheet } from '@/components/items/ItemTypePickerSheet';
 import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -90,6 +91,7 @@ export function ItemsScreen(): React.ReactNode {
   const [hasLoadedItems, setHasLoadedItems] = useState(cached !== undefined);
   const { executeVaultMutation } = useVaultMutate();
   const [showFolderModal, setShowFolderModal] = useState(false);
+  const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
   const { syncVault } = useVaultSync();
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
@@ -531,9 +533,7 @@ export function ItemsScreen(): React.ReactNode {
   /**
    * Open the list of all item types.
    */
-  const handleShowAllTypes = useCallback(() => {
-    navigate(() => router.push({ pathname: '/(tabs)/items/add-type', params: addItemParams }));
-  }, [router, addItemParams, navigate]);
+  const handleShowAllTypes = useCallback(() => setIsTypePickerOpen(true), []);
 
   const styles = StyleSheet.create({
     container: {
@@ -979,6 +979,8 @@ export function ItemsScreen(): React.ReactNode {
 
       {/* Folder picker of the item context menu's Move */}
       {movePickerElement}
+
+      <ItemTypePickerSheet isOpen={isTypePickerOpen} onClose={() => setIsTypePickerOpen(false)} addParams={addItemParams} />
 
       {/* Create folder modal */}
       <FolderModal

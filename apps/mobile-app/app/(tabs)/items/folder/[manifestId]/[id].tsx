@@ -55,6 +55,7 @@ import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeade
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
 import { itemTypeIosImage } from '@/components/items/ItemTypeOptions';
+import { ItemTypePickerSheet } from '@/components/items/ItemTypePickerSheet';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -110,6 +111,7 @@ export default function FolderViewScreen(): React.ReactNode {
   const [showEditFolderModal, setShowEditFolderModal] = useState(false);
   const [showDeleteFolderModal, setShowDeleteFolderModal] = useState(false);
   const [showCreateSubfolderModal, setShowCreateSubfolderModal] = useState(false);
+  const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   /** The folder whose people sheet is open; kept while the folder turns into a shared one or a personal one and the screen moves to it. */
   const [peopleFolder, setPeopleFolder] = useState<{ folder: Folder; isShared: boolean } | null>(null);
   const shared = useSharedFolders();
@@ -523,9 +525,7 @@ export default function FolderViewScreen(): React.ReactNode {
   /**
    * Open the list of all item types, for an item in this folder.
    */
-  const handleShowAllTypes = useCallback(() => {
-    navigate(() => router.push({ pathname: '/(tabs)/items/add-type', params: { folderId: folderRef.Id, folderManifestId: folderRef.ManifestId } }));
-  }, [folderRef, router, navigate]);
+  const handleShowAllTypes = useCallback(() => setIsTypePickerOpen(true), []);
 
   /**
    * Handle subfolder click.
@@ -1082,6 +1082,8 @@ export default function FolderViewScreen(): React.ReactNode {
       {/* Folder picker of the item context menu's Move */}
       {movePickerElement}
 
+      <ItemTypePickerSheet isOpen={isTypePickerOpen} onClose={() => setIsTypePickerOpen(false)} addParams={{ folderId: folderRef.Id, folderManifestId: folderRef.ManifestId }} />
+
       {/* Folder modals; a shared folder is renamed through its shared manifest, whose name an invitation has to fit */}
       <FolderModal
         isOpen={showEditFolderModal}
@@ -1090,6 +1092,7 @@ export default function FolderViewScreen(): React.ReactNode {
         initialName={folder?.Name || ''}
         mode="edit"
         maxLength={isVirtualFolder ? MAX_SHARED_VAULT_NAME_LENGTH : undefined}
+        isShared={isVirtualFolder}
       />
       <FolderModal
         isOpen={showCreateSubfolderModal}

@@ -18,13 +18,13 @@ import { FieldTypes } from '@aliasvault/models/vault';
 import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
 import { copyToClipboardWithExpiration } from '@/utils/ClipboardUtility';
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useDialog } from '@/context/DialogContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 
-type FieldHistoryModalProps = {
+type FieldHistorySheetProps = {
   isOpen: boolean;
   onClose: () => void;
   item: ItemRef;
@@ -36,12 +36,12 @@ type FieldHistoryModalProps = {
 }
 
 /**
- * Modal component for displaying field value history.
+ * Half height task sheet with the history of a field value.
  * Shows historical values with dates.
  * For hidden/password fields, values are masked by default.
  * For other fields, values are visible by default.
  */
-const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
+const FieldHistorySheet: React.FC<FieldHistorySheetProps> = ({
   isOpen,
   onClose,
   item,
@@ -180,19 +180,6 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
     iconButton: {
       padding: 4,
     },
-    closeButton: {
-      alignItems: 'center',
-      backgroundColor: colors.modalSurfaceRaised,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      paddingVertical: 12,
-    },
-    closeButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '500',
-    },
   });
 
   const renderContent = (): React.ReactNode => {
@@ -307,28 +294,11 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({
     );
   };
 
-  const footer = (
-    <TouchableOpacity
-      style={styles.closeButton}
-      onPress={onClose}
-    >
-      <Text style={styles.closeButtonText}>{t('common.close')}</Text>
-    </TouchableOpacity>
-  );
-
   return (
-    <ModalWrapper
-      isOpen={isOpen}
-      onClose={onClose}
-      title={t('items.fieldHistory.title', { field: fieldLabel })}
-      scrollable
-      maxScrollHeight={400}
-      footer={footer}
-      width="95%"
-    >
+    <TaskSheet isOpen={isOpen} onClose={onClose} title={t('items.fieldHistory.title', { field: fieldLabel })} size="half" scrollable testID="field-history-sheet">
       {renderContent()}
-    </ModalWrapper>
+    </TaskSheet>
   );
 };
 
-export default FieldHistoryModal;
+export default FieldHistorySheet;

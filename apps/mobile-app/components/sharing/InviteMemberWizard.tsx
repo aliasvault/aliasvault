@@ -6,7 +6,7 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View 
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { StepProgress } from '@/components/ui/StepProgress';
@@ -276,7 +276,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   );
 
   return (
-    <ModalWrapper isOpen={isOpen} onClose={close} isSubmitting={isBusy || !canClose} title={sharingText.invitePeople} keyboardAvoiding showHeaderBorder={false} showFooterBorder={false}>
+    <TaskSheet isOpen={isOpen} onClose={onClose} busy={isBusy || !canClose} title={sharingText.invitePeople} scrollable testID="invite-wizard-sheet">
       <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
@@ -378,7 +378,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
           </View>
         </View>
       )}
-    </ModalWrapper>
+    </TaskSheet>
   );
 };
 
