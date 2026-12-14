@@ -25,10 +25,10 @@ const MIN_SYNC_DISPLAY_TIME = 1500;
  * Displays sync state badges for offline mode, syncing, uploading, and pending sync.
  *
  * Priority order (highest to lowest):
- * 1. Offline (amber) - network unavailable
+ * 1. Offline (gray) - network unavailable
  * 2. Syncing (green spinner) - downloading new vault from server (minimum 1.5s display)
- * 3. Uploading (blue spinner) - uploading local changes to server
- * 4. Pending (blue icon) - local changes waiting to be uploaded, tappable to retry
+ * 3. Uploading (primary spinner) - uploading local changes to server
+ * 4. Pending (primary icon) - local changes waiting to be uploaded, tappable to retry
  * 5. Hidden - when synced
  *
  * Rendered inside each tab so the bottom inset includes the native tab bar.
@@ -137,7 +137,7 @@ export function ServerSyncIndicator(): React.ReactNode {
       zIndex: 999,
     },
     offline: {
-      backgroundColor: colors.warningBackground,
+      backgroundColor: colors.elevatedBackground,
     },
     syncing: {
       backgroundColor: colors.successBackground,
@@ -150,7 +150,7 @@ export function ServerSyncIndicator(): React.ReactNode {
       fontWeight: '600',
     },
     offlineText: {
-      color: colors.warning,
+      color: colors.textMuted,
     },
     syncingText: {
       color: colors.success,
@@ -181,10 +181,10 @@ export function ServerSyncIndicator(): React.ReactNode {
       >
         <View>
           {isRetrying ? (
-            <ActivityIndicator size="small" color={colors.warning} />
+            <ActivityIndicator size="small" color={colors.textMuted} />
           ) : (
             <>
-              <Ionicons name="cloud-offline" size={18} color={colors.warning} />
+              <Ionicons name="cloud-offline" size={18} color={colors.textMuted} />
               {dbContext.hasUnsyncedUserChanges && (
                 <View style={styles.badge} />
               )}

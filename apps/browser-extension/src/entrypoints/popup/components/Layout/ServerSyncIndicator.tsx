@@ -70,10 +70,10 @@ const useMinimumVisible = (active: boolean, minVisibleMs: number): boolean => {
  * Displays clickable status badges for offline mode, syncing, and pending sync.
  *
  * Priority order (highest to lowest):
- * 1. Offline (amber) - network unavailable, clickable to retry
+ * 1. Offline (gray) - network unavailable, clickable to retry
  * 2. Syncing (green spinner) - downloading new vault (minimum display time)
- * 3. Uploading (blue spinner) - uploading local changes to server (minimum display time)
- * 4. Pending (blue pulsing) - local changes waiting to be uploaded, clickable to retry
+ * 3. Uploading (primary spinner) - uploading local changes to server (minimum display time)
+ * 4. Pending (primary pulsing) - local changes waiting to be uploaded, clickable to retry
  * 5. Hidden - when synced
  *
  * Note: The syncing indicator only appears when actually downloading a new vault,
@@ -158,7 +158,7 @@ const ServerSyncIndicator: React.FC = () => {
       <button
         onClick={handleRetry}
         disabled={isRetrying}
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
+        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
         title={t('sync.tapToRetry')}
       >
         <div className="relative">
@@ -197,7 +197,7 @@ const ServerSyncIndicator: React.FC = () => {
   if (showUploading) {
     return (
       <div
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md text-xs font-medium"
+        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium"
       >
         <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
       </div>
@@ -210,7 +210,7 @@ const ServerSyncIndicator: React.FC = () => {
       <button
         onClick={handleRetry}
         disabled={isRetrying}
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
+        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
         title={t('sync.tapToRetry')}
       >
         {isRetrying ? (
@@ -218,7 +218,7 @@ const ServerSyncIndicator: React.FC = () => {
         ) : (
           <div className="relative">
             <Icon name="cloud-upload" className="w-3.5 h-3.5" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-primary-500 dark:bg-primary-400 rounded-full animate-pulse" />
           </div>
         )}
       </button>

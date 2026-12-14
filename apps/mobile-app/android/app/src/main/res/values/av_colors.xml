@@ -22,8 +22,8 @@
   <color name="av_success_background">#dcfce7</color>
   <color name="av_warning">#d97706</color>
   <color name="av_warning_background">#fef3c7</color>
-  <color name="av_sync_upload">#2563eb</color>
-  <color name="av_sync_upload_background">#dbeafe</color>
+  <color name="av_sync_upload">#b8702f</color>
+  <color name="av_sync_upload_background">#fef4ec</color>
   <color name="av_destructive">#ef4444</color>
   <color name="av_toast_success_background">#f0fdf4</color>
   <color name="av_toast_success_border">#86efac</color>

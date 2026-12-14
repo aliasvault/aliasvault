@@ -14,9 +14,9 @@ import { vaultStore } from '@/vault/VaultStore';
 /** How long the indicator keeps spinning after a sync started, so a fast sync is still visible. */
 const MIN_SPIN_MS = 600;
 
-/** Spinner colors per sync direction pill: green pulls, blue pushes. */
+/** Spinner colors per sync direction: green pulls, primary pushes. */
 const PULL_FILL = 'fill-green-500';
-const PUSH_FILL = 'fill-blue-500';
+const PUSH_FILL = 'fill-primary-600';
 
 /**
  * Vault sync indicator in the top bar. Only visible when doing something: spins while syncing, and shows a 
