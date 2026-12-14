@@ -8,6 +8,7 @@ Help make AliasVault accessible to users worldwide by translating the user inter
 
 AliasVault is currently available in the following languages. See how complete each language is on the [Crowdin project page](https://crowdin.com/project/aliasvault). **Don't see your language?** Contact us and we'll add it so you can get started translating.
 
+- 🇸🇦 Arabic
 - 🇨🇳 Chinese (Simplified)
 - 🇩🇰 Danish
 - 🇳🇱 Dutch
@@ -23,6 +24,7 @@ AliasVault is currently available in the following languages. See how complete e
 - 🇰🇷 Korean
 - 🇵🇱 Polish
 - 🇧🇷 Portuguese (Brazilian)
+- 🇵🇹 Portuguese (Portugal)
 - 🇷🇴 Romanian
 - 🇷🇺 Russian
 - 🇪🇸 Spanish

@@ -28,6 +28,6 @@
 "network_error_title" = "Verbindingsfout";
 "network_error_message" = "Er is een netwerkfout opgetreden. Controleer je verbinding en probeer het opnieuw.";
 "server_version_not_supported_title" = "Server update vereist";
-"server_version_not_supported_message" = "De AliasVault server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.";
+"server_version_not_supported_message" = "De AliasVault-server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.";
 "keychain_error_message" = "Fout bij ophalen van encryptiesleutel";
 "no_encryption_key_message" = "Ontgrendel eerst de vault in de AliasVault app";

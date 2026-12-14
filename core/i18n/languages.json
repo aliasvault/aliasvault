@@ -1,7 +1,8 @@
 {
-  "uiLanguages": ["en", "da", "de", "es", "fi", "fr", "ga", "he", "hu", "id", "it", "ko", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "sv", "uk", "zh"],
+  "uiLanguages": ["en", "ar", "da", "de", "es", "fi", "fr", "ga", "he", "hu", "id", "it", "ko", "nl", "pl", "pt-BR", "pt-PT", "ro", "ru", "sv", "uk", "zh"],
   "languages": [
     {"code": "en", "flag": "🇺🇸", "label": "English", "alternativeCodes": ["en-US", "en-GB", "en-CA", "en-AU", "en-NZ", "en-IE", "en-ZA", "en-SG", "en-IN"]},
+    {"code": "ar", "flag": "🇸🇦", "label": "العربية", "alternativeCodes": ["ar-SA", "ar-AE", "ar-BH", "ar-DZ", "ar-EG", "ar-IQ", "ar-JO", "ar-KW", "ar-LB", "ar-LY", "ar-MA", "ar-OM", "ar-QA", "ar-SD", "ar-SY", "ar-TN", "ar-YE"]},
     {"code": "da", "flag": "🇩🇰", "label": "Dansk", "alternativeCodes": ["da-DK"]},
     {"code": "de", "flag": "🇩🇪", "label": "Deutsch", "alternativeCodes": ["de-DE", "de-AT", "de-CH", "de-LU", "de-LI"]},
     {"code": "es", "flag": "🇪🇸", "label": "Español", "alternativeCodes": ["es-ES", "es-MX", "es-AR", "es-CO", "es-CL", "es-PE", "es-VE", "es-EC", "es-GT", "es-CU", "es-BO", "es-DO", "es-HN", "es-PY", "es-SV", "es-NI", "es-CR", "es-PA", "es-UY", "es-PR"]},

@@ -15,6 +15,7 @@ import type { TranslationTree } from './index';
  */
 async function importLocale(code: string): Promise<{ default: TranslationTree }> {
   switch (code) {
+    case 'ar': return import('../locales/ar.json');
     case 'da': return import('../locales/da.json');
     case 'de': return import('../locales/de.json');
     case 'es': return import('../locales/es.json');
