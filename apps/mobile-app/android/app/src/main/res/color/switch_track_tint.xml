@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch track: solid primary when on (the M3 default primaryContainer track is too faint), the border color when off; disabled keeps
+     the off track as-is and halves the on track, so a disabled switch stays visible on a card in both color schemes. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:alpha="0.5" android:color="@color/av_primary" android:state_checked="true" android:state_enabled="false" />
+  <item android:color="@color/av_accent_border" android:state_enabled="false" />
+  <item android:color="@color/av_primary" android:state_checked="true" />
+  <item android:color="@color/av_accent_border" />
+</selector>

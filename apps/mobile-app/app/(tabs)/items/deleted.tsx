@@ -19,7 +19,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
-import { ConfirmDeleteModal } from '@/components/items/ConfirmDeleteModal';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { ItemIcon } from '@/components/items/ItemIcon';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
@@ -353,23 +353,27 @@ export default function RecentlyDeletedScreen(): React.ReactNode {
       )}
 
       {/* Confirm Delete Modal */}
-      <ConfirmDeleteModal
-        isOpen={showConfirmDelete && !!selectedItem}
-        onClose={handleCloseDeleteModal}
-        onConfirm={handlePermanentDelete}
+      <ConfirmDialog
+        isVisible={showConfirmDelete && !!selectedItem}
         title={t('items.recentlyDeleted.confirmDeleteTitle')}
         message={t('items.recentlyDeleted.confirmDeleteMessage')}
-        confirmText={t('items.recentlyDeleted.deletePermanently')}
+        buttons={[
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('items.recentlyDeleted.deletePermanently'), style: 'destructive', onPress: handlePermanentDelete },
+        ]}
+        onClose={handleCloseDeleteModal}
       />
 
       {/* Confirm Empty All Modal */}
-      <ConfirmDeleteModal
-        isOpen={showConfirmEmptyAll}
-        onClose={() => setShowConfirmEmptyAll(false)}
-        onConfirm={handleEmptyAll}
+      <ConfirmDialog
+        isVisible={showConfirmEmptyAll}
         title={t('items.recentlyDeleted.confirmEmptyAllTitle')}
         message={t('items.recentlyDeleted.confirmEmptyAllMessage', { count: items.length })}
-        confirmText={t('items.recentlyDeleted.emptyAll')}
+        buttons={[
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('items.recentlyDeleted.emptyAll'), style: 'destructive', onPress: handleEmptyAll },
+        ]}
+        onClose={() => setShowConfirmEmptyAll(false)}
       />
     </ThemedContainer>
   );

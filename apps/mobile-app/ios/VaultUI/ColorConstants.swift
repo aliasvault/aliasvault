@@ -13,6 +13,7 @@ public struct ColorConstants {
         public static let placeholder = SwiftUI.Color(hex: "#6b7280")
         public static let background = SwiftUI.Color(hex: "#f3f2f7")
         public static let accentBackground = SwiftUI.Color(hex: "#ffffff")
+        public static let elevatedBackground = SwiftUI.Color(hex: "#ffffff")
         public static let accentBorder = SwiftUI.Color(hex: "#d1d5db")
         public static let selectedRowBackground = SwiftUI.Color(hex: "#fef2e8")
         public static let primary = SwiftUI.Color(hex: "#f49541")
@@ -42,6 +43,7 @@ public struct ColorConstants {
         public static let placeholder = SwiftUI.Color(hex: "#9ca3af")
         public static let background = SwiftUI.Color(hex: "#000000")
         public static let accentBackground = SwiftUI.Color(hex: "#202020")
+        public static let elevatedBackground = SwiftUI.Color(hex: "#2c2c2e")
         public static let accentBorder = SwiftUI.Color(hex: "#444444")
         public static let selectedRowBackground = SwiftUI.Color(hex: "#392e24")
         public static let primary = SwiftUI.Color(hex: "#f49541")
@@ -78,6 +80,7 @@ public struct ColorConstants {
         static var placeholder: Color { get }
         static var background: Color { get }
         static var accentBackground: Color { get }
+        static var elevatedBackground: Color { get }
         static var accentBorder: Color { get }
         static var selectedRowBackground: Color { get }
         static var primary: Color { get }

@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
   <!-- Dark mode overrides for main app theme -->
-  <style name="AppTheme" parent="Theme.EdgeToEdge">
+  <style name="AppTheme" parent="Base.AppTheme">
     <item name="android:statusBarColor">@color/av_background</item>
     <item name="android:navigationBarColor">@color/av_background</item>
     <!-- Force opaque navigation bar (override EdgeToEdge transparency) -->

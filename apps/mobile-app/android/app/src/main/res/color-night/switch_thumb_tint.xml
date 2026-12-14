@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch thumb (dark): white on the primary track when on, light gray when off, a solid darker gray when disabled. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:color="@color/av_text_muted" android:state_checked="true" android:state_enabled="false" />
+  <item android:color="@color/av_secondary" android:state_enabled="false" />
+  <item android:color="@color/av_primary_surface_text" android:state_checked="true" />
+  <item android:color="@color/av_placeholder" />
+</selector>

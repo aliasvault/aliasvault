@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch thumb (light): white on the primary track when on, gray when off, a solid off-white when disabled. Dark values in color-night. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:color="@color/av_background" android:state_enabled="false" />
+  <item android:color="@color/av_primary_surface_text" android:state_checked="true" />
+  <item android:color="@color/av_placeholder" />
+</selector>

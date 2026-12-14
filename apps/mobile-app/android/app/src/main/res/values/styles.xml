@@ -1,8 +1,66 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <style name="AppTheme" parent="Theme.EdgeToEdge">
+  <!-- Material 3 base of AppTheme (day and night): every M3 color role mapped to the palette, so native dialogs, pickers, menus and
+       switches use the app colors instead of the M3 baseline purple. Containers (selected and active backgrounds) use the soft
+       orange of a selected row. -->
+  <style name="Base.AppTheme" parent="Theme.EdgeToEdge.Material3">
+    <item name="colorPrimary">@color/av_primary</item>
+    <item name="colorOnPrimary">@android:color/white</item>
+    <item name="colorPrimaryInverse">@color/av_primary</item>
+    <item name="colorPrimaryContainer">@color/av_selected_row_background</item>
+    <item name="colorOnPrimaryContainer">@color/av_text</item>
+    <item name="colorSecondary">@color/av_primary</item>
+    <item name="colorOnSecondary">@android:color/white</item>
+    <item name="colorSecondaryContainer">@color/av_selected_row_background</item>
+    <item name="colorOnSecondaryContainer">@color/av_text</item>
+    <item name="colorTertiary">@color/av_primary</item>
+    <item name="colorOnTertiary">@android:color/white</item>
+    <item name="colorTertiaryContainer">@color/av_selected_row_background</item>
+    <item name="colorOnTertiaryContainer">@color/av_text</item>
+    <item name="colorAccent">@color/av_primary</item>
+    <item name="android:colorBackground">@color/av_background</item>
+    <item name="colorOnBackground">@color/av_text</item>
+    <item name="colorSurface">@color/av_accent_background</item>
+    <item name="colorOnSurface">@color/av_text</item>
+    <item name="colorSurfaceVariant">@color/av_accent_background</item>
+    <item name="colorOnSurfaceVariant">@color/av_text_muted</item>
+    <item name="colorSurfaceBright">@color/av_accent_background</item>
+    <item name="colorSurfaceDim">@color/av_background</item>
+    <item name="colorSurfaceInverse">@color/av_text</item>
+    <item name="colorOnSurfaceInverse">@color/av_accent_background</item>
+    <item name="colorSurfaceContainerLowest">@color/av_accent_background</item>
+    <item name="colorSurfaceContainerLow">@color/av_accent_background</item>
+    <item name="colorSurfaceContainer">@color/av_accent_background</item>
+    <!-- Dialogs: in dark mode a shadow is invisible, so they stand out by a lighter surface than the cards behind them. -->
+    <item name="colorSurfaceContainerHigh">@color/av_elevated_background</item>
+    <item name="colorSurfaceContainerHighest">@color/av_elevated_background</item>
+    <item name="colorOutline">@color/av_accent_border</item>
+    <item name="colorOutlineVariant">@color/av_accent_border</item>
+    <item name="colorError">@color/av_destructive</item>
+    <item name="colorOnError">@android:color/white</item>
+    <item name="colorErrorContainer">@color/av_toast_error_background</item>
+    <item name="colorOnErrorContainer">@color/av_text</item>
+    <item name="android:textColorPrimary">@color/av_text</item>
+    <item name="android:textColorSecondary">@color/av_text_muted</item>
+    <item name="android:textColorHint">@color/av_placeholder</item>
+    <item name="android:textColorHighlight">@color/av_primary_ripple</item>
+    <!-- Keep surfaces their exact palette color: M3 would tint elevated surfaces with the primary color. -->
+    <item name="elevationOverlayEnabled">false</item>
+    <item name="alertDialogTheme">@style/ThemeOverlay.App.AlertDialog</item>
+    <item name="switchStyle">@style/Widget.App.Switch</item>
+  </style>
+  <!-- Default colors of a React Native Switch that sets none from JS: white thumb on a primary track when on, gray thumb when off. -->
+  <style name="Widget.App.Switch" parent="Widget.Material3.CompoundButton.Switch">
+    <item name="thumbTint">@color/switch_thumb_tint</item>
+    <item name="trackTint">@color/switch_track_tint</item>
+  </style>
+  <!-- React Native builds native alerts with the AppCompat builder, which draws a square window background under M3. This gives them the
+       M3 dialog layout, type, buttons and motion, plus the rounded container that MaterialAlertDialogBuilder would draw. -->
+  <style name="ThemeOverlay.App.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+    <item name="android:windowBackground">@drawable/alert_dialog_background</item>
+  </style>
+  <style name="AppTheme" parent="Base.AppTheme">
     <item name="android:textColor">@android:color/black</item>
     <item name="android:editTextStyle">@style/ResetEditText</item>
-    <item name="colorPrimary">@color/av_primary</item>
     <item name="enforceNavigationBarContrast">false</item>
     <!-- Item menus (react-native-context-menu-view) use the framework popup menu. -->
     <item name="android:textAppearanceLargePopupMenu">@style/PopupMenuText</item>

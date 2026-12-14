@@ -10,6 +10,7 @@
   <color name="av_placeholder">#9ca3af</color>
   <color name="av_background">#000000</color>
   <color name="av_accent_background">#202020</color>
+  <color name="av_elevated_background">#2c2c2e</color>
   <color name="av_accent_border">#444444</color>
   <color name="av_selected_row_background">#392e24</color>
   <color name="av_primary">#f49541</color>

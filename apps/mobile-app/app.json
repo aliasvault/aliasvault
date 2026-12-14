@@ -34,7 +34,7 @@
         "react-native-edge-to-edge",
         {
           "android": {
-            "parentTheme": "Default",
+            "parentTheme": "Material3",
             "enforceNavigationBarContrast": false
           }
         }

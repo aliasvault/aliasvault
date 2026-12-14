@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,11 +22,12 @@ type DateFieldProps = {
 };
 
 /**
- * The local date of a stored date (YYYY-MM-DD), or null when there is none.
+ * The local date of a stored date (YYYY-MM-DD) at noon, or null when there is none. Noon keeps the same day when the Android
+ * Material picker reads the date in UTC.
  */
 const toDate = (isoValue: string | null): Date | null => {
   const parts = splitIsoDate(isoValue ?? '');
-  return parts.year ? new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) : null;
+  return parts.year ? new Date(Number(parts.year), Number(parts.month) - 1, Number(parts.day), 12) : null;
 };
 
 /**
@@ -39,6 +41,7 @@ const toValue = (date: Date): string => joinIsoDate({ year: String(date.getFullY
 const defaultDate = (): Date => {
   const date = new Date();
   date.setFullYear(date.getFullYear() - 30);
+  date.setHours(12, 0, 0, 0);
   return date;
 };
 
@@ -55,6 +58,7 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
   const [typed, setTyped] = useState<string | null>(null);
   const [emitted, setEmitted] = useState(value);
   const [pendingDate, setPendingDate] = useState<Date | null>(null);
+  const [isFocused, setIsFocused] = useState(false);
 
   // A value set from outside (such as a regenerated identity) replaces what was typed.
   if (value !== emitted) {
@@ -62,6 +66,7 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
     setTyped(null);
   }
 
+  const displayed = typed ?? formatDateValue(value, displayFormat);
   const placeholder = formatDatePlaceholder(displayFormat.dateFormat, t('common.datePlaceholder'));
   const accessibilityLabel = label || t('itemTypes.fieldTypes.date');
 
@@ -86,6 +91,7 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
    * Show a valid typed date in the date format once the field is left.
    */
   const handleBlur = (): void => {
+    setIsFocused(false);
     if (isoValue !== null) {
       setTyped(null);
     }
@@ -108,15 +114,14 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
       DateTimePickerAndroid.open({
         value: start,
         mode: 'date',
+        design: 'material',
+        title: label || undefined,
         maximumDate: new Date(),
-        neutralButton: current ? { label: t('common.remove') } : undefined,
         /**
-         * Store the date when the dialog is confirmed, or clear it on remove.
+         * Store the date when the dialog is confirmed.
          */
         onChange: (event, date) => {
-          if (event.type === 'neutralButtonPressed') {
-            handlePicked('');
-          } else if (event.type === 'set' && date) {
+          if (event.type === 'set' && date) {
             handlePicked(toValue(date));
           }
         },
@@ -139,6 +144,11 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
       borderLeftColor: colors.accentBorder,
       borderLeftWidth: 1,
       padding: 10,
+    },
+    clearButton: {
+      borderRadius: 6,
+      marginRight: 4,
+      padding: 6,
     },
     boxError: {
       borderColor: colors.destructive,
@@ -201,8 +211,9 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
       <View style={[styles.box, error ? styles.boxError : null]}>
         <TextInput
           style={styles.input}
-          value={typed ?? formatDateValue(value, displayFormat)}
+          value={displayed}
           onChangeText={handleTyping}
+          onFocus={() => setIsFocused(true)}
           onBlur={handleBlur}
           placeholder={placeholder}
           placeholderTextColor={colors.placeholder}
@@ -213,6 +224,12 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
           accessibilityLabel={accessibilityLabel}
           testID={testID}
         />
+        {/* Android has no clearButtonMode: the same clear button as FormField while typing. */}
+        {Platform.OS === 'android' && isFocused && displayed !== '' && (
+          <TouchableHighlight style={styles.clearButton} onPress={() => handleTyping('')} underlayColor={colors.accentBackground} accessibilityRole="button" accessibilityLabel={t('common.remove')}>
+            <MaterialIcons name="close" size={16} color={colors.textMuted} />
+          </TouchableHighlight>
+        )}
         <TouchableHighlight style={styles.calendarButton} onPress={openPicker} underlayColor={colors.accentBackground} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
           <UiIcon name="calendar" size={20} color={colors.primary} />
         </TouchableHighlight>
