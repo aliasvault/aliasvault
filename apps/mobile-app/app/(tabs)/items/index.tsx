@@ -900,7 +900,7 @@ export function ItemsScreen(): React.ReactNode {
               refreshing={refreshing}
               onRefresh={onRefresh}
               colors={[colors.primary]}
-              tintColor={colors.primary}
+              tintColor={colors.refreshControlTint}
               progressViewOffset={Platform.OS === 'ios' ? insets.top : undefined}
             />
           }

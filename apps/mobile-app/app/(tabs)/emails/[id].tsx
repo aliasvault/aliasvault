@@ -527,7 +527,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
         <ScrollView
           contentContainerStyle={styles.refreshContainer}
           alwaysBounceVertical={true}
-          refreshControl={<RefreshControl refreshing={false} onRefresh={loadEmail} colors={[colors.primary]} tintColor={colors.primary} />}
+          refreshControl={<RefreshControl refreshing={false} onRefresh={loadEmail} colors={[colors.primary]} tintColor={colors.refreshControlTint} />}
         >
           <ThemedText style={styles.errorText}>{t('common.error')}: {error}</ThemedText>
         </ScrollView>

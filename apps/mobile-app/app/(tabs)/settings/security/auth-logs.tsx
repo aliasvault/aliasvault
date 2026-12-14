@@ -172,7 +172,7 @@ export default function AuthLogsScreen() : React.ReactNode {
             refreshing={isRefreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor={colors.refreshControlTint}
           />
         }
       >

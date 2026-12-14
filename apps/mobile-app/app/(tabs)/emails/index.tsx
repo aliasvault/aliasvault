@@ -511,7 +511,7 @@ export function EmailsScreen() : React.ReactNode {
             refreshing={isRefreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor={colors.refreshControlTint}
             progressViewOffset={Platform.OS === 'ios' ? insets.top : undefined}
           />
         }

@@ -1017,7 +1017,7 @@ export default function FolderViewScreen(): React.ReactNode {
             refreshing={refreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor={colors.refreshControlTint}
           />
         }
         renderItem={({ item: itm, index }) =>

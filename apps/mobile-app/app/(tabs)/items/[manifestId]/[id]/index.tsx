@@ -410,7 +410,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
             refreshing={refreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor={colors.refreshControlTint}
           />
         }
       >

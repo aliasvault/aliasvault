@@ -170,7 +170,7 @@ export default function ActiveSessionsScreen() : React.ReactNode {
             refreshing={isRefreshing}
             onRefresh={onRefresh}
             colors={[colors.primary]}
-            tintColor={colors.primary}
+            tintColor={colors.refreshControlTint}
           />
         }
       >
