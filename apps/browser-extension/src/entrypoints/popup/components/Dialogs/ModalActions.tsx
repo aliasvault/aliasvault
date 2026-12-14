@@ -30,7 +30,7 @@ export const ModalButton: React.FC<ModalButtonProps> = ({ children, variant = 'p
     form={form}
     disabled={disabled}
     onClick={onClick}
-    className={`inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed ${fullWidth ? 'w-full' : ''} ${VARIANT_CLASSES[variant]}`}
+    className={`inline-flex items-center justify-center gap-2 text-center rounded-md px-3 py-2 text-sm font-semibold shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed ${fullWidth ? 'w-full' : ''} ${VARIANT_CLASSES[variant]}`}
   >
     {children}
   </button>
@@ -42,10 +42,10 @@ type ModalActionsProps = {
 };
 
 /**
- * Footer row of modal actions, right-aligned.
+ * Footer row of modal actions with equal-width buttons; labels that do not fit stack the buttons, primary on top.
  */
 const ModalActions: React.FC<ModalActionsProps> = ({ children, className = '' }) => (
-  <div className={`flex flex-wrap justify-end gap-2 ${className}`}>
+  <div className={`flex flex-wrap-reverse gap-2 *:flex-1 *:min-w-fit ${className}`}>
     {children}
   </div>
 );
