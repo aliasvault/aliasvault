@@ -22,6 +22,17 @@ export type EmailDomains = {
 export const EMPTY_EMAIL_DOMAINS: EmailDomains = { publicEmailDomains: [], privateEmailDomains: [], hiddenPrivateEmailDomains: [] };
 
 /**
+ * The private and public domains new aliases can use, without hidden domains and the disabled placeholder.
+ */
+export const offeredEmailDomains = (domains: EmailDomains): { privateDomains: string[]; publicDomains: string[] } => {
+  /**
+   * Whether a domain may be picked for new aliases.
+   */
+  const isOffered = (domain: string): boolean => domain !== '' && domain !== 'DISABLED.TLD' && !domains.hiddenPrivateEmailDomains.includes(domain);
+  return { privateDomains: domains.privateEmailDomains.filter(isOffered), publicDomains: domains.publicEmailDomains.filter(isOffered) };
+};
+
+/**
  * Whether the domain is one the server serves aliases for.
  */
 const isAliasDomain = (domain: string, domains: EmailDomains): boolean =>

@@ -1,5 +1,6 @@
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
+import { MenuView } from '@react-native-menu/menu';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
@@ -12,20 +13,15 @@ import * as RustCore from '@aliasvault/client/rust/RustCore';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ModalWrapper } from '@/components/common/ModalWrapper';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 const CAPITALIZATION_OPTIONS: DicewareCapitalization[] = ['Lowercase', 'TitleCase', 'Uppercase'];
 const SEPARATOR_OPTIONS: DicewareSeparator[] = ['Dash', 'Space', 'Underscore', 'Dot', 'None'];
 const SALT_OPTIONS: DicewareSalt[] = ['None', 'Prefix', 'Sprinkle', 'Suffix'];
 
-/**
- * Cycle through a list of options.
- */
-function cycle<T>(options: T[], current: T): T {
-  const index = options.indexOf(current);
-  return options[(index + 1) % options.length];
-}
+/** One option of a menu row: the stored value and its label. */
+type MenuOption<T extends string> = { value: T; label: string };
 
 interface IPasswordGeneratorPanelProps {
   initialSettings: PasswordSettings;
@@ -44,7 +40,6 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
   const [settings, setSettings] = useState<PasswordSettings>(initialSettings);
   const [previewPassword, setPreviewPassword] = useState<string>('');
   const [dicewareLanguages, setDicewareLanguages] = useState<string[]>([]);
-  const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [lengthSlider, setLengthSlider] = useState<number>(lengthToSlider(initialSettings.Length));
   const seedRef = useRef<string>('');
 
@@ -103,11 +98,6 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
     applyChange({ Length: sliderToLength(value) });
   }, [applyChange]);
 
-  const handleSelectLanguage = useCallback((code: string): void => {
-    applyChange({ Language: code });
-    setShowLanguageModal(false);
-  }, [applyChange]);
-
   const styles = useMemo(() => StyleSheet.create({
     card: {
       backgroundColor: colors.modalSurfaceRaised,
@@ -131,12 +121,6 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
       color: colors.text,
       fontSize: 14,
     },
-    languageRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: 12,
-    },
     excludedDescription: {
       color: colors.textMuted,
       fontSize: 13,
@@ -159,39 +143,11 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
       paddingBottom: 14,
       paddingTop: 10,
     },
-    languageValue: {
-      alignItems: 'center',
-      flexDirection: 'row',
-    },
-    languageValueText: {
-      color: colors.textMuted,
-      fontSize: 15,
-      marginRight: 6,
-    },
     optionRow: {
       alignItems: 'center',
       flexDirection: 'row',
       justifyContent: 'space-between',
       paddingVertical: 10,
-    },
-    pickerItem: {
-      alignItems: 'center',
-      borderBottomColor: colors.accentBorder,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: 14,
-    },
-    pickerItemText: {
-      color: colors.text,
-      fontSize: 16,
-    },
-    pickerTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: '600',
-      marginBottom: 12,
-      marginTop: 10,
     },
     previewContainer: {
       alignItems: 'center',
@@ -279,10 +235,13 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
       paddingVertical: 10,
     },
     valuePill: {
+      alignItems: 'center',
       backgroundColor: colors.modalSurface,
       borderColor: colors.accentBorder,
       borderRadius: 6,
       borderWidth: 1,
+      flexDirection: 'row',
+      gap: 6,
       paddingHorizontal: 14,
       paddingVertical: 8,
     },
@@ -294,23 +253,31 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
   }), [colors]);
 
   /**
-   * Render a labelled row whose value pill cycles through the given options on tap.
+   * The options of a diceware setting, labelled in the UI language.
    */
-  const renderCycleRow = (
-    label: string,
-    optionGroup: 'Capitalization' | 'Separator' | 'Salt',
-    value: string,
-    onCycle: () => void
-  ): React.ReactNode => (
-    <View style={[styles.optionRow, styles.rowDivider]}>
-      <ThemedText style={styles.sliderLabel}>{label}</ThemedText>
-      <TouchableOpacity style={styles.valuePill} onPress={onCycle} activeOpacity={0.7}>
-        <ThemedText style={styles.valuePillText}>
-          {value === 'None' ? t('common.none') : t(`items.diceware${optionGroup}Option.${value}`)}
-        </ThemedText>
-      </TouchableOpacity>
-    </View>
-  );
+  const dicewareOptions = <T extends string>(group: 'Capitalization' | 'Separator' | 'Salt', values: T[]): MenuOption<T>[] =>
+    values.map(value => ({ value, label: value === 'None' ? t('common.none') : t(`items.diceware${group}Option.${value}`) }));
+
+  // Until the wordlists are loaded, the menu holds only the current language so the pill already shows it.
+  const languageOptions: MenuOption<string>[] = (dicewareLanguages.length > 0 ? dicewareLanguages : [currentLanguage]).map(code => ({ value: code, label: `${getLanguageInfo(code).flag} ${getLanguageInfo(code).label}` }));
+
+  /**
+   * A labelled row whose value pill opens a native menu of the options, with a check on the current one.
+   */
+  const renderMenuRow = <T extends string>(label: string, options: MenuOption<T>[], selected: string, onSelect: (value: T) => void, testID: string): React.ReactNode => {
+    const current = options.find(option => option.value.toLowerCase() === selected.toLowerCase());
+    return (
+      <View style={[styles.optionRow, styles.rowDivider]}>
+        <ThemedText style={styles.sliderLabel}>{label}</ThemedText>
+        <MenuView actions={options.map((option, index) => ({ id: String(index), title: option.label, state: option === current ? 'on' : 'off' }))} onPressAction={({ nativeEvent }) => onSelect(options[Number(nativeEvent.event)].value)}>
+          <View style={styles.valuePill} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityValue={{ text: current?.label }} testID={testID}>
+            <ThemedText style={styles.valuePillText}>{current?.label}</ThemedText>
+            <UiIcon name="chevron-down" size={14} color={colors.textMuted} />
+          </View>
+        </MenuView>
+      </View>
+    );
+  };
 
   return (
     <View>
@@ -422,69 +389,14 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
             />
           </View>
 
-          {renderCycleRow(
-            t('items.capitalization'),
-            'Capitalization',
-            settings.Capitalization ?? 'Lowercase',
-            () => applyChange({ Capitalization: cycle(CAPITALIZATION_OPTIONS, settings.Capitalization ?? 'Lowercase') })
-          )}
-          {renderCycleRow(
-            t('items.separator'),
-            'Separator',
-            settings.Separator ?? 'Dash',
-            () => applyChange({ Separator: cycle(SEPARATOR_OPTIONS, settings.Separator ?? 'Dash') })
-          )}
-          {renderCycleRow(
-            t('items.salt'),
-            'Salt',
-            settings.Salt ?? 'None',
-            () => applyChange({ Salt: cycle(SALT_OPTIONS, settings.Salt ?? 'None') })
-          )}
-
-          {/* Language row. */}
-          <TouchableOpacity
-            style={[styles.languageRow, styles.rowDivider]}
-            onPress={() => setShowLanguageModal(true)}
-            activeOpacity={0.7}
-          >
-            <ThemedText style={styles.sliderLabel}>{t('items.passphraseLanguage')}</ThemedText>
-            <View style={styles.languageValue}>
-              <ThemedText style={styles.languageValueText}>
-                {getLanguageInfo(currentLanguage).flag} {getLanguageInfo(currentLanguage).label}
-              </ThemedText>
-              <MaterialIcons name="chevron-right" size={20} color={colors.textMuted} />
-            </View>
-          </TouchableOpacity>
+          {renderMenuRow(t('items.capitalization'), dicewareOptions('Capitalization', CAPITALIZATION_OPTIONS), settings.Capitalization ?? 'Lowercase', value => applyChange({ Capitalization: value }), 'diceware-capitalization')}
+          {renderMenuRow(t('items.separator'), dicewareOptions('Separator', SEPARATOR_OPTIONS), settings.Separator ?? 'Dash', value => applyChange({ Separator: value }), 'diceware-separator')}
+          {renderMenuRow(t('items.salt'), dicewareOptions('Salt', SALT_OPTIONS), settings.Salt ?? 'None', value => applyChange({ Salt: value }), 'diceware-salt')}
+          {renderMenuRow(t('items.passphraseLanguage'), languageOptions, currentLanguage, value => applyChange({ Language: value }), 'diceware-language')}
         </View>
       )}
 
       {footer}
-
-      {/* Language picker modal. */}
-      <ModalWrapper
-        isOpen={showLanguageModal}
-        onClose={() => setShowLanguageModal(false)}
-        showHeaderBorder={false}
-        showFooterBorder={false}
-        closeOnBackdropPress
-      >
-        <ThemedText style={styles.pickerTitle}>{t('items.passphraseLanguage')}</ThemedText>
-        {dicewareLanguages.map((code) => {
-          const { flag, label } = getLanguageInfo(code);
-          const selected = code.toLowerCase() === currentLanguage.toLowerCase();
-          return (
-            <TouchableOpacity
-              key={code}
-              style={styles.pickerItem}
-              onPress={() => handleSelectLanguage(code)}
-              activeOpacity={0.7}
-            >
-              <ThemedText style={styles.pickerItemText}>{flag} {label}</ThemedText>
-              {selected && <Ionicons name="checkmark" size={20} color={colors.primary} />}
-            </TouchableOpacity>
-          );
-        })}
-      </ModalWrapper>
     </View>
   );
 }

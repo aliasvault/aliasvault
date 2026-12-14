@@ -20,13 +20,14 @@ import type { ThemeColors } from '@/constants/Colors';
  * - half: opens at half height and scrolls; iOS can drag it to full height, Android keeps it a half height Material bottom sheet
  *   (a full height Android sheet reaches under the status bar);
  * - fit: sized to its content, such as one input field; a native sheet on both, which iOS keeps above the keyboard.
+ * A page is no sheet: a pushed page under the native header, such as a settings option list; its content lays itself out as a screen.
  */
 
 /** Route name of the generic task sheet screen, in every stack that registers it. */
 export const TASK_SHEET_ROUTE = 'task-sheet';
 
 /** How much of the screen a task sheet takes; see the comment at the top of this file. */
-export type TaskSheetSize = 'full' | 'half' | 'fit';
+export type TaskSheetSize = 'full' | 'half' | 'fit' | 'page';
 
 /** The confirming action of a task sheet (Save, Add); without one the sheet only has a close button. */
 export type TaskSheetAction = {
@@ -79,8 +80,13 @@ const notify = (entry: Entry): void => entry.listeners.forEach(listener => liste
  */
 const sizeOf = (params: unknown): TaskSheetSize => {
   const size = (params as { size?: string } | undefined)?.size;
-  return size === 'half' || size === 'fit' ? size : 'full';
+  return size === 'half' || size === 'fit' || size === 'page' ? size : 'full';
 };
+
+/**
+ * Whether a task sheet of this size shows under a page header instead of a sheet header.
+ */
+const hasPageHeaderFor = (size: TaskSheetSize): boolean => size === 'page' || (Platform.OS === 'android' && size === 'full');
 
 /**
  * A task sheet, shown while isOpen is true; see the comment at the top of this file.
@@ -160,7 +166,7 @@ function closeEntry(id: string): void {
  * settings screen on a full Android page, which has the normal app background.
  */
 export function taskSheetRaisedColor(colors: ThemeColors, size: TaskSheetSize = 'full'): string {
-  return Platform.OS === 'android' && size === 'full' ? colors.accentBackground : colors.modalSurfaceRaised;
+  return hasPageHeaderFor(size) ? colors.accentBackground : colors.modalSurfaceRaised;
 }
 
 /**
@@ -169,6 +175,9 @@ export function taskSheetRaisedColor(colors: ThemeColors, size: TaskSheetSize = 
 export function taskSheetScreenOptions(colors: ThemeColors): (props: { route: { params?: unknown } }) => Record<string, unknown> {
   return ({ route }) => {
     const size = sizeOf(route.params);
+    if (size === 'page') {
+      return { ...defaultHeaderOptions, title: '' };
+    }
     if (size === 'full') {
       return Platform.OS === 'ios'
         ? { presentation: 'formSheet', sheetAllowedDetents: [1.0], headerShown: false, contentStyle: { backgroundColor: colors.modalSurface } }
@@ -203,7 +212,7 @@ export function TaskSheetScreen(): React.ReactNode {
   const params = useLocalSearchParams<{ id: string; size?: string }>();
   const { id } = params;
   const size = sizeOf(params);
-  const hasPageHeader = Platform.OS === 'android' && size === 'full';
+  const hasPageHeader = hasPageHeaderFor(size);
   const subscribe = useCallback((listener: () => void): (() => void) => {
     const entry = entries.get(id);
     entry?.listeners.add(listener);
@@ -213,7 +222,7 @@ export function TaskSheetScreen(): React.ReactNode {
   }, [id]);
   const content = useSyncExternalStore(subscribe, () => entries.get(id)?.content);
   // A full Android task page covers the bottom navigation, as a Material full-screen dialog does (an iOS sheet covers it anyway).
-  useHidesTabBar(routeKey, hasPageHeader);
+  useHidesTabBar(routeKey, Platform.OS === 'android' && size === 'full');
   const action = content?.primaryAction;
   const isBusy = content?.busy === true;
 
@@ -257,7 +266,6 @@ export function TaskSheetScreen(): React.ReactNode {
   useLayoutEffect(() => {
     if (Platform.OS === 'ios') {
       navigation.setOptions({ gestureEnabled: !isBusy });
-      return;
     }
     if (!hasPageHeader) {
       return;
@@ -284,6 +292,10 @@ export function TaskSheetScreen(): React.ReactNode {
 
   if (!content) {
     return null;
+  }
+
+  if (size === 'page') {
+    return <View style={[styles.flex, { backgroundColor: colors.background }]} testID={content.testID}>{content.children}</View>;
   }
 
   const isFit = size === 'fit';

@@ -3,7 +3,10 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text } from 'react-native';
 
+import { useColors } from '@/hooks/useColorScheme';
+
 import { SettingsScreen } from '@/app/(tabs)/settings/index';
+import { taskSheetScreenOptions } from '@/components/common/TaskSheet';
 import { ServerSyncIndicator } from '@/components/ServerSyncIndicator';
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
 import { AndroidHeader } from '@/components/ui/AndroidHeader';
@@ -15,6 +18,7 @@ import { TwoPaneLayout } from '@/components/ui/TwoPaneLayout';
  */
 export default function SettingsLayout(): React.ReactNode {
   const { t } = useTranslation();
+  const colors = useColors();
 
   return (
     <>
@@ -127,14 +131,6 @@ export default function SettingsLayout(): React.ReactNode {
             options={{
               title: t('settings.identityGenerator'),
               headerBackTitle: t('common.settings'),
-              ...defaultHeaderOptions,
-            }}
-          />
-          <Stack.Screen
-            name="identity-generator-language"
-            options={{
-              title: t('settings.language'),
-              headerBackTitle: t('settings.identityGenerator'),
               ...defaultHeaderOptions,
             }}
           />
@@ -261,6 +257,8 @@ export default function SettingsLayout(): React.ReactNode {
               headerBackVisible: Platform.OS !== 'ios',
             }}
           />
+          {/* The one route of every <TaskSheet> opened from a settings screen. */}
+          <Stack.Screen name="task-sheet" options={taskSheetScreenOptions(colors)} />
         </Stack>
       </TwoPaneLayout>
       <ServerSyncIndicator />

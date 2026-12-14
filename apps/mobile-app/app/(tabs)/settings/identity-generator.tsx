@@ -1,19 +1,33 @@
-import { getIdentityAgeRanges } from '@aliasvault/client/rust/RustCore';
+import { getIdentityAgeRanges, getIdentityLanguages } from '@aliasvault/client/rust/RustCore';
 import { getLanguageInfo } from '@aliasvault/i18n/languages';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useState, useCallback, useRef } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
+import { TaskSheet } from '@/components/common/TaskSheet';
+import { EMPTY_EMAIL_DOMAINS, offeredEmailDomains } from '@/components/form/EmailDomainField';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { OptionListScreen, type OptionListSection } from '@/components/ui/OptionListScreen';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
+
+/** A setting of the identity generator; each is picked on its own option list page. */
+type Setting = 'language' | 'gender' | 'ageRange' | 'emailDomain';
+
+/** The vault setting each setting is stored in. */
+const SETTING_KEYS: Record<Setting, string> = {
+  language: 'DefaultIdentityLanguage',
+  gender: 'DefaultIdentityGender',
+  ageRange: 'DefaultIdentityAgeRange',
+  emailDomain: 'DefaultEmailDomain',
+};
 
 /**
  * Identity Generator Settings screen.
@@ -21,49 +35,60 @@ import { useDialog } from '@/context/DialogContext';
 export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
-  const router = useRouter();
   const dbContext = useDb();
   const { showAlert } = useDialog();
   const { executeVaultMutation } = useVaultMutate();
 
-  const [language, setLanguage] = useState<string>('en');
-  const [gender, setGender] = useState<string>('random');
-  const [ageRange, setAgeRange] = useState<string>('random');
-  const [ageRangeOptions, setAgeRangeOptions] = useState<string[]>([]);
+  const [values, setValues] = useState<Record<Setting, string>>({ language: 'en', gender: 'random', ageRange: 'random', emailDomain: '' });
+  const [options, setOptions] = useState<Record<Setting, OptionListSection[]>>({ language: [], gender: [], ageRange: [], emailDomain: [] });
+  const [openSetting, setOpenSetting] = useState<Setting | null>(null);
 
-  // Store pending changes and initial values (language is managed in subview)
-  const pendingChanges = useRef<{ gender?: string; ageRange?: string }>({});
-  const initialValues = useRef<{ gender: string; ageRange: string }>({ gender: 'random', ageRange: 'random' });
-
-  const GENDER_OPTIONS = [
-    { label: t('settings.identityGeneratorSettings.genderOptions.random'), value: 'random' },
-    { label: t('settings.identityGeneratorSettings.genderOptions.male'), value: 'male' },
-    { label: t('settings.identityGeneratorSettings.genderOptions.female'), value: 'female' }
-  ];
+  const pickers: Record<Setting, { title: string; description: string; testID: string }> = {
+    language: { title: t('settings.language'), description: t('settings.identityGeneratorSettings.languageDescription'), testID: 'identity-language' },
+    gender: { title: t('fieldLabels.gender'), description: t('settings.identityGeneratorSettings.genderDescription'), testID: 'identity-gender' },
+    ageRange: { title: t('settings.identityGeneratorSettings.ageRangeSection'), description: t('settings.identityGeneratorSettings.ageRangeDescription'), testID: 'identity-age-range' },
+    emailDomain: { title: t('settings.general.defaultEmailDomainLabel'), description: t('settings.general.defaultEmailDomainDescription'), testID: 'identity-email-domain' },
+  };
 
   useFocusEffect(
     useCallback(() => {
       /**
-       * Load the identity generator settings on focus.
+       * Load the identity generator settings and their options on focus.
        */
       const loadSettings = async (): Promise<void> => {
         try {
-          const [currentLanguage, currentGender, currentAgeRange, availableAgeRanges] = await Promise.all([
-            dbContext.sqliteClient!.settings.getEffectiveIdentityLanguage(),
-            dbContext.sqliteClient!.settings.getDefaultIdentityGender(),
-            dbContext.sqliteClient!.settings.getDefaultIdentityAgeRange(),
-            getIdentityAgeRanges()
+          const client = dbContext.sqliteClient!;
+          const [language, gender, ageRange, emailDomain, metadata, languages, ageRanges] = await Promise.all([
+            client.settings.getEffectiveIdentityLanguage(),
+            client.settings.getDefaultIdentityGender(),
+            client.settings.getDefaultIdentityAgeRange(),
+            client.getDefaultEmailDomain(),
+            client.getVaultMetadata(),
+            getIdentityLanguages(),
+            getIdentityAgeRanges(),
           ]);
+          const { privateDomains, publicDomains } = offeredEmailDomains(metadata ?? EMPTY_EMAIL_DOMAINS);
+          const randomLabel = t('settings.identityGeneratorSettings.genderOptions.random');
+          /**
+           * A language with its flag.
+           */
+          const languageLabel = (code: string): string => `${getLanguageInfo(code).flag} ${getLanguageInfo(code).label}`;
+          const emailDomainSections: OptionListSection[] = [
+            { title: t('items.privateEmailTitle'), description: t('items.privateEmailDescription'), options: privateDomains.map(domain => ({ value: domain, label: domain })) },
+            { title: t('items.publicEmailTitle'), description: t('items.publicEmailDescription'), options: publicDomains.map(domain => ({ value: domain, label: domain })) },
+          ];
 
-          setAgeRangeOptions(availableAgeRanges);
-
-          setLanguage(currentLanguage);
-          setGender(currentGender);
-          setAgeRange(currentAgeRange);
-          // Store initial values (language is managed in subview)
-          initialValues.current = { gender: currentGender, ageRange: currentAgeRange };
-          // Clear pending changes when screen loads
-          pendingChanges.current = {};
+          setValues({ language, gender, ageRange, emailDomain: emailDomain ?? '' });
+          setOptions({
+            language: [{ options: [...languages].sort((a, b) => getLanguageInfo(a).label.localeCompare(getLanguageInfo(b).label)).map(code => ({ value: code, label: languageLabel(code) })) }],
+            gender: [{ options: [
+              { value: 'random', label: randomLabel },
+              { value: 'male', label: t('settings.identityGeneratorSettings.genderOptions.male') },
+              { value: 'female', label: t('settings.identityGeneratorSettings.genderOptions.female') },
+            ] }],
+            ageRange: [{ options: ageRanges.map(range => ({ value: range, label: range === 'random' ? randomLabel : range })) }],
+            emailDomain: emailDomainSections.filter(section => section.options.length > 0),
+          });
         } catch (error) {
           console.error('Error loading identity generator settings:', error);
           showAlert(t('common.error'), t('common.errors.unknownError'));
@@ -71,75 +96,24 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
       };
 
       loadSettings();
-
-      // Save changes when screen loses focus (navigating away)
-      return (): void => {
-        /**
-         * Save pending changes to the database.
-         */
-        const saveChanges = async (): Promise<void> => {
-          // Check if there are pending changes to save
-          const hasChanges = Object.keys(pendingChanges.current).length > 0;
-
-          if (!hasChanges) {
-            return;
-          }
-
-          try {
-            // Save all pending changes in a single vault mutation (language is managed in subview)
-            await executeVaultMutation(async () => {
-              if (pendingChanges.current.gender !== undefined) {
-                await dbContext.sqliteClient!.settings.updateSetting('DefaultIdentityGender', pendingChanges.current.gender);
-              }
-              if (pendingChanges.current.ageRange !== undefined) {
-                await dbContext.sqliteClient!.settings.updateSetting('DefaultIdentityAgeRange', pendingChanges.current.ageRange);
-              }
-            });
-
-            // Clear pending changes after successful save
-            pendingChanges.current = {};
-          } catch (error) {
-            console.error('Error saving identity generator settings:', error);
-            // Don't show alert when navigating away to avoid blocking navigation
-          }
-        };
-
-        // Execute save without blocking navigation
-        saveChanges();
-      };
-    }, [dbContext.sqliteClient, showAlert, t, executeVaultMutation])
+    }, [dbContext.sqliteClient, showAlert, t])
   );
 
   /**
-   * Navigate to language selection subview
+   * Store the picked value and close the option list; the write is awaited so the reload on focus sees it.
    */
-  const handleLanguagePress = useCallback((): void => {
-    router.push('/(tabs)/settings/identity-generator-language');
-  }, [router]);
+  const handleSelect = useCallback(async (setting: Setting, value: string): Promise<void> => {
+    if (value !== values[setting]) {
+      await executeVaultMutation(() => dbContext.sqliteClient!.settings.updateSetting(SETTING_KEYS[setting], value));
+      setValues(current => ({ ...current, [setting]: value }));
+    }
+    setOpenSetting(null);
+  }, [values, dbContext.sqliteClient, executeVaultMutation]);
 
   /**
-   * Get the display label for the current language
+   * The label of the current value of a setting.
    */
-  const getLanguageDisplayLabel = useCallback((): string => {
-    const info = getLanguageInfo(language);
-    return `${info.flag} ${info.label}`;
-  }, [language]);
-
-  /**
-   * Handle gender change
-   */
-  const handleGenderChange = useCallback((newGender: string): void => {
-    setGender(newGender);
-    pendingChanges.current.gender = newGender;
-  }, []);
-
-  /**
-   * Handle age range change
-   */
-  const handleAgeRangeChange = useCallback((newAgeRange: string): void => {
-    setAgeRange(newAgeRange);
-    pendingChanges.current.ageRange = newAgeRange;
-  }, []);
+  const valueLabel = (setting: Setting): string => options[setting].flatMap(section => section.options).find(option => option.value === values[setting])?.label ?? values[setting];
 
   const styles = StyleSheet.create({
     chevron: {
@@ -161,39 +135,20 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
       backgroundColor: colors.accentBackground,
       borderRadius: 10,
       flexDirection: 'row',
+      gap: 8,
       marginTop: 8,
       paddingHorizontal: 16,
       paddingVertical: 14,
     },
     navRowLabel: {
       color: colors.text,
-      flex: 1,
       fontSize: 16,
     },
     navRowValue: {
       color: colors.textMuted,
-      fontSize: 16,
-    },
-    option: {
-      alignItems: 'center',
-      borderBottomColor: colors.accentBorder,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      flexDirection: 'row',
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-    },
-    optionContainer: {
-      backgroundColor: colors.accentBackground,
-      borderRadius: 10,
-      marginTop: 8,
-    },
-    optionLast: {
-      borderBottomWidth: 0,
-    },
-    optionText: {
-      color: colors.text,
       flex: 1,
       fontSize: 16,
+      textAlign: 'right',
     },
     sectionTitle: {
       color: colors.text,
@@ -202,11 +157,26 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
       marginBottom: 8,
       marginTop: 16,
     },
-    selectedIcon: {
-      color: colors.primary,
-      marginLeft: 8,
-    },
   });
+
+  /**
+   * A section with the description of a setting and a row showing its value, which opens its option list.
+   */
+  const renderSetting = (setting: Setting, sectionTitle: string): React.ReactNode => {
+    const { title, description, testID } = pickers[setting];
+    const value = valueLabel(setting);
+    return (
+      <>
+        <ThemedText style={styles.sectionTitle}>{sectionTitle}</ThemedText>
+        <ThemedText style={styles.descriptionText}>{description}</ThemedText>
+        <TouchableOpacity style={styles.navRow} onPress={() => setOpenSetting(setting)} accessibilityRole="button" accessibilityLabel={title} accessibilityValue={{ text: value }} testID={`${testID}-link`}>
+          <ThemedText style={styles.navRowLabel}>{title}</ThemedText>
+          <ThemedText style={styles.navRowValue} numberOfLines={1}>{value}</ThemedText>
+          <Ionicons name="chevron-forward" size={20} style={styles.chevron} />
+        </TouchableOpacity>
+      </>
+    );
+  };
 
   return (
     <ThemedContainer>
@@ -215,63 +185,17 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
           {t('settings.identityGeneratorSettings.description')}
         </ThemedText>
 
-        <ThemedText style={styles.sectionTitle}>{t('settings.language')}</ThemedText>
-        <ThemedText style={styles.descriptionText}>
-          {t('settings.identityGeneratorSettings.languageDescription')}
-        </ThemedText>
-        <TouchableOpacity style={styles.navRow} onPress={handleLanguagePress}>
-          <ThemedText style={styles.navRowLabel}>{t('settings.language')}</ThemedText>
-          <ThemedText style={styles.navRowValue}>{getLanguageDisplayLabel()}</ThemedText>
-          <Ionicons name="chevron-forward" size={20} style={styles.chevron} />
-        </TouchableOpacity>
-
-        <ThemedText style={styles.sectionTitle}>{t('fieldLabels.gender')}</ThemedText>
-        <ThemedText style={styles.descriptionText}>
-          {t('settings.identityGeneratorSettings.genderDescription')}
-        </ThemedText>
-        <View style={styles.optionContainer}>
-          {GENDER_OPTIONS.map((option, index) => {
-            const isLast = index === GENDER_OPTIONS.length - 1;
-            return (
-              <TouchableOpacity
-                key={option.value}
-                style={[styles.option, isLast && styles.optionLast]}
-                onPress={() => handleGenderChange(option.value)}
-              >
-                <ThemedText style={styles.optionText}>{option.label}</ThemedText>
-                {gender === option.value && (
-                  <Ionicons name="checkmark" size={20} style={styles.selectedIcon} />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <ThemedText style={styles.sectionTitle}>{t('settings.identityGeneratorSettings.ageRangeSection')}</ThemedText>
-        <ThemedText style={styles.descriptionText}>
-          {t('settings.identityGeneratorSettings.ageRangeDescription')}
-        </ThemedText>
-        <View style={styles.optionContainer}>
-          {ageRangeOptions.map((option, index) => {
-            const isLast = index === ageRangeOptions.length - 1;
-            const displayLabel = option === 'random'
-              ? t('settings.identityGeneratorSettings.genderOptions.random')
-              : option;
-            return (
-              <TouchableOpacity
-                key={option}
-                style={[styles.option, isLast && styles.optionLast]}
-                onPress={() => handleAgeRangeChange(option)}
-              >
-                <ThemedText style={styles.optionText}>{displayLabel}</ThemedText>
-                {ageRange === option && (
-                  <Ionicons name="checkmark" size={20} style={styles.selectedIcon} />
-                )}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+        {renderSetting('language', t('settings.language'))}
+        {renderSetting('gender', t('fieldLabels.gender'))}
+        {renderSetting('ageRange', t('settings.identityGeneratorSettings.ageRangeSection'))}
+        {options.emailDomain.length > 0 && renderSetting('emailDomain', t('settings.general.emailSettingsTitle'))}
       </ThemedScrollView>
+
+      <TaskSheet isOpen={openSetting !== null} size="page" title={openSetting ? pickers[openSetting].title : ''} onClose={() => setOpenSetting(null)}>
+        {openSetting && (
+          <OptionListScreen description={pickers[openSetting].description} sections={options[openSetting]} selected={values[openSetting]} onSelect={value => void handleSelect(openSetting, value)} testID={pickers[openSetting].testID} />
+        )}
+      </TaskSheet>
     </ThemedContainer>
   );
 }
