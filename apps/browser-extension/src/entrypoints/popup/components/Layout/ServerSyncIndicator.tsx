@@ -160,6 +160,7 @@ const ServerSyncIndicator: React.FC = () => {
         disabled={isRetrying}
         className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
         title={t('sync.tapToRetry')}
+        data-testid="sync-indicator-offline"
       >
         <div className="relative">
           {isRetrying ? (
@@ -187,6 +188,7 @@ const ServerSyncIndicator: React.FC = () => {
       <div
         className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-md text-xs font-medium"
         title={t('vault.syncingVault')}
+        data-testid="sync-indicator-syncing"
       >
         <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
       </div>
@@ -198,6 +200,7 @@ const ServerSyncIndicator: React.FC = () => {
     return (
       <div
         className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium"
+        data-testid="sync-indicator-uploading"
       >
         <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
       </div>
@@ -212,6 +215,7 @@ const ServerSyncIndicator: React.FC = () => {
         disabled={isRetrying}
         className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
         title={t('sync.tapToRetry')}
+        data-testid="sync-indicator-pending"
       >
         {isRetrying ? (
           <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
