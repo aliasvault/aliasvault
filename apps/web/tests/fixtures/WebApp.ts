@@ -38,8 +38,8 @@ export class WebApp {
     await this.submitLogin(username, password);
 
     /*
-     * An empty vault without the tutorial done opens on /items and moves on to /welcome once the items page loaded,
-     * so wait until the items page is done loading (or the tutorial shows) before looking at the URL.
+     * An empty vault without the tutorial done opens on /welcome, any other vault on /items, so wait until the page is
+     * done loading before looking at the URL.
      */
     await expect(async () => {
       expect(this.page.url()).toMatch(/\/(items|welcome)$/);

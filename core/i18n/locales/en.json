@@ -421,7 +421,6 @@
     "emailContent": "Email content",
     "emailDetails": "Email Details",
     "emailNotFound": "Email not found",
-    "emptyMessage": "You have not received any emails at your private email addresses yet. When you receive a new email, it will appear here.",
     "formatHtml": "HTML",
     "formatPlain": "Text",
     "formatSource": "Source",
@@ -437,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Delete {{count}} emails?",
       "claimDoesNotExistError": "An error occurred while trying to load the emails. Please try to edit and save any credential entry to synchronize the database, then try again.",
       "noEmailClaimsMessage": "You are not using any private email addresses (yet). Create a new alias and use a private email address supported by AliasVault. All emails received by these private email addresses will show up here.",
-      "noEmailsReceivedMessage": "No emails have been received yet.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "You can view all emails received by your private email addresses below."
     },
     "item": "Item",
@@ -1311,7 +1310,7 @@
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."

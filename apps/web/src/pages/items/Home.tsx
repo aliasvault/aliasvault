@@ -55,6 +55,7 @@ import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
 import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
+import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -163,7 +164,7 @@ const ItemsHome: React.FC = () => {
     setVisibleItemCount(BATCH_SIZE);
     try {
       const vaultItems: Item[] = client.items.getAll();
-      if (vaultItems.length === 0 && !folderRef && client.settings.getSetting('TutorialDone', 'False').toLowerCase() !== 'true') {
+      if (vaultItems.length === 0 && !folderRef && needsWelcomeTutorial(client)) {
         navigate('/welcome');
         return;
       }

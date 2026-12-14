@@ -93,7 +93,7 @@ const Setup: React.FC = () => {
   };
 
   const onRegistered = useCallback((): void => {
-    navigate('/', { replace: true });
+    navigate('/sync', { replace: true });
   }, [navigate]);
 
   if (requiresInvite && (inviteCode.length === 0 || isInviteRejected)) {

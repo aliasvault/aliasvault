@@ -29,7 +29,8 @@ const MainLayout: React.FC = () => {
   const { t } = useTranslation();
   const { dbInitialized, dbAvailable, syncError, clearSyncError } = useDb();
   const { syncVault } = useVaultSync();
-  const [isReady, setIsReady] = useState(false);
+  const [gatePassed, setGatePassed] = useState(false);
+  const isReady = gatePassed || (isInitialized && isLoggedIn && dbInitialized && dbAvailable);
   const hasSynced = useRef(false);
   useVaultLanguage(isReady);
   useAutoLock(isReady);
@@ -55,7 +56,7 @@ const MainLayout: React.FC = () => {
         navigate(status.isVaultLocked ? '/unlock' : '/sync', { replace: true });
         return;
       }
-      setIsReady(true);
+      setGatePassed(true);
     };
     void gate();
   }, [isInitialized, isLoggedIn, globalMessage, dbInitialized, dbAvailable, navigate, location.pathname, location.search]);

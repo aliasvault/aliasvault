@@ -1,6 +1,7 @@
 import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { deleteEmails } from '@aliasvault/client/email/EmailDeletion';
+import { hasPrivateEmailAddress } from '@aliasvault/client/email/PrivateEmailAddresses';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -52,6 +53,8 @@ const EmailsList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  // Whether the vault has a private email address; without one the empty state says how to get one.
+  const [hasPrivateAddress, setHasPrivateAddress] = useState(true);
 
   /**
    * Loading state with minimum duration for more fluid UX.
@@ -85,6 +88,16 @@ const EmailsList: React.FC = () => {
       if (dbContext.isOffline) {
         setIsLoading(false);
         setIsInitialLoading(false);
+        return;
+      }
+
+      // Without the stored email domains the mailbox is asked for anyway.
+      const metadata = await dbContext.getVaultMetadata();
+      const hasAddress = metadata === null || hasPrivateEmailAddress(dbContext.sqliteClient.items.getRoutableEmailAddresses(), [...metadata.privateEmailDomains, ...metadata.hiddenPrivateEmailDomains]);
+      setHasPrivateAddress(hasAddress);
+      if (!hasAddress) {
+        setEmails([]);
+        setTotalRecords(0);
         return;
       }
 
@@ -253,7 +266,7 @@ const EmailsList: React.FC = () => {
         {!isLoading && !error && (
           <div className="text-gray-500 dark:text-gray-400 space-y-2">
             <p className="text-sm">
-              {t('emails.emptyMessage')}
+              {hasPrivateAddress ? t('emails.home.noPrivateEmailsReceivedMessage') : t('emails.home.noEmailClaimsMessage')}
             </p>
           </div>
         )}

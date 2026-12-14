@@ -23,6 +23,7 @@ import { updateApp } from '@/utils/ClientUpdate';
 import { waitForMinimumDuration } from '@/utils/Delay';
 import { getLocalPreference, removeLocalPreference } from '@/utils/LocalPreferences';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
+import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
 import { vaultStore } from '@/vault/VaultStore';
 
 const MINIMUM_LOADING_TIME_MS = 800;
@@ -65,12 +66,12 @@ const Sync: React.FC = () => {
 
     const returnUrl = getLocalPreference(LocalPreferenceKeys.RETURN_URL)?.trim();
     removeLocalPreference(LocalPreferenceKeys.RETURN_URL);
-    if (returnUrl && !DISALLOWED_RETURN_URLS.some(url => returnUrl.startsWith(url))) {
-      navigate(returnUrl, { replace: true });
-    } else {
-      navigate('/', { replace: true });
-    }
-  }, [navigate]);
+    const target = returnUrl && !DISALLOWED_RETURN_URLS.some(url => returnUrl.startsWith(url)) ? returnUrl : '/';
+
+    // A new account goes straight to the tutorial, instead of briefly rendering the empty items page that redirects there.
+    const client = dbContext.getSqliteClient();
+    navigate(target === '/' && client && needsWelcomeTutorial(client) ? '/welcome' : target, { replace: true });
+  }, [dbContext, navigate]);
 
   /**
    * Open the stored vault and decide whether it needs an upgrade before it can be used.

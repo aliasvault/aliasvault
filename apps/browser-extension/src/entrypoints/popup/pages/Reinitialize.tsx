@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -225,8 +226,11 @@ const Reinitialize: React.FC = () => {
     handleInitialization();
   }, [isFullyInitialized, requiresAuth, isLoggedIn, dbAvailable, location.key, navigate, setIsInitialLoading, restoreLastPage, requiresLegacySqliteBlobMigration, requiresManifestMigration, runBackgroundSync]);
 
-  // This component doesn't render anything visible, it only handles initialization logic.
-  return null;
+  return (
+    <div className="flex justify-center items-center p-8">
+      <LoadingSpinner />
+    </div>
+  );
 };
 
 export default Reinitialize;

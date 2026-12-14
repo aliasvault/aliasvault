@@ -166,7 +166,7 @@
   "emails.home.bulkDeleteEmailTitle_other": "Title of the dialog that confirms deleting the selected emails (several emails)",
   "emails.home.claimDoesNotExistError": "Error message when email claim does not exist",
   "emails.home.noEmailClaimsMessage": "Message when no email addresses are configured",
-  "emails.home.noEmailsReceivedMessage": "Message when no emails are received",
+  "emails.home.noPrivateEmailsReceivedMessage": "Shown on the emails page when the user has private email addresses but no emails yet. \"Public temp email\" is the Public Temp Email Providers choice of the email domain picker (such as spamok.com), whose emails are not end-to-end encrypted and only show on the item.",
   "emails.home.pageDescription": "Page description",
   "emails.modal.attachmentDownloadError": "Error message for attachment download error",
   "emails.modal.deleteEmailConfirmation": "Delete email confirmation message",

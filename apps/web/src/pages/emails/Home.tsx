@@ -2,6 +2,7 @@ import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { deleteEmails } from '@aliasvault/client/email/EmailDeletion';
+import { hasPrivateEmailAddress } from '@aliasvault/client/email/PrivateEmailAddresses';
 import { getPlatform } from '@aliasvault/client/platform';
 import { hasUnsyncedUserChanges } from '@aliasvault/client/sync/VaultDirtyState';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -99,16 +100,13 @@ const EmailsHome: React.FC = () => {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   /**
-   * Get the list of private email alias addresses in the vault, used to show the empty state.
+   * Whether the vault has a private email address, which decides the empty state.
    */
-  const getEmailClaimList = useCallback(async (): Promise<string[]> => {
+  const getHasPrivateEmailAddress = useCallback(async (): Promise<boolean> => {
     const routable = dbContext.sqliteClient?.items.getRoutableEmailAddresses() ?? [];
-    const storedDomains = await getPlatform().storage.get<string[]>(StorageKeys.PRIVATE_EMAIL_DOMAINS);
-    const privateDomains = (storedDomains ?? []).filter(d => d.trim().length > 0);
-    if (privateDomains.length === 0) {
-      return [];
-    }
-    return routable.filter(address => privateDomains.some(domain => address.toLowerCase().endsWith(`@${domain.toLowerCase()}`)));
+    const storage = getPlatform().storage;
+    const [privateDomains, hiddenPrivateDomains] = await Promise.all([storage.get<string[]>(StorageKeys.PRIVATE_EMAIL_DOMAINS), storage.get<string[]>(StorageKeys.HIDDEN_PRIVATE_EMAIL_DOMAINS)]);
+    return hasPrivateEmailAddress(routable, [...(privateDomains ?? []), ...(hiddenPrivateDomains ?? [])]);
   }, [dbContext.sqliteClient]);
 
   /**
@@ -194,8 +192,7 @@ const EmailsHome: React.FC = () => {
     }
 
     const targetPage = preserveCurrentPage ? page : 1;
-    const emailClaimList = await getEmailClaimList();
-    if (emailClaimList.length === 0) {
+    if (!await getHasPrivateEmailAddress()) {
       setNoEmailClaims(true);
       setIsLoading(false);
       return;
@@ -212,7 +209,7 @@ const EmailsHome: React.FC = () => {
       }
     }
     setIsLoading(false);
-  }, [dbContext, getEmailClaimList, loadEmailsFromServer, setIsLoading, exitSelection]);
+  }, [dbContext, getHasPrivateEmailAddress, loadEmailsFromServer, setIsLoading, exitSelection]);
 
   useEffect(() => {
     void refreshData();
@@ -515,7 +512,7 @@ const EmailsHome: React.FC = () => {
                 <ul className="divide-y divide-gray-200 dark:divide-gray-600">
                   {emailList.length === 0 ? (
                     <li className="p-4 text-center text-gray-500 dark:text-gray-300">
-                      {t('emails.home.noEmailsReceivedMessage')}
+                      {t('emails.home.noPrivateEmailsReceivedMessage')}
                     </li>
                   ) : renderRows(emailId => void openEmailModal(emailId), false)}
                 </ul>
@@ -526,7 +523,7 @@ const EmailsHome: React.FC = () => {
               {emailList.length === 0 ? (
                 <div className="w-full bg-white border rounded-lg dark:bg-gray-800 dark:border-gray-700 overflow-hidden">
                   <div className="p-4 text-center text-gray-500 dark:text-gray-300">
-                    {t('emails.home.noEmailsReceivedMessage')}
+                    {t('emails.home.noPrivateEmailsReceivedMessage')}
                   </div>
                 </div>
               ) : (

@@ -7,6 +7,7 @@ import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from 'expo-router';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -14,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, Platform, Animated, TouchableOpacity, View, RefreshControl, type FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isCredentialExchangeAvailable } from '@/utils/CredentialExchange';
 import type { DisplayItem } from '@/utils/DisplayItem';
 import emitter from '@/utils/EventEmitter';
 import { folderRoute } from '@/utils/FolderRoute';
@@ -63,6 +65,7 @@ import { TAB_TITLE_TEXT_STYLE } from '@/components/ui/TitleContainer';
 import { TwoPaneRoot } from '@/components/ui/TwoPaneLayout';
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
+import { useDialog } from '@/context/DialogContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -73,6 +76,7 @@ import type { Folder, FolderRef } from '@aliasvault/client/database/repositories
 export function ItemsScreen(): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
+  const { showAlert } = useDialog();
   const navigate = useNavigationDebounce();
   const { scroll: headerScroll, onScroll: onHeaderScroll } = useCollapsibleHeaderScroll();
   const navigation = useNavigation();
@@ -87,7 +91,7 @@ export function ItemsScreen(): React.ReactNode {
   const [itemsList, setItemsList] = useState<DisplayItem[]>(cached?.items ?? []);
   const [folders, setFolders] = useState<Folder[]>(cached?.folders ?? []);
   const personalManifestId = usePersonalManifestId();
-  const [isLoadingItems, setIsLoadingItems] = useMinDurationLoading(false, 200);
+  const [isLoadingItems, setIsLoadingItems] = useMinDurationLoading(cached === undefined, 200);
   const [hasLoadedItems, setHasLoadedItems] = useState(cached !== undefined);
   const { executeVaultMutation } = useVaultMutate();
   const [showFolderModal, setShowFolderModal] = useState(false);
@@ -796,6 +800,8 @@ export function ItemsScreen(): React.ReactNode {
     };
 
     const showClearButtons = searchQuery || filterType !== ItemFilter.All;
+    // An empty vault points to the import from another app on this device, where the system offers it.
+    const showDeviceImport = isCredentialExchangeAvailable && !showClearButtons && !hasItemsInFoldersOnly;
     // The type's create row sits where the first item would, without the message's top margin.
     const showTypeEmptyState = isItemTypeFilter(filterType) && !searchQuery;
 
@@ -828,6 +834,20 @@ export function ItemsScreen(): React.ReactNode {
                 <Text style={styles.clearFilterButtonText}>{t('items.clearFilter')}</Text>
               </TouchableOpacity>
             )}
+          </View>
+        )}
+
+        {showDeviceImport && (
+          <View style={styles.clearButtonsContainer}>
+            <TouchableOpacity
+              style={styles.clearFilterButton}
+              onPress={() => showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
+              testID="empty-vault-device-import"
+            >
+              {/* The glyph of the same import in Settings > Import/Export. */}
+              <Ionicons name="phone-portrait-outline" size={16} color={colors.primary} />
+              <Text style={styles.clearFilterButtonText}>{t('settings.credentialExchange.importTitle')}</Text>
+            </TouchableOpacity>
           </View>
         )}
       </View>
