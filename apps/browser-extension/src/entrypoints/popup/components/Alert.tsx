@@ -14,9 +14,9 @@ interface IAlertProps {
   className?: string;
 }
 
-/** Surface classes per variant; warnings use a translucent amber tint in dark mode instead of a brown one. */
+/** Surface classes per variant; info and warning use a translucent tint so dark mode does not turn brown. */
 const VARIANT_STYLES: Record<AlertVariant, string> = {
-  info: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200',
+  info: 'bg-primary-500/10 border-primary-500/30 text-gray-800 dark:text-gray-200',
   warning: 'bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-100',
   error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
   success: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
@@ -24,7 +24,7 @@ const VARIANT_STYLES: Record<AlertVariant, string> = {
 
 /** Icon and its color per variant. */
 export const VARIANT_ICONS: Record<AlertVariant, { name: UiIconName; className: string }> = {
-  info: { name: 'information-circle', className: 'text-blue-600 dark:text-blue-400' },
+  info: { name: 'information-circle', className: 'text-primary-600 dark:text-primary-400' },
   warning: { name: 'exclamation', className: 'text-amber-600 dark:text-amber-500' },
   error: { name: 'x-circle', className: 'text-red-600 dark:text-red-400' },
   success: { name: 'check-circle', className: 'text-green-600 dark:text-green-400' }

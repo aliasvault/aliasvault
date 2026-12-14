@@ -5,7 +5,7 @@ import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
 import { fieldErrorMessage, itemNameErrorMessage, normalizeFieldValue, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { getItemTypeSections } from '@aliasvault/client/items/FieldSections';
-import { usesWebsiteLogo } from '@aliasvault/client/items/ItemLogoView';
+import { usesWebsiteLogo, withFormFieldValues } from '@aliasvault/client/items/ItemLogoView';
 import { prepareItemForDisplay } from '@aliasvault/client/items/ItemPreparation';
 import { isUnknownItemType } from '@aliasvault/client/items/ItemTypeRegistry';
 import { getRemovedByTypeChange, switchItemTypeFieldValues, type FormFieldValue } from '@aliasvault/client/items/ItemTypeSwitch';
@@ -1444,7 +1444,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
                 }}
                 logoSlot={
                   <ItemLogoPicker
-                    item={item}
+                    item={withFormFieldValues(item, fieldValues)}
                     pendingSelection={logoSelection}
                     faviconSource={resolvedFaviconSource}
                     websiteSource={websiteSource}

@@ -143,7 +143,7 @@ export function ServerSyncIndicator(): React.ReactNode {
       backgroundColor: colors.successBackground,
     },
     pending: {
-      backgroundColor: colors.infoBackground,
+      backgroundColor: colors.syncUploadBackground,
     },
     text: {
       fontSize: 13,
@@ -156,7 +156,7 @@ export function ServerSyncIndicator(): React.ReactNode {
       color: colors.success,
     },
     pendingText: {
-      color: colors.info,
+      color: colors.syncUpload,
     },
     badge: {
       backgroundColor: colors.destructive,
@@ -215,7 +215,7 @@ export function ServerSyncIndicator(): React.ReactNode {
   if (dbContext.isUploading) {
     return (
       <View style={[styles.container, styles.pending]} testID="sync-indicator-uploading">
-        <ActivityIndicator size="small" color={colors.info} />
+        <ActivityIndicator size="small" color={colors.syncUpload} />
         <ThemedText style={[styles.text, styles.pendingText]}>
           {t('sync.syncing')}
         </ThemedText>
@@ -233,9 +233,9 @@ export function ServerSyncIndicator(): React.ReactNode {
         testID="sync-indicator-pending"
       >
         {isRetrying ? (
-          <ActivityIndicator size="small" color={colors.info} />
+          <ActivityIndicator size="small" color={colors.syncUpload} />
         ) : (
-          <Ionicons name="cloud-upload" size={18} color={colors.info} />
+          <Ionicons name="cloud-upload" size={18} color={colors.syncUpload} />
         )}
         <ThemedText style={[styles.text, styles.pendingText]}>
           {t('sync.pending')}

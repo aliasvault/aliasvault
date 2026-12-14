@@ -42,7 +42,7 @@ const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className =
       case 'warning':
         return `${baseClasses} bg-amber-100 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-100`;
       case 'info':
-        return `${baseClasses} bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-700 text-blue-800 dark:text-blue-300`;
+        return `${baseClasses} bg-primary-500/10 border-primary-500/30 text-gray-800 dark:text-gray-200`;
       default:
         return baseClasses;
     }

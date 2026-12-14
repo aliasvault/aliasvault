@@ -1,7 +1,8 @@
-import { LogoKinds } from '@aliasvault/models/vault';
+import { FieldTypes, getFieldValue, LogoKinds } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { effectiveItemLogo, logoSourceTranslationKey, usesWebsiteLogo } from '../ItemLogoView';
+import { effectiveItemLogo, logoSourceTranslationKey, usesWebsiteLogo, withFormFieldValues } from '../ItemLogoView';
+import { getItemTypeIcon } from '../ItemTypeRegistry';
 
 import type { ItemLogo } from '@aliasvault/models/vault';
 
@@ -27,6 +28,22 @@ describe('effectiveItemLogo', () => {
   it('previews the resolved domain when going back to the website icon', () => {
     expect(effectiveItemLogo(stored, { Kind: LogoKinds.Favicon }, 'example.com')).toEqual({ Id: '', Kind: LogoKinds.Favicon, Source: 'example.com' });
     expect(effectiveItemLogo(stored, { Kind: LogoKinds.Favicon }, null)).toBeUndefined();
+  });
+});
+
+describe('withFormFieldValues', () => {
+  const card = { ItemType: 'CreditCard' as const, Fields: [{ FieldKey: 'card.number', Label: 'card.number', FieldType: FieldTypes.Text, Value: '4111111111111111', IsHidden: true, DisplayOrder: 0, IsCustomField: false, EnableHistory: false }] };
+
+  it('shows the brand of the card number as typed', () => {
+    expect(getItemTypeIcon(card)).toBe('visa');
+    expect(getItemTypeIcon(withFormFieldValues(card, { 'card.number': '5555 5555 5555 4444' }))).toBe('mastercard');
+    expect(getItemTypeIcon(withFormFieldValues({ ...card, Fields: [] }, { 'card.number': '3782 822463 10005' }))).toBe('amex');
+  });
+
+  it('keeps the loaded fields the form has no value for', () => {
+    const preview = withFormFieldValues(card, { 'card.cardholder_name': 'Jane Doe' });
+    expect(getFieldValue(preview, 'card.number')).toBe('4111111111111111');
+    expect(getFieldValue(preview, 'card.cardholder_name')).toBe('Jane Doe');
   });
 });
 

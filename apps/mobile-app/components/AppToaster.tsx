@@ -94,7 +94,7 @@ export function AppToaster(): React.ReactNode {
       icons={{
         success: <MaterialIcons name="check-circle-outline" size={20} color={colors.toastSuccessIcon} />,
         error: <MaterialIcons name="error-outline" size={20} color={colors.toastErrorIcon} />,
-        info: <MaterialIcons name="info-outline" size={20} color={colors.info} />,
+        info: <MaterialIcons name="info-outline" size={20} color={colors.primary} />,
         warning: <MaterialIcons name="warning-amber" size={20} color={colors.warning} />,
       }}
     />

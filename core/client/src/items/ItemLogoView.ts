@@ -1,6 +1,6 @@
-import { LogoKinds } from '@aliasvault/models/vault';
+import { FieldTypes, LogoKinds } from '@aliasvault/models/vault';
 
-import type { ItemLogo, LogoSelection } from '@aliasvault/models/vault';
+import type { Item, ItemField, ItemLogo, LogoSelection } from '@aliasvault/models/vault';
 
 /**
  * Whether a choice leaves the icon following the item's URL. No choice at all means the same.
@@ -24,6 +24,20 @@ export function effectiveItemLogo(storedLogo: ItemLogo | undefined, pendingSelec
     return faviconSource ? { Id: '', Kind: LogoKinds.Favicon, Source: faviconSource } : undefined;
   }
   return { Id: '', Kind: pendingSelection.Kind, Source: pendingSelection.Source ?? '', Name: pendingSelection.Name };
+}
+
+/**
+ * The item with the edit form's current values, so its icon preview follows the form (a card number shows the card's brand).
+ * @param item - the item as loaded.
+ * @param fieldValues - the form's values by field key.
+ */
+export function withFormFieldValues<T extends Pick<Item, 'Fields'>>(item: T, fieldValues: Record<string, string | string[]>): T {
+  const untouched = item.Fields.filter(field => !(field.FieldKey in fieldValues));
+  const edited = Object.entries(fieldValues).map(([FieldKey, Value]): ItemField => {
+    const loaded = item.Fields.find(field => field.FieldKey === FieldKey);
+    return loaded ? { ...loaded, Value } : { FieldKey, Value, Label: FieldKey, FieldType: FieldTypes.Text, IsHidden: false, DisplayOrder: 0, IsCustomField: false, EnableHistory: false };
+  });
+  return { ...item, Fields: [...untouched, ...edited] };
 }
 
 /**

@@ -168,7 +168,7 @@
         StatusLevel.Ok => "bg-green-50 dark:bg-green-900/20",
         StatusLevel.Warning => "bg-yellow-50 dark:bg-yellow-900/20",
         StatusLevel.Error => "bg-red-50 dark:bg-red-900/20",
-        StatusLevel.Info => "bg-blue-50 dark:bg-blue-900/20",
+        StatusLevel.Info => "bg-primary-500/10",
         _ => "bg-gray-50 dark:bg-gray-700/50",
     };
 
@@ -189,7 +189,7 @@
                 <UiIcon Icon="UiIcons.X" class="w-6 h-6 shrink-0 text-red-600 dark:text-red-400" />
                 break;
             case StatusLevel.Info:
-                <UiIcon Icon="UiIcons.InformationCircle" class="w-6 h-6 shrink-0 text-blue-600 dark:text-blue-400" />
+                <UiIcon Icon="UiIcons.InformationCircle" class="w-6 h-6 shrink-0 text-primary-600 dark:text-primary-400" />
                 break;
             default:
                 <UiIcon Icon="UiIcons.QuestionMarkCircle" class="w-6 h-6 shrink-0 text-gray-500 dark:text-gray-400" />

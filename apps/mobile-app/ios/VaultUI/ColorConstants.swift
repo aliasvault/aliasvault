@@ -24,8 +24,8 @@ public struct ColorConstants {
         public static let successBackground = SwiftUI.Color(hex: "#dcfce7")
         public static let warning = SwiftUI.Color(hex: "#d97706")
         public static let warningBackground = SwiftUI.Color(hex: "#fef3c7")
-        public static let info = SwiftUI.Color(hex: "#2563eb")
-        public static let infoBackground = SwiftUI.Color(hex: "#dbeafe")
+        public static let syncUpload = SwiftUI.Color(hex: "#2563eb")
+        public static let syncUploadBackground = SwiftUI.Color(hex: "#dbeafe")
         public static let destructive = SwiftUI.Color(hex: "#ef4444")
         public static let toastSuccessBackground = SwiftUI.Color(hex: "#f0fdf4")
         public static let toastSuccessBorder = SwiftUI.Color(hex: "#86efac")
@@ -53,8 +53,8 @@ public struct ColorConstants {
         public static let successBackground = SwiftUI.Color(hex: "#1a3d2b")
         public static let warning = SwiftUI.Color(hex: "#f59e0b")
         public static let warningBackground = SwiftUI.Color(hex: "#352d1e")
-        public static let info = SwiftUI.Color(hex: "#3b82f6")
-        public static let infoBackground = SwiftUI.Color(hex: "#1e3a5f")
+        public static let syncUpload = SwiftUI.Color(hex: "#3b82f6")
+        public static let syncUploadBackground = SwiftUI.Color(hex: "#1e3a5f")
         public static let destructive = SwiftUI.Color(hex: "#ef4444")
         public static let toastSuccessBackground = SwiftUI.Color(hex: "#14532d")
         public static let toastSuccessBorder = SwiftUI.Color(hex: "#16a34a")
@@ -89,8 +89,8 @@ public struct ColorConstants {
         static var successBackground: Color { get }
         static var warning: Color { get }
         static var warningBackground: Color { get }
-        static var info: Color { get }
-        static var infoBackground: Color { get }
+        static var syncUpload: Color { get }
+        static var syncUploadBackground: Color { get }
         static var destructive: Color { get }
         static var toastSuccessBackground: Color { get }
         static var toastSuccessBorder: Color { get }

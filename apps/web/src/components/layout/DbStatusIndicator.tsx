@@ -14,6 +14,10 @@ import { vaultStore } from '@/vault/VaultStore';
 /** How long the indicator keeps spinning after a sync started, so a fast sync is still visible. */
 const MIN_SPIN_MS = 600;
 
+/** Spinner colors per sync direction pill: green pulls, blue pushes. */
+const PULL_FILL = 'fill-green-500';
+const PUSH_FILL = 'fill-blue-500';
+
 /**
  * Vault sync indicator in the top bar. Only visible when doing something: spins while syncing, and shows a 
  * retry button with a red dot once a sync failed while the vault holds changes of the user the server does not have yet.
@@ -27,9 +31,19 @@ const DbStatusIndicator: React.FC = () => {
   const [holdSpinning, setHoldSpinning] = useState(false);
   const [hasUnsyncedChanges, setHasUnsyncedChanges] = useState(false);
   const [lastSyncFailed, setLastSyncFailed] = useState(false);
+  const [spinFill, setSpinFill] = useState(PULL_FILL);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isBusy = dbContext.isSyncing || dbContext.isUploading || isRefreshing;
+
+  // Keep the color of the last phase, so the spinner does not change color while it is held after a push.
+  useEffect(() => {
+    if (dbContext.isUploading) {
+      setSpinFill(PUSH_FILL);
+    } else if (dbContext.isSyncing) {
+      setSpinFill(PULL_FILL);
+    }
+  }, [dbContext.isSyncing, dbContext.isUploading]);
 
   useEffect(() => {
     if (isBusy) {
@@ -139,7 +153,7 @@ const DbStatusIndicator: React.FC = () => {
 
   return (
     <div className="ms-1 items-center flex" id="vault-sync-indicator" data-syncing={isSpinning ? 'true' : 'false'}>
-      <SmallLoadingIndicator title={getStatusTitle()} spinning={isSpinning}>
+      <SmallLoadingIndicator title={getStatusTitle()} spinning={isSpinning} fillClass={spinFill}>
         {!isSpinning && (
           <button className="absolute p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-2xl" id="vault-refresh-btn" onClick={onRefreshClick}>
             <Icon name="refresh" className="h-4 w-4 text-gray-400" />
