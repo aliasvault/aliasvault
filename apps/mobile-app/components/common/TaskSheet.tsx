@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
-import { StackActions, useFrameSize } from 'expo-router/react-navigation';
+import { StackActions, useFrameSize, useRoute } from 'expo-router/react-navigation';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useHidesTabBar } from '@/hooks/useBottomBar';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
@@ -194,6 +195,7 @@ export function TaskSheetScreen(): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
   const navigation = useNavigation();
+  const routeKey = useRoute().key;
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   // The height of the stack: an Android sheet opens inside it (above the tab bar), an iOS sheet over the whole window.
@@ -210,6 +212,8 @@ export function TaskSheetScreen(): React.ReactNode {
     };
   }, [id]);
   const content = useSyncExternalStore(subscribe, () => entries.get(id)?.content);
+  // A full Android task page covers the bottom navigation, as a Material full-screen dialog does (an iOS sheet covers it anyway).
+  useHidesTabBar(routeKey, hasPageHeader);
   const action = content?.primaryAction;
   const isBusy = content?.busy === true;
 
@@ -225,14 +229,18 @@ export function TaskSheetScreen(): React.ReactNode {
       return;
     }
     /**
-     * Close this sheet for the opener.
+     * Close this sheet for the opener, unless the stack already removed it (a tab tapped to pop to its root unmounts the opener too).
      */
-    entry.dismiss = (): void => navigation.goBack();
+    entry.dismiss = (): void => {
+      if (navigation.getState()?.routes.some(route => route.key === routeKey)) {
+        navigation.goBack();
+      }
+    };
     return (): void => {
       entries.delete(id);
       entry.onGone();
     };
-  }, [id, navigation]);
+  }, [id, navigation, routeKey]);
 
   /*
    * While the action runs the person cannot close the sheet (no swipe down, back or close button); the opener still can, as when a

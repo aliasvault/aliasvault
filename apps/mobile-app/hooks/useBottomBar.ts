@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 /** Distance of the iPhone Duo bar rail from the screen edge; it ignores the 34pt bottom safe area, so floating views line up with it. */
 export const RAIL_EDGE_MARGIN = 24;
@@ -55,12 +55,42 @@ export function useReportTabBarVisible(routeKey: string, isVisible: boolean): vo
   }, [routeKey, isVisible]));
 }
 
+/*
+ * Screens that hide the tab bar itself while they are shown, such as an Android task page: a Material full-screen dialog covers the
+ * bottom navigation, and a tap on its tab would otherwise pop the page with the screens under it.
+ */
+const tabBarHiders = new Set<string>();
+
+/**
+ * Hide the tab bar while the calling screen is mounted and `hides` is true.
+ */
+export function useHidesTabBar(key: string, hides: boolean): void {
+  useEffect(() => {
+    if (!hides) {
+      return;
+    }
+    tabBarHiders.add(key);
+    listeners.forEach(listener => listener());
+    return () => {
+      tabBarHiders.delete(key);
+      listeners.forEach(listener => listener());
+    };
+  }, [key, hides]);
+}
+
+/**
+ * Whether a screen hides the tab bar (the `hidden` prop of the tabs).
+ */
+export function useIsTabBarHidden(): boolean {
+  return useSyncExternalStore(subscribe, () => tabBarHiders.size > 0);
+}
+
 /**
  * What sits at the bottom edge under the focused screen; the tab bar until a screen reports.
  */
 export function useBottomBar(): BottomBar {
   const railEdge = useVerticalBarEdgeIOS();
-  const isTabBarVisible = useSyncExternalStore(subscribe, () => focused?.isVisible ?? true);
+  const isTabBarVisible = useSyncExternalStore(subscribe, () => (focused?.isVisible ?? true) && tabBarHiders.size === 0);
   if (railEdge) {
     return 'side-rail';
   }
