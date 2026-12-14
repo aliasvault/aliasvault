@@ -1,13 +1,14 @@
 import { MenuView } from '@react-native-menu/menu';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { itemTypeSupportsAutofill } from '@aliasvault/client/items/ItemTypeRegistry';
 import type { Item } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
 
 /**
@@ -44,10 +45,33 @@ export const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHidd
   );
 };
 
+/**
+ * The line shown on an item that is hidden from autofill, in the item view and below the type bar while editing.
+ */
+export const AutofillHiddenLabel: React.FC<{ style?: StyleProp<ViewStyle> }> = ({ style }) => {
+  const { t } = useTranslation();
+  const colors = useColors();
+
+  return (
+    <View style={[styles.hiddenLabel, style]} testID="item-autofill-hidden">
+      <UiIcon name="eye-off" size={13} color={colors.textMuted} />
+      <ThemedText style={[styles.hiddenLabelText, { color: colors.textMuted }]}>{t('items.autofillVisibility.hidden')}</ThemedText>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
   gear: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
+  },
+  hiddenLabel: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+  },
+  hiddenLabelText: {
+    fontSize: 12,
   },
 });

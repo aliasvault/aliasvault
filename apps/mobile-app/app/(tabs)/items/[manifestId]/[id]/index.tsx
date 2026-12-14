@@ -30,13 +30,13 @@ import { EmailPreview } from '@/components/items/details/EmailPreview';
 import { FieldSectionDetails } from '@/components/items/details/FieldSectionDetails';
 import { NotesSection } from '@/components/items/details/NotesSection';
 import { TotpSection } from '@/components/items/details/TotpSection';
+import { AutofillHiddenLabel } from '@/components/items/ItemAdvancedOptions';
 import { ItemIcon } from '@/components/items/ItemIcon';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
 import { RobustPressable } from '@/components/ui/RobustPressable';
-import { UiIcon } from '@/components/ui/UiIcon';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
@@ -424,12 +424,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
               {item.Name}
             </ThemedText>
             {renderUrls()}
-            {item.IsHiddenFromAutofill && (
-              <View style={styles.hiddenFromAutofill} testID="item-autofill-hidden">
-                <UiIcon name="eye-off" size={13} color={colors.textMuted} />
-                <ThemedText style={[styles.hiddenFromAutofillText, { color: colors.textMuted }]}>{t('items.autofillVisibility.hidden')}</ThemedText>
-              </View>
-            )}
+            {item.IsHiddenFromAutofill && <AutofillHiddenLabel style={styles.hiddenFromAutofill} />}
           </View>
         </ThemedView>
         <EmailPreview email={email} manifestId={item.ManifestId} />
@@ -447,13 +442,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
 
 const styles = StyleSheet.create({
   hiddenFromAutofill: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4,
     marginTop: 4,
-  },
-  hiddenFromAutofillText: {
-    fontSize: 12,
   },
   header: {
     alignItems: 'center',
