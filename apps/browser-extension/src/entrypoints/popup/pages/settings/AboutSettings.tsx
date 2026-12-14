@@ -1,10 +1,11 @@
 import { type AboutLink, getAboutLinkGroups } from '@aliasvault/client/platform/AboutLinks';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useApiUrl } from '@/entrypoints/popup/utils/ApiUrlUtility';
 
@@ -59,7 +60,7 @@ const AboutSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.about.title')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.about} title={t('settings.about.title')} />
       <SettingsGroup>
         <InfoRow label={t('settings.appVersion')} value={AppInfo.VERSION} />
         {serverVersion && <InfoRow label={t('settings.serverVersion')} value={serverVersion} />}

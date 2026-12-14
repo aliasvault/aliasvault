@@ -2,6 +2,7 @@ import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { UsernameAvailabilityCheck, type UsernameCheck } from '@aliasvault/client/auth/UsernameAvailabilityCheck';
 import { UsernameChangeService } from '@aliasvault/client/auth/UsernameChangeService';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +11,8 @@ import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import Button from '@/entrypoints/popup/components/Button';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useAuth } from '@/entrypoints/popup/context/AuthContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -140,16 +142,13 @@ const ChangeUsernameSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <PageTitle>{t('settings.securitySettings.changeUsername.title')}</PageTitle>
-        <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.securitySettings.changeUsername.description')}</p>
-      </div>
+      <SettingsPageHeader icon={SETTINGS_ICONS.changeUsername} title={t('settings.securitySettings.changeUsername.title')} description={t('settings.securitySettings.changeUsername.description')} />
 
       {error && <AlertMessage type="error" message={error} />}
       {dbContext.isOffline && <AlertMessage type="warning" message={t('common.errors.serverNotAvailable')} />}
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 space-y-3">
+      <SettingsGroup>
+        <SettingsField>
           {step === 'choose' && (
             <form onSubmit={continueToConfirm} className="space-y-3">
               <div>
@@ -193,8 +192,8 @@ const ChangeUsernameSettings: React.FC = () => {
               <Button onClick={() => navigate('/settings')}>{t('common.back')}</Button>
             </div>
           )}
-        </div>
-      </section>
+        </SettingsField>
+      </SettingsGroup>
     </div>
   );
 };

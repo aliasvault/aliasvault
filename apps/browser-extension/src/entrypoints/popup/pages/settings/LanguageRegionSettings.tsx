@@ -1,10 +1,12 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { DateFormats, TimeFormats, dateFormatExample, formatTime, getDeviceTimeZone, getTimeZoneOptions, type DateFormat, type DisplayFormatSettings, type TimeFormat } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Select from '@/entrypoints/popup/components/Forms/Select';
 import LanguageSwitcher from '@/entrypoints/popup/components/LanguageSwitcher';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDisplayFormatSettings } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -68,47 +70,34 @@ const LanguageRegionSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.languageAndRegion')}</PageTitle>
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.language')}</h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.general.appLanguageDescription')}</p>
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </section>
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.general.dateTimeTitle')}</h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4 space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.general.dateTimeDescription')}</p>
-            <div>
-              <label htmlFor="date-format" className="block font-medium text-gray-900 dark:text-white mb-2">{t('settings.general.dateFormatLabel')}</label>
-              <Select id="date-format" value={values.dateFormat} onChange={e => changeDateFormat(e.target.value as DateFormat | '')}>
-                <option value="">{automaticLabel(dateFormatExample(automatic.dateFormat))}</option>
-                {Object.values(DateFormats).map(dateFormat => <option key={dateFormat} value={dateFormat}>{dateFormatExample(dateFormat)}</option>)}
-              </Select>
-            </div>
-            <div>
-              <label htmlFor="time-format" className="block font-medium text-gray-900 dark:text-white mb-2">{t('settings.general.timeFormatLabel')}</label>
-              <Select id="time-format" value={values.timeFormat} onChange={e => changeTimeFormat(e.target.value as TimeFormat | '')}>
-                <option value="">{automaticLabel(formatTime(EXAMPLE_TIME, { ...automatic, timeZone: 'UTC' }))}</option>
-                {Object.values(TimeFormats).map(timeFormat => (
-                  <option key={timeFormat} value={timeFormat}>{formatTime(EXAMPLE_TIME, { ...format, timeFormat, timeZone: 'UTC' })}</option>
-                ))}
-              </Select>
-            </div>
-            <div>
-              <label htmlFor="time-zone" className="block font-medium text-gray-900 dark:text-white mb-2">{t('settings.general.timeZoneLabel')}</label>
-              <Select id="time-zone" value={values.timeZone} onChange={e => changeTimeZone(e.target.value)}>
-                <option value="">{automaticLabel(getDeviceTimeZone())}</option>
-                {timeZones.map(timeZone => <option key={timeZone.value} value={timeZone.value}>{timeZone.label}</option>)}
-              </Select>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SettingsPageHeader icon={SETTINGS_ICONS.language} title={t('settings.languageAndRegion')} description={t('settings.languageAndRegionDescription')} />
+      <SettingsGroup title={t('settings.language')}>
+        <SettingsField description={t('settings.general.appLanguageDescription')}>
+          <LanguageSwitcher />
+        </SettingsField>
+      </SettingsGroup>
+      <SettingsGroup title={t('settings.general.dateTimeTitle')}>
+        <SettingsField id="date-format" label={t('settings.general.dateFormatLabel')}>
+          <Select id="date-format" value={values.dateFormat} onChange={e => changeDateFormat(e.target.value as DateFormat | '')}>
+            <option value="">{automaticLabel(dateFormatExample(automatic.dateFormat))}</option>
+            {Object.values(DateFormats).map(dateFormat => <option key={dateFormat} value={dateFormat}>{dateFormatExample(dateFormat)}</option>)}
+          </Select>
+        </SettingsField>
+        <SettingsField id="time-format" label={t('settings.general.timeFormatLabel')}>
+          <Select id="time-format" value={values.timeFormat} onChange={e => changeTimeFormat(e.target.value as TimeFormat | '')}>
+            <option value="">{automaticLabel(formatTime(EXAMPLE_TIME, { ...automatic, timeZone: 'UTC' }))}</option>
+            {Object.values(TimeFormats).map(timeFormat => (
+              <option key={timeFormat} value={timeFormat}>{formatTime(EXAMPLE_TIME, { ...format, timeFormat, timeZone: 'UTC' })}</option>
+            ))}
+          </Select>
+        </SettingsField>
+        <SettingsField id="time-zone" label={t('settings.general.timeZoneLabel')}>
+          <Select id="time-zone" value={values.timeZone} onChange={e => changeTimeZone(e.target.value)}>
+            <option value="">{automaticLabel(getDeviceTimeZone())}</option>
+            {timeZones.map(timeZone => <option key={timeZone.value} value={timeZone.value}>{timeZone.label}</option>)}
+          </Select>
+        </SettingsField>
+      </SettingsGroup>
     </div>
   );
 };

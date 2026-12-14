@@ -6,7 +6,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 type HelpModalProps = {
   title: string;
-  content: string;
+  content: React.ReactNode;
   className?: string;
 }
 

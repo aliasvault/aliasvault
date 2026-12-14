@@ -1,8 +1,9 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -43,7 +44,7 @@ const ContextMenuSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.contextMenuSettings')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.contextMenu} title={t('settings.contextMenuSettings')} />
       <SettingsGroup>
         <SettingsToggleRow
           label={t('settings.rightClickContextMenu')}

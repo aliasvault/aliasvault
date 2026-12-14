@@ -1,9 +1,10 @@
 import { extractDomain } from '@aliasvault/client/rust/RustCore';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -126,29 +127,22 @@ const PasskeySettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.passkeySettings')}</PageTitle>
-      {/* Global Settings Section */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.globalSettings')}</h3>
-        <SettingsGroup>
-          <SettingsToggleRow label={t('passkeys.settings.passkeyProvider')} checked={settings.isGloballyEnabled} onChange={toggleGlobalPasskeyProvider} />
-        </SettingsGroup>
-      </section>
+      <SettingsPageHeader icon={SETTINGS_ICONS.passkeys} title={t('settings.passkeySettings')} />
 
-      {/* Site-Specific Settings Section */}
+      <SettingsGroup title={t('settings.globalSettings')}>
+        <SettingsToggleRow label={t('passkeys.settings.passkeyProvider')} checked={settings.isGloballyEnabled} onChange={toggleGlobalPasskeyProvider} />
+      </SettingsGroup>
+
       {settings.isGloballyEnabled && (
-        <section>
-          <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">{t('settings.siteSpecificSettings')}</h3>
-          <SettingsGroup>
-            {settings.currentUrl && <SettingsToggleRow label={settings.currentUrl} checked={settings.isEnabled} onChange={toggleCurrentSite} />}
-            <button
-              onClick={resetSettings}
-              className="w-full px-4 py-3 text-sm text-center text-primary-600 dark:text-primary-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            >
-              {t('settings.resetAllSiteSettings')}
-            </button>
-          </SettingsGroup>
-        </section>
+        <SettingsGroup title={t('settings.siteSpecificSettings')}>
+          {settings.currentUrl && <SettingsToggleRow label={settings.currentUrl} checked={settings.isEnabled} onChange={toggleCurrentSite} />}
+          <button
+            onClick={resetSettings}
+            className="w-full px-4 py-3 text-sm text-center text-primary-600 dark:text-primary-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+          >
+            {t('settings.resetAllSiteSettings')}
+          </button>
+        </SettingsGroup>
       )}
     </div>
   );

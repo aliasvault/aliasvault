@@ -1,5 +1,6 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { IncorrectPasswordError, MasterPasswordService, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/PasswordStrength';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,8 +8,9 @@ import { useTranslation } from 'react-i18next';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import Button from '@/entrypoints/popup/components/Button';
 import { HeaderIcon, HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
 import PasswordStrengthIndicator from '@/entrypoints/popup/components/PasswordStrengthIndicator';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -141,17 +143,14 @@ const ChangePasswordSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <PageTitle>{t('settings.securitySettings.changePassword.changePassword')}</PageTitle>
-        <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.securitySettings.changePassword.description')}</p>
-      </div>
+      <SettingsPageHeader icon={SETTINGS_ICONS.changePassword} title={t('settings.securitySettings.changePassword.changePassword')} description={t('settings.securitySettings.changePassword.description')} />
 
       {error && <AlertMessage type="error" message={error} />}
       {success && <AlertMessage type="success" message={success} />}
       {dbContext.isOffline && <AlertMessage type="warning" message={t('common.errors.serverNotAvailable')} />}
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <SettingsGroup>
+        <SettingsField>
           <form onSubmit={handleSubmit}>
             <PasswordInput id="current-password" label={t('settings.securitySettings.changePassword.currentPassword')} value={currentPassword} setValue={setCurrentPassword} visible={showCurrentPassword} setVisible={setShowCurrentPassword} />
             <PasswordInput id="new-password" label={t('settings.securitySettings.changePassword.newPassword')} value={newPassword} setValue={setNewPassword} visible={showNewPassword} setVisible={setShowNewPassword}>
@@ -163,8 +162,8 @@ const ChangePasswordSettings: React.FC = () => {
               {t('settings.securitySettings.changePassword.changePassword')}
             </Button>
           </form>
-        </div>
-      </section>
+        </SettingsField>
+      </SettingsGroup>
     </div>
   );
 };

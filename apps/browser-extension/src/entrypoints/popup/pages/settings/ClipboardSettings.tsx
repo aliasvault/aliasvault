@@ -1,8 +1,10 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Select from '@/entrypoints/popup/components/Forms/Select';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
@@ -41,23 +43,17 @@ const ClipboardSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.clipboardClear')}</PageTitle>
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <div>
-              <p className="font-medium text-gray-900 dark:text-white mb-2">{t('settings.clipboardClearTimeout')}</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('settings.clipboardClearTimeoutDescription')}</p>
-              <Select value={clipboardTimeout} onChange={(e) => setClipboardClearTimeout(Number(e.target.value))}>
-                <option value="0">{t('settings.clipboardClearDisabled')}</option>
-                <option value="5">{t('settings.clipboardClear5Seconds')}</option>
-                <option value="10">{t('settings.clipboardClear10Seconds')}</option>
-                <option value="15">{t('settings.clipboardClear15Seconds')}</option>
-              </Select>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SettingsPageHeader icon={SETTINGS_ICONS.clipboard} title={t('settings.clipboardClear')} description={t('settings.clipboardClearDescription')} />
+      <SettingsGroup>
+        <SettingsField>
+          <Select aria-label={t('settings.clipboardClearTimeout')} value={clipboardTimeout} onChange={(e) => setClipboardClearTimeout(Number(e.target.value))}>
+            <option value="0">{t('settings.clipboardClearDisabled')}</option>
+            <option value="5">{t('settings.clipboardClear5Seconds')}</option>
+            <option value="10">{t('settings.clipboardClear10Seconds')}</option>
+            <option value="15">{t('settings.clipboardClear15Seconds')}</option>
+          </Select>
+        </SettingsField>
+      </SettingsGroup>
     </div>
   );
 };

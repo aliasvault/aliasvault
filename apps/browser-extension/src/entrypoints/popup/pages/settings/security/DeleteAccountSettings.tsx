@@ -1,5 +1,6 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import Button from '@/entrypoints/popup/components/Button';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useAuth } from '@/entrypoints/popup/context/AuthContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
@@ -83,44 +85,46 @@ const DeleteAccountSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.securitySettings.deleteAccount.deleteAccount')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.deleteAccount} title={t('settings.securitySettings.deleteAccount.deleteAccount')} />
 
       {error && <AlertMessage type="error" message={error} />}
       {dbContext.isOffline && <AlertMessage type="warning" message={t('common.errors.serverNotAvailable')} />}
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 space-y-4">
-          <AlertMessage type="warning" message={showPasswordConfirm ? t('settings.securitySettings.deleteAccount.finalWarning') : t('settings.securitySettings.deleteAccount.permanentActionWarning')} />
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            <p className="mb-2">{t('settings.resetVault.resetVaultPleaseNote')}</p>
-            <ul className="list-disc list-inside space-y-1">
-              {showPasswordConfirm ? (
-                <li>{t('settings.securitySettings.deleteAccount.deletionIrreversibleNote')}</li>
-              ) : (
-                <>
-                  <li>{t('settings.securitySettings.deleteAccount.warningVaults')}</li>
-                  <li>{t('settings.securitySettings.deleteAccount.warningAliases')}</li>
-                  <li>{t('settings.securitySettings.deleteAccount.warningRecovery')}</li>
-                </>
-              )}
-            </ul>
-          </div>
+      <SettingsGroup>
+        <SettingsField>
+          <div className="space-y-4">
+            <AlertMessage type="warning" message={showPasswordConfirm ? t('settings.securitySettings.deleteAccount.finalWarning') : t('settings.securitySettings.deleteAccount.permanentActionWarning')} />
+            <div className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="mb-2">{t('settings.resetVault.resetVaultPleaseNote')}</p>
+              <ul className="list-disc list-inside space-y-1">
+                {showPasswordConfirm ? (
+                  <li>{t('settings.securitySettings.deleteAccount.deletionIrreversibleNote')}</li>
+                ) : (
+                  <>
+                    <li>{t('settings.securitySettings.deleteAccount.warningVaults')}</li>
+                    <li>{t('settings.securitySettings.deleteAccount.warningAliases')}</li>
+                    <li>{t('settings.securitySettings.deleteAccount.warningRecovery')}</li>
+                  </>
+                )}
+              </ul>
+            </div>
 
-          {!showPasswordConfirm ? (
-            <form onSubmit={confirmUsername} className="space-y-3">
-              <FormInput id="delete-account-username" label={t('settings.securitySettings.deleteAccount.confirmUsernameLabel')} value={username} onChange={setUsername} autoComplete="off" />
-              <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.continueWithAccountDeletion')}</Button>
-              <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
-            </form>
-          ) : (
-            <form onSubmit={deleteAccountConfirmed} className="space-y-3">
-              <FormInput id="delete-account-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
-              <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.deleteMyAccount')}</Button>
-              <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
-            </form>
-          )}
-        </div>
-      </section>
+            {!showPasswordConfirm ? (
+              <form onSubmit={confirmUsername} className="space-y-3">
+                <FormInput id="delete-account-username" label={t('settings.securitySettings.deleteAccount.confirmUsernameLabel')} value={username} onChange={setUsername} autoComplete="off" />
+                <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.continueWithAccountDeletion')}</Button>
+                <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
+              </form>
+            ) : (
+              <form onSubmit={deleteAccountConfirmed} className="space-y-3">
+                <FormInput id="delete-account-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
+                <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.deleteMyAccount')}</Button>
+                <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
+              </form>
+            )}
+          </div>
+        </SettingsField>
+      </SettingsGroup>
     </div>
   );
 };

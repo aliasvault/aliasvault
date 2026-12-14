@@ -16,6 +16,26 @@ export type EmailDomains = {
 export const EMPTY_EMAIL_DOMAINS: EmailDomains = { publicEmailDomains: [], privateEmailDomains: [], hiddenPrivateEmailDomains: [] };
 
 /**
+ * The private and public domains new aliases can use, without hidden domains and the disabled placeholder.
+ */
+export const offeredEmailDomains = (domains: EmailDomains): { privateDomains: string[]; publicDomains: string[] } => {
+  /**
+   * Whether a domain may be picked for new aliases.
+   */
+  const isOffered = (domain: string): boolean => domain !== '' && domain !== 'DISABLED.TLD' && !domains.hiddenPrivateEmailDomains.includes(domain);
+  return { privateDomains: domains.privateEmailDomains.filter(isOffered), publicDomains: domains.publicEmailDomains.filter(isOffered) };
+};
+
+/**
+ * The domain new aliases get: the configured default while it is still offered, else the first private domain, else the first public one.
+ */
+export const pickDefaultEmailDomain = (domains: EmailDomains, configuredDomain: string): string => {
+  const { privateDomains, publicDomains } = offeredEmailDomains(domains);
+  const offered = [...privateDomains, ...publicDomains];
+  return offered.includes(configuredDomain) ? configuredDomain : offered[0] ?? '';
+};
+
+/**
  * The mode an address starts the field in: email (free text) unless its domain is a known alias domain. Null without a domain.
  */
 export const detectEmailMode = (value: string, domains: EmailDomains): boolean | null => {

@@ -1,4 +1,5 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName, type VaultExportFormat } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -11,7 +12,8 @@ import Button from '@/entrypoints/popup/components/Button';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ConfirmPasswordModal from '@/entrypoints/popup/components/Dialogs/ConfirmPasswordModal';
 import ExportPasswordModal from '@/entrypoints/popup/components/Dialogs/ExportPasswordModal';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
@@ -118,37 +120,31 @@ const ImportExportSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.importExport')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.importExport} title={t('settings.importExport')} />
 
       {successMessage && <AlertMessage type="success" message={successMessage} />}
       {errorMessage && <AlertMessage type="error" message={errorMessage} />}
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
-          <p className="font-medium text-gray-900 dark:text-white mb-2">{t('settings.importSectionTitle')}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t('settings.importWebNote')}</p>
-        </div>
-      </section>
+      <SettingsGroup title={t('settings.importSectionTitle')}>
+        <SettingsField description={t('settings.importWebNote')} />
+      </SettingsGroup>
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 space-y-3">
-          <div>
-            <p className="font-medium text-gray-900 dark:text-white mb-2">{t('settings.exportSectionTitle')}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t('importExport.exportSectionDescription')}</p>
-          </div>
-
-          {EXPORT_FORMATS.map(option => (
-            <div key={option.format} className={`p-3 rounded-lg border ${option.recommended ? 'border-2 border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white">{t(option.titleKey)}</p>
-                {option.recommended && <span className="px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-100 bg-amber-100 dark:bg-amber-500/20 rounded">{t('importExport.recommendedLabel')}</span>}
+      <SettingsGroup title={t('settings.exportSectionTitle')}>
+        <SettingsField description={t('importExport.exportSectionDescription')}>
+          <div className="space-y-3">
+            {EXPORT_FORMATS.map(option => (
+              <div key={option.format} className={`p-3 rounded-lg border ${option.recommended ? 'border-2 border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{t(option.titleKey)}</p>
+                  {option.recommended && <span className="px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-100 bg-amber-100 dark:bg-amber-500/20 rounded">{t('importExport.recommendedLabel')}</span>}
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">{t(option.descriptionKey)}</p>
+                <Button id={`export-${option.format}-button`} onClick={() => setPendingExport({ format: option.format, step: 'warning' })}>{t(option.buttonKey)}</Button>
               </div>
-              <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">{t(option.descriptionKey)}</p>
-              <Button id={`export-${option.format}-button`} onClick={() => setPendingExport({ format: option.format, step: 'warning' })}>{t(option.buttonKey)}</Button>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </SettingsField>
+      </SettingsGroup>
 
       <ConfirmDeleteModal
         isOpen={pendingExport?.step === 'warning'}

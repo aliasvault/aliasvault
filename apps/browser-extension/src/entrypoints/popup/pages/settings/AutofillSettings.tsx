@@ -1,12 +1,13 @@
 import { AutofillMatchingMode } from '@aliasvault/client/rust/RustCore';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { formatTime } from '@aliasvault/client/utilities/DisplayFormat';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Select from '@/entrypoints/popup/components/Forms/Select';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
-import { SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import { SettingsField, SettingsGroup, SettingsToggleRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDisplayFormat } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useDefaultPasswordManagerReminder } from '@/entrypoints/popup/hooks/useDefaultPasswordManagerReminder';
@@ -333,7 +334,7 @@ const AutofillSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.autofillSettings')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.autofill} title={t('settings.autofillSettings')} />
 
       {isReminderShown && <BrowserAutofillReminder onTurnOff={turnOffBrowserAutofill} />}
 
@@ -388,15 +389,13 @@ const AutofillSettings: React.FC = () => {
       </SettingsGroup>
 
       <SettingsGroup title={t('settings.advancedOptions')}>
-        <div className="px-4 py-3">
-          <label htmlFor="autofill-matching-mode" className="block text-gray-900 dark:text-white">{t('settings.autofillMatchingMode')}</label>
-          <p className="mt-0.5 mb-3 text-sm text-gray-600 dark:text-gray-400">{t('settings.autofillMatchingModeDescription')}</p>
+        <SettingsField id="autofill-matching-mode" label={t('settings.autofillMatchingMode')} description={t('settings.autofillMatchingModeDescription')}>
           <Select id="autofill-matching-mode" value={autofillMatchingMode} onChange={(e) => setAutofillMatchingModeSetting(e.target.value as AutofillMatchingMode)}>
             <option value={AutofillMatchingMode.DEFAULT}>{t('settings.autofillMatchingDefault')}</option>
             <option value={AutofillMatchingMode.URL_SUBDOMAIN}>{t('settings.autofillMatchingUrlSubdomain')}</option>
             <option value={AutofillMatchingMode.URL_EXACT}>{t('settings.autofillMatchingUrlExact')}</option>
           </Select>
-        </div>
+        </SettingsField>
         {DefaultPasswordManager.isSupported() && (
           <SettingsToggleRow
             id="browser-autofill-switch"

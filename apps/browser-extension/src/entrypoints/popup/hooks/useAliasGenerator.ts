@@ -1,6 +1,7 @@
 import * as RustCore from '@aliasvault/client/rust/RustCore';
 import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 
+import { EMPTY_EMAIL_DOMAINS, pickDefaultEmailDomain } from '@/entrypoints/popup/components/Forms/EmailDomainField';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -47,30 +48,11 @@ const useAliasGenerator = (): {
   });
 
   /**
-   * Resolve the email domain to use for generated aliases. Falls back to the first available
-   * private (or public) domain when the vault has no valid default domain configured, so that
-   * generated emails always include a domain.
+   * Resolve the email domain to use for generated aliases.
    */
   const resolveDefaultEmailDomain = useCallback(async (): Promise<string> => {
-    const metadata = await dbContext.getVaultMetadata();
-    const privateEmailDomains = metadata?.privateEmailDomains ?? [];
-    const publicEmailDomains = metadata?.publicEmailDomains ?? [];
-    const hiddenPrivateEmailDomains = metadata?.hiddenPrivateEmailDomains ?? [];
-    
-    /**
-     * Check if a domain is valid.
-     */
-    const isValidDomain = (domain: string): boolean => Boolean(domain) &&
-      domain !== 'DISABLED.TLD' &&
-      !hiddenPrivateEmailDomains.includes(domain) &&
-      (privateEmailDomains.includes(domain) || publicEmailDomains.includes(domain));
-
-    const configuredDomain = dbContext.sqliteClient?.settings.getDefaultEmailDomain() ?? '';
-    if (isValidDomain(configuredDomain)) {
-      return configuredDomain;
-    }
-
-    return privateEmailDomains.find(isValidDomain) ?? publicEmailDomains.find(isValidDomain) ?? '';
+    const domains = await dbContext.getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS;
+    return pickDefaultEmailDomain(domains, dbContext.sqliteClient?.settings.getDefaultEmailDomain() ?? '');
   }, [dbContext]);
 
   /**

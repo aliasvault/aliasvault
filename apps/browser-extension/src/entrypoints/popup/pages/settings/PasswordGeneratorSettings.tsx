@@ -1,9 +1,11 @@
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import PasswordConfigForm from '@/entrypoints/popup/components/Forms/PasswordConfigForm';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { usePasswordConfig } from '@/entrypoints/popup/hooks/usePasswordConfig';
@@ -113,25 +115,20 @@ const PasswordGeneratorSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.passwordGenerator')}</PageTitle>
+      <SettingsPageHeader icon={SETTINGS_ICONS.passwordGenerator} title={t('settings.passwordGenerator')} description={t('settings.passwordGeneratorSettings.description')} />
 
-      <section>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              {t('settings.passwordGeneratorSettings.description')}
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              disabled={!settings}
-              className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50"
-            >
-              {t('settings.passwordGeneratorSettings.configureButton')}
-            </button>
-          </div>
-        </div>
-      </section>
+      <SettingsGroup>
+        <SettingsField>
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            disabled={!settings}
+            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50"
+          >
+            {t('settings.passwordGeneratorSettings.configureButton')}
+          </button>
+        </SettingsField>
+      </SettingsGroup>
 
       {settings && showModal && (
         <PasswordSettingsModal

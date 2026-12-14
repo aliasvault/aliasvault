@@ -1,29 +1,35 @@
 import * as RustCore from '@aliasvault/client/rust/RustCore';
+import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { getLanguageInfo } from '@aliasvault/i18n/languages';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import HelpModal from '@/entrypoints/popup/components/Dialogs/HelpModal';
+import { EMPTY_EMAIL_DOMAINS, offeredEmailDomains, pickDefaultEmailDomain } from '@/entrypoints/popup/components/Forms/EmailDomainField';
 import Select from '@/entrypoints/popup/components/Forms/Select';
-import PageTitle from '@/entrypoints/popup/components/PageTitle';
+import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
+import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 
 /**
- * Identity Generator Settings page component.
- * Allows users to configure default language, gender, and age range for identity generation.
+ * Identity Generator Settings page: the defaults for newly generated identities, including their email domain.
  */
 const IdentityGeneratorSettings: React.FC = () => {
   const { t } = useTranslation();
   const { setIsInitialLoading } = useLoading();
   const dbContext = useDb();
+  const { getVaultMetadata } = dbContext;
   const { executeVaultMutationAsync } = useVaultMutate();
 
   const [language, setLanguage] = useState<string>('en');
   const [gender, setGender] = useState<string>('random');
   const [ageRange, setAgeRange] = useState<string>('random');
+  const [emailDomain, setEmailDomain] = useState<string>('');
   const [languageOptions, setLanguageOptions] = useState<string[]>([]);
   const [ageRangeOptions, setAgeRangeOptions] = useState<string[]>([]);
+  const [emailDomains, setEmailDomains] = useState(() => offeredEmailDomains(EMPTY_EMAIL_DOMAINS));
 
   const GENDER_OPTIONS = [
     { label: t('settings.identityGeneratorSettings.genderOptions.random'), value: 'random' },
@@ -50,122 +56,102 @@ const IdentityGeneratorSettings: React.FC = () => {
         const currentLanguage = await dbContext.sqliteClient.settings.getEffectiveIdentityLanguage();
         const currentGender = dbContext.sqliteClient.settings.getDefaultIdentityGender();
         const currentAgeRange = dbContext.sqliteClient.settings.getDefaultIdentityAgeRange();
+        const domains = await getVaultMetadata() ?? EMPTY_EMAIL_DOMAINS;
 
         setLanguage(currentLanguage);
         setGender(currentGender);
         setAgeRange(currentAgeRange);
+        setEmailDomains(offeredEmailDomains(domains));
+        setEmailDomain(pickDefaultEmailDomain(domains, dbContext.sqliteClient.settings.getDefaultEmailDomain()));
       }
 
       setIsInitialLoading(false);
     };
 
     void loadSettings();
-  }, [dbContext?.sqliteClient, setIsInitialLoading]);
+  }, [dbContext?.sqliteClient, getVaultMetadata, setIsInitialLoading]);
 
   /**
-   * Handle language change.
+   * Show the new value at once, then write the vault setting and sync.
    */
-  const handleLanguageChange = useCallback(async (newLanguage: string): Promise<void> => {
-    setLanguage(newLanguage);
+  const saveSetting = useCallback(async (key: string, value: string, show: (value: string) => void): Promise<void> => {
+    show(value);
     if (dbContext?.sqliteClient) {
       await executeVaultMutationAsync(async () => {
-        dbContext.sqliteClient!.settings.updateSetting('DefaultIdentityLanguage', newLanguage);
+        dbContext.sqliteClient!.settings.updateSetting(key, value);
       });
     }
   }, [dbContext?.sqliteClient, executeVaultMutationAsync]);
 
-  /**
-   * Handle gender change.
-   */
-  const handleGenderChange = useCallback(async (newGender: string): Promise<void> => {
-    setGender(newGender);
-    if (dbContext?.sqliteClient) {
-      await executeVaultMutationAsync(async () => {
-        dbContext.sqliteClient!.settings.updateSetting('DefaultIdentityGender', newGender);
-      });
-    }
-  }, [dbContext?.sqliteClient, executeVaultMutationAsync]);
-
-  /**
-   * Handle age range change.
-   */
-  const handleAgeRangeChange = useCallback(async (newAgeRange: string): Promise<void> => {
-    setAgeRange(newAgeRange);
-    if (dbContext?.sqliteClient) {
-      await executeVaultMutationAsync(async () => {
-        dbContext.sqliteClient!.settings.updateSetting('DefaultIdentityAgeRange', newAgeRange);
-      });
-    }
-  }, [dbContext?.sqliteClient, executeVaultMutationAsync]);
+  const hasEmailDomains = emailDomains.privateDomains.length > 0 || emailDomains.publicDomains.length > 0;
+  const emailDomainHelp = (
+    <>
+      {t('settings.general.defaultEmailDomainDescriptionNote')}{' '}
+      <a href="https://docs.aliasvault.com/misc/private-vs-public-email.html" target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline dark:text-primary-400">
+        {t('settings.general.defaultEmailDomainLearnMore')}
+      </a>
+    </>
+  );
 
   return (
     <div className="space-y-6">
-      <PageTitle>{t('settings.identityGenerator')}</PageTitle>
-      {/* Language Section */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
-          {t('settings.language')}
-        </h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              {t('settings.identityGeneratorSettings.languageDescription')}
-            </p>
-            <Select value={language} onChange={(e) => handleLanguageChange(e.target.value)}>
-              {languageOptions.map((code) => {
-                const info = getLanguageInfo(code);
-                return (
-                  <option key={code} value={code}>
-                    {info.flag} {info.label}
-                  </option>
-                );
-              })}
-            </Select>
-          </div>
-        </div>
-      </section>
-
-      {/* Gender Section */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
-          {t('fieldLabels.gender')}
-        </h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              {t('settings.identityGeneratorSettings.genderDescription')}
-            </p>
-            <Select value={gender} onChange={(e) => handleGenderChange(e.target.value)}>
-              {GENDER_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+      <SettingsPageHeader icon={SETTINGS_ICONS.identityGenerator} title={t('settings.identityGenerator')} />
+      <SettingsGroup>
+        <SettingsField id="identity-language" label={t('settings.language')} description={t('settings.identityGeneratorSettings.languageDescription')}>
+          <Select id="identity-language" value={language} onChange={(e) => saveSetting('DefaultIdentityLanguage', e.target.value, setLanguage)}>
+            {languageOptions.map((code) => {
+              const info = getLanguageInfo(code);
+              return (
+                <option key={code} value={code}>
+                  {info.flag} {info.label}
                 </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-      </section>
+              );
+            })}
+          </Select>
+        </SettingsField>
+        <SettingsField id="identity-gender" label={t('fieldLabels.gender')} description={t('settings.identityGeneratorSettings.genderDescription')}>
+          <Select id="identity-gender" value={gender} onChange={(e) => saveSetting('DefaultIdentityGender', e.target.value, setGender)}>
+            {GENDER_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </SettingsField>
+        <SettingsField id="identity-age-range" label={t('settings.identityGeneratorSettings.ageRangeSection')} description={t('settings.identityGeneratorSettings.ageRangeDescription')}>
+          <Select id="identity-age-range" value={ageRange} onChange={(e) => saveSetting('DefaultIdentityAgeRange', e.target.value, setAgeRange)}>
+            {ageRangeOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === 'random' ? t('settings.identityGeneratorSettings.genderOptions.random') : option}
+              </option>
+            ))}
+          </Select>
+        </SettingsField>
+      </SettingsGroup>
 
-      {/* Age Range Section */}
-      <section>
-        <h3 className="text-md font-semibold text-gray-900 dark:text-white mb-3">
-          {t('settings.identityGeneratorSettings.ageRangeSection')}
-        </h3>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
-          <div className="p-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              {t('settings.identityGeneratorSettings.ageRangeDescription')}
-            </p>
-            <Select value={ageRange} onChange={(e) => handleAgeRangeChange(e.target.value)}>
-              {ageRangeOptions.map((option) => (
-                <option key={option} value={option}>
-                  {option === 'random' ? t('settings.identityGeneratorSettings.genderOptions.random') : option}
-                </option>
-              ))}
+      {hasEmailDomains && (
+        <SettingsGroup title={t('settings.general.emailSettingsTitle')}>
+          <SettingsField
+            id="default-email-domain"
+            label={t('settings.general.defaultEmailDomainLabel')}
+            labelSuffix={<HelpModal title={t('settings.general.defaultEmailDomainLabel')} content={emailDomainHelp} />}
+            description={t('settings.general.defaultEmailDomainDescription')}
+          >
+            <Select id="default-email-domain" value={emailDomain} onChange={(e) => saveSetting('DefaultEmailDomain', e.target.value, setEmailDomain)}>
+              <optgroup label={t('settings.general.privateDomainsLabel')}>
+                {emailDomains.privateDomains.length > 0
+                  ? emailDomains.privateDomains.map(domain => <option key={domain} value={domain}>{domain}</option>)
+                  : <option disabled value="">{t('settings.general.privateDomainsDisabledLabel')}</option>}
+              </optgroup>
+              {emailDomains.publicDomains.length > 0 && (
+                <optgroup label={t('settings.general.publicDomainsLabel')}>
+                  {emailDomains.publicDomains.map(domain => <option key={domain} value={domain}>{domain}</option>)}
+                </optgroup>
+              )}
             </Select>
-          </div>
-        </div>
-      </section>
+          </SettingsField>
+        </SettingsGroup>
+      )}
     </div>
   );
 };
