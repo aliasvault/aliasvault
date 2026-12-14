@@ -26,3 +26,12 @@ export function itemEditRoute(item: ItemRef): '/(tabs)/items/[manifestId]/[id]/e
 export function itemMergeRoute(item: ItemRef): '/(tabs)/items/[manifestId]/[id]/merge' {
   return `/(tabs)/items/${encodeURIComponent(item.ManifestId)}/${item.Id}/merge` as '/(tabs)/items/[manifestId]/[id]/merge';
 }
+
+/**
+ * The route that shows the Wi-Fi QR code of an item, in a sheet.
+ * @param item - The Wi-Fi item
+ * @returns The route, typed as the QR code screen's
+ */
+export function itemWifiQrRoute(item: ItemRef): '/(tabs)/items/[manifestId]/[id]/wifi-qr' {
+  return `/(tabs)/items/${encodeURIComponent(item.ManifestId)}/${item.Id}/wifi-qr` as '/(tabs)/items/[manifestId]/[id]/wifi-qr';
+}

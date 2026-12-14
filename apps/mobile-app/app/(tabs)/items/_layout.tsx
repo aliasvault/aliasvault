@@ -176,6 +176,20 @@ export default function ItemsLayout(): React.ReactNode {
             }}
           />
           <Stack.Screen
+            name="[manifestId]/[id]/wifi-qr"
+            options={Platform.OS === 'ios' ? {
+              // A full height native sheet, so the rest of the item stays hidden while someone scans the code.
+              presentation: 'formSheet',
+              sheetAllowedDetents: [1.0],
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.modalSurface },
+            } : {
+              // A full screen page with a back arrow, like the Share Wi-Fi screen of Android itself; the title is the network name.
+              title: t('common.qrCode'),
+              ...defaultHeaderOptions,
+            }}
+          />
+          <Stack.Screen
             name="email/[id]"
             options={{
               title: t('emails.emailDetails'),
