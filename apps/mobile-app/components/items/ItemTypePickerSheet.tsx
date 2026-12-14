@@ -10,7 +10,7 @@ import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
 
@@ -29,7 +29,7 @@ type ItemTypePickerSheetProps = {
 };
 
 /**
- * All item types to create with a short explanation each, in a task sheet sized to its content.
+ * All item types to create with a short explanation each, in a full task sheet (a full screen page on Android).
  */
 export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePickerSheetProps): React.ReactNode {
   const { t } = useTranslation();
@@ -52,7 +52,7 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
       marginTop: 2,
     },
     group: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: taskSheetRaisedColor(colors),
       borderRadius: isIos ? 12 : 16,
       overflow: 'hidden',
     },
@@ -107,7 +107,7 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
   );
 
   return (
-    <TaskSheet isOpen={isOpen} onClose={onClose} title={t('items.addNewItem')} size="fit" scrollable testID="item-type-picker-sheet">
+    <TaskSheet isOpen={isOpen} onClose={onClose} title={t('items.addNewItem')} scrollable testID="item-type-picker-sheet">
       <View style={styles.groups}>
         {renderGroup(PRIMARY_ITEM_TYPES)}
         {renderGroup(SECONDARY_ITEM_TYPES)}

@@ -6,7 +6,7 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View 
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { StepProgress } from '@/components/ui/StepProgress';
@@ -164,7 +164,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       marginTop: 8,
     },
     input: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: taskSheetRaisedColor(colors),
       borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,

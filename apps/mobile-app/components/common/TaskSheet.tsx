@@ -155,6 +155,14 @@ function closeEntry(id: string): void {
 }
 
 /**
+ * The color of raised content in a task sheet (grouped rows, inputs): the raised modal surface in a sheet, the card color of the
+ * settings screen on a full Android page, which has the normal app background.
+ */
+export function taskSheetRaisedColor(colors: ThemeColors, size: TaskSheetSize = 'full'): string {
+  return Platform.OS === 'android' && size === 'full' ? colors.accentBackground : colors.modalSurfaceRaised;
+}
+
+/**
  * Screen options for the task-sheet route, the one registration each stack needs: `<Stack.Screen name="task-sheet" options={...} />`.
  */
 export function taskSheetScreenOptions(colors: ThemeColors): (props: { route: { params?: unknown } }) => Record<string, unknown> {

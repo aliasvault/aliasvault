@@ -7,7 +7,7 @@ import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingError
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
@@ -52,7 +52,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       marginTop: 20,
     },
     codeInput: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: taskSheetRaisedColor(colors),
       borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,
