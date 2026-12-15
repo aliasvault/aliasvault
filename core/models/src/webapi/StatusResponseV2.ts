@@ -45,6 +45,7 @@ export type StatusResponseV2 = {
   personalManifestId: string | null;
   manifestRevisions: ManifestRevision[];
   bucketRevisions?: BucketRevision[];
+  unlockMethodsRevision?: string;
   manifestInvitationsRevision?: string;
   capabilities?: Record<string, string>;
   emailDomains?: EmailDomains;

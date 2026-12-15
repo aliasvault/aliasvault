@@ -47,4 +47,9 @@ export type ValidateLoginResponse = {
     requiresTwoFactor: boolean;
     token?: TokenModel;
     serverSessionProof: string;
+    /**
+     * The Account Key encrypted for the master password unlock method, sent with the tokens.
+     * LEGACY: servers before 0.33.0 do not send it. TODO: make it required once the minimum server is 0.33.0+.
+     */
+    encryptedAccountKey?: string | null;
   }

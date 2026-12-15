@@ -1,5 +1,6 @@
 /**
- * Vault key response type (account-key model). Returned by GET /v2/VaultKey/{type}.
+ * LEGACY: GET /v2/VaultKey/{type} of a server before 0.33.0: the key chain with the master password's encrypted Account
+ * Key and derivation parameters. TODO: remove once the minimum server is 0.33.0+.
  */
 export type VaultKeyResponse = {
   type: string;
@@ -17,7 +18,7 @@ export type VaultKeyResponse = {
 }
 
 /**
- * Envelope returned by GET /v2/VaultKey/{type} with HTTP 200.
+ * LEGACY: GET /v2/VaultKey/{type} of a server before 0.33.0. TODO: remove once the minimum server is 0.33.0+.
  */
 export type VaultKeyGetResponse = {
   vaultKey: VaultKeyResponse | null;

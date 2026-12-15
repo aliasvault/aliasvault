@@ -18,12 +18,13 @@ import { getDirtyScopes } from './VaultDirtyState';
 
 import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
+import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 /** The operations the engine runs. */
 /** The sharing operations, which take `VaultSyncSharingParams`. */
 export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'transferEmailClaim' | 'approveMobileLogin';
 
-export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
+export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys' | 'refreshUnlockMethods' | 'storePasswordUnlockMethod';
 
 /** What a key rotation works with (the Rust `KeyRotationParams`): the password proof and the new unlock method come from the host. */
 export type VaultSyncKeyRotationParams = {
@@ -75,6 +76,8 @@ export type VaultSyncEngineRequest = {
   isOfflineMode: boolean;
   sharing?: VaultSyncSharingParams;
   keyRotation?: VaultSyncKeyRotationParams;
+  encryptedAccountKey?: string;
+  unlockKeyDerivationParams?: UnlockKeyDerivationParams;
 };
 
 /** The email domains the server serves; hidden private domains are also in the private list. */

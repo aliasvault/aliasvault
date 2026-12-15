@@ -47,11 +47,13 @@ export const StorageKeys = {
   PRIVATE_EMAIL_DOMAINS: 'local:privateEmailDomains',
   /** Private email domains that are hidden from the domain picker. */
   HIDDEN_PRIVATE_EMAIL_DOMAINS: 'local:hiddenPrivateEmailDomains',
-  /** Argon2 parameters used to derive the unlock key from the master password (the storage key string name is historical). */
+  /** The account's unlock methods, each with its encrypted Account Key, cached by the Rust sync engine (see UnlockMethodCache). */
+  UNLOCK_METHODS: 'local:unlockMethods',
+  /** LEGACY: the master password's derivation parameters before UNLOCK_METHODS held them. TODO: remove once every device has refreshed its unlock methods (0.33.0+). */
   UNLOCK_KEY_DERIVATION_PARAMS: 'local:encryptionKeyDerivationParams',
   /** The VEK encrypted with the Account Key, as returned by the server. */
   ENCRYPTED_VEK: 'local:encryptedVek',
-  /** The Account Key encrypted with the KEK derived from the password, as returned by the server. */
+  /** LEGACY: the master password's encrypted Account Key before UNLOCK_METHODS held it. TODO: remove once every device has refreshed its unlock methods (0.33.0+). */
   ENCRYPTED_ACCOUNT_KEY: 'local:encryptedAccountKey',
   /** The account public key, used for encrypting shared-manifest VEK grants. */
   ACCOUNT_PUBLIC_KEY: 'local:accountPublicKey',
@@ -150,6 +152,7 @@ export const vaultDataStorageKeys = (): StorageKey[] => [
   StorageKeys.IS_DIRTY,
   StorageKeys.MUTATION_SEQUENCE,
   StorageKeys.IS_OFFLINE_MODE,
+  StorageKeys.UNLOCK_METHODS,
   StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS,
   StorageKeys.ENCRYPTED_VEK,
   StorageKeys.ENCRYPTED_ACCOUNT_KEY,

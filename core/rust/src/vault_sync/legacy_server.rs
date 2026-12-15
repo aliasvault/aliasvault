@@ -5,7 +5,7 @@
 
 use serde::Deserialize;
 
-use super::errors::{SyncError, SyncResult};
+use super::errors::SyncResult;
 use super::http;
 use super::session::Host;
 use super::state::Ctx;
@@ -67,13 +67,9 @@ impl VaultKeyResponse {
     }
 }
 
-/// `GET v2/VaultKey/Password`, `None` when the server holds none.
+/// `GET v2/VaultKey/Password`, `None` for a legacy account without a key chain.
 async fn fetch_vault_key(host: &Host) -> SyncResult<Option<VaultKeyResponse>> {
-    match http::get::<VaultKeyGetResponse>(host, http::VAULT_KEY_PASSWORD_ENDPOINT, false).await {
-        Ok(response) => Ok(response.vault_key),
-        Err(SyncError::Http { status: 404, .. }) => Ok(None),
-        Err(error) => Err(error),
-    }
+    Ok(http::get::<VaultKeyGetResponse>(host, http::VAULT_KEY_PASSWORD_ENDPOINT, false).await?.vault_key)
 }
 
 /// The key chain in `GET v2/VaultKey/Password`, `None` when the server holds none.

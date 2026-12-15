@@ -32,6 +32,8 @@ export * from './AuthEventType';
 export * from './MobileLogin';
 export * from './VaultKey';
 export * from './UnlockMethodType';
+export * from './UnlockMethods';
+export * from './KeyChain';
 export * from './ManifestKeyType';
 export * from './VaultKeyAlgorithm';
 export * from './SigningKeyAlgorithm';
