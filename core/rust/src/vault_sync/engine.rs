@@ -12,6 +12,7 @@ use super::push::{self, CanonicalizedSet, PushStatus, WriteKind};
 use super::session::Host;
 use super::state::{self, Ctx};
 use super::types::{FailureFields, FullSyncResult, LogLevel, ResolveVaultKeyResult, StatusCheckResult, StatusResponse, SyncOperation, SyncRequest, UnlockMethodsResult};
+use super::keys::ResolvedKeys;
 use super::{db, http, keys, migration, rotation, sharing, unlock_methods};
 use crate::vault_model::id_key;
 
@@ -440,8 +441,9 @@ async fn push_local_changes(ctx: &mut Ctx, cache: Option<(u64, CanonicalizedSet)
 /// The login-time key resolution.
 async fn resolve_vault_key(ctx: &mut Ctx) -> ResolveVaultKeyResult {
     match keys::resolve_vault_key(ctx).await {
-        // LEGACY: a sqlite-blob account has no VEK; its unlock key is the vault key. TODO: remove with `legacy_sqlite_blob.rs`.
-        Ok(vek) => ResolveVaultKeyResult { success: true, has_vault_key: vek.is_some(), encryption_key: vek.or_else(|| ctx.encryption_key.clone()), ..Default::default() },
+        Ok(ResolvedKeys::KeyChain(opened)) => ResolveVaultKeyResult { success: true, has_vault_key: true, encryption_key: Some(opened.vek), account_key: Some(opened.account_key), ..Default::default() },
+        // LEGACY: a sqlite-blob account has no VEK; the login's key is the vault key. TODO: remove with `legacy_sqlite_blob.rs`.
+        Ok(ResolvedKeys::Legacy(key)) => ResolveVaultKeyResult { success: true, encryption_key: Some(key), ..Default::default() },
         Err(error) => {
             ctx.warn(format!("[Keys] Key resolution failed: {}", error)).await;
             ResolveVaultKeyResult { failure: (&error).into(), ..Default::default() }

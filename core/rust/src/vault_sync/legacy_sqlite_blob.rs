@@ -156,8 +156,8 @@ pub(crate) async fn accept_hierarchy_created_elsewhere(ctx: &mut Ctx) -> SyncRes
     // A sqlite-blob session holds the master password's unlock key, so it opens the password method's encrypted Account Key.
     unlock_methods::refresh(ctx).await?;
     let encrypted_account_key = unlock_methods::password(&ctx.host).await?.and_then(|password| password.encrypted_account_key).ok_or(SyncError::KeyOutOfSync)?;
-    let vek = match keys::open_server_chain(ctx, &key_chain, &encrypted_account_key, unlock_key.expose_secret()).await {
-        Ok(vek) => vek,
+    let vek = match keys::open_server_chain(ctx, &key_chain, keys::ChainKey::Unlock { unlock_key: unlock_key.expose_secret(), encrypted_account_key: &encrypted_account_key }).await {
+        Ok(opened) => opened.vek,
         Err(SyncError::UnlockKeyRejected) => {
             ctx.warn("[Keys] The session key does not open the key hierarchy the server holds; a re-login is needed.").await;
             ctx.vault_key_probed = true;

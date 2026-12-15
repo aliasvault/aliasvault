@@ -118,6 +118,7 @@ pub struct SyncRequest {
     pub account_public_key: Option<String>,
     #[serde(default)]
     pub account_private_key: Option<SecretString>,
+    /// The session's Account Key; for `resolveVaultKey` without `encryptionKey`, the one a login approved on the mobile app hands over.
     #[serde(default)]
     pub account_key: Option<SecretString>,
     #[serde(default)]
@@ -250,7 +251,7 @@ pub struct RebuildLocalSchemaResult {
     pub failure: FailureFields,
 }
 
-/// Outcome of the login-time key resolution: the vault key the host stores as its session key.
+/// Outcome of the login-time key resolution: the vault key, and the Account Key the session keeps.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ResolveVaultKeyResult {
@@ -259,6 +260,9 @@ pub struct ResolveVaultKeyResult {
     pub has_vault_key: bool,
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub encryption_key: Option<SecretString>,
+    /// The Account Key the chain opened with; absent for a legacy vault.
+    #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
+    pub account_key: Option<SecretString>,
     #[serde(flatten)]
     pub failure: FailureFields,
 }

@@ -2,12 +2,11 @@ import { UnlockMethodType, VaultKeyAlgorithm } from '@aliasvault/models/webapi';
 
 import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
 import { StorageKeys } from '../constants/StorageKeys';
-import { AppInfo } from '../platform/AppInfo';
 import { getPlatform } from '../platform/ClientPlatform';
-import { runVaultSyncEngine } from '../sync/VaultSyncEngine';
+import { runWithoutVault } from '../sync/VaultSyncEngine';
 
 import type { WebApiService } from '../api/WebApiService';
-import type { IVaultSyncEngineHost, VaultSyncEngineRequest, VaultSyncEngineResultBase } from '../sync/VaultSyncEngine';
+import type { VaultSyncEngineRequest, VaultSyncEngineResultBase } from '../sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { UnlockMethodsResponse } from '@aliasvault/models/webapi';
 
@@ -22,18 +21,8 @@ export type CachedPasswordUnlockMethod = {
 /** Outcome of an engine operation on the cached unlock methods. */
 type UnlockMethodsResult = VaultSyncEngineResultBase & { success: boolean; errorCode?: string; error?: string };
 
-/**
- * Refuse a vault command, which the operations on the unlock methods never send.
- */
-function noVault(): Promise<never> {
-  return Promise.reject(new Error('An operation on the unlock methods has no vault'));
-}
-
 /** The algorithms of an encrypted Account Key the Rust core opens (`SUPPORTED_ACCOUNT_KEY_ALGORITHMS` in crypto/tokens.rs). */
 const SUPPORTED_ACCOUNT_KEY_ALGORITHMS: readonly string[] = [VaultKeyAlgorithm.Aes256Gcm];
-
-/** The engine host for the operations on the unlock methods, which only use HTTP and state. */
-const STATE_ONLY_HOST: IVaultSyncEngineHost = { localDatabase: noVault, loadVault: noVault, storeVault: noVault, markClean: noVault };
 
 /**
  * The account's unlock methods, which the Rust sync engine caches (state `unlockMethods`) so a locked vault can be
@@ -109,9 +98,7 @@ export class UnlockMethodCache {
    * @param webApi - the API client of the session, for an operation that reaches the server
    */
   private static async run(operation: Pick<VaultSyncEngineRequest, 'operation' | 'encryptedAccountKey' | 'unlockKeyDerivationParams'>, webApi?: WebApiService): Promise<void> {
-    const username = (await getPlatform().storage.get<string>(StorageKeys.USERNAME)) ?? '';
-    const request: VaultSyncEngineRequest = { ...operation, username, isDirty: false, mutationSequence: 0, dirtyScopes: [], privateEmailDomains: [], forcePull: false, minServerVersion: AppInfo.MIN_SERVER_VERSION, isOfflineMode: false };
-    const result = await runVaultSyncEngine<UnlockMethodsResult>(STATE_ONLY_HOST, request, webApi);
+    const result = await runWithoutVault<UnlockMethodsResult>(operation, webApi);
     if (!result.success) {
       const code = result.errorCode && isErrorCode(result.errorCode) ? result.errorCode : AppErrorCode.UNKNOWN_ERROR;
       throw new Error(formatErrorWithCode(result.error ?? 'Updating the cached unlock methods failed', code));

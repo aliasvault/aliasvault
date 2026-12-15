@@ -2,7 +2,6 @@ import { ClientUpgradeRequiredError } from '@aliasvault/client/api/errors/Client
 import { ServerUpdateRequiredError } from '@aliasvault/client/api/errors/ServerUpdateRequiredError';
 import { VaultVersionIncompatibleError } from '@aliasvault/client/api/errors/VaultVersionIncompatibleError';
 import { describeAuthError, formatErrorMessage } from '@aliasvault/client/auth/AuthErrorMessage';
-import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
@@ -471,11 +470,8 @@ const Unlock: React.FC = () => {
       // Set new auth tokens
       await authContext.setAuthTokens(result.username, result.token, result.refreshToken);
 
-      // The mobile device sends its stored key.
-      const accountKey = await VaultKeyService.refreshKeyChain({ accountKey: result.accountKey }, await VaultKeyService.fetchKeyChain(webApi));
-
-      // Cache the unlock methods (the sync engine reads them from the server), then store the Account Key.
-      await UnlockMethodCache.refresh(webApi, { salt: result.salt, encryptionType: result.encryptionType, encryptionSettings: result.encryptionSettings });
+      // The mobile device sends its stored key, which opens the key chain; the unlock methods are cached with it.
+      const accountKey = await VaultKeyService.resolveKeyChain({ accountKey: result.accountKey }, webApi, { salt: result.salt, encryptionType: result.encryptionType, encryptionSettings: result.encryptionSettings });
       await dbContext.storeAccountKey(accountKey);
 
       /*

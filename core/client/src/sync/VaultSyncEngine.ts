@@ -115,6 +115,19 @@ export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   emailDomains?: VaultSyncEmailDomains;
 };
 
+/** Outcome of the login-time key resolution (the Rust `ResolveVaultKeyResult`). */
+export type VaultSyncResolveVaultKeyResult = VaultSyncEngineResultBase & {
+  success: boolean;
+  hasVaultKey: boolean;
+  encryptionKey?: string;
+  accountKey?: string;
+  error?: string;
+  errorCode?: string;
+  apiErrorCode?: string;
+  logoutReason?: LogoutReason;
+  requiresLogout: boolean;
+};
+
 /** Outcome of the migration classification. */
 export type VaultSyncMigrationStatusResult = VaultSyncEngineResultBase & {
   kind: 'none' | 'schemaRebuild' | 'storageFormatUpgrade';
@@ -321,10 +334,10 @@ class EngineRun {
 
   /**
    * Create a run.
-   * @param host - the host
+   * @param host - the host that holds the vault; null for an operation that runs without one
    * @param webApi - the API the HTTP commands run on
    */
-  public constructor(private readonly host: IVaultSyncEngineHost, private readonly webApi: WebApiService) {}
+  public constructor(private readonly host: IVaultSyncEngineHost | null, private readonly webApi: WebApiService) {}
 
   /**
    * Carry out one command and return the host's response.
@@ -369,7 +382,7 @@ class EngineRun {
    */
   public close(): void {
     if (this.localMutated) {
-      this.host.discardLocalDatabase?.();
+      this.host?.discardLocalDatabase?.();
     }
   }
 
@@ -401,11 +414,11 @@ class EngineRun {
       case 'vaultStore':
         return this.storeVault(command, commandBytes);
       case 'vaultLoad': {
-        const blob = await this.host.loadVault();
+        const blob = await this.vaultHost().loadVault();
         return blob?.length ? blob : {};
       }
       case 'markClean':
-        return { cleared: await this.host.markClean(command.mutationSeqAtStart) };
+        return { cleared: await this.vaultHost().markClean(command.mutationSeqAtStart) };
       case 'log':
         this.log(command.level, command.message);
         return {};
@@ -441,7 +454,7 @@ class EngineRun {
     if (!blobBytes) {
       throw new Error('vaultStore command without a blob');
     }
-    const outcome = await this.host.storeVault({
+    const outcome = await this.vaultHost().storeVault({
       encryptedBlob: blobBytes,
       markDirty: command.markDirty,
       expectedMutationSeq: command.expectedMutationSeq,
@@ -459,8 +472,18 @@ class EngineRun {
    * The local vault the `db*` commands address.
    */
   private async database(): Promise<ISqliteDatabase> {
-    this.local ??= await this.host.localDatabase();
+    this.local ??= await this.vaultHost().localDatabase();
     return this.local;
+  }
+
+  /**
+   * The host that holds the vault; an operation run without one never sends a vault command, so one that does is a bug.
+   */
+  private vaultHost(): IVaultSyncEngineHost {
+    if (!this.host) {
+      throw new Error('The engine sent a vault command to an operation that runs without a vault');
+    }
+    return this.host;
   }
 
   /**
@@ -471,7 +494,7 @@ class EngineRun {
   private log(level: string, message: string): void {
     switch (level) {
       case 'phase':
-        this.host.onPhase?.(message as VaultSyncPhase);
+        this.host?.onPhase?.(message as VaultSyncPhase);
         break;
       case 'warn':
         devWarn(message);
@@ -485,11 +508,11 @@ class EngineRun {
 /**
  * Run one engine operation.
  * Other platform implementations: VaultSyncEngine.swift (iOS), VaultSyncEngine.kt (Android).
- * @param host - the host
+ * @param host - the host that holds the vault; null for an operation that runs without one (see {@link runWithoutVault})
  * @param request - the request
  * @param webApi - the API the HTTP commands run on
  */
-export async function runVaultSyncEngine<T extends VaultSyncEngineResultBase>(host: IVaultSyncEngineHost, request: VaultSyncEngineRequest, webApi: WebApiService = new WebApiService()): Promise<T> {
+export async function runVaultSyncEngine<T extends VaultSyncEngineResultBase>(host: IVaultSyncEngineHost | null, request: VaultSyncEngineRequest, webApi: WebApiService = new WebApiService()): Promise<T> {
   const started = now();
   const session = await rustCore().createVaultSyncSession(JSON.stringify(request));
   const run = new EngineRun(host, webApi);
@@ -508,6 +531,18 @@ export async function runVaultSyncEngine<T extends VaultSyncEngineResultBase>(ho
     run.close();
     session.free();
   }
+}
+
+/**
+ * Run an engine operation that needs no open vault: the operations on the key chain and the unlock methods, which only
+ * use HTTP and state and run before a vault is unlocked (login, online unlock) or beside it (password change).
+ * @param fields - the operation and the request fields it uses
+ * @param webApi - the API client of the session, for an operation that reaches the server
+ */
+export async function runWithoutVault<T extends VaultSyncEngineResultBase>(fields: Pick<VaultSyncEngineRequest, 'operation'> & Partial<VaultSyncEngineRequest>, webApi?: WebApiService): Promise<T> {
+  const username = (await getPlatform().storage.get<string>(StorageKeys.USERNAME)) ?? '';
+  const request: VaultSyncEngineRequest = { username, isDirty: false, mutationSequence: 0, dirtyScopes: [], privateEmailDomains: [], forcePull: false, minServerVersion: AppInfo.MIN_SERVER_VERSION, isOfflineMode: false, ...fields };
+  return runVaultSyncEngine<T>(null, request, webApi);
 }
 
 /** What a caller may ask of a full sync beyond what the revisions decide. */

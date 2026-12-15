@@ -19,6 +19,69 @@ fn resolve_vault_key(host: &mut TestHost, unlock_key: &str, encrypted_account_ke
     host.drive(&SyncSession::new(&request.to_string()).unwrap())
 }
 
+/// Run `resolveVaultKey` with the Account Key itself, as a login approved on the mobile app hands it over.
+fn resolve_vault_key_with_account_key(host: &mut TestHost, account_key: &str) -> Value {
+    let mut request = request_json("resolveVaultKey", "", false, 0);
+    request["encryptionKey"] = Value::Null;
+    request["accountKey"] = json!(account_key);
+    host.drive(&SyncSession::new(&request.to_string()).unwrap())
+}
+
+/// A login approved on the mobile app hands over the Account Key: it opens the server's chain without an unlock key, and
+/// the chain and the unlock methods are cached as with a password login.
+#[test]
+fn resolve_vault_key_opens_the_chain_with_an_account_key() {
+    let unlock_key = crypto::aes_gcm::generate_key();
+    let hierarchy = crypto::create_account_key_hierarchy(&unlock_key).unwrap();
+    let server = FakeServer::new();
+    server.borrow_mut().set_vault_key(&hierarchy);
+    let mut host = TestHost::new(&hierarchy.account_key);
+    host.serve(&server);
+
+    let result = resolve_vault_key_with_account_key(&mut host, &hierarchy.account_key);
+
+    assert_eq!(result["success"], true, "{}", result);
+    assert_eq!(result["hasVaultKey"], true);
+    assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
+    assert_eq!(result["accountKey"], *hierarchy.account_key);
+    assert_eq!(host.state[state::ENCRYPTED_VEK], hierarchy.account_keys.encrypted_vek);
+    assert_eq!(host.cached_password_record().as_ref(), Some(&hierarchy.account_keys.encrypted_account_key));
+}
+
+/// An Account Key the server's chain rejects is stale (the keys changed since the mobile app stored it), never a wrong
+/// password, so only a re-login recovers.
+#[test]
+fn resolve_vault_key_refuses_a_stale_account_key() {
+    let hierarchy = crypto::create_account_key_hierarchy(&crypto::aes_gcm::generate_key()).unwrap();
+    let server = FakeServer::new();
+    server.borrow_mut().set_vault_key(&hierarchy);
+    let stale_account_key = crypto::aes_gcm::generate_key();
+    let mut host = TestHost::new(&stale_account_key);
+    host.serve(&server);
+
+    let result = resolve_vault_key_with_account_key(&mut host, &stale_account_key);
+
+    assert_eq!(result["success"], false, "{}", result);
+    assert_eq!(result["logoutReason"], "passwordChanged");
+    assert!(!host.state.contains_key(state::ENCRYPTED_VEK), "a chain the key does not open is not cached");
+}
+
+/// LEGACY: a sqlite-blob account has no chain, so the Account Key the mobile app handed over is the vault key.
+/// TODO: remove once every account has upgraded.
+#[test]
+fn resolve_vault_key_keeps_the_account_key_for_a_legacy_account() {
+    let key = crypto::aes_gcm::generate_key();
+    let mut host = TestHost::new(&key);
+    host.serve(&FakeServer::new());
+
+    let result = resolve_vault_key_with_account_key(&mut host, &key);
+
+    assert_eq!(result["success"], true, "{}", result);
+    assert_eq!(result["hasVaultKey"], false);
+    assert_eq!(result["encryptionKey"], *key);
+    assert!(result.get("accountKey").is_none());
+}
+
 /// Login: the host hands the password-derived key and the password's encrypted Account Key to `resolveVaultKey`; the
 /// server's chain opens with them, is cached for offline unlock, and the VEK comes back as the key to store.
 #[test]
@@ -35,6 +98,7 @@ fn resolve_vault_key_opens_the_chain_from_the_server() {
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasVaultKey"], true);
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
+    assert_eq!(result["accountKey"], *hierarchy.account_key);
     assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_PRIVATE_KEY], hierarchy.account_keys.encrypted_account_private_key);
     assert_eq!(host.cached_password_record().as_ref(), Some(&hierarchy.account_keys.encrypted_account_key));
     assert_eq!(host.state[state::SIGNING_PUBLIC_KEY], hierarchy.account_keys.signing_public_key);
@@ -134,6 +198,24 @@ fn resolve_vault_key_opens_the_cached_chain_when_the_server_is_unreachable() {
     // LEGACY: without one (a server before 0.33.0), the master password's cached one. TODO: remove once the minimum server is 0.33.0+.
     let result = host.run("resolveVaultKey");
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key, "{}", result);
+
+    // The Account Key a login approved on the mobile app hands over opens the cached chain too.
+    assert_eq!(resolve_vault_key_with_account_key(&mut host, &hierarchy.account_key)["encryptionKey"], hierarchy.vault_encryption_key);
+}
+
+/// Without a cached chain an unreachable server fails the login: only the server tells a key chain account from a legacy
+/// one, and taking the login's key as the vault key would start a legacy session for a key chain account.
+#[test]
+fn resolve_vault_key_fails_when_the_server_is_unreachable_and_no_chain_is_cached() {
+    let unlock_key = crypto::aes_gcm::generate_key();
+    let hierarchy = crypto::create_account_key_hierarchy(&unlock_key).unwrap();
+    let mut host = TestHost::new(&unlock_key);
+
+    let result = resolve_vault_key(&mut host, &unlock_key, &hierarchy.account_keys.encrypted_account_key);
+
+    assert_eq!(result["success"], false, "{}", result);
+    assert!(result.get("encryptionKey").is_none());
+    assert_eq!(resolve_vault_key_with_account_key(&mut host, &hierarchy.account_key)["success"], false);
 }
 
 /// A key that does not open the chain is a rejected unlock key (E-206); a chain whose VEK does not open under its

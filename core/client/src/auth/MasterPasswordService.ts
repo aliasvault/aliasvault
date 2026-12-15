@@ -242,9 +242,7 @@ export class MasterPasswordService {
 
     const { salt, encryptionType, encryptionSettings } = challenge;
     try {
-      const serverChain = await VaultKeyService.fetchKeyChain(webApi);
-      await UnlockMethodCache.refresh(webApi, { salt, encryptionType, encryptionSettings });
-      await VaultKeyService.refreshKeyChain({ unlockKey: unlockKeyBase64, encryptedAccountKey: await VaultKeyService.getPasswordEncryptedAccountKey() }, serverChain);
+      await VaultKeyService.resolveKeyChain({ unlockKey: unlockKeyBase64 }, webApi, { salt, encryptionType, encryptionSettings });
     } catch (error) {
       if (error instanceof Error && extractErrorCode(error.message) === AppErrorCode.UNLOCK_KEY_REJECTED) {
         throw new IncorrectPasswordError();

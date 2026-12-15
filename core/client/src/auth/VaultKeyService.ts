@@ -1,16 +1,18 @@
-import { UnlockMethodType, type KeyChainResponse, type VaultKeyGetResponse } from '@aliasvault/models/webapi';
-
-import { ApiRequestError } from '../api/errors/ApiRequestError';
-import { AppErrorCode, extractErrorCode, formatErrorWithCode } from '../api/errors/AppErrorCodes';
-import { WebApiService } from '../api/WebApiService';
+import { AppErrorCode, extractErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
 import { StorageKeys } from '../constants/StorageKeys';
 import { getPlatform } from '../platform/ClientPlatform';
 import { openKeyChainWithAccountKey, openKeyChainWithUnlockKey } from '../rust/RustCore';
+import { runWithoutVault } from '../sync/VaultSyncEngine';
 
 import { convertLegacySessionKey } from './LegacyKeyConversion';
 import { UnlockMethodCache } from './UnlockMethodCache';
 
+import type { LoginKey } from './UnlockService';
+import type { WebApiService } from '../api/WebApiService';
 import type { KeyChainOpenResult } from '../rust/RustCoreTypes';
+import type { LogoutReason, VaultSyncResolveVaultKeyResult } from '../sync/VaultSyncEngine';
+import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
+import type { KeyChainResponse } from '@aliasvault/models/webapi';
 
 /**
  * The keys the Account Key opens.
@@ -30,90 +32,53 @@ export type SessionKeys = {
  */
 export type KeyChainKey = { unlockKey: string; encryptedAccountKey: string | null } | { accountKey: string };
 
+/** The app error code of each reason the sync engine refuses a key resolution with a logout. */
+const LOGOUT_REASON_ERROR_CODES: Record<LogoutReason, AppErrorCode> = {
+  clientVersionNotSupported: AppErrorCode.CLIENT_VERSION_NOT_SUPPORTED,
+  serverVersionNotSupported: AppErrorCode.SERVER_VERSION_NOT_SUPPORTED,
+  sessionExpired: AppErrorCode.SESSION_EXPIRED,
+  passwordChanged: AppErrorCode.KEY_OUT_OF_SYNC,
+  vaultVersionIncompatible: AppErrorCode.VAULT_VERSION_INCOMPATIBLE,
+};
+
 /**
  * Fetches, caches and opens the account key chain: the KEK opens the Account Key, which opens the VEK and the account
  * keypair.
  */
 export class VaultKeyService {
   /**
-   * Fetch the account's key chain from the server.
-   * @param webApi - the API client to use (popup context passes its own instance; background creates one)
-   * @returns The key chain; null for a legacy account without one.
-   */
-  public static async fetchKeyChain(webApi?: WebApiService): Promise<KeyChainResponse | null> {
-    const api = webApi ?? new WebApiService();
-    try {
-      const keyChain = await api.get<KeyChainResponse>('KeyChain');
-      return keyChain.encryptedVek ? keyChain : null;
-    } catch (e) {
-      if (!VaultKeyService.isNotFound(e)) {
-        throw e;
-      }
-    }
-
-    // LEGACY: a server before 0.33.0 serves the key chain bundled with the master password's. TODO: remove once the minimum server is 0.33.0+.
-    const { vaultKey } = await api.get<VaultKeyGetResponse>(`VaultKey/${UnlockMethodType.Password}`);
-    if (!vaultKey?.encryptedVek) {
-      return null;
-    }
-    const { encryptedVek, keyVersion, accountPublicKey, encryptedAccountPrivateKey, signingPublicKey, encryptedSigningPrivateKey } = vaultKey;
-    return { encryptedVek, keyVersion: keyVersion ?? 0, accountPublicKey, encryptedAccountPrivateKey, signingPublicKey, encryptedSigningPrivateKey };
-  }
-
-  /**
-   * Whether a request failed because the server does not have the endpoint.
-   */
-  private static isNotFound(error: unknown): boolean {
-    return (error instanceof ApiRequestError && error.statusCode === 404) || (error instanceof Error && error.message.includes('status: 404'));
-  }
-
-  /**
-   * Right after authentication: check that the key opens the account's key chain the server holds and cache the chain
-   * for offline unlock.
-   * @param key - an unlock key with its method's encrypted Account Key, or the Account Key a mobile app sent
-   * @param keyChain - the server's key chain, from {@link fetchKeyChain}
-   * @returns The Account Key to store for this session.
+   * After a login or for an online unlock: have the sync engine (operation `resolveVaultKey`) fetch the account's key
+   * chain, refresh the cached unlock methods, open the chain with the key and cache it for offline unlock.
+   * @param key - the login's unlock key with its method's encrypted Account Key, or the Account Key a mobile app sent
+   * @param webApi - the API client of the session
+   * @param unlockKeyDerivationParams - LEGACY: the login's derivation parameters, which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
+   * @returns The Account Key to store for this session; LEGACY: the login's key itself for an account without a key chain.
    * @throws Error with {@link AppErrorCode.UNLOCK_KEY_REJECTED} when the unlock key does not open the chain (wrong password),
    * or {@link AppErrorCode.KEY_OUT_OF_SYNC} when the Account Key does not (a stale key).
    */
-  public static async refreshKeyChain(key: KeyChainKey, keyChain: KeyChainResponse | null): Promise<string> {
-    if (!keyChain) {
-      // Sanity check: a server without the key chain this device holds is behind the session.
-      if (await VaultKeyService.hasLocalVaultKey()) {
-        throw new Error(formatErrorWithCode('The server holds no key chain for this account', AppErrorCode.KEY_OUT_OF_SYNC));
-      }
-      await getPlatform().storage.removeMany([StorageKeys.ENCRYPTED_VEK, StorageKeys.ENCRYPTED_ACCOUNT_KEY, StorageKeys.ACCOUNT_PUBLIC_KEY, StorageKeys.ENCRYPTED_ACCOUNT_PRIVATE_KEY, StorageKeys.SIGNING_PUBLIC_KEY, StorageKeys.ENCRYPTED_SIGNING_PRIVATE_KEY]);
-      return VaultKeyService.keyOf(key);
+  public static async resolveKeyChain(key: LoginKey, webApi: WebApiService, unlockKeyDerivationParams?: UnlockKeyDerivationParams): Promise<string> {
+    const keyFields = 'accountKey' in key ? { accountKey: key.accountKey } : { encryptionKey: key.unlockKey, encryptedAccountKey: key.encryptedAccountKey ?? undefined };
+    const result = await runWithoutVault<VaultSyncResolveVaultKeyResult>({ operation: 'resolveVaultKey', ...keyFields, unlockKeyDerivationParams }, webApi);
+    if (!result.success) {
+      throw new Error(formatErrorWithCode(result.error ?? 'Opening the key chain failed', VaultKeyService.resolveFailureCode(result)));
     }
 
-    if ('unlockKey' in key && key.encryptedAccountKey) {
-      await UnlockMethodCache.assertKnownAlgorithm(key.encryptedAccountKey);
+    // LEGACY: an account without a key chain returns no Account Key; its vault key is the login's key, which the session stores instead.
+    const accountKey = result.accountKey ?? result.encryptionKey;
+    if (!accountKey) {
+      throw new Error('The key resolution returned no key');
     }
+    return accountKey;
+  }
 
-    let keys: SessionKeys;
-    try {
-      keys = await VaultKeyService.openChain(key, keyChain.encryptedVek, null);
-    } catch (error) {
-      // An Account Key the server's chain rejects is stale (the keys changed since it was stored), never a wrong password.
-      if ('accountKey' in key && error instanceof Error && extractErrorCode(error.message) === AppErrorCode.UNLOCK_KEY_REJECTED) {
-        throw new Error(formatErrorWithCode('The Account Key does not open the key chain the server holds', AppErrorCode.KEY_OUT_OF_SYNC));
-      }
-      throw error;
+  /**
+   * The app error code of a failed key resolution: the engine refuses some with a logout reason instead of an error code.
+   */
+  private static resolveFailureCode(result: VaultSyncResolveVaultKeyResult): AppErrorCode {
+    if (result.logoutReason) {
+      return LOGOUT_REASON_ERROR_CODES[result.logoutReason];
     }
-
-    /*
-     * LEGACY: a device holding a vault under the master password's unlock key but no chain yet (the account was upgraded
-     * on another device) stays a legacy session; its first sync caches the chain and re-encrypts the stored vault under
-     * the VEK. Only the key that opened the password's encrypted Account Key can be that vault key.
-     * TODO: remove once every account has upgraded to 0.31.0+.
-     */
-    const isPasswordKey = 'unlockKey' in key && key.encryptedAccountKey === await VaultKeyService.getPasswordEncryptedAccountKey();
-    if (isPasswordKey && !await VaultKeyService.hasLocalVaultKey() && await getPlatform().storage.get(StorageKeys.ENCRYPTED_VAULT) !== null) {
-      return key.unlockKey;
-    }
-
-    await VaultKeyService.cacheKeyChain(keyChain);
-    return keys.accountKey;
+    return result.errorCode && isErrorCode(result.errorCode) ? result.errorCode : AppErrorCode.UNKNOWN_ERROR;
   }
 
   /**

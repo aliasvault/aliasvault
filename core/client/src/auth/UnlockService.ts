@@ -6,7 +6,7 @@ import { KeyDerivationUpgradeService } from './KeyDerivationUpgradeService';
 import { SrpAuthService } from './SrpAuthService';
 import { SrpLoginService } from './SrpLoginService';
 import { UnlockMethodCache } from './UnlockMethodCache';
-import { VaultKeyService, type KeyChainKey } from './VaultKeyService';
+import { VaultKeyService } from './VaultKeyService';
 
 import type { WebApiService } from '../api/WebApiService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
@@ -26,7 +26,7 @@ export class MissingDerivationParamsError extends Error {
 /**
  * The key a login hands over: an unlock key with its method's encrypted Account Key, or the Account Key a mobile app sent.
  * LEGACY: `encryptedAccountKey` is undefined after a password login against a server before 0.33.0, which does not return
- * it. TODO: make it required once the minimum server is 0.33.0+.
+ * it; the sync engine then uses the master password's. TODO: make it required once the minimum server is 0.33.0+.
  */
 export type LoginKey = { unlockKey: string; encryptedAccountKey?: string | null } | { accountKey: string };
 
@@ -83,16 +83,14 @@ export class UnlockService {
     const username = options.username ?? await getPlatform().storage.get<string>(StorageKeys.USERNAME);
     const loginResponse = await new SrpLoginService(options.webApi).initiateLogin(username!);
     const unlockKey = await SrpAuthService.deriveUnlockKey(password, loginResponse.salt, loginResponse.encryptionSettings);
-    const serverChain = await VaultKeyService.fetchKeyChain(options.webApi);
-    // When the refresh fails, the cached password record is the one to try.
-    await UnlockMethodCache.refresh(options.webApi, UnlockService.derivationParamsOf(loginResponse)).catch(err => logExpected('Refreshing the unlock methods failed', err));
-    const accountKey = await VaultKeyService.refreshKeyChain({ unlockKey, encryptedAccountKey: await VaultKeyService.getPasswordEncryptedAccountKey() }, serverChain);
+    // No login ran, so no encrypted Account Key came with it: the engine opens the master password's.
+    const accountKey = await VaultKeyService.resolveKeyChain({ unlockKey }, options.webApi, UnlockService.derivationParamsOf(loginResponse));
     await UnlockService.upgradeKeyDerivation(password, loginResponse, unlockKey, options.webApi, username!);
     return accountKey;
   }
 
   /**
-   * Finish an accepted login: fetch and check the key chain, cache the unlock methods, and store the Account Key.
+   * Finish an accepted login: open and cache the key chain and the unlock methods, and store the Account Key.
    * @param key - the login's unlock key with its method's encrypted Account Key, or the Account Key a mobile app sent
    * @param derivationParams - the derivation parameters of the account's password
    * @param webApi - the API client, already holding the new session's tokens
@@ -102,18 +100,7 @@ export class UnlockService {
   public static async completeKeyChainLogin(key: LoginKey, derivationParams: UnlockKeyDerivationParams, webApi: WebApiService, onKeyChainFailure?: () => Promise<void>): Promise<string> {
     let accountKey: string;
     try {
-      const serverChain = await VaultKeyService.fetchKeyChain(webApi);
-      await UnlockMethodCache.refresh(webApi, UnlockService.derivationParamsOf(derivationParams));
-      let chainKey: KeyChainKey;
-      if ('accountKey' in key) {
-        chainKey = key;
-      } else if (key.encryptedAccountKey === undefined) {
-        // LEGACY: servers before 0.33.0 return no encrypted Account Key with a password login. TODO: remove once the minimum server is 0.33.0+.
-        chainKey = { unlockKey: key.unlockKey, encryptedAccountKey: await VaultKeyService.getPasswordEncryptedAccountKey() };
-      } else {
-        chainKey = { unlockKey: key.unlockKey, encryptedAccountKey: key.encryptedAccountKey };
-      }
-      accountKey = await VaultKeyService.refreshKeyChain(chainKey, serverChain);
+      accountKey = await VaultKeyService.resolveKeyChain(key, webApi, UnlockService.derivationParamsOf(derivationParams));
     } catch (err) {
       await onKeyChainFailure?.();
       throw err;

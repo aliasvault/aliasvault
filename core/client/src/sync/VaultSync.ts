@@ -329,9 +329,9 @@ export class VaultSync {
    * Run one engine operation and persist what it reported.
    * @param operation - the operation
    * @param options - what the caller asks beyond what the engine decides
-   * @param overrides - what one operation sets on the request itself: the unlock key resolveVaultKey runs on, or the target of a sharing operation
+   * @param overrides - what one operation sets on the request itself: the target of a sharing operation, or what a key rotation works with
    */
-  private run<T extends VaultSyncEngineResultBase>(operation: VaultSyncOperation, options: VaultSyncOptions = {}, overrides: Partial<Pick<VaultSyncEngineRequest, 'encryptionKey' | 'sharing' | 'keyRotation'>> = {}): Promise<T> {
+  private run<T extends VaultSyncEngineResultBase>(operation: VaultSyncOperation, options: VaultSyncOptions = {}, overrides: Partial<Pick<VaultSyncEngineRequest, 'sharing' | 'keyRotation'>> = {}): Promise<T> {
     const run = this.queue.then(async () => {
       const request = { ...await buildVaultSyncRequest(operation, options), ...overrides };
       const result = await runVaultSyncEngine<T>(this.host, request, this.webApi);
