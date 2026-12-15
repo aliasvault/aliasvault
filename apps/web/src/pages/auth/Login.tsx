@@ -29,7 +29,7 @@ import { focusWhenVisible } from '@/utils/FocusWhenVisible';
 import { StorageKeys } from '@/utils/StorageKeys';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
-import type { KeyChainKey } from '@aliasvault/client/auth/VaultKeyService';
+import type { LoginKey } from '@aliasvault/client/auth/UnlockService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { LoginResponse, ValidateLoginResponse } from '@aliasvault/models/webapi';
 
@@ -115,7 +115,7 @@ const Login: React.FC = () => {
    * Store the tokens and the Account Key, then continue to the sync page which loads the vault. A password login also
    * raises older key derivation settings to the defaults (if applicable).
    */
-  const completeLogin = async (loginUsername: string, accessToken: string, refreshToken: string, key: KeyChainKey, params: UnlockKeyDerivationParams, loginPassword?: string): Promise<void> => {
+  const completeLogin = async (loginUsername: string, accessToken: string, refreshToken: string, key: LoginKey, params: UnlockKeyDerivationParams, loginPassword?: string): Promise<void> => {
     isCompletingLogin.current = true;
     try {
       const normalizedUsername = SrpAuthService.normalizeUsername(loginUsername);
@@ -142,7 +142,8 @@ const Login: React.FC = () => {
       throw new Error(t('auth.loginForm.loginRequestErrorMessage'));
     }
     const params = { salt: response.salt, encryptionType: response.encryptionType, encryptionSettings: response.encryptionSettings };
-    await completeLogin(username, validateLoginResponse.token.token, validateLoginResponse.token.refreshToken, { unlockKey: hashBase64 }, params, password);
+    const key = { unlockKey: hashBase64, encryptedAccountKey: validateLoginResponse.encryptedAccountKey };
+    await completeLogin(username, validateLoginResponse.token.token, validateLoginResponse.token.refreshToken, key, params, password);
   };
 
   /**

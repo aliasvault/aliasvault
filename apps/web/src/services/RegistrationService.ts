@@ -1,6 +1,6 @@
 import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
+import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
-import { UnlockMethodType } from '@aliasvault/models/webapi';
 
 import { vaultStore } from '@/vault/VaultStore';
 
@@ -20,8 +20,8 @@ export const RegistrationService = {
     const registered = await new SrpLoginService(webApi).register(username, password, inviteCode);
 
     await setAuthTokens(registered.username, registered.token.token, registered.token.refreshToken);
-    await VaultKeyService.cacheVaultKeyBlobs({ type: UnlockMethodType.Password, algorithm: registered.keys.accountKeys.encryptedAccountKeyAlgorithm, ...registered.keys.accountKeys, ...registered.derivationParams });
-    await vaultStore.storeUnlockKeyDerivationParams(registered.derivationParams);
+    await VaultKeyService.cacheKeyChain(registered.keys.accountKeys);
+    await UnlockMethodCache.storePassword(registered.keys.accountKeys.encryptedAccountKey, registered.derivationParams);
     await vaultStore.storeAccountKey(registered.keys.accountKey);
   },
 };

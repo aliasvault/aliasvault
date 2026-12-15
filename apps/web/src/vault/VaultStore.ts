@@ -20,7 +20,6 @@ import { devLog } from '@/utils/DevLogger';
 import { AUTH_STORAGE_KEYS, dirtyScopeStorageKey, SESSION_STORAGE_KEYS, StorageKeys, vaultDataStorageKeys, VAULT_LOCK_STORAGE_KEYS } from '@/utils/StorageKeys';
 
 import type { ISqliteDatabase, SqliteValue } from '@aliasvault/client/platform';
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 /** What a running sync is doing, or idle. */
 export type VaultSyncPhase = 'pull' | 'push' | 'idle';
@@ -403,14 +402,6 @@ export const vaultStore = {
    */
   async storeAccountKey(accountKey: string): Promise<void> {
     await getPlatform().storage.set(StorageKeys.ACCOUNT_KEY, accountKey);
-  },
-
-  /**
-   * Store the unlock key derivation parameters, used for local password checks and offline unlock.
-   * @param params - the parameters
-   */
-  async storeUnlockKeyDerivationParams(params: UnlockKeyDerivationParams): Promise<void> {
-    await getPlatform().storage.set(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS, params);
   },
 
   /**
