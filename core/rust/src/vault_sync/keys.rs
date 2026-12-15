@@ -74,10 +74,10 @@ async fn open_chain(ctx: &mut Ctx, encrypted_account_key: &str, encrypted_vek: &
     Ok(from_zeroizing(std::mem::take(&mut opened.vault_encryption_key)))
 }
 
-/// Open the chain of a server vault-key response with `unlock_key`.
-pub(super) async fn open_server_chain(ctx: &mut Ctx, vault_key: &VaultKeyResponse, unlock_key: &str) -> SyncResult<SecretString> {
+/// Open the chain of a server vault-key response with `unlock_key` and its unlock method's `encrypted_account_key`.
+pub(super) async fn open_server_chain(ctx: &mut Ctx, vault_key: &VaultKeyResponse, encrypted_account_key: &str, unlock_key: &str) -> SyncResult<SecretString> {
     ensure_known_unlock_algorithm(vault_key)?;
-    let vek = open_chain(ctx, &vault_key.encrypted_account_key, vault_key.encrypted_vek.as_deref().unwrap_or_default(), vault_key.encrypted_account_private_key.as_deref(), unlock_key).await?;
+    let vek = open_chain(ctx, encrypted_account_key, vault_key.encrypted_vek.as_deref().unwrap_or_default(), vault_key.encrypted_account_private_key.as_deref(), unlock_key).await?;
     if let (Some(public_key), Some(private_key)) = (&vault_key.account_public_key, &ctx.account_private_key) {
         ensure_own_key_pair(public_key, private_key.expose_secret())?;
         ctx.account_public_key = Some(public_key.clone());
@@ -105,13 +105,18 @@ pub(crate) async fn own_account_public_key(ctx: &Ctx) -> SyncResult<Option<Strin
     Ok(Some(public_key))
 }
 
-/// Open the account's key chain at login with the session key, cache it, and make the VEK the session key; returns whether the account has a chain.
+/// Open the account's key chain at login with the unlock key and its unlock method's encrypted Account Key, cache the
+/// chain, and make the VEK the session key; returns whether the account has a chain.
 pub(crate) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<bool> {
     let unlock_key = ctx.encryption_key()?;
+    let encrypted_account_key = ctx.request.encrypted_account_key.clone();
     ctx.vault_key_probed = true;
     match http::get::<VaultKeyGetResponse>(&ctx.host, http::VAULT_KEY_PASSWORD_ENDPOINT, false).await {
         Ok(VaultKeyGetResponse { vault_key: Some(vault_key) }) if vault_key.encrypted_vek.is_some() => {
-            let vek = open_server_chain(ctx, &vault_key, unlock_key.expose_secret()).await?;
+            // LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so use the master password's from the
+            // chain response. TODO: remove the fallback once the minimum server is 0.33.0+.
+            let encrypted_account_key = encrypted_account_key.unwrap_or_else(|| vault_key.encrypted_account_key.clone());
+            let vek = open_server_chain(ctx, &vault_key, &encrypted_account_key, unlock_key.expose_secret()).await?;
             ctx.set_encryption_key(vek);
             cache_vault_key_blobs(&ctx.host, &vault_key).await?;
             ctx.log("[Keys] Opened the account's key chain; the session key is the VEK.").await;
@@ -126,7 +131,13 @@ pub(crate) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<bool> {
         }
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { .. })) => {
             ctx.warn(format!("[Keys] Could not fetch the key chain, opening the cached one: {}", error)).await;
-            let (Some(encrypted_account_key), Some(encrypted_vek)) = (state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_KEY).await?, state::get::<String>(&ctx.host, state::ENCRYPTED_VEK).await?) else { return Ok(false) };
+            // LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so use the master password's cached
+            // one. TODO: remove the fallback once the minimum server is 0.33.0+.
+            let encrypted_account_key = match encrypted_account_key {
+                Some(encrypted_account_key) => Some(encrypted_account_key),
+                None => state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_KEY).await?,
+            };
+            let (Some(encrypted_account_key), Some(encrypted_vek)) = (encrypted_account_key, state::get::<String>(&ctx.host, state::ENCRYPTED_VEK).await?) else { return Ok(false) };
             let encrypted_private_key = state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY).await?;
             let vek = open_chain(ctx, &encrypted_account_key, &encrypted_vek, encrypted_private_key.as_deref(), unlock_key.expose_secret()).await?;
             ctx.set_encryption_key(vek);

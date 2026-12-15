@@ -299,6 +299,12 @@ pub fn reencrypt_account_key_js(encrypted_account_key: &str, old_unlock_key_base
     }
 }
 
+/// Encrypt the base64 Account Key with the KEK derived from a base64 unlock key.
+#[wasm_bindgen(js_name = encryptAccountKeyWithUnlockKey)]
+pub fn encrypt_account_key_with_unlock_key_js(account_key_base64: &str, unlock_key_base64: &str) -> Result<String, JsValue> {
+    crate::crypto::encrypt_account_key_with_unlock_key(account_key_base64, unlock_key_base64).map_err(js_err)
+}
+
 /// The SRP `password_hash` (uppercase hex) for an account's `encryptionType`, from the base64 unlock key.
 #[wasm_bindgen(js_name = deriveSrpPasswordHash)]
 pub fn derive_srp_password_hash_js(unlock_key_base64: &str, encryption_type: &str) -> Result<String, JsValue> {

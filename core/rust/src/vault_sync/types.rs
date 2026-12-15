@@ -107,6 +107,8 @@ pub struct SyncRequest {
     #[serde(default)]
     pub encryption_key: Option<SecretString>,
     #[serde(default)]
+    pub encrypted_account_key: Option<String>,
+    #[serde(default)]
     pub account_public_key: Option<String>,
     #[serde(default)]
     pub account_private_key: Option<SecretString>,

@@ -1,18 +1,26 @@
 //! Key resolution at login, and the cross-device race where another device creates the key hierarchy.
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::fake_server::FakeServer;
-use super::test_host::{open_schema_db, TestHost};
+use super::test_host::{open_schema_db, request_json, TestHost};
 use super::{insert_item, legacy_device, server_with_item, state, ITEM_A, PERSONAL_MANIFEST_ID};
 use crate::crypto;
 use crate::vault_codec;
 use crate::vault_sync::keys::{decrypt_manifest_invitation_name, encrypt_manifest_invitation_name};
+use crate::vault_sync::session::SyncSession;
 use crate::vault_sync::types::Command;
 use secrecy::ExposeSecret;
 
-/// Login: the host hands the password-derived key to `resolveVaultKey`; the server's chain opens with it, is
-/// cached for offline unlock, and the VEK comes back as the key to store.
+/// Run `resolveVaultKey` with an unlock key and the Account Key encrypted for its unlock method.
+fn resolve_vault_key(host: &mut TestHost, unlock_key: &str, encrypted_account_key: &str) -> Value {
+    let mut request = request_json("resolveVaultKey", unlock_key, false, 0);
+    request["encryptedAccountKey"] = json!(encrypted_account_key);
+    host.drive(&SyncSession::new(&request.to_string()).unwrap())
+}
+
+/// Login: the host hands the password-derived key and the password's encrypted Account Key to `resolveVaultKey`; the
+/// server's chain opens with them, is cached for offline unlock, and the VEK comes back as the key to store.
 #[test]
 fn resolve_vault_key_opens_the_chain_from_the_server() {
     let unlock_key = crypto::aes_gcm::generate_key();
@@ -22,7 +30,7 @@ fn resolve_vault_key_opens_the_chain_from_the_server() {
     let mut host = TestHost::new(&unlock_key);
     host.serve(&server);
 
-    let result = host.run("resolveVaultKey");
+    let result = resolve_vault_key(&mut host, &unlock_key, &hierarchy.account_keys.encrypted_account_key);
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasVaultKey"], true);
@@ -37,9 +45,51 @@ fn resolve_vault_key_opens_the_chain_from_the_server() {
     let account_key = crypto::decrypt_account_key_with_unlock_key(&hierarchy.account_keys.encrypted_account_key, &unlock_key).unwrap();
     let mut host = TestHost::new(&account_key);
     host.serve(&server);
-    let result = host.run("resolveVaultKey");
+    let result = resolve_vault_key(&mut host, &account_key, &hierarchy.account_keys.encrypted_account_key);
     assert_eq!(result["success"], false, "{}", result);
     assert_eq!(result["errorCode"], "E-206");
+}
+
+/// Any unlock method opens the chain with its own encrypted Account Key; but the local cache always keeps the master password's, which the
+/// chain response always carries.
+#[test]
+fn resolve_vault_key_opens_the_chain_with_the_given_encrypted_account_key() {
+    let password_unlock_key = crypto::aes_gcm::generate_key();
+    let hierarchy = crypto::create_account_key_hierarchy(&password_unlock_key).unwrap();
+    let other_unlock_key = crypto::aes_gcm::generate_key();
+    let other_encrypted_account_key = crypto::encrypt_account_key_with_unlock_key(&hierarchy.account_key, &other_unlock_key).unwrap();
+    let server = FakeServer::new();
+    server.borrow_mut().set_vault_key(&hierarchy);
+    let mut host = TestHost::new(&other_unlock_key);
+    host.serve(&server);
+
+    let result = resolve_vault_key(&mut host, &other_unlock_key, &other_encrypted_account_key);
+
+    assert_eq!(result["success"], true, "{}", result);
+    assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
+    assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_KEY], hierarchy.account_keys.encrypted_account_key);
+
+    // The other unlock key does not open the password's encrypted Account Key.
+    let mut host = TestHost::new(&other_unlock_key);
+    host.serve(&server);
+    assert_eq!(resolve_vault_key(&mut host, &other_unlock_key, &hierarchy.account_keys.encrypted_account_key)["errorCode"], "E-206");
+}
+
+/// LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so the chain response's (the master
+/// password's) is used. TODO: remove once the minimum server is 0.33.0+.
+#[test]
+fn resolve_vault_key_without_an_encrypted_account_key_uses_the_one_of_the_chain_response() {
+    let unlock_key = crypto::aes_gcm::generate_key();
+    let hierarchy = crypto::create_account_key_hierarchy(&unlock_key).unwrap();
+    let server = FakeServer::new();
+    server.borrow_mut().set_vault_key(&hierarchy);
+    let mut host = TestHost::new(&unlock_key);
+    host.serve(&server);
+
+    let result = host.run("resolveVaultKey");
+
+    assert_eq!(result["success"], true, "{}", result);
+    assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
 }
 
 /// A legacy account has no chain: the password-derived key is the vault key and any stale cached chain is dropped.
@@ -58,7 +108,7 @@ fn resolve_vault_key_keeps_the_unlock_key_for_a_legacy_account() {
     assert!(!host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY));
 }
 
-/// Offline, the cached chain opens with the password-derived key (a re-login after a forced logout).
+/// Offline (a re-login after a forced logout), the cached chain opens with the given encrypted Account Key.
 #[test]
 fn resolve_vault_key_opens_the_cached_chain_when_the_server_is_unreachable() {
     let unlock_key = crypto::aes_gcm::generate_key();
@@ -67,11 +117,20 @@ fn resolve_vault_key_opens_the_cached_chain_when_the_server_is_unreachable() {
     host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!(hierarchy.account_keys.encrypted_account_key));
     host.set_state(state::ENCRYPTED_VEK, json!(hierarchy.account_keys.encrypted_vek));
 
-    let result = host.run("resolveVaultKey");
+    let result = resolve_vault_key(&mut host, &unlock_key, &hierarchy.account_keys.encrypted_account_key);
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasVaultKey"], true);
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
+
+    // Another unlock method's encrypted Account Key opens the same cached chain.
+    let other_unlock_key = crypto::aes_gcm::generate_key();
+    let other_encrypted_account_key = crypto::encrypt_account_key_with_unlock_key(&hierarchy.account_key, &other_unlock_key).unwrap();
+    assert_eq!(resolve_vault_key(&mut host, &other_unlock_key, &other_encrypted_account_key)["encryptionKey"], hierarchy.vault_encryption_key);
+
+    // LEGACY: without one (a server before 0.33.0), the master password's cached one. TODO: remove once the minimum server is 0.33.0+.
+    let result = host.run("resolveVaultKey");
+    assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key, "{}", result);
 }
 
 /// A key that does not open the chain is a rejected unlock key (E-206); a chain whose VEK does not open under its

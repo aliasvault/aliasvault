@@ -152,7 +152,8 @@ pub(crate) async fn accept_hierarchy_created_elsewhere(ctx: &mut Ctx) -> SyncRes
         ctx.vault_key_probed = true;
         return Ok(true);
     };
-    let vek = match keys::open_server_chain(ctx, &vault_key, unlock_key.expose_secret()).await {
+    // A sqlite-blob session holds the master password's unlock key, so it opens the password method's encrypted Account Key.
+    let vek = match keys::open_server_chain(ctx, &vault_key, &vault_key.encrypted_account_key, unlock_key.expose_secret()).await {
         Ok(vek) => vek,
         Err(SyncError::UnlockKeyRejected) => {
             ctx.warn("[Keys] The session key does not open the key hierarchy the server holds; a re-login is needed.").await;
