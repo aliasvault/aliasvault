@@ -17,7 +17,6 @@ import { markOwnAccountKey, vaultStateEvents } from '@/events/VaultStateEvents';
 import { t } from '@/i18n/StandaloneI18n';
 
 import type { SyncErrorDetail } from '@aliasvault/client/sync/VaultSync';
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 import { storage } from '#imports';
 
@@ -94,7 +93,6 @@ type DbContextType = {
    */
   loadStoredDatabase: () => Promise<SqliteClient | null>;
   storeAccountKey: (accountKey: string) => Promise<void>;
-  storeUnlockKeyDerivationParams: (params: UnlockKeyDerivationParams) => Promise<void>;
   clearDatabase: () => void;
   getVaultMetadata: () => Promise<VaultMetadata | null>;
   /**
@@ -400,13 +398,6 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     await sendMessage('AUTH_STORE_ACCOUNT_KEY', accountKey);
   }, []);
 
-  /**
-   * Store encryption key derivation params in background worker.
-   */
-  const storeUnlockKeyDerivationParams = useCallback(async (params: UnlockKeyDerivationParams) : Promise<void> => {
-    await sendMessage('AUTH_STORE_UNLOCK_KEY_DERIVATION_PARAMS', params);
-  }, []);
-
   const runLocalVaultWrite = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
     localWritesInFlightRef.current++;
     try {
@@ -464,7 +455,6 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     shouldSuppressEmailErrors,
     loadStoredDatabase,
     storeAccountKey,
-    storeUnlockKeyDerivationParams,
     clearDatabase,
     getVaultMetadata,
     refreshSyncState,
@@ -473,7 +463,7 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     syncError,
     clearSyncError,
     runLocalVaultWrite,
-  }), [sqliteClient, getSqliteClient, dbInitialized, dbAvailable, isOffline, getIsOffline, hasUnsyncedUserChanges, isSyncing, isUploading, setIsOffline, shouldSuppressEmailErrors, loadStoredDatabase, storeAccountKey, storeUnlockKeyDerivationParams, clearDatabase, getVaultMetadata, refreshSyncState, requiresLegacySqliteBlobMigration, requiresManifestMigration, syncError, clearSyncError, runLocalVaultWrite]);
+  }), [sqliteClient, getSqliteClient, dbInitialized, dbAvailable, isOffline, getIsOffline, hasUnsyncedUserChanges, isSyncing, isUploading, setIsOffline, shouldSuppressEmailErrors, loadStoredDatabase, storeAccountKey, clearDatabase, getVaultMetadata, refreshSyncState, requiresLegacySqliteBlobMigration, requiresManifestMigration, syncError, clearSyncError, runLocalVaultWrite]);
 
   return (
     <DbContext.Provider value={contextValue}>

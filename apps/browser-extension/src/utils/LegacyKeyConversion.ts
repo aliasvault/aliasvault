@@ -28,8 +28,8 @@ export async function accountKeyFromPinKey(pin: string, pinKey: string): Promise
     }
   }
 
-  // LEGACY: the PIN protects an unlock key; the chain opens with it as such and the PIN is re-encrypted with the Account Key.
-  const accountKey = await VaultKeyService.verifyUnlockKey(pinKey);
+  // LEGACY: the PIN protects the master password's unlock key; the chain opens with it as such and the PIN is re-encrypted with the Account Key.
+  const accountKey = await VaultKeyService.verifyUnlockKey(pinKey, await VaultKeyService.getPasswordEncryptedAccountKey());
   await setupPin(pin, accountKey);
   return accountKey;
 }

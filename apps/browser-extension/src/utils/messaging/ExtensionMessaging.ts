@@ -39,7 +39,6 @@ import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMi
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
 import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
 
 /**
@@ -66,12 +65,10 @@ export interface IExtensionMessageProtocol {
   AUTH_GET_ENCRYPTION_KEY(): string | null;
   AUTH_GET_STATUS(): { isLoggedIn: boolean; isVaultLocked: boolean; requiresLegacySqliteBlobMigration: boolean; requiresManifestMigration: boolean; error?: string };
   AUTH_GET_TWO_FACTOR_STATE(): TwoFactorPrompt | null;
-  AUTH_GET_UNLOCK_KEY_DERIVATION_PARAMS(): UnlockKeyDerivationParams | null;
   AUTH_LOGIN(data: { username: string; password: string; rememberMe: boolean }): BackgroundAuthResult;
   AUTH_LOGIN_MOBILE(data: MobileLoginResult): BackgroundAuthResult;
   AUTH_LOGIN_TWO_FACTOR(data: { code: string }): BackgroundAuthResult;
   AUTH_STORE_ACCOUNT_KEY(data: string): BoolResponse;
-  AUTH_STORE_UNLOCK_KEY_DERIVATION_PARAMS(data: UnlockKeyDerivationParams): BoolResponse;
   AUTH_UNLOCK_PASSWORD(data: { password: string }): BackgroundAuthResult;
   AUTH_UNLOCK_PIN(data: { pin: string }): BackgroundAuthResult;
   AUTOFILL_CARD_APPROVED(): void;

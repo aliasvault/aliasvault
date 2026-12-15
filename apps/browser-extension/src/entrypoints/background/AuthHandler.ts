@@ -21,7 +21,7 @@ import { IncorrectPinError, InvalidPinFormatError, PinLockedError, removeAndDisa
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
-import type { KeyChainKey } from '@aliasvault/client/auth/VaultKeyService';
+import type { LoginKey } from '@aliasvault/client/auth/UnlockService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 import { browser, storage } from '#imports';
@@ -252,7 +252,8 @@ export function handleLoginWithPassword(data: { username: string; password: stri
         return { status: 'error', error: { key: 'common.errors.unknownError', wrongPassword: false } };
       }
 
-      return await completeLogin(username, validation.token.token, validation.token.refreshToken, { unlockKey: credentials.unlockKeyBase64 }, loginResponse, data.password);
+      const key = { unlockKey: credentials.unlockKeyBase64, encryptedAccountKey: validation.encryptedAccountKey };
+      return await completeLogin(username, validation.token.token, validation.token.refreshToken, key, loginResponse, data.password);
     } catch (err) {
       return failureResult('Login error', err);
     }
@@ -277,7 +278,8 @@ export function handleLoginWithTwoFactor(data: { code: string }): Promise<Backgr
       }
 
       handleClearTwoFactorState();
-      return await completeLogin(state.username, validation.token.token, validation.token.refreshToken, { unlockKey: state.unlockKeyBase64 }, state.derivationParams);
+      const key = { unlockKey: state.unlockKeyBase64, encryptedAccountKey: validation.encryptedAccountKey };
+      return await completeLogin(state.username, validation.token.token, validation.token.refreshToken, key, state.derivationParams);
     } catch (err) {
       return failureResult('2FA error', err);
     }
@@ -302,7 +304,7 @@ export function handleLoginWithMobile(data: MobileLoginResult): Promise<Backgrou
  * Store the session of an accepted login and pull its vault. A password login also raises older key derivation
  * settings to the current defaults.
  */
-async function completeLogin(username: string, token: string, refreshToken: string, key: KeyChainKey, derivationParams: UnlockKeyDerivationParams, password?: string): Promise<BackgroundAuthResult> {
+async function completeLogin(username: string, token: string, refreshToken: string, key: LoginKey, derivationParams: UnlockKeyDerivationParams, password?: string): Promise<BackgroundAuthResult> {
   await storage.setItem(StorageKeys.USERNAME, username);
   await storage.setItem(StorageKeys.ACCESS_TOKEN, token);
   await storage.setItem(StorageKeys.REFRESH_TOKEN, refreshToken);

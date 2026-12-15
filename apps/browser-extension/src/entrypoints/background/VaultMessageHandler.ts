@@ -3,7 +3,6 @@
 import { AppErrorCode, formatErrorWithCode } from '@aliasvault/client/api/errors/AppErrorCodes';
 import { VaultVersionIncompatibleError } from '@aliasvault/client/api/errors/VaultVersionIncompatibleError';
 import { WebApiService } from '@aliasvault/client/api/WebApiService';
-import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordService';
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
 import { isSameItem, manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
@@ -42,7 +41,6 @@ import { t } from '@/i18n/StandaloneI18n';
 
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ISqliteDatabase, SqliteValue } from '@aliasvault/client/platform';
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 import { storage } from '#imports';
 
@@ -210,23 +208,6 @@ export async function handleStoreAccountKey(
 }
 
 /**
- * Store the encryption key derivation parameters in browser storage.
- * These are stored in local: storage to enable offline unlock after browser restart.
- */
-export async function handleStoreUnlockKeyDerivationParams(
-  params: UnlockKeyDerivationParams,
-) : Promise<messageBoolResponse> {
-  try {
-    await storage.setItem(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS, params);
-    return { success: true };
-  } catch (error) {
-    logFailure('Failed to store encryption key derivation params', error);
-    // E-602: Storage write failed during derivation params store
-    return { success: false, error: formatErrorWithCode(await t('common.errors.unknownErrorTryAgain'), AppErrorCode.STORAGE_WRITE_FAILED) };
-  }
-}
-
-/**
  * Lock the vault by clearing only session data.
  * This preserves local vault data so user can unlock again without server.
  */
@@ -303,15 +284,6 @@ export async function handleGetPasswordSettings(
 export async function handleGetEncryptionKey(
 ) : Promise<string | null> {
   return VaultKeyService.getSessionVaultEncryptionKey();
-}
-
-/**
- * Get the encryption key derivation parameters for password change detection and offline mode.
- * These are stored in local: storage to enable offline unlock after browser restart.
- */
-export async function handleGetUnlockKeyDerivationParams(
-) : Promise<UnlockKeyDerivationParams | null> {
-  return MasterPasswordService.getStoredDerivationParams();
 }
 
 /**
