@@ -64,10 +64,18 @@ public class UserUnlockMethod
     public int AccountKeyVersion { get; set; }
 
     /// <summary>
-    /// Gets or sets optional per-method fields as JSON, e.g. SRP salt and verifier, KDF parameters etc. Read and
-    /// written through <see cref="VaultKeyMetadata"/>.
+    /// Gets or sets optional per-method fields as JSON, e.g. SRP salt and verifier, KDF parameters, a passkey's public key.
+    /// Read and written through <see cref="VaultKeyMetadata"/>.
     /// </summary>
     public string? Metadata { get; set; }
+
+    /// <summary>
+    /// Gets or sets the id this method presents at login, assigned outside AliasVault: for a passkey method the WebAuthn
+    /// credential id. Unique across all accounts, the index refuses a second registration of the same id; null for methods
+    /// without one, such as the master password.
+    /// </summary>
+    [MaxLength(1023)]
+    public byte[]? ExternalId { get; set; }
 
     /// <summary>
     /// Gets or sets the timestamp at which this unlock method was created.

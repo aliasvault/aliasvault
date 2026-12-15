@@ -478,6 +478,9 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
             // Label is part of the key so a user can enroll several methods of one type (two hardware keys, say)
             // while methods that must stay single, the password above all, keep it empty and so stay unique per type.
             builder.HasIndex(e => new { e.UserId, e.Type, e.Label }).IsUnique().HasDatabaseName("UX_UserUnlockMethods_UserId_Type_Label");
+
+            // A login that names no account finds the method by its external id alone, so that id must map to exactly one method.
+            builder.HasIndex(e => e.ExternalId).IsUnique().HasFilter("\"ExternalId\" IS NOT NULL").HasDatabaseName("UX_UserUnlockMethods_ExternalId");
             builder.Property(e => e.Metadata).HasColumnType("jsonb");
             builder.Property(e => e.Type).HasConversion(v => UnlockMethodTypes.ToToken(v), v => UnlockMethodTypes.Parse(v));
             builder.Property(e => e.Algorithm).HasConversion(v => VaultKeyAlgorithms.ToToken(v), v => VaultKeyAlgorithms.Parse(v));

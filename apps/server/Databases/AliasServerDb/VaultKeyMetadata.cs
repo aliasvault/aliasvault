@@ -45,6 +45,16 @@ public sealed class VaultKeyMetadata
     public string? EncryptionSettings { get; set; }
 
     /// <summary>
+    /// Gets or sets the public key that verifies the method's login signatures: for a passkey its COSE public key.
+    /// </summary>
+    public byte[]? PublicKey { get; set; }
+
+    /// <summary>
+    /// Gets or sets the signature counter of the method's last verified login: for a passkey its WebAuthn sign count.
+    /// </summary>
+    public long? SignCount { get; set; }
+
+    /// <summary>
     /// Gets or sets the additional fields that are not defined as explicit properties.
     /// </summary>
     [JsonExtensionData]
