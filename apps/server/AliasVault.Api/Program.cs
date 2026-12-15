@@ -66,6 +66,12 @@ var hiddenPrivateEmailDomains = Environment.GetEnvironmentVariable("HIDDEN_PRIVA
     .Where(d => !string.IsNullOrWhiteSpace(d));
 config.HiddenPrivateEmailDomains = hiddenPrivateEmailDomains?.ToList() ?? new List<string>();
 
+config.WebAuthnOrigins = Environment.GetEnvironmentVariable("WEBAUTHN_ORIGINS")?
+    .Split(",", StringSplitOptions.RemoveEmptyEntries)
+    .Select(o => o.Trim().TrimEnd('/').ToLowerInvariant())
+    .Where(o => Uri.TryCreate(o, UriKind.Absolute, out _))
+    .ToList() ?? [];
+
 var ipLoggingEnabled = Environment.GetEnvironmentVariable("IP_LOGGING_ENABLED") ?? "false";
 config.IpLoggingEnabled = bool.Parse(ipLoggingEnabled);
 

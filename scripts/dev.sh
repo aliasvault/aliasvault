@@ -193,6 +193,7 @@ run_dotnet() {
     "Database localhost:$DB_PORT"
   ASPNETCORE_ENVIRONMENT="Development" \
   ConnectionStrings__AliasServerDbContext="$CONN_STR" \
+  WEBAUTHN_ORIGINS="http://localhost:$WEB_PORT,http://localhost:4173" \
     dotnet watch --project "$ROOT_DIR/apps/server/$proj" --no-launch-profile \
       --urls "http://0.0.0.0:$http"
 }

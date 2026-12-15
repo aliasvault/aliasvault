@@ -29,4 +29,10 @@ public class Config : SharedConfig
     /// These domains still function as private email domains but are not shown in domain selection dropdowns.
     /// </summary>
     public List<string> HiddenPrivateEmailDomains { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the origins the web app is served on (e.g. https://aliasvault.example.com), which WebAuthn credentials are bound to.
+    /// The host of the first one is the relying party id. Empty turns passkey login and unlock off.
+    /// </summary>
+    public List<string> WebAuthnOrigins { get; set; } = [];
 }
