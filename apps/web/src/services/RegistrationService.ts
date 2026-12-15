@@ -1,5 +1,4 @@
 import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
-import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
 
 import { vaultStore } from '@/vault/VaultStore';
@@ -20,8 +19,9 @@ export const RegistrationService = {
     const registered = await new SrpLoginService(webApi).register(username, password, inviteCode);
 
     await setAuthTokens(registered.username, registered.token.token, registered.token.refreshToken);
-    await VaultKeyService.cacheKeyChain(registered.keys.accountKeys);
-    await UnlockMethodCache.storePassword(registered.keys.accountKeys.encryptedAccountKey, registered.derivationParams);
-    await vaultStore.storeAccountKey(registered.keys.accountKey);
+
+    // As after a login: the sync engine caches the new account's key chain and unlock methods from the server.
+    const passwordKey = { unlockKey: registered.unlockKey, encryptedAccountKey: registered.keys.accountKeys.encryptedAccountKey };
+    await vaultStore.storeAccountKey(await VaultKeyService.resolveKeyChain(passwordKey, webApi, registered.derivationParams));
   },
 };

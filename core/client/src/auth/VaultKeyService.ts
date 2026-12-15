@@ -12,7 +12,6 @@ import type { WebApiService } from '../api/WebApiService';
 import type { KeyChainOpenResult } from '../rust/RustCoreTypes';
 import type { LogoutReason, VaultSyncResolveVaultKeyResult } from '../sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { KeyChainResponse } from '@aliasvault/models/webapi';
 
 /**
  * The keys the Account Key opens.
@@ -42,8 +41,8 @@ const LOGOUT_REASON_ERROR_CODES: Record<LogoutReason, AppErrorCode> = {
 };
 
 /**
- * Fetches, caches and opens the account key chain: the KEK opens the Account Key, which opens the VEK and the account
- * keypair.
+ * Opens the account key chain: the KEK opens the Account Key, which opens the VEK and the account keypair. The Rust sync
+ * engine is the only writer of the cached chain (see {@link VaultKeyService.resolveKeyChain}).
  */
 export class VaultKeyService {
   /**
@@ -259,31 +258,6 @@ export class VaultKeyService {
    */
   private static keyOf(key: KeyChainKey): string {
     return 'unlockKey' in key ? key.unlockKey : key.accountKey;
-  }
-
-  /**
-   * Persist the server's key chain for offline unlock. The Account Key encrypted for each unlock method is cached with
-   * the unlock methods (see {@link UnlockMethodCache}).
-   * @param keyChain - the server's key chain
-   */
-  public static async cacheKeyChain(keyChain: Omit<KeyChainResponse, 'keyVersion'>): Promise<void> {
-    await getPlatform().storage.set(StorageKeys.ENCRYPTED_VEK, keyChain.encryptedVek);
-
-    if (keyChain.accountPublicKey && keyChain.encryptedAccountPrivateKey) {
-      await getPlatform().storage.set(StorageKeys.ACCOUNT_PUBLIC_KEY, keyChain.accountPublicKey);
-      await getPlatform().storage.set(StorageKeys.ENCRYPTED_ACCOUNT_PRIVATE_KEY, keyChain.encryptedAccountPrivateKey);
-    } else {
-      await getPlatform().storage.removeMany([StorageKeys.ACCOUNT_PUBLIC_KEY, StorageKeys.ENCRYPTED_ACCOUNT_PRIVATE_KEY]);
-    }
-
-    if (keyChain.signingPublicKey && keyChain.encryptedSigningPrivateKey) {
-      await getPlatform().storage.setMany([
-        { key: StorageKeys.SIGNING_PUBLIC_KEY, value: keyChain.signingPublicKey },
-        { key: StorageKeys.ENCRYPTED_SIGNING_PRIVATE_KEY, value: keyChain.encryptedSigningPrivateKey },
-      ]);
-    } else {
-      await getPlatform().storage.removeMany([StorageKeys.SIGNING_PUBLIC_KEY, StorageKeys.ENCRYPTED_SIGNING_PRIVATE_KEY]);
-    }
   }
 }
 
