@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 
+import { getCachedPasswordUnlockMethod } from '@/utils/PasswordUnlockMethod';
 import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -26,8 +27,6 @@ import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
-
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 type Step = 'choose' | 'confirm';
 
@@ -235,9 +234,9 @@ export default function ChangeUsernameScreen(): React.ReactNode {
 
       setLoadingStatus(t('common.saving'));
       const storedUsername = await UsernameChangeService.changeUsername(webApi, validatedUsername, async (challenge) => {
-        const storedParams = await NativeVaultManager.getUnlockKeyDerivationParams();
+        const storedParams = (await getCachedPasswordUnlockMethod())?.unlockKeyDerivationParams;
         const proofUnlockKeyBase64 = storedParams
-          ? await unlockKeyForChallenge(challenge, JSON.parse(storedParams) as UnlockKeyDerivationParams, unlockKeyBase64, (salt, encryptionType, encryptionSettings) => NativeVaultManager.deriveKeyFromPassword(password, salt, encryptionType, encryptionSettings))
+          ? await unlockKeyForChallenge(challenge, storedParams, unlockKeyBase64, (salt, encryptionType, encryptionSettings) => NativeVaultManager.deriveKeyFromPassword(password, salt, encryptionType, encryptionSettings))
           : unlockKeyBase64;
         return SrpAuthService.srpPasswordHash(proofUnlockKeyBase64, challenge.encryptionType);
       });

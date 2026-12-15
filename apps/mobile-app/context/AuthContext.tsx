@@ -6,6 +6,7 @@ import type { AuthMethod } from '@/utils/AppUnlockUtility';
 import { useDb } from '@/context/DbContext';
 import { dialogEventEmitter } from '@/events/DialogEventEmitter';
 import NativeVaultManager from '@/specs/NativeVaultManager';
+import { getCachedPasswordUnlockMethod } from '@/utils/PasswordUnlockMethod';
 import i18n from '@/i18n';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
@@ -244,11 +245,7 @@ export const AuthProvider: React.FC<{
     encryptionSettings: string;
   } | null> => {
     try {
-      const unlockKeyDerivationParams = await NativeVaultManager.getUnlockKeyDerivationParams();
-      if (!unlockKeyDerivationParams) {
-        return null;
-      }
-      return JSON.parse(unlockKeyDerivationParams);
+      return (await getCachedPasswordUnlockMethod())?.unlockKeyDerivationParams ?? null;
     } catch (error) {
       console.error('Failed to get encryption key derivation params:', error);
       return null;

@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner-native';
 
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import { VaultKeyAlgorithm, type PasswordChangeInitiateResponse, type PasswordChangeRequest } from '@aliasvault/models/webapi';
 import { MasterPasswordService, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
 import { unlockKeyForChallenge } from '@aliasvault/client/auth/DerivationSettings';
@@ -15,6 +14,7 @@ import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
+import { derivationParamsJson, getCachedPasswordUnlockMethod } from '@/utils/PasswordUnlockMethod';
 
 type VaultMutationOptions = {
   onSuccess?: () => void;
@@ -122,15 +122,14 @@ export function useVaultMutate() : {
    * on the server, then refresh the local key chain and derivation params. The vault itself is not re-encrypted.
    */
   const executePasswordChangeOperation = useCallback(async (currentPasswordPlainText: string, currentUnlockKeyBase64: string, newPasswordPlainText: string): Promise<void> => {
-    const chainJson = await NativeVaultManager.getAccountKeyChain();
-    const encryptedAccountKey = chainJson ? (JSON.parse(chainJson) as { encryptedAccountKey?: string }).encryptedAccountKey : undefined;
-    const storedParams = await NativeVaultManager.getUnlockKeyDerivationParams();
-    if (!encryptedAccountKey || !storedParams) {
+    const passwordMethod = await getCachedPasswordUnlockMethod();
+    const encryptedAccountKey = passwordMethod?.encryptedAccountKey;
+    const stored = passwordMethod?.unlockKeyDerivationParams;
+    if (!encryptedAccountKey || !stored) {
       throw new Error('Password change requires an unlocked account-key vault');
     }
 
     const challenge = await webApi.authFetch<PasswordChangeInitiateResponse>('Auth/change-password/initiate');
-    const stored = JSON.parse(storedParams) as UnlockKeyDerivationParams;
     if (challenge.salt !== stored.salt) {
       throw new PasswordChangedElsewhereError();
     }
@@ -158,9 +157,8 @@ export function useVaultMutate() : {
       newEncryptionSettings: next.encryptionSettings,
     }, false);
 
-    // Like a login: new params first (the sync compares the salt), then cache the server's new chain and reopen the session.
-    await dbContext.storeUnlockKeyDerivationParams({ salt: next.salt, encryptionType: next.encryptionType, encryptionSettings: next.encryptionSettings });
-    await NativeVaultManager.resolveVaultKey(next.unlockKeyBase64);
+    // Like a login: cache the server's new chain and unlock methods (the sync compares their salt) and reopen the session.
+    await NativeVaultManager.resolveVaultKey(next.unlockKeyBase64, newEncryptedAccountKey, derivationParamsJson(next));
   }, [dbContext, authContext, webApi]);
 
   /**

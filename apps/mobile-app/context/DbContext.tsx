@@ -32,7 +32,6 @@ type DbContextType = {
   shouldSuppressEmailErrors: () => boolean;
   refreshSyncState: () => Promise<void>;
   openSessionWithUnlockKey: (unlockKey: string) => Promise<void>;
-  storeUnlockKeyDerivationParams: (keyDerivationParams: UnlockKeyDerivationParams) => Promise<void>;
   requiresLegacySqliteBlobMigration: () => Promise<boolean>;
   hasPendingMigrations: () => Promise<boolean>;
   clearDatabase: () => void;
@@ -118,15 +117,6 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
    */
   const openSessionWithUnlockKey = useCallback(async (unlockKey: string) => {
     await sqliteClient.openSessionWithUnlockKey(unlockKey, true);
-  }, [sqliteClient]);
-
-  /**
-   * Store the key derivation parameters in the Native module (in memory and optionally keychain).
-   *
-   * @param keyDerivationParams The key derivation parameters
-   */
-  const storeUnlockKeyDerivationParams = useCallback(async (keyDerivationParams: UnlockKeyDerivationParams) => {
-    await sqliteClient.storeUnlockKeyDerivationParams(keyDerivationParams);
   }, [sqliteClient]);
 
   /**
@@ -330,10 +320,9 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
     verifyUnlockKey,
     unlockVault,
     openSessionWithUnlockKey,
-    storeUnlockKeyDerivationParams,
     checkStoredVault,
     setDatabaseAvailable,
-  }), [sqliteClient, dbInitialized, dbAvailable, isDirty, dirtyScopes, isSyncing, isUploading, isOffline, setIsSyncing, setIsUploading, setIsOffline, shouldSuppressEmailErrors, refreshSyncState, requiresLegacySqliteBlobMigration, hasPendingMigrations, clearDatabase, getVaultMetadata, testDatabaseConnection, verifyUnlockKey, unlockVault, openSessionWithUnlockKey, storeUnlockKeyDerivationParams, checkStoredVault, setDatabaseAvailable]);
+  }), [sqliteClient, dbInitialized, dbAvailable, isDirty, dirtyScopes, isSyncing, isUploading, isOffline, setIsSyncing, setIsUploading, setIsOffline, shouldSuppressEmailErrors, refreshSyncState, requiresLegacySqliteBlobMigration, hasPendingMigrations, clearDatabase, getVaultMetadata, testDatabaseConnection, verifyUnlockKey, unlockVault, openSessionWithUnlockKey, checkStoredVault, setDatabaseAvailable]);
 
   return (
     <DbContext.Provider value={contextValue}>

@@ -6,6 +6,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
 
+import { getCachedPasswordUnlockMethod } from '@/utils/PasswordUnlockMethod';
+
 import { useColors } from '@/hooks/useColorScheme';
 
 import LoadingOverlay from '@/components/LoadingOverlay';
@@ -20,7 +22,6 @@ import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { DeleteAccountInitiateRequest, DeleteAccountInitiateResponse, DeleteAccountRequest } from '@aliasvault/models/webapi';
 
 /**
@@ -165,9 +166,9 @@ export default function DeleteAccountScreen(): React.ReactNode {
       const srpIdentity = data.srpIdentity ?? username;
 
       setLoadingStatus(t('settings.securitySettings.deleteAccount.verifyingWithServer'));
-      const storedParams = await NativeVaultManager.getUnlockKeyDerivationParams();
+      const storedParams = (await getCachedPasswordUnlockMethod())?.unlockKeyDerivationParams;
       const proofUnlockKeyBase64 = storedParams
-        ? await unlockKeyForChallenge(data, JSON.parse(storedParams) as UnlockKeyDerivationParams, currentPasswordHashBase64, (salt, encryptionType, encryptionSettings) => NativeVaultManager.deriveKeyFromPassword(password, salt, encryptionType, encryptionSettings))
+        ? await unlockKeyForChallenge(data, storedParams, currentPasswordHashBase64, (salt, encryptionType, encryptionSettings) => NativeVaultManager.deriveKeyFromPassword(password, salt, encryptionType, encryptionSettings))
         : currentPasswordHashBase64;
 
       // The SRP password hash the account's encryption type makes from the unlock key.

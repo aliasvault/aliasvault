@@ -192,21 +192,6 @@ class SqliteClient {
   }
 
   /**
-   * Store the key derivation params in the native keychain
-   *
-   * @param keyDerivationParams The key derivation parameters
-   */
-  public async storeUnlockKeyDerivationParams(keyDerivationParams: UnlockKeyDerivationParams): Promise<void> {
-    try {
-      const keyDerivationParamsJson = JSON.stringify(keyDerivationParams);
-      await NativeVaultManager.storeUnlockKeyDerivationParams(keyDerivationParamsJson);
-    } catch (error) {
-      console.error('Error storing encryption key derivation params:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Get the current database version from the migrations history.
    * Returns the internal version information that matches the current database version.
    * Uses semantic versioning to allow backwards-compatible minor/patch versions.
