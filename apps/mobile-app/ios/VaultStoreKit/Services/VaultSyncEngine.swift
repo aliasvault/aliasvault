@@ -13,16 +13,23 @@ public final class VaultSyncEngine {
     /// Prefix of the UserDefaults keys the engine's persisted state lives under.
     private static let statePrefix = "aliasvault_sync_state:"
 
-    /// Engine state keys mirrored into the native account-key chain, so the native password unlock can unwrap it.
-    private static let encryptedAccountKeyStateKey = "encryptedAccountKey"
+    /// Engine state keys mirrored into the native account-key chain, so the native unlock can open it.
     private static let encryptedVekStateKey = "encryptedVek"
     private static let encryptedAccountPrivateKeyStateKey = "encryptedAccountPrivateKey"
 
     /// Engine state key holding the account signing private key encrypted with the Account Key, which the own account fingerprint derives from.
     static let encryptedSigningPrivateKeyStateKey = "encryptedSigningPrivateKey"
 
-    /// Engine state key that lives in the native store instead (the login writes it there), routed on read and write.
-    private static let derivationParamsStateKey = "encryptionKeyDerivationParams"
+    /// Engine state key holding the account's unlock methods, each with the Account Key encrypted for it.
+    static let unlockMethodsStateKey = "unlockMethods"
+
+    /// LEGACY: engine state key of the master password's encrypted Account Key before `unlockMethods` held it.
+    /// TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+    static let legacyEncryptedAccountKeyStateKey = "encryptedAccountKey"
+
+    /// LEGACY: engine state key of the master password's derivation parameters before `unlockMethods` held them, kept in the native store.
+    /// TODO: remove with Rust `legacy_password` (unlock_methods.rs), together with its mapping in `state(forKey:)` and `setState`.
+    private static let legacyDerivationParamsStateKey = "encryptionKeyDerivationParams"
 
     /// Engine state key holding the id of the user's personal manifest, which every new row is stamped with.
     public static let personalManifestIdStateKey = "vaultPersonalManifestId"
@@ -33,20 +40,38 @@ public final class VaultSyncEngine {
     private var localMutated = false
     private var runLog = VaultSyncRunLog(operation: "")
 
+    /// The unlock key `resolveVaultKey` opens the key chain with, and what comes with it.
+    public struct UnlockKeyInput {
+        /// The unlock key (base64).
+        public let unlockKey: String
+        /// The Account Key encrypted for the unlock method; nil to use the cached master password's.
+        public let encryptedAccountKey: String?
+        /// LEGACY: the master password's derivation parameters, which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
+        public let unlockKeyDerivationParams: [String: Any]?
+
+        /// Create the input of one `resolveVaultKey` run.
+        public init(unlockKey: String, encryptedAccountKey: String?, unlockKeyDerivationParams: [String: Any]?) {
+            self.unlockKey = unlockKey
+            self.encryptedAccountKey = encryptedAccountKey
+            self.unlockKeyDerivationParams = unlockKeyDerivationParams
+        }
+    }
+
     public init(vaultStore: VaultStore, webApiService: WebApiService) {
         self.vaultStore = vaultStore
         self.webApiService = webApiService
     }
 
     /// Run one engine operation (`fullSync`, `statusCheck`, `migrationStatus`, `migrateManifest`, `resolveVaultKey`, or a
-    /// sharing operation) and return its result.
-    public func run(operation: String, forcePull: Bool = false, encryptionKey: String? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    /// sharing operation) and return its result. `unlockKey` is what `resolveVaultKey` runs on.
+    public func run(operation: String, forcePull: Bool = false, unlockKey: UnlockKeyInput? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
         let log = VaultSyncRunLog(operation: operation)
         runLog = log
         // The engine reads and pushes from the live database, so it must hold what the other process last stored.
         try vaultStore.reloadIfStoredVaultChanged()
         var finalResult: [String: Any]?
-        let session = try VaultSyncSession(requestJson: try buildRequest(operation: operation, forcePull: forcePull, encryptionKey: encryptionKey, sharing: sharing))
+        let requestJson = try buildRequest(operation: operation, forcePull: forcePull, unlockKey: unlockKey, sharing: sharing)
+        let session = try VaultSyncSession(requestJson: requestJson)
         defer {
             discardLocalDatabaseIfNeeded()
             log.finish(result: finalResult, userDefaults: vaultStore.userDefaults)
@@ -75,7 +100,7 @@ public final class VaultSyncEngine {
 
     // MARK: - Request
 
-    private func buildRequest(operation: String, forcePull: Bool, encryptionKey: String?, sharing: [String: Any]?) throws -> String {
+    private func buildRequest(operation: String, forcePull: Bool, unlockKey: UnlockKeyInput?, sharing: [String: Any]?) throws -> String {
         let metadata = vaultStore.getVaultMetadataObject()
         let syncState = vaultStore.getSyncState()
         var request: [String: Any] = [
@@ -89,8 +114,14 @@ public final class VaultSyncEngine {
             "minServerVersion": AppInfo.minServerVersion,
             "isOfflineMode": vaultStore.getOfflineMode()
         ]
-        if let key = encryptionKey ?? (try? vaultStore.getEncryptionKeyBase64()) {
+        if let key = unlockKey?.unlockKey ?? (try? vaultStore.getEncryptionKeyBase64()) {
             request["encryptionKey"] = key
+        }
+        if let encryptedAccountKey = unlockKey?.encryptedAccountKey {
+            request["encryptedAccountKey"] = encryptedAccountKey
+        }
+        if let unlockKeyDerivationParams = unlockKey?.unlockKeyDerivationParams {
+            request["unlockKeyDerivationParams"] = unlockKeyDerivationParams
         }
         if let publicKey = state(forKey: "accountPublicKey") as? String {
             request["accountPublicKey"] = publicKey
@@ -201,8 +232,9 @@ public final class VaultSyncEngine {
     // MARK: - State
 
     private func state(forKey key: String) -> Any? {
-        if key == Self.derivationParamsStateKey {
-            guard let json = vaultStore.getUnlockKeyDerivationParams(), let data = json.data(using: .utf8) else { return nil }
+        // LEGACY: the old derivation parameters live under their native key; the engine reads them until its first unlock method refresh removes them. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+        if key == Self.legacyDerivationParamsStateKey {
+            guard let json = vaultStore.userDefaults.string(forKey: VaultConstants.unlockKeyDerivationParamsKey), let data = json.data(using: .utf8) else { return nil }
             return try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
         }
         return Self.persistedState(forKey: key, in: vaultStore.userDefaults)
@@ -217,18 +249,14 @@ public final class VaultSyncEngine {
     }
 
     private func setState(_ value: Any?, forKey key: String) {
-        if key == Self.derivationParamsStateKey {
-            if let value = value, !(value is NSNull), let data = try? JSONSerialization.data(withJSONObject: value), let json = String(data: data, encoding: .utf8) {
-                try? vaultStore.storeUnlockKeyDerivationParams(json)
-            }
-            return
-        }
+        // LEGACY: the old derivation parameters live under their native key, so the engine's remove deletes them there. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+        let storageKey = key == Self.legacyDerivationParamsStateKey ? VaultConstants.unlockKeyDerivationParamsKey : Self.statePrefix + key
         if let value = value, !(value is NSNull), let data = try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]) {
-            vaultStore.userDefaults.set(String(data: data, encoding: .utf8), forKey: Self.statePrefix + key)
+            vaultStore.userDefaults.set(String(data: data, encoding: .utf8), forKey: storageKey)
         } else {
-            vaultStore.userDefaults.removeObject(forKey: Self.statePrefix + key)
+            vaultStore.userDefaults.removeObject(forKey: storageKey)
         }
-        if [Self.encryptedAccountKeyStateKey, Self.encryptedVekStateKey, Self.encryptedAccountPrivateKeyStateKey].contains(key) {
+        if [Self.encryptedVekStateKey, Self.encryptedAccountPrivateKeyStateKey].contains(key) {
             mirrorAccountKeyChain()
         }
     }
@@ -240,13 +268,13 @@ public final class VaultSyncEngine {
         }
     }
 
-    /// Keep the native account-key chain in step with the engine's cached key blobs.
+    /// Keep the native account-key chain in step with the engine's cached key blobs; without an encrypted VEK there is no chain.
     private func mirrorAccountKeyChain() {
-        guard let encryptedAccountKey = state(forKey: Self.encryptedAccountKeyStateKey) as? String, let encryptedVek = state(forKey: Self.encryptedVekStateKey) as? String else {
+        guard let encryptedVek = state(forKey: Self.encryptedVekStateKey) as? String, !encryptedVek.isEmpty else {
             vaultStore.storeAccountKeyChain(nil)
             return
         }
-        var chain: [String: String] = ["encryptedAccountKey": encryptedAccountKey, "encryptedVek": encryptedVek]
+        var chain: [String: String] = ["encryptedVek": encryptedVek]
         if let encryptedAccountPrivateKey = state(forKey: Self.encryptedAccountPrivateKeyStateKey) as? String {
             chain["encryptedAccountPrivateKey"] = encryptedAccountPrivateKey
         }

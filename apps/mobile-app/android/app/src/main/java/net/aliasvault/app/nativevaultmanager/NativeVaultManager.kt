@@ -253,8 +253,9 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Open a session with the unlock key of a password login; with [persistToKeychain] the Account Key it yields is also
-     * stored in the keystore when biometrics are enabled (may trigger a biometric prompt).
+     * Open a session with the unlock key of a password login and the password's cached encrypted Account Key; with
+     * [persistToKeychain] the Account Key it yields is also stored in the keystore when biometrics are enabled (may
+     * trigger a biometric prompt).
      * @param unlockKeyBase64 The unlock key as a base64 encoded string
      * @param persistToKeychain Whether to also persist the Account Key to the keystore
      * @param promise The promise to resolve
@@ -262,7 +263,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     @ReactMethod
     override fun openSessionWithUnlockKey(unlockKeyBase64: String, persistToKeychain: Boolean, promise: Promise) {
         try {
-            vaultStore.openSessionWithUnlockKey(unlockKeyBase64, persistToKeychain)
+            vaultStore.openSessionWithUnlockKey(unlockKeyBase64, vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeychain)
             promise.resolve(null)
         } catch (e: Exception) {
             Log.e(TAG, "Error opening the session with the unlock key", e)
@@ -282,41 +283,16 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Store the encryption key derivation parameters.
-     * @param keyDerivationParams The encryption key derivation parameters
+     * The master password's cached unlock method as JSON (`{encryptedAccountKey, unlockKeyDerivationParams}`), or null when none is cached.
      * @param promise The promise to resolve
      */
     @ReactMethod
-    override fun storeUnlockKeyDerivationParams(keyDerivationParams: String, promise: Promise) {
+    override fun getPasswordUnlockMethod(promise: Promise) {
         try {
-            vaultStore.storeUnlockKeyDerivationParams(keyDerivationParams)
-            promise.resolve(null)
+            promise.resolve(vaultStore.cachedPasswordUnlockMethod()?.toJson())
         } catch (e: Exception) {
-            Log.e(TAG, "Error storing key derivation params", e)
-            promise.reject(
-                "ERR_STORE_KEY_PARAMS",
-                "Failed to store key derivation params: ${e.message}",
-                e,
-            )
-        }
-    }
-
-    /**
-     * Get the encryption key derivation parameters.
-     * @param promise The promise to resolve
-     */
-    @ReactMethod
-    override fun getUnlockKeyDerivationParams(promise: Promise) {
-        try {
-            val params = vaultStore.getUnlockKeyDerivationParams()
-            promise.resolve(params)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting key derivation params", e)
-            promise.reject(
-                "ERR_GET_KEY_PARAMS",
-                "Failed to get key derivation params: ${e.message}",
-                e,
-            )
+            Log.e(TAG, "Error getting the password unlock method", e)
+            promise.reject("ERR_GET_PASSWORD_UNLOCK_METHOD", "Failed to get the password unlock method: ${e.message}", e)
         }
     }
 
@@ -350,16 +326,19 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Resolve and store the vault key right after login from the unlock key (see VaultStore.resolveVaultKey).
-     * Resolves with no value; rejects with the native error code when the chain does not open or the session is gone.
+     * Resolve and store the vault key right after login from the unlock key and the Account Key encrypted for it (see
+     * VaultStore.resolveVaultKey). Resolves with no value; rejects with the native error code when the chain does not open
+     * or the session is gone.
      * @param base64DerivedKey The password-derived key as base64
+     * @param encryptedAccountKey The password's encrypted Account Key from the login, or null
+     * @param unlockKeyDerivationParams The login's derivation parameters (JSON), which the engine uses only against a server before 0.33.0, or null
      * @param promise The promise to resolve
      */
     @ReactMethod
-    override fun resolveVaultKey(base64DerivedKey: String, promise: Promise) {
+    override fun resolveVaultKey(base64DerivedKey: String, encryptedAccountKey: String?, unlockKeyDerivationParams: String?, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                vaultStore.resolveVaultKey(webApiService, base64DerivedKey)
+                vaultStore.resolveVaultKey(webApiService, base64DerivedKey, encryptedAccountKey, unlockKeyDerivationParams)
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (e: AppError) {
                 withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }

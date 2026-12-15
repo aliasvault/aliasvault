@@ -194,12 +194,22 @@ class VaultStore(
     }
 
     /**
-     * Open a session with the unlock key of a password login; with [persistToKeystore] the Account Key the chain yields
-     * is also stored for biometric unlock.
+     * Open a session with the unlock key of a password login and the Account Key encrypted for it; with
+     * [persistToKeystore] the Account Key the chain yields is also stored for biometric unlock.
      */
-    fun openSessionWithUnlockKey(unlockKeyBase64: String, persistToKeystore: Boolean) {
-        crypto.openSessionWithUnlockKey(unlockKeyBase64, persistToKeystore, auth.getAuthMethods())
+    fun openSessionWithUnlockKey(unlockKeyBase64: String, encryptedAccountKey: String?, persistToKeystore: Boolean) {
+        crypto.openSessionWithUnlockKey(unlockKeyBase64, encryptedAccountKey, persistToKeystore, auth.getAuthMethods())
     }
+
+    /**
+     * The master password's cached encrypted Account Key; null for an account without a key chain.
+     */
+    fun cachedPasswordEncryptedAccountKey(): String? = crypto.cachedPasswordEncryptedAccountKey()
+
+    /**
+     * The master password's cached unlock method, or null when this device holds none.
+     */
+    fun cachedPasswordUnlockMethod(): VaultCrypto.PasswordUnlockMethod? = crypto.cachedPasswordUnlockMethod()
 
     /**
      * Open a session in memory with a key the biometric keystore stored (see [LegacyKeyConversion]).
@@ -239,28 +249,14 @@ class VaultStore(
     }
 
     /**
-     * Store the encryption key derivation parameters.
-     */
-    fun storeUnlockKeyDerivationParams(keyDerivationParams: String) {
-        crypto.storeUnlockKeyDerivationParams(keyDerivationParams)
-    }
-
-    /**
-     * Get the encryption key derivation parameters.
-     */
-    fun getUnlockKeyDerivationParams(): String {
-        return crypto.getUnlockKeyDerivationParams()
-    }
-
-    /**
-     * Store the account-key chain the native password unlock unwraps (null for a legacy account).
+     * Store the account key chain the native unlock opens (null for an account without one).
      */
     fun storeAccountKeyChain(chainJson: String?) {
         crypto.storeAccountKeyChain(chainJson)
     }
 
     /**
-     * Get the stored account-key chain JSON, or null for a legacy account.
+     * Get the stored account key chain JSON, or null for an account without one.
      */
     fun getAccountKeyChain(): String? {
         return crypto.getAccountKeyChain()
@@ -338,16 +334,16 @@ class VaultStore(
     @Suppress("SwallowedException")
     fun verifyPassword(password: String): String? {
         return try {
-            // Get encryption key derivation parameters
-            val params = crypto.getUnlockKeyDerivationParams()
-            val paramsJson = org.json.JSONObject(params)
-            val salt = paramsJson.getString("salt")
-            val encryptionType = paramsJson.getString("encryptionType")
-            val encryptionSettings = paramsJson.getString("encryptionSettings")
+            // The master password's cached derivation parameters and encrypted Account Key
+            val method = crypto.cachedPasswordUnlockMethod() ?: return null
+            val params = method.unlockKeyDerivationParams ?: return null
+            val salt = params.getString("salt")
+            val encryptionType = params.getString("encryptionType")
+            val encryptionSettings = params.getString("encryptionSettings")
 
             // Derive the unlock key from the password and open the chain; a wrong password fails to open it.
             val derivedKey = crypto.deriveKeyFromPassword(password, salt, encryptionType, encryptionSettings)
-            crypto.openKeyChainWithUnlockKey(derivedKey)
+            crypto.openKeyChainWithUnlockKey(derivedKey, method.encryptedAccountKey)
             android.util.Base64.encodeToString(derivedKey, android.util.Base64.NO_WRAP)
         } catch (e: Exception) {
             // Password incorrect or the key chain did not open - intentionally return null
@@ -801,10 +797,16 @@ class VaultStore(
     }
 
     /**
-     * Resolve and store the vault key right after login from the unlock key (see VaultSync.resolveVaultKey).
+     * Resolve and store the vault key right after login from the unlock key and the Account Key encrypted for it (see
+     * VaultSync.resolveVaultKey).
      */
-    suspend fun resolveVaultKey(webApiService: net.aliasvault.app.webapi.WebApiService, derivedKeyBase64: String) {
-        sync.resolveVaultKey(webApiService, derivedKeyBase64)
+    suspend fun resolveVaultKey(
+        webApiService: net.aliasvault.app.webapi.WebApiService,
+        derivedKeyBase64: String,
+        encryptedAccountKey: String?,
+        unlockKeyDerivationParams: String?,
+    ) {
+        sync.resolveVaultKey(webApiService, derivedKeyBase64, encryptedAccountKey, unlockKeyDerivationParams)
     }
 
     /**

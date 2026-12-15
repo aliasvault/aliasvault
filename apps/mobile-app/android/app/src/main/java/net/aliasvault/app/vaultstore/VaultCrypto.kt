@@ -5,6 +5,7 @@ import android.util.Log
 import net.aliasvault.app.vaultstore.interfaces.CryptoOperationCallback
 import net.aliasvault.app.vaultstore.keystoreprovider.KeystoreOperationCallback
 import net.aliasvault.app.vaultstore.keystoreprovider.KeystoreProvider
+import net.aliasvault.app.vaultstore.models.UnlockMethodType
 import net.aliasvault.app.vaultstore.storageprovider.StorageProvider
 import org.json.JSONObject
 import uniffi.aliasvault_core.KeyChainException
@@ -90,11 +91,11 @@ class VaultCrypto(
     }
 
     /**
-     * Open a session with the unlock key of a password login; the session keeps the Account Key the chain yields and,
-     * when asked, persists it to the keystore if biometrics are enabled.
+     * Open a session with the unlock key of a password login and the Account Key encrypted for it; the session keeps the
+     * Account Key the chain yields and, when asked, persists it to the keystore if biometrics are enabled.
      */
-    fun openSessionWithUnlockKey(base64Key: String, persistToKeystore: Boolean, authMethods: String) {
-        accountKey = openKeyChainWithUnlockKey(Base64.decode(base64Key, Base64.NO_WRAP)).accountKey
+    fun openSessionWithUnlockKey(base64Key: String, encryptedAccountKey: String?, persistToKeystore: Boolean, authMethods: String) {
+        accountKey = openKeyChainWithUnlockKey(Base64.decode(base64Key, Base64.NO_WRAP), encryptedAccountKey).accountKey
         if (persistToKeystore) {
             persistAccountKeyIfBiometricsEnabled(authMethods)
         }
@@ -163,32 +164,69 @@ class VaultCrypto(
     }
 
     /**
-     * Store the unlock key derivation parameters (JSON) of the password.
-     */
-    fun storeUnlockKeyDerivationParams(keyDerivationParams: String) {
-        storageProvider.setKeyDerivationParams(keyDerivationParams)
-    }
-
-    /**
-     * The stored unlock key derivation parameters (JSON) of the password.
-     */
-    fun getUnlockKeyDerivationParams(): String {
-        return storageProvider.getKeyDerivationParams()
-    }
-
-    /**
-     * Store the account key chain the native unlock opens, as the server sent it; null for a legacy account.
+     * Store the account key chain the native unlock opens (`{encryptedVek, encryptedAccountPrivateKey?}`); null for an account without one.
      */
     fun storeAccountKeyChain(chainJson: String?) {
         storageProvider.setAccountKeyChain(chainJson?.takeIf { it.isNotEmpty() })
     }
 
     /**
-     * The stored account key chain JSON, or null for a legacy account.
+     * The stored account key chain JSON, or null for an account without one.
      */
     fun getAccountKeyChain(): String? {
         return storageProvider.getAccountKeyChain()
     }
+
+    /**
+     * The master password's cached unlock method.
+     *
+     * @property encryptedAccountKey The Account Key encrypted for the master password; null for an account without a key chain
+     * @property unlockKeyDerivationParams The `{salt, encryptionType, encryptionSettings}` the unlock key is derived with, or null
+     */
+    class PasswordUnlockMethod(val encryptedAccountKey: String?, val unlockKeyDerivationParams: JSONObject?) {
+        /**
+         * The JSON the bridge resolves `getPasswordUnlockMethod` with.
+         */
+        fun toJson(): String {
+            val json = JSONObject().put("encryptedAccountKey", encryptedAccountKey ?: JSONObject.NULL)
+            return json.put("unlockKeyDerivationParams", unlockKeyDerivationParams ?: JSONObject.NULL).toString()
+        }
+    }
+
+    /**
+     * The master password's cached unlock method (engine state `unlockMethods`), or null when this device holds none.
+     * Other platform implementations: UnlockMethodCache.ts (core/client), VaultStore+Crypto.swift (iOS).
+     */
+    fun cachedPasswordUnlockMethod(): PasswordUnlockMethod? {
+        val methods = VaultSyncEngine.persistedState(storageProvider, VaultSyncEngine.UNLOCK_METHODS_STATE_KEY) as? JSONObject
+        if (methods == null) {
+            // LEGACY: a device that has not refreshed its unlock methods yet. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+            return legacyPasswordUnlockMethod()
+        }
+        val list = methods.optJSONArray("methods") ?: return null
+        val password = (0 until list.length()).mapNotNull { list.optJSONObject(it) }.firstOrNull { it.optString("type") == UnlockMethodType.PASSWORD }
+        return password?.let { PasswordUnlockMethod(it.optNonEmptyString("encryptedAccountKey"), it.optJSONObject("unlockKeyDerivationParams")) }
+    }
+
+    /**
+     * LEGACY: the master password's encrypted Account Key and derivation parameters as a device cached them before the
+     * unlock method cache. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+     */
+    private fun legacyPasswordUnlockMethod(): PasswordUnlockMethod? {
+        val engineStateKey = VaultSyncEngine.LEGACY_ENCRYPTED_ACCOUNT_KEY_STATE_KEY
+        val fromEngineState = (VaultSyncEngine.persistedState(storageProvider, engineStateKey) as? String)?.takeIf { it.isNotEmpty() }
+        val encryptedAccountKey = fromEngineState ?: getAccountKeyChain()?.let { JSONObject(it).optNonEmptyString("encryptedAccountKey") }
+        val params = storageProvider.getKeyDerivationParams().takeIf { it.isNotBlank() }?.let { JSONObject(it) }
+        if (encryptedAccountKey == null && params == null) {
+            return null
+        }
+        return PasswordUnlockMethod(encryptedAccountKey, params)
+    }
+
+    /**
+     * The string at [key], or null when it is absent, JSON null or empty.
+     */
+    private fun JSONObject.optNonEmptyString(key: String): String? = (opt(key) as? String)?.takeIf { it.isNotEmpty() }
 
     /**
      * The keys an opened account key chain gives.
@@ -203,24 +241,31 @@ class VaultCrypto(
      * The cached account key chain as the server sent it. [encryptedAccountPrivateKey] is null when the account has no
      * keypair; a private key that does not open must not fail the unlock, grants then stay closed.
      */
-    private class CachedKeyChain(val encryptedAccountKey: String, val encryptedVek: String, val encryptedAccountPrivateKey: String?)
+    private class CachedKeyChain(val encryptedVek: String, val encryptedAccountPrivateKey: String?)
 
     /**
      * The cached account key chain, null for an account without one (its key is the vault key).
      */
     private fun cachedKeyChain(): CachedKeyChain? {
+        // LEGACY: a chain cached before 0.33.0 also carries the master password's encryptedAccountKey, which is ignored here.
         val chain = JSONObject(getAccountKeyChain() ?: return null)
-        val encryptedAccountKey = chain.optString("encryptedAccountKey").takeIf { it.isNotEmpty() } ?: return null
-        val encryptedVek = chain.optString("encryptedVek").takeIf { it.isNotEmpty() } ?: error("Account key chain is missing the encrypted VEK")
-        return CachedKeyChain(encryptedAccountKey, encryptedVek, chain.optString("encryptedAccountPrivateKey").takeIf { it.isNotEmpty() })
+        val encryptedVek = chain.optNonEmptyString("encryptedVek") ?: return null
+        return CachedKeyChain(encryptedVek, chain.optNonEmptyString("encryptedAccountPrivateKey"))
     }
 
     /**
-     * Open the cached account key chain with the unlock key of a password login (Rust `openKeyChainWithUnlockKey`).
+     * The master password's cached encrypted Account Key; null for an account without a key chain.
+     * Other platform implementations: VaultStore.cachedPasswordEncryptedAccountKey (iOS), VaultKeyService.getPasswordEncryptedAccountKey (core/client).
+     */
+    fun cachedPasswordEncryptedAccountKey(): String? = cachedPasswordUnlockMethod()?.encryptedAccountKey
+
+    /**
+     * Open the cached account key chain with an unlock key and the Account Key encrypted for its unlock method (Rust
+     * `openKeyChainWithUnlockKey`); [encryptedAccountKey] is null for an account without a key chain.
      * Other platform implementations: VaultStore.openKeyChainWithUnlockKey (iOS), VaultKeyService.openKeyChain (core/client).
      */
-    fun openKeyChainWithUnlockKey(unlockKey: ByteArray): SessionKeys = openKeyChain(unlockKey) { chain ->
-        rustOpenKeyChainWithUnlockKey(unlockKey, chain.encryptedAccountKey, chain.encryptedVek, chain.encryptedAccountPrivateKey)
+    fun openKeyChainWithUnlockKey(unlockKey: ByteArray, encryptedAccountKey: String?): SessionKeys = openKeyChain(unlockKey) { chain ->
+        rustOpenKeyChainWithUnlockKey(unlockKey, encryptedAccountKey ?: throw AppError.KeyOutOfSync(), chain.encryptedVek, chain.encryptedAccountPrivateKey)
     }
 
     /**

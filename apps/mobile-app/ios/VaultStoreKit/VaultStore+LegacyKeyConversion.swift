@@ -18,8 +18,8 @@ extension VaultStore {
         do {
             return try openKeyChainWithAccountKey(key)
         } catch AppError.unlockKeyRejected {
-            // LEGACY: the stored key is an unlock key; the caller stores the Account Key the chain yields in its place.
-            return try openKeyChainWithUnlockKey(key)
+            // LEGACY: the stored key is the master password's unlock key; the caller stores the Account Key the chain yields in its place.
+            return try openKeyChainWithUnlockKey(key, encryptedAccountKey: cachedPasswordEncryptedAccountKey())
         }
     }
 

@@ -180,11 +180,11 @@ pub(crate) const ENCRYPTED_ACCOUNT_PRIVATE_KEY: &str = "encryptedAccountPrivateK
 pub(crate) const SIGNING_PUBLIC_KEY: &str = "signingPublicKey";
 pub(crate) const ENCRYPTED_SIGNING_PRIVATE_KEY: &str = "encryptedSigningPrivateKey";
 pub(crate) const UNLOCK_METHODS: &str = "unlockMethods";
-/// LEGACY: the master password's encrypted Account Key before `UNLOCK_METHODS` held it. TODO: remove once every device
-/// has refreshed its unlock methods (min version required 0.33.0+).
+/// LEGACY: the master password's encrypted Account Key before `UNLOCK_METHODS` held it. TODO: remove with
+/// `legacy_password` (unlock_methods.rs).
 pub(crate) const ENCRYPTED_ACCOUNT_KEY: &str = "encryptedAccountKey";
-/// LEGACY: the master password's derivation parameters before `UNLOCK_METHODS` held them. TODO: remove once every
-/// device has refreshed its unlock methods (min version required 0.33.0+).
+/// LEGACY: the master password's derivation parameters before `UNLOCK_METHODS` held them. TODO: remove with
+/// `legacy_password` (unlock_methods.rs).
 pub(crate) const UNLOCK_KEY_DERIVATION_PARAMS: &str = "encryptionKeyDerivationParams";
 
 /// Read a value, `None` when absent or null.

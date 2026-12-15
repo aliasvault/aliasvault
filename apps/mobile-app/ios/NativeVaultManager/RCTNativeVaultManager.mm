@@ -106,20 +106,16 @@
     [vaultManager clearEncryptionKeyFromMemory:resolve rejecter:reject];
 }
 
-- (void)storeUnlockKeyDerivationParams:(NSString *)keyDerivationParams resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager storeUnlockKeyDerivationParams:keyDerivationParams resolver:resolve rejecter:reject];
-}
-
-- (void)getUnlockKeyDerivationParams:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager getUnlockKeyDerivationParams:resolve rejecter:reject];
+- (void)getPasswordUnlockMethod:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getPasswordUnlockMethod:resolve rejecter:reject];
 }
 
 - (void)getAccountKeyChain:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager getAccountKeyChain:resolve rejecter:reject];
 }
 
-- (void)resolveVaultKey:(NSString *)base64DerivedKey resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager resolveVaultKey:base64DerivedKey resolver:resolve rejecter:reject];
+- (void)resolveVaultKey:(NSString *)base64DerivedKey encryptedAccountKey:(NSString *)encryptedAccountKey unlockKeyDerivationParams:(NSString *)unlockKeyDerivationParams resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager resolveVaultKey:base64DerivedKey encryptedAccountKey:encryptedAccountKey unlockKeyDerivationParams:unlockKeyDerivationParams resolver:resolve rejecter:reject];
 }
 
 - (void)getPersonalManifestId:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

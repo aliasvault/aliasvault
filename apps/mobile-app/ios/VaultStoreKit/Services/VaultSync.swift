@@ -72,14 +72,17 @@ internal final class VaultSync {
     }
 
     /// Resolve the vault key right after login: the account's key chain is opened with the unlock key (the password's
-    /// Argon2id output) and cached as-is. The session then opens from that chain like every later unlock, and the session
-    /// keeps the Account Key. Throws when the vault key does not open from the new session.
-    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String) async throws {
-        let result = try await run("resolveVaultKey", using: webApiService, encryptionKey: derivedKeyBase64)
+    /// Argon2id output) and the Account Key encrypted for it, and cached as-is. The session then opens from that chain like
+    /// every later unlock, and the session keeps the Account Key. Throws when the vault key does not open from the new session.
+    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String, encryptedAccountKey: String?, unlockKeyDerivationParams: [String: Any]?) async throws {
+        let unlockKey = VaultSyncEngine.UnlockKeyInput(unlockKey: derivedKeyBase64, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: unlockKeyDerivationParams)
+        let result = try await run("resolveVaultKey", using: webApiService, unlockKey: unlockKey)
         guard result["success"] as? Bool == true else {
             throw Self.syncError(from: result)
         }
-        try vaultStore.openSessionWithUnlockKey(base64Key: derivedKeyBase64, persistToKeychain: true)
+        // LEGACY: servers before 0.33.0 return none with the login; the engine cached the master password's. TODO: remove the fallback once the minimum server is 0.33.0+.
+        let sessionEncryptedAccountKey = encryptedAccountKey ?? vaultStore.cachedPasswordEncryptedAccountKey()
+        try vaultStore.openSessionWithUnlockKey(base64Key: derivedKeyBase64, encryptedAccountKey: sessionEncryptedAccountKey, persistToKeychain: true)
         _ = try vaultStore.getEncryptionKey()
     }
 
@@ -154,13 +157,13 @@ internal final class VaultSync {
     }
 
     /// Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
-    private func run(_ operation: String, using webApiService: WebApiService, encryptionKey: String? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    private func run(_ operation: String, using webApiService: WebApiService, unlockKey: VaultSyncEngine.UnlockKeyInput? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
         await waitForSyncHoldRelease(operation)
         let run: Task<[String: Any], Error> = runLock.withLock {
             let previous = lastRun
             let run = Task { () async throws -> [String: Any] in
                 await previous?.value
-                return try await self.runNow(operation, using: webApiService, encryptionKey: encryptionKey, sharing: sharing)
+                return try await self.runNow(operation, using: webApiService, unlockKey: unlockKey, sharing: sharing)
             }
             lastRun = Task { _ = try? await run.value }
             return run
@@ -168,10 +171,11 @@ internal final class VaultSync {
         return try await run.value
     }
 
-    private func runNow(_ operation: String, using webApiService: WebApiService, encryptionKey: String?, sharing: [String: Any]?) async throws -> [String: Any] {
+    private func runNow(_ operation: String, using webApiService: WebApiService, unlockKey: VaultSyncEngine.UnlockKeyInput?, sharing: [String: Any]?) async throws -> [String: Any] {
         let result: [String: Any]
         do {
-            result = try await VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService).run(operation: operation, encryptionKey: encryptionKey, sharing: sharing)
+            let engine = VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService)
+            result = try await engine.run(operation: operation, unlockKey: unlockKey, sharing: sharing)
         } catch {
             throw Self.driverError(error)
         }

@@ -49,11 +49,11 @@ export const StorageKeys = {
   HIDDEN_PRIVATE_EMAIL_DOMAINS: 'local:hiddenPrivateEmailDomains',
   /** The account's unlock methods, each with its encrypted Account Key, cached by the Rust sync engine (see UnlockMethodCache). */
   UNLOCK_METHODS: 'local:unlockMethods',
-  /** LEGACY: the master password's derivation parameters before UNLOCK_METHODS held them. TODO: remove once every device has refreshed its unlock methods (0.33.0+). */
+  /** LEGACY: the master password's derivation parameters before UNLOCK_METHODS held them. TODO: remove with Rust `legacy_password` (unlock_methods.rs), also from vaultDataStorageKeys. */
   UNLOCK_KEY_DERIVATION_PARAMS: 'local:encryptionKeyDerivationParams',
   /** The VEK encrypted with the Account Key, as returned by the server. */
   ENCRYPTED_VEK: 'local:encryptedVek',
-  /** LEGACY: the master password's encrypted Account Key before UNLOCK_METHODS held it. TODO: remove once every device has refreshed its unlock methods (0.33.0+). */
+  /** LEGACY: the master password's encrypted Account Key before UNLOCK_METHODS held it. TODO: remove with Rust `legacy_password` (unlock_methods.rs), also from vaultDataStorageKeys. */
   ENCRYPTED_ACCOUNT_KEY: 'local:encryptedAccountKey',
   /** The account public key, used for encrypting shared-manifest VEK grants. */
   ACCOUNT_PUBLIC_KEY: 'local:accountPublicKey',

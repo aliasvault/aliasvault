@@ -71,9 +71,6 @@ public class VaultStore {
     /// Maximum window of time for which a recent-auth grace can be honored, regardless of caller input.
     private static let maxAuthRecencyWindowSeconds: Double = 15.0
 
-    /// The key derivation parameters used to derive the encryption key from the password.
-    internal var keyDerivationParams: String?
-
     /// The sync operations on this store (the wrapper around the Rust sync engine).
     internal lazy var sync = VaultSync(vaultStore: self)
 
@@ -151,10 +148,6 @@ public class VaultStore {
 
         if userDefaults.object(forKey: VaultConstants.autoLockTimeoutKey) != nil {
             self.autoLockTimeout = userDefaults.integer(forKey: VaultConstants.autoLockTimeoutKey)
-        }
-
-        if let savedParams = userDefaults.string(forKey: VaultConstants.unlockKeyDerivationParamsKey) {
-            self.keyDerivationParams = savedParams
         }
     }
 

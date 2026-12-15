@@ -29,8 +29,8 @@ internal object LegacyKeyConversion {
         return try {
             crypto.openKeyChainWithAccountKey(key)
         } catch (_: AppError.UnlockKeyRejected) {
-            // LEGACY: the stored key is an unlock key; the caller stores the Account Key the chain yields in its place.
-            crypto.openKeyChainWithUnlockKey(key)
+            // LEGACY: the stored key is the master password's unlock key; the caller stores the Account Key the chain yields in its place.
+            crypto.openKeyChainWithUnlockKey(key, crypto.cachedPasswordEncryptedAccountKey())
         }
     }
 

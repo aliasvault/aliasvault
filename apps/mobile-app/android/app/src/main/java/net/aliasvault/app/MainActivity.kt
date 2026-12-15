@@ -275,7 +275,7 @@ class MainActivity : ReactActivity() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                     try {
                         // Open the session with the unlock key, in memory only
-                        vaultStore.openSessionWithUnlockKey(unlockKeyBase64, persistToKeystore = false)
+                        vaultStore.openSessionWithUnlockKey(unlockKeyBase64, vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeystore = false)
 
                         // Unlock the vault with the key now in memory
                         vaultStore.unlockVault()

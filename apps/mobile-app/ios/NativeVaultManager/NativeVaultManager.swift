@@ -64,15 +64,16 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// Open a session with the unlock key of a password login; with `persistToKeychain` the Account Key it yields is also
-    /// stored in the keychain if Face ID is enabled.
+    /// Open a session with the unlock key of a password login and the password's cached encrypted Account Key; with
+    /// `persistToKeychain` the Account Key it yields is also stored in the keychain if Face ID is enabled.
     @objc
     func openSessionWithUnlockKey(_ unlockKeyBase64: String,
                                   persistToKeychain: Bool,
                                   resolver resolve: @escaping RCTPromiseResolveBlock,
                                   rejecter reject: @escaping RCTPromiseRejectBlock) {
         do {
-            try vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, persistToKeychain: persistToKeychain)
+            let encryptedAccountKey = vaultStore.cachedPasswordEncryptedAccountKey()
+            try vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, encryptedAccountKey: encryptedAccountKey, persistToKeychain: persistToKeychain)
             resolve(nil)
         } catch {
             reject("ERR_OPEN_SESSION", "Failed to open the session with the unlock key: \(error.localizedDescription)", error)
@@ -88,25 +89,20 @@ public class NativeVaultManager: NSObject {
         resolve(nil)
     }
 
+    /// The master password's cached unlock method as JSON (its encrypted Account Key and derivation parameters), or nil when none is cached.
     @objc
-    func storeUnlockKeyDerivationParams(_ keyDerivationParams: String,
-                           resolver resolve: @escaping RCTPromiseResolveBlock,
-                           rejecter reject: @escaping RCTPromiseRejectBlock) {
-        do {
-            try vaultStore.storeUnlockKeyDerivationParams(keyDerivationParams)
+    func getPasswordUnlockMethod(_ resolve: @escaping RCTPromiseResolveBlock,
+                                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+        guard let method = vaultStore.cachedPasswordUnlockMethod() else {
             resolve(nil)
-        } catch {
-            reject("KEYCHAIN_ERROR", "Failed to store encryption key derivation params: \(error.localizedDescription)", error)
+            return
         }
-    }
-
-    @objc
-    func getUnlockKeyDerivationParams(_ resolve: @escaping RCTPromiseResolveBlock,
-                              rejecter reject: @escaping RCTPromiseRejectBlock) {
-        if let params = vaultStore.getUnlockKeyDerivationParams() {
-            resolve(params)
-        } else {
-            resolve(nil)
+        let params = method.unlockKeyDerivationParams.map { ["salt": $0.salt as Any, "encryptionType": $0.encryptionType as Any, "encryptionSettings": $0.encryptionSettings as Any] }
+        let json: [String: Any] = ["encryptedAccountKey": method.encryptedAccountKey as Any, "unlockKeyDerivationParams": params as Any]
+        do {
+            resolve(String(data: try JSONSerialization.data(withJSONObject: json), encoding: .utf8))
+        } catch {
+            reject("PASSWORD_UNLOCK_METHOD_ERROR", "Failed to encode the password unlock method: \(error.localizedDescription)", error)
         }
     }
 
@@ -139,14 +135,22 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.signingKeyFingerprint())
     }
 
-    /// Resolve and store the vault key right after login from the password-derived key (see VaultStore.resolveVaultKey).
+    /// Resolve and store the vault key right after login from the password-derived key, the Account Key encrypted for it and
+    /// the password's derivation parameters as JSON (see VaultStore.resolveVaultKey).
     @objc
     func resolveVaultKey(_ base64DerivedKey: String,
+                         encryptedAccountKey: String?,
+                         unlockKeyDerivationParams: String?,
                          resolver resolve: @escaping RCTPromiseResolveBlock,
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
+        let params = unlockKeyDerivationParams.flatMap { $0.data(using: .utf8) }.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+        if unlockKeyDerivationParams != nil && params == nil {
+            reject("E-001", "The unlock key derivation parameters are not a JSON object", nil)
+            return
+        }
         Task {
             do {
-                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey)
+                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: params)
                 await MainActor.run { resolve(nil) }
             } catch let vaultError as AppError {
                 await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }
@@ -1212,7 +1216,7 @@ public class NativeVaultManager: NSObject {
                     }
 
                     // Open the session in memory only
-                    try self.vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, persistToKeychain: false)
+                    try self.vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, encryptedAccountKey: self.vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeychain: false)
 
                     // Unlock the vault
                     try self.vaultStore.unlockVault()
@@ -1569,7 +1573,7 @@ public class NativeVaultManager: NSObject {
                         throw NSError(domain: "NativeVaultManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Incorrect password"])
                     }
 
-                    try self.vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, persistToKeychain: false)
+                    try self.vaultStore.openSessionWithUnlockKey(base64Key: unlockKeyBase64, encryptedAccountKey: self.vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeychain: false)
 
                     // Success - dismiss and resolve
                     await MainActor.run {

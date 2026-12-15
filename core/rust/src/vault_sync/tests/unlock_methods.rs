@@ -66,8 +66,8 @@ fn the_refresh_operation_caches_the_server_list_and_reports_failures() {
 }
 
 /// LEGACY: a device that cached the master password's record and derivation parameters before the unlock method cache
-/// still opens its chain offline with them; the first refresh replaces them. TODO: remove once every device has
-/// refreshed its unlock methods (0.33.0+).
+/// still opens its chain offline with them; the first refresh replaces them. TODO: remove with `legacy_password`
+/// (unlock_methods.rs).
 #[test]
 fn a_device_with_the_state_from_before_the_unlock_method_cache_keeps_working() {
     let unlock_key = crypto::aes_gcm::generate_key();

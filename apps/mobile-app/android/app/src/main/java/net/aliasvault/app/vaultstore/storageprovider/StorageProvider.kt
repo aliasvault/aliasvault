@@ -28,26 +28,27 @@ interface StorageProvider {
     fun setEncryptedDatabaseFile(encryptedData: ByteArray)
 
     /**
-     * Get the key derivation parameters.
+     * LEGACY: the master password's key derivation parameters (JSON) as cached before the unlock method cache, or an
+     * empty string. TODO: remove with Rust `legacy_password` (unlock_methods.rs), also from AndroidStorageProvider.
      * @return The key derivation parameters as a string
      */
     fun getKeyDerivationParams(): String
 
     /**
-     * Set the key derivation parameters.
-     * @param keyDerivationParams The key derivation parameters as a string
+     * LEGACY: remove the key derivation parameters cached before the unlock method cache. TODO: remove with Rust
+     * `legacy_password` (unlock_methods.rs), also from AndroidStorageProvider.
      */
-    fun setKeyDerivationParams(keyDerivationParams: String)
+    fun removeKeyDerivationParams()
 
     /**
-     * Get the account-key chain JSON, or null for a legacy account.
-     * @return The account-key chain JSON or null
+     * Get the account key chain JSON, or null for an account without one.
+     * @return The account key chain JSON or null
      */
     fun getAccountKeyChain(): String?
 
     /**
-     * Set the account-key chain JSON. Null clears it.
-     * @param chainJson The account-key chain JSON or null
+     * Set the account key chain JSON. Null clears it.
+     * @param chainJson The account key chain JSON or null
      */
     fun setAccountKeyChain(chainJson: String?)
 

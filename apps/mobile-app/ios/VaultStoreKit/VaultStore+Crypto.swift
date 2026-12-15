@@ -2,6 +2,7 @@ import Foundation
 import LocalAuthentication
 import Security
 import RustCoreFramework
+import VaultModels
 import VaultUtils
 
 /// Key derivation, the account key chain, the keychain-backed session and the vault blob.
@@ -26,10 +27,10 @@ extension VaultStore {
         print("Opened session in memory only (no keychain persistence)")
     }
 
-    /// Open a session with the unlock key of a password login; the session keeps the Account Key the chain yields and,
-    /// when asked, persists it to the keychain if Face ID is enabled.
-    public func openSessionWithUnlockKey(base64Key: String, persistToKeychain: Bool) throws {
-        self.accountKey = try openKeyChainWithUnlockKey(try keyData(base64Key)).accountKey
+    /// Open a session with the unlock key of a password login and the Account Key encrypted for it; the session keeps the
+    /// Account Key the chain yields and, when asked, persists it to the keychain if Face ID is enabled.
+    public func openSessionWithUnlockKey(base64Key: String, encryptedAccountKey: String?, persistToKeychain: Bool) throws {
+        self.accountKey = try openKeyChainWithUnlockKey(try keyData(base64Key), encryptedAccountKey: encryptedAccountKey).accountKey
         if persistToKeychain {
             try persistAccountKeyIfBiometricsEnabled()
         }
@@ -73,18 +74,57 @@ extension VaultStore {
         }
     }
 
-    /// Store the unlock key derivation parameters (JSON) of the password.
-    public func storeUnlockKeyDerivationParams(_ keyDerivationParams: String) throws {
-        self.keyDerivationParams = keyDerivationParams
-        self.userDefaults.set(keyDerivationParams, forKey: VaultConstants.unlockKeyDerivationParamsKey)
+    /// The master password's cached unlock method.
+    public struct CachedPasswordUnlockMethod {
+        /// Nil for a legacy account without an Account Key: its unlock key is the vault key.
+        public let encryptedAccountKey: String?
+        /// What the unlock key is derived with; nil when this device holds none.
+        public let unlockKeyDerivationParams: UnlockKeyDerivationParams?
     }
 
-    /// The stored unlock key derivation parameters (JSON) of the password.
-    public func getUnlockKeyDerivationParams() -> String? {
-        return self.keyDerivationParams
+    /// The master password's cached unlock method, or nil when this device holds none.
+    /// Other platform implementations: UnlockMethodCache.ts (core/client), VaultCrypto.kt (Android).
+    public func cachedPasswordUnlockMethod() -> CachedPasswordUnlockMethod? {
+        guard let cache = VaultSyncEngine.persistedState(forKey: VaultSyncEngine.unlockMethodsStateKey, in: userDefaults) as? [String: Any] else {
+            return legacyCachedPasswordUnlockMethod()
+        }
+        let methods = cache["methods"] as? [[String: Any]] ?? []
+        guard let password = methods.first(where: { $0["type"] as? String == UnlockMethodType.password }) else {
+            return nil
+        }
+        let params = Self.unlockKeyDerivationParams(password["unlockKeyDerivationParams"])
+        return CachedPasswordUnlockMethod(encryptedAccountKey: Self.nonEmptyString(password["encryptedAccountKey"]), unlockKeyDerivationParams: params)
     }
 
-    /// Store the account-key chain the native password unlock unwraps.
+    /// LEGACY: the master password as a device cached it before the unlock method cache. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+    private func legacyCachedPasswordUnlockMethod() -> CachedPasswordUnlockMethod? {
+        let stateEncryptedAccountKey = Self.nonEmptyString(VaultSyncEngine.persistedState(forKey: VaultSyncEngine.legacyEncryptedAccountKeyStateKey, in: userDefaults))
+        let encryptedAccountKey = stateEncryptedAccountKey ?? Self.nonEmptyString(accountKeyChainObject()?["encryptedAccountKey"])
+        let paramsObject = userDefaults.string(forKey: VaultConstants.unlockKeyDerivationParamsKey).flatMap { $0.data(using: .utf8) }.flatMap { try? JSONSerialization.jsonObject(with: $0) }
+        let params = Self.unlockKeyDerivationParams(paramsObject)
+        if encryptedAccountKey == nil && params == nil {
+            return nil
+        }
+        return CachedPasswordUnlockMethod(encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: params)
+    }
+
+    /// Derivation parameters from their JSON object, nil when `value` is not one.
+    private static func unlockKeyDerivationParams(_ value: Any?) -> UnlockKeyDerivationParams? {
+        guard let params = value as? [String: Any] else {
+            return nil
+        }
+        return UnlockKeyDerivationParams(encryptionType: params["encryptionType"] as? String, encryptionSettings: params["encryptionSettings"] as? String, salt: params["salt"] as? String)
+    }
+
+    /// `value` as a string, nil when it is not one or is empty.
+    private static func nonEmptyString(_ value: Any?) -> String? {
+        guard let string = value as? String, !string.isEmpty else {
+            return nil
+        }
+        return string
+    }
+
+    /// Store the account-key chain the native unlock opens.
     public func storeAccountKeyChain(_ chainJson: String?) {
         if let chainJson = chainJson, !chainJson.isEmpty {
             self.userDefaults.set(chainJson, forKey: VaultConstants.accountKeyChainKey)
@@ -99,6 +139,14 @@ extension VaultStore {
         return self.userDefaults.string(forKey: VaultConstants.accountKeyChainKey)
     }
 
+    /// The stored account-key chain as a JSON object, nil when none is stored or it does not parse.
+    private func accountKeyChainObject() -> [String: Any]? {
+        guard let chainData = getAccountKeyChain()?.data(using: .utf8) else {
+            return nil
+        }
+        return (try? JSONSerialization.jsonObject(with: chainData)) as? [String: Any]
+    }
+
     /// The keys an opened account key chain gives.
     internal struct SessionKeys {
         /// The key that encrypts and decrypts the vault.
@@ -111,32 +159,34 @@ extension VaultStore {
 
     /// The cached account key chain as the server sent it.
     private struct CachedKeyChain {
-        let encryptedAccountKey: String
         let encryptedVek: String
         /// Nil when the account has no keypair; a private key that does not open must not fail the unlock, grants then stay closed.
         let encryptedAccountPrivateKey: String?
     }
 
     /// The cached account key chain, nil for an account without one (its key is the vault key).
-    private func cachedKeyChain() throws -> CachedKeyChain? {
-        guard let chainJson = getAccountKeyChain(),
-              let chainData = chainJson.data(using: .utf8),
-              let chain = try? JSONSerialization.jsonObject(with: chainData) as? [String: Any],
-              let encryptedAccountKey = chain["encryptedAccountKey"] as? String, !encryptedAccountKey.isEmpty else {
+    private func cachedKeyChain() -> CachedKeyChain? {
+        guard let chain = accountKeyChainObject(), let encryptedVek = Self.nonEmptyString(chain["encryptedVek"]) else {
             return nil
         }
-        guard let encryptedVek = chain["encryptedVek"] as? String, !encryptedVek.isEmpty else {
-            throw NSError(domain: "VaultStore", code: 41, userInfo: [NSLocalizedDescriptionKey: "Account key chain is missing the encrypted VEK"])
-        }
-        let encryptedPrivateKey = (chain["encryptedAccountPrivateKey"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        return CachedKeyChain(encryptedAccountKey: encryptedAccountKey, encryptedVek: encryptedVek, encryptedAccountPrivateKey: encryptedPrivateKey)
+        return CachedKeyChain(encryptedVek: encryptedVek, encryptedAccountPrivateKey: Self.nonEmptyString(chain["encryptedAccountPrivateKey"]))
     }
 
-    /// Open the cached account key chain with the unlock key of a password login (Rust `openKeyChainWithUnlockKey`).
+    /// The master password's cached encrypted Account Key; nil for an account without one.
+    /// Other platform implementations: VaultCrypto.cachedPasswordEncryptedAccountKey (Android), VaultKeyService.getPasswordEncryptedAccountKey (core/client).
+    public func cachedPasswordEncryptedAccountKey() -> String? {
+        return cachedPasswordUnlockMethod()?.encryptedAccountKey
+    }
+
+    /// Open the cached account key chain with an unlock key and the Account Key encrypted for its unlock method (Rust
+    /// `openKeyChainWithUnlockKey`); `encryptedAccountKey` is nil for an account without a key chain.
     /// Other platform implementations: VaultCrypto.openKeyChainWithUnlockKey (Android), VaultKeyService.openKeyChain (core/client).
-    internal func openKeyChainWithUnlockKey(_ unlockKey: Data) throws -> SessionKeys {
+    internal func openKeyChainWithUnlockKey(_ unlockKey: Data, encryptedAccountKey: String?) throws -> SessionKeys {
         return try openKeyChain(unlockKey) { chain in
-            try RustCoreFramework.openKeyChainWithUnlockKey(unlockKey: unlockKey, encryptedAccountKey: chain.encryptedAccountKey, encryptedVek: chain.encryptedVek, encryptedAccountPrivateKey: chain.encryptedAccountPrivateKey)
+            guard let encryptedAccountKey = encryptedAccountKey else {
+                throw AppError.keyOutOfSync
+            }
+            return try RustCoreFramework.openKeyChainWithUnlockKey(unlockKey: unlockKey, encryptedAccountKey: encryptedAccountKey, encryptedVek: chain.encryptedVek, encryptedAccountPrivateKey: chain.encryptedAccountPrivateKey)
         }
     }
 
@@ -151,7 +201,7 @@ extension VaultStore {
     /// Open the cached chain through `open`; without a chain `key` is the vault key. Either rejection is E-206, an
     /// unreadable chain E-207 (the Account Key opened, so never a wrong password).
     private func openKeyChain(_ key: Data, _ open: (CachedKeyChain) throws -> KeyChainKeys) throws -> SessionKeys {
-        guard let chain = try cachedKeyChain() else {
+        guard let chain = cachedKeyChain() else {
             return SessionKeys(vaultEncryptionKey: key, accountPrivateKey: nil, accountKey: key)
         }
         do {
@@ -192,17 +242,16 @@ extension VaultStore {
     /// Verify the password offline and return its unlock key (base64), or nil when it does not open the key chain.
     public func verifyPassword(_ password: String) -> String? {
         do {
-            guard let paramsString = getUnlockKeyDerivationParams(),
-                  let paramsData = paramsString.data(using: .utf8),
-                  let params = try? JSONSerialization.jsonObject(with: paramsData) as? [String: Any],
-                  let salt = params["salt"] as? String,
-                  let encryptionType = params["encryptionType"] as? String,
-                  let encryptionSettings = params["encryptionSettings"] as? String else {
+            guard let method = cachedPasswordUnlockMethod(),
+                  let params = method.unlockKeyDerivationParams,
+                  let salt = params.salt,
+                  let encryptionType = params.encryptionType,
+                  let encryptionSettings = params.encryptionSettings else {
                 return nil
             }
 
             let derivedKey = try deriveKeyFromPassword(password, salt: salt, encryptionType: encryptionType, encryptionSettings: encryptionSettings)
-            _ = try openKeyChainWithUnlockKey(derivedKey)
+            _ = try openKeyChainWithUnlockKey(derivedKey, encryptedAccountKey: method.encryptedAccountKey)
             return derivedKey.base64EncodedString()
         } catch {
             return nil

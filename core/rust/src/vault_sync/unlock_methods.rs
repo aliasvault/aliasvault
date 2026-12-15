@@ -29,7 +29,13 @@ pub(crate) async fn password(host: &Host) -> SyncResult<Option<UnlockMethod>> {
 }
 
 /// LEGACY: the master password's encrypted Account Key and derivation parameters as a device cached them before the
-/// global unlock method cache was added in 0.33.0. TODO: remove once every device has refreshed its unlock methods (0.33.0+).
+/// unlock method cache was added in 0.33.0. Read only until the device's first refresh, whose `store` removes them.
+/// TODO: remove once every device has refreshed its unlock methods (0.33.0+), together with everything marked
+/// "remove with Rust `legacy_password`":
+/// - Rust: the two state keys in state.rs, their removal in `store`, the fallback in `update_password`, and the test in tests/unlock_methods.rs.
+/// - core/client: the fallback in UnlockMethodCache.ts and the two old keys in StorageKeys.ts.
+/// - iOS: the legacy state keys and their mapping in VaultSyncEngine.swift, the fallback in VaultStore+Crypto.swift, the cleanup in VaultStore+Cache.swift and the key in VaultConstants.swift.
+/// - Android: the legacy state keys and their mapping in VaultSyncEngine.kt, the fallback in VaultCrypto.kt, `getKeyDerivationParams`/`removeKeyDerivationParams` in StorageProvider.kt and AndroidStorageProvider.kt, and the legacy tests in VaultCryptoPasswordUnlockMethodTest.kt.
 async fn legacy_password(host: &Host) -> SyncResult<Option<UnlockMethod>> {
     let encrypted_account_key = state::get::<String>(host, state::ENCRYPTED_ACCOUNT_KEY).await?;
     let params = state::get::<Value>(host, state::UNLOCK_KEY_DERIVATION_PARAMS).await?.and_then(|value| serde_json::from_value::<UnlockKeyDerivationParams>(value).ok());
@@ -110,6 +116,7 @@ pub(crate) async fn store_rotated_password(host: &Host, encrypted_account_key: &
 async fn update_password(host: &Host, keep_other_methods: bool, update: impl FnOnce(&mut UnlockMethod)) -> SyncResult<()> {
     let mut methods = match cached(host).await? {
         Some(methods) => methods,
+        // LEGACY: a device that has not refreshed yet keeps its old password record. TODO: remove with `legacy_password`.
         None => UnlockMethods { methods: legacy_password(host).await?.into_iter().collect(), ..Default::default() },
     };
     if !keep_other_methods {
@@ -128,7 +135,7 @@ async fn update_password(host: &Host, keep_other_methods: bool, update: impl FnO
 /// Cache `methods`, replacing the LEGACY state that held the master password's record and derivation parameters.
 pub(super) async fn store(host: &Host, methods: &UnlockMethods) -> SyncResult<()> {
     state::set(host, state::UNLOCK_METHODS, methods).await?;
-    // LEGACY: TODO: remove once every device has refreshed its unlock methods (0.33.0+).
+    // LEGACY: the old keys `legacy_password` reads are now replaced. TODO: remove with `legacy_password`.
     state::remove(host, state::ENCRYPTED_ACCOUNT_KEY).await?;
     state::remove(host, state::UNLOCK_KEY_DERIVATION_PARAMS).await
 }

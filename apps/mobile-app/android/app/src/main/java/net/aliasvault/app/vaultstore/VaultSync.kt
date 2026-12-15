@@ -111,16 +111,28 @@ class VaultSync(
     }
 
     /**
-     * Resolve the vault key right after login: the account's key chain is opened with the unlock key
-     * and cached as-is. The session then opens from that chain like every later unlock, and the session keeps the
-     * Account Key.
+     * Resolve the vault key right after login: the account's key chain is opened with the unlock key and the Account Key
+     * encrypted for it, and cached as-is. The session then opens from that chain like every later unlock, and the session
+     * keeps the Account Key. [unlockKeyDerivationParams] (JSON) is LEGACY: the engine uses it only against a server before
+     * 0.33.0. TODO: remove once the minimum server is 0.33.0+.
      */
-    suspend fun resolveVaultKey(webApiService: WebApiService, derivedKeyBase64: String) {
-        val result = run("resolveVaultKey", webApiService, encryptionKey = derivedKeyBase64)
+    suspend fun resolveVaultKey(
+        webApiService: WebApiService,
+        derivedKeyBase64: String,
+        encryptedAccountKey: String?,
+        unlockKeyDerivationParams: String?,
+    ) {
+        val input = VaultSyncEngine.ResolveVaultKeyInput(encryptedAccountKey, unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) })
+        val result = run("resolveVaultKey", webApiService, encryptionKey = derivedKeyBase64, resolveVaultKey = input)
         if (!result.optBoolean("success", false)) {
             throw syncError(result)
         }
-        vaultStore.openSessionWithUnlockKey(derivedKeyBase64, persistToKeystore = true)
+        /*
+         * LEGACY: servers before 0.33.0 return none with the login; the engine cached the master password's. TODO: remove
+         * the fallback once the minimum server is 0.33.0+.
+         */
+        val sessionEncryptedAccountKey = encryptedAccountKey ?: vaultStore.cachedPasswordEncryptedAccountKey()
+        vaultStore.openSessionWithUnlockKey(derivedKeyBase64, sessionEncryptedAccountKey, persistToKeystore = true)
         vaultStore.encryptionKey
     }
 
@@ -223,11 +235,18 @@ class VaultSync(
      * Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
      */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun run(operation: String, webApiService: WebApiService, encryptionKey: String? = null, sharing: JSONObject? = null): JSONObject {
+    private suspend fun run(
+        operation: String,
+        webApiService: WebApiService,
+        encryptionKey: String? = null,
+        resolveVaultKey: VaultSyncEngine.ResolveVaultKeyInput? = null,
+        sharing: JSONObject? = null,
+    ): JSONObject {
         waitForSyncHoldRelease(operation)
         return runMutex.withLock {
             val result = try {
-                VaultSyncEngine(vaultStore, storageProvider, webApiService).run(operation, encryptionKey = encryptionKey, sharing = sharing)
+                val engine = VaultSyncEngine(vaultStore, storageProvider, webApiService)
+                engine.run(operation, encryptionKey = encryptionKey, resolveVaultKey = resolveVaultKey, sharing = sharing)
             } catch (e: Exception) {
                 throw driverError(e)
             }

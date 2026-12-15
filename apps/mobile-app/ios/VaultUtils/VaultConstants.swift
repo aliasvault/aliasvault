@@ -12,6 +12,7 @@ public struct VaultConstants {
     public static let encryptedDbFileName = "encrypted_db.bin"
     public static let authMethodsKey = "aliasvault_auth_methods"
     public static let autoLockTimeoutKey = "aliasvault_auto_lock_timeout"
+    /// LEGACY: the master password's derivation parameters before the sync engine's unlock method cache held them. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
     public static let unlockKeyDerivationParamsKey = "aliasvault_encryption_key_derivation_params"
     public static let accountKeyChainKey = "aliasvault_account_key_chain"
     public static let usernameKey = "aliasvault_username"

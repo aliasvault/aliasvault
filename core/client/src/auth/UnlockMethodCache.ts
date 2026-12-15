@@ -48,7 +48,7 @@ export class UnlockMethodCache {
       return password ? { encryptedAccountKey: password.encryptedAccountKey, unlockKeyDerivationParams: password.unlockKeyDerivationParams } : null;
     }
 
-    // LEGACY: a device that cached these before the unlock method cache. TODO: remove once every device has refreshed its unlock methods (0.33.0+).
+    // LEGACY: a device that cached these before the unlock method cache and has not refreshed yet. TODO: remove with Rust `legacy_password` (unlock_methods.rs).
     const storage = getPlatform().storage;
     const [encryptedAccountKey, unlockKeyDerivationParams] = await Promise.all([storage.get<string>(StorageKeys.ENCRYPTED_ACCOUNT_KEY), storage.get<UnlockKeyDerivationParams>(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS)]);
     if (!encryptedAccountKey && !unlockKeyDerivationParams) {

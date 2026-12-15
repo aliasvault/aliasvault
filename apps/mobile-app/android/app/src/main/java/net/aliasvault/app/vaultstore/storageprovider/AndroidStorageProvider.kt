@@ -44,13 +44,15 @@ class AndroidStorageProvider(private val context: Context) : StorageProvider {
         return sharedPreferences.getString("metadata", "") ?: ""
     }
 
-    override fun setKeyDerivationParams(keyDerivationParams: String) {
+    // LEGACY: TODO: remove with Rust `legacy_password` (unlock_methods.rs).
+    override fun removeKeyDerivationParams() {
         val sharedPreferences = context.getSharedPreferences("aliasvault", Context.MODE_PRIVATE)
         sharedPreferences.edit {
-            putString("key_derivation_params", keyDerivationParams)
+            remove("key_derivation_params")
         }
     }
 
+    // LEGACY: TODO: remove with Rust `legacy_password` (unlock_methods.rs).
     override fun getKeyDerivationParams(): String {
         val sharedPreferences = context.getSharedPreferences("aliasvault", Context.MODE_PRIVATE)
         return sharedPreferences.getString("key_derivation_params", "") ?: ""

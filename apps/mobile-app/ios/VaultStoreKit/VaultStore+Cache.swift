@@ -45,6 +45,7 @@ extension VaultStore {
         self.userDefaults.removeObject(forKey: VaultConstants.vaultMetadataKey)
         self.userDefaults.removeObject(forKey: VaultConstants.authMethodsKey)
         self.userDefaults.removeObject(forKey: VaultConstants.autoLockTimeoutKey)
+        // LEGACY: TODO: remove with Rust `legacy_password` (unlock_methods.rs).
         self.userDefaults.removeObject(forKey: VaultConstants.unlockKeyDerivationParamsKey)
         self.userDefaults.removeObject(forKey: VaultConstants.accountKeyChainKey)
         self.userDefaults.removeObject(forKey: VaultConstants.usernameKey)
@@ -71,7 +72,6 @@ extension VaultStore {
         self.dbConnection = nil
         self.enabledAuthMethods = []
         self.autoLockTimeout = VaultConstants.defaultAutoLockTimeout
-        self.keyDerivationParams = nil
         clearLastSuccessfulAuth()
     }
 

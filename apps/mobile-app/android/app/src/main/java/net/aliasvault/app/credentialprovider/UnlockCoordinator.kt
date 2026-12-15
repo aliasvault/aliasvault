@@ -181,7 +181,7 @@ class UnlockCoordinator(
                 val unlockKey = data?.getStringExtra(PasswordUnlockActivity.EXTRA_UNLOCK_KEY)
                 if (unlockKey != null) {
                     try {
-                        vaultStore.openSessionWithUnlockKey(unlockKey, persistToKeystore = false)
+                        vaultStore.openSessionWithUnlockKey(unlockKey, vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeystore = false)
                         vaultStore.unlockVault()
                         finishUnlock()
                     } catch (e: Exception) {
