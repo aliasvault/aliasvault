@@ -1,12 +1,10 @@
-import { StorageKeys } from '../constants/StorageKeys';
-import { getPlatform } from '../platform/ClientPlatform';
 import { argon2DeriveKey, createAccountKeyHierarchy, rustCore } from '../rust/RustCore';
 import { bytesToBase64 } from '../utilities/Base64';
 
 import { assertNotWeakerDerivation } from './DerivationSettings';
+import { UnlockMethodCache } from './UnlockMethodCache';
 
 import type { AccountKeyBlobs, AccountKeyHierarchy, SrpEphemeral, SrpSession } from '../rust/RustCoreTypes';
-import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { LegacySrpVerifierUpgrade, LoginResponse } from '@aliasvault/models/webapi';
 
 /**
@@ -210,7 +208,7 @@ export class SrpAuthService {
    * @throws Error with {@link AppErrorCode.UNLOCK_SETTINGS_WEAKENED} when the settings are weaker than the stored ones.
    */
   public static async deriveUnlockKey(password: string, salt: string, encryptionSettings: string): Promise<string> {
-    const stored = await getPlatform().storage.get<UnlockKeyDerivationParams>(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS);
+    const stored = (await UnlockMethodCache.cachedPasswordUnlockMethod())?.unlockKeyDerivationParams;
     if (stored) {
       assertNotWeakerDerivation(encryptionSettings, stored.encryptionSettings);
     }

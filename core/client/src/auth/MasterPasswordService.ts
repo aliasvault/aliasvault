@@ -7,6 +7,7 @@ import { reencryptAccountKey } from '../rust/RustCore';
 import { VaultSyncHoldReason, withVaultSyncHold } from '../sync/VaultSyncHold';
 
 import { SrpAuthService, type SrpClientProof } from './SrpAuthService';
+import { UnlockMethodCache } from './UnlockMethodCache';
 import { VaultKeyService } from './VaultKeyService';
 
 import type { WebApiService } from '../api/WebApiService';
@@ -65,7 +66,7 @@ export class MasterPasswordService {
    * The derivation parameters of the password this device holds, or null before the first online unlock.
    */
   public static async getStoredDerivationParams(): Promise<UnlockKeyDerivationParams | null> {
-    return getPlatform().storage.get<UnlockKeyDerivationParams>(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS);
+    return (await UnlockMethodCache.cachedPasswordUnlockMethod())?.unlockKeyDerivationParams ?? null;
   }
 
   /**
@@ -138,8 +139,8 @@ export class MasterPasswordService {
    * @param newPassword - the new master password
    */
   private static async performChange(webApi: WebApiService, currentPassword: string, newPassword: string): Promise<void> {
-    const storedParams = await MasterPasswordService.getStoredDerivationParams();
-    if (!storedParams || !await getPlatform().storage.get(StorageKeys.ENCRYPTED_ACCOUNT_KEY)) {
+    const passwordMethod = await UnlockMethodCache.cachedPasswordUnlockMethod();
+    if (!passwordMethod?.unlockKeyDerivationParams || !passwordMethod.encryptedAccountKey) {
       throw new Error('Password change requires an unlocked account-key vault');
     }
 
@@ -148,7 +149,7 @@ export class MasterPasswordService {
 
     const current = await MasterPasswordService.answerSrpChallenge(challenge, currentPassword);
     await MasterPasswordService.refreshRaisedSettings(challenge, current.unlockKeyBase64, webApi);
-    const encryptedAccountKey = (await getPlatform().storage.get(StorageKeys.ENCRYPTED_ACCOUNT_KEY)) as string;
+    const encryptedAccountKey = (await UnlockMethodCache.cachedPasswordUnlockMethod())!.encryptedAccountKey!;
     const next = await SrpAuthService.prepareNewPassword(newPassword, current.srpIdentity);
 
     // Re-encrypt the Account Key using the new password's KEK.
@@ -165,8 +166,9 @@ export class MasterPasswordService {
       newEncryptionSettings: next.encryptionSettings,
     }, false);
 
-    // Persist the new Account Key and its derivation parameters.
-    await VaultKeyService.persistNewAccountKey(newEncryptedAccountKey, { salt: next.salt, encryptionType: next.encryptionType, encryptionSettings: next.encryptionSettings }, accountKey);
+    // Cache the new password's encrypted Account Key and derivation parameters; the session keeps the same Account Key.
+    await UnlockMethodCache.storePassword(newEncryptedAccountKey, { salt: next.salt, encryptionType: next.encryptionType, encryptionSettings: next.encryptionSettings });
+    await getPlatform().storage.set(StorageKeys.ACCOUNT_KEY, accountKey);
   }
 
   /**
@@ -238,16 +240,17 @@ export class MasterPasswordService {
       return;
     }
 
+    const { salt, encryptionType, encryptionSettings } = challenge;
     try {
-      await VaultKeyService.refreshKeyChain({ unlockKey: unlockKeyBase64 }, webApi);
+      const serverChain = await VaultKeyService.fetchKeyChain(webApi);
+      await UnlockMethodCache.refresh(webApi, { salt, encryptionType, encryptionSettings });
+      await VaultKeyService.refreshKeyChain({ unlockKey: unlockKeyBase64, encryptedAccountKey: await VaultKeyService.getPasswordEncryptedAccountKey() }, serverChain);
     } catch (error) {
       if (error instanceof Error && extractErrorCode(error.message) === AppErrorCode.UNLOCK_KEY_REJECTED) {
         throw new IncorrectPasswordError();
       }
       throw error;
     }
-    const { salt, encryptionType, encryptionSettings } = challenge;
-    await getPlatform().storage.set(StorageKeys.UNLOCK_KEY_DERIVATION_PARAMS, { salt, encryptionType, encryptionSettings });
   }
 
   /**
@@ -257,7 +260,7 @@ export class MasterPasswordService {
    */
   private static async assertPasswordOpensChain(unlockKeyBase64: string): Promise<void> {
     try {
-      await VaultKeyService.openKeyChain({ unlockKey: unlockKeyBase64 });
+      await VaultKeyService.openKeyChain({ unlockKey: unlockKeyBase64, encryptedAccountKey: await VaultKeyService.getPasswordEncryptedAccountKey() });
     } catch (error) {
       if (error instanceof Error && extractErrorCode(error.message) === AppErrorCode.UNLOCK_KEY_REJECTED) {
         throw new IncorrectPasswordError();
