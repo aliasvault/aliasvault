@@ -85,6 +85,7 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
             PersonalManifestId = personalManifestId,
             ManifestRevisions = manifestRevisions,
             BucketRevisions = bucketRevisions,
+            UnlockMethodsRevision = UnlockMethodHelper.ComputeRevision(await UnlockMethodHelper.GetUnlockMethodsAsync(context, user)),
             ManifestInvitationsRevision = GroupHelper.ComputeInvitationsRevision(openInvitationIds),
             Capabilities = await capabilityService.GetCapabilitiesAsync(user.Id, ClientHeader),
             EmailDomains = EmailDomainHelper.GetEmailDomains(config),

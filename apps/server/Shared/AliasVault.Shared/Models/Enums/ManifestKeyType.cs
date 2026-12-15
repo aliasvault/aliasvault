@@ -81,8 +81,8 @@ public static class ManifestKeyTypes
     /// <summary>
     /// Whether this access path's encrypted VEK is delivered on the manifest itself.
     /// False does not mean the ciphertext is withheld, only that it reaches the client by another route:
-    /// an account-key VEK travels in the unlock envelope served by GET /v2/VaultKey/{type}, because the
-    /// client must already have derived its KEK before any manifest is worth fetching.
+    /// an account-key VEK travels in the key chain served by GET /v2/KeyChain, because the
+    /// client must already have opened its Account Key before any manifest is worth fetching.
     /// </summary>
     /// <param name="type">The ManifestKeyType to check.</param>
     /// <returns>The flag value for that ManifestKeyType.</returns>

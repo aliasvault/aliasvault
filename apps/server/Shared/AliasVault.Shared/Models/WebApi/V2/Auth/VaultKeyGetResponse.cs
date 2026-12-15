@@ -8,7 +8,7 @@
 namespace AliasVault.Shared.Models.WebApi.V2.Auth;
 
 /// <summary>
-/// Response for GET /v2/VaultKey/{keyType}.
+/// LEGACY: response for GET /v2/VaultKey/{keyType}, which clients before 0.33.0 read. TODO: remove with VaultKeyController.
 /// </summary>
 public class VaultKeyGetResponse
 {

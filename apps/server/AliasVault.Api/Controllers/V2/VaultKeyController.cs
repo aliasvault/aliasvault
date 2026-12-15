@@ -18,7 +18,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// Vault key controller. Serves the encrypted Account Key for an authenticated user.
+/// LEGACY: the key chain bundled with the master password's encrypted Account Key and derivation parameters, which
+/// clients before 0.33.0 read. Clients 0.33.0+ read the new GET /v2/KeyChain and GET /v2/UnlockMethod endpoints instead.
 /// </summary>
 /// <param name="dbContextFactory">DbContext factory.</param>
 /// <param name="userManager">UserManager.</param>
@@ -26,15 +27,12 @@ using Microsoft.EntityFrameworkCore;
 public class VaultKeyController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
-    /// Get the encrypted Account Key and KEK derivation parameters for the given unlock method.
+    /// Get the key chain with the encrypted Account Key and KEK derivation parameters of the master password.
     /// </summary>
-    /// <param name="type">The unlock method type, e.g. "password".</param>
+    /// <param name="type">The unlock method type; only "password" is served.</param>
     /// <returns>The vault key envelope DTO.</returns>
-    // Served under two routes while the rename from "vault key" to "unlock method" rolls out:
-    // - v2/UnlockMethod/{type}: the new route, added in 0.32.0. Clients can switch to it once their minimum server version is 0.32.0 or higher.
-    // - v2/VaultKey/{type}: deprecated since 0.32.0. Remove it (and rename this controller) once AppInfo.MinimumClientVersion only allows clients that use the new route.
-    [HttpGet("~/v{version:apiVersion}/VaultKey/{type}")]
-    [HttpGet("~/v{version:apiVersion}/UnlockMethod/{type}")]
+    /// <remarks>Deprecated since 0.33.0. TODO: remove this controller once AppInfo.MinimumClientVersion only allows clients from 0.33.0 on.</remarks>
+    [HttpGet("{type}")]
     public async Task<IActionResult> Get(string type)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -45,7 +43,7 @@ public class VaultKeyController(IAliasServerDbContextFactory dbContextFactory, U
         }
 
         // An unknown unlock method token is a malformed request; a null key is reserved for "no key stored for this method".
-        if (!UnlockMethodTypes.TryParse(type?.ToLowerInvariant(), out var parsedType))
+        if (!UnlockMethodTypes.TryParse(type?.ToLowerInvariant(), out var parsedType) || parsedType != UnlockMethodType.Password)
         {
             return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
         }
@@ -56,27 +54,8 @@ public class VaultKeyController(IAliasServerDbContextFactory dbContextFactory, U
             return Ok(new VaultKeyGetResponse { VaultKey = null });
         }
 
-        // Get the encrypted VEK of the newest key generation and the account keypair.
-        var personalManifestId = await GroupHelper.GetPersonalManifestIdAsync(context, user.PersonalGroupId);
-        var accessKey = personalManifestId is null
-            ? null
-            : await context.VaultManifestAccessKeys
-                .Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.AccountKey && x.VaultManifestId == personalManifestId.Value)
-                .OrderByDescending(x => x.KeyVersion)
-                .Select(x => new { x.EncryptedVek, x.KeyVersion })
-                .FirstOrDefaultAsync();
-        var accountKeypair = await context.UserGrantKeys
-            .Where(x => x.UserId == user.Id && x.IsPrimary)
-            .Select(x => new { x.PublicKey, x.EncryptedPrivateKey })
-            .FirstOrDefaultAsync();
-        var signingKeypair = await context.UserSigningKeys
-            .Where(x => x.UserId == user.Id && x.IsPrimary)
-            .Select(x => new { x.PublicKey, x.EncryptedPrivateKey })
-            .FirstOrDefaultAsync();
-
-        // Get the KEK derivation parameters.
+        var keyChain = await KeyChainHelper.GetKeyChainAsync(context, user);
         var credentials = VaultKeyMetadata.Parse(unlockMethod.Metadata).RequireSrpCredentials();
-
         return Ok(new VaultKeyGetResponse
         {
             VaultKey = new VaultKeyResponse
@@ -84,12 +63,12 @@ public class VaultKeyController(IAliasServerDbContextFactory dbContextFactory, U
                 Type = UnlockMethodTypes.ToToken(unlockMethod.Type),
                 EncryptedAccountKey = unlockMethod.EncryptedAccountKey,
                 Algorithm = VaultKeyAlgorithms.ToToken(unlockMethod.Algorithm),
-                EncryptedVek = accessKey?.EncryptedVek,
-                KeyVersion = accessKey?.KeyVersion ?? 0,
-                AccountPublicKey = accountKeypair?.PublicKey,
-                EncryptedAccountPrivateKey = accountKeypair?.EncryptedPrivateKey,
-                SigningPublicKey = signingKeypair?.PublicKey,
-                EncryptedSigningPrivateKey = signingKeypair?.EncryptedPrivateKey,
+                EncryptedVek = keyChain.EncryptedVek,
+                KeyVersion = keyChain.KeyVersion,
+                AccountPublicKey = keyChain.AccountPublicKey,
+                EncryptedAccountPrivateKey = keyChain.EncryptedAccountPrivateKey,
+                SigningPublicKey = keyChain.SigningPublicKey,
+                EncryptedSigningPrivateKey = keyChain.EncryptedSigningPrivateKey,
                 Salt = credentials.Salt,
                 EncryptionType = credentials.EncryptionType,
                 EncryptionSettings = credentials.EncryptionSettings,

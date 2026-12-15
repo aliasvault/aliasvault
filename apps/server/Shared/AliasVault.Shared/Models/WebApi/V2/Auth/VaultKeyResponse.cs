@@ -8,7 +8,8 @@
 namespace AliasVault.Shared.Models.WebApi.V2.Auth;
 
 /// <summary>
-/// Response for GET /v2/VaultKey/{type}: the encrypted Account Key and KEK derivation parameters for the given unlock method.
+/// LEGACY: response for GET /v2/VaultKey/{type}, which clients before 0.33.0 read: the key chain with the master
+/// password's encrypted Account Key and KEK derivation parameters. TODO: remove with VaultKeyController.
 /// </summary>
 public class VaultKeyResponse
 {
