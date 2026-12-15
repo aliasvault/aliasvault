@@ -11,8 +11,8 @@ use super::pull::{self, PulledVault};
 use super::push::{self, CanonicalizedSet, PushStatus, WriteKind};
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{FailureFields, FullSyncResult, LogLevel, ResolveVaultKeyResult, StatusCheckResult, StatusResponse, SyncOperation, SyncRequest};
-use super::{db, http, keys, migration, rotation, sharing};
+use super::types::{FailureFields, FullSyncResult, LogLevel, ResolveVaultKeyResult, StatusCheckResult, StatusResponse, SyncOperation, SyncRequest, UnlockMethodsResult};
+use super::{db, http, keys, migration, rotation, sharing, unlock_methods};
 use crate::vault_model::id_key;
 
 /// How many times a sync may pull, merge and push again after an outdated push before giving up.
@@ -36,6 +36,8 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::RotateAccountKeys => serde_json::to_value(rotation::rotate_account_keys_operation(&mut ctx).await),
         SyncOperation::TransferEmailClaim => serde_json::to_value(sharing::transfer_email_claim_operation(&mut ctx).await),
         SyncOperation::ApproveMobileLogin => serde_json::to_value(sharing::approve_mobile_login_operation(&mut ctx).await),
+        SyncOperation::RefreshUnlockMethods => serde_json::to_value(refresh_unlock_methods(&mut ctx).await),
+        SyncOperation::StorePasswordUnlockMethod => serde_json::to_value(store_password_unlock_method(&mut ctx).await),
     };
     finish(&ctx, result.unwrap_or(Value::Null))
 }
@@ -143,6 +145,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
     if let Some(domains) = &status.email_domains {
         ctx.request.private_email_domains = domains.private_email_domain_list.clone();
     }
+    unlock_methods::refresh_if_changed(ctx, &status).await?;
     let mut needs_pull = ctx.request.force_pull || server_state_needs_pull(ctx, &status).await?;
     ctx.log(format!("[Sync] Status received (needsPull {}, isDirty {})", needs_pull, ctx.is_dirty)).await;
 
@@ -298,8 +301,7 @@ fn requiring_pull(server: &HashMap<String, i64>, local: &HashMap<String, i64>) -
 
 /// Fail with `PasswordChangedElsewhere` when the server's salt differs from the one this device derived its keys from.
 pub(crate) async fn assert_salt_unchanged(ctx: &Ctx, server_salt: Option<&str>) -> SyncResult<()> {
-    let stored: Option<Value> = state::get(&ctx.host, state::UNLOCK_KEY_DERIVATION_PARAMS).await?;
-    let stored_salt = stored.as_ref().and_then(|params| params.get("salt")).and_then(Value::as_str).map(str::to_string);
+    let stored_salt = unlock_methods::password(&ctx.host).await?.and_then(|password| password.unlock_key_derivation_params).map(|params| params.salt);
     if let (Some(stored), Some(server)) = (stored_salt, server_salt) {
         if !server.is_empty() && server != stored {
             return Err(SyncError::PasswordChangedElsewhere);
@@ -438,10 +440,37 @@ async fn push_local_changes(ctx: &mut Ctx, cache: Option<(u64, CanonicalizedSet)
 /// The login-time key resolution.
 async fn resolve_vault_key(ctx: &mut Ctx) -> ResolveVaultKeyResult {
     match keys::resolve_vault_key(ctx).await {
-        Ok(has_vault_key) => ResolveVaultKeyResult { success: true, has_vault_key, encryption_key: ctx.encryption_key.clone(), ..Default::default() },
+        // LEGACY: a sqlite-blob account has no VEK; its unlock key is the vault key. TODO: remove with `legacy_sqlite_blob.rs`.
+        Ok(vek) => ResolveVaultKeyResult { success: true, has_vault_key: vek.is_some(), encryption_key: vek.or_else(|| ctx.encryption_key.clone()), ..Default::default() },
         Err(error) => {
             ctx.warn(format!("[Keys] Key resolution failed: {}", error)).await;
             ResolveVaultKeyResult { failure: (&error).into(), ..Default::default() }
+        }
+    }
+}
+
+/// Read the account's unlock methods from the server and cache them.
+async fn refresh_unlock_methods(ctx: &mut Ctx) -> UnlockMethodsResult {
+    let refreshed = unlock_methods::refresh(ctx).await;
+    unlock_methods_result(ctx, refreshed).await
+}
+
+/// Cache the master password's new encrypted Account Key and derivation parameters from the request.
+async fn store_password_unlock_method(ctx: &mut Ctx) -> UnlockMethodsResult {
+    let stored = match (ctx.request.encrypted_account_key.clone(), ctx.request.unlock_key_derivation_params.clone()) {
+        (Some(encrypted_account_key), Some(params)) => unlock_methods::store_password(&ctx.host, &encrypted_account_key, params).await,
+        _ => Err(SyncError::Other("storePasswordUnlockMethod needs encryptedAccountKey and unlockKeyDerivationParams".to_string())),
+    };
+    unlock_methods_result(ctx, stored).await
+}
+
+/// The outcome of an operation on the cached unlock methods.
+async fn unlock_methods_result(ctx: &Ctx, outcome: SyncResult<()>) -> UnlockMethodsResult {
+    match outcome {
+        Ok(()) => UnlockMethodsResult { success: true, ..Default::default() },
+        Err(error) => {
+            ctx.warn(format!("[UnlockMethods] Updating the cached unlock methods failed: {}", error)).await;
+            UnlockMethodsResult { failure: (&error).into(), ..Default::default() }
         }
     }
 }
@@ -457,6 +486,7 @@ async fn status_check(ctx: &mut Ctx) -> StatusCheckResult {
             return Ok(StatusCheckResult { failure: FailureFields::logout(reason), server_version: Some(status.server_version), ..Default::default() });
         }
         assert_salt_unchanged(ctx, status.srp_salt.as_deref()).await?;
+        unlock_methods::refresh_if_changed(ctx, &status).await?;
         let has_newer_vault = server_state_needs_pull(ctx, &status).await?;
         let manifest_invitations_revision = status.invitations_revision();
         Ok(StatusCheckResult { success: true, has_newer_vault, has_dirty_changes: ctx.is_dirty, server_version: Some(status.server_version), capabilities: status.capabilities, email_domains: status.email_domains, manifest_invitations_revision, ..Default::default() })

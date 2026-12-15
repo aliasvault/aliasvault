@@ -16,6 +16,7 @@ use super::pull::{self, PulledVault};
 use super::push::{resolve_personal_manifest_id, WriteKind};
 use super::state::{self, Ctx};
 use super::types::{Db, GetResponse};
+use super::unlock_methods;
 use crate::common::encoding::base64_decode;
 use crate::crypto;
 use crate::sqlite_host::SqlStatement;
@@ -106,7 +107,7 @@ pub(crate) async fn start_account_key_migration(ctx: &Ctx, unlock_key: &str, kin
 /// Store the hierarchy the upgrade push just committed: cache the encrypted chain and stage the private keys.
 pub(crate) async fn complete_account_key_migration(ctx: &mut Ctx, migration: &crypto::AccountKeyHierarchy) -> SyncResult<()> {
     let blobs = &migration.account_keys;
-    state::set(&ctx.host, state::ENCRYPTED_ACCOUNT_KEY, &blobs.encrypted_account_key).await?;
+    unlock_methods::store_password_record(&ctx.host, &blobs.encrypted_account_key).await?;
     state::set(&ctx.host, state::ENCRYPTED_VEK, &blobs.encrypted_vek).await?;
     state::set(&ctx.host, state::ACCOUNT_PUBLIC_KEY, &blobs.account_public_key).await?;
     state::set(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY, &blobs.encrypted_account_private_key).await?;
@@ -148,12 +149,14 @@ pub(crate) async fn accept_hierarchy_created_elsewhere(ctx: &mut Ctx) -> SyncRes
     }
     let unlock_key = ctx.encryption_key()?;
     // A failed probe fails the run: assuming "no hierarchy" would send a migration write that creates a second one.
-    let Some(vault_key) = keys::fetch_vault_key(&ctx.host).await?.filter(|vault_key| vault_key.encrypted_vek.is_some()) else {
+    let Some(key_chain) = keys::fetch_key_chain(&ctx.host).await? else {
         ctx.vault_key_probed = true;
         return Ok(true);
     };
     // A sqlite-blob session holds the master password's unlock key, so it opens the password method's encrypted Account Key.
-    let vek = match keys::open_server_chain(ctx, &vault_key, &vault_key.encrypted_account_key, unlock_key.expose_secret()).await {
+    unlock_methods::refresh(ctx).await?;
+    let encrypted_account_key = unlock_methods::password(&ctx.host).await?.and_then(|password| password.encrypted_account_key).ok_or(SyncError::KeyOutOfSync)?;
+    let vek = match keys::open_server_chain(ctx, &key_chain, &encrypted_account_key, unlock_key.expose_secret()).await {
         Ok(vek) => vek,
         Err(SyncError::UnlockKeyRejected) => {
             ctx.warn("[Keys] The session key does not open the key hierarchy the server holds; a re-login is needed.").await;
@@ -166,7 +169,7 @@ pub(crate) async fn accept_hierarchy_created_elsewhere(ctx: &mut Ctx) -> SyncRes
     let plaintext = stored_vault_plaintext(ctx, &unlock_key).await?;
     ctx.vault_key_probed = true;
     // The chain is cached before the vault is stored under the VEK: hosts hold the unlock key and derive the vault key from it.
-    keys::cache_vault_key_blobs(&ctx.host, &vault_key).await?;
+    keys::cache_key_chain(&ctx.host, &key_chain).await?;
     if let Some(plaintext) = plaintext {
         state::store_vault_with_key(&ctx.host, &state::encrypt_vault_blob(&plaintext, vek.expose_secret())?, false, None, None, Some(vek.clone())).await?;
     }

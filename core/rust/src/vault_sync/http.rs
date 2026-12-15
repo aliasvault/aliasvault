@@ -8,6 +8,76 @@ use super::frame::{self, FrameBody};
 use super::session::Host;
 use super::types::{Command, HttpMethod, HttpResponse, LogLevel, StatusResponse};
 
+/*
+ * The v2 API endpoints that the Rust sync engine requests via the host app.
+ */
+
+/// `GET v2/Status`.
+pub(crate) const STATUS_ENDPOINT: &str = "Status";
+
+/// `GET`/`POST v2/Vault`.
+pub(crate) const VAULT_ENDPOINT: &str = "Vault";
+
+/// `POST v2/Vault/blobs`: upload blobs.
+pub(crate) const BLOBS_ENDPOINT: &str = "Vault/blobs";
+
+/// `POST v2/Vault/blobs/missing`: the blob hashes the server lacks.
+pub(crate) const BLOBS_MISSING_ENDPOINT: &str = "Vault/blobs/missing";
+
+/// `POST v2/Vault/blobs/download`.
+pub(crate) const BLOBS_DOWNLOAD_ENDPOINT: &str = "Vault/blobs/download";
+
+/// `GET v2/Vault/blob-keys/{manifestId}`.
+pub(crate) fn blob_keys_endpoint(manifest_id: &str) -> String {
+    format!("Vault/blob-keys/{}", manifest_id)
+}
+
+/// `POST v2/Vault/email-claims/transfer`.
+pub(crate) const EMAIL_CLAIM_TRANSFER_ENDPOINT: &str = "Vault/email-claims/transfer";
+
+/// `GET v2/KeyChain`: the account-wide keys encrypted with the Account Key.
+pub(crate) const KEY_CHAIN_ENDPOINT: &str = "KeyChain";
+
+/// LEGACY: `GET v2/VaultKey/Password`, the key chain bundled with the master password's encrypted Account Key and
+/// derivation parameters, as a server before 0.33.0 serves it. TODO: remove with `legacy_server.rs`.
+pub(crate) const VAULT_KEY_PASSWORD_ENDPOINT: &str = "VaultKey/Password";
+
+/// `GET v2/UnlockMethod`: every unlock method of the account.
+pub(crate) const UNLOCK_METHODS_ENDPOINT: &str = "UnlockMethod";
+
+/// `POST v2/KeyRotation`.
+pub(crate) const KEY_ROTATION_ENDPOINT: &str = "KeyRotation";
+
+/// `GET v2/Groups`: the groups, manifests and invitations of the account.
+pub(crate) const GROUPS_ENDPOINT: &str = "Groups";
+
+/// `GET`/`POST v2/Groups/certifications`.
+pub(crate) const CERTIFICATIONS_ENDPOINT: &str = "Groups/certifications";
+
+/// `POST v2/Groups/manifests`: create a shared manifest.
+pub(crate) const SHARED_MANIFESTS_ENDPOINT: &str = "Groups/manifests";
+
+/// `POST v2/Groups/lookup`: find an account by its fingerprint.
+pub(crate) const ACCOUNT_LOOKUP_ENDPOINT: &str = "Groups/lookup";
+
+/// `POST v2/Groups/{groupId}/manifests/{manifestId}`: update a shared manifest.
+pub(crate) fn shared_manifest_endpoint(group_id: &str, manifest_id: &str) -> String {
+    format!("Groups/{}/manifests/{}", group_id, manifest_id)
+}
+
+/// `POST v2/Groups/{groupId}/manifests/{manifestId}/access`: grant an account access to a shared manifest.
+pub(crate) fn shared_manifest_access_endpoint(group_id: &str, manifest_id: &str) -> String {
+    format!("Groups/{}/manifests/{}/access", group_id, manifest_id)
+}
+
+/// `POST v2/Groups/invitations/{invitationId}/accept`.
+pub(crate) fn accept_invitation_endpoint(invitation_id: &str) -> String {
+    format!("Groups/invitations/{}/accept", invitation_id)
+}
+
+/// `POST v2/Auth/mobile-login/submit`: answer a Login with Mobile request.
+pub(crate) const MOBILE_LOGIN_SUBMIT_ENDPOINT: &str = "Auth/mobile-login/submit";
+
 /// A request body.
 enum Body {
     None,
@@ -106,14 +176,6 @@ pub(crate) async fn post_frame<B: FrameBody + Serialize, T: DeserializeOwned>(ho
     parse(&send_json(host, HttpMethod::Post, path, Body::Frame(frame::encode(body)?), true).await?)
 }
 
-/// `GET`/`POST v2/Vault`.
-pub(crate) const VAULT_ENDPOINT: &str = "Vault";
-
-/// `GET v2/VaultKey/Password`: the account's key chain encrypted under the password.
-// LEGACY: servers before 0.32.0 serve the key chain at this URL only. TODO: switch to "UnlockMethod/Password" once the
-// minimum API version is 0.32.0+.
-pub(crate) const VAULT_KEY_PASSWORD_ENDPOINT: &str = "VaultKey/Password";
-
 /// Max ciphertext bytes in one blob transfer request or response body.
 pub(crate) const BLOB_TRANSFER_BATCH_MAX_BYTES: usize = 4 * 1024 * 1024;
 
@@ -156,7 +218,7 @@ pub(crate) const SERVER_UNREACHABLE_VERSION: &str = "0.0.0";
 
 /// `GET v2/Status`; a transport failure or a 5xx reads as server version [`SERVER_UNREACHABLE_VERSION`].
 pub(crate) async fn get_status(host: &Host) -> SyncResult<StatusResponse> {
-    match with_outdated_server_guard(get::<StatusResponse>(host, "Status", false).await) {
+    match with_outdated_server_guard(get::<StatusResponse>(host, STATUS_ENDPOINT, false).await) {
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { status: 500..=599, .. })) => {
             host.log(LogLevel::Warn, format!("[Sync] Status call failed, treating the server as unreachable: {}", error)).await;
             Ok(StatusResponse { client_version_supported: true, server_version: SERVER_UNREACHABLE_VERSION.to_string(), ..Default::default() })

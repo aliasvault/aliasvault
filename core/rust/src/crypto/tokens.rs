@@ -3,6 +3,9 @@
 /// AES-256-GCM: the algorithm every Account Key and personal VEK is encrypted with (VaultKeyAlgorithm).
 pub const ALGORITHM_AES256_GCM: &str = "aes256-gcm";
 
+/// The algorithms of an encrypted Account Key this build can open.
+pub const SUPPORTED_ACCOUNT_KEY_ALGORITHMS: &[&str] = &[ALGORITHM_AES256_GCM];
+
 /// RSA-OAEP with SHA-256: grants and delivery keys.
 pub const ALGORITHM_RSA_OAEP_SHA256: &str = "rsa-oaep-sha256";
 

@@ -7,43 +7,42 @@ use zeroize::Zeroizing;
 
 use super::errors::{SyncError, SyncResult};
 use super::http;
-use super::legacy;
+use super::legacy_sqlite_blob;
+use super::legacy_server;
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{ManifestDto, SharedManifestDto, VaultKeyGetResponse, VaultKeyResponse, ALGORITHM_AES256_GCM, ALGORITHM_RSA_OAEP_SHA256};
+use super::types::{KeyChainResponse, ManifestDto, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256};
+use super::unlock_methods;
 use crate::common::error::{VaultError, VaultResult};
 use crate::common::secret::from_zeroizing;
 use crate::crypto;
 
 /// Whether this device has the account's key chain cached.
 pub(crate) async fn has_cached_key_chain(host: &Host) -> SyncResult<bool> {
-    Ok(state::get::<String>(host, state::ENCRYPTED_ACCOUNT_KEY).await?.is_some())
+    Ok(state::get::<String>(host, state::ENCRYPTED_VEK).await?.is_some())
 }
 
-/// `GET v2/VaultKey/Password`: the account's vault key, `None` when the server holds none.
-pub(super) async fn fetch_vault_key(host: &Host) -> SyncResult<Option<VaultKeyResponse>> {
-    match http::get::<VaultKeyGetResponse>(host, http::VAULT_KEY_PASSWORD_ENDPOINT, false).await {
-        Ok(response) => Ok(response.vault_key),
-        Err(SyncError::Http { status: 404, .. }) => Ok(None),
-        Err(error) => Err(error),
-    }
+/// `GET v2/KeyChain`: the account's key chain, `None` for a legacy account without one.
+pub(super) async fn fetch_key_chain(host: &Host) -> SyncResult<Option<KeyChainResponse>> {
+    let key_chain = match http::get::<KeyChainResponse>(host, http::KEY_CHAIN_ENDPOINT, false).await {
+        Ok(key_chain) => Some(key_chain),
+        // LEGACY: a server before 0.33.0 has no `KeyChain`. TODO: remove with `legacy_server.rs`.
+        Err(SyncError::Http { status: 404, .. }) => legacy_server::fetch_key_chain(host).await?,
+        Err(error) => return Err(error),
+    };
+    Ok(key_chain.filter(|key_chain| key_chain.encrypted_vek.is_some()))
 }
 
-/// Refuse an Account Key encrypted with an algorithm this build cannot open.
-fn ensure_known_unlock_algorithm(vault_key: &VaultKeyResponse) -> SyncResult<()> {
-    if vault_key.algorithm == ALGORITHM_AES256_GCM {
-        return Ok(());
-    }
-    Err(SyncError::VaultVersionIncompatible(format!("the Account Key is encrypted with '{}', which this app cannot open; update the app", vault_key.algorithm)))
-}
-
-/// The state keys the key chain is cached under, paired by position with the server fields in `cache_vault_key_blobs`.
-const CHAIN_STATE: [&str; 6] = [state::ENCRYPTED_ACCOUNT_KEY, state::ENCRYPTED_VEK, state::ACCOUNT_PUBLIC_KEY, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY, state::SIGNING_PUBLIC_KEY, state::ENCRYPTED_SIGNING_PRIVATE_KEY];
-
-/// Cache a server vault-key response's encrypted blobs; a half the server does not hold is removed.
-pub(super) async fn cache_vault_key_blobs(host: &Host, vault_key: &VaultKeyResponse) -> SyncResult<()> {
-    let values = [Some(&vault_key.encrypted_account_key), vault_key.encrypted_vek.as_ref(), vault_key.account_public_key.as_ref(), vault_key.encrypted_account_private_key.as_ref(), vault_key.signing_public_key.as_ref(), vault_key.encrypted_signing_private_key.as_ref()];
-    for (key, value) in CHAIN_STATE.iter().zip(values) {
+/// Cache the server's key chain; a key the server does not hold is removed.
+pub(super) async fn cache_key_chain(host: &Host, key_chain: &KeyChainResponse) -> SyncResult<()> {
+    let fields = [
+        (state::ENCRYPTED_VEK, &key_chain.encrypted_vek),
+        (state::ACCOUNT_PUBLIC_KEY, &key_chain.account_public_key),
+        (state::ENCRYPTED_ACCOUNT_PRIVATE_KEY, &key_chain.encrypted_account_private_key),
+        (state::SIGNING_PUBLIC_KEY, &key_chain.signing_public_key),
+        (state::ENCRYPTED_SIGNING_PRIVATE_KEY, &key_chain.encrypted_signing_private_key),
+    ];
+    for (key, value) in fields {
         match value {
             Some(value) => state::set(host, key, value).await?,
             None => state::remove(host, key).await?,
@@ -54,13 +53,30 @@ pub(super) async fn cache_vault_key_blobs(host: &Host, vault_key: &VaultKeyRespo
 
 /// Clear the cached key chain.
 async fn clear_cached_chain(host: &Host) -> SyncResult<()> {
-    for key in CHAIN_STATE {
-        state::remove(host, key).await?;
-    }
-    Ok(())
+    cache_key_chain(host, &KeyChainResponse::default()).await
 }
 
-/// Open a key chain with the unlock key, keep the Account Key and account private key on the session, and return the VEK.
+/// Open a key chain the server served with `unlock_key` and its unlock method's `encrypted_account_key`. An unknown algorithm asks 
+/// for an app update instead of failing as a wrong password, and the served account public key must belong to the private key the chain opened.
+pub(super) async fn open_server_chain(ctx: &mut Ctx, key_chain: &KeyChainResponse, encrypted_account_key: &str, unlock_key: &str) -> SyncResult<SecretString> {
+    unlock_methods::ensure_known_algorithm(&ctx.host, encrypted_account_key).await?;
+    let vek = open_chain(ctx, encrypted_account_key, key_chain.encrypted_vek.as_deref().unwrap_or_default(), key_chain.encrypted_account_private_key.as_deref(), unlock_key).await?;
+    if let (Some(public_key), Some(private_key)) = (&key_chain.account_public_key, &ctx.account_private_key) {
+        ensure_own_key_pair(public_key, private_key.expose_secret())?;
+        ctx.account_public_key = Some(public_key.clone());
+    }
+    Ok(vek)
+}
+
+/// Open the key chain cached on this device with `unlock_key` and its unlock method's `encrypted_account_key`; `None`
+/// when this device holds none.
+async fn open_cached_chain(ctx: &mut Ctx, encrypted_account_key: &str, unlock_key: &str) -> SyncResult<Option<SecretString>> {
+    let Some(encrypted_vek) = state::get::<String>(&ctx.host, state::ENCRYPTED_VEK).await? else { return Ok(None) };
+    let encrypted_private_key = state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY).await?;
+    open_chain(ctx, encrypted_account_key, &encrypted_vek, encrypted_private_key.as_deref(), unlock_key).await.map(Some)
+}
+
+/// Open a key chain from its encrypted parts.
 async fn open_chain(ctx: &mut Ctx, encrypted_account_key: &str, encrypted_vek: &str, encrypted_private_key: Option<&str>, unlock_key: &str) -> SyncResult<SecretString> {
     let mut opened = crypto::open_key_chain_with_unlock_key(unlock_key, encrypted_account_key, encrypted_vek, None)?;
     let account_key = from_zeroizing(std::mem::take(&mut opened.account_key));
@@ -68,21 +84,10 @@ async fn open_chain(ctx: &mut Ctx, encrypted_account_key: &str, encrypted_vek: &
     if let Some(encrypted) = encrypted_private_key.filter(|e| !e.is_empty()) {
         match crypto::open_account_private_key(encrypted, account_key.expose_secret()) {
             Ok(private_key) => ctx.account_private_key = Some(SecretString::from(private_key.as_str())),
-            Err(error) => ctx.warn(format!("[Keys] The cached account private key did not open; shared grants stay closed. {}", error)).await,
+            Err(error) => ctx.warn(format!("[Keys] The account private key did not open; shared grants stay closed. {}", error)).await,
         }
     }
     Ok(from_zeroizing(std::mem::take(&mut opened.vault_encryption_key)))
-}
-
-/// Open the chain of a server vault-key response with `unlock_key` and its unlock method's `encrypted_account_key`.
-pub(super) async fn open_server_chain(ctx: &mut Ctx, vault_key: &VaultKeyResponse, encrypted_account_key: &str, unlock_key: &str) -> SyncResult<SecretString> {
-    ensure_known_unlock_algorithm(vault_key)?;
-    let vek = open_chain(ctx, encrypted_account_key, vault_key.encrypted_vek.as_deref().unwrap_or_default(), vault_key.encrypted_account_private_key.as_deref(), unlock_key).await?;
-    if let (Some(public_key), Some(private_key)) = (&vault_key.account_public_key, &ctx.account_private_key) {
-        ensure_own_key_pair(public_key, private_key.expose_secret())?;
-        ctx.account_public_key = Some(public_key.clone());
-    }
-    Ok(vek)
 }
 
 /// Refuse a served account public key that is not the public half of the private key this session holds.
@@ -106,42 +111,43 @@ pub(crate) async fn own_account_public_key(ctx: &Ctx) -> SyncResult<Option<Strin
 }
 
 /// Open the account's key chain at login with the unlock key and its unlock method's encrypted Account Key, cache the
-/// chain, and make the VEK the session key; returns whether the account has a chain.
-pub(crate) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<bool> {
+/// chain and the unlock methods, and return the VEK; `None` (LEGACY) for a sqlite-blob account.
+pub(crate) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<Option<SecretString>> {
     let unlock_key = ctx.encryption_key()?;
     let encrypted_account_key = ctx.request.encrypted_account_key.clone();
     ctx.vault_key_probed = true;
-    match http::get::<VaultKeyGetResponse>(&ctx.host, http::VAULT_KEY_PASSWORD_ENDPOINT, false).await {
-        Ok(VaultKeyGetResponse { vault_key: Some(vault_key) }) if vault_key.encrypted_vek.is_some() => {
-            // LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so use the master password's from the
-            // chain response. TODO: remove the fallback once the minimum server is 0.33.0+.
-            let encrypted_account_key = encrypted_account_key.unwrap_or_else(|| vault_key.encrypted_account_key.clone());
-            let vek = open_server_chain(ctx, &vault_key, &encrypted_account_key, unlock_key.expose_secret()).await?;
-            ctx.set_encryption_key(vek);
-            cache_vault_key_blobs(&ctx.host, &vault_key).await?;
-            ctx.log("[Keys] Opened the account's key chain; the session key is the VEK.").await;
-            Ok(true)
+    match fetch_key_chain(&ctx.host).await {
+        Ok(Some(key_chain)) => {
+            unlock_methods::refresh(ctx).await?;
+            // LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so use the master password's
+            // just cached. TODO: remove with `legacy_server.rs`.
+            let encrypted_account_key = match encrypted_account_key {
+                Some(encrypted_account_key) => encrypted_account_key,
+                None => unlock_methods::password(&ctx.host).await?.and_then(|password| password.encrypted_account_key).ok_or(SyncError::KeyOutOfSync)?,
+            };
+            let vek = open_server_chain(ctx, &key_chain, &encrypted_account_key, unlock_key.expose_secret()).await?;
+            cache_key_chain(&ctx.host, &key_chain).await?;
+            ctx.log("[Keys] Opened the account's key chain.").await;
+            Ok(Some(vek))
         }
-        Ok(_) => {
+        Ok(None) => {
             // LEGACY: a sqlite-blob account has no key chain, so the unlock key stays the vault key. TODO: remove once
             // every account has upgraded.
             clear_cached_chain(&ctx.host).await?;
+            unlock_methods::refresh(ctx).await?;
             ctx.log("[Keys] The account has no key chain yet (legacy vault); the unlock key is the vault key.").await;
-            Ok(false)
+            Ok(None)
         }
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { .. })) => {
             ctx.warn(format!("[Keys] Could not fetch the key chain, opening the cached one: {}", error)).await;
             // LEGACY: a server before 0.33.0 sends no encrypted Account Key with the login, so use the master password's cached
-            // one. TODO: remove the fallback once the minimum server is 0.33.0+.
+            // one. TODO: remove with `legacy_server.rs`.
             let encrypted_account_key = match encrypted_account_key {
                 Some(encrypted_account_key) => Some(encrypted_account_key),
-                None => state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_KEY).await?,
+                None => unlock_methods::password(&ctx.host).await?.and_then(|password| password.encrypted_account_key),
             };
-            let (Some(encrypted_account_key), Some(encrypted_vek)) = (encrypted_account_key, state::get::<String>(&ctx.host, state::ENCRYPTED_VEK).await?) else { return Ok(false) };
-            let encrypted_private_key = state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY).await?;
-            let vek = open_chain(ctx, &encrypted_account_key, &encrypted_vek, encrypted_private_key.as_deref(), unlock_key.expose_secret()).await?;
-            ctx.set_encryption_key(vek);
-            Ok(true)
+            let Some(encrypted_account_key) = encrypted_account_key else { return Ok(None) };
+            open_cached_chain(ctx, &encrypted_account_key, unlock_key.expose_secret()).await
         }
         Err(error) => Err(error),
     }
@@ -154,7 +160,7 @@ pub(crate) async fn ensure_key_chain_accepted(ctx: &mut Ctx) -> SyncResult<bool>
     }
     // LEGACY: only an account upgraded on another device since this one logged in has no chain cached here.
     // This can be removed once all accounts are on 0.31.0+ manifest-v1 storage.
-    if !legacy::accept_hierarchy_created_elsewhere(ctx).await? {
+    if !legacy_sqlite_blob::accept_hierarchy_created_elsewhere(ctx).await? {
         return Err(SyncError::KeyOutOfSync);
     }
     has_cached_key_chain(&ctx.host).await

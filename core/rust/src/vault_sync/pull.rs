@@ -9,12 +9,10 @@ use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetResponse, ManifestDto, SharedManifestDto, StoredBlobRef};
 use super::blob_keys::{self, EncryptedBlob};
-use super::{db, http, keys, legacy};
+use super::{db, http, keys, legacy_sqlite_blob};
 use crate::crypto;
 use crate::vault_codec::{self, CanonicalizeInput, CodecTableData, DataBucket, Manifest, ManifestSpec, MaterializeInput, UnpackedPayload};
 use crate::vault_model::SYNCABLE_TABLE_NAMES;
-
-const BLOBS_DOWNLOAD_ENDPOINT: &str = "Vault/blobs/download";
 
 /// One manifest of a pull, opened.
 pub(crate) struct ResolvedManifest {
@@ -75,7 +73,7 @@ pub(crate) enum Snapshot {
 pub(crate) async fn fetch_snapshot(ctx: &Ctx) -> SyncResult<Snapshot> {
     let snapshot: GetResponse = http::with_outdated_server_guard(http::get_frame(&ctx.host, http::VAULT_ENDPOINT).await)?;
     match snapshot.storage_format.as_deref() {
-        None | Some(legacy::STORAGE_FORMAT_SQLITE_BLOB) => Ok(Snapshot::LegacySqliteBlob(snapshot)),
+        None | Some(legacy_sqlite_blob::STORAGE_FORMAT_SQLITE_BLOB) => Ok(Snapshot::LegacySqliteBlob(snapshot)),
         Some(STORAGE_FORMAT_MANIFEST) => Ok(Snapshot::Manifest(snapshot)),
         Some(format) => Err(SyncError::VaultVersionIncompatible(format!("vault has storage format {}, this app reads up to {}; update the app", format, STORAGE_FORMAT_MANIFEST))),
     }
@@ -128,7 +126,7 @@ pub(crate) async fn pull(ctx: &mut Ctx) -> SyncResult<PulledVault> {
     ctx.log("[Pull] Fetching vault snapshot (GET /v2/Vault)...").await;
     let snapshot = match fetch_snapshot(ctx).await? {
         // LEGACY: a sqlite-blob account's vault is opened as one blob. TODO: remove once every account has upgraded to manifest-v1.
-        Snapshot::LegacySqliteBlob(snapshot) => return legacy::open_legacy_snapshot(ctx, &snapshot).await,
+        Snapshot::LegacySqliteBlob(snapshot) => return legacy_sqlite_blob::open_legacy_snapshot(ctx, &snapshot).await,
         Snapshot::Manifest(snapshot) => snapshot,
     };
 
@@ -319,7 +317,7 @@ async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> 
     let batch_count = batches.len();
     for (index, (manifest_id, chunk)) in batches.into_iter().enumerate() {
         let request = BlobHashesRequest { manifest_id, hashes: chunk.iter().map(|r| r.hash.clone()).collect() };
-        let blobs = http::post_for_frame::<_, BlobDownloadResponse>(&ctx.host, BLOBS_DOWNLOAD_ENDPOINT, &request).await?.blobs;
+        let blobs = http::post_for_frame::<_, BlobDownloadResponse>(&ctx.host, http::BLOBS_DOWNLOAD_ENDPOINT, &request).await?.blobs;
         let bytes: usize = blobs.iter().map(|b| b.ciphertext.size).sum();
         ctx.log(format!("[Pull] Downloaded blob batch {}/{}: requested {}, received {} ({} bytes).", index + 1, batch_count, chunk.len(), blobs.len(), bytes)).await;
         for dto in blobs {

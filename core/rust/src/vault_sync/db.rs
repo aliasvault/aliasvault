@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use serde_json::{json, Map, Value};
 
 use super::errors::{SyncError, SyncResult};
-use super::legacy;
+use super::legacy_sqlite_blob;
 use super::session::Host;
 use super::types::{Ack, Command, Db, DbRows, LogLevel};
 use crate::common::encoding::uuid_from_bytes;
@@ -135,8 +135,8 @@ pub(crate) async fn schema_state(host: &Host, current_migration_id: &str) -> Syn
     if local.is_empty() {
         return Err(SyncError::Other("No migrations found in the database.".to_string()));
     }
-    // LEGACY: a pre-2.0.0 stamp still walks the frozen sqlite-blob chain. TODO: remove with `legacy.rs`.
-    if legacy::stamp_predates_manifest_schema(&local)? {
+    // LEGACY: a pre-2.0.0 stamp still walks the frozen sqlite-blob chain. TODO: remove with `legacy_sqlite_blob.rs`.
+    if legacy_sqlite_blob::stamp_predates_manifest_schema(&local)? {
         return Ok(SchemaState::LegacyChain);
     }
     Ok(if !current_migration_id.is_empty() && local.as_str() < current_migration_id { SchemaState::Stale } else { SchemaState::Current })

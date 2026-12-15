@@ -13,13 +13,10 @@ use super::state::{self, Ctx};
 use super::types::{BlobDto, BlobHashesRequest, BlobRef, BlobUploadRequest, BucketRevision, BucketWrite, Db, ManifestRevision, ManifestWrite, MissingBlobsResponse, VaultWriteMigration, VaultWriteRequest, VaultWriteResponse, VaultWriteStatus, ALGORITHM_RSA_OAEP_SHA256};
 use super::blob_keys::{self, EncryptedBlob};
 use super::write_set::{self, ManifestRecord, SkipReason};
-use super::{db, http, keys, legacy};
+use super::{db, http, keys, legacy_sqlite_blob};
 use secrecy::{ExposeSecret, SecretString};
 use crate::crypto;
 use crate::vault_codec::{self, BlobEntry, CanonicalizeInput, CanonicalizedVault, DataBucket, Manifest, ManifestSpec};
-
-const BLOBS_ENDPOINT: &str = "Vault/blobs";
-const BLOBS_MISSING_ENDPOINT: &str = "Vault/blobs/missing";
 
 /// The mutation scope that requires a full manifest push.
 const MANIFEST_SCOPE: &str = "Main";
@@ -396,7 +393,7 @@ async fn write_manifests_and_buckets(ctx: &mut Ctx, cached: Option<Canonicalized
     }
 
     // LEGACY: the one-time account upgrade creates the key hierarchy and writes the whole vault under its VEK.
-    let migration = legacy::start_account_key_migration(ctx, vek.expose_secret(), kind).await?;
+    let migration = legacy_sqlite_blob::start_account_key_migration(ctx, vek.expose_secret(), kind).await?;
     let content_key = migration.as_ref().map(|m| SecretString::from(m.vault_encryption_key.as_str())).unwrap_or_else(|| vek.clone());
 
     let set = match cached {
@@ -444,7 +441,7 @@ async fn write_manifests_and_buckets(ctx: &mut Ctx, cached: Option<Canonicalized
     commit_push_baselines(ctx, baselines, &response.manifest_revisions, &response.bucket_revisions, written).await?;
     commit_blob_baselines(ctx, &blobs, &uploaded).await?;
     if let Some(migration) = &migration {
-        legacy::complete_account_key_migration(ctx, migration).await?;
+        legacy_sqlite_blob::complete_account_key_migration(ctx, migration).await?;
         ctx.log("[Push] Account-key migration complete: hierarchy created server-side, blob chain cached locally.").await;
     }
     Ok((PushStatus::Ok, migration.map(|_| content_key)))
@@ -593,7 +590,7 @@ async fn missing_on_server(ctx: &Ctx, blobs: &UploadBlobs, hashes: &[String]) ->
     for (manifest_id, hashes) in blobs.by_manifest(hashes) {
         for chunk in hashes.chunks(http::BLOB_HASH_REQUEST_MAX_COUNT) {
             let request = BlobHashesRequest { manifest_id: manifest_id.clone(), hashes: chunk.to_vec() };
-            missing.extend(http::post::<_, MissingBlobsResponse>(&ctx.host, BLOBS_MISSING_ENDPOINT, &request, false).await?.missing);
+            missing.extend(http::post::<_, MissingBlobsResponse>(&ctx.host, http::BLOBS_MISSING_ENDPOINT, &request, false).await?.missing);
         }
     }
     Ok(missing)
@@ -666,7 +663,7 @@ async fn upload_blobs(ctx: &Ctx, blobs: &UploadBlobs, hashes: &[String], overwri
         for batch in http::batch_by_transfer_cost(dtos, |dto| dto.ciphertext.size) {
             let bytes: usize = batch.iter().map(|dto| dto.ciphertext.size).sum();
             ctx.log(format!("[Push] Uploading blob batch: {} blobs, {}.", batch.len(), format_kb(bytes))).await;
-            http::post_frame::<_, IgnoredAny>(&ctx.host, BLOBS_ENDPOINT, &mut BlobUploadRequest { manifest_id: manifest_id.clone(), blobs: batch, overwrite }).await?;
+            http::post_frame::<_, IgnoredAny>(&ctx.host, http::BLOBS_ENDPOINT, &mut BlobUploadRequest { manifest_id: manifest_id.clone(), blobs: batch, overwrite }).await?;
         }
     }
     Ok(encrypted_blobs)

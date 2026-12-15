@@ -43,6 +43,12 @@ pub enum SyncOperation {
     TransferEmailClaim,
     /// Approve a Login with Mobile request with the Account Key encrypted for the requesting client, signed with this account's own key.
     ApproveMobileLogin,
+    /// Read the account's unlock methods from the server and cache them for an offline unlock.
+    RefreshUnlockMethods,
+    /// Cache the master password's new encrypted Account Key and derivation parameters, which the host just stored on the
+    /// server. Cached right away rather than refreshed: the sync checks the cached salt against the server's before it
+    /// refreshes, so a failed refresh would log the user out as "password changed elsewhere".
+    StorePasswordUnlockMethod,
 }
 
 /// What a key rotation needs from the host: the proof of the current password and the new unlock method.
@@ -132,6 +138,10 @@ pub struct SyncRequest {
     /// What a key rotation works with; absent for every other operation.
     #[serde(default)]
     pub key_rotation: Option<KeyRotationParams>,
+    /// The master password's derivation parameters for `storePasswordUnlockMethod`, and the login's for
+    /// `resolveVaultKey`/`refreshUnlockMethods`, which (LEGACY) a server before 0.33.0 does not list.
+    #[serde(default)]
+    pub unlock_key_derivation_params: Option<UnlockKeyDerivationParams>,
 }
 
 /// How a failed operation reports itself: a coded error the host translates, or a forced logout.
@@ -249,6 +259,15 @@ pub struct ResolveVaultKeyResult {
     pub has_vault_key: bool,
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub encryption_key: Option<SecretString>,
+    #[serde(flatten)]
+    pub failure: FailureFields,
+}
+
+/// Outcome of an operation on the cached unlock methods.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnlockMethodsResult {
+    pub success: bool,
     #[serde(flatten)]
     pub failure: FailureFields,
 }
@@ -512,6 +531,9 @@ pub struct StatusResponse {
     /// TODO: remove once the minimum server is 0.33.0+.
     #[serde(default)]
     pub pending_sharing_invitations: Option<i64>,
+    /// The revision of the account's unlock methods; absent on a server before 0.33.0.
+    #[serde(default)]
+    pub unlock_methods_revision: Option<String>,
 }
 
 impl StatusResponse {
@@ -797,33 +819,77 @@ impl FrameBody for BlobDownloadResponse {
     }
 }
 
-/// `GET v2/VaultKey/Password`.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VaultKeyGetResponse {
-    #[serde(default)]
-    pub vault_key: Option<VaultKeyResponse>,
-}
-
+/// `GET v2/KeyChain`: the account-wide keys encrypted with the Account Key; `encrypted_vek` is `None` for a legacy account.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct VaultKeyResponse {
-    #[serde(default)]
-    pub encrypted_account_key: String,
-    #[serde(default)]
-    pub algorithm: String,
-    #[serde(default)]
-    pub encrypted_account_private_key: Option<String>,
-    #[serde(default)]
-    pub account_public_key: Option<String>,
-    #[serde(default)]
-    pub signing_public_key: Option<String>,
-    #[serde(default)]
-    pub encrypted_signing_private_key: Option<String>,
+pub struct KeyChainResponse {
     #[serde(default)]
     pub encrypted_vek: Option<String>,
     #[serde(default)]
     pub key_version: i64,
+    #[serde(default)]
+    pub account_public_key: Option<String>,
+    #[serde(default)]
+    pub encrypted_account_private_key: Option<String>,
+    #[serde(default)]
+    pub signing_public_key: Option<String>,
+    #[serde(default)]
+    pub encrypted_signing_private_key: Option<String>,
+}
+
+/// `GET v2/UnlockMethod`: every unlock method of the account. Cached as state `unlockMethods`, which hosts read as-is.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnlockMethods {
+    /// The server's revision of `methods`; `None` for a cache this device changed itself, which the next status check replaces.
+    #[serde(default)]
+    pub revision: Option<String>,
+    #[serde(default)]
+    pub passkeys_available: bool,
+    /// The WebAuthn relying party id passkeys are bound to.
+    #[serde(default)]
+    pub relying_party_id: Option<String>,
+    /// The master password first, then the other methods.
+    #[serde(default)]
+    pub methods: Vec<UnlockMethod>,
+}
+
+/// One unlock method with the Account Key encrypted for it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnlockMethod {
+    /// `None` for the master password of a legacy account without an Account Key.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// The `UnlockMethodType` token: `password` or `passkey`.
+    #[serde(rename = "type")]
+    pub method_type: String,
+    #[serde(default)]
+    pub name: String,
+    /// `None` for the master password of a legacy account: its unlock key is the vault key.
+    #[serde(default)]
+    pub encrypted_account_key: Option<String>,
+    #[serde(default)]
+    pub encrypted_account_key_algorithm: Option<String>,
+    #[serde(default)]
+    pub account_key_version: i64,
+    /// What the master password's unlock key is derived with; `None` for other methods.
+    #[serde(default)]
+    pub unlock_key_derivation_params: Option<UnlockKeyDerivationParams>,
+    /// A passkey's WebAuthn credential id (base64url).
+    #[serde(default)]
+    pub credential_id: Option<String>,
+    #[serde(default)]
+    pub created_at: Option<String>,
+}
+
+/// The parameters the master password's unlock key is derived with.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnlockKeyDerivationParams {
+    pub salt: String,
+    pub encryption_type: String,
+    pub encryption_settings: String,
 }
 
 /// A shared manifest as this account holds it: the grant on its key plus what the last pull learned about it.

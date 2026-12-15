@@ -8,7 +8,8 @@ mod errors;
 mod frame;
 mod http;
 pub(crate) mod keys;
-mod legacy;
+mod legacy_sqlite_blob;
+mod legacy_server;
 mod merge;
 mod migration;
 mod pull;
@@ -18,6 +19,7 @@ mod session;
 mod sharing;
 mod state;
 mod types;
+mod unlock_methods;
 mod write_set;
 
 #[cfg(test)]

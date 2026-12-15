@@ -10,7 +10,7 @@ use super::pull::{self, OpenedManifestSet, PulledVault, Snapshot};
 use super::push::{canonicalize_vault, CanonicalizedSet};
 use super::state::{self, Ctx};
 use super::write_set::ManifestRecord;
-use super::legacy;
+use super::legacy_sqlite_blob;
 use crate::vault_codec::{self, BlobEntry, CanonicalizedVault, DataBucket, Manifest};
 use crate::vault_merge::{merge_canonical, CanonicalManifestMerge, CanonicalMergeInput, MergeStats};
 
@@ -33,7 +33,7 @@ pub(crate) async fn pull_and_merge(ctx: &mut Ctx) -> SyncResult<PullAndMergeOutc
         // LEGACY: a server still on the sqlite-blob format cannot merge with a manifest-v1 vault, so the caller pushes
         // over it. TODO: remove once every account has upgraded to manifest-v1.
         Snapshot::LegacySqliteBlob(snapshot) => {
-            let legacy = legacy::open_legacy_snapshot(ctx, &snapshot).await?;
+            let legacy = legacy_sqlite_blob::open_legacy_snapshot(ctx, &snapshot).await?;
             pull::commit_revisions(ctx, &legacy).await?;
             return Ok(PullAndMergeOutcome::LegacyServer { revision: legacy.personal_revision });
         }

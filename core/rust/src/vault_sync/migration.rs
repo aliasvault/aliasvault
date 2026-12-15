@@ -10,7 +10,7 @@ use super::errors::{Failure, SyncError, SyncResult};
 use super::push::{self, PushStatus, WriteKind};
 use super::state::{self, Ctx};
 use super::types::{FullSyncResult, MigrateManifestResult, MigrationKind, MigrationStatusResult, RebuildLocalSchemaResult};
-use super::{http, keys, legacy, pull};
+use super::{http, keys, legacy_sqlite_blob, pull};
 
 /// Where the local vault's schema stands against the current one.
 pub(crate) async fn schema_state(ctx: &mut Ctx) -> SyncResult<SchemaState> {
@@ -57,8 +57,8 @@ pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
         if schema_state(ctx).await? == SchemaState::LegacyChain {
             return Ok(MigrationKind::None);
         }
-        // LEGACY: an account without a key chain is still on sqlite-blob. TODO: remove with `legacy.rs`.
-        if !keys::has_cached_key_chain(&ctx.host).await? && !legacy::accept_upgrade_done_elsewhere(ctx).await? {
+        // LEGACY: an account without a key chain is still on sqlite-blob. TODO: remove with `legacy_sqlite_blob.rs`.
+        if !keys::has_cached_key_chain(&ctx.host).await? && !legacy_sqlite_blob::accept_upgrade_done_elsewhere(ctx).await? {
             return Ok(MigrationKind::StorageFormatUpgrade);
         }
         // Read again: accepting an upgrade done elsewhere replaced the local vault with the server's.
@@ -79,10 +79,10 @@ pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
 /// for an account without a key chain yet.
 pub(crate) async fn migrate_manifest(ctx: &mut Ctx) -> MigrateManifestResult {
     let migrated: SyncResult<bool> = async {
-        // LEGACY: an account without a key chain is still on sqlite-blob. TODO: remove with `legacy.rs`.
+        // LEGACY: an account without a key chain is still on sqlite-blob. TODO: remove with `legacy_sqlite_blob.rs`.
         if !keys::has_cached_key_chain(&ctx.host).await? {
             ensure_server_ready(ctx).await?;
-            return legacy::upgrade_account_to_manifest_v1(ctx).await;
+            return legacy_sqlite_blob::upgrade_account_to_manifest_v1(ctx).await;
         }
         migrate_schema(ctx).await
     }

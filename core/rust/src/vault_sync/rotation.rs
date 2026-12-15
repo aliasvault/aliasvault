@@ -10,14 +10,12 @@ use super::blob_keys::EncryptedBlob;
 use super::errors::{SyncError, SyncResult};
 use super::frame::{FrameBody, FramePart};
 use super::state::{self, Ctx};
-use super::types::{BlobRef, BucketRevision, BucketWrite, FailureFields, KeyRotationParams, KeyRotationRefusal, KeyRotationResult, ManifestWrite, SharedManifestDto, ALGORITHM_AES256_GCM, ALGORITHM_RSA_OAEP_SHA256};
-use super::{db, engine, http, keys, migration, pull, push};
+use super::types::{BlobRef, BucketRevision, BucketWrite, FailureFields, KeyRotationParams, KeyRotationRefusal, KeyRotationResult, ManifestWrite, SharedManifestDto, UnlockKeyDerivationParams, ALGORITHM_AES256_GCM, ALGORITHM_RSA_OAEP_SHA256};
+use super::{db, engine, http, keys, migration, pull, push, unlock_methods};
 use crate::crypto;
 use crate::vault_codec;
 use crate::vault_model::ids_equal;
 use crate::vault_model::names::ITEMS_TABLE;
-
-const KEY_ROTATION_ENDPOINT: &str = "KeyRotation";
 
 /// `GET v2/Vault/blob-keys/{manifestId}`.
 #[derive(Debug, Default, Deserialize)]
@@ -194,8 +192,8 @@ async fn rotate(ctx: &mut Ctx) -> Outcome {
         }
     }
 
-    let blob_keys: BlobKeysResponse = http::with_outdated_server_guard(http::get(&ctx.host, &format!("Vault/blob-keys/{}", personal_manifest_id), false).await)?;
-    let certifications: Vec<CertificationEntry> = http::with_outdated_server_guard(http::get(&ctx.host, "Groups/certifications", false).await)?;
+    let blob_keys: BlobKeysResponse = http::with_outdated_server_guard(http::get(&ctx.host, &http::blob_keys_endpoint(&personal_manifest_id), false).await)?;
+    let certifications: Vec<CertificationEntry> = http::with_outdated_server_guard(http::get(&ctx.host, http::CERTIFICATIONS_ENDPOINT, false).await)?;
 
     let rotated = crypto::create_account_key_hierarchy(params.new_unlock_key.expose_secret())?;
     let new_vek = SecretString::from(rotated.vault_encryption_key.as_str());
@@ -354,7 +352,7 @@ async fn build_and_post(ctx: &mut Ctx, params: &KeyRotationParams, personal_mani
     };
     ctx.log(format!("[KeyRotation] Sending the rotation: {} bucket(s), {} blob key(s), {} grant(s), {} certification(s).", request.buckets.len(), request.blob_keys.len(), request.grants.len(), request.certifications.len())).await;
 
-    let response: KeyRotationResponse = match http::with_outdated_server_guard(http::post_frame(&ctx.host, KEY_ROTATION_ENDPOINT, &mut request).await) {
+    let response: KeyRotationResponse = match http::with_outdated_server_guard(http::post_frame(&ctx.host, http::KEY_ROTATION_ENDPOINT, &mut request).await) {
         Ok(response) => response,
         // The request may have been applied before the answer was lost; the salt is new per attempt, so the server's salt tells.
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_))) => {
@@ -402,18 +400,18 @@ fn ensure_opens(opens: bool, what: &str) -> SyncResult<()> {
     Err(SyncError::Other(format!("The rotation was not sent: {} does not open under the new keys.", what)))
 }
 
-/// Store the new keys: the cached chain, the derivation parameters, the revisions and fingerprints the server
+/// Store the new keys: the cached chain, the master password's unlock method, the revisions and fingerprints the server
 /// now holds, the blob keys and grants under the new keys, and the stored vault under the new VEK.
 #[allow(clippy::too_many_arguments)]
 async fn store_rotated_keys(ctx: &mut Ctx, params: &KeyRotationParams, personal_manifest_id: &str, rotated: &crypto::AccountKeyHierarchy, new_vek: &SecretString, applied: &Applied, reencrypted_blob_keys: &HashMap<String, String>, reencrypted_grants: &HashMap<String, SharedManifestDto>, fingerprints: &HashMap<String, String>) -> SyncResult<()> {
     let blobs = &rotated.account_keys;
-    state::set(&ctx.host, state::ENCRYPTED_ACCOUNT_KEY, &blobs.encrypted_account_key).await?;
     state::set(&ctx.host, state::ENCRYPTED_VEK, &blobs.encrypted_vek).await?;
     state::set(&ctx.host, state::ACCOUNT_PUBLIC_KEY, &blobs.account_public_key).await?;
     state::set(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY, &blobs.encrypted_account_private_key).await?;
     state::set(&ctx.host, state::SIGNING_PUBLIC_KEY, &blobs.signing_public_key).await?;
     state::set(&ctx.host, state::ENCRYPTED_SIGNING_PRIVATE_KEY, &blobs.encrypted_signing_private_key).await?;
-    state::set(&ctx.host, state::UNLOCK_KEY_DERIVATION_PARAMS, &serde_json::json!({ "salt": params.new_salt, "encryptionType": params.new_encryption_type, "encryptionSettings": params.new_encryption_settings })).await?;
+    let new_params = UnlockKeyDerivationParams { salt: params.new_salt.clone(), encryption_type: params.new_encryption_type.clone(), encryption_settings: params.new_encryption_settings.clone() };
+    unlock_methods::store_rotated_password(&ctx.host, &blobs.encrypted_account_key, params.account_key_version + 1, new_params).await?;
 
     let mut manifest_revisions: HashMap<String, i64> = state::get(&ctx.host, state::SERVER_MANIFEST_REVISIONS).await?.unwrap_or_default();
     manifest_revisions.insert(personal_manifest_id.to_string(), applied.manifest_revision);

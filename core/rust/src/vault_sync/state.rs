@@ -175,11 +175,16 @@ pub(crate) const VAULT_BLOB_CIPHER_CACHE: &str = "vaultBlobCipherCache";
 pub(crate) const VAULT_SERVER_BLOB_HASHES: &str = "vaultServerBlobHashes";
 pub(crate) const SHARED_MANIFESTS: &str = "sharedManifests";
 pub(crate) const ENCRYPTED_VEK: &str = "encryptedVek";
-pub(crate) const ENCRYPTED_ACCOUNT_KEY: &str = "encryptedAccountKey";
 pub(crate) const ACCOUNT_PUBLIC_KEY: &str = "accountPublicKey";
 pub(crate) const ENCRYPTED_ACCOUNT_PRIVATE_KEY: &str = "encryptedAccountPrivateKey";
 pub(crate) const SIGNING_PUBLIC_KEY: &str = "signingPublicKey";
 pub(crate) const ENCRYPTED_SIGNING_PRIVATE_KEY: &str = "encryptedSigningPrivateKey";
+pub(crate) const UNLOCK_METHODS: &str = "unlockMethods";
+/// LEGACY: the master password's encrypted Account Key before `UNLOCK_METHODS` held it. TODO: remove once every device
+/// has refreshed its unlock methods (min version required 0.33.0+).
+pub(crate) const ENCRYPTED_ACCOUNT_KEY: &str = "encryptedAccountKey";
+/// LEGACY: the master password's derivation parameters before `UNLOCK_METHODS` held them. TODO: remove once every
+/// device has refreshed its unlock methods (min version required 0.33.0+).
 pub(crate) const UNLOCK_KEY_DERIVATION_PARAMS: &str = "encryptionKeyDerivationParams";
 
 /// Read a value, `None` when absent or null.
