@@ -207,6 +207,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>
 {
+    c.SwaggerDoc("v2", new OpenApiInfo { Title = "AliasVault API", Version = "v2" });
     c.SwaggerDoc("v1", new OpenApiInfo { Title = "AliasVault API", Version = "v1" });
 
     // Add JWT Authentication
@@ -231,7 +232,11 @@ if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("v2/swagger.json", "v2");
+        options.SwaggerEndpoint("v1/swagger.json", "v1");
+    });
 }
 
 app.UseCors("CorsPolicy");
