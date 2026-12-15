@@ -78,6 +78,9 @@ pub struct FakeServer {
     pub legacy: Option<LegacyVault>,
     pub capabilities: Value,
     pub email_domains: Value,
+    pub passkeys: Vec<Value>,
+    /// A server before 0.33.0: no `GET KeyChain` or `GET UnlockMethod`, and no unlock methods revision in the status.
+    pub before_0_33_0: bool,
     pub faults: Faults,
 }
 
@@ -94,6 +97,8 @@ impl FakeServer {
             legacy: None,
             capabilities: json!({ "sharing": "on" }),
             email_domains: json!({ "privateEmailDomainList": ["private.io"], "hiddenPrivateEmailDomainList": [], "publicEmailDomainList": [] }),
+            passkeys: Vec::new(),
+            before_0_33_0: false,
             faults: Faults::default(),
         }))
     }
@@ -231,6 +236,9 @@ impl FakeServer {
             ("POST", "Vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
             ("POST", "Vault/blobs/download") => Some((200, self.download_blobs(body?))),
             ("GET", "VaultKey/Password") => Some((200, json!({ "vaultKey": self.vault_key }))),
+            ("GET", "KeyChain" | "UnlockMethod") if self.before_0_33_0 => Some((404, json!({}))),
+            ("GET", "KeyChain") => Some((200, self.key_chain())),
+            ("GET", "UnlockMethod") => Some((200, self.unlock_methods())),
             _ => None,
         }
     }
@@ -244,6 +252,7 @@ impl FakeServer {
             }
         }
         let legacy_revisions = self.legacy.as_ref().map(|l| vec![json!({ "manifestId": self.personal_manifest_id, "revision": l.revision })]);
+        let unlock_methods_revision = (!self.before_0_33_0).then(|| self.unlock_methods()["revision"].clone());
         json!({
             "clientVersionSupported": true,
             "serverVersion": self.version,
@@ -253,7 +262,31 @@ impl FakeServer {
             "srpSalt": self.srp_salt,
             "capabilities": self.capabilities,
             "emailDomains": self.email_domains,
+            "unlockMethodsRevision": unlock_methods_revision,
         })
+    }
+
+    /// The `GET KeyChain` body: the account-wide fields of `vault_key`.
+    pub fn key_chain(&self) -> Value {
+        let field = |name: &str| self.vault_key.get(name).cloned().unwrap_or(Value::Null);
+        json!({ "encryptedVek": field("encryptedVek"), "keyVersion": 0, "accountPublicKey": field("accountPublicKey"), "encryptedAccountPrivateKey": field("encryptedAccountPrivateKey"), "signingPublicKey": field("signingPublicKey"), "encryptedSigningPrivateKey": field("encryptedSigningPrivateKey") })
+    }
+
+    /// The `GET UnlockMethod` body: the master password (with the record of `vault_key`, if any), then `passkeys`.
+    pub fn unlock_methods(&self) -> Value {
+        let record = self.vault_key.get("encryptedAccountKey").cloned().unwrap_or(Value::Null);
+        let password = json!({
+            "id": if record.is_null() { Value::Null } else { json!("0b9f8a5e-5d39-4c0e-8a3e-2f4a6c1d7e90") },
+            "type": "password",
+            "name": "",
+            "encryptedAccountKey": record,
+            "encryptedAccountKeyAlgorithm": if record.is_null() { Value::Null } else { self.vault_key["algorithm"].clone() },
+            "accountKeyVersion": 1,
+            "unlockKeyDerivationParams": { "salt": self.srp_salt, "encryptionType": "Argon2Id", "encryptionSettings": "{}" },
+        });
+        let methods: Vec<Value> = std::iter::once(password).chain(self.passkeys.iter().cloned()).collect();
+        let revision = crate::vault_codec::compute_content_fingerprint(&Value::Array(methods.clone()).to_string());
+        json!({ "revision": revision, "passkeysAvailable": true, "relyingPartyId": "localhost", "methods": methods })
     }
 
     /// The `GET Vault` body.

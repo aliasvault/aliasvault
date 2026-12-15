@@ -36,7 +36,7 @@ fn resolve_vault_key_opens_the_chain_from_the_server() {
     assert_eq!(result["hasVaultKey"], true);
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
     assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_PRIVATE_KEY], hierarchy.account_keys.encrypted_account_private_key);
-    assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_KEY], hierarchy.account_keys.encrypted_account_key);
+    assert_eq!(host.cached_password_record().as_ref(), Some(&hierarchy.account_keys.encrypted_account_key));
     assert_eq!(host.state[state::SIGNING_PUBLIC_KEY], hierarchy.account_keys.signing_public_key);
     assert_eq!(host.state[state::ENCRYPTED_SIGNING_PRIVATE_KEY], hierarchy.account_keys.encrypted_signing_private_key);
     assert!(host.store_calls.is_empty(), "resolving a key never touches the stored vault");
@@ -67,7 +67,7 @@ fn resolve_vault_key_opens_the_chain_with_the_given_encrypted_account_key() {
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
-    assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_KEY], hierarchy.account_keys.encrypted_account_key);
+    assert_eq!(host.cached_password_record().as_ref(), Some(&hierarchy.account_keys.encrypted_account_key));
 
     // The other unlock key does not open the password's encrypted Account Key.
     let mut host = TestHost::new(&other_unlock_key);
@@ -92,20 +92,23 @@ fn resolve_vault_key_without_an_encrypted_account_key_uses_the_one_of_the_chain_
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key);
 }
 
-/// A legacy account has no chain: the password-derived key is the vault key and any stale cached chain is dropped.
+/// A legacy account has no chain: the password-derived key is the vault key and any stale cached chain is dropped. Its
+/// password is still cached as an unlock method, without an encrypted Account Key, for the derivation parameters.
 #[test]
 fn resolve_vault_key_keeps_the_unlock_key_for_a_legacy_account() {
     let unlock_key = crypto::aes_gcm::generate_key();
     let mut host = TestHost::new(&unlock_key);
     host.serve(&FakeServer::new());
-    host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!("stale"));
+    host.set_state(state::ENCRYPTED_VEK, json!("stale"));
 
     let result = host.run("resolveVaultKey");
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasVaultKey"], false);
     assert_eq!(result["encryptionKey"], *unlock_key);
-    assert!(!host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY));
+    assert!(!host.state.contains_key(state::ENCRYPTED_VEK));
+    assert_eq!(host.cached_password_record(), None);
+    assert_eq!(host.state[state::UNLOCK_METHODS]["methods"][0]["unlockKeyDerivationParams"]["salt"], "salt");
 }
 
 /// Offline (a re-login after a forced logout), the cached chain opens with the given encrypted Account Key.
@@ -114,7 +117,7 @@ fn resolve_vault_key_opens_the_cached_chain_when_the_server_is_unreachable() {
     let unlock_key = crypto::aes_gcm::generate_key();
     let hierarchy = crypto::create_account_key_hierarchy(&unlock_key).unwrap();
     let mut host = TestHost::new(&unlock_key);
-    host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!(hierarchy.account_keys.encrypted_account_key));
+    host.cache_password(Some(&hierarchy.account_keys.encrypted_account_key), "salt", Some("r1"));
     host.set_state(state::ENCRYPTED_VEK, json!(hierarchy.account_keys.encrypted_vek));
 
     let result = resolve_vault_key(&mut host, &unlock_key, &hierarchy.account_keys.encrypted_account_key);
@@ -161,7 +164,7 @@ fn resolve_vault_key_tells_the_failure_modes_apart() {
     host.serve(&server);
     let result = host.run("resolveVaultKey");
     assert_eq!(result["logoutReason"], "vaultVersionIncompatible", "{}", result);
-    assert!(!host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY), "nothing is cached from a chain this build cannot open");
+    assert!(!host.state.contains_key(state::ENCRYPTED_VEK), "no key chain is cached that this build cannot open");
 }
 
 /// The cross-device race: this device logged in while the account was legacy (no cached chain, unlock key session), and
@@ -183,7 +186,7 @@ fn a_hierarchy_created_on_another_device_is_accepted_on_the_next_pull() {
     assert_eq!(host.vault_key, vek, "the store carried the VEK, so the host switched to it before opening the blob");
     assert!(matches!(&host.store_calls[0], Command::VaultStore { encryption_key: Some(key), .. } if key.expose_secret() == vek));
     assert_eq!(host.item_names(), vec!["Server item"]);
-    assert_eq!(host.state[state::ENCRYPTED_ACCOUNT_KEY], hierarchy.account_keys.encrypted_account_key);
+    assert_eq!(host.cached_password_record().as_ref(), Some(&hierarchy.account_keys.encrypted_account_key));
     assert_eq!(host.state[state::ACCOUNT_PUBLIC_KEY], hierarchy.account_keys.account_public_key);
     assert_eq!(host.rekeyed_stores, 1, "the chain is cached before the vault is stored under the VEK");
 }
@@ -201,14 +204,14 @@ fn a_device_with_a_cached_chain_is_not_probed_and_its_session_key_is_left_alone(
     let mut host = TestHost::new(&vek);
     host.serve(&server);
     host.store_local_as_blob();
-    host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!(hierarchy.account_keys.encrypted_account_key));
+    host.cache_password(Some(&hierarchy.account_keys.encrypted_account_key), "salt", None);
     host.set_state(state::ENCRYPTED_VEK, json!(hierarchy.account_keys.encrypted_vek));
     host.set_state(state::SERVER_MANIFEST_REVISIONS, json!({ PERSONAL_MANIFEST_ID: 3 }));
 
     host.sync_as(&unlock_key);
 
     assert!(host.store_calls.iter().all(|c| matches!(c, Command::VaultStore { encryption_key: None, .. })), "no key swap reaches the host");
-    assert!(host.requests_to("VaultKey/Password").is_empty(), "a device with a cached chain is never probed");
+    assert!(host.requests_to("KeyChain").is_empty(), "a device with a cached chain is never probed");
 }
 
 /// A legacy account (unlock key session, no chain) is probed for a vault key only when the sync pulls or pushes,
@@ -222,12 +225,12 @@ fn a_legacy_account_is_probed_for_a_vault_key_only_when_it_pulls_or_pushes() {
 
     let result = host.sync();
     assert_eq!(result["success"], true, "{}", result);
-    assert!(host.requests_to("VaultKey/Password").is_empty(), "clean and in sync: not probed");
+    assert!(host.requests_to("KeyChain").is_empty(), "clean and in sync: not probed");
 
     host.edit(|db| insert_item(db, ITEM_A, "Local item"));
     let result = host.sync();
     assert_eq!(result["success"], true, "{}", result);
-    assert_eq!(host.requests_to("VaultKey/Password").len(), 1, "dirty: probed once");
+    assert_eq!(host.requests_to("KeyChain").len(), 1, "dirty: probed once");
 }
 
 #[test]

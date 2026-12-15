@@ -35,7 +35,7 @@ fn fresh_client_pulls_and_materializes_the_server_vault() {
     let p = PERSONAL_MANIFEST_ID;
     assert_eq!(keys(state::VAULT_CONTENT_FINGERPRINTS), vec![format!("bucket:{p}:settings"), format!("bucket:{p}:stats"), format!("manifest:{p}")]);
     assert_eq!(keys(state::VAULT_BUCKET_REVISIONS), vec![format!("{p}:settings"), format!("{p}:stats")]);
-    assert_eq!(host.request_log(), vec!["GET Status", "GET Vault"]);
+    assert_eq!(host.request_log(), vec!["GET Status", "GET UnlockMethod", "GET Vault"]);
     server.borrow().assert_converged(&host);
 }
 
@@ -364,12 +364,13 @@ fn password_changed_elsewhere_requires_logout() {
     let server = FakeServer::new();
     server.borrow_mut().srp_salt = "new-salt".to_string();
     let mut host = TestHost::logged_in(&crypto::aes_gcm::generate_key(), &server);
-    host.set_state(state::UNLOCK_KEY_DERIVATION_PARAMS, json!({ "salt": "old-salt", "encryptionType": "Argon2Id", "encryptionSettings": "{}" }));
+    host.cache_password(Some("wrapped"), "old-salt", Some("r1"));
 
     let result = host.sync();
 
     assert_eq!(result["requiresLogout"], true);
     assert_eq!(result["logoutReason"], "passwordChanged");
+    assert_eq!(host.state[state::UNLOCK_METHODS]["revision"], "r1", "the unlock methods are not refreshed past a changed password");
 }
 
 #[test]

@@ -44,7 +44,7 @@ fn manifest_migration_generates_the_key_hierarchy_and_pushes() {
     assert_eq!(*opened.vault_encryption_key, new_key);
     let signed = crypto::signing::account_public_key_message(account_keys["accountPublicKey"].as_str().unwrap());
     assert!(crypto::signing::verify(account_keys["signingPublicKey"].as_str().unwrap(), &signed, account_keys["accountPublicKeySignature"].as_str().unwrap()), "the upgrade push carries a signing key that signed the account public key");
-    assert!(host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY));
+    assert!(host.cached_password_record().is_some());
     assert!(host.state.contains_key(state::ENCRYPTED_ACCOUNT_PRIVATE_KEY));
     assert_eq!(host.state[state::ENCRYPTED_SIGNING_PRIVATE_KEY], account_keys["encryptedSigningPrivateKey"]);
     assert_eq!(host.rekeyed_stores, 1, "the chain is cached before the vault is stored under the VEK");
@@ -124,7 +124,7 @@ fn schema_rebuild_of_a_stale_vault_pushes_without_touching_the_key_hierarchy() {
         // A vault written by an older client: same tables, older schema stamp (still past the frozen sqlite-blob chain).
         db.execute_batch("DELETE FROM __EFMigrationsHistory; INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250101000000_2.0.0-Stale', '9.0.0');").unwrap();
     });
-    host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!("wrapped"));
+    host.set_state(state::ENCRYPTED_VEK, json!("wrapped"));
     let current_stamp = latest_migration_id(&open_schema_db());
 
     assert_eq!(host.run("migrationStatus")["kind"], "schemaRebuild");
@@ -134,7 +134,7 @@ fn schema_rebuild_of_a_stale_vault_pushes_without_touching_the_key_hierarchy() {
     assert_eq!(result["pushed"], true);
     assert_eq!(latest_migration_id(&host.local), current_stamp, "the local vault is rebuilt onto the current schema");
     assert_eq!(host.item_names(), vec!["Kept item"]);
-    assert!(host.requests_to("VaultKey/Password").is_empty(), "a migrated account is not probed for a key hierarchy");
+    assert!(host.requests_to("KeyChain").is_empty(), "a migrated account is not probed for a key hierarchy");
     assert!(host.last_vault_write()["migration"].is_null(), "no key hierarchy is created");
     assert_eq!(host.vault_key, *vek, "the session key stays the VEK");
 }
@@ -159,7 +159,7 @@ fn migration_status_of_an_account_upgraded_elsewhere_takes_the_server_vault() {
 
     assert_eq!(host.run("migrationStatus")["kind"], "none", "{:?}", host.logs);
     assert_eq!(host.item_names(), vec!["Upgraded item"]);
-    assert!(host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY));
+    assert!(host.cached_password_record().is_some());
 }
 
 #[test]

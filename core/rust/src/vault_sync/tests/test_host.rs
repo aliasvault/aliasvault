@@ -117,9 +117,21 @@ impl TestHost {
     /// A device under `vault_key` that talks to `server` and holds a cached key chain, like a device that logged in.
     pub fn logged_in(vault_key: &str, server: &Server) -> Self {
         let mut host = Self::new(vault_key);
-        host.state.insert(state::ENCRYPTED_ACCOUNT_KEY.to_string(), json!("wrapped"));
+        host.state.insert(state::ENCRYPTED_VEK.to_string(), json!("wrapped"));
         host.serve(server);
         host
+    }
+
+    /// Cache the master password as the only unlock method, as a refresh against a server at `revision` would.
+    pub fn cache_password(&mut self, encrypted_account_key: Option<&str>, salt: &str, revision: Option<&str>) {
+        let password = json!({ "type": "password", "encryptedAccountKey": encrypted_account_key, "unlockKeyDerivationParams": { "salt": salt, "encryptionType": "Argon2Id", "encryptionSettings": "{}" } });
+        self.state.insert(state::UNLOCK_METHODS.to_string(), json!({ "revision": revision, "methods": [password] }));
+    }
+
+    /// The master password's encrypted Account Key in the cached unlock methods.
+    pub fn cached_password_record(&self) -> Option<String> {
+        let methods = self.state.get(state::UNLOCK_METHODS)?["methods"].as_array()?.clone();
+        methods.iter().find(|method| method["type"] == "password")?["encryptedAccountKey"].as_str().map(str::to_string)
     }
 
     /// Route every request this host makes to `server`.
@@ -248,7 +260,7 @@ impl TestHost {
                     self.store_calls.push(Command::VaultStore { mark_dirty, encryption_key: encryption_key.clone(), expected_mutation_seq, revision });
                     if let Some(key) = encryption_key {
                         // The app hosts hold the unlock key and derive the vault key from the cached chain.
-                        let found_the_chain = self.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY) && self.state.contains_key(state::ENCRYPTED_VEK);
+                        let found_the_chain = self.cached_password_record().is_some() && self.state.contains_key(state::ENCRYPTED_VEK);
                         assert!(found_the_chain, "a vault stored under a new key needs the chain that opens it cached first");
                         self.rekeyed_stores += 1;
                         self.vault_key = key.expose_secret().to_string();

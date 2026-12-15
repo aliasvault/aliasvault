@@ -1,5 +1,5 @@
 use crate::vault_sync::errors::SyncError;
-use crate::vault_sync::legacy::*;
+use crate::vault_sync::legacy_sqlite_blob::*;
 
 #[test]
 fn migration_stamps_map_onto_the_frozen_chain() {

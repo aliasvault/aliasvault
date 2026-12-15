@@ -13,6 +13,7 @@ mod merge;
 mod migration;
 mod sync;
 mod test_host;
+mod unlock_methods;
 
 mod blob_keys;
 mod db;
@@ -21,7 +22,7 @@ mod engine;
 mod errors;
 mod frame;
 mod http;
-mod legacy;
+mod legacy_sqlite_blob;
 mod types;
 mod write_set;
 
