@@ -488,15 +488,15 @@ const Unlock: React.FC = () => {
   };
 
   /**
-   * Unlock with a passkey added as unlock method in the web app: its PRF output opens the cached key chain, without the server.
+   * Unlock with a passkey added as unlock method in the web app: its PRF output opens the cached key chain here, the background
+   * checks the server status and stores the Account Key.
    */
   const handlePasskeyUnlock = async (): Promise<void> => {
     setError(null);
     try {
       const accountKey = await unlockWithPasskey();
       showLoading();
-      await dbContext.storeAccountKey(accountKey);
-      await openUnlockedVault();
+      await runBackgroundAuth(() => sendMessage('AUTH_UNLOCK_PASSKEY', { accountKey }));
     } catch (err) {
       if (err instanceof WebAuthnNotSupportedError) {
         setError(t('auth.unlockPage.webAuthnNotSupportedError'));

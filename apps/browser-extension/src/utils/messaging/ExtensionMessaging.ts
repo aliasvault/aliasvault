@@ -71,6 +71,7 @@ export interface IExtensionMessageProtocol {
   AUTH_LOGIN_PASSKEY(data: PasskeyLoginResult): BackgroundAuthResult;
   AUTH_LOGIN_TWO_FACTOR(data: { code: string }): BackgroundAuthResult;
   AUTH_STORE_ACCOUNT_KEY(data: string): BoolResponse;
+  AUTH_UNLOCK_PASSKEY(data: { accountKey: string }): BackgroundAuthResult;
   AUTH_UNLOCK_PASSWORD(data: { password: string }): BackgroundAuthResult;
   AUTH_UNLOCK_PIN(data: { pin: string }): BackgroundAuthResult;
   AUTOFILL_CARD_APPROVED(): void;

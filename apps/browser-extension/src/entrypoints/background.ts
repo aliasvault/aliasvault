@@ -4,7 +4,7 @@
 
 import '@/platform/ClientServices';
 
-import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPasskey, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
+import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, handleLoginWithPasskey, handleLoginWithPassword, handleLoginWithTwoFactor, handleUnlockWithPasskey, handleUnlockWithPassword, handleUnlockWithPin } from '@/entrypoints/background/AuthHandler';
 import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt } from '@/entrypoints/background/AutofillCardHandler';
 import { handleGetIdentityFill, handleGetIdentityItems, handleHasIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
 import { handleGenerateTotpCode, handleGetAutofillCredential, handleGetFilteredItems, handleGetItemsWithTotp, handleGetSearchItems, handleGetTotpCodes, handleSearchItemsWithTotp, type AutofillSender } from '@/entrypoints/background/AutofillLoginHandler';
@@ -326,6 +326,7 @@ export default defineBackground({
     onExtensionPageMessage('AUTH_LOGIN_TWO_FACTOR', ({ data }) => handleLoginWithTwoFactor(data));
     onExtensionPageMessage('AUTH_LOGIN_MOBILE', ({ data }) => handleLoginWithMobile(data));
     onExtensionPageMessage('AUTH_LOGIN_PASSKEY', ({ data }) => handleLoginWithPasskey(data));
+    onExtensionPageMessage('AUTH_UNLOCK_PASSKEY', ({ data }) => handleUnlockWithPasskey(data));
     onExtensionPageMessage('AUTH_UNLOCK_PASSWORD', ({ data }) => handleUnlockWithPassword(data));
     onExtensionPageMessage('AUTH_UNLOCK_PIN', ({ data }) => handleUnlockWithPin(data));
     onExtensionPageMessage('AUTH_AWAIT_PENDING', () => handleAwaitPendingAuth());

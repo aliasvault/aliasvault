@@ -233,6 +233,27 @@ export function handleUnlockWithPin(data: { pin: string }): Promise<BackgroundAu
 }
 
 /**
+ * Finish a passkey unlock the popup ran: store the Account Key the passkey opened.
+ */
+export function handleUnlockWithPasskey(data: { accountKey: string }): Promise<BackgroundAuthResult> {
+  return runExclusive(async () => {
+    try {
+      const status = await checkServerStatus(new WebApiService());
+      if ('logout' in status) {
+        return status.logout;
+      }
+
+      await storeAccountKey(data.accountKey, status.offline, true);
+      await resetFailedAttempts();
+      await LocalPreferencesService.resetPasswordUnlockFailedAttempts();
+      return { status: 'success', offline: status.offline };
+    } catch (err) {
+      return failureResult('Passkey unlock error', err);
+    }
+  });
+}
+
+/**
  * Log in with username and master password. Returns `twoFactorRequired` when the account needs a 2FA code next.
  */
 export function handleLoginWithPassword(data: { username: string; password: string; rememberMe: boolean }): Promise<BackgroundAuthResult> {
