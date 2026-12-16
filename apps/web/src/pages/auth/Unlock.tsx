@@ -2,7 +2,9 @@ import { ApiAuthError } from '@aliasvault/client/api/errors/ApiAuthError';
 import { AppErrorCode, extractErrorCode } from '@aliasvault/client/api/errors/AppErrorCodes';
 import { ClientUpgradeRequiredError } from '@aliasvault/client/api/errors/ClientUpgradeRequiredError';
 import { describeAuthError, formatErrorMessage } from '@aliasvault/client/auth/AuthErrorMessage';
+import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { MissingDerivationParamsError, UnlockService } from '@aliasvault/client/auth/UnlockService';
+import { isWebAuthnCancel, WebAuthnNotSupportedError } from '@aliasvault/client/auth/WebAuthn';
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +26,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { focusWhenVisible } from '@/utils/FocusWhenVisible';
-import { WebAuthnNotSupportedError, WebAuthnService } from '@/utils/WebAuthnService';
+import { PasskeyUnlockService } from '@/utils/PasskeyUnlockService';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
@@ -58,17 +60,17 @@ const Unlock: React.FC = () => {
    * Decrypt the Account Key with the passkey and open the vault.
    */
   const unlockWithWebAuthn = useCallback(async (): Promise<void> => {
-    if (!WebAuthnService.isEnabled()) {
+    if (!await PasskeyUnlockService.isEnabled()) {
       return;
     }
     setIsWebAuthnLoading(true);
     try {
-      await WebAuthnService.unlock();
+      await PasskeyUnlockService.unlock();
       navigate('/sync', { replace: true });
     } catch (err) {
       if (err instanceof WebAuthnNotSupportedError) {
         notifications.addErrorMessage(t('auth.unlockPage.webAuthnNotSupportedError'), true);
-      } else if (!(err instanceof DOMException && err.name === 'NotAllowedError')) {
+      } else if (!isWebAuthnCancel(err)) {
         console.error('An error occurred while trying to unlock the vault with WebAuthn.', err);
       }
       setIsWebAuthnLoading(false);
@@ -121,9 +123,8 @@ const Unlock: React.FC = () => {
       }
 
       setIsLoading(false);
-
-      // A passkey unlocks right away unless the user came here to type the password instead.
-      const passkeyEnabled = WebAuthnService.isEnabled();
+      await UnlockMethodCache.refresh(webApi).catch(() => undefined);
+      const passkeyEnabled = await PasskeyUnlockService.isEnabled();
       setShowWebAuthnButton(passkeyEnabled);
       if (passkeyEnabled && skipWebAuthn !== 'true') {
         await unlockWithWebAuthn();

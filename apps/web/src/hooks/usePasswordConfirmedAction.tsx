@@ -8,6 +8,20 @@ import { useLoading } from '@/context/LoadingContext';
 import { sharingFailureMessage } from '@/utils/SharingErrors';
 
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
+import type { TFunction } from 'i18next';
+
+/**
+ * Run an action the server confirms with the master password; shared by this prompt and wizards with a password step.
+ * @returns null on success, else the message to show.
+ */
+export async function confirmWithPassword(password: string, perform: (answerChallenge: SrpChallengeResponder) => Promise<void>, failureMessage: (error: unknown) => string, t: TFunction): Promise<string | null> {
+  try {
+    await perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
+    return null;
+  } catch (error) {
+    return apiErrorCodeOf(error) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : failureMessage(error);
+  }
+}
 
 /**
  * An action the server confirms with the master password.
@@ -52,13 +66,10 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
     }
 
     showLoading();
-    try {
-      await action.perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
-    } catch (actionError) {
-      setError(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, action.failureMessage));
+    const failure = await confirmWithPassword(password, action.perform, actionError => sharingFailureMessage(actionError, action.failureMessage), t).finally(hideLoading);
+    if (failure !== null) {
+      setError(failure);
       return;
-    } finally {
-      hideLoading();
     }
 
     setPending(null);

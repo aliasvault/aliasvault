@@ -74,6 +74,7 @@ export interface IRustCore {
   openKeyChainWithAccountKey(accountKey: string, encryptedVek: string, encryptedAccountPrivateKey: string | null): Promise<KeyChainOpenResult>;
   createAccountKeyHierarchy(unlockKeyBase64: string): Promise<AccountKeyHierarchy>;
   reencryptAccountKey(encryptedAccountKey: string, oldUnlockKeyBase64: string, newUnlockKeyBase64: string): Promise<ReencryptedAccountKey | null>;
+  encryptAccountKeyWithUnlockKey(accountKeyBase64: string, unlockKeyBase64: string): Promise<string>;
 
   srpGenerateSalt(): Promise<string>;
   srpDerivePrivateKey(salt: string, identity: string, passwordHash: string): Promise<string>;

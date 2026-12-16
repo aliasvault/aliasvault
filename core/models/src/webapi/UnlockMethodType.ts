@@ -13,6 +13,11 @@ export const UnlockMethodType = {
    * Master password: Argon2id of the password gives the unlock key, which the KEK and SRP input are HKDF-derived from.
    */
   Password: 'password',
+
+  /**
+   * Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll multiple passkeys.
+   */
+  Passkey: 'passkey',
 } as const;
 
 /**

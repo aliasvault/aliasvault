@@ -47,7 +47,7 @@ const VOCABULARIES = [
       {
         name: 'Passkey',
         token: 'passkey',
-        summary: 'Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll several.',
+        summary: 'Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll multiple passkeys.',
       },
     ],
   },

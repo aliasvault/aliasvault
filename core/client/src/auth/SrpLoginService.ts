@@ -6,7 +6,7 @@ import { SrpAuthService, type LoginCredentials, type SrpClientSession } from './
 import type { WebApiService } from '../api/WebApiService';
 import type { AccountKeyHierarchy } from '../rust/RustCoreTypes';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { LegacySrpVerifierUpgrade, LoginResponse, TokenModel, ValidateLoginRequest, ValidateLoginRequest2Fa, ValidateLoginResponse } from '@aliasvault/models/webapi';
+import type { LegacySrpVerifierUpgrade, LoginResponse, PasskeyLoginOptionsResponse, PasskeyLoginRequest, PasskeyLoginResponse, TokenModel, ValidateLoginRequest, ValidateLoginRequest2Fa, ValidateLoginResponse } from '@aliasvault/models/webapi';
 
 /**
  * The part of an API client the auth requests need.
@@ -153,6 +153,23 @@ export class SrpLoginService {
     const proof = await this.createLoginProof(username, credentials, loginResponse);
     const model: ValidateLoginRequestRecoveryCode = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginResponse.loginSessionId), recoveryCode };
     return this.verifiedLoginResponse(proof.session, await this.post('Auth/validate-recovery-code', model));
+  }
+
+  /**
+   * Start a login with a passkey.
+   * @returns The options to ask the passkey for an assertion, and the id of this login attempt
+   */
+  public async initiatePasskeyLogin(): Promise<PasskeyLoginOptionsResponse> {
+    return this.parseAuthResponse<PasskeyLoginOptionsResponse>(await this.post('Auth/passkey-login/options', {}));
+  }
+
+  /**
+   * Finish a login with a passkey assertion.
+   * @param request - The assertion for the options of {@link initiatePasskeyLogin}
+   * @returns The session tokens and the Account Key encrypted with the passkey KEK
+   */
+  public async validatePasskeyLogin(request: PasskeyLoginRequest): Promise<PasskeyLoginResponse> {
+    return this.parseAuthResponse<PasskeyLoginResponse>(await this.post('Auth/passkey-login', request));
   }
 
   /**

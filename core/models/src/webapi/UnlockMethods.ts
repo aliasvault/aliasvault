@@ -28,14 +28,19 @@ export type UnlockMethod = {
 }
 
 /**
- * Response of GET /v2/UnlockMethod: every unlock method of the account. The Rust sync engine caches it as-is (state
- * `unlockMethods`) to allow for offline unlock.
+ * Response of GET /v2/UnlockMethod: every unlock method of the account. The
+ * Rust sync engine caches it as-is (state `unlockMethods`) to allow for offline unlock.
  */
 export type UnlockMethodsResponse = {
   /**
    * The revision of `methods`, as /v2/Status reports it; null for a cache the device changed itself.
    */
   revision: string | null;
+  passkeysAvailable: boolean;
+  /**
+   * The WebAuthn relying party id passkeys are bound to.
+   */
+  relyingPartyId: string | null;
   /**
    * The master password first, then the other methods.
    */
