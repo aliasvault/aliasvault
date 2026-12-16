@@ -49,6 +49,11 @@ public class StatusResponse
     public List<BucketRevision> BucketRevisions { get; set; } = [];
 
     /// <summary>
+    /// Gets or sets the revision of the caller's unlock methods, which a client uses to determine whether the local cached unlock methods need to be refreshed or not.
+    /// </summary>
+    public required string UnlockMethodsRevision { get; set; }
+
+    /// <summary>
     /// Gets or sets the revision of the open invitations to shared manifests this caller received, which a client uses to determine when to fetch them.
     /// </summary>
     public required string ManifestInvitationsRevision { get; set; }
@@ -68,9 +73,4 @@ public class StatusResponse
     /// </summary>
     /// <remarks>LEGACY: read by clients before 0.33.0. TODO: remove once AppInfo.MinimumClientVersion only allows clients from 0.33.0 on.</remarks>
     public int PendingSharingInvitations { get; set; }
-
-    /// <summary>
-    /// Gets or sets the revision of the caller's unlock methods, which a client uses to determine whether the local cached unlock methods need to be refreshed or not.
-    /// </summary>
-    public required string UnlockMethodsRevision { get; set; }
 }

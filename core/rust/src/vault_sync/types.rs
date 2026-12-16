@@ -544,6 +544,9 @@ pub struct StatusResponse {
     pub manifest_revisions: Vec<ManifestRevision>,
     #[serde(default)]
     pub bucket_revisions: Vec<BucketRevision>,
+    /// The revision of the account's unlock methods; absent on a server before 0.33.0.
+    #[serde(default)]
+    pub unlock_methods_revision: Option<String>,
     #[serde(default)]
     pub manifest_invitations_revision: Option<String>,
     #[serde(default)]
@@ -554,9 +557,6 @@ pub struct StatusResponse {
     /// TODO: remove once the minimum server is 0.33.0+.
     #[serde(default)]
     pub pending_sharing_invitations: Option<i64>,
-    /// The revision of the account's unlock methods; absent on a server before 0.33.0.
-    #[serde(default)]
-    pub unlock_methods_revision: Option<String>,
 }
 
 impl StatusResponse {
