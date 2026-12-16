@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.Json;
 using AliasServerDb;
 using AliasVault.Api.Models;
+using AliasVault.Shared;
 using Fido2NetLib;
 using Fido2NetLib.Objects;
 using Microsoft.Extensions.Caching.Memory;
@@ -131,14 +132,16 @@ public class WebAuthnService(Config config, IMemoryCache cache)
             return null;
         }
 
-        return new Fido2(new Fido2Configuration { RPID = new Uri(config.WebAuthnOrigins[0]).Host, RPName = "AliasVault", Origins = config.WebAuthnOrigins.ToHashSet() });
+        // The store extensions assert the web app's relying party id, but sign with their own origin.
+        var origins = config.WebAuthnOrigins.Concat(AppInfo.BrowserExtensionOrigins).ToHashSet();
+        return new Fido2(new Fido2Configuration { RPID = new Uri(config.WebAuthnOrigins[0]).Host, RPName = "AliasVault", Origins = origins });
     }
 
     private static string RegistrationCacheKey(AliasVaultUser user) => $"webauthn:register:{user.Id}";
 
     private static string PasskeyLoginCacheKey(string loginSessionId) => $"webauthn:passkey-login:{loginSessionId}";
 
-    private Fido2 Fido2() => _fido2 ?? throw new InvalidOperationException("WebAuthn is not configured (WEBAUTHN_ORIGINS).");
+    private Fido2 Fido2() => _fido2 ?? throw new InvalidOperationException("WebAuthn is not configured (WEBAUTHN_ORIGIN).");
 
     /// <summary>
     /// Verify an assertion against the options it answers and the public key of the passkey that signed it.

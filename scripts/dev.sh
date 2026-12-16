@@ -182,6 +182,14 @@ toggle_db() {
   fi
 }
 
+# The origin of a browser extension build loaded unpacked from apps/browser-extension/dist/<build>: Chrome and Edge
+# derive its id from the folder path (the first 32 hex digits of its SHA-256, written as the letters a-p).
+unpacked_extension_origin() {
+  local digest
+  digest="$(printf '%s' "$ROOT_DIR/apps/browser-extension/dist/$1" | { command -v sha256sum >/dev/null 2>&1 && sha256sum || shasum -a 256; })"
+  printf 'chrome-extension://%s' "$(printf '%s' "${digest:0:32}" | tr '0-9a-f' 'a-p')"
+}
+
 # Run a .NET app with ports + DB driven by env/CLI flags.
 # Binds to 0.0.0.0 so the service is reachable from other devices on the LAN
 # (e.g. a phone running the mobile app), not just from localhost.
@@ -191,9 +199,11 @@ run_dotnet() {
   banner "$proj" \
     "HTTP     http://localhost:$http" \
     "Database localhost:$DB_PORT"
+  # WEBAUTHN_ORIGIN takes a comma separated list here. The web app's origin comes first: the passkey relying party id is
+  # its host. The web e2e tests (vite preview on 4173) and the unpacked extension builds log in with passkeys too.
   ASPNETCORE_ENVIRONMENT="Development" \
   ConnectionStrings__AliasServerDbContext="$CONN_STR" \
-  WEBAUTHN_ORIGINS="http://localhost:$WEB_PORT,http://localhost:4173" \
+  WEBAUTHN_ORIGIN="http://localhost:$WEB_PORT,http://localhost:4173,$(unpacked_extension_origin chrome-mv3-dev),$(unpacked_extension_origin chrome-mv3),$(unpacked_extension_origin edge-mv3)" \
     dotnet watch --project "$ROOT_DIR/apps/server/$proj" --no-launch-profile \
       --urls "http://0.0.0.0:$http"
 }

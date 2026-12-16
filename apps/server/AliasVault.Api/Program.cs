@@ -66,7 +66,8 @@ var hiddenPrivateEmailDomains = Environment.GetEnvironmentVariable("HIDDEN_PRIVA
     .Where(d => !string.IsNullOrWhiteSpace(d));
 config.HiddenPrivateEmailDomains = hiddenPrivateEmailDomains?.ToList() ?? new List<string>();
 
-config.WebAuthnOrigins = Environment.GetEnvironmentVariable("WEBAUTHN_ORIGINS")?
+// Takes a comma separated list too (dev adds more web app ports and unpacked extension builds); the first host is the relying party id.
+config.WebAuthnOrigins = Environment.GetEnvironmentVariable("WEBAUTHN_ORIGIN")?
     .Split(",", StringSplitOptions.RemoveEmptyEntries)
     .Select(o => o.Trim().TrimEnd('/').ToLowerInvariant())
     .Where(o => Uri.TryCreate(o, UriKind.Absolute, out _))

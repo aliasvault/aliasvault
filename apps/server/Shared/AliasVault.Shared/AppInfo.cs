@@ -87,6 +87,23 @@ public static class AppInfo
     };
 
     /// <summary>
+    /// Gets the origins of the browser extensions published in the stores, which log in with the web app's passkeys.
+    /// </summary>
+    public static IReadOnlyList<string> BrowserExtensionOrigins { get; } =
+    [
+        // Chrome Web Store, also used by Brave, Vivaldi and other Chromium browsers.
+        "chrome-extension://bmoggiinmnodjphdjnmpcnlleamkfedj",
+
+        // Microsoft Edge Add-ons.
+        "chrome-extension://kabaanafahnjkfkplbnllebdmppdemfo",
+
+        // Firefox Add-ons (Firefox 150+): the SHA-256 of the add-on id, its hex digits written as the letters a-p.
+        "moz-extension://oiphnbalapmdojlhfnbnggdjdgjkinjlfgkmmehkablmkjiklkhblckmnhkkbdgl",
+
+        // Safari extension origin is a random id per install, so we can't add it here.
+    ];
+
+    /// <summary>
     /// Gets the build number, typically used in CI/CD pipelines.
     /// Can be overridden at build time.
     /// </summary>
