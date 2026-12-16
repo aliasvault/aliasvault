@@ -94,7 +94,7 @@ export type SharingOperationResult = SyncErrorDetail & {
 type PersistableSyncResult = VaultSyncEngineResultBase & {
   serverVersion?: string;
   capabilities?: Record<string, string>;
-  pendingSharingInvitations?: number;
+  manifestInvitationsRevision?: string;
   isOfflineMode?: boolean;
   emailDomains?: VaultSyncEmailDomains;
 };
@@ -355,8 +355,8 @@ export class VaultSync {
     if (result.capabilities) {
       await CapabilityService.storeCapabilities(result.capabilities);
     }
-    if (result.pendingSharingInvitations !== undefined && result.pendingSharingInvitations !== await storage.get<number>(StorageKeys.PENDING_SHARING_INVITATIONS)) {
-      await storage.set(StorageKeys.PENDING_SHARING_INVITATIONS, result.pendingSharingInvitations);
+    if (result.manifestInvitationsRevision && result.manifestInvitationsRevision !== await storage.get<string>(StorageKeys.MANIFEST_INVITATIONS_REVISION)) {
+      await storage.set(StorageKeys.MANIFEST_INVITATIONS_REVISION, result.manifestInvitationsRevision);
     }
     if (result.isOfflineMode !== undefined) {
       await storage.set(StorageKeys.IS_OFFLINE_MODE, result.isOfflineMode);

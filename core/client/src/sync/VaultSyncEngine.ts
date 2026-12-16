@@ -106,7 +106,7 @@ export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   requiresLogout: boolean;
   serverVersion?: string;
   capabilities?: Record<string, string>;
-  pendingSharingInvitations?: number;
+  manifestInvitationsRevision?: string;
   isOfflineMode: boolean;
   pulledRevision?: number;
   emailDomains?: VaultSyncEmailDomains;

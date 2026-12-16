@@ -7,6 +7,9 @@
 
 namespace AliasVault.Api.Helpers;
 
+using System.Buffers.Text;
+using System.Security.Cryptography;
+using System.Text.Json;
 using AliasServerDb;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -22,21 +25,30 @@ public static class GroupHelper
     public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
 
     /// <summary>
-    /// The number of open offers of access to a shared manifest addressed to a user that they can still accept: not
-    /// expired, and made by somebody who is still an admin of the group and holds the manifest's key.
+    /// Get the ids of the open offers of access to a shared manifest addressed to a user that they can still accept
+    /// (not expired, and made by somebody who is still an admin of the group and holds the manifest's key).
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The invitee.</param>
     /// <param name="createdAfter">Offers created before this have expired.</param>
-    /// <returns>The number of open offers.</returns>
-    public static async Task<int> CountOpenInvitationsAsync(AliasServerDbContext context, string userId, DateTime createdAfter)
+    /// <returns>The ids of the open offers, in ascending order.</returns>
+    public static async Task<List<Guid>> GetOpenInvitationIdsAsync(AliasServerDbContext context, string userId, DateTime createdAfter)
     {
         return await context.VaultManifestInvitations
             .Where(i => i.InviteeUserId == userId && i.State == VaultManifestInvitationState.Pending && i.Group.Type == GroupType.Shared && i.CreatedAt >= createdAfter)
             .Where(i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == i.InviterUserId && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)))
             .Where(i => context.VaultManifestAccessKeys.Any(k => k.UserId == i.InviterUserId && k.Type == ManifestKeyType.GrantKey && k.VaultManifestId == i.VaultManifestId))
-            .CountAsync();
+            .OrderBy(i => i.Id)
+            .Select(i => i.Id)
+            .ToListAsync();
     }
+
+    /// <summary>
+    /// Get the revision of a user's open invitations: a hash of their ids, so it changes whenever the set does.
+    /// </summary>
+    /// <param name="invitationIds">The ids from <see cref="GetOpenInvitationIdsAsync"/>.</param>
+    /// <returns>The revision (base64url).</returns>
+    public static string ComputeInvitationsRevision(List<Guid> invitationIds) => Base64Url.EncodeToString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(invitationIds)));
 
     /// <summary>
     /// Get the ids of every group the user may administer.

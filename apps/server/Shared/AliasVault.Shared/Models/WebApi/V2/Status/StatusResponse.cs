@@ -35,18 +35,23 @@ public class StatusResponse
     public required string SrpSalt { get; set; }
 
     /// <summary>
-    /// Gets or sets the latest revision for each logical manifest the user has access to.
-    /// </summary>
-    public List<ManifestRevision> ManifestRevisions { get; set; } = [];
-
-    /// <summary>
     /// Gets or sets the caller's personal manifest id: the single manifest owned by their personal group. Every other
     /// entry in <see cref="ManifestRevisions"/> is a shared one. Null for a user still on the legacy sqlite-blob format.
     /// </summary>
     public Guid? PersonalManifestId { get; set; }
 
+    /// <summary>
+    /// Gets or sets the latest revision for each logical manifest the user has access to.
+    /// </summary>
+    public List<ManifestRevision> ManifestRevisions { get; set; } = [];
+
     /// <summary>Gets or sets the latest revision for each data-bucket kind the user has. Empty when none stored.</summary>
     public List<BucketRevision> BucketRevisions { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the revision of the open invitations to shared manifests this caller received, which a client uses to determine when to fetch them.
+    /// </summary>
+    public required string ManifestInvitationsRevision { get; set; }
 
     /// <summary>
     /// Gets or sets what this caller may do, keyed by capability.
@@ -59,8 +64,8 @@ public class StatusResponse
     public EmailDomains EmailDomains { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets the number of open invitations to shared manifests addressed to this caller, so a client knows when
-    /// to fetch them.
+    /// Gets or sets the number of open invitations to shared manifests addressed to this caller.
     /// </summary>
+    /// <remarks>LEGACY: read by clients before 0.33.0. TODO: remove once AppInfo.MinimumClientVersion only allows clients from 0.33.0 on.</remarks>
     public int PendingSharingInvitations { get; set; }
 }

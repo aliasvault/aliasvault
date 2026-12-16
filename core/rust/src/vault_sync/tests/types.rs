@@ -23,3 +23,13 @@ fn failure_fields_flatten_into_the_result_wire_shape() {
     let round_trip: StatusCheckResult = serde_json::from_value(status.clone()).unwrap();
     assert_eq!(serde_json::to_value(&round_trip).unwrap(), status);
 }
+
+/// LEGACY: a server before 0.33.0 reports the number of open invitations, which stands in for their revision.
+#[test]
+fn invitations_revision_falls_back_to_the_legacy_invitation_count() {
+    let current: StatusResponse = serde_json::from_str(r#"{"manifestInvitationsRevision":"abc","pendingSharingInvitations":2}"#).unwrap();
+    assert_eq!(current.invitations_revision().as_deref(), Some("abc"));
+    let legacy: StatusResponse = serde_json::from_str(r#"{"pendingSharingInvitations":2}"#).unwrap();
+    assert_eq!(legacy.invitations_revision().as_deref(), Some("2"));
+    assert_eq!(StatusResponse::default().invitations_revision(), None);
+}

@@ -50,7 +50,7 @@ export function useSharedFolders(): SharedFolders {
 
   useEffect(() => {
     void reload();
-    return SharingService.watchPendingInvitationCount(() => void reload());
+    return SharingService.watchReceivedInvitations(() => void reload());
   }, [reload]);
 
   return { isEnabled, ...view, invitationNames, ownFingerprint, reload };

@@ -34,11 +34,11 @@ export type EmailDomains = {
 export type StatusResponseV2 = {
   clientVersionSupported: boolean;
   serverVersion: string;
-  manifestRevisions: ManifestRevision[];
-  personalManifestId: string | null;
   srpSalt: string;
-  capabilities?: Record<string, string>;
+  personalManifestId: string | null;
+  manifestRevisions: ManifestRevision[];
   bucketRevisions?: BucketRevision[];
+  manifestInvitationsRevision?: string;
+  capabilities?: Record<string, string>;
   emailDomains?: EmailDomains;
-  pendingSharingInvitations?: number;
 }

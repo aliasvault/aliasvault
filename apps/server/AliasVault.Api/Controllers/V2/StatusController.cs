@@ -74,17 +74,20 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
         var clientInfo = ClientHeaderInfo.Parse(ClientHeader);
         var clientSupported = VersionHelper.IsClientVersionSupported(clientInfo.ClientName, clientInfo.ClientVersion, AppInfo.MinimumClientVersions, AppInfo.MinimumClientVersion, AppInfo.UnsupportedClientVersions);
 
+        var openInvitationIds = await GroupHelper.GetOpenInvitationIdsAsync(context, user.Id, timeProvider.GetUtcNow().UtcDateTime - GroupHelper.InvitationLifetime);
+
         return Ok(new StatusModels.StatusResponse
         {
             ClientVersionSupported = clientSupported,
             ServerVersion = AppInfo.GetFullVersion(),
             SrpSalt = encryptionSettings.Salt,
-            ManifestRevisions = manifestRevisions,
             PersonalManifestId = personalManifestId,
+            ManifestRevisions = manifestRevisions,
             BucketRevisions = bucketRevisions,
+            ManifestInvitationsRevision = GroupHelper.ComputeInvitationsRevision(openInvitationIds),
             Capabilities = await capabilityService.GetCapabilitiesAsync(user.Id, ClientHeader),
             EmailDomains = EmailDomainHelper.GetEmailDomains(config),
-            PendingSharingInvitations = await GroupHelper.CountOpenInvitationsAsync(context, user.Id, timeProvider.GetUtcNow().UtcDateTime - GroupHelper.InvitationLifetime),
+            PendingSharingInvitations = openInvitationIds.Count,
         });
     }
 }

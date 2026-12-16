@@ -33,12 +33,12 @@ export type InvitationNameDecryptor = (encryptedName: string, manifestId: string
  */
 export class SharingService {
   /**
-   * Watch the number of open invitations to shared folders, which every sync updates.
-   * @param callback - called with the new number whenever it changes.
+   * Watch the open invitations to shared folders this account received, whose revision every sync updates.
+   * @param callback - called whenever they change.
    * @returns Unwatch function.
    */
-  public static watchPendingInvitationCount(callback: (count: number) => void): () => void {
-    return getPlatform().storage.watch<number>(StorageKeys.PENDING_SHARING_INVITATIONS, count => callback(count ?? 0));
+  public static watchReceivedInvitations(callback: () => void): () => void {
+    return getPlatform().storage.watch<string>(StorageKeys.MANIFEST_INVITATIONS_REVISION, () => callback());
   }
 
   /**
