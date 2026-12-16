@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import Button from '@/entrypoints/popup/components/Button';
 import MobileUnlockModal from '@/entrypoints/popup/components/Dialogs/MobileUnlockModal';
+import PasskeyLoginModal from '@/entrypoints/popup/components/Dialogs/PasskeyLoginModal';
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIcon, HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
@@ -65,7 +66,9 @@ const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [vaultError, setVaultError] = useState<VaultProcessingError | null>(null);
   const [showMobileLoginModal, setShowMobileLoginModal] = useState(false);
+  const [showPasskeyLoginModal, setShowPasskeyLoginModal] = useState(false);
   const { status: publicStatus, isLoading: isStatusLoading } = usePublicStatus();
+  const passkeyLoginAbort = useRef<AbortController | null>(null);
   const webApi = useWebApi();
   const finishBackgroundAuth = useFinishBackgroundAuth();
 
@@ -287,15 +290,18 @@ const Login: React.FC = () => {
 
   /**
    * Log in with a passkey added as unlock method: no username, password or second factor. The passkey prompt runs in
-   * this page (the background has no WebAuthn); the background then stores the session and pulls the vault.
+   * this page (the background has no WebAuthn) while the modal shows; the background then stores the session and pulls the vault.
    */
   const handlePasskeyLogin = async (): Promise<void> => {
     setError(null);
     setVaultError(null);
     app.clearGlobalMessage();
+    const abort = new AbortController();
+    passkeyLoginAbort.current = abort;
+    setShowPasskeyLoginModal(true);
     try {
-      const result = await loginWithPasskey(new SrpLoginService(webApi), rememberMe);
-      showLoading();
+      const result = await loginWithPasskey(new SrpLoginService(webApi), rememberMe, abort.signal);
+      abort.signal.throwIfAborted();
       await runBackgroundAuth(() => sendMessage('AUTH_LOGIN_PASSKEY', result));
     } catch (err) {
       if (err instanceof WebAuthnNotSupportedError) {
@@ -305,8 +311,16 @@ const Login: React.FC = () => {
         logFailure('Passkey login error', err);
       }
     } finally {
-      hideLoading();
+      setShowPasskeyLoginModal(false);
     }
+  };
+
+  /**
+   * Cancel the passkey login, which also closes the browser prompt when it is open.
+   */
+  const cancelPasskeyLogin = (): void => {
+    passkeyLoginAbort.current?.abort();
+    setShowPasskeyLoginModal(false);
   };
 
   /**
@@ -501,6 +515,8 @@ const Login: React.FC = () => {
           webApi={webApi}
           mode="login"
         />
+
+        <PasskeyLoginModal isOpen={showPasskeyLoginModal} onClose={cancelPasskeyLogin} />
       </div>
     </div>
   );

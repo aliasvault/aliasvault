@@ -14,6 +14,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import CriticalErrorPanel from '@/components/alerts/CriticalErrorPanel';
 import ServerValidationErrors from '@/components/alerts/ServerValidationErrors';
 import MobileUnlockModal from '@/components/auth/MobileUnlockModal';
+import PasskeyLoginModal from '@/components/auth/PasskeyLoginModal';
 import PasswordInputField from '@/components/auth/PasswordInputField';
 import FooterLogin from '@/components/layout/FooterLogin';
 import Button from '@/components/shared/Button';
@@ -64,7 +65,9 @@ const Login: React.FC = () => {
   const [loginResponse, setLoginResponse] = useState<LoginResponse | null>(null);
   const [credentials, setCredentials] = useState<PreparedCredentials | null>(null);
   const [showMobileLoginModal, setShowMobileLoginModal] = useState(false);
+  const [showPasskeyLoginModal, setShowPasskeyLoginModal] = useState(false);
   const { status: publicStatus, isLoading: isStatusLoading } = usePublicStatus();
+  const passkeyLoginAbort = useRef<AbortController | null>(null);
   const usernameRef = useRef<HTMLInputElement>(null);
   const twoFactorRef = useRef<HTMLInputElement>(null);
   const isCompletingLogin = useRef(false);
@@ -169,25 +172,35 @@ const Login: React.FC = () => {
   };
 
   /**
-   * Log in with a passkey that is enrolled as unlock method.
+   * Log in with a passkey that is enrolled as unlock method; the modal shows while the browser asks for it.
    */
   const handlePasskeyLogin = async (): Promise<void> => {
     setErrors([]);
+    notifications.clearMessages();
+    const abort = new AbortController();
+    passkeyLoginAbort.current = abort;
+    setShowPasskeyLoginModal(true);
     try {
-      notifications.clearMessages();
-      const result = await PasskeyUnlockService.login(srpUtil, rememberMe);
-      showLoading(t('auth.loggingIn'));
+      const result = await PasskeyUnlockService.login(srpUtil, rememberMe, abort.signal);
+      abort.signal.throwIfAborted();
       const key: LoginKey = { unlockKey: result.unlockKey, unlockMethod: { type: UnlockMethodType.Passkey, credentialId: result.credentialId } };
       await completeLogin(result.username, result.token.token, result.token.refreshToken, key, undefined);
     } catch (err) {
+      setShowPasskeyLoginModal(false);
       if (err instanceof WebAuthnNotSupportedError) {
         setErrors([t('auth.unlockPage.webAuthnNotSupportedError')]);
       } else if (!isWebAuthnCancel(err)) {
         setErrors(await toErrorMessages(err));
       }
-    } finally {
-      hideLoading();
     }
+  };
+
+  /**
+   * Cancel the passkey login, which also closes the browser prompt when it is open.
+   */
+  const cancelPasskeyLogin = (): void => {
+    passkeyLoginAbort.current?.abort();
+    setShowPasskeyLoginModal(false);
   };
 
   /**
@@ -414,6 +427,7 @@ const Login: React.FC = () => {
       <FooterLogin />
 
       <MobileUnlockModal isOpen={showMobileLoginModal} mode="login" onClose={() => setShowMobileLoginModal(false)} onSuccess={handleMobileLoginSuccess} />
+      <PasskeyLoginModal isOpen={showPasskeyLoginModal} onClose={cancelPasskeyLogin} />
     </>
   );
 };

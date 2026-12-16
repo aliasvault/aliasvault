@@ -16,9 +16,9 @@ export class WebAuthnNotSupportedError extends Error {
 }
 
 /**
- * Whether an error is the user cancelling the browser prompt, or the prompt timing out.
+ * Whether an error is the user cancelling the browser prompt, the app aborting it, or the prompt timing out.
  */
-export const isWebAuthnCancel = (error: unknown): boolean => error instanceof DOMException && error.name === 'NotAllowedError';
+export const isWebAuthnCancel = (error: unknown): boolean => error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'AbortError');
 
 /**
  * The PRF extension input that evaluates a credential with one salt.
@@ -65,9 +65,9 @@ export async function createCredential(options: WebAuthnCreationOptionsJson, ext
 }
 
 /**
- * Ask the browser for a user verified assertion of one of the allowed credentials.
+ * Ask the browser for a user verified assertion of one of the allowed credentials; aborting the signal closes the prompt.
  */
-export async function getAssertion(options: WebAuthnRequestOptionsJson, extensions?: AuthenticationExtensionsClientInputs): Promise<PublicKeyCredential> {
+export async function getAssertion(options: WebAuthnRequestOptionsJson, extensions?: AuthenticationExtensionsClientInputs, signal?: AbortSignal): Promise<PublicKeyCredential> {
   return requireCredential(await navigator.credentials.get({
     publicKey: {
       ...options,
@@ -76,6 +76,7 @@ export async function getAssertion(options: WebAuthnRequestOptionsJson, extensio
       userVerification: 'required',
       extensions,
     },
+    signal,
   }));
 }
 

@@ -125,9 +125,10 @@ export const PasskeyUnlockService = {
    * unlock key. The user picks the passkey in the browser prompt; no username is sent.
    * @param loginService - The login requests
    * @param rememberMe - Whether to request an extended token lifetime
+   * @param signal - Cancels the login, closing the browser prompt when it is open
    */
-  async login(loginService: SrpLoginService, rememberMe: boolean): Promise<PasskeyLoginResult> {
-    return loginWithPasskey(loginService, rememberMe);
+  async login(loginService: SrpLoginService, rememberMe: boolean, signal?: AbortSignal): Promise<PasskeyLoginResult> {
+    return loginWithPasskey(loginService, rememberMe, signal);
   },
 
   /**

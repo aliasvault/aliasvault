@@ -3,10 +3,10 @@ import { isWebAuthnCancel, WebAuthnNotSupportedError } from '@aliasvault/client/
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import Button from '@/components/shared/Button';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import InlineSpinner from '@/components/shared/InlineSpinner';
 import InputTextField from '@/components/shared/InputTextField';
 import PasswordConfirmationStep from '@/components/shared/PasswordConfirmationStep';
 import StepProgress from '@/components/shared/StepProgress';
@@ -144,7 +144,7 @@ const PasskeyUnlockWizard: React.FC<PasskeyUnlockWizardProps> = ({ existingNames
         <PasswordConfirmationStep id="passkey-unlock-password" description={t('settings.securitySettings.passkeyUnlock.passwordDescription')} value={password} onValueChange={setPassword} errorMessage={error} />
       )}
 
-      {stage === 'working' && <InlineSpinner text={t('common.loading')} />}
+      {stage === 'working' && <RingLoadingIndicator icon="user-key-lucide" label={t('common.loading')} className="py-10" />}
 
       {stage === 'again' && <p className="text-sm text-gray-600 dark:text-gray-300">{t('settings.securitySettings.passkeyUnlock.confirmPrompt')}</p>}
     </FormModal>

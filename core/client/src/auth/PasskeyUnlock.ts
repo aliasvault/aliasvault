@@ -42,16 +42,19 @@ export async function derivePasskeyPrfOutput(rpId: string, credentialIds: string
  * unlock key. The user picks the passkey in the browser prompt; no username is sent.
  * @param loginService - the login requests
  * @param rememberMe - whether to request an extended token lifetime
+ * @param signal - cancels the login, closing the browser prompt when it is open
  * @throws {WebAuthnNotSupportedError} when the authenticator returns no PRF output.
  */
-export async function loginWithPasskey(loginService: SrpLoginService, rememberMe: boolean): Promise<PasskeyLoginResult> {
+export async function loginWithPasskey(loginService: SrpLoginService, rememberMe: boolean, signal?: AbortSignal): Promise<PasskeyLoginResult> {
   const { options, loginSessionId } = await loginService.initiatePasskeyLogin();
-  const assertion = await getAssertion(options, prfExtension(PASSKEY_PRF_SALT));
+  signal?.throwIfAborted();
+  const assertion = await getAssertion(options, prfExtension(PASSKEY_PRF_SALT), signal);
   const { output } = prfResult(assertion);
   if (!output) {
     throw new WebAuthnNotSupportedError();
   }
 
+  signal?.throwIfAborted();
   const response = await loginService.validatePasskeyLogin({ loginSessionId, credential: assertionToJson(assertion), rememberMe });
   return { ...response, unlockKey: bytesToBase64(output), credentialId: bytesToBase64Url(new Uint8Array(assertion.rawId)) };
 }
