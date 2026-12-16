@@ -51,6 +51,11 @@ impl Argon2Params {
 
         Ok(Self { memory_kib: parsed.memory_size, iterations: parsed.iterations, parallelism: parsed.degree_of_parallelism })
     }
+
+    /// Whether these parameters use less memory or fewer iterations than `other`.
+    pub fn is_weaker_than(&self, other: &Self) -> bool {
+        self.memory_kib < other.memory_kib || self.iterations < other.iterations
+    }
 }
 
 /// The `EncryptionSettings` JSON as the server stores it.

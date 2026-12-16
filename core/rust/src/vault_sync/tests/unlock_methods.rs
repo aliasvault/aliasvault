@@ -154,3 +154,37 @@ fn a_stored_password_survives_until_the_next_sync_replaces_the_cache() {
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(host.state[state::UNLOCK_METHODS]["revision"], server.borrow().unlock_methods()["revision"]);
 }
+
+/// A refresh never lowers the cached master password's key derivation settings, which the login check refuses weaker
+/// settings against (E-107): a weaker, unreadable or missing master password keeps the cached one, a stronger one replaces it.
+#[test]
+fn a_refresh_never_weakens_the_cached_password_derivation_settings() {
+    const STRONG: &str = r#"{"DegreeOfParallelism":1,"MemorySize":65536,"Iterations":5}"#;
+    const WEAK: &str = r#"{"DegreeOfParallelism":1,"MemorySize":19456,"Iterations":2}"#;
+    const STRONGER: &str = r#"{"DegreeOfParallelism":1,"MemorySize":131072,"Iterations":5}"#;
+    let unlock_key = crypto::aes_gcm::generate_key();
+    let hierarchy = crypto::create_account_key_hierarchy(&unlock_key).unwrap();
+    let server = FakeServer::new();
+    server.borrow_mut().set_vault_key(&hierarchy);
+    let mut host = TestHost::new(&unlock_key);
+    host.serve(&server);
+    let password = |record: &str, settings: &str| json!({ "type": "password", "encryptedAccountKey": record, "unlockKeyDerivationParams": { "salt": "salt", "encryptionType": "Argon2IdHkdf", "encryptionSettings": settings } });
+    let passkey = json!({ "type": "passkey", "credentialId": "cred-1", "encryptedAccountKey": "passkey-record" });
+    host.set_state(state::UNLOCK_METHODS, json!({ "revision": "cached", "methods": [password("cached-record", STRONG)] }));
+
+    let serve = |host: &mut TestHost, methods: serde_json::Value| {
+        let response = json!({ "revision": "served", "passkeysAvailable": true, "methods": methods });
+        host.responders.insert(0, Box::new(move |method, path, _| if method == "GET" && path == "UnlockMethod" { Some((200, response.clone())) } else { None }));
+        assert_eq!(host.run("refreshUnlockMethods")["success"], true);
+    };
+
+    for (case, methods) in [("weaker", json!([password("served-record", WEAK), passkey])), ("unreadable", json!([password("served-record", "{}"), passkey])), ("missing", json!([passkey]))] {
+        serve(&mut host, methods);
+        assert_eq!(host.cached_password_record().as_deref(), Some("cached-record"), "{} settings keep the cached master password", case);
+        assert_eq!(host.state[state::UNLOCK_METHODS]["methods"][0]["unlockKeyDerivationParams"]["encryptionSettings"], STRONG, "{}", case);
+        assert_eq!(host.state[state::UNLOCK_METHODS]["methods"][1]["credentialId"], "cred-1", "{}: the other methods are still taken", case);
+    }
+
+    serve(&mut host, json!([password("served-record", STRONGER), passkey]));
+    assert_eq!(host.cached_password_record().as_deref(), Some("served-record"), "stronger settings replace the cached master password");
+}

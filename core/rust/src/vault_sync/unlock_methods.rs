@@ -10,6 +10,7 @@ use super::legacy_server;
 use super::session::Host;
 use super::state::{self, Ctx};
 use super::types::{StatusResponse, UnlockKeyDerivationParams, UnlockMethod, UnlockMethodRef, UnlockMethods, ALGORITHM_AES256_GCM};
+use crate::crypto::argon2::Argon2Params;
 use crate::crypto::tokens::SUPPORTED_ACCOUNT_KEY_ALGORITHMS;
 
 /// The `UnlockMethodType` token of the master password.
@@ -58,7 +59,7 @@ async fn legacy_password(host: &Host) -> SyncResult<Option<UnlockMethod>> {
 /// Read the unlock methods from the server and cache them.
 pub(crate) async fn refresh(ctx: &mut Ctx) -> SyncResult<()> {
     match http::get::<UnlockMethods>(&ctx.host, http::UNLOCK_METHODS_ENDPOINT, false).await {
-        Ok(methods) => store(&ctx.host, &methods).await,
+        Ok(methods) => store_served(ctx, methods).await,
         // LEGACY: a server before 0.33.0 has no `UnlockMethod`. TODO: remove with `legacy_server.rs`.
         Err(SyncError::Http { status: 404, .. }) => legacy_server::refresh_unlock_methods(ctx).await,
         Err(error) => Err(error),
@@ -136,6 +137,38 @@ async fn update_password(host: &Host, keep_other_methods: bool, update: impl FnO
     }
     methods.revision = None;
     store(host, &methods).await
+}
+
+/*
+ * The cached master password's derivation settings are the reference the login check refuses weaker settings against
+ * (E-107), so a list from the server must never lower them: a server that could would get a cheaper-to-guess login proof.
+ * A served master password that is missing, unreadable or weaker leaves the cached one in place.
+ */
+
+/// Cache a list the server sent, keeping the cached master password when the served one would lower its derivation settings.
+pub(super) async fn store_served(ctx: &mut Ctx, mut methods: UnlockMethods) -> SyncResult<()> {
+    if let Some(cached) = password(&ctx.host).await? {
+        let served = methods.methods.iter().position(|method| method.method_type == PASSWORD);
+        if !replaces_cached_password(served.map(|index| &methods.methods[index]), &cached) {
+            ctx.warn("[UnlockMethods] The server sent weaker key derivation settings than this device holds; keeping the cached master password.").await;
+            match served {
+                Some(index) => methods.methods[index] = cached,
+                None => methods.methods.insert(0, cached),
+            }
+        }
+    }
+    store(&ctx.host, &methods).await
+}
+
+/// Whether the served master password may replace the cached one: it derives with at least the cached memory and iterations.
+fn replaces_cached_password(served: Option<&UnlockMethod>, cached: &UnlockMethod) -> bool {
+    let Some(cached) = derivation_settings(cached) else { return true };
+    served.and_then(derivation_settings).is_some_and(|served| !served.is_weaker_than(&cached))
+}
+
+/// The Argon2id settings a master password derives with; `None` when it has none or they do not parse.
+fn derivation_settings(method: &UnlockMethod) -> Option<Argon2Params> {
+    Argon2Params::from_settings_json(&method.unlock_key_derivation_params.as_ref()?.encryption_settings).ok()
 }
 
 /// Cache `methods`, replacing the LEGACY state that held the master password's record and derivation parameters.

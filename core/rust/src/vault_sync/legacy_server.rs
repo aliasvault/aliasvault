@@ -90,5 +90,5 @@ pub(super) async fn refresh_unlock_methods(ctx: &mut Ctx) -> SyncResult<()> {
         unlock_key_derivation_params: Some(params),
         ..Default::default()
     };
-    unlock_methods::store(&ctx.host, &UnlockMethods { methods: vec![password], ..Default::default() }).await
+    unlock_methods::store_served(ctx, UnlockMethods { methods: vec![password], ..Default::default() }).await
 }
