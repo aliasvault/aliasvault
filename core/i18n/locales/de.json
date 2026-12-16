@@ -436,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "{{count}} E-Mails löschen?",
       "claimDoesNotExistError": "Beim Laden der E-Mails ist ein Fehler aufgetreten. Bitte bearbeite und speichere einen beliebigen Eintrag, um die Datenbank zu synchronisieren, und versuche es dann erneut.",
       "noEmailClaimsMessage": "Du verwendest (noch) keine privaten E-Mail-Adressen. Erstelle einen neuen Alias und verwende eine private E-Mail-Adresse, die von AliasVault unterstützt wird. Alle E-Mails, die von diesen privaten E-Mail-Adressen empfangen werden, werden hier angezeigt.",
-      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
+      "noPrivateEmailsReceivedMessage": "Es wurden noch keine E-Mails empfangen. Diese Seite zeigt nur E-Mails an Deine privaten E-Mail-Adressen. E-Mails an eine öffentliche temporäre E-Mail-Adresse werden auf dem Element, das die Adresse verwendet, angezeigt.",
       "pageDescription": "Nachfolgend kannst Du alle von Deinen privaten E-Mail-Adressen erhaltenen E-Mails anzeigen."
     },
     "item": "Element",
@@ -683,7 +683,7 @@
       "passkeyHelpText": "Passkeys werden über die Browser‑Extension oder die mobilen Apps erstellt, wenn eine Website danach fragt. Sie können nicht manuell über die Web‑App erstellt oder bearbeitet werden. Um diesen Passkey zu entfernen, kannst Du ihn von diesem Eintrag löschen. Um einen Passkey zu ersetzen oder neu zu erstellen, rufe die entsprechende Webseite auf und folge den dortigen Anweisungen.",
       "passkeyWillBeDeleted": "Dieser Passkey wird gelöscht, wenn du das Element speicherst.",
       "removeField": "Feld entfernen",
-      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
+      "saveWithoutLoginNotSuggested": "Dieses Element hat keinen Benutzernamen, keine E-Mail oder kein Passwort, sodass er nicht in den Autofill-Vorschlägen angezeigt wird. Trotzdem speichern?",
       "savingVaultMessage": "Tresor wird gespeichert...",
       "typeChangeRemovesFields": "Das Ändern des Elementtyps entfernt folgendes von diesem Element: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Felder werden entfernt"
@@ -845,7 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Finanzen",
-        "default": "Default",
+        "default": "Standard",
         "dev": "Entwicklung",
         "game": "Spiele",
         "health": "Gesundheit",
@@ -920,7 +920,7 @@
       "confirmDeleteMessage": "Dieses Element wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.",
       "confirmDeleteTitle": "Endgültig löschen?",
       "confirmEmptyAllMessage": "Alle {{count}} Elemente werden dauerhaft gelöscht und können nicht wiederhergestellt werden.",
-      "confirmEmptyAllTitle": "Delete all items?",
+      "confirmEmptyAllTitle": "Alle Elemente löschen?",
       "daysRemaining_one": "Noch {{count}} Tage",
       "daysRemaining_other": "Noch {{count}} Tage",
       "deletePermanently": "Endgültig löschen",
@@ -995,7 +995,7 @@
       "confirmDeleteMessage": "Diese Aktion kann nicht rückgängig gemacht werden. Das Element wird unwiederbringlich aus Deinem Tresor entfernt.",
       "confirmDeleteTitle": "Element endgültig löschen?",
       "confirmEmptyAllMessage": "Dies wird {{count}} Element(e) dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "confirmEmptyAllTitle": "Delete all items?",
+      "confirmEmptyAllTitle": "Alle Elemente löschen?",
       "daysRemaining": "Endgültig gelöscht in {{days}} Tagen",
       "deleteFailed": "Element konnte nicht gelöscht werden.",
       "description": "Diese Elemente werden nach 30 Tagen dauerhaft gelöscht. Du kannst sie vorab wiederherstellen oder sofort löschen.",
@@ -1311,7 +1311,7 @@
     "credentialExchange": {
       "description": "Übertrage Deine Passwörter, Passkeys und 2FA-Codes direkt von AliasVault an einen anderen Passwort-Manager auf diesem Gerät.",
       "exportTitle": "In eine andere App exportieren",
-      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Öffnen die App, von der Du importieren möchtest, zum Beispiel Apple Passwörter oder Bitwarden, wähle dann \"Daten zu einer anderen App exportieren\" und wähle AliasVault. AliasVault öffnet sich dann, damit Du die Elemente prüfen kannst bevor sie gespeichert werden.",
       "importTitle": "Aus einer anderen App importieren",
       "summaryCustomFields": "{{count}} Element(e) eines Typs, den AliasVault nicht kennt, wurden als benutzerdefinierte Felder gespeichert.",
       "summaryUnsupported": "{{count}} Anmeldeinformation(en), die nicht in AliasVault gespeichert werden können, wurden übersprungen."
