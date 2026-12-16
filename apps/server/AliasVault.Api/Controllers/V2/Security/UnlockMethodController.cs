@@ -12,6 +12,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
 using AliasVault.Api.Services;
+using AliasVault.Auth;
 using AliasVault.Shared;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2.Auth;
@@ -32,8 +33,9 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="webAuthn">WebAuthnService instance.</param>
 /// <param name="timeProvider">TimeProvider instance.</param>
 /// <param name="cache">IMemoryCache instance for the SRP exchanges that confirm a passkey enrollment or an unlock method removal.</param>
+/// <param name="authLoggingService">AuthLoggingService.</param>
 [ApiVersion("2")]
-public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, WebAuthnService webAuthn, TimeProvider timeProvider, IMemoryCache cache) : AuthenticatedRequestController(userManager)
+public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, WebAuthnService webAuthn, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
     /// The <see cref="VaultKeyMetadata.EncryptionType"/> of a passkey unlock method: KEK = HKDF of the passkey's PRF output.
@@ -110,6 +112,7 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
         var srpResult = await AuthHelper.ValidateStepUpAsync(cache, context, GetUserManager(), user, SrpPurpose.PasskeyEnrollment, model.ClientPublicEphemeral, model.ClientSessionProof);
         if (srpResult.Session is null)
         {
+            await authLoggingService.LogAuthEventFailAsync(user.UserName!, AuthEventType.UnlockMethodAdd, srpResult.FailureReason);
             return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
         }
 
@@ -191,6 +194,7 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
             return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
         }
 
+        await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.UnlockMethodAdd);
         return Ok(await UnlockMethodHelper.GetResponseAsync(context, user, webAuthn));
     }
 
@@ -234,10 +238,15 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
         var srpResult = await AuthHelper.ValidateStepUpAsync(cache, context, GetUserManager(), user, SrpPurpose.UnlockMethodRemoval, model.ClientPublicEphemeral, model.ClientSessionProof);
         if (srpResult.Session is null)
         {
+            await authLoggingService.LogAuthEventFailAsync(user.UserName!, AuthEventType.UnlockMethodRemoval, srpResult.FailureReason);
             return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
         }
 
-        await context.UserUnlockMethods.Where(x => x.Id == id && x.UserId == user.Id && x.Type != UnlockMethodType.Password).ExecuteDeleteAsync();
+        if (await context.UserUnlockMethods.Where(x => x.Id == id && x.UserId == user.Id && x.Type != UnlockMethodType.Password).ExecuteDeleteAsync() > 0)
+        {
+            await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.UnlockMethodRemoval);
+        }
+
         return Ok(await UnlockMethodHelper.GetResponseAsync(context, user, webAuthn));
     }
 

@@ -68,6 +68,16 @@ export enum AuthEventType {
   UsernameChange = 'username-change',
 
   /**
+   * Represents adding a passkey as unlock method, confirmed with the master password.
+   */
+  UnlockMethodAdd = 'unlock-method-add',
+
+  /**
+   * Represents removing an unlock method, confirmed with the master password.
+   */
+  UnlockMethodRemoval = 'unlock-method-removal',
+
+  /**
    * Represents a user registration event.
    */
   Register = 'register',

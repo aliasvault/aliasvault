@@ -78,6 +78,16 @@ public enum AuthEventType
     UsernameChange = 26,
 
     /// <summary>
+    /// Represents adding a passkey as unlock method, confirmed with the master password.
+    /// </summary>
+    UnlockMethodAdd = 27,
+
+    /// <summary>
+    /// Represents removing an unlock method, confirmed with the master password.
+    /// </summary>
+    UnlockMethodRemoval = 28,
+
+    /// <summary>
     /// Represents a user registration event.
     /// </summary>
     Register = 30,

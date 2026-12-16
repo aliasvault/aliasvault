@@ -1,6 +1,8 @@
 /**
  * Category 11: Authentication (requires API)
  */
+import { WebApiService } from '@aliasvault/client/api/WebApiService';
+
 import { test, expect } from '../fixtures';
 import { createTestUser, TEST_LOGIN_RATE_LIMIT_BUCKET_HEADER, TEST_LOGIN_RATE_LIMIT_HEADER } from '../helpers/test-api';
 import { addVirtualAuthenticator } from '../helpers/virtual-authenticator';
@@ -202,7 +204,7 @@ test.describe('11. Authentication', () => {
     });
   });
 
-  test('11.8 should unlock the vault and log in with a passkey until the passkey is removed', async ({ app, testUser }) => {
+  test('11.8 should unlock the vault and log in with a passkey until the passkey is removed', async ({ app, apiUrl, testUser }) => {
     const { page } = app;
     await addVirtualAuthenticator(page);
     await app.login(testUser.username, testUser.password);
@@ -270,6 +272,14 @@ test.describe('11. Authentication', () => {
       await page.getByRole('link', { name: 'Log in with existing account' }).click();
       await page.locator('#passkey-login-button').click();
       await expect(page.getByText('Passkey verification failed. Please try again.')).toBeVisible();
+    });
+
+    await test.step('the auth log shows the add and the removal, each after a rejected password', async () => {
+      const response = await fetch(`${WebApiService.versionedBaseUrl(apiUrl)}Security/authlogs`, { headers: { Authorization: `Bearer ${testUser.token}` } });
+      const { authLogs } = (await response.json()) as { authLogs: { eventType: string; isSuccess: boolean }[] };
+      for (const eventType of ['unlock-method-add', 'unlock-method-removal']) {
+        expect(authLogs.filter(log => log.eventType === eventType).map(log => log.isSuccess).sort()).toEqual([false, true]);
+      }
     });
   });
 });
