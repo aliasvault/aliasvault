@@ -12,6 +12,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
 using AliasVault.Api.Services;
+using AliasVault.Shared;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2.Auth;
 using AliasVault.Shared.Models.WebApi.V2.Groups;
@@ -155,6 +156,13 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
         if (registration is null)
         {
             return ApiError.Result(ApiErrorCode.PASSKEY_VERIFICATION_FAILED, 400);
+        }
+
+        // Refuse a passkey that another AliasVault client itself stores: it would travel with every export and shared folder, and whoever holds it
+        // can log in without password or 2FA and decrypt the Account Key, even after a password change.
+        if (registration.Aaguid == AppInfo.PasskeyProviderAaguid)
+        {
+            return ApiError.Result(ApiErrorCode.PASSKEY_STORED_IN_ALIASVAULT, 400);
         }
 
         var now = timeProvider.GetUtcNow().UtcDateTime;

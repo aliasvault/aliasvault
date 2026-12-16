@@ -13,4 +13,5 @@ namespace AliasVault.Api.Models;
 /// <param name="CredentialId">The credential id.</param>
 /// <param name="PublicKey">The credential public key (COSE).</param>
 /// <param name="SignCount">The signature counter at registration.</param>
-public sealed record WebAuthnRegistration(byte[] CredentialId, byte[] PublicKey, uint SignCount);
+/// <param name="Aaguid">The AAGUID the authenticator reported, which names its passkey provider.</param>
+public sealed record WebAuthnRegistration(byte[] CredentialId, byte[] PublicKey, uint SignCount, Guid Aaguid);

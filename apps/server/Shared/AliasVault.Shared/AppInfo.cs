@@ -87,6 +87,11 @@ public static class AppInfo
     };
 
     /// <summary>
+    /// Gets the AAGUID of the passkeys AliasVault's own passkey provider creates (the Rust core's `AAGUID`).
+    /// </summary>
+    public static Guid PasskeyProviderAaguid { get; } = new("a11a5faa-9f32-4b8c-8c5d-2f7d13e8c942");
+
+    /// <summary>
     /// Gets the origins of the browser extensions published in the stores, which log in with the web app's passkeys.
     /// </summary>
     public static IReadOnlyList<string> BrowserExtensionOrigins { get; } =

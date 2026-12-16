@@ -25,7 +25,7 @@ pub const ALG_RS256: i64 = -257;
 /// The algorithms this authenticator supports, in its own order of preference.
 const SUPPORTED_ALGORITHMS: [i64; 2] = [ALG_ES256, ALG_RS256];
 
-/// AliasVault's AAGUID: a11a5faa-9f32-4b8c-8c5d-2f7d13e8c942.
+/// AliasVault's AAGUID: a11a5faa-9f32-4b8c-8c5d-2f7d13e8c942. The server refuses unlock passkeys with it (`AppInfo.PasskeyProviderAaguid`).
 const AAGUID: [u8; 16] = [0xa1, 0x1a, 0x5f, 0xaa, 0x9f, 0x32, 0x4b, 0x8c, 0x8c, 0x5d, 0x2f, 0x7d, 0x13, 0xe8, 0xc9, 0x42];
 
 const FLAG_UP: u8 = 0x01;

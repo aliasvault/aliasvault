@@ -91,7 +91,7 @@ public class WebAuthnService(Config config, IMemoryCache cache)
                 OriginalOptions = CredentialCreateOptions.FromJson(optionsJson),
                 IsCredentialIdUniqueToUserCallback = async (args, _) => await isCredentialIdUnused(args.CredentialId),
             });
-            return new WebAuthnRegistration(result.Id, result.PublicKey, result.SignCount);
+            return new WebAuthnRegistration(result.Id, result.PublicKey, result.SignCount, result.AaGuid);
         }
         catch (Exception ex) when (ex is Fido2VerificationException or JsonException or FormatException or ArgumentException)
         {

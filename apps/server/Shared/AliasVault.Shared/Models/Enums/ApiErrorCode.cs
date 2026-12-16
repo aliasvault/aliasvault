@@ -384,4 +384,9 @@ public enum ApiErrorCode
     /// The passkey response did not verify, or the passkey is not enrolled.
     /// </summary>
     PASSKEY_VERIFICATION_FAILED,
+
+    /// <summary>
+    /// The passkey to enroll is stored in AliasVault itself.
+    /// </summary>
+    PASSKEY_STORED_IN_ALIASVAULT,
 }
