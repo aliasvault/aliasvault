@@ -8,6 +8,7 @@
 namespace AliasServerDb;
 
 using System.ComponentModel.DataAnnotations;
+using AliasServerDb.Models;
 
 /// <summary>
 /// Groups own all vault content and email aliases. A group can contain one or members who

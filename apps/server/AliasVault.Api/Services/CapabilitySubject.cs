@@ -8,7 +8,7 @@
 namespace AliasVault.Api.Services;
 
 using System.Collections.Generic;
-using AliasServerDb;
+using AliasServerDb.Models;
 
 /// <summary>
 /// Who a capability is being resolved for.

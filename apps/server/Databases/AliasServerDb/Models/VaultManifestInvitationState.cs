@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 /// <summary>
 /// Where an invitation to a shared manifest stands.

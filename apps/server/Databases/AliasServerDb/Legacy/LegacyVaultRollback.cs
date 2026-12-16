@@ -6,6 +6,8 @@
 //-----------------------------------------------------------------------
 namespace AliasServerDb.Legacy;
 
+using AliasServerDb.Abstracts;
+using AliasServerDb.Factories;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>

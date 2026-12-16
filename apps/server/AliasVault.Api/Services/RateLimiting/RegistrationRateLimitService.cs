@@ -10,7 +10,7 @@ namespace AliasVault.Api.Services.RateLimiting;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Auth;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;

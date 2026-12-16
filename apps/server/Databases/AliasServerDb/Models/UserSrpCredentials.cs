@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 /// <summary>
 /// The SRP credentials and KEK derivation parameters that one unlock method authenticates with.

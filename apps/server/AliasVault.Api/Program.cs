@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.Json;
 using AliasServerDb;
 using AliasServerDb.Configuration;
+using AliasServerDb.Factories;
 using AliasVault.Api;
 using AliasVault.Api.Filters;
 using AliasVault.Api.Helpers;

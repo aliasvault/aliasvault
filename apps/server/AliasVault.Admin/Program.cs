@@ -8,6 +8,7 @@
 using System.Reflection;
 using AliasServerDb;
 using AliasServerDb.Configuration;
+using AliasServerDb.Factories;
 using AliasVault.Admin;
 using AliasVault.Admin.Auth.Providers;
 using AliasVault.Admin.Main;

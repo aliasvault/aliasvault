@@ -8,6 +8,8 @@
 namespace AliasVault.Api.Services.RateLimiting;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Services.RateLimiting.Helpers;
 using AliasVault.Api.Services.RateLimiting.Models;
 using Microsoft.EntityFrameworkCore;

@@ -7,7 +7,7 @@
 
 namespace AliasVault.Admin.Main.Models;
 
-using AliasServerDb;
+using AliasServerDb.Models;
 
 /// <summary>
 /// An email claim with the number of emails stored for its address.

@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 /// <summary>
 /// Subscription tier of an account, used to target a <see cref="RateLimit"/> rule at a class of users.

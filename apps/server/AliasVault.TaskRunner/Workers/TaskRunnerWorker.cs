@@ -8,6 +8,7 @@
 namespace AliasVault.TaskRunner.Workers;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Server.Services;
 using AliasVault.TaskRunner.Tasks;

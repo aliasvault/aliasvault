@@ -8,6 +8,7 @@
 using System.Reflection;
 using AliasServerDb;
 using AliasServerDb.Configuration;
+using AliasServerDb.Factories;
 using AliasVault.Logging;
 using AliasVault.Shared.Server.Services;
 using AliasVault.TaskRunner.Tasks;

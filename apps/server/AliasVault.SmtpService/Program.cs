@@ -10,6 +10,7 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using AliasServerDb;
 using AliasServerDb.Configuration;
+using AliasServerDb.Factories;
 using AliasVault.Logging;
 using AliasVault.Shared.Server.Utilities;
 using AliasVault.SmtpService;

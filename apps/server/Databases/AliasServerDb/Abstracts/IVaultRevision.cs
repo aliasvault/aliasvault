@@ -4,7 +4,7 @@
 // Licensed under the AGPLv3 license. See LICENSE.md file in the project root for full license information.
 // </copyright>
 //-----------------------------------------------------------------------
-namespace AliasServerDb;
+namespace AliasServerDb.Abstracts;
 
 /// <summary>
 /// A single revision of a versioned vault storage entity (manifest or data bucket). Exposes the revision metadata

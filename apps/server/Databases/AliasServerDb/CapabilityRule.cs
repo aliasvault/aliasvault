@@ -10,6 +10,7 @@ namespace AliasServerDb;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using AliasServerDb.Models;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>

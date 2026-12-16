@@ -7,7 +7,7 @@
 
 namespace AliasVault.Admin.Main.Models;
 
-using AliasServerDb;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// One revision of a vault manifest as shown in the admin, with the blob usage that revision references.

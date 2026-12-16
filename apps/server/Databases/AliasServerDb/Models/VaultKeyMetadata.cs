@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 using System.Text.Json;
 using System.Text.Json.Serialization;

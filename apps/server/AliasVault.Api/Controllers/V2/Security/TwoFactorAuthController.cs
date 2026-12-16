@@ -9,6 +9,7 @@ namespace AliasVault.Api.Controllers.V2.Security;
 
 using System.Text.Encodings.Web;
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Auth;

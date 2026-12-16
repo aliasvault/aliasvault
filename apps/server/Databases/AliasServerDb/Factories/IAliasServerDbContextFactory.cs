@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Factories;
 
 using Microsoft.EntityFrameworkCore;
 

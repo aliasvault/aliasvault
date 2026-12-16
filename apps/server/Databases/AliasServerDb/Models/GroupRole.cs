@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 /// <summary>
 /// Group roles. Lower values mean more privileges: the highest role is 0.

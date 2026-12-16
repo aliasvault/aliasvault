@@ -8,6 +8,8 @@
 namespace AliasVault.IntegrationTests;
 
 using AliasServerDb;
+using AliasServerDb.Abstracts;
+using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
 
 /// <summary>

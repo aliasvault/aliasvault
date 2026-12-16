@@ -10,6 +10,7 @@ namespace AliasVault.IntegrationTests.TaskRunner.Helpers;
 using System.IO.Compression;
 using System.Text;
 using AliasServerDb;
+using AliasServerDb.Abstracts;
 using AliasVault.Shared.Models.Enums;
 
 /// <summary>

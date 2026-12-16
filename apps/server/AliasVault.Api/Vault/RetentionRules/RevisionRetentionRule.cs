@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Vault.RetentionRules;
 
-using AliasServerDb;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// Revision retention rule that keeps the latest X unique revisions.

@@ -8,6 +8,8 @@
 namespace AliasVault.Api.Controllers.V2;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Shared.Models.Enums;

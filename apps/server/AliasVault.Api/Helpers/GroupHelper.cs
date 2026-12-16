@@ -11,6 +11,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 

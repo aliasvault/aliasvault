@@ -8,6 +8,7 @@ namespace AliasServerDb;
 
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// The current revision of a logical vault manifest. Exactly one row per logical manifest; superseded revisions are

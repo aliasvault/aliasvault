@@ -8,6 +8,7 @@
 namespace AliasVault.Auth;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Auth.IpAddress;
 using AliasVault.Shared.Models.Configuration;
 using AliasVault.Shared.Models.Enums;

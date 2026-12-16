@@ -15,6 +15,8 @@
 namespace AliasVault.Api.Controllers.V2.Tests;
 
 using AliasServerDb;
+using AliasServerDb.Abstracts;
+using AliasServerDb.Factories;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Controllers.Tests;
 using AliasVault.Api.Helpers;

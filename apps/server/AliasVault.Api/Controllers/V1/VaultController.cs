@@ -9,6 +9,9 @@ namespace AliasVault.Api.Controllers.V1;
 
 using System.ComponentModel.DataAnnotations;
 using AliasServerDb;
+using AliasServerDb.Abstracts;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;

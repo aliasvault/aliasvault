@@ -8,6 +8,7 @@
 namespace AliasVault.UnitTests.Vault.RetentionManager;
 
 using AliasServerDb;
+using AliasServerDb.Abstracts;
 using AliasVault.Api.Vault;
 using AliasVault.Api.Vault.RetentionRules;
 

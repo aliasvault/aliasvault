@@ -8,6 +8,7 @@
 namespace AliasVault.UnitTests.Services.RateLimiting;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Services.RateLimiting;
 using AliasVault.Api.Services.RateLimiting.Helpers;
 using AliasVault.Api.Services.RateLimiting.Models;

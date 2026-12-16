@@ -10,6 +10,7 @@ namespace AliasVault.IntegrationTests;
 using System.Reflection;
 using AliasServerDb;
 using AliasServerDb.Configuration;
+using AliasServerDb.Factories;
 using AliasVault.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

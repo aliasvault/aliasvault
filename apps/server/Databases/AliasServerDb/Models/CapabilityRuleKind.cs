@@ -5,7 +5,7 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasServerDb;
+namespace AliasServerDb.Models;
 
 /// <summary>
 /// What a <see cref="CapabilityRule"/> rule is for. Only used for documentation purposes.

@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Controllers;
 
-using AliasServerDb;
+using AliasServerDb.Factories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

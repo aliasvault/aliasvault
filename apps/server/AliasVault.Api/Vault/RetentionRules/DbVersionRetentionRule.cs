@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Vault.RetentionRules;
 
-using AliasServerDb;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// Version retention rule that keeps the latest X unique db versions of the vault. Only applies to manifest

@@ -10,6 +10,7 @@ namespace AliasVault.Auth.IpAddress;
 using System.Net;
 using System.Threading.Tasks;
 using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Auth.IpAddress.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;

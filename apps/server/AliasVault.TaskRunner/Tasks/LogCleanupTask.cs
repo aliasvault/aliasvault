@@ -7,7 +7,7 @@
 
 namespace AliasVault.TaskRunner.Tasks;
 
-using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Shared.Server.Services;
 using Microsoft.EntityFrameworkCore;
 

@@ -7,7 +7,8 @@
 
 namespace AliasVault.Admin.Services;
 
-using AliasServerDb;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Admin.Main.Models;
 using AliasVault.Auth.IpAddress;
 using Microsoft.EntityFrameworkCore;

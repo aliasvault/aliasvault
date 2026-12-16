@@ -8,6 +8,8 @@
 namespace AliasVault.Api.Services;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Headers;
 using AliasVault.Shared.Server.Capabilities;
 using Microsoft.EntityFrameworkCore;

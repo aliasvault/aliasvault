@@ -10,6 +10,7 @@ namespace AliasVault.Api.Filters;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Api.Helpers;
 using AliasVault.Auth;
 using AliasVault.Shared.Models.WebApi.V1.Auth;

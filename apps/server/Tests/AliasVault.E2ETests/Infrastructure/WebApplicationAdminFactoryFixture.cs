@@ -8,6 +8,7 @@
 namespace AliasVault.E2ETests.Infrastructure;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Admin.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

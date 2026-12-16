@@ -8,6 +8,7 @@
 namespace AliasVault.Api.Helpers;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>

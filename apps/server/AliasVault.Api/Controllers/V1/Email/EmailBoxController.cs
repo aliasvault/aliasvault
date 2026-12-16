@@ -8,6 +8,8 @@
 namespace AliasVault.Api.Controllers.V1.Email;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Auth.IpAddress;
 using AliasVault.Shared.Models.WebApi;

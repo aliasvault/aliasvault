@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Vault.RetentionRules;
 
-using AliasServerDb;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// Monthly retention rule that keeps the latest revision for each month.

@@ -8,6 +8,7 @@
 namespace AliasVault.IntegrationTests.TaskRunner;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.IntegrationTests.TaskRunner.Helpers;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.TaskRunner.Tasks;

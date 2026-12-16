@@ -7,7 +7,7 @@
 
 namespace AliasVault.TaskRunner.Tasks;
 
-using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasServerDb.Retention;
 using AliasVault.Shared.Server.Services;
 

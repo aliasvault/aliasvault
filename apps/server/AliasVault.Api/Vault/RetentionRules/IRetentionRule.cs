@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Vault.RetentionRules;
 
-using AliasServerDb;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// Retention rule interface that specify the contract for all retention rules.

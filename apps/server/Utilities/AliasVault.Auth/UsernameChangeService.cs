@@ -8,6 +8,8 @@
 namespace AliasVault.Auth;
 
 using AliasServerDb;
+using AliasServerDb.Extensions;
+using AliasServerDb.Factories;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 

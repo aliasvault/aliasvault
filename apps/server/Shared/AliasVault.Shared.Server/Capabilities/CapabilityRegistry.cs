@@ -9,7 +9,7 @@ namespace AliasVault.Shared.Server.Capabilities;
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using AliasServerDb;
+using AliasServerDb.Models;
 
 /// <summary>
 /// All known capabilities with their default values and descriptions, used for administration and fall-back purposes.

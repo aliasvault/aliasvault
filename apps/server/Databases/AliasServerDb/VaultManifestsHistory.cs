@@ -7,6 +7,7 @@
 namespace AliasServerDb;
 
 using System.ComponentModel.DataAnnotations.Schema;
+using AliasServerDb.Abstracts;
 
 /// <summary>
 /// A superseded revision of a vault manifest, kept for backup/rollback per the retention policy. On every upload the

@@ -7,7 +7,7 @@
 
 namespace AliasVault.Admin.Main.Pages;
 
-using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Admin.Main.Models;
 using AliasVault.Admin.Services;
 using AliasVault.Auth;

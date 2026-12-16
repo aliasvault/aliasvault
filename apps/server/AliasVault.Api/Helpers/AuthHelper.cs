@@ -9,6 +9,7 @@ namespace AliasVault.Api.Helpers;
 
 using System.Security.Cryptography;
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Headers;
 using AliasVault.Api.Models;
 using AliasVault.Cryptography;

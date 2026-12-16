@@ -7,7 +7,7 @@
 
 namespace AliasVault.Shared.Server.Capabilities;
 
-using AliasServerDb;
+using AliasServerDb.Models;
 
 /// <summary>
 /// One capability this server build knows about.

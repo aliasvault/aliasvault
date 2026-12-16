@@ -7,6 +7,7 @@
 namespace AliasServerDb;
 
 using System.ComponentModel.DataAnnotations.Schema;
+using AliasServerDb.Abstracts;
 using AliasVault.Shared.Models.WebApi.V2.Vault;
 
 /// <summary>

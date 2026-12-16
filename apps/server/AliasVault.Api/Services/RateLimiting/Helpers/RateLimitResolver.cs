@@ -8,6 +8,7 @@
 namespace AliasVault.Api.Services.RateLimiting.Helpers;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Services.RateLimiting.Models;
 
 /// <summary>

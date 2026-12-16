@@ -7,7 +7,7 @@
 
 namespace AliasVault.Api.Models;
 
-using AliasServerDb;
+using AliasServerDb.Models;
 using SecureRemotePassword;
 
 /// <summary>

@@ -8,6 +8,7 @@
 namespace AliasVault.Api.Controllers.V1.Security;
 
 using AliasServerDb;
+using AliasServerDb.Factories;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V1.Security;

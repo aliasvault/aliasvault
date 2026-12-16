@@ -8,6 +8,7 @@
 namespace AliasServerDb.Configuration;
 
 using System.Diagnostics;
+using AliasServerDb.Factories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

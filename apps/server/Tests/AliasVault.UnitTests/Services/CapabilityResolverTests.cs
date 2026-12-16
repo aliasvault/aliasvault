@@ -8,6 +8,7 @@
 namespace AliasVault.UnitTests.Services;
 
 using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Services;
 using AliasVault.Shared.Server.Capabilities;
 

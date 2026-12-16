@@ -8,6 +8,7 @@
 namespace AliasVault.UnitTests.Vault;
 
 using AliasServerDb;
+using AliasServerDb.Abstracts;
 using AliasServerDb.Retention;
 
 /// <summary>

@@ -9,6 +9,7 @@ namespace AliasVault.Admin.Services;
 
 using System.ComponentModel.DataAnnotations;
 using AliasServerDb;
+using AliasServerDb.Factories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
