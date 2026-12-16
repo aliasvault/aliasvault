@@ -24,10 +24,11 @@ fn a_sync_caches_the_unlock_methods_once_per_server_revision() {
     assert_eq!(host.sync()["success"], true);
     assert_eq!(host.requests_to("UnlockMethod").len(), 1, "an unchanged revision is not fetched again");
 
-    server.borrow_mut().passkeys.push(json!({ "type": "passkey", "name": "YubiKey", "credentialId": "cred-1", "encryptedAccountKey": "passkey-record" }));
+    server.borrow_mut().passkeys.push(json!({ "type": "passkey", "name": "YubiKey", "credentialId": "cred-1", "relyingPartyId": "localhost", "encryptedAccountKey": "passkey-record" }));
     assert_eq!(host.run("statusCheck")["success"], true);
     assert_eq!(host.requests_to("UnlockMethod").len(), 2, "a status check picks up a passkey added on another device");
     assert_eq!(host.state[state::UNLOCK_METHODS]["methods"][1]["credentialId"], "cred-1");
+    assert_eq!(host.state[state::UNLOCK_METHODS]["methods"][1]["relyingPartyId"], "localhost");
 }
 
 /// The unlock methods are a cache: a refresh that fails keeps the cached ones and does not fail the sync.

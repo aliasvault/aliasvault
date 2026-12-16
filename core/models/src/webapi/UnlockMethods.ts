@@ -24,6 +24,10 @@ export type UnlockMethod = {
    * A passkey's WebAuthn credential id (base64url); null for other methods.
    */
   credentialId: string | null;
+  /**
+   * The WebAuthn relying party id a passkey is bound to; null for other methods.
+   */
+  relyingPartyId: string | null;
   createdAt: string | null;
 }
 
@@ -37,10 +41,6 @@ export type UnlockMethodsResponse = {
    */
   revision: string | null;
   passkeysAvailable: boolean;
-  /**
-   * The WebAuthn relying party id passkeys are bound to.
-   */
-  relyingPartyId: string | null;
   /**
    * The master password first, then the other methods.
    */

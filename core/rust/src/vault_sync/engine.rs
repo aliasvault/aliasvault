@@ -150,7 +150,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
     let mut needs_pull = ctx.request.force_pull || server_state_needs_pull(ctx, &status).await?;
     ctx.log(format!("[Sync] Status received (needsPull {}, isDirty {})", needs_pull, ctx.is_dirty)).await;
 
-    // A key hierarchy another device created shows up as a revision change, so it is checked here.
+    // LEGACY: a key chain another device created for a sqlite-blob account shows up as a revision change.
     if needs_pull || ctx.is_dirty {
         keys::ensure_key_chain_accepted(ctx).await?;
     }
@@ -442,7 +442,7 @@ async fn push_local_changes(ctx: &mut Ctx, cache: Option<(u64, CanonicalizedSet)
 async fn resolve_vault_key(ctx: &mut Ctx) -> ResolveVaultKeyResult {
     match keys::resolve_vault_key(ctx).await {
         Ok(ResolvedKeys::KeyChain(opened)) => ResolveVaultKeyResult { success: true, has_vault_key: true, encryption_key: Some(opened.vek), account_key: Some(opened.account_key), ..Default::default() },
-        // LEGACY: a sqlite-blob account has no VEK; the login's key is the vault key. TODO: remove with `legacy_sqlite_blob.rs`.
+        // LEGACY: a sqlite-blob account. TODO: remove with `legacy_sqlite_blob.rs`.
         Ok(ResolvedKeys::Legacy(key)) => ResolveVaultKeyResult { success: true, encryption_key: Some(key), ..Default::default() },
         Err(error) => {
             ctx.warn(format!("[Keys] Key resolution failed: {}", error)).await;

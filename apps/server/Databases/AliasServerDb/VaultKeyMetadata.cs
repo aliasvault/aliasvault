@@ -55,6 +55,11 @@ public sealed class VaultKeyMetadata
     public long? SignCount { get; set; }
 
     /// <summary>
+    /// Gets or sets the WebAuthn relying party id a passkey was created for, which it stays bound to.
+    /// </summary>
+    public string? RelyingPartyId { get; set; }
+
+    /// <summary>
     /// Gets or sets the additional fields that are not defined as explicit properties.
     /// </summary>
     [JsonExtensionData]

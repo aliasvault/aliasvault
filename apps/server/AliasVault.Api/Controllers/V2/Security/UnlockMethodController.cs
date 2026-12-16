@@ -172,7 +172,13 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
             Label = name,
             EncryptedAccountKey = model.EncryptedAccountKey,
             ExternalId = registration.CredentialId,
-            Metadata = new VaultKeyMetadata { EncryptionType = PasskeyEncryptionType, PublicKey = registration.PublicKey, SignCount = registration.SignCount }.ToJson(),
+            Metadata = new VaultKeyMetadata
+            {
+                EncryptionType = PasskeyEncryptionType,
+                PublicKey = registration.PublicKey,
+                SignCount = registration.SignCount,
+                RelyingPartyId = webAuthn.RelyingPartyId,
+            }.ToJson(),
             CreatedAt = now,
             UpdatedAt = now,
         };

@@ -39,7 +39,7 @@ const PasskeyUnlockSection: React.FC = () => {
       setMethods(await PasskeyUnlockService.list(webApi));
     } catch (error) {
       notifications.addErrorMessage(apiErrorMessage(error, t, t('common.errors.unknownErrorTryAgain')), true);
-      setMethods({ revision: null, passkeysAvailable: false, relyingPartyId: null, methods: [] });
+      setMethods({ revision: null, passkeysAvailable: false, methods: [] });
     }
   }, [webApi, notifications, t]);
 

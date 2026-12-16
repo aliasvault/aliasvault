@@ -18,9 +18,6 @@ public class UnlockMethodsResponse
     /// <summary>Gets or sets a value indicating whether this server is set up for passkey unlock (WebAuthn).</summary>
     public bool PasskeysAvailable { get; set; }
 
-    /// <summary>Gets or sets the WebAuthn relying party id passkeys are bound to, or null when unavailable.</summary>
-    public string? RelyingPartyId { get; set; }
-
     /// <summary>Gets or sets the unlock methods: the master password first, then the passkeys by enrollment date.</summary>
     public List<UnlockMethodModel> Methods { get; set; } = [];
 }

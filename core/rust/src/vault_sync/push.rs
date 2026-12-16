@@ -158,7 +158,7 @@ pub(crate) async fn vault_holds_unwritable_manifests(ctx: &Ctx) -> bool {
  * The upload as the flow drives it.
  */
 
-/// Upload the stored vault; an account without a key hierarchy gets the migration write whatever `kind` asked for.
+/// Upload the stored vault.
 pub(crate) async fn upload_vault(ctx: &mut Ctx, cache: Option<(u64, CanonicalizedSet)>, kind: WriteKind) -> SyncResult<UploadOutcome> {
     let mutation_seq_at_start = ctx.mutation_sequence;
     // LEGACY: an account without a key chain is still on sqlite-blob, so its first write is the account upgrade.

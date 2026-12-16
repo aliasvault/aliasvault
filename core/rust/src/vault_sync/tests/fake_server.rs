@@ -286,7 +286,7 @@ impl FakeServer {
         });
         let methods: Vec<Value> = std::iter::once(password).chain(self.passkeys.iter().cloned()).collect();
         let revision = crate::vault_codec::compute_content_fingerprint(&Value::Array(methods.clone()).to_string());
-        json!({ "revision": revision, "passkeysAvailable": true, "relyingPartyId": "localhost", "methods": methods })
+        json!({ "revision": revision, "passkeysAvailable": true, "methods": methods })
     }
 
     /// The `GET Vault` body.

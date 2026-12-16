@@ -158,7 +158,7 @@ async fn rotate(ctx: &mut Ctx) -> Outcome {
     let params = ctx.request.key_rotation.clone().ok_or_else(|| SyncError::Other("The key rotation carries no parameters".to_string()))?;
     let vek = ctx.encryption_key()?;
 
-    // This device: an upgraded account with its chain cached and a vault the codec can write.
+    // This device: the key chain cached and a vault the codec can write.
     if !ctx.has_local_vault().await? || migration::vault_requires_manifest_migration(ctx).await? || migration::vault_predates_current_schema(ctx).await? || !keys::has_cached_key_chain(&ctx.host).await? {
         return Ok(Err(KeyRotationRefusal::VaultUpgradeRequired));
     }

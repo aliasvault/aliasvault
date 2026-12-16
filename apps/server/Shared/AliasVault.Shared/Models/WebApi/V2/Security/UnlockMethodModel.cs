@@ -36,6 +36,9 @@ public class UnlockMethodModel
     /// <summary>Gets or sets the WebAuthn credential id (base64url). Passkey only.</summary>
     public string? CredentialId { get; set; }
 
+    /// <summary>Gets or sets the WebAuthn relying party id the passkey is bound to. Passkey only.</summary>
+    public string? RelyingPartyId { get; set; }
+
     /// <summary>Gets or sets when the method was added.</summary>
     public DateTime CreatedAt { get; set; }
 }

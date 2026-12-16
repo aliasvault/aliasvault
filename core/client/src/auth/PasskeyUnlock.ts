@@ -1,5 +1,3 @@
-import { UnlockMethodType } from '@aliasvault/models/webapi';
-
 import { bytesToBase64, bytesToBase64Url } from '../utilities/Base64';
 
 import { UnlockMethodCache } from './UnlockMethodCache';
@@ -7,7 +5,7 @@ import { VaultKeyService } from './VaultKeyService';
 import { assertionToJson, getAssertion, prfExtension, prfResult, WebAuthnNotSupportedError } from './WebAuthn';
 
 import type { SrpLoginService } from './SrpLoginService';
-import type { PasskeyLoginResponse } from '@aliasvault/models/webapi';
+import type { PasskeyLoginResponse, UnlockMethod } from '@aliasvault/models/webapi';
 
 /**
  * A finished passkey login: the server's answer plus the passkey's unlock key (its PRF output) and credential id (base64url).
@@ -59,28 +57,34 @@ export async function loginWithPasskey(loginService: SrpLoginService, rememberMe
 }
 
 /**
+ * The cached passkeys an unlock prompt offers. A prompt takes the relying party id of the latest registered passkey which gives us the most up-to-date one.
+ */
+async function unlockPasskeys(): Promise<UnlockMethod[]> {
+  const passkeys = (await UnlockMethodCache.cachedPasskeys()).filter(passkey => passkey.credentialId && passkey.relyingPartyId);
+  const rpId = passkeys.at(-1)?.relyingPartyId;
+  return passkeys.filter(passkey => passkey.relyingPartyId === rpId);
+}
+
+/**
  * Whether this device has a cached passkey unlock method.
  */
 export async function hasPasskeyUnlock(): Promise<boolean> {
-  return (await UnlockMethodCache.cachedPasskeys()).some(passkey => passkey.credentialId);
+  return (await unlockPasskeys()).length > 0;
 }
 
 /**
  * Unlock with a cached passkey: its PRF output opens the cached key chain with the Account Key encrypted for that
  * passkey. Runs without the server; the caller stores the returned Account Key in the session.
- * @param fallbackRpId - the relying party id when the cache has none (the web app's own host)
  * @returns The Account Key.
  * @throws Error with AppErrorCode.UNLOCK_KEY_REJECTED (E-206) when the passkey's key does not open the chain.
  */
-export async function unlockWithPasskey(fallbackRpId?: string): Promise<string> {
-  const methods = await UnlockMethodCache.cachedUnlockMethods();
-  const passkeys = methods?.methods.filter(method => method.type === UnlockMethodType.Passkey && method.credentialId) ?? [];
-  const rpId = methods?.relyingPartyId ?? fallbackRpId;
-  if (!passkeys.length || !rpId) {
+export async function unlockWithPasskey(): Promise<string> {
+  const passkeys = await unlockPasskeys();
+  if (!passkeys.length) {
     throw new Error('No passkey unlock method is set up.');
   }
 
-  const { credentialId, output } = await derivePasskeyPrfOutput(rpId, passkeys.map(passkey => passkey.credentialId!));
+  const { credentialId, output } = await derivePasskeyPrfOutput(passkeys[0].relyingPartyId!, passkeys.map(passkey => passkey.credentialId!));
   const method = passkeys.find(passkey => passkey.credentialId === credentialId);
   if (!method) {
     throw new Error('The passkey is not an unlock method of this account.');

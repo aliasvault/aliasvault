@@ -275,11 +275,11 @@ pub struct RebuildLocalSchemaResult {
 #[serde(rename_all = "camelCase")]
 pub struct ResolveVaultKeyResult {
     pub success: bool,
-    /// Whether the account has a key chain (false: legacy vault, the migration push creates one).
+    /// Whether the account's key chain opened; false (LEGACY) for a sqlite-blob account.
     pub has_vault_key: bool,
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub encryption_key: Option<SecretString>,
-    /// The Account Key the chain opened with; absent for a legacy vault.
+    /// The Account Key from the key chain.
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub account_key: Option<SecretString>,
     #[serde(flatten)]
@@ -869,9 +869,6 @@ pub struct UnlockMethods {
     pub revision: Option<String>,
     #[serde(default)]
     pub passkeys_available: bool,
-    /// The WebAuthn relying party id passkeys are bound to.
-    #[serde(default)]
-    pub relying_party_id: Option<String>,
     /// The master password first, then the other methods.
     #[serde(default)]
     pub methods: Vec<UnlockMethod>,
@@ -889,7 +886,7 @@ pub struct UnlockMethod {
     pub method_type: String,
     #[serde(default)]
     pub name: String,
-    /// `None` for the master password of a legacy account: its unlock key is the vault key.
+    /// `None` (LEGACY) for the master password of a sqlite-blob account.
     #[serde(default)]
     pub encrypted_account_key: Option<String>,
     #[serde(default)]
@@ -902,6 +899,9 @@ pub struct UnlockMethod {
     /// A passkey's WebAuthn credential id (base64url).
     #[serde(default)]
     pub credential_id: Option<String>,
+    /// The WebAuthn relying party id a passkey is bound to.
+    #[serde(default)]
+    pub relying_party_id: Option<String>,
     #[serde(default)]
     pub created_at: Option<String>,
 }

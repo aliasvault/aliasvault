@@ -283,7 +283,7 @@ impl KeyChainKeys {
     }
 }
 
-/// Open a key chain with the unlock key (the password's Argon2id output).
+/// Open a key chain with an unlock key.
 #[uniffi::export]
 pub fn open_key_chain_with_unlock_key(unlock_key: Vec<u8>, encrypted_account_key: String, encrypted_vek: String, encrypted_account_private_key: Option<String>) -> Result<KeyChainKeys, KeyChainError> {
     let unlock_key = zeroize::Zeroizing::new(crate::common::encoding::base64_encode(&unlock_key));

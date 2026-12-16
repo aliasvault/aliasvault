@@ -15,7 +15,7 @@ import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingSe
 import type { PasskeyUnlockEnrollRequest, PasskeyUnlockOptionsRequest, PasswordConfirmationChallenge, UnlockMethodsResponse, WebAuthnOptionsResponse } from '@aliasvault/models/webapi';
 
 /** What the passkey settings show before the unlock methods could be read. */
-const NO_UNLOCK_METHODS: UnlockMethodsResponse = { revision: null, passkeysAvailable: false, relyingPartyId: null, methods: [] };
+const NO_UNLOCK_METHODS: UnlockMethodsResponse = { revision: null, passkeysAvailable: false, methods: [] };
 
 /**
  * Passkey unlock methods: a passkey's PRF output is its unlock key, and the Account Key encrypted with the KEK derived
@@ -108,6 +108,6 @@ export const PasskeyUnlockService = {
    * on another device fails here until the next status check drops it from the cache.
    */
   async unlock(): Promise<void> {
-    await vaultStore.storeAccountKey(await unlockWithPasskey(window.location.hostname));
+    await vaultStore.storeAccountKey(await unlockWithPasskey());
   },
 };

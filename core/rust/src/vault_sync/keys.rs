@@ -201,16 +201,14 @@ pub(super) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<ResolvedKeys>
             Ok(ResolvedKeys::KeyChain(opened))
         }
         Ok(None) => {
-            // LEGACY: a sqlite-blob account has no key chain, so the login's key stays the vault key. TODO: remove once
-            // every account has upgraded.
+            // LEGACY: a sqlite-blob account. TODO: remove with `legacy_sqlite_blob.rs`.
             clear_cached_chain(&ctx.host).await?;
             unlock_methods::refresh(ctx).await?;
             ctx.log("[Keys] The account has no key chain yet (legacy vault); the login's key is the vault key.").await;
             Ok(ResolvedKeys::Legacy(login_key.into_secret()))
         }
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { .. })) => {
-            // Offline: open the chain this device cached. Without one only the server tells a key chain account from a
-            // legacy one, so the error stands.
+            // Offline: open the chain this device cached; without one the fetch error stands.
             ctx.warn(format!("[Keys] Could not fetch the key chain, opening the cached one: {}", error)).await;
             let encrypted_account_key = login_key.encrypted_account_key(&ctx.host).await?;
             let Some(chain_key) = login_key.chain_key(encrypted_account_key.as_deref()) else { return Err(error) };
@@ -220,13 +218,13 @@ pub(super) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<ResolvedKeys>
     }
 }
 
-/// Whether this device holds the key chain, after accepting one another device created; `KeyOutOfSync` when the session key does not open it.
+/// Whether this device holds the account's key chain.
 pub(crate) async fn ensure_key_chain_accepted(ctx: &mut Ctx) -> SyncResult<bool> {
     if has_cached_key_chain(&ctx.host).await? {
         return Ok(true);
     }
-    // LEGACY: only an account upgraded on another device since this one logged in has no chain cached here.
-    // This can be removed once all accounts are on 0.31.0+ manifest-v1 storage.
+    // LEGACY: a sqlite-blob session accepts a key chain another device created; `KeyOutOfSync` when its key does not
+    // open it. TODO: remove with `legacy_sqlite_blob.rs`.
     if !legacy_sqlite_blob::accept_hierarchy_created_elsewhere(ctx).await? {
         return Err(SyncError::KeyOutOfSync);
     }

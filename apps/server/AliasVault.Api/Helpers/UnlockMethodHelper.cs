@@ -31,7 +31,7 @@ public static class UnlockMethodHelper
     public static async Task<UnlockMethodsResponse> GetResponseAsync(AliasServerDbContext context, AliasVaultUser user, WebAuthnService webAuthn)
     {
         var methods = await GetUnlockMethodsAsync(context, user);
-        return new UnlockMethodsResponse { Revision = ComputeRevision(methods), PasskeysAvailable = webAuthn.IsAvailable, RelyingPartyId = webAuthn.RelyingPartyId, Methods = methods };
+        return new UnlockMethodsResponse { Revision = ComputeRevision(methods), PasskeysAvailable = webAuthn.IsAvailable, Methods = methods };
     }
 
     /// <summary>
@@ -55,6 +55,7 @@ public static class UnlockMethodHelper
                 AccountKeyVersion = x.AccountKeyVersion,
                 UnlockKeyDerivationParams = x.Type == UnlockMethodType.Password ? ToDerivationParams(VaultKeyMetadata.Parse(x.Metadata).RequireSrpCredentials()) : null,
                 CredentialId = x.Type == UnlockMethodType.Passkey ? Base64Url.EncodeToString(x.ExternalId) : null,
+                RelyingPartyId = x.Type == UnlockMethodType.Passkey ? VaultKeyMetadata.Parse(x.Metadata).RelyingPartyId : null,
                 CreatedAt = x.CreatedAt,
             }).ToList();
         }
