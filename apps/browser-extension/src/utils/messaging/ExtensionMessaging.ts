@@ -32,6 +32,7 @@ import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
 import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
+import type { PasskeyLoginResult } from '@aliasvault/client/auth/PasskeyUnlock';
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
@@ -67,6 +68,7 @@ export interface IExtensionMessageProtocol {
   AUTH_GET_TWO_FACTOR_STATE(): TwoFactorPrompt | null;
   AUTH_LOGIN(data: { username: string; password: string; rememberMe: boolean }): BackgroundAuthResult;
   AUTH_LOGIN_MOBILE(data: MobileLoginResult): BackgroundAuthResult;
+  AUTH_LOGIN_PASSKEY(data: PasskeyLoginResult): BackgroundAuthResult;
   AUTH_LOGIN_TWO_FACTOR(data: { code: string }): BackgroundAuthResult;
   AUTH_STORE_ACCOUNT_KEY(data: string): BoolResponse;
   AUTH_UNLOCK_PASSWORD(data: { password: string }): BackgroundAuthResult;

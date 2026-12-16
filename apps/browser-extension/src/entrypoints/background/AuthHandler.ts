@@ -9,6 +9,7 @@ import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import { MissingDerivationParamsError, UnlockService } from '@aliasvault/client/auth/UnlockService';
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
 import { PASSWORD_UNLOCK_METHOD } from '@aliasvault/client/sync/VaultSyncEngine';
+import { UnlockMethodType } from '@aliasvault/models/webapi';
 
 import { handleClearTwoFactorState, handleGetTwoFactorState, handleStoreTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
 import { handleClearSession, handleFullVaultSync, handleStoreAccountKey } from '@/entrypoints/background/VaultMessageHandler';
@@ -22,6 +23,7 @@ import { IncorrectPinError, InvalidPinFormatError, PinLockedError, removeAndDisa
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
+import type { PasskeyLoginResult } from '@aliasvault/client/auth/PasskeyUnlock';
 import type { LoginKey } from '@aliasvault/client/auth/UnlockService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
@@ -302,10 +304,24 @@ export function handleLoginWithMobile(data: MobileLoginResult): Promise<Backgrou
 }
 
 /**
+ * Finish a passkey login the popup ran: the passkey's PRF output opens the Account Key encrypted for that passkey.
+ */
+export function handleLoginWithPasskey(data: PasskeyLoginResult): Promise<BackgroundAuthResult> {
+  return runExclusive(async () => {
+    try {
+      const key: LoginKey = { unlockKey: data.unlockKey, unlockMethod: { type: UnlockMethodType.Passkey, credentialId: data.credentialId } };
+      return await completeLogin(SrpAuthService.normalizeUsername(data.username), data.token.token, data.token.refreshToken, key, undefined);
+    } catch (err) {
+      return failureResult('Passkey login error', err);
+    }
+  });
+}
+
+/**
  * Store the session of an accepted login and pull its vault. A password login also raises older key derivation
  * settings to the current defaults.
  */
-async function completeLogin(username: string, token: string, refreshToken: string, key: LoginKey, derivationParams: UnlockKeyDerivationParams, password?: string): Promise<BackgroundAuthResult> {
+async function completeLogin(username: string, token: string, refreshToken: string, key: LoginKey, derivationParams: UnlockKeyDerivationParams | undefined, password?: string): Promise<BackgroundAuthResult> {
   await storage.setItem(StorageKeys.USERNAME, username);
   await storage.setItem(StorageKeys.ACCESS_TOKEN, token);
   await storage.setItem(StorageKeys.REFRESH_TOKEN, refreshToken);
@@ -316,7 +332,7 @@ async function completeLogin(username: string, token: string, refreshToken: stri
     await webApi.revokeTokens();
     await handleClearSession();
   });
-  if (password && 'unlockKey' in key) {
+  if (password && derivationParams && 'unlockKey' in key) {
     await UnlockService.upgradeKeyDerivation(password, derivationParams, key.unlockKey, webApi, username);
   }
 

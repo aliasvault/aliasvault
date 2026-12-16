@@ -2,7 +2,10 @@ import { ClientUpgradeRequiredError } from '@aliasvault/client/api/errors/Client
 import { ServerUpdateRequiredError } from '@aliasvault/client/api/errors/ServerUpdateRequiredError';
 import { VaultVersionIncompatibleError } from '@aliasvault/client/api/errors/VaultVersionIncompatibleError';
 import { describeAuthError, formatErrorMessage } from '@aliasvault/client/auth/AuthErrorMessage';
+import { hasPasskeyUnlock, unlockWithPasskey } from '@aliasvault/client/auth/PasskeyUnlock';
+import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
+import { isWebAuthnCancel, WebAuthnNotSupportedError } from '@aliasvault/client/auth/WebAuthn';
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,9 +29,10 @@ import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useFinishBackgroundAuth } from '@/entrypoints/popup/hooks/useFinishBackgroundAuth';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 
-import { logFailure } from '@/utils/Diagnostics';
+import { logExpected, logFailure } from '@/utils/Diagnostics';
 import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
+import { PASSKEY_UNLOCK_SUPPORTED } from '@/utils/PasskeyUnlockSupport';
 import { getPinLength, isPinEnabled, resetFailedAttempts } from '@/utils/PinUnlockService';
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 
@@ -64,6 +68,7 @@ const Unlock: React.FC = () => {
   // Unlock mode state
   const [unlockMode, setUnlockMode] = useState<UnlockMode>('password');
   const [pinAvailable, setPinAvailable] = useState<boolean>(false);
+  const [passkeyAvailable, setPasskeyAvailable] = useState<boolean>(false);
   const [isInitializing, setIsInitializing] = useState<boolean>(true);
 
   // Password unlock state
@@ -157,13 +162,15 @@ const Unlock: React.FC = () => {
         return;
       }
 
-      const [pinEnabled, pinLength, lastUsed] = await Promise.all([
+      const [pinEnabled, pinLength, lastUsed, passkeyEnabled] = await Promise.all([
         isPinEnabled(),
         getPinLength(),
         LocalPreferencesService.getLastUsedUnlockMethod(),
+        PASSKEY_UNLOCK_SUPPORTED ? hasPasskeyUnlock() : false,
       ]);
 
       setPinAvailable(pinEnabled);
+      setPasskeyAvailable(passkeyEnabled);
       setPinLength(pinLength || 6);
 
       /*
@@ -186,6 +193,13 @@ const Unlock: React.FC = () => {
       // Check API status to know if mobile-unlock is reachable (it needs the server).
       const statusResult = await checkStatus();
       const mobileAvailable = statusResult.online;
+
+      await UnlockMethodCache.refresh(webApi).catch(err => logExpected('Refreshing the unlock methods failed', err));
+
+      // Pick up unlock methods changed elsewhere, such as a passkey added in the web app; offline, the cached ones are used.
+      if (PASSKEY_UNLOCK_SUPPORTED) {
+        setPasskeyAvailable(await hasPasskeyUnlock());
+      }
 
       // If the user last unlocked with mobile, auto-open the QR modal over the base screen.
       if (lastUsed === 'mobile' && mobileAvailable) {
@@ -450,6 +464,52 @@ const Unlock: React.FC = () => {
   };
 
   /**
+   * Open the vault after this window stored the Account Key: load the local vault, then sync on the reinitialize page.
+   * Other windows pick up the stored key via vaultStateEvents.onVaultUnlocked and reload themselves.
+   * @throws Error with an E-XXX code when the local vault does not decrypt.
+   */
+  const openUnlockedVault = async (): Promise<void> => {
+    const sqliteClient = await dbContext.loadStoredDatabase();
+    if (!sqliteClient) {
+      // Edge case: no vault loaded but no error thrown (shouldn't happen)
+      throw new Error(t('common.errors.unknownErrorTryAgain'));
+    }
+
+    if (await sqliteClient.requiresLegacySqliteBlobMigration()) {
+      navigate('/upgrade', { replace: true });
+      return;
+    }
+
+    await LocalPreferencesService.setVaultLockedDismissUntil(0);
+    await LocalPreferencesService.setPasskeyLockedDismissUntil(0);
+    await resetFailedAttempts();
+    await LocalPreferencesService.resetPasswordUnlockFailedAttempts();
+    navigate('/reinitialize', { replace: true });
+  };
+
+  /**
+   * Unlock with a passkey added as unlock method in the web app: its PRF output opens the cached key chain, without the server.
+   */
+  const handlePasskeyUnlock = async (): Promise<void> => {
+    setError(null);
+    try {
+      const accountKey = await unlockWithPasskey();
+      showLoading();
+      await dbContext.storeAccountKey(accountKey);
+      await openUnlockedVault();
+    } catch (err) {
+      if (err instanceof WebAuthnNotSupportedError) {
+        setError(t('auth.unlockPage.webAuthnNotSupportedError'));
+      } else if (!isWebAuthnCancel(err)) {
+        setError(formatErrorMessage(await describeAuthError(err), t));
+        logFailure('Passkey unlock error', err);
+      }
+    } finally {
+      hideLoading();
+    }
+  };
+
+  /**
    * Handle successful mobile unlock
    */
   const handleMobileUnlockSuccess = async (result: MobileLoginResult): Promise<void> => {
@@ -473,44 +533,8 @@ const Unlock: React.FC = () => {
       // The mobile device sends its stored key, which opens the key chain; the unlock methods are cached with it.
       const accountKey = await VaultKeyService.resolveKeyChain({ accountKey: result.accountKey }, webApi, { salt: result.salt, encryptionType: result.encryptionType, encryptionSettings: result.encryptionSettings });
       await dbContext.storeAccountKey(accountKey);
-
-      /*
-       * Always unlock from local vault first.
-       * The /reinitialize page will call syncVault which handles:
-       * - Checking if server has newer version
-       * - Merging local changes with server if isDirty is true
-       * - Overwriting local with server if no local changes
-       *
-       * Throws an error with E-XXX code if decryption fails.
-       */
-      const sqliteClient = await dbContext.loadStoredDatabase();
-      if (!sqliteClient) {
-        // Edge case: no vault loaded but no error thrown (shouldn't happen)
-        throw new Error(t('common.errors.unknownErrorTryAgain'));
-      }
-
-      // Check if there are pending migrations
-      if (await sqliteClient.requiresLegacySqliteBlobMigration()) {
-        navigate('/upgrade', { replace: true });
-        hideLoading();
-        return;
-      }
-
-      // Clear dismiss until
-      await LocalPreferencesService.setVaultLockedDismissUntil(0);
-      await LocalPreferencesService.setPasskeyLockedDismissUntil(0);
-
-      // Reset PIN and password failed attempts on successful unlock
-      await resetFailedAttempts();
-      await LocalPreferencesService.resetPasswordUnlockFailedAttempts();
       await LocalPreferencesService.setLastUsedUnlockMethod('mobile');
-
-      /*
-       * Navigate to reinitialize which will call syncVault to sync with server.
-       * Other windows will pick up the encryption-key storage event via
-       * vaultStateEvents.onVaultUnlocked and reload themselves.
-       */
-      navigate('/reinitialize', { replace: true });
+      await openUnlockedVault();
     } catch (err) {
       // Server refused this client version.
       if (err instanceof ClientUpgradeRequiredError) {
@@ -648,6 +672,12 @@ const Unlock: React.FC = () => {
           <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
             <button type="button" onClick={switchToPassword} className="text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-400 hover:underline font-medium">{t('auth.useMasterPassword')}</button>
           </div>
+
+          {passkeyAvailable && (
+            <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-3">
+              <button type="button" onClick={() => void handlePasskeyUnlock()} className="text-primary-600 hover:text-primary-700 dark:text-primary-500 dark:hover:text-primary-400 hover:underline font-medium">{t('auth.unlockPage.unlockWithWebAuthn')}</button>
+            </div>
+          )}
         </div>
 
         <MobileUnlockModal
@@ -725,6 +755,18 @@ const Unlock: React.FC = () => {
             >
               <Icon name="device-mobile" className="w-5 h-5" />
               {t('auth.unlockWithMobile')}
+            </button>
+          )}
+
+          {/* Passkey Unlock Button (works offline: the passkey opens the cached key chain) */}
+          {passkeyAvailable && (
+            <button
+              type="button"
+              onClick={handlePasskeyUnlock}
+              className="w-full max-w-md mt-4 px-4 py-2 text-sm font-medium text-center text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-500 dark:focus:ring-gray-700 flex items-center justify-center gap-2"
+            >
+              <Icon name="user-key-lucide" className="w-5 h-5" />
+              {t('auth.unlockPage.unlockWithWebAuthn')}
             </button>
           )}
 

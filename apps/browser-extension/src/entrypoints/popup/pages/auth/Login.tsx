@@ -1,5 +1,8 @@
 import { VaultProcessingError } from '@aliasvault/client/api/errors/VaultProcessingError';
 import { describeAuthError, formatErrorMessage } from '@aliasvault/client/auth/AuthErrorMessage';
+import { loginWithPasskey } from '@aliasvault/client/auth/PasskeyUnlock';
+import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
+import { isWebAuthnCancel, WebAuthnNotSupportedError } from '@aliasvault/client/auth/WebAuthn';
 import { resolveClientUrl } from '@aliasvault/client/platform/ServerUrl';
 import { syncErrorMessage, syncErrorReportDetail } from '@aliasvault/client/sync/SyncErrorMessage';
 import React, { useEffect, useRef, useState } from 'react';
@@ -26,6 +29,7 @@ import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 import { StorageKeys } from '@/utils/constants/storageKeys';
 import { logFailure } from '@/utils/Diagnostics';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
+import { PASSKEY_UNLOCK_SUPPORTED } from '@/utils/PasskeyUnlockSupport';
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 
 import { vaultStateEvents } from '@/events/VaultStateEvents';
@@ -282,6 +286,30 @@ const Login: React.FC = () => {
   };
 
   /**
+   * Log in with a passkey added as unlock method: no username, password or second factor. The passkey prompt runs in
+   * this page (the background has no WebAuthn); the background then stores the session and pulls the vault.
+   */
+  const handlePasskeyLogin = async (): Promise<void> => {
+    setError(null);
+    setVaultError(null);
+    app.clearGlobalMessage();
+    try {
+      const result = await loginWithPasskey(new SrpLoginService(webApi), rememberMe);
+      showLoading();
+      await runBackgroundAuth(() => sendMessage('AUTH_LOGIN_PASSKEY', result));
+    } catch (err) {
+      if (err instanceof WebAuthnNotSupportedError) {
+        setError(t('auth.unlockPage.webAuthnNotSupportedError'));
+      } else if (!isWebAuthnCancel(err)) {
+        setError(formatErrorMessage(await describeAuthError(err), t));
+        logFailure('Passkey login error', err);
+      }
+    } finally {
+      hideLoading();
+    }
+  };
+
+  /**
    * Handle change
    */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) : void => {
@@ -436,6 +464,18 @@ const Login: React.FC = () => {
               <Icon name="device-mobile" className="w-5 h-5" />
               {t('auth.loginWithMobile')}
             </button>
+
+            {/* Passkey Login Button */}
+            {PASSKEY_UNLOCK_SUPPORTED && (
+              <button
+                type="button"
+                onClick={() => void handlePasskeyLogin()}
+                className="w-full max-w-md mt-4 px-4 py-2 text-sm font-medium text-center text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-500 dark:focus:ring-gray-700 flex items-center justify-center gap-2"
+              >
+                <Icon name="user-key-lucide" className="w-5 h-5" />
+                {t('auth.loginWithPasskey')}
+              </button>
+            )}
 
             {publicStatus.publicRegistrationEnabled && (
               <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
