@@ -27,6 +27,31 @@ async function shownValue(page: Page, fieldType: string | undefined, value: stri
 }
 
 /**
+ * Run the legacy database upgrade from the upgrade page the popup shows after login to a vault from before database version 2.0.0.
+ */
+async function upgradeLegacyDatabase(client: TestClient): Promise<void> {
+  const { popup } = client;
+  await expect(popup.getByText('New available version:')).toBeVisible({ timeout: Timeouts.LONG });
+  await client.pause();
+  await popup.locator('button#upgrade-button').click();
+  // A self-hosted server (as every test server is) is asked to confirm first.
+  const confirmButton = popup.getByRole('button', { name: 'Continue Upgrade' });
+  await expect(confirmButton).toBeVisible();
+  await client.pause();
+  await confirmButton.click();
+}
+
+/**
+ * The encryption type and Argon2id settings the server advertises for the account's password.
+ */
+async function servedDerivation(apiUrl: string, username: string): Promise<{ encryptionType: string; memorySize: number; iterations: number }> {
+  const response = await fetch(`${apiUrl}/v2/Auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) });
+  const body = (await response.json()) as { encryptionType: string; encryptionSettings: string };
+  const settings = JSON.parse(body.encryptionSettings) as { MemorySize: number; Iterations: number };
+  return { encryptionType: body.encryptionType, memorySize: settings.MemorySize, iterations: settings.Iterations };
+}
+
+/**
  * Run the storage format upgrade from the upgrade page the popup shows after login, ending in the unlocked popup.
  */
 async function upgradeStorageFormat(client: TestClient): Promise<void> {
@@ -204,17 +229,9 @@ test.describe.serial('90. Vault upgrades', () => {
     await client.configureApiUrl(apiUrl);
     await client.attemptLogin(testUser.username, fixture.password);
     const { popup } = client;
-    const upgradeButton = popup.locator('button#upgrade-button');
 
     await test.step('run the legacy database upgrade', async () => {
-      await expect(popup.getByText('New available version:')).toBeVisible({ timeout: Timeouts.LONG });
-      await client.pause();
-      await upgradeButton.click();
-      // A self-hosted server (as every test server is) is asked to confirm first.
-      const confirmButton = popup.getByRole('button', { name: 'Continue Upgrade' });
-      await expect(confirmButton).toBeVisible();
-      await client.pause();
-      await confirmButton.click();
+      await upgradeLegacyDatabase(client);
     });
 
     await test.step('run the storage format upgrade', async () => {
@@ -263,6 +280,50 @@ test.describe.serial('90. Vault upgrades', () => {
       clients.push(other);
       await other.login(apiUrl, testUser.username, fixture.password);
       await expectLegacyVaultContent(other, fixture);
+    });
+  });
+
+  test('90.3 should upgrade the key derivation settings of an upgraded vault at the next password login', async ({ testUser, apiUrl }) => {
+    test.slow();
+    const fixture = readLegacyVaultFixture('0.1.0');
+    await restoreLegacyVault(apiUrl, testUser.username, fixture);
+
+    client = await TestClient.create();
+    clients.push(client);
+    await client.configureApiUrl(apiUrl);
+    await client.attemptLogin(testUser.username, fixture.password);
+
+    await test.step('upgrade the 0.1.0 vault, which keeps the settings it was created with', async () => {
+      await upgradeLegacyDatabase(client);
+      await upgradeStorageFormat(client);
+      await client.goToVault();
+      expect(await servedDerivation(apiUrl, testUser.username)).toEqual({ encryptionType: 'Argon2Id', memorySize: 19456, iterations: 2 });
+    });
+
+    await test.step('a password login in another browser raises the settings to the defaults', async () => {
+      const other = await TestClient.create();
+      clients.push(other);
+      await other.login(apiUrl, testUser.username, fixture.password);
+      await expect.poll(() => servedDerivation(apiUrl, testUser.username), { timeout: Timeouts.LONG }).toEqual({ encryptionType: 'Argon2IdHkdf', memorySize: 65536, iterations: 5 });
+      await other.goToVault();
+      for (const name of fixture.expectedItemNames) {
+        await expect(other.popup.getByText(name, { exact: true })).toBeVisible();
+      }
+    });
+
+    await test.step('the first browser, which still holds the old settings, unlocks with the password', async () => {
+      await client.lockVault();
+      await client.unlockVault(fixture.password);
+      await client.goToVault();
+      await expect(client.popup.getByText(fixture.expectedItemNames[0], { exact: true })).toBeVisible();
+    });
+
+    await test.step('a third browser logs in under the raised settings', async () => {
+      const third = await TestClient.create();
+      clients.push(third);
+      await third.login(apiUrl, testUser.username, fixture.password);
+      await third.goToVault();
+      await expect(third.popup.getByText(fixture.expectedItemNames[0], { exact: true })).toBeVisible();
     });
   });
 });
