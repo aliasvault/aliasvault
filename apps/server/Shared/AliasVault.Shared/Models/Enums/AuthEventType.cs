@@ -33,6 +33,11 @@ public enum AuthEventType
     MobileLogin = 4,
 
     /// <summary>
+    /// Represents a login attempt with a passkey enrolled as unlock method.
+    /// </summary>
+    PasskeyLogin = 5,
+
+    /// <summary>
     /// Represents JWT access token refresh event issued by client to API.
     /// </summary>
     TokenRefresh = 10,

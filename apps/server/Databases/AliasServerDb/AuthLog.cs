@@ -88,6 +88,11 @@ public enum AuthFailureReason
     LoginRateLimitExceeded = 14,
 
     /// <summary>
+    /// The passkey assertion of a passkey login did not verify, or the passkey is not enrolled.
+    /// </summary>
+    InvalidPasskey = 15,
+
+    /// <summary>
     /// Indicates that the failure reason was unknown.
     /// </summary>
     Unknown = 99,

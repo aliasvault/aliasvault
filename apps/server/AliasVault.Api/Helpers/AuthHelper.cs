@@ -28,9 +28,9 @@ public static class AuthHelper
     private const string CachePrefixEphemeral = "SrpEphemeral_";
 
     /// <summary>
-    /// Length of an SRP session id in hex characters.
+    /// Length of a login session id in hex characters.
     /// </summary>
-    private const int SrpSessionIdLength = 32;
+    private const int LoginSessionIdLength = 32;
 
     /// <summary>
     /// How long a client has to answer a server ephemeral.
@@ -60,7 +60,7 @@ public static class AuthHelper
     /// <param name="user">The user object.</param>
     /// <param name="purpose">The flow the exchange belongs to.</param>
     /// <param name="credentials">The credentials the client has to prove, as returned by <see cref="GetUserLatestVaultEncryptionSettingsAsync"/>.</param>
-    /// <param name="sessionId">The session id from <see cref="CreateSrpSessionId"/> the exchange is cached under, so a new exchange cannot replace it; null caches it per identity.</param>
+    /// <param name="sessionId">The session id from <see cref="CreateLoginSessionId"/> the exchange is cached under, so a new exchange cannot replace it; null caches it per identity.</param>
     /// <returns>The public server ephemeral to send to the client.</returns>
     public static string CreateSrpEphemeral(IMemoryCache cache, AliasVaultUser user, SrpPurpose purpose, UserSrpCredentials credentials, string? sessionId = null)
     {
@@ -70,10 +70,10 @@ public static class AuthHelper
     }
 
     /// <summary>
-    /// Create a random id for one SRP exchange.
+    /// Create a random id for one login attempt, with a password or a passkey.
     /// </summary>
     /// <returns>32 lowercase hex characters.</returns>
-    public static string CreateSrpSessionId() => RandomNumberGenerator.GetHexString(SrpSessionIdLength, lowercase: true);
+    public static string CreateLoginSessionId() => RandomNumberGenerator.GetHexString(LoginSessionIdLength, lowercase: true);
 
     /// <summary>
     /// Validate a client's SRP proof against the ephemeral cached by <see cref="CreateSrpEphemeral"/> for the same flow.
@@ -88,7 +88,7 @@ public static class AuthHelper
     /// <returns>The validation outcome, carrying the unlock method whose secret was proven.</returns>
     public static async Task<SrpValidationResult> ValidateSrpSessionAsync(IMemoryCache cache, AliasServerDbContext context, AliasVaultUser user, SrpPurpose purpose, string clientEphemeral, string clientSessionProof, string? sessionId = null)
     {
-        if (sessionId is not null && sessionId.Length != SrpSessionIdLength)
+        if (sessionId is not null && sessionId.Length != LoginSessionIdLength)
         {
             return new SrpValidationResult(null, false, null);
         }

@@ -51,10 +51,11 @@ using SecureRemotePassword;
 /// <param name="ipBlockListService">IpBlockListService instance.</param>
 /// <param name="registrationInviteService">RegistrationInviteService instance.</param>
 /// <param name="tokenService">TokenService instance.</param>
+/// <param name="webAuthn">WebAuthnService instance.</param>
 [Route("v{version:apiVersion}/[controller]")]
 [ApiController]
 [ApiVersion("2")]
-public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, IMemoryCache cache, TimeProvider timeProvider, AuthLoggingService authLoggingService, Config config, ServerSettingsService settingsService, IpBlockListService ipBlockListService, RegistrationInviteService registrationInviteService, TokenService tokenService) : ControllerBase
+public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, IMemoryCache cache, TimeProvider timeProvider, AuthLoggingService authLoggingService, Config config, ServerSettingsService settingsService, IpBlockListService ipBlockListService, RegistrationInviteService registrationInviteService, TokenService tokenService, WebAuthnService webAuthn) : ControllerBase
 {
     /// <summary>
     /// Login endpoint used to process login attempt using credentials.
@@ -109,7 +110,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
 
         var srpIdentity = AuthHelper.GetSrpIdentity(user);
 
-        var loginSessionId = AuthHelper.CreateSrpSessionId();
+        var loginSessionId = AuthHelper.CreateLoginSessionId();
         var serverEphemeral = AuthHelper.CreateSrpEphemeral(cache, user, SrpPurpose.Login, latestVaultEncryptionSettings, loginSessionId);
 
         return Ok(new LoginInitiateResponse(latestVaultEncryptionSettings.Salt, serverEphemeral, latestVaultEncryptionSettings.EncryptionType, latestVaultEncryptionSettings.EncryptionSettings, srpIdentity, loginSessionId));
@@ -198,6 +199,89 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     }
 
     /// <summary>
+    /// Start a login with a passkey: get the options to ask the passkey for an assertion. No account is named.
+    /// </summary>
+    /// <param name="loginRateLimitService">LoginRateLimitService instance.</param>
+    /// <returns>The WebAuthn request options and the id of this login attempt.</returns>
+    [HttpPost("passkey-login/options")]
+    public async Task<IActionResult> PasskeyLoginOptions([FromServices] LoginRateLimitService loginRateLimitService)
+    {
+        if (!webAuthn.IsAvailable)
+        {
+            return ApiError.Result(ApiErrorCode.CAPABILITY_NOT_AVAILABLE, 400);
+        }
+
+        if (await ipBlockListService.IsBlockedForLoginAsync(IpAddressUtility.GetRawIpAddressFromContext(HttpContext)))
+        {
+            await authLoggingService.LogAuthEventFailAsync("n/a", AuthEventType.PasskeyLogin, AuthFailureReason.IpBlocked);
+            return ApiError.Result(ApiErrorCode.ACCOUNT_BLOCKED, 400);
+        }
+
+        // Cap the logins one IP starts across accounts; password and passkey logins share this limit.
+        if (!loginRateLimitService.TryRecordLogin(HttpContext, (await settingsService.GetAllSettingsAsync()).MaxLoginAttemptsPerIpPerMinute))
+        {
+            await authLoggingService.LogAuthEventFailAsync("n/a", AuthEventType.PasskeyLogin, AuthFailureReason.LoginRateLimitExceeded);
+            return ApiError.Result(ApiErrorCode.RATE_LIMIT_EXCEEDED, 429);
+        }
+
+        var loginSessionId = AuthHelper.CreateLoginSessionId();
+        return Ok(new PasskeyLoginOptionsResponse { Options = webAuthn.BeginPasskeyLogin(loginSessionId), LoginSessionId = loginSessionId });
+    }
+
+    /// <summary>
+    /// Log in with a passkey that is enrolled as unlock method. The passkey verifies the user itself (PIN or biometrics), so
+    /// this login asks for no password and no second factor.
+    /// </summary>
+    /// <param name="model">The passkey assertion for the options of <see cref="PasskeyLoginOptions"/>.</param>
+    /// <returns>The username and the session tokens.</returns>
+    [HttpPost("passkey-login")]
+    public async Task<IActionResult> PasskeyLogin([FromBody] PasskeyLoginRequest model)
+    {
+        if (!webAuthn.IsAvailable)
+        {
+            return ApiError.Result(ApiErrorCode.CAPABILITY_NOT_AVAILABLE, 400);
+        }
+
+        // An unknown passkey and a failed signature answer the same.
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var assertion = await webAuthn.CompletePasskeyLoginAsync(model.LoginSessionId, model.Credential, id => context.UserUnlockMethods.FirstOrDefaultAsync(x => x.Type == UnlockMethodType.Passkey && x.ExternalId == id));
+        var user = assertion is null ? null : await userManager.FindByIdAsync(assertion.UnlockMethod.UserId);
+        if (assertion is null || user is null)
+        {
+            await authLoggingService.LogAuthEventFailAsync("n/a", AuthEventType.PasskeyLogin, AuthFailureReason.InvalidPasskey);
+            return ApiError.Result(ApiErrorCode.PASSKEY_VERIFICATION_FAILED, 400);
+        }
+
+        // The account lockout that wrong passwords and 2FA codes trigger also holds for a passkey login.
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            await authLoggingService.LogAuthEventFailAsync(user.UserName!, AuthEventType.PasskeyLogin, AuthFailureReason.AccountLocked);
+            return ApiError.Result(ApiErrorCode.ACCOUNT_LOCKED, 400);
+        }
+
+        if (user.Blocked)
+        {
+            await authLoggingService.LogAuthEventFailAsync(user.UserName!, AuthEventType.PasskeyLogin, AuthFailureReason.AccountBlocked);
+            return ApiError.Result(ApiErrorCode.ACCOUNT_BLOCKED, 400);
+        }
+
+        // Update sign counter metadata.
+        var metadata = VaultKeyMetadata.Parse(assertion.UnlockMethod.Metadata);
+        metadata.SignCount = assertion.SignCount;
+        var metadataJson = metadata.ToJson();
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        await context.UserUnlockMethods.Where(x => x.Id == assertion.UnlockMethod.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Metadata, metadataJson).SetProperty(x => x.LastUsedAt, now));
+
+        // Reset failed login attempts.
+        await userManager.ResetAccessFailedCountAsync(user);
+        await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.PasskeyLogin);
+
+        // The client reads this passkey's encrypted Account Key from GET v2/UnlockMethod, like every other unlock method's.
+        var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
+        return Ok(new PasskeyLoginResponse { Username = user.UserName!, Token = tokenModel });
+    }
+
+    /// <summary>
     /// Validate login including two-factor authentication recovery code check.
     /// </summary>
     /// <param name="model">ValidateLoginRequestRecoveryCode model.</param>
@@ -244,7 +328,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
 
         // Generate and return the JWT token.
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
-        return Ok(new ValidateLoginResponse(false, serverSession.Proof, tokenModel, await GetEncryptedAccountKeyAsync(unlockMethodId)));
+        return Ok(new ValidateLoginResponse(false, serverSession.Proof, tokenModel));
     }
 
     /// <summary>
@@ -1452,6 +1536,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     {
         // Always generate a new ephemeral, as this is also done for existing users.
         var fakeEphemeral = Srp.GenerateEphemeralServer(profile.Verifier);
-        return Ok(new LoginInitiateResponse(profile.Salt, fakeEphemeral.Public, Defaults.EncryptionType, Defaults.EncryptionSettings, profile.SrpIdentity, AuthHelper.CreateSrpSessionId()));
+        return Ok(new LoginInitiateResponse(profile.Salt, fakeEphemeral.Public, Defaults.EncryptionType, Defaults.EncryptionSettings, profile.SrpIdentity, AuthHelper.CreateLoginSessionId()));
     }
 }

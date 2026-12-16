@@ -17,6 +17,11 @@ public enum UnlockMethodType
     /// Master password: Argon2id of the password gives the unlock key, which the KEK and SRP input are HKDF-derived from.
     /// </summary>
     Password = 0,
+
+    /// <summary>
+    /// Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll multiple passkeys.
+    /// </summary>
+    Passkey = 1,
 }
 
 /// <summary>
@@ -32,6 +37,7 @@ public static class UnlockMethodTypes
     public static string ToToken(UnlockMethodType type) => type switch
     {
         UnlockMethodType.Password => "password",
+        UnlockMethodType.Passkey => "passkey",
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown UnlockMethodType."),
     };
 
@@ -47,6 +53,9 @@ public static class UnlockMethodTypes
         {
             case "password":
                 type = UnlockMethodType.Password;
+                return true;
+            case "passkey":
+                type = UnlockMethodType.Passkey;
                 return true;
             default:
                 type = default;

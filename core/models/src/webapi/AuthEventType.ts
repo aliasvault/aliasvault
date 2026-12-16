@@ -23,6 +23,11 @@ export enum AuthEventType {
   MobileLogin = 'mobile-login',
 
   /**
+   * Represents a login attempt with a passkey enrolled as unlock method.
+   */
+  PasskeyLogin = 'passkey-login',
+
+  /**
    * Represents JWT access token refresh event issued by client to API.
    */
   TokenRefresh = 'token-refresh',

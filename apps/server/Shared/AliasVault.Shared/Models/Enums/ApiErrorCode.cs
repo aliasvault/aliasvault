@@ -379,4 +379,9 @@ public enum ApiErrorCode
     /// Username does not start and end with a letter or digit.
     /// </summary>
     USERNAME_INVALID_START_OR_END,
+
+    /// <summary>
+    /// The passkey response did not verify, or the passkey is not enrolled.
+    /// </summary>
+    PASSKEY_VERIFICATION_FAILED,
 }

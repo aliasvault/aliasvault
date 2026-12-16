@@ -196,8 +196,8 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             method.AccountKeyVersion = newAccountKeyVersion;
             method.UpdatedAt = now;
 
-            // Other account unlock methods still hold the old Account Key, so they are deleted (none exist yet besides the password).
-            // TODO: when more unlock methods are added, check this assumption again and update UI warnings if necessary.
+            // The other unlock methods (passkeys) still hold the old Account Key and the client cannot encrypt the new one for
+            // them without their own unlock key, so they are deleted; the user needs to enroll them again after the rotation.
             await writeContext.UserUnlockMethods.Where(x => x.UserId == user.Id && x.Id != method.Id).ExecuteDeleteAsync();
 
             // 2) The personal VEK: the new generation replaces every previous one, as nothing under an older one is kept (see 5).

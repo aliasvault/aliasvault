@@ -15,8 +15,11 @@ public class UnlockMethodModel
     /// <summary>Gets or sets the unlock method id; null for the master password of a legacy account without an Account Key.</summary>
     public Guid? Id { get; set; }
 
-    /// <summary>Gets or sets the unlock method type token, e.g. "password".</summary>
+    /// <summary>Gets or sets the unlock method type token, e.g. "password" or "passkey".</summary>
     public required string Type { get; set; }
+
+    /// <summary>Gets or sets the name the user gave this unlock method. Applies to passkey type records only.</summary>
+    public string Name { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the Account Key encrypted with this method's KEK; null for the master password of a legacy account.</summary>
     public string? EncryptedAccountKey { get; set; }
@@ -29,6 +32,9 @@ public class UnlockMethodModel
 
     /// <summary>Gets or sets the parameters the unlock key is derived with. Master password only.</summary>
     public UnlockKeyDerivationParamsModel? UnlockKeyDerivationParams { get; set; }
+
+    /// <summary>Gets or sets the WebAuthn credential id (base64url). Passkey only.</summary>
+    public string? CredentialId { get; set; }
 
     /// <summary>Gets or sets when the method was added.</summary>
     public DateTime CreatedAt { get; set; }

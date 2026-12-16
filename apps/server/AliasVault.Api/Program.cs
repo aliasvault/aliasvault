@@ -113,6 +113,7 @@ builder.Services.AddSingleton<AccountLookupRateLimitService>();
 builder.Services.AddScoped<RateLimitService>();
 builder.Services.AddScoped<CapabilityService>();
 builder.Services.AddScoped<TokenService>();
+builder.Services.AddSingleton<WebAuthnService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddRateLimiter(options => RegistrationCheckRateLimit.Configure(options, builder.Environment.IsDevelopment()));
 

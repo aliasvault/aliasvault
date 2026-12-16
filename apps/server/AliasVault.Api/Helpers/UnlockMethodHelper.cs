@@ -11,6 +11,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using AliasServerDb;
+using AliasVault.Api.Services;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2.Security;
 using Microsoft.EntityFrameworkCore;
@@ -25,11 +26,12 @@ public static class UnlockMethodHelper
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="user">The user.</param>
+    /// <param name="webAuthn">WebAuthnService instance.</param>
     /// <returns>The user's unlock methods with their revision.</returns>
-    public static async Task<UnlockMethodsResponse> GetResponseAsync(AliasServerDbContext context, AliasVaultUser user)
+    public static async Task<UnlockMethodsResponse> GetResponseAsync(AliasServerDbContext context, AliasVaultUser user, WebAuthnService webAuthn)
     {
         var methods = await GetUnlockMethodsAsync(context, user);
-        return new UnlockMethodsResponse { Revision = ComputeRevision(methods), Methods = methods };
+        return new UnlockMethodsResponse { Revision = ComputeRevision(methods), PasskeysAvailable = webAuthn.IsAvailable, RelyingPartyId = webAuthn.RelyingPartyId, Methods = methods };
     }
 
     /// <summary>
@@ -47,10 +49,12 @@ public static class UnlockMethodHelper
             {
                 Id = x.Id,
                 Type = UnlockMethodTypes.ToToken(x.Type),
+                Name = x.Label,
                 EncryptedAccountKey = x.EncryptedAccountKey,
                 EncryptedAccountKeyAlgorithm = VaultKeyAlgorithms.ToToken(x.Algorithm),
                 AccountKeyVersion = x.AccountKeyVersion,
                 UnlockKeyDerivationParams = x.Type == UnlockMethodType.Password ? ToDerivationParams(VaultKeyMetadata.Parse(x.Metadata).RequireSrpCredentials()) : null,
+                CredentialId = x.Type == UnlockMethodType.Passkey ? Base64Url.EncodeToString(x.ExternalId) : null,
                 CreatedAt = x.CreatedAt,
             }).ToList();
         }

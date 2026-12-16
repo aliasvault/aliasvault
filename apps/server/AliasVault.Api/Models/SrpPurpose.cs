@@ -66,4 +66,9 @@ public enum SrpPurpose
     /// Username change.
     /// </summary>
     UsernameChange,
+
+    /// <summary>
+    /// Enrolling a passkey as unlock method.
+    /// </summary>
+    PasskeyEnrollment,
 }
