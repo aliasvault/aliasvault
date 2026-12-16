@@ -68,25 +68,25 @@ test.describe('11. Authentication', () => {
     });
 
     await test.step('the status endpoint answers, reporting the client as unsupported', async () => {
-      const status = await v1('GET', 'Auth/status');
+      const status = await v1('GET', 'auth/status');
       expect(status.status).toBe(200);
       expect(((await status.json()) as { clientVersionSupported: boolean }).clientVersionSupported).toBe(false);
     });
 
     await test.step('authenticated endpoints are refused', async () => {
       const requests: [string, string, unknown?][] = [
-        ['GET', 'Vault'],
-        ['GET', 'Auth/change-password/initiate'],
-        ['GET', 'TwoFactorAuth/status'],
-        ['POST', 'TwoFactorAuth/enable'],
-        ['POST', 'TwoFactorAuth/disable', '000000'],
-        ['GET', 'Security/sessions'],
-        ['GET', 'Security/authlogs'],
-        ['GET', 'EmailBox/test@example.com'],
-        ['GET', 'Email/1'],
-        ['DELETE', 'Email/1'],
-        ['POST', 'Identity/CheckEmail/test@example.com'],
-        ['GET', 'Favicon/Extract?url=https://example.com'],
+        ['GET', 'vault'],
+        ['GET', 'auth/change-password/initiate'],
+        ['GET', 'twofactorauth/status'],
+        ['POST', 'twofactorauth/enable'],
+        ['POST', 'twofactorauth/disable', '000000'],
+        ['GET', 'security/sessions'],
+        ['GET', 'security/authlogs'],
+        ['GET', 'emailbox/test@example.com'],
+        ['GET', 'email/1'],
+        ['DELETE', 'email/1'],
+        ['POST', 'identity/checkemail/test@example.com'],
+        ['GET', 'favicon/extract?url=https://example.com'],
       ];
       for (const [method, path, body] of requests) {
         expect((await v1(method, path, body)).status, `${method} /v1/${path}`).toBe(426);
@@ -95,14 +95,14 @@ test.describe('11. Authentication', () => {
 
     await test.step('sign-in endpoints are refused', async () => {
       const proof = { username: testUser.username, clientPublicEphemeral: 'aa', clientSessionProof: 'aa', rememberMe: false };
-      expect((await v1('POST', 'Auth/login', { username: testUser.username }, null)).status).toBe(426);
-      expect((await v1('POST', 'Auth/validate', proof, null)).status).toBe(426);
-      expect((await v1('POST', 'Auth/validate-2fa', { ...proof, code2Fa: 123456 }, null)).status).toBe(426);
-      expect((await v1('POST', 'Auth/refresh', { token: testUser.token, refreshToken: 'unknown' }, null)).status).toBe(426);
+      expect((await v1('POST', 'auth/login', { username: testUser.username }, null)).status).toBe(426);
+      expect((await v1('POST', 'auth/validate', proof, null)).status).toBe(426);
+      expect((await v1('POST', 'auth/validate-2fa', { ...proof, code2Fa: 123456 }, null)).status).toBe(426);
+      expect((await v1('POST', 'auth/refresh', { token: testUser.token, refreshToken: 'unknown' }, null)).status).toBe(426);
     });
 
     await test.step('logging out still works', async () => {
-      expect((await v1('POST', 'Auth/revoke', { token: testUser.token, refreshToken: 'unknown' }, null)).status).toBe(200);
+      expect((await v1('POST', 'auth/revoke', { token: testUser.token, refreshToken: 'unknown' }, null)).status).toBe(200);
     });
   });
 
@@ -117,7 +117,7 @@ test.describe('11. Authentication', () => {
      * Submit the login form and return the status of the login request it starts.
      */
     const attempt = async (username: string, password: string): Promise<number> => {
-      const response = page.waitForResponse((r) => /\/v2\/Auth\/login$/i.test(r.url()) && r.request().method() === 'POST');
+      const response = page.waitForResponse((r) => /\/v2\/auth\/login$/i.test(r.url()) && r.request().method() === 'POST');
       await app.submitLogin(username, password);
       return (await response).status();
     };

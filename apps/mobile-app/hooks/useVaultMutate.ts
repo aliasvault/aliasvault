@@ -129,7 +129,7 @@ export function useVaultMutate() : {
       throw new Error('Password change requires an unlocked account-key vault');
     }
 
-    const challenge = await webApi.authFetch<PasswordChangeInitiateResponse>('Auth/change-password/initiate');
+    const challenge = await webApi.authFetch<PasswordChangeInitiateResponse>('auth/change-password/initiate');
     const stored = JSON.parse(storedParams) as UnlockKeyDerivationParams;
     if (challenge.salt !== stored.salt) {
       throw new PasswordChangedElsewhereError();
@@ -147,7 +147,7 @@ export function useVaultMutate() : {
     const next = await SrpAuthService.prepareNewPassword(newPasswordPlainText, srpIdentity);
     const { newEncryptedAccountKey } = await MasterPasswordService.reencryptAccountKey(encryptedAccountKey, currentUnlockKeyBase64, next.unlockKeyBase64);
 
-    await webApi.post<PasswordChangeRequest, void>('Auth/change-password', {
+    await webApi.post<PasswordChangeRequest, void>('auth/change-password', {
       currentClientPublicEphemeral: currentProof.clientPublicEphemeral,
       currentClientSessionProof: currentProof.clientSessionProof,
       newPasswordSalt: next.salt,

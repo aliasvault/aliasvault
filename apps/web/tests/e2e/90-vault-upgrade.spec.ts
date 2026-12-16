@@ -297,7 +297,7 @@ test.describe('90. Vault upgrades', () => {
      * The encryption type and Argon2id settings the server advertises for the account's password.
      */
     const derivation = async (): Promise<{ encryptionType: string; memorySize: number; iterations: number }> => {
-      const response = await fetch(`${apiUrl}/v2/Auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
+      const response = await fetch(`${apiUrl}/v2/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
       const body = (await response.json()) as { encryptionType: string; encryptionSettings: string };
       const settings = JSON.parse(body.encryptionSettings) as { MemorySize: number; Iterations: number };
       return { encryptionType: body.encryptionType, memorySize: settings.MemorySize, iterations: settings.Iterations };
@@ -305,7 +305,7 @@ test.describe('90. Vault upgrades', () => {
 
     await test.step('the upgraded vault still has the verifier and settings of the 0.1.0 vault, which v1 may no longer use', async () => {
       expect(await derivation()).toEqual({ encryptionType: 'Argon2Id', memorySize: 19456, iterations: 2 });
-      const v1 = await fetch(`${apiUrl}/v1/Auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
+      const v1 = await fetch(`${apiUrl}/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
       expect(v1.status).toBe(426);
     });
 
@@ -322,7 +322,7 @@ test.describe('90. Vault upgrades', () => {
         await expect(page.getByText(name, { exact: true })).toBeVisible();
       }
 
-      const v1 = await fetch(`${apiUrl}/v1/Auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
+      const v1 = await fetch(`${apiUrl}/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: testUser.username }) });
       expect(v1.status).toBe(426);
     });
   });

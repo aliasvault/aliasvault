@@ -28,7 +28,7 @@ pub(crate) enum PullAndMergeOutcome {
 /// Pull the latest snapshot and merge the local vault onto it at canonical level, one manifest at a time.
 pub(crate) async fn pull_and_merge(ctx: &mut Ctx) -> SyncResult<PullAndMergeOutcome> {
     let vek = ctx.encryption_key()?;
-    ctx.log("[Merge] Fetching vault snapshot for canonical merge (GET /v2/Vault)...").await;
+    ctx.log("[Merge] Fetching vault snapshot for canonical merge (GET /v2/vault)...").await;
     let snapshot = match pull::fetch_snapshot(ctx).await? {
         // LEGACY: a server still on the sqlite-blob format cannot merge with a manifest-v1 vault, so the caller pushes
         // over it. TODO: remove once every account has upgraded to manifest-v1.

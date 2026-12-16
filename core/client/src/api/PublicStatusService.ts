@@ -10,7 +10,7 @@ export const DEFAULT_PUBLIC_STATUS: PublicStatusResponse = { publicRegistrationE
  */
 export async function fetchPublicStatus(api: Pick<WebApiService, 'rawFetch'>): Promise<PublicStatusResponse | null> {
   try {
-    const response = await api.rawFetch('Status/public', { method: 'GET' });
+    const response = await api.rawFetch('status/public', { method: 'GET' });
     if (!response.ok) {
       return null;
     }

@@ -108,7 +108,7 @@ test.describe('80. Vault errors', () => {
     });
 
     // Unlock fetches the key chain again; damage the encrypted vault key in that response.
-    await app.page.route(/\/VaultKey\/[^/]+$/, async (route) => {
+    await app.page.route(/\/vaultkey\/[^/]+$/, async (route) => {
       const response = await route.fetch();
       const body = await response.json() as { vaultKey?: { encryptedVek?: string } };
       if (body.vaultKey?.encryptedVek) {

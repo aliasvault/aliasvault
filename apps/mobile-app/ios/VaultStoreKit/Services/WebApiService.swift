@@ -400,7 +400,7 @@ public class WebApiService {
 
         let response = try await executeRawRequest(
             method: "POST",
-            endpoint: "Auth/refresh",
+            endpoint: "auth/refresh",
             body: jsonString,
             headers: headers
         )
@@ -455,7 +455,7 @@ public class WebApiService {
         do {
             let response = try await executeRequest(
                 method: "POST",
-                endpoint: "Favicon/Extract",
+                endpoint: "favicon/extract",
                 body: jsonString,
                 headers: ["Content-Type": "application/json"],
                 requiresAuth: true
@@ -518,7 +518,7 @@ public class WebApiService {
             // Execute revoke request
             let response = try await executeRequest(
                 method: "POST",
-                endpoint: "Auth/revoke",
+                endpoint: "auth/revoke",
                 body: jsonString,
                 headers: ["Content-Type": "application/json"],
                 requiresAuth: false

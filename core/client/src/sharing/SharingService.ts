@@ -63,7 +63,7 @@ export class SharingService {
    * @param webApi - API client to reuse.
    */
   public static async getOverview(webApi: SharingApi): Promise<GroupOverviewResponse> {
-    return webApi.get<GroupOverviewResponse>('Groups');
+    return webApi.get<GroupOverviewResponse>('groups');
   }
 
   /**
@@ -110,8 +110,8 @@ export class SharingService {
    * @param answerChallenge - proves the master password, which each host derives its own way.
    */
   public static async revokeAccess(webApi: SharingApi, groupId: string, manifestId: string, userId: string, answerChallenge: SrpChallengeResponder): Promise<void> {
-    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`Groups/${groupId}/manifests/${manifestId}/access/${userId}/revoke/initiate`, {});
-    await webApi.post<PasswordConfirmationRequest, void>(`Groups/${groupId}/manifests/${manifestId}/access/${userId}/revoke/confirm`, await answerChallenge(challenge), false);
+    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`groups/${groupId}/manifests/${manifestId}/access/${userId}/revoke/initiate`, {});
+    await webApi.post<PasswordConfirmationRequest, void>(`groups/${groupId}/manifests/${manifestId}/access/${userId}/revoke/confirm`, await answerChallenge(challenge), false);
   }
 
   /**
@@ -122,7 +122,7 @@ export class SharingService {
    * @param manifestId - the shared manifest.
    */
   public static async unshareSharedManifest(webApi: SharingApi, groupId: string, manifestId: string): Promise<void> {
-    await webApi.post<object, void>(`Groups/${groupId}/manifests/${manifestId}/unshare`, {}, false);
+    await webApi.post<object, void>(`groups/${groupId}/manifests/${manifestId}/unshare`, {}, false);
   }
 
   /**
@@ -134,8 +134,8 @@ export class SharingService {
    * @param answerChallenge - proves the master password, which each host derives its own way.
    */
   public static async leaveSharedManifest(webApi: SharingApi, groupId: string, manifestId: string, answerChallenge: SrpChallengeResponder): Promise<void> {
-    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`Groups/${groupId}/manifests/${manifestId}/leave/initiate`, {});
-    await webApi.post<PasswordConfirmationRequest, void>(`Groups/${groupId}/manifests/${manifestId}/leave/confirm`, await answerChallenge(challenge), false);
+    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`groups/${groupId}/manifests/${manifestId}/leave/initiate`, {});
+    await webApi.post<PasswordConfirmationRequest, void>(`groups/${groupId}/manifests/${manifestId}/leave/confirm`, await answerChallenge(challenge), false);
   }
 
   /**
@@ -147,8 +147,8 @@ export class SharingService {
    * @param answerChallenge - proves the master password, which each host derives its own way.
    */
   public static async deleteSharedManifest(webApi: SharingApi, groupId: string, manifestId: string, answerChallenge: SrpChallengeResponder): Promise<void> {
-    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`Groups/${groupId}/manifests/${manifestId}/delete/initiate`, {});
-    await webApi.post<PasswordConfirmationRequest, void>(`Groups/${groupId}/manifests/${manifestId}/delete/confirm`, await answerChallenge(challenge), false);
+    const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`groups/${groupId}/manifests/${manifestId}/delete/initiate`, {});
+    await webApi.post<PasswordConfirmationRequest, void>(`groups/${groupId}/manifests/${manifestId}/delete/confirm`, await answerChallenge(challenge), false);
   }
 
   /**
@@ -157,7 +157,7 @@ export class SharingService {
    * @param invitationId - the invitation to withdraw.
    */
   public static async withdrawInvitation(webApi: SharingApi, invitationId: string): Promise<void> {
-    await webApi.delete<void>(`Groups/invitations/${invitationId}`);
+    await webApi.delete<void>(`groups/invitations/${invitationId}`);
   }
 
   /**
@@ -166,7 +166,7 @@ export class SharingService {
    * @param invitationId - the invitation to decline.
    */
   public static async declineInvitation(webApi: SharingApi, invitationId: string): Promise<void> {
-    await webApi.post<object, void>(`Groups/invitations/${invitationId}/decline`, {}, false);
+    await webApi.post<object, void>(`groups/invitations/${invitationId}/decline`, {}, false);
   }
 
   /**

@@ -129,7 +129,7 @@ export function EmailsScreen() : React.ReactNode {
 
       try {
         // The server resolves the mailbox from the caller's active alias claims.
-        const data = await webApi.get<InboxResponse>(`EmailBox?page=1&pageSize=${PAGE_SIZE}`);
+        const data = await webApi.get<InboxResponse>(`emailbox?page=1&pageSize=${PAGE_SIZE}`);
 
         // Decrypt emails locally using private key associated with the email address
         const encryptionKeys = await dbContext.sqliteClient.encryptionKeys.getAll();
@@ -184,7 +184,7 @@ export function EmailsScreen() : React.ReactNode {
 
       const nextPage = currentPage + 1;
 
-      const data = await webApi.get<InboxResponse>(`EmailBox?page=${nextPage}&pageSize=${PAGE_SIZE}`);
+      const data = await webApi.get<InboxResponse>(`emailbox?page=${nextPage}&pageSize=${PAGE_SIZE}`);
 
       // Decrypt emails locally
       const encryptionKeys = await dbContext.sqliteClient.encryptionKeys.getAll();

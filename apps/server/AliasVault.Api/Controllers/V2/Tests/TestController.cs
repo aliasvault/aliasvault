@@ -71,7 +71,7 @@ public class TestController(
     /// </summary>
     /// <returns>Never returns - always throws.</returns>
     [AllowAnonymous]
-    [HttpGet("Error")]
+    [HttpGet("error")]
     public IActionResult TestCallError()
     {
         if (!environment.IsDevelopment())

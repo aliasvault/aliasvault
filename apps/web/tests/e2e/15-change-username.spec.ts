@@ -174,7 +174,7 @@ test.describe('15. Username change', () => {
      * Change the username, answering the SRP challenge with the test password.
      */
     const changeUsername = async (newUsername: string): Promise<Response> => {
-      const initiate = await call('GET', 'Auth/change-username/initiate');
+      const initiate = await call('GET', 'auth/change-username/initiate');
       if (!initiate.ok) {
         return initiate;
       }
@@ -182,7 +182,7 @@ test.describe('15. Username change', () => {
       const challenge = (await initiate.json()) as { salt: string; serverEphemeral: string; encryptionType: string; encryptionSettings: string; srpIdentity: string };
       const credentials = await SrpAuthService.prepareCredentials(testUser.password, challenge.salt, challenge.encryptionType, challenge.encryptionSettings);
       const proof = await SrpAuthService.deriveClientProof(challenge.salt, challenge.srpIdentity, credentials.passwordHashString, challenge.serverEphemeral);
-      return call('POST', 'Auth/change-username', { newUsername, ...proof });
+      return call('POST', 'auth/change-username', { newUsername, ...proof });
     };
 
     /**
@@ -209,7 +209,7 @@ test.describe('15. Username change', () => {
     });
 
     await test.step('the auth log keeps the events under the old username, the change itself included', async () => {
-      const response = await call('GET', 'Security/authlogs');
+      const response = await call('GET', 'security/authlogs');
       const { authLogs } = (await response.json()) as { authLogs: { eventType: string; username: string; isSuccess: boolean }[] };
       expect(authLogs.some(log => log.username === testUser.username && log.isSuccess)).toBe(true);
       expect(authLogs.some(log => log.eventType === 'username-change' && log.username === testUser.username && log.isSuccess)).toBe(true);

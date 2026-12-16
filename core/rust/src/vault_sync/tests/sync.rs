@@ -35,7 +35,7 @@ fn fresh_client_pulls_and_materializes_the_server_vault() {
     let p = PERSONAL_MANIFEST_ID;
     assert_eq!(keys(state::VAULT_CONTENT_FINGERPRINTS), vec![format!("bucket:{p}:settings"), format!("bucket:{p}:stats"), format!("manifest:{p}")]);
     assert_eq!(keys(state::VAULT_BUCKET_REVISIONS), vec![format!("{p}:settings"), format!("{p}:stats")]);
-    assert_eq!(host.request_log(), vec!["GET Status", "GET Vault"]);
+    assert_eq!(host.request_log(), vec!["GET status", "GET vault"]);
     server.borrow().assert_converged(&host);
 }
 
@@ -107,7 +107,7 @@ fn unknown_storage_format_is_refused_not_read_as_legacy() {
     let mut vault = server.borrow().vault();
     vault["storageFormat"] = json!("manifest-v2");
     let mut host = TestHost::logged_in(&vek, &server);
-    host.respond("GET", "Vault", vault);
+    host.respond("GET", "vault", vault);
 
     let result = host.sync();
 
@@ -125,7 +125,7 @@ fn clean_client_in_sync_does_nothing() {
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasNewVault"], false);
-    assert_eq!(s.host.request_log(), vec!["GET Status"]);
+    assert_eq!(s.host.request_log(), vec!["GET status"]);
     assert!(s.host.store_calls.is_empty());
 }
 
@@ -254,7 +254,7 @@ fn outdated_push_merges_the_server_change_and_retries() {
     let stale_status = s.server.borrow().status();
     insert_item(&s.db, ITEM_C, "Other device item");
     s.publish(8);
-    s.host.respond_once("GET", "Status", stale_status);
+    s.host.respond_once("GET", "status", stale_status);
     s.host.edit(|db| insert_item(db, ITEM_B, "Local item"));
 
     let result = s.host.sync();
@@ -282,7 +282,7 @@ fn outdated_bucket_only_push_merges_the_server_bucket_instead_of_overwriting_it(
     let stale_status = s.server.borrow().status();
     insert_item_stats(&s.db, ITEM_B, OTHER_DEVICE, 5);
     s.publish(8);
-    s.host.respond_once("GET", "Status", stale_status);
+    s.host.respond_once("GET", "status", stale_status);
     s.host.edit(|db| insert_item_stats(db, ITEM_A, THIS_DEVICE, 1));
 
     let result = s.host.sync_scoped(&["stats"]);
@@ -295,7 +295,7 @@ fn outdated_bucket_only_push_merges_the_server_bucket_instead_of_overwriting_it(
     let bucket = s.server.borrow().open_bucket("stats", &s.vek);
     assert_eq!(bucket["tables"]["ItemStats"].as_array().unwrap().len(), 2, "the other device's stats must survive: {}", bucket);
     let tail: Vec<String> = s.host.request_log().into_iter().rev().take(4).rev().collect();
-    assert_eq!(tail, vec!["POST Vault", "GET Status", "GET Vault", "POST Vault"], "the refused write must be followed by a pull before the next attempt");
+    assert_eq!(tail, vec!["POST vault", "GET status", "GET vault", "POST vault"], "the refused write must be followed by a pull before the next attempt");
     // The first attempt created the missing delivery keypair; the write after the merge carries it although the host
     // only recorded a bucket scope, so the server ends up with everything the merge changed.
     assert_eq!(writes[1]["manifests"].as_array().unwrap().len(), 1);
@@ -375,7 +375,7 @@ fn password_changed_elsewhere_requires_logout() {
 #[test]
 fn a_write_the_server_refuses_for_a_missing_key_chain_requires_logout() {
     let mut s = synced(|db| insert_item(db, ITEM_A, "Server item"));
-    s.host.responders.insert(0, Box::new(|m, p, _| if m == "POST" && p == "Vault" { Some((400, json!({ "code": "VAULT_KEY_NOT_FOUND", "statusCode": 400 }))) } else { None }));
+    s.host.responders.insert(0, Box::new(|m, p, _| if m == "POST" && p == "vault" { Some((400, json!({ "code": "VAULT_KEY_NOT_FOUND", "statusCode": 400 }))) } else { None }));
 
     s.host.edit(|db| insert_item(db, ITEM_B, "Local item"));
     let result = s.host.sync();
@@ -397,7 +397,7 @@ fn status_check_reports_newer_server_state_without_touching_the_vault() {
     assert_eq!(result["hasDirtyChanges"], true);
     assert_eq!(result["isOffline"], false);
     assert!(s.host.store_calls.is_empty());
-    assert_eq!(s.host.request_log(), vec!["GET Status"]);
+    assert_eq!(s.host.request_log(), vec!["GET status"]);
 }
 
 #[test]
@@ -409,5 +409,5 @@ fn session_reports_when_a_response_is_missing() {
     session.resume("{}", None).unwrap();
     let second: Value = serde_json::from_str(&session.next_command().unwrap()).unwrap();
     assert_eq!(second["kind"], "http");
-    assert_eq!(second["path"], "Status");
+    assert_eq!(second["path"], "status");
 }

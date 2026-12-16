@@ -191,6 +191,9 @@ builder.Services.AddControllers(options =>
     });
 builder.Services.AddMemoryCache();
 
+// Report route paths lowercase (e.g. in Swagger), the form clients use; matching stays case-insensitive for older clients.
+builder.Services.AddRouting(options => options.LowercaseUrls = true);
+
 builder.Services.AddApiVersioning(options =>
     {
         options.DefaultApiVersion = new ApiVersion(1, 0);

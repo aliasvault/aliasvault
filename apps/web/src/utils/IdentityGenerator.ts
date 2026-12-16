@@ -87,7 +87,7 @@ async function generateAlias(client: SqliteClient): Promise<GeneratedAliasData> 
  */
 async function isEmailTaken(webApi: WebApiService, email: string): Promise<boolean> {
   try {
-    const result = await webApi.post<null, CheckEmailResponse>(`Identity/CheckEmail/${encodeURIComponent(email)}`, null);
+    const result = await webApi.post<null, CheckEmailResponse>(`identity/checkemail/${encodeURIComponent(email)}`, null);
     return result.isTaken;
   } catch {
     return false;

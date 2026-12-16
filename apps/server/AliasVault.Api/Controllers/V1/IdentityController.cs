@@ -31,7 +31,7 @@ public class IdentityController(UserManager<AliasVaultUser> userManager, IAliasS
     /// </summary>
     /// <param name="email">The full email address to check.</param>
     /// <returns>True if the email address is already taken, false otherwise.</returns>
-    [HttpPost("CheckEmail/{email}")]
+    [HttpPost("checkemail/{email}")]
     public async Task<IActionResult> CheckEmail(string email)
     {
         var user = await GetCurrentUserAsync();

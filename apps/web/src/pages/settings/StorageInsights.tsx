@@ -109,7 +109,7 @@ const StorageInsights: React.FC = () => {
    * Fetch the exact stored size from the server.
    */
   const loadServerStats = useCallback((): void => {
-    webApi.get<StorageStatisticsResponse>('Vault/storage')
+    webApi.get<StorageStatisticsResponse>('vault/storage')
       .then((stats) => {
         setServerStats(stats);
         setServerStatsFailed(false);

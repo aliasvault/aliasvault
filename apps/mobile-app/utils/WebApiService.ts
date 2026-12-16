@@ -26,7 +26,7 @@ type NativeWebApiResponse = {
 
 /**
  * Service class for interacting with the web API.
- * Endpoints are unversioned (e.g. `Email/1`); the native layer resolves them against the current base URL (v2).
+ * Endpoints are unversioned (e.g. `email/1`); the native layer resolves them against the current base URL (v2).
  */
 export class WebApiService {
   /**
@@ -260,7 +260,7 @@ export class WebApiService {
    */
   public async getStatus(): Promise<StatusResponse> {
     try {
-      return await this.get<StatusResponse>('Auth/status');
+      return await this.get<StatusResponse>('auth/status');
     } catch (error) {
       if (error instanceof Error && error.message.includes('expired')) {
         /**
@@ -288,21 +288,21 @@ export class WebApiService {
    * Get the active sessions (logged in devices) for the current user from the server.
    */
   public async getActiveSessions(): Promise<RefreshToken[]> {
-    return (await this.get<SessionsResponse>('Security/sessions')).sessions;
+    return (await this.get<SessionsResponse>('security/sessions')).sessions;
   }
 
   /**
    * Revoke a session (logged in device) for the current user on the server.
    */
   public async revokeSession(sessionId: string): Promise<void> {
-    return this.delete<void>('Security/sessions/' + sessionId);
+    return this.delete<void>('security/sessions/' + sessionId);
   }
 
   /**
    * Get the auth logs for the current user from the server.
    */
   public async getAuthLogs(): Promise<AuthLogModel[]> {
-    return (await this.get<AuthLogsResponse>('Security/authlogs')).authLogs;
+    return (await this.get<AuthLogsResponse>('security/authlogs')).authLogs;
   }
 
   /**

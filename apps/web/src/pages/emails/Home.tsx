@@ -133,7 +133,7 @@ const EmailsHome: React.FC = () => {
     }
 
     try {
-      const data = await webApi.get<InboxResponse>(`EmailBox?page=${page}&pageSize=${pageSize}`);
+      const data = await webApi.get<InboxResponse>(`emailbox?page=${page}&pageSize=${pageSize}`);
       const encryptionKeys = dbContext.sqliteClient.encryptionKeys.getAll();
       const decrypted: MailboxEmail[] = await decryptEmailList(data.mails, data.publicKeys, encryptionKeys);
       const lookup = getItemLookup();

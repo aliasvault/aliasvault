@@ -1,5 +1,5 @@
 //! Push: canonicalize the local vault, gate every manifest and bucket by its content fingerprint, encrypt what
-//! changed under the key of the manifest that owns it, upload the blobs the server lacks, and `POST v2/Vault`.
+//! changed under the key of the manifest that owns it, upload the blobs the server lacks, and `POST v2/vault`.
 
 use std::collections::{HashMap, HashSet};
 
@@ -18,8 +18,8 @@ use secrecy::{ExposeSecret, SecretString};
 use crate::crypto;
 use crate::vault_codec::{self, BlobEntry, CanonicalizeInput, CanonicalizedVault, DataBucket, Manifest, ManifestSpec};
 
-const BLOBS_ENDPOINT: &str = "Vault/blobs";
-const BLOBS_MISSING_ENDPOINT: &str = "Vault/blobs/missing";
+const BLOBS_ENDPOINT: &str = "vault/blobs";
+const BLOBS_MISSING_ENDPOINT: &str = "vault/blobs/missing";
 
 /// The mutation scope that requires a full manifest push.
 const MANIFEST_SCOPE: &str = "Main";
@@ -385,7 +385,7 @@ pub(crate) async fn encrypt_payload(ctx: &Ctx, label: &str, plaintext: &str, key
     Ok(EncryptedPayload { ciphertext, hash })
 }
 
-/// Canonicalize, gate by content fingerprint, encrypt and `POST v2/Vault`; a migration push also returns the new content key.
+/// Canonicalize, gate by content fingerprint, encrypt and `POST v2/vault`; a migration push also returns the new content key.
 async fn write_manifests_and_buckets(ctx: &mut Ctx, cached: Option<CanonicalizedSet>, kind: WriteKind) -> SyncResult<(PushStatus, Option<SecretString>)> {
     let vek = ctx.encryption_key()?;
 
@@ -599,7 +599,7 @@ async fn missing_on_server(ctx: &Ctx, blobs: &UploadBlobs, hashes: &[String]) ->
     Ok(missing)
 }
 
-/// `POST v2/Vault`, uploading the blobs the server reports missing and retrying the same write once.
+/// `POST v2/vault`, uploading the blobs the server reports missing and retrying the same write once.
 async fn write_vault(ctx: &Ctx, payload: &mut VaultWriteRequest, blobs: &UploadBlobs, overwrite_personal_blobs: bool, uploaded: &mut HashMap<String, EncryptedBlob>) -> SyncResult<VaultWriteResponse> {
     let response: VaultWriteResponse = http::post_frame(&ctx.host, http::VAULT_ENDPOINT, payload).await?;
     if response.missing_blob_hashes.is_empty() {

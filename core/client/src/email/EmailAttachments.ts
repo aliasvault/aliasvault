@@ -19,7 +19,7 @@ import type { Email } from '@aliasvault/models/webapi';
 export async function getEmailAttachmentBytes(webApi: Pick<WebApiService, 'downloadBlob'>, email: Email, encryptionKeys: EncryptionKey[], sourceBytes: Uint8Array, index: number, partIndex: number | null): Promise<Uint8Array> {
   let detachedBody: Uint8Array | undefined;
   if (partIndex !== null) {
-    const encryptedPart = await webApi.downloadBlob(`Email/${email.id}/parts/${partIndex}`);
+    const encryptedPart = await webApi.downloadBlob(`email/${email.id}/parts/${partIndex}`);
     detachedBody = await decryptEmailAttachment(encryptedPart, email, encryptionKeys);
   }
   return extractEmailAttachment(sourceBytes, index, detachedBody);

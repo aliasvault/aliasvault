@@ -49,7 +49,7 @@ class WebApiService(private val context: Context) {
         private const val SHARED_PREFS_NAME = "aliasvault"
 
         /**
-         * Endpoints that name their own API version, e.g. "v1/Auth/login".
+         * Endpoints that name their own API version, e.g. "v1/auth/login".
          */
         private val VERSIONED_ENDPOINT = Regex("^v[0-9]+/")
 
@@ -463,7 +463,7 @@ class WebApiService(private val context: Context) {
 
         val response = executeRawRequest(
             method = "POST",
-            endpoint = "Auth/refresh",
+            endpoint = "auth/refresh",
             body = refreshBody.toString(),
             headers = headers,
         )
@@ -521,7 +521,7 @@ class WebApiService(private val context: Context) {
 
             val response = executeRequest(
                 method = "POST",
-                endpoint = "Favicon/Extract",
+                endpoint = "favicon/extract",
                 body = requestBody.toString(),
                 headers = mapOf("Content-Type" to "application/json"),
                 requiresAuth = true,
@@ -578,7 +578,7 @@ class WebApiService(private val context: Context) {
             // Execute revoke request
             val response = executeRequest(
                 method = "POST",
-                endpoint = "Auth/revoke",
+                endpoint = "auth/revoke",
                 body = revokeBody.toString(),
                 headers = mapOf("Content-Type" to "application/json"),
                 requiresAuth = false,

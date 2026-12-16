@@ -82,7 +82,7 @@ export async function loadSpamOkEmail(emailPrefix: string, emailId: number): Pro
  * Load and decrypt an AliasVault email.
  */
 export async function loadAliasVaultEmail(webApi: WebApiService, sqliteClient: SqliteClient, emailId: number): Promise<EmailViewModel> {
-  const email = await webApi.get<Email>(`Email/${emailId}`);
+  const email = await webApi.get<Email>(`email/${emailId}`);
   const decrypted = await decryptEmail(email, sqliteClient.encryptionKeys.getAll());
   return {
     id: decrypted.email.id,

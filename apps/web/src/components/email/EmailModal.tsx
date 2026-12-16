@@ -103,7 +103,7 @@ const EmailModal: React.FC<EmailModalProps> = ({ email, onClose, onEmailDeleted,
           return;
         }
       } else {
-        await webApi.delete(`Email/${email.id}`);
+        await webApi.delete(`email/${email.id}`);
       }
       onEmailDeleted(email.id);
       notifications.addSuccessMessage(t('emails.modal.emailDeletedSuccess'), true);

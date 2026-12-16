@@ -196,7 +196,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             const encryptionKeys = await dbContext.sqliteClient.encryptionKeys.getAll();
 
             // Use single emailbox operator instead of bulk
-            const response = await webApi.authFetch(`EmailBox/${email}`, { method: 'GET' }, true, false);
+            const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
               setOwnerNotice(aliasOwnerNotice(email, data, manifestId, await dbContext.sqliteClient.getPersonalManifestId(), await dbContext.sqliteClient.folders.getAll()));

@@ -54,7 +54,7 @@ export class KeyDerivationUpgradeService {
       return null;
     }
 
-    const challenge = await webApi.get<PasswordChangeInitiateResponse>('Auth/key-derivation-upgrade/initiate');
+    const challenge = await webApi.get<PasswordChangeInitiateResponse>('auth/key-derivation-upgrade/initiate');
     if (challenge.salt !== params.salt || challenge.encryptionSettings !== params.encryptionSettings) {
       return null;
     }
@@ -68,7 +68,7 @@ export class KeyDerivationUpgradeService {
     const newVerifier = await SrpAuthService.deriveVerifier(await SrpAuthService.derivePrivateKey(params.salt, srpIdentity, newHash));
     const { accountKey, newEncryptedAccountKey } = await MasterPasswordService.reencryptAccountKey(encryptedAccountKey, unlockKeyBase64, newUnlockKeyBase64);
 
-    await webApi.post<KeyDerivationUpgradeRequest, void>('Auth/key-derivation-upgrade', {
+    await webApi.post<KeyDerivationUpgradeRequest, void>('auth/key-derivation-upgrade', {
       currentClientPublicEphemeral: proof.clientPublicEphemeral,
       currentClientSessionProof: proof.clientSessionProof,
       newPasswordVerifier: newVerifier,

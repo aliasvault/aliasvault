@@ -45,7 +45,7 @@ async function upgradeLegacyDatabase(client: TestClient): Promise<void> {
  * The encryption type and Argon2id settings the server advertises for the account's password.
  */
 async function servedDerivation(apiUrl: string, username: string): Promise<{ encryptionType: string; memorySize: number; iterations: number }> {
-  const response = await fetch(`${apiUrl}/v2/Auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) });
+  const response = await fetch(`${apiUrl}/v2/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) });
   const body = (await response.json()) as { encryptionType: string; encryptionSettings: string };
   const settings = JSON.parse(body.encryptionSettings) as { MemorySize: number; Iterations: number };
   return { encryptionType: body.encryptionType, memorySize: settings.MemorySize, iterations: settings.Iterations };

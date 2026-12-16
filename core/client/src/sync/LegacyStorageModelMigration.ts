@@ -31,7 +31,7 @@ export type LegacyProbeApi = Pick<WebApiService, 'rawFetch'>;
  */
 export async function serverPredatesV2Api(api: LegacyProbeApi): Promise<boolean> {
   try {
-    const response = await api.rawFetch('v1/Auth/login', {
+    const response = await api.rawFetch('v1/auth/login', {
       method: 'GET',
       signal: timeoutAbortSignal(V1_PROBE_TIMEOUT_MS),
     });

@@ -35,7 +35,7 @@ export type VaultSnapshot = {
   buckets?: Array<{ category: string; offset: number; size: number; blob: string; ciphertextHash: string; revision: number }>;
 };
 
-/** The account-key unlock chain from GET /v2/VaultKey/{type} (fields relevant to these tests). */
+/** The account-key unlock chain from GET /v2/vaultkey/{type} (fields relevant to these tests). */
 type VaultKeyEnvelope = {
   encryptedAccountKey: string;
   encryptedVek?: string | null;
@@ -50,7 +50,7 @@ export type DecryptedManifest = {
   [key: string]: unknown;
 };
 
-/** One manifest element of a POST /v2/Vault write. */
+/** One manifest element of a POST /v2/vault write. */
 type ManifestWrite = {
   manifestId: string;
   manifestBlob: string;
@@ -60,7 +60,7 @@ type ManifestWrite = {
   blobReferences: Array<{ hash: string; category: string }>;
 };
 
-/** The result of a POST /v2/Vault write. */
+/** The result of a POST /v2/vault write. */
 type VaultWriteResult = {
   status: 'ok' | 'outdated';
   manifestRevisions?: Array<{ manifestId: string; revision: number }>;
@@ -75,11 +75,11 @@ type VaultWriteResult = {
  * @returns The snapshot response
  */
 export async function getVaultSnapshot(apiBaseUrl: string, token: string): Promise<VaultSnapshot> {
-  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/Vault`, {
+  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/vault`, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' },
   });
   if (!response.ok) {
-    throw new Error(`GET /v2/Vault failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`GET /v2/vault failed with status ${response.status}: ${await response.text()}`);
   }
 
   // The body is a 4-byte big-endian header length, the JSON header, then the ciphertexts, each at its entry's offset after the header.
@@ -116,11 +116,11 @@ export function requirePersonalManifest(snapshot: VaultSnapshot): SnapshotManife
  * @returns The key that encrypts this account's vault content
  */
 export async function resolveVaultEncryptionKey(apiBaseUrl: string, token: string, derivedKey: Uint8Array): Promise<Uint8Array> {
-  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/VaultKey/password`, {
+  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/vaultkey/password`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!response.ok) {
-    throw new Error(`GET /v2/VaultKey failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`GET /v2/vaultkey failed with status ${response.status}: ${await response.text()}`);
   }
 
   const { vaultKey } = (await response.json()) as { vaultKey?: VaultKeyEnvelope | null };
@@ -255,7 +255,7 @@ async function buildManifestWrite(
 }
 
 /**
- * Sends a atomic POST /v2/Vault write.
+ * Sends a atomic POST /v2/vault write.
  *
  * @param apiBaseUrl - The base URL of the API
  * @param token - Bearer token
@@ -287,13 +287,13 @@ async function postVaultWrite(
   const headerLength = Buffer.alloc(4);
   headerLength.writeUInt32BE(header.length);
 
-  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/Vault`, {
+  const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/vault`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/octet-stream', Authorization: `Bearer ${token}` },
     body: Buffer.concat([headerLength, header, ...ciphertexts]),
   });
   if (!response.ok) {
-    throw new Error(`POST /v2/Vault failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`POST /v2/vault failed with status ${response.status}: ${await response.text()}`);
   }
 
   const result = (await response.json()) as VaultWriteResult;

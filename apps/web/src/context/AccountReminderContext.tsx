@@ -56,7 +56,7 @@ export const AccountReminderProvider: React.FC<{ children: React.ReactNode }> = 
   const refresh = useCallback(async (): Promise<void> => {
     readVaultState();
     try {
-      const status = await webApi.get<TwoFactorStatusResponse>('TwoFactorAuth/status');
+      const status = await webApi.get<TwoFactorStatusResponse>('twofactorauth/status');
       setTwoFactorEnabled(status.twoFactorEnabled);
     } catch {
       setTwoFactorEnabled(null);

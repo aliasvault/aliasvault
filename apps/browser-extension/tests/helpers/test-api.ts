@@ -100,7 +100,7 @@ export async function createTestUser(apiBaseUrl: string): Promise<TestUser> {
  */
 export async function isApiAvailable(apiBaseUrl: string): Promise<boolean> {
   try {
-    const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/Status`, {
+    const response = await fetch(`${apiBaseUrl.replace(/\/$/, '')}/v2/status`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -271,7 +271,7 @@ export function readLegacyVaultFixture(version: string): LegacyVaultFixture {
  * @param fixture - The legacy vault to put on it
  */
 export async function restoreLegacyVault(apiBaseUrl: string, username: string, fixture: LegacyVaultFixture): Promise<void> {
-  const url = `${apiBaseUrl.replace(/\/$/, '')}/v2/Test/legacy-vault/by-username/${encodeURIComponent(username)}`;
+  const url = `${apiBaseUrl.replace(/\/$/, '')}/v2/test/legacy-vault/by-username/${encodeURIComponent(username)}`;
   const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fixture.vault) });
   if (!response.ok) {
     throw new Error(`Restoring the legacy vault via ${url} failed with status ${response.status}: ${await response.text()}`);

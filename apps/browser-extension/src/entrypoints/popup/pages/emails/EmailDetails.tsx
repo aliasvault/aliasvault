@@ -93,7 +93,7 @@ const EmailDetails: React.FC = (): React.ReactElement => {
           return;
         }
 
-        const response = await webApi.get<Email>(`Email/${id}`);
+        const response = await webApi.get<Email>(`email/${id}`);
         const encryptionKeys = dbContext.sqliteClient.encryptionKeys.getAll();
         const decryptedEmail = await decryptEmail(response, encryptionKeys);
 
@@ -182,7 +182,7 @@ const EmailDetails: React.FC = (): React.ReactElement => {
    */
   const handleDelete = useCallback(async () : Promise<void> => {
     try {
-      await webApi.delete(`Email/${id}`);
+      await webApi.delete(`email/${id}`);
       // Go back to wherever the email was opened from.
       if (window.history.length > 1) {
         navigate(-1);

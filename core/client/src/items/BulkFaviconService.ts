@@ -79,7 +79,7 @@ export class BulkFaviconService {
       const chunk = entries.slice(i, i + BATCH_SIZE);
       let results: FaviconExtractBatchResult[] | undefined;
       try {
-        const response = await webApi.post<{ urls: string[] }, { results?: FaviconExtractBatchResult[] }>('Favicon/ExtractBatch', { urls: chunk.map(([, url]) => url) });
+        const response = await webApi.post<{ urls: string[] }, { results?: FaviconExtractBatchResult[] }>('favicon/extractbatch', { urls: chunk.map(([, url]) => url) });
         results = response?.results;
       } catch (error) {
         if (error instanceof ApiRequestError && error.statusCode === 429) {

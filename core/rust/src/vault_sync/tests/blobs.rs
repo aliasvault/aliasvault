@@ -83,10 +83,10 @@ fn pushed_blobs_are_encrypted_under_their_own_key_and_stored_with_their_manifest
     let result = s.host.sync();
 
     assert_eq!(result["success"], true, "{}", result);
-    let missing_checks = s.host.requests_to("Vault/blobs/missing");
+    let missing_checks = s.host.requests_to("vault/blobs/missing");
     assert_eq!(missing_checks.len(), 1);
     assert_eq!(missing_checks[0].body.as_ref().unwrap()["manifestId"], PERSONAL_MANIFEST_ID);
-    let uploads = s.host.requests_to("Vault/blobs");
+    let uploads = s.host.requests_to("vault/blobs");
     assert_eq!(uploads.len(), 1);
     let upload = uploads[0].body.as_ref().unwrap();
     assert_eq!(upload["manifestId"], PERSONAL_MANIFEST_ID);
@@ -112,7 +112,7 @@ fn the_missing_blob_check_stays_within_the_servers_hash_cap() {
     let result = s.host.sync();
 
     assert_eq!(result["success"], true, "{}", result);
-    let checks: Vec<usize> = s.host.requests_to("Vault/blobs/missing").iter().map(|r| r.body.as_ref().unwrap()["hashes"].as_array().unwrap().len()).collect();
+    let checks: Vec<usize> = s.host.requests_to("vault/blobs/missing").iter().map(|r| r.body.as_ref().unwrap()["hashes"].as_array().unwrap().len()).collect();
     assert_eq!(checks, vec![1000, 1]);
     assert_eq!(s.server.borrow().stored_blob_hashes().len(), 1001);
 }
@@ -128,7 +128,7 @@ fn a_blob_that_did_not_load_keeps_its_reference_on_the_next_push() {
 
         assert_eq!(pushed["success"], true, "{:?}: {}", how, pushed);
         assert_eq!(written_hashes(&s.host), server_hashes, "{:?}: a push may not drop the reference to a blob that is not loaded", how);
-        assert!(s.host.requests_to("Vault/blobs").is_empty(), "{:?}: there are no bytes to upload for a blob this device never loaded", how);
+        assert!(s.host.requests_to("vault/blobs").is_empty(), "{:?}: there are no bytes to upload for a blob this device never loaded", how);
         s.server.borrow().assert_converged(&s.host);
     }
 }

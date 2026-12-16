@@ -11,7 +11,7 @@ import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { getVaultSnapshotHeader, type TestUser } from './test-api';
 
 /**
- * The part of GET /v2/Vault these helpers read.
+ * The part of GET /v2/vault these helpers read.
  */
 type VaultSnapshot = {
   personalManifestId?: string | null;
@@ -105,13 +105,13 @@ async function writePersonalManifest(apiUrl: string, user: TestUser, blob: strin
   }));
   const headerLength = Buffer.alloc(4);
   headerLength.writeUInt32BE(header.length);
-  const response = await fetch(`${apiUrl}/v2/Vault`, {
+  const response = await fetch(`${apiUrl}/v2/vault`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/octet-stream', Authorization: `Bearer ${user.token}` },
     body: Buffer.concat([headerLength, header, ciphertext]),
   });
   const result = response.ok ? (await response.json()) as { status: string } : null;
   if (!result || result.status !== 'ok') {
-    throw new Error(`POST /v2/Vault did not accept the manifest (HTTP ${response.status}, status ${result?.status}).`);
+    throw new Error(`POST /v2/vault did not accept the manifest (HTTP ${response.status}, status ${result?.status}).`);
   }
 }

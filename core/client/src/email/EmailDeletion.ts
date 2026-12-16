@@ -22,7 +22,7 @@ export async function deleteEmails(webApi: EmailDeletionApi, emailIds: number[])
   const deleted: number[] = [];
   for (let start = 0; start < emailIds.length; start += MAX_IDS_PER_REQUEST) {
     const ids = emailIds.slice(start, start + MAX_IDS_PER_REQUEST);
-    const response = await webApi.authFetch<EmailBulkResponse>('Email/bulk', {
+    const response = await webApi.authFetch<EmailBulkResponse>('email/bulk', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids }),

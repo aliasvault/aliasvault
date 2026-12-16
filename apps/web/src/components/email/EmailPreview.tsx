@@ -53,7 +53,7 @@ const EmailPreview: React.FC<EmailPreviewProps> = ({ email, onEmailDeleted, item
           return;
         }
       } else {
-        await webApi.delete(`Email/${email.id}`);
+        await webApi.delete(`email/${email.id}`);
       }
       onEmailDeleted(email.id);
       notifications.addSuccessMessage(t('emails.modal.emailDeletedSuccess'), true);

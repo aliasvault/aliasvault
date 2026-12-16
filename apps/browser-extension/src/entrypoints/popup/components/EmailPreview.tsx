@@ -162,7 +162,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
              * We use authFetch here because we don't want to the inner method to throw an error if HTTP status is not 200.
              * Instead we want to catch the error ourselves.
              */
-            const response = await webApi.authFetch(`EmailBox/${email}`, { method: 'GET' }, true, false);
+            const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
               setOwnerNotice(aliasOwnerNotice(email, data, manifestId, dbContext.sqliteClient!.getPersonalManifestId(), dbContext.sqliteClient!.folders.getAll()));

@@ -102,7 +102,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
         return;
       }
 
-      const response = await webApi.get<Email>(`Email/${id}`);
+      const response = await webApi.get<Email>(`email/${id}`);
 
       // Decrypt email locally using public/private key pairs
       const encryptionKeys = await dbContext.sqliteClient.encryptionKeys.getAll();
@@ -181,7 +181,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
   const confirmDelete = useCallback(async () : Promise<void> => {
     try {
       // Delete the email from the server.
-      await webApi.delete(`Email/${id}`);
+      await webApi.delete(`email/${id}`);
 
       // Refresh the emails list in the index screen.
       emitter.emit('refreshEmails');
@@ -214,7 +214,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
       }
 
       const encryptionKeys = await dbContext.sqliteClient.encryptionKeys.getAll();
-      const encryptedPart = attachment.detached ? await webApi.downloadBlob(`Email/${email.id}/parts/${attachment.partIndex}`) : null;
+      const encryptedPart = attachment.detached ? await webApi.downloadBlob(`email/${email.id}/parts/${attachment.partIndex}`) : null;
       const detachedBody = encryptedPart ? await decryptEmailAttachment(encryptedPart, email, encryptionKeys) : undefined;
       const decryptedBytes = await extractEmailAttachment(sourceBytes, index, detachedBody);
 

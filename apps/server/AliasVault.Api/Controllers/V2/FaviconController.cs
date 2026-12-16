@@ -39,7 +39,7 @@ public class FaviconController(
     /// </summary>
     /// <param name="request">The request payload.</param>
     /// <returns>Favicon image bytes, or null if extraction failed.</returns>
-    [HttpPost("Extract")]
+    [HttpPost("extract")]
     public async Task<IActionResult> Extract([FromBody] FaviconExtractRequest request)
     {
         var url = request.Url;
@@ -74,7 +74,7 @@ public class FaviconController(
     /// </summary>
     /// <param name="request">The batch request payload.</param>
     /// <returns>A list of favicon results, one per requested URL, in the same order.</returns>
-    [HttpPost("ExtractBatch")]
+    [HttpPost("extractbatch")]
     public async Task<IActionResult> ExtractBatch([FromBody] FaviconExtractBatchRequest request)
     {
         var user = await GetCurrentUserAsync();

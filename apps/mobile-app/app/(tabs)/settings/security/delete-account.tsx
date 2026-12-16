@@ -154,7 +154,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
       };
 
       // Get the current salt and server ephemeral
-      const data = await webApi.post<DeleteAccountInitiateRequest, DeleteAccountInitiateResponse>('Auth/delete-account/initiate', deleteAccountInitiateRequest);
+      const data = await webApi.post<DeleteAccountInitiateRequest, DeleteAccountInitiateResponse>('auth/delete-account/initiate', deleteAccountInitiateRequest);
       const currentSalt = data.salt;
       const currentServerEphemeral = data.serverEphemeral;
       
@@ -191,7 +191,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
       await new Promise((resolve) => setTimeout(resolve, 1500));
 
       // Send final delete request with SRP proof.
-      await webApi.post('Auth/delete-account/confirm', deleteAccountRequest);
+      await webApi.post('auth/delete-account/confirm', deleteAccountRequest);
 
       // Logout silently and navigate to login screen.
       await logout(t('settings.securitySettings.deleteAccount.accountDeleted'));

@@ -106,13 +106,13 @@ pub(crate) async fn post_frame<B: FrameBody + Serialize, T: DeserializeOwned>(ho
     parse(&send_json(host, HttpMethod::Post, path, Body::Frame(frame::encode(body)?), true).await?)
 }
 
-/// `GET`/`POST v2/Vault`.
-pub(crate) const VAULT_ENDPOINT: &str = "Vault";
+/// `GET`/`POST v2/vault`.
+pub(crate) const VAULT_ENDPOINT: &str = "vault";
 
-/// `GET v2/VaultKey/Password`: the account's key chain encrypted under the password.
-// LEGACY: servers before 0.32.0 serve the key chain at this URL only. TODO: switch to "UnlockMethod/Password" once the
+/// `GET v2/vaultkey/password`: the account's key chain encrypted under the password.
+// LEGACY: servers before 0.32.0 serve the key chain at this URL only. TODO: switch to "unlockmethod/password" once the
 // minimum API version is 0.32.0+.
-pub(crate) const VAULT_KEY_PASSWORD_ENDPOINT: &str = "VaultKey/Password";
+pub(crate) const VAULT_KEY_PASSWORD_ENDPOINT: &str = "vaultkey/password";
 
 /// Max ciphertext bytes in one blob transfer request or response body.
 pub(crate) const BLOB_TRANSFER_BATCH_MAX_BYTES: usize = 4 * 1024 * 1024;
@@ -154,9 +154,9 @@ pub(crate) fn with_outdated_server_guard<T>(result: SyncResult<T>) -> SyncResult
 /// The server version a status call reports when the server cannot be reached.
 pub(crate) const SERVER_UNREACHABLE_VERSION: &str = "0.0.0";
 
-/// `GET v2/Status`; a transport failure or a 5xx reads as server version [`SERVER_UNREACHABLE_VERSION`].
+/// `GET v2/status`; a transport failure or a 5xx reads as server version [`SERVER_UNREACHABLE_VERSION`].
 pub(crate) async fn get_status(host: &Host) -> SyncResult<StatusResponse> {
-    match with_outdated_server_guard(get::<StatusResponse>(host, "Status", false).await) {
+    match with_outdated_server_guard(get::<StatusResponse>(host, "status", false).await) {
         Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { status: 500..=599, .. })) => {
             host.log(LogLevel::Warn, format!("[Sync] Status call failed, treating the server as unreachable: {}", error)).await;
             Ok(StatusResponse { client_version_supported: true, server_version: SERVER_UNREACHABLE_VERSION.to_string(), ..Default::default() })

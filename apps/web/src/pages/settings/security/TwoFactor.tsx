@@ -37,7 +37,7 @@ const TwoFactorStatus: React.FC = () => {
   const loadData = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     try {
-      const status = await webApi.get<TwoFactorStatusResponse>('TwoFactorAuth/status');
+      const status = await webApi.get<TwoFactorStatusResponse>('twofactorauth/status');
       setEnabled(status.twoFactorEnabled);
     } finally {
       setIsLoading(false);

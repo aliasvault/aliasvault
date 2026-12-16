@@ -220,17 +220,17 @@ impl FakeServer {
             return None;
         }
         match (method, path) {
-            ("GET", "Status") => Some(match self.faults.status_http {
+            ("GET", "status") => Some(match self.faults.status_http {
                 Some(status) => (status, json!({})),
                 None => (200, self.status()),
             }),
-            ("GET", "Vault") => Some((200, self.vault())),
-            ("POST", "Vault") => self.write_vault(body?),
-            ("POST", "Vault/blobs") => Some((200, self.upload_blobs(body?))),
-            ("POST", "Vault/blobs/missing" | "Vault/blobs/download") if body?["hashes"].as_array().is_some_and(|h| h.len() > MAX_HASHES_PER_REQUEST) => Some((400, json!({ "code": "INVALID_REQUEST", "statusCode": 400 }))),
-            ("POST", "Vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
-            ("POST", "Vault/blobs/download") => Some((200, self.download_blobs(body?))),
-            ("GET", "VaultKey/Password") => Some((200, json!({ "vaultKey": self.vault_key }))),
+            ("GET", "vault") => Some((200, self.vault())),
+            ("POST", "vault") => self.write_vault(body?),
+            ("POST", "vault/blobs") => Some((200, self.upload_blobs(body?))),
+            ("POST", "vault/blobs/missing" | "vault/blobs/download") if body?["hashes"].as_array().is_some_and(|h| h.len() > MAX_HASHES_PER_REQUEST) => Some((400, json!({ "code": "INVALID_REQUEST", "statusCode": 400 }))),
+            ("POST", "vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
+            ("POST", "vault/blobs/download") => Some((200, self.download_blobs(body?))),
+            ("GET", "vaultkey/password") => Some((200, json!({ "vaultKey": self.vault_key }))),
             _ => None,
         }
     }

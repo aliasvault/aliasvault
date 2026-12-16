@@ -51,7 +51,7 @@ test.describe('10. Registration', () => {
 
   test('10.6 should offer registration when the server status cannot be read', async ({ app }) => {
     const { page } = app;
-    await page.route('**/v2/Status/public', (route) => route.abort());
+    await page.route('**/v2/status/public', (route) => route.abort());
     await app.openStart();
     await expect(page.getByRole('link', { name: 'Create new vault' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Log in with existing account' })).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('10. Registration with public registration disabled', () => {
       /**
        * Check the test username as a client of the closed server would.
        */
-      const validateUsername = (inviteCode?: string): Promise<Response> => fetch(`${apiUrl}/v2/Auth/validate-username`, {
+      const validateUsername = (inviteCode?: string): Promise<Response> => fetch(`${apiUrl}/v2/auth/validate-username`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', [TEST_DISABLE_PUBLIC_REGISTRATION_HEADER]: 'true' },
         body: JSON.stringify({ username: credentials.username, inviteCode }),
@@ -116,7 +116,7 @@ test.describe('10. Registration with public registration disabled', () => {
     });
 
     await test.step('the single-use invite is now used up', async () => {
-      const response = await fetch(`${apiUrl}/v2/Auth/validate-invite-code`, {
+      const response = await fetch(`${apiUrl}/v2/auth/validate-invite-code`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inviteCode }),

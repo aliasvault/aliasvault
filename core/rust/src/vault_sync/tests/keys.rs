@@ -149,7 +149,7 @@ fn a_device_with_a_cached_chain_is_not_probed_and_its_session_key_is_left_alone(
     host.sync_as(&unlock_key);
 
     assert!(host.store_calls.iter().all(|c| matches!(c, Command::VaultStore { encryption_key: None, .. })), "no key swap reaches the host");
-    assert!(host.requests_to("VaultKey/Password").is_empty(), "a device with a cached chain is never probed");
+    assert!(host.requests_to("vaultkey/password").is_empty(), "a device with a cached chain is never probed");
 }
 
 /// A legacy account (unlock key session, no chain) is probed for a vault key only when the sync pulls or pushes,
@@ -163,12 +163,12 @@ fn a_legacy_account_is_probed_for_a_vault_key_only_when_it_pulls_or_pushes() {
 
     let result = host.sync();
     assert_eq!(result["success"], true, "{}", result);
-    assert!(host.requests_to("VaultKey/Password").is_empty(), "clean and in sync: not probed");
+    assert!(host.requests_to("vaultkey/password").is_empty(), "clean and in sync: not probed");
 
     host.edit(|db| insert_item(db, ITEM_A, "Local item"));
     let result = host.sync();
     assert_eq!(result["success"], true, "{}", result);
-    assert_eq!(host.requests_to("VaultKey/Password").len(), 1, "dirty: probed once");
+    assert_eq!(host.requests_to("vaultkey/password").len(), 1, "dirty: probed once");
 }
 
 #[test]

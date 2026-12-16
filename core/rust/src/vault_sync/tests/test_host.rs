@@ -317,7 +317,7 @@ impl TestHost {
 
     /// The bodies of every `POST Vault`, in order.
     pub fn vault_writes(&self) -> Vec<Value> {
-        self.requests.iter().filter(|r| r.method == "POST" && r.path == "Vault").map(|r| r.body.clone().unwrap()).collect()
+        self.requests.iter().filter(|r| r.method == "POST" && r.path == "vault").map(|r| r.body.clone().unwrap()).collect()
     }
 
     pub fn last_vault_write(&self) -> Value {
@@ -361,7 +361,7 @@ pub fn exec(conn: &Connection, statements: &[SqlStatement]) -> Result<(), String
 /// The base64 fields that travel as frame parts, per list, for a request to or response from `path`.
 fn frame_fields(path: &str, upload: bool) -> &'static [(&'static str, &'static str)] {
     match path {
-        "Vault/blobs" | "Vault/blobs/download" => &[("blobs", "encryptedDataBase64")],
+        "vault/blobs" | "vault/blobs/download" => &[("blobs", "encryptedDataBase64")],
         _ if upload => &[("manifests", "manifestBlob"), ("buckets", "blob")],
         _ => &[("manifests", "blob"), ("buckets", "blob")],
     }

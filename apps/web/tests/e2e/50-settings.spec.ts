@@ -172,7 +172,7 @@ test.describe('50. Settings', () => {
 
     await test.step('another device writes while the rotation request is on its way', async () => {
       // Hold the rotation request until the other device has pushed, so the server sees a vault that moved on.
-      await app.page.route('**/v2/KeyRotation', async (route) => {
+      await app.page.route('**/v2/keyrotation', async (route) => {
         await other.createItem('Written during the rotation');
         await route.continue();
       }, { times: 1 });

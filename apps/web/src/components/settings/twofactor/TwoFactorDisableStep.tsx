@@ -38,7 +38,7 @@ const TwoFactorDisableStep: React.FC = () => {
      */
     const check = async (): Promise<void> => {
       try {
-        const status = await webApi.get<TwoFactorStatusResponse>('TwoFactorAuth/status');
+        const status = await webApi.get<TwoFactorStatusResponse>('twofactorauth/status');
         if (!status.twoFactorEnabled) {
           notifications.addErrorMessage(t('settings.securitySettings.disable2fa.twoFactorNotEnabled'));
           navigate('/settings/two-factor');
@@ -58,7 +58,7 @@ const TwoFactorDisableStep: React.FC = () => {
   const disableTwoFactor = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     try {
-      await webApi.post<TwoFactorCodeRequest, unknown>('TwoFactorAuth/disable', { code: code.trim() }, false);
+      await webApi.post<TwoFactorCodeRequest, unknown>('twofactorauth/disable', { code: code.trim() }, false);
       notifications.addSuccessMessage(t('settings.securitySettings.disable2fa.twoFactorDisabledSuccess'));
       void refreshReminders();
       navigate('/settings/two-factor');

@@ -17,9 +17,9 @@ use crate::vault_codec;
 use crate::vault_model::ids_equal;
 use crate::vault_model::names::ITEMS_TABLE;
 
-const KEY_ROTATION_ENDPOINT: &str = "KeyRotation";
+const KEY_ROTATION_ENDPOINT: &str = "keyrotation";
 
-/// `GET v2/Vault/blob-keys/{manifestId}`.
+/// `GET v2/vault/blob-keys/{manifestId}`.
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct BlobKeysResponse {
@@ -34,7 +34,7 @@ struct BlobKeyEntry {
     encrypted_blob_key: String,
 }
 
-/// `GET v2/Groups/certifications`: one key certification this account made, with its signature by the current signing key.
+/// `GET v2/groups/certifications`: one key certification this account made, with its signature by the current signing key.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CertificationEntry {
@@ -44,7 +44,7 @@ struct CertificationEntry {
     signature: String,
 }
 
-/// `POST v2/KeyRotation`.
+/// `POST v2/keyrotation`.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct KeyRotationRequest {
@@ -194,8 +194,8 @@ async fn rotate(ctx: &mut Ctx) -> Outcome {
         }
     }
 
-    let blob_keys: BlobKeysResponse = http::with_outdated_server_guard(http::get(&ctx.host, &format!("Vault/blob-keys/{}", personal_manifest_id), false).await)?;
-    let certifications: Vec<CertificationEntry> = http::with_outdated_server_guard(http::get(&ctx.host, "Groups/certifications", false).await)?;
+    let blob_keys: BlobKeysResponse = http::with_outdated_server_guard(http::get(&ctx.host, &format!("vault/blob-keys/{}", personal_manifest_id), false).await)?;
+    let certifications: Vec<CertificationEntry> = http::with_outdated_server_guard(http::get(&ctx.host, "groups/certifications", false).await)?;
 
     let rotated = crypto::create_account_key_hierarchy(params.new_unlock_key.expose_secret())?;
     let new_vek = SecretString::from(rotated.vault_encryption_key.as_str());

@@ -73,7 +73,7 @@ export const UsernameStep: React.FC<{ defaultUsername: string; inviteCode?: stri
       return;
     }
     try {
-      await webApi.post<{ username: string; inviteCode?: string }, unknown>('Auth/validate-username', { username: value, inviteCode }, false);
+      await webApi.post<{ username: string; inviteCode?: string }, unknown>('auth/validate-username', { username: value, inviteCode }, false);
       setIsValid(true);
       setErrorMessage('');
       onUsernameChange(value);

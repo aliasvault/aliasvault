@@ -49,7 +49,7 @@ const Setup: React.FC = () => {
     if (isStatusLoading || !requiresInvite || inviteCode.length === 0) {
       return;
     }
-    webApi.post<{ inviteCode: string }, unknown>('Auth/validate-invite-code', { inviteCode }, false)
+    webApi.post<{ inviteCode: string }, unknown>('auth/validate-invite-code', { inviteCode }, false)
       .catch((error: unknown) => {
         if (apiErrorCodeOf(error) === 'INVITE_CODE_INVALID') {
           setIsInviteRejected(true);

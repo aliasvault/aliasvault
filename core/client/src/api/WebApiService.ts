@@ -96,7 +96,7 @@ export class WebApiService {
   public static readonly API_VERSION = 2;
 
   /**
-   * Endpoints that name their own API version, e.g. 'v1/Auth/login'.
+   * Endpoints that name their own API version, e.g. 'v1/auth/login'.
    */
   private static readonly VERSIONED_ENDPOINT = /^v\d+\//;
 
@@ -115,7 +115,7 @@ export class WebApiService {
   }
 
   /**
-   * Turn an endpoint into a full URL. An endpoint that names its own API version (e.g. 'v1/Auth/login') resolves
+   * Turn an endpoint into a full URL. An endpoint that names its own API version (e.g. 'v1/auth/login') resolves
    * against the API root, every other endpoint against the version this client speaks.
    */
   private async resolveUrl(endpoint: string): Promise<string> {
@@ -360,7 +360,7 @@ export class WebApiService {
     try {
       const refreshToken = await this.getRefreshToken();
       if (refreshToken) {
-        await this.post('Auth/revoke', {
+        await this.post('auth/revoke', {
           token: await this.getAccessToken(),
           refreshToken: refreshToken,
         }, false);
@@ -378,7 +378,7 @@ export class WebApiService {
     try {
       const refreshToken = await this.getRefreshToken();
       if (refreshToken) {
-        await this.post('Auth/revoke-token', {
+        await this.post('auth/revoke-token', {
           token: await this.getAccessToken(),
           refreshToken: refreshToken,
         }, false);
@@ -396,7 +396,7 @@ export class WebApiService {
    */
   public async getStatus(): Promise<StatusResponseV2> {
     try {
-      const status = await this.get<StatusResponseV2>('Status');
+      const status = await this.get<StatusResponseV2>('status');
       // Persist the server version so it can be shown on the settings page, also while offline.
       if (status.serverVersion && status.serverVersion !== '0.0.0') {
         await getPlatform().storage.set(StorageKeys.SERVER_VERSION, status.serverVersion);
@@ -437,21 +437,21 @@ export class WebApiService {
    * Get the active sessions (logged in devices) for the current user from the server.
    */
   public async getActiveSessions(): Promise<RefreshToken[]> {
-    return (await this.get<SessionsResponse>('Security/sessions')).sessions;
+    return (await this.get<SessionsResponse>('security/sessions')).sessions;
   }
 
   /**
    * Revoke a session (logged in device) for the current user on the server.
    */
   public async revokeSession(sessionId: string): Promise<void> {
-    await this.delete<void>(`Security/sessions/${sessionId}`);
+    await this.delete<void>(`security/sessions/${sessionId}`);
   }
 
   /**
    * Get the recent auth logs for the current user from the server.
    */
   public async getAuthLogs(): Promise<AuthLogModel[]> {
-    return (await this.get<AuthLogsResponse>('Security/authlogs')).authLogs;
+    return (await this.get<AuthLogsResponse>('security/authlogs')).authLogs;
   }
 
   /**
@@ -483,7 +483,7 @@ export class WebApiService {
     }
 
     try {
-      const response = await this.rawFetch('Auth/refresh', {
+      const response = await this.rawFetch('auth/refresh', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

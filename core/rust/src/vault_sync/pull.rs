@@ -14,7 +14,7 @@ use crate::crypto;
 use crate::vault_codec::{self, CanonicalizeInput, CodecTableData, DataBucket, Manifest, ManifestSpec, MaterializeInput, UnpackedPayload};
 use crate::vault_model::SYNCABLE_TABLE_NAMES;
 
-const BLOBS_DOWNLOAD_ENDPOINT: &str = "Vault/blobs/download";
+const BLOBS_DOWNLOAD_ENDPOINT: &str = "vault/blobs/download";
 
 /// One manifest of a pull, opened.
 pub(crate) struct ResolvedManifest {
@@ -71,7 +71,7 @@ pub(crate) enum Snapshot {
     LegacySqliteBlob(GetResponse),
 }
 
-/// `GET v2/Vault`; a storage format newer than this build knows is refused, never read as legacy.
+/// `GET v2/vault`; a storage format newer than this build knows is refused, never read as legacy.
 pub(crate) async fn fetch_snapshot(ctx: &Ctx) -> SyncResult<Snapshot> {
     let snapshot: GetResponse = http::with_outdated_server_guard(http::get_frame(&ctx.host, http::VAULT_ENDPOINT).await)?;
     match snapshot.storage_format.as_deref() {
@@ -125,7 +125,7 @@ fn select_personal_manifest(snapshot: &GetResponse) -> Option<&ManifestDto> {
 /// Pull the latest vault: fetch, open, materialize and re-encrypt for local storage.
 pub(crate) async fn pull(ctx: &mut Ctx) -> SyncResult<PulledVault> {
     let vek = ctx.encryption_key()?;
-    ctx.log("[Pull] Fetching vault snapshot (GET /v2/Vault)...").await;
+    ctx.log("[Pull] Fetching vault snapshot (GET /v2/vault)...").await;
     let snapshot = match fetch_snapshot(ctx).await? {
         // LEGACY: a sqlite-blob account's vault is opened as one blob. TODO: remove once every account has upgraded to manifest-v1.
         Snapshot::LegacySqliteBlob(snapshot) => return legacy::open_legacy_snapshot(ctx, &snapshot).await,

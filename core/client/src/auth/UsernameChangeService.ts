@@ -23,7 +23,7 @@ export class UsernameChangeService {
    * @throws {ApiRequestError} when it cannot be used, e.g. USERNAME_ALREADY_IN_USE, a format error or the change being refused.
    */
   public static async validateNewUsername(webApi: UsernameChangeApi, newUsername: string): Promise<string> {
-    const response = await webApi.post<ChangeUsernameValidateRequest, ChangeUsernameResponse>('Auth/change-username/validate', { newUsername: SrpAuthService.normalizeUsername(newUsername) });
+    const response = await webApi.post<ChangeUsernameValidateRequest, ChangeUsernameResponse>('auth/change-username/validate', { newUsername: SrpAuthService.normalizeUsername(newUsername) });
     return response.username;
   }
 
@@ -36,14 +36,14 @@ export class UsernameChangeService {
    * @throws {ApiRequestError} when the server refuses the change, e.g. PASSWORD_MISMATCH or USERNAME_ALREADY_IN_USE.
    */
   public static async changeUsername(webApi: UsernameChangeApi, newUsername: string, deriveSrpPasswordHash: DeriveSrpPasswordHash): Promise<string> {
-    const challenge = await webApi.get<PasswordChangeInitiateResponse>('Auth/change-username/initiate');
+    const challenge = await webApi.get<PasswordChangeInitiateResponse>('auth/change-username/initiate');
     if (!challenge.srpIdentity) {
       throw new Error('The server did not send the SRP identity of the account');
     }
 
     const passwordHash = await deriveSrpPasswordHash(challenge);
     const proof = await SrpAuthService.deriveClientProof(challenge.salt, challenge.srpIdentity, passwordHash, challenge.serverEphemeral);
-    const response = await webApi.post<ChangeUsernameRequest, ChangeUsernameResponse>('Auth/change-username', {
+    const response = await webApi.post<ChangeUsernameRequest, ChangeUsernameResponse>('auth/change-username', {
       newUsername: SrpAuthService.normalizeUsername(newUsername),
       clientPublicEphemeral: proof.clientPublicEphemeral,
       clientSessionProof: proof.clientSessionProof,

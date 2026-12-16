@@ -61,7 +61,7 @@ export class SrpLoginService {
    */
   public async register(username: string, password: string, inviteCode?: string): Promise<RegistrationResult> {
     const prepared = await SrpAuthService.prepareRegistration(username, password);
-    const token = await this.parseAuthResponse<TokenModel>(await this.post('Auth/register', { ...prepared.request, inviteCode }));
+    const token = await this.parseAuthResponse<TokenModel>(await this.post('auth/register', { ...prepared.request, inviteCode }));
     const { salt, encryptionType, encryptionSettings } = prepared.request;
     return { username: prepared.request.username, token, keys: prepared.keys, unlockKey: prepared.unlockKey, derivationParams: { salt, encryptionType, encryptionSettings } };
   }
@@ -73,7 +73,7 @@ export class SrpLoginService {
    */
   public async initiateLogin(username: string): Promise<LoginResponse> {
     const normalizedUsername = SrpAuthService.normalizeUsername(username);
-    return this.parseAuthResponse<LoginResponse>(await this.post('Auth/login', { username: normalizedUsername }));
+    return this.parseAuthResponse<LoginResponse>(await this.post('auth/login', { username: normalizedUsername }));
   }
 
   /**
@@ -124,7 +124,7 @@ export class SrpLoginService {
    */
   public async validateLogin2FaWithProof(username: string, proof: LoginProof, rememberMe: boolean, loginSessionId: string, code2Fa: number): Promise<ValidateLoginResponse> {
     const model: ValidateLoginRequest2Fa = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginSessionId), code2Fa };
-    return this.verifiedLoginResponse(proof.session, await this.post('Auth/validate-2fa', model));
+    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate-2fa', model));
   }
 
   /**
@@ -137,7 +137,7 @@ export class SrpLoginService {
    */
   public async validateLoginWithProof(username: string, proof: LoginProof, rememberMe: boolean, loginSessionId: string): Promise<ValidateLoginResponse> {
     const model: ValidateLoginRequest = this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginSessionId);
-    return this.verifiedLoginResponse(proof.session, await this.post('Auth/validate', model));
+    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate', model));
   }
 
   /**
@@ -152,7 +152,7 @@ export class SrpLoginService {
   public async validateLoginRecoveryCode(username: string, credentials: LoginCredentials, rememberMe: boolean, loginResponse: LoginResponse, recoveryCode: string): Promise<ValidateLoginResponse> {
     const proof = await this.createLoginProof(username, credentials, loginResponse);
     const model: ValidateLoginRequestRecoveryCode = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginResponse.loginSessionId), recoveryCode };
-    return this.verifiedLoginResponse(proof.session, await this.post('Auth/validate-recovery-code', model));
+    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate-recovery-code', model));
   }
 
   /**

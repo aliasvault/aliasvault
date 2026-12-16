@@ -143,7 +143,7 @@ export class MasterPasswordService {
       throw new Error('Password change requires an unlocked account-key vault');
     }
 
-    const challenge = await webApi.get<PasswordChangeInitiateResponse>('Auth/change-password/initiate');
+    const challenge = await webApi.get<PasswordChangeInitiateResponse>('auth/change-password/initiate');
     await MasterPasswordService.assertSaltUnchanged(challenge.salt);
 
     const current = await MasterPasswordService.answerSrpChallenge(challenge, currentPassword);
@@ -154,7 +154,7 @@ export class MasterPasswordService {
     // Re-encrypt the Account Key using the new password's KEK.
     const { accountKey, newEncryptedAccountKey } = await MasterPasswordService.reencryptAccountKey(encryptedAccountKey, current.unlockKeyBase64, next.unlockKeyBase64);
 
-    await webApi.post<PasswordChangeRequest, void>('Auth/change-password', {
+    await webApi.post<PasswordChangeRequest, void>('auth/change-password', {
       currentClientPublicEphemeral: current.proof.clientPublicEphemeral,
       currentClientSessionProof: current.proof.clientSessionProof,
       newPasswordSalt: next.salt,
@@ -197,7 +197,7 @@ export class MasterPasswordService {
       throw new Error('Key rotation requires an unlocked account-key vault');
     }
 
-    const challenge = await webApi.get<KeyRotationInitiateResponse>('KeyRotation/initiate');
+    const challenge = await webApi.get<KeyRotationInitiateResponse>('keyrotation/initiate');
     await MasterPasswordService.assertSaltUnchanged(challenge.salt);
 
     const current = await MasterPasswordService.answerSrpChallenge(challenge, currentPassword);

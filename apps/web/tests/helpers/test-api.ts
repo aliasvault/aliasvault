@@ -78,7 +78,7 @@ export async function createTestUserWithDamagedKeyChain(apiUrl: string): Promise
  */
 export async function isApiAvailable(apiUrl: string): Promise<boolean> {
   try {
-    const response = await fetch(`${apiUrl}/v2/Status`);
+    const response = await fetch(`${apiUrl}/v2/status`);
     return response.status === 401 || response.ok;
   } catch {
     return false;
@@ -105,7 +105,7 @@ export const TEST_LOGIN_RATE_LIMIT_BUCKET_HEADER = 'X-AliasVault-Test-Login-Rate
  * @returns The invite code
  */
 export async function createRegistrationInvite(apiUrl: string, maxUses = 1): Promise<string> {
-  const url = `${apiUrl}/v2/Test/registration-invites?maxUses=${maxUses}`;
+  const url = `${apiUrl}/v2/test/registration-invites?maxUses=${maxUses}`;
   const response = await fetch(url, { method: 'POST' });
   if (!response.ok) {
     throw new Error(`Failed to create a registration invite via ${url} (status ${response.status}). The test controller only exists in DEBUG builds running with ASPNETCORE_ENVIRONMENT=Development.`);
@@ -117,7 +117,7 @@ export async function createRegistrationInvite(apiUrl: string, maxUses = 1): Pro
  * Set a server setting via the DEBUG-only test controller.
  */
 export async function setServerSetting(apiUrl: string, key: string, value: string): Promise<void> {
-  const url = `${apiUrl}/v2/Test/server-settings`;
+  const url = `${apiUrl}/v2/test/server-settings`;
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -181,7 +181,7 @@ export function readLegacyVaultFixture(version: string): LegacyVaultFixture {
  * test controller. Afterwards the account logs in with the fixture's password.
  */
 export async function restoreLegacyVault(apiUrl: string, username: string, fixture: LegacyVaultFixture): Promise<void> {
-  const url = `${apiUrl}/v2/Test/legacy-vault/by-username/${encodeURIComponent(username)}`;
+  const url = `${apiUrl}/v2/test/legacy-vault/by-username/${encodeURIComponent(username)}`;
   const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fixture.vault) });
   if (!response.ok) {
     throw new Error(`Restoring the legacy vault via ${url} failed with status ${response.status}: ${await response.text()}`);
@@ -203,7 +203,7 @@ export async function postTwoFactorAuth(apiUrl: string, token: string, action: '
  * Turn a capability on for one account via the DEBUG-only test controller; the API drops its capability cache so it applies on the next request.
  */
 export async function enableCapability(apiUrl: string, username: string, key: string): Promise<void> {
-  const url = `${apiUrl}/v2/Test/capabilities/by-username/${encodeURIComponent(username)}`;
+  const url = `${apiUrl}/v2/test/capabilities/by-username/${encodeURIComponent(username)}`;
   const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, value: 'true' }) });
   if (!response.ok) {
     throw new Error(`Enabling capability "${key}" via ${url} failed with status ${response.status}: ${await response.text()}`);
@@ -229,7 +229,7 @@ export type KeyState = {
  * Read an account's key state via the DEBUG-only test controller.
  */
 export async function getKeyState(apiUrl: string, username: string): Promise<KeyState> {
-  const url = `${apiUrl}/v2/Test/key-state/by-username/${encodeURIComponent(username)}`;
+  const url = `${apiUrl}/v2/test/key-state/by-username/${encodeURIComponent(username)}`;
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Reading the key state via ${url} failed with status ${response.status}: ${await response.text()}`);
@@ -238,12 +238,12 @@ export async function getKeyState(apiUrl: string, username: string): Promise<Key
 }
 
 /**
- * The JSON header of the binary GET /v2/Vault snapshot (the manifest and bucket ciphertexts follow it).
+ * The JSON header of the binary GET /v2/vault snapshot (the manifest and bucket ciphertexts follow it).
  */
 export async function getVaultSnapshotHeader<T>(apiUrl: string, token: string): Promise<T> {
-  const response = await fetch(`${apiUrl}/v2/Vault`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' } });
+  const response = await fetch(`${apiUrl}/v2/vault`, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' } });
   if (!response.ok) {
-    throw new Error(`GET /v2/Vault failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`GET /v2/vault failed with status ${response.status}: ${await response.text()}`);
   }
   const body = new Uint8Array(await response.arrayBuffer());
   const headerLength = new DataView(body.buffer, body.byteOffset).getUint32(0);

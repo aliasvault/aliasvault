@@ -35,7 +35,7 @@ const ACCOUNT_FINGERPRINT_IS_OWN: &str = "ACCOUNT_FINGERPRINT_IS_OWN";
 /// The longest name an invitation can carry, the RSA-2048 OAEP-SHA256 plaintext limit.
 const MAX_SHARED_MANIFEST_NAME_BYTES: usize = 190;
 
-/// `GET v2/Groups`.
+/// `GET v2/groups`.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct GroupOverview {
@@ -85,7 +85,7 @@ struct AccountFingerprintLookupRequest<'a> {
     code: &'a str,
 }
 
-/// `POST v2/Groups/lookup`.
+/// `POST v2/groups/lookup`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct AccountFingerprintLookupResponse {
@@ -193,7 +193,7 @@ struct UpdateSharedManifestRequest<'a> {
     encrypted_name: Option<&'a str>,
 }
 
-/// `POST v2/Groups/manifests`.
+/// `POST v2/groups/manifests`.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CreateSharedManifestResponse {
@@ -325,9 +325,9 @@ fn invitation_id(target: &SharingParams) -> SyncResult<String> {
     target.invitation_id.clone().ok_or_else(|| SyncError::Other("The sharing operation names no invitation".to_string()))
 }
 
-/// `GET v2/Groups`: the caller's groups, open invitations and own user id.
+/// `GET v2/groups`: the caller's groups, open invitations and own user id.
 async fn fetch_overview(ctx: &Ctx) -> SyncResult<GroupOverview> {
-    let overview: GroupOverview = http::get(&ctx.host, "Groups", false).await?;
+    let overview: GroupOverview = http::get(&ctx.host, "groups", false).await?;
     if overview.user_id.is_empty() {
         return Err(SyncError::Other("The server did not name this account's user id".to_string()));
     }
@@ -410,7 +410,7 @@ impl OwnIdentity {
             return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_MISMATCH.to_string())));
         }
         let signature = self.sign(&crypto::signing::key_certification_message(&self.user_id, subject_user_id, subject_key))?;
-        http::post_no_content(&ctx.host, "Groups/certifications", &CertifyKeyRequest { subject_user_id, subject_signing_public_key: subject_key, signature: &signature }).await?;
+        http::post_no_content(&ctx.host, "groups/certifications", &CertifyKeyRequest { subject_user_id, subject_signing_public_key: subject_key, signature: &signature }).await?;
         ctx.log(format!("[Sharing] Certified the signing key of {} with their account fingerprint.", subject_user_id)).await;
         Ok(Ok(()))
     }
@@ -443,7 +443,7 @@ async fn create_shared_manifest(ctx: &mut Ctx) -> Outcome {
     let self_grant_signature = me.sign(&crypto::signing::grant_message(&requested_id, NEW_MANIFEST_KEY_VERSION, &me.user_id, &self_public_key, ALGORITHM_RSA_OAEP_SHA256, &self_encrypted_vek))?;
     let encrypted_name = pull::encrypt_manifest_name(&name, &requested_id, &manifest_vek)?;
     let request = CreateSharedManifestRequest { manifest_id: &requested_id, self_encrypted_vek: &self_encrypted_vek, self_account_public_key: &self_public_key, algorithm: ALGORITHM_RSA_OAEP_SHA256, self_grant_signature: &self_grant_signature, encrypted_name: Some(&encrypted_name) };
-    let response: CreateSharedManifestResponse = http::post(&ctx.host, "Groups/manifests", &request, false).await?;
+    let response: CreateSharedManifestResponse = http::post(&ctx.host, "groups/manifests", &request, false).await?;
     let manifest_id = response.manifest_id;
     if !ids_equal(&manifest_id, &requested_id) {
         return Err(SyncError::Other(format!("The server created shared manifest {} instead of the requested {}, whose key and name are bound to the requested id", manifest_id, requested_id)));
@@ -495,7 +495,7 @@ async fn update_shared_manifest(ctx: &mut Ctx) -> Outcome {
 
     // The server decides who may change a shared manifest; it only ever sees the name encrypted.
     let encrypted_name = pull::encrypt_manifest_name(&name, &record.manifest_id, manifest_vek.expose_secret())?;
-    http::post_no_content(&ctx.host, &format!("Groups/{}/manifests/{}", group_id(&target)?, record.manifest_id), &UpdateSharedManifestRequest { encrypted_name: Some(&encrypted_name) }).await?;
+    http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}", group_id(&target)?, record.manifest_id), &UpdateSharedManifestRequest { encrypted_name: Some(&encrypted_name) }).await?;
 
     let mut records = keys::shared_manifest_records(ctx).await?;
     if let Some(held) = records.get_mut(&record.manifest_id) {
@@ -529,7 +529,7 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
             if me.is_own_fingerprint(code) {
                 return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
             }
-            let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "Groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
+            let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
             if let Err(refusal) = me.certify_with_fingerprint(ctx, &account.user_id, &account.signing_public_key, code).await? {
                 return Ok(Err(refusal));
             }
@@ -585,7 +585,7 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
     };
 
     let request = GrantManifestAccessRequest { user_id: &recipient.user_id, grant, algorithm: ALGORITHM_RSA_OAEP_SHA256 };
-    http::post_no_content(&ctx.host, &format!("Groups/{}/manifests/{}/access", group.group_id, manifest.manifest_id), &request).await?;
+    http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}/access", group.group_id, manifest.manifest_id), &request).await?;
 
     ctx.log(format!("[Sharing] Invited {} to shared manifest {} with its key encrypted for them.", recipient.user_id, manifest.manifest_id)).await;
     Ok(Ok(Done { manifest_id: Some(manifest.manifest_id.clone()), username: Some(recipient.username), ..Default::default() }))
@@ -602,7 +602,7 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx) -> Outcome {
     if OwnIdentity::open(ctx, &overview).await?.is_some_and(|me| me.is_own_fingerprint(code)) {
         return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
     }
-    let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "Groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
+    let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
     if !crypto::signing::fingerprint_matches(&account.signing_public_key, code) {
         return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_MISMATCH.to_string())));
     }
@@ -623,7 +623,7 @@ async fn transfer_email_claim(ctx: &mut Ctx) -> Outcome {
     let message = crypto::signing::email_claim_transfer_message(&address, &source_manifest_id, &target_manifest_id, claim_version);
     let signature = crypto::signing::sign(signing_key.expose_secret(), &message)?;
     let request = EmailClaimTransferRequest { address: &address, source_manifest_id: &source_manifest_id, target_manifest_id: &target_manifest_id, claim_version, signature: &signature };
-    http::post_no_content(&ctx.host, "Vault/email-claims/transfer", &request).await?;
+    http::post_no_content(&ctx.host, "vault/email-claims/transfer", &request).await?;
     ctx.log(format!("[Sharing] Moved an email alias from manifest {} to manifest {}.", source_manifest_id, target_manifest_id)).await;
     Ok(Ok(Done { manifest_id: Some(target_manifest_id), ..Default::default() }))
 }
@@ -640,7 +640,7 @@ async fn approve_mobile_login(ctx: &mut Ctx) -> Outcome {
         // LEGACY: an account without a signing key yet sends the approval unsigned. TODO: remove once every account has upgraded.
         None => None,
     };
-    http::post_no_content(&ctx.host, "Auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature }).await?;
+    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature }).await?;
     ctx.log("[Sharing] Approved a Login with Mobile request.").await;
     Ok(Ok(Done::default()))
 }
@@ -685,7 +685,7 @@ async fn accept_shared_manifest_invitation(ctx: &mut Ctx) -> Outcome {
     keys::decrypt_manifest_vek(encrypted_vek, &invitation.manifest_id, private_key.expose_secret()).map_err(|e| SyncError::Other(format!("The key in invitation {} does not open with this account's private key: {}", invitation.id, e)))?;
 
     let own_grant_signature = me.sign(&crypto::signing::grant_message(&invitation.manifest_id, invitation.key_version, &me.user_id, recipient_public_key, &invitation.algorithm, encrypted_vek))?;
-    http::post_no_content(&ctx.host, &format!("Groups/invitations/{}/accept", invitation.id), &AcceptInvitationRequest { grant_signature: Some(&own_grant_signature) }).await?;
+    http::post_no_content(&ctx.host, &format!("groups/invitations/{}/accept", invitation.id), &AcceptInvitationRequest { grant_signature: Some(&own_grant_signature) }).await?;
     ctx.log(format!("[Sharing] Accepted the invitation to shared manifest {} and signed its grant.", invitation.manifest_id)).await;
     Ok(Ok(Done::manifest(invitation.manifest_id.clone())))
 }

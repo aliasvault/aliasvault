@@ -70,7 +70,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
           setMailboxEmails(mails);
         }
       } else if (isAliasVault && dbContext.sqliteClient) {
-        const mailbox = await webApi.get<Mailbox>(`EmailBox/${emailAddress}`);
+        const mailbox = await webApi.get<Mailbox>(`emailbox/${emailAddress}`);
         setOwnerNotice(aliasOwnerNotice(emailAddress, mailbox, manifestId, dbContext.sqliteClient.getPersonalManifestId(), dbContext.sqliteClient.folders.getAll()));
         const decrypted = await decryptEmailList(mailbox.mails, mailbox.publicKeys, dbContext.sqliteClient.encryptionKeys.getAll());
         setMailboxEmails(decrypted);

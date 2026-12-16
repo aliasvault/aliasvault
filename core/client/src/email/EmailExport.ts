@@ -25,7 +25,7 @@ export async function getEmailEmlBytes(webApi: Pick<WebApiService, 'downloadBlob
   const partIndexes = attachments.flatMap(attachment => attachment.partIndex !== null ? [attachment.partIndex] : []);
   const partCount = partIndexes.length > 0 ? Math.max(...partIndexes) + 1 : 0;
   const detachedBodies = await Promise.all(Array.from({ length: partCount }, async (_, partIndex) => {
-    const encryptedPart = await webApi.downloadBlob(`Email/${email.id}/parts/${partIndex}`);
+    const encryptedPart = await webApi.downloadBlob(`email/${email.id}/parts/${partIndex}`);
     return decryptEmailAttachment(encryptedPart, email, encryptionKeys);
   }));
   return rebuildEmailSource(sourceBytes, detachedBodies);
