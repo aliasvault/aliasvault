@@ -180,7 +180,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
             result.server_version = Some(status.server_version.clone());
             result.capabilities = status.capabilities.clone();
             result.email_domains = status.email_domains.clone();
-            result.pending_sharing_invitations = status.pending_sharing_invitations;
+            result.manifest_invitations_revision = status.invitations_revision();
             ctx.log("[Sync] Sync finished").await;
             Flow::Done(result)
         }
@@ -458,7 +458,8 @@ async fn status_check(ctx: &mut Ctx) -> StatusCheckResult {
         }
         assert_salt_unchanged(ctx, status.srp_salt.as_deref()).await?;
         let has_newer_vault = server_state_needs_pull(ctx, &status).await?;
-        Ok(StatusCheckResult { success: true, has_newer_vault, has_dirty_changes: ctx.is_dirty, server_version: Some(status.server_version), capabilities: status.capabilities, email_domains: status.email_domains, pending_sharing_invitations: status.pending_sharing_invitations, ..Default::default() })
+        let manifest_invitations_revision = status.invitations_revision();
+        Ok(StatusCheckResult { success: true, has_newer_vault, has_dirty_changes: ctx.is_dirty, server_version: Some(status.server_version), capabilities: status.capabilities, email_domains: status.email_domains, manifest_invitations_revision, ..Default::default() })
     }
     .await;
     match checked {

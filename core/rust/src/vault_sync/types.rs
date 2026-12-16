@@ -185,9 +185,9 @@ pub struct FullSyncResult {
     pub server_version: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<HashMap<String, String>>,
-    /// The number of open invitations to shared manifests addressed to this account, as the server reported it.
+    /// The revision of the open invitations to shared manifests this account received, as the server reported it.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub pending_sharing_invitations: Option<i64>,
+    pub manifest_invitations_revision: Option<String>,
     pub is_offline_mode: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pulled_revision: Option<i64>,
@@ -317,9 +317,9 @@ pub struct StatusCheckResult {
     pub capabilities: Option<HashMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email_domains: Option<EmailDomainsDto>,
-    /// The number of open invitations to shared manifests addressed to this account, as the server reported it.
+    /// The revision of the open invitations to shared manifests this account received, as the server reported it.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub pending_sharing_invitations: Option<i64>,
+    pub manifest_invitations_revision: Option<String>,
 }
 
 /*
@@ -495,17 +495,28 @@ pub struct StatusResponse {
     #[serde(default)]
     pub server_version: String,
     #[serde(default)]
+    pub srp_salt: Option<String>,
+    #[serde(default)]
     pub manifest_revisions: Vec<ManifestRevision>,
     #[serde(default)]
     pub bucket_revisions: Vec<BucketRevision>,
     #[serde(default)]
-    pub srp_salt: Option<String>,
+    pub manifest_invitations_revision: Option<String>,
     #[serde(default)]
     pub capabilities: Option<HashMap<String, String>>,
     #[serde(default)]
     pub email_domains: Option<EmailDomainsDto>,
+    /// LEGACY: a server before 0.33.0 reports the number of open invitations instead of their revision.
+    /// TODO: remove once the minimum server is 0.33.0+.
     #[serde(default)]
     pub pending_sharing_invitations: Option<i64>,
+}
+
+impl StatusResponse {
+    /// The revision of the open invitations this account received; the number of them on a server before 0.33.0.
+    pub(crate) fn invitations_revision(&self) -> Option<String> {
+        self.manifest_invitations_revision.clone().or_else(|| self.pending_sharing_invitations.map(|count| count.to_string()))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
