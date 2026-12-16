@@ -15,7 +15,12 @@ object UnlockMethodType {
     const val PASSWORD = "password"
 
     /**
+     * Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll multiple passkeys.
+     */
+    const val PASSKEY = "passkey"
+
+    /**
      * All known UnlockMethodType tokens.
      */
-    val all = listOf(PASSWORD)
+    val all = listOf(PASSWORD, PASSKEY)
 }

@@ -10,6 +10,9 @@ public struct UnlockMethodType {
     /// Master password: Argon2id of the password gives the unlock key, which the KEK and SRP input are HKDF-derived from.
     public static let password = "password"
 
+    /// Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll multiple passkeys.
+    public static let passkey = "passkey"
+
     /// All known UnlockMethodType tokens.
-    public static let all = [password]
+    public static let all = [password, passkey]
 }

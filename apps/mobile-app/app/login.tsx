@@ -171,14 +171,12 @@ export default function LoginScreen() : React.ReactNode {
    * @param token - The token to use for the vault
    * @param refreshToken - The refresh token to use for the vault
    * @param unlockKeyBase64 - The unlock key (base64), the Argon2id output of the password
-   * @param encryptedAccountKey - The password's encrypted Account Key from the validate response
    * @param initiateLoginResponse - The initiate login response
    */
   const processVaultResponse = async (
     token: string,
     refreshToken: string,
     unlockKeyBase64: string,
-    encryptedAccountKey: string | null,
     initiateLoginResponse: LoginResponse
   ) : Promise<void> => {
     // Login always starts from the server's vault, so drop one an older app version kept after a forced logout.
@@ -213,7 +211,6 @@ export default function LoginScreen() : React.ReactNode {
                 token,
                 refreshToken,
                 unlockKeyBase64,
-                encryptedAccountKey,
                 initiateLoginResponse
               );
             }
@@ -230,7 +227,6 @@ export default function LoginScreen() : React.ReactNode {
                 token,
                 refreshToken,
                 unlockKeyBase64,
-                encryptedAccountKey,
                 initiateLoginResponse
               );
             }
@@ -247,7 +243,6 @@ export default function LoginScreen() : React.ReactNode {
         token,
         refreshToken,
         unlockKeyBase64,
-        encryptedAccountKey,
         initiateLoginResponse
       );
     }
@@ -279,7 +274,7 @@ export default function LoginScreen() : React.ReactNode {
         username: SrpAuthService.normalizeUsername(credentials.username),
       });
       if (result) {
-        await NativeVaultManager.resolveVaultKey(result.unlockKeyBase64, result.newEncryptedAccountKey, derivationParamsJson(result.params));
+        await NativeVaultManager.resolveVaultKey(result.unlockKeyBase64, derivationParamsJson(result.params));
       }
     } catch (err) {
       console.warn('Key derivation upgrade failed:', err);
@@ -291,14 +286,12 @@ export default function LoginScreen() : React.ReactNode {
    * @param token - The token to use for the vault
    * @param refreshToken - The refresh token to use for the vault
    * @param unlockKeyBase64 - The unlock key (base64), the Argon2id output of the password
-   * @param encryptedAccountKey - The password's encrypted Account Key from the validate response
    * @param initiateLoginResponse - The initiate login response
    */
   const continueProcessVaultResponse = async (
     token: string,
     refreshToken: string,
     unlockKeyBase64: string,
-    encryptedAccountKey: string | null,
     initiateLoginResponse: LoginResponse
   ) : Promise<void> => {
     const unlockKeyDerivationParams : UnlockKeyDerivationParams = {
@@ -315,10 +308,10 @@ export default function LoginScreen() : React.ReactNode {
 
     /*
      * The Rust core opens the account's key chain (fetched from the server, or the cached one when offline) with the
-     * KEK derived from the unlock key and the password's encrypted Account Key, and caches the chain and the account's
-     * unlock methods as-is. The session keeps the Account Key it yields.
+     * KEK derived from the unlock key and the password's encrypted Account Key from the unlock methods it refreshes, and
+     * caches the chain and the unlock methods as-is. The session keeps the Account Key it yields.
      */
-    await NativeVaultManager.resolveVaultKey(unlockKeyBase64, encryptedAccountKey, derivationParamsJson(unlockKeyDerivationParams));
+    await NativeVaultManager.resolveVaultKey(unlockKeyBase64, derivationParamsJson(unlockKeyDerivationParams));
     await upgradeKeyDerivation(unlockKeyBase64, unlockKeyDerivationParams);
 
     let upgradeRequired = false;
@@ -446,7 +439,6 @@ export default function LoginScreen() : React.ReactNode {
         validationResponse.token.token,
         validationResponse.token.refreshToken,
         passwordCredentials.unlockKeyBase64,
-        validationResponse.encryptedAccountKey ?? null,
         initiateLoginResponse
       );
     } catch (err) {
@@ -495,7 +487,6 @@ export default function LoginScreen() : React.ReactNode {
         validationResponse.token.token,
         validationResponse.token.refreshToken,
         loginCredentials.unlockKeyBase64,
-        validationResponse.encryptedAccountKey ?? null,
         initiateLoginResponse
       );
     } catch (err) {

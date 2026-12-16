@@ -35,6 +35,7 @@ function notImplementedOnMobile(name: string, reason: string): Promise<never> {
 
 const PIN_IS_NATIVE = 'PIN unlock runs in the native VaultStore';
 const AVEX_IMPORT_IS_WEB = 'the mobile app exports .avex files, only the web app imports them';
+const PASSKEY_UNLOCK_IS_WEB = 'only the web app unlocks with a passkey';
 const MOBILE_LOGIN_IS_WEB = 'the mobile app approves a mobile login, only the web app and the browser extension request one';
 
 /*
@@ -98,6 +99,7 @@ export const nativeRustCore: IRustCore = {
   openKeyChainWithAccountKey: (accountKey, encryptedVek, encryptedAccountPrivateKey) => call('openKeyChainWithAccountKey', accountKey, encryptedVek, encryptedAccountPrivateKey),
   createAccountKeyHierarchy: (unlockKeyBase64) => call('createAccountKeyHierarchyJson', unlockKeyBase64),
   reencryptAccountKey: (encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64) => call('reencryptAccountKeyJson', encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64),
+  encryptAccountKeyWithUnlockKey: () => notImplementedOnMobile('encryptAccountKeyWithUnlockKey', PASSKEY_UNLOCK_IS_WEB),
 
   srpGenerateSalt: () => call('srpGenerateSalt'),
   srpDerivePrivateKey: (salt, identity, passwordHash) => call('srpDerivePrivateKey', salt, identity, passwordHash),
