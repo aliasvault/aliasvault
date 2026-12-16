@@ -13,6 +13,11 @@ namespace AliasVault.Shared.Models.WebApi.V2.Status;
 public class PublicStatusResponse
 {
     /// <summary>
+    /// Gets or sets a value indicating whether this server is set up for passkey login.
+    /// </summary>
+    public bool PasskeysAvailable { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether anyone can register; when false, only with an invite.
     /// </summary>
     public bool PublicRegistrationEnabled { get; set; }

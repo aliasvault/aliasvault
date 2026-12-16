@@ -96,13 +96,15 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <summary>
     /// Status endpoint for logged out clients: the server settings the login page needs.
     /// </summary>
+    /// <param name="webAuthn">WebAuthnService instance.</param>
     /// <returns>The public status response.</returns>
     [AllowAnonymous]
     [HttpGet("public")]
-    public IActionResult PublicStatus()
+    public IActionResult PublicStatus([FromServices] WebAuthnService webAuthn)
     {
         return Ok(new StatusModels.PublicStatusResponse
         {
+            PasskeysAvailable = webAuthn.IsAvailable,
             PublicRegistrationEnabled = config.PublicRegistrationEnabled,
         });
     }

@@ -2,7 +2,7 @@ import type { WebApiService } from './WebApiService';
 import type { PublicStatusResponse } from '@aliasvault/models/webapi';
 
 /** Default public status values assumed by the app when the API does not answer. */
-export const DEFAULT_PUBLIC_STATUS: PublicStatusResponse = { publicRegistrationEnabled: true };
+export const DEFAULT_PUBLIC_STATUS: PublicStatusResponse = { passkeysAvailable: false, publicRegistrationEnabled: true };
 
 /**
  * Fetch the server settings a login page needs. Null when the request fails (including pre-0.33.0 servers).

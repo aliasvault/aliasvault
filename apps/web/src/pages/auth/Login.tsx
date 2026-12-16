@@ -395,7 +395,7 @@ const Login: React.FC = () => {
               <Icon name="device-mobile" className="w-5 h-5" />
               {t('auth.loginWithMobile')}
             </Button>
-            {'PublicKeyCredential' in window && (
+            {'PublicKeyCredential' in window && publicStatus.passkeysAvailable && (
               <Button id="passkey-login-button" onClick={() => void handlePasskeyLogin()} color="outline" size="lg" display="flex" additionalClasses="w-full">
                 <Icon name="user-key-lucide" className="w-5 h-5" />
                 {t('auth.loginWithPasskey')}

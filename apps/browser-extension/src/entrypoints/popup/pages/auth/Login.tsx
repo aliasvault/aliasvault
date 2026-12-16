@@ -466,7 +466,7 @@ const Login: React.FC = () => {
             </button>
 
             {/* Passkey Login Button */}
-            {PASSKEY_UNLOCK_SUPPORTED && (
+            {PASSKEY_UNLOCK_SUPPORTED && publicStatus.passkeysAvailable && (
               <button
                 type="button"
                 onClick={() => void handlePasskeyLogin()}
