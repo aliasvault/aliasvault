@@ -71,4 +71,9 @@ public enum SrpPurpose
     /// Enrolling a passkey as unlock method.
     /// </summary>
     PasskeyEnrollment,
+
+    /// <summary>
+    /// Removing an unlock method.
+    /// </summary>
+    UnlockMethodRemoval,
 }

@@ -82,11 +82,11 @@ export async function handleDismissPasskeyLockedPopup(): Promise<void> {
  * Ask the user in an extension window to create a passkey for the page.
  */
 export async function handleWebAuthnCreate(data: any, tabId: number | undefined): Promise<PasskeyPromptAnswer> {
-  if (await isLockedPromptDismissed()) {
+  const { publicKey, origin } = data as WebAuthnCreateRequest;
+  if (PasskeyHelper.isAliasVaultUnlockRequest(publicKey) || await isLockedPromptDismissed()) {
     return { fallback: true };
   }
 
-  const { publicKey, origin } = data as WebAuthnCreateRequest;
   return createPrompt.ask({ type: 'create', origin, publicKey: publicKey as WebAuthnCreationPayload }, tabId);
 }
 
@@ -94,11 +94,11 @@ export async function handleWebAuthnCreate(data: any, tabId: number | undefined)
  * Ask the user in an extension window to sign in to the page with a passkey; the window reads the passkeys from the vault itself.
  */
 export async function handleWebAuthnGet(data: any, tabId: number | undefined): Promise<PasskeyPromptAnswer> {
-  if (await isLockedPromptDismissed()) {
+  const { publicKey, origin } = data as WebAuthnGetRequest;
+  if (PasskeyHelper.isAliasVaultUnlockRequest(publicKey) || await isLockedPromptDismissed()) {
     return { fallback: true };
   }
 
-  const { publicKey, origin } = data as WebAuthnGetRequest;
   return getPrompt.ask({ type: 'get', origin, publicKey: publicKey as WebAuthnPublicKeyGetPayload, passkeys: [] }, tabId);
 }
 

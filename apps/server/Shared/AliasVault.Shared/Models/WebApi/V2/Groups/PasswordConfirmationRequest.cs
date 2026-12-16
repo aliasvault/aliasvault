@@ -8,7 +8,7 @@
 namespace AliasVault.Shared.Models.WebApi.V2.Groups;
 
 /// <summary>
-/// The SRP proof of the caller's master password, for the sharing actions that are confirmed with it.
+/// The SRP proof of the caller's master password, for the actions that are confirmed with it.
 /// </summary>
 public class PasswordConfirmationRequest
 {

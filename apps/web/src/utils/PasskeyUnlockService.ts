@@ -12,7 +12,9 @@ import { vaultStore } from '@/vault/VaultStore';
 import type { WebApiService } from '@aliasvault/client/api/WebApiService';
 import type { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
-import type { PasskeyUnlockEnrollRequest, PasskeyUnlockOptionsRequest, PasswordConfirmationChallenge, UnlockMethod, UnlockMethodsResponse, WebAuthnOptionsResponse } from '@aliasvault/models/webapi';
+import type {
+  PasskeyUnlockEnrollRequest, PasskeyUnlockOptionsRequest, PasswordConfirmationChallenge, PasswordConfirmationRequest, UnlockMethod, UnlockMethodsResponse, WebAuthnOptionsResponse,
+} from '@aliasvault/models/webapi';
 
 /** What the passkey settings show before the unlock methods could be read. */
 const NO_UNLOCK_METHODS: UnlockMethodsResponse = { revision: null, passkeysAvailable: false, methods: [] };
@@ -98,10 +100,15 @@ export const PasskeyUnlockService = {
   },
 
   /**
-   * Remove a passkey unlock method from the server.
+   * Remove a passkey unlock method, confirmed with the master password.
+   * @param webApi - The API client
+   * @param id - The unlock method id
+   * @param answerChallenge - Answers the server's SRP challenge with the master password
+   * @throws {ApiRequestError} PASSWORD_MISMATCH when the master password is wrong
    */
-  async remove(webApi: WebApiService, id: string): Promise<UnlockMethodsResponse> {
-    const methods = await webApi.authFetch<UnlockMethodsResponse>(`UnlockMethod/${id}`, { method: 'DELETE' });
+  async remove(webApi: WebApiService, id: string, answerChallenge: SrpChallengeResponder): Promise<UnlockMethodsResponse> {
+    const challenge = await webApi.get<PasswordConfirmationChallenge>('UnlockMethod/remove/initiate');
+    const methods = await webApi.post<PasswordConfirmationRequest, UnlockMethodsResponse>(`UnlockMethod/${id}/remove`, await answerChallenge(challenge));
     await PasskeyUnlockService.refreshCache(webApi);
     return methods;
   },

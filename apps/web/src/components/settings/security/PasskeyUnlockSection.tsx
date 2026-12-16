@@ -13,6 +13,7 @@ import Text from '@/components/shared/Text';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { PasskeyUnlockService } from '@/utils/PasskeyUnlockService';
 
 import type { UnlockMethodsResponse } from '@aliasvault/models/webapi';
@@ -31,6 +32,7 @@ const PasskeyUnlockSection: React.FC = () => {
   const [methods, setMethods] = useState<UnlockMethodsResponse | null>(null);
   const [names, setNames] = useState<Record<string, string>>({});
   const [isAdding, setIsAdding] = useState(false);
+  const { askPassword, passwordModal } = usePasswordConfirmedAction();
 
   /**
    * Read the passkeys from the server.
@@ -62,14 +64,23 @@ const PasskeyUnlockSection: React.FC = () => {
   };
 
   /**
-   * Remove a passkey from the account.
+   * Remove a passkey from the account once the user confirms with the master password.
    */
-  const remove = async (id: string): Promise<void> => {
-    try {
-      setMethods(await PasskeyUnlockService.remove(webApi, id));
-    } catch (error) {
-      notifications.addErrorMessage(apiErrorMessage(error, t, t('common.errors.unknownErrorTryAgain')), true);
-    }
+  const remove = (id: string, name: string): void => {
+    askPassword({
+      title: t('settings.securitySettings.passkeyUnlock.removeTitle'),
+      description: t('settings.securitySettings.passkeyUnlock.removeDescription', { name }),
+      failureMessage: t('common.errors.unknownErrorTryAgain'),
+      /**
+       * Remove the passkey with the password proof.
+       * @param answerChallenge - answers the SRP challenge.
+       */
+      perform: async answerChallenge => setMethods(await PasskeyUnlockService.remove(webApi, id, answerChallenge)),
+      /**
+       * The updated list shows the removal.
+       */
+      onDone: () => {},
+    });
   };
 
   const passkeys = methods?.methods.filter(method => method.type === UnlockMethodType.Passkey && method.id) ?? [];
@@ -98,7 +109,7 @@ const PasskeyUnlockSection: React.FC = () => {
                       <p className="text-sm text-gray-600 dark:text-gray-400">{passkey.createdAt && dates.dateTime(passkey.createdAt)}</p>
                     </div>
                   </div>
-                  <Button color="danger" onClick={() => void remove(passkey.id!)}>{t('common.remove')}</Button>
+                  <Button color="danger" onClick={() => remove(passkey.id!, names[passkey.id!] ?? t('passkeys.passkey'))}>{t('common.remove')}</Button>
                 </li>
               ))}
             </ul>
@@ -115,6 +126,7 @@ const PasskeyUnlockSection: React.FC = () => {
       )}
 
       {isAdding && <PasskeyUnlockWizard existingNames={Object.values(names)} onAdded={added} onClose={() => setIsAdding(false)} />}
+      {passwordModal}
     </Card>
   );
 };

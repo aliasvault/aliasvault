@@ -1,3 +1,4 @@
+import { PASSKEY_PRF_SALT } from '@aliasvault/client/auth/PasskeyUnlock';
 import { base64UrlToBytes, bytesToBase64Url } from '@aliasvault/client/utilities/Base64';
 
 import type { Passkey } from '@aliasvault/models/vault';
@@ -6,7 +7,7 @@ import type { Passkey } from '@aliasvault/models/vault';
 const MAX_CREDENTIAL_ID_BYTES = 1023;
 
 /**
- * The WebAuthn credential id of a stored passkey, and GUID to bytes conversions.
+ * The WebAuthn credential id of a stored passkey, GUID to bytes conversions, and which requests the extension leaves to the browser.
  */
 export class PasskeyHelper {
   /**
@@ -75,5 +76,22 @@ export class PasskeyHelper {
       }
     }));
     return passkeys.filter(passkey => allowed.has(PasskeyHelper.credentialIdBase64url(passkey)));
+  }
+
+  /**
+   * Whether a create or get request is for an AliasVault unlock passkey: it evaluates PRF with the unlock input.
+   * The extension leaves these to the browser, as one stored in the vault would be a login credential that an export or
+   * a shared folder hands out, and could never log in to the extension that holds it.
+   */
+  public static isAliasVaultUnlockRequest(publicKey: unknown): boolean {
+    const first = (publicKey as { extensions?: { prf?: { eval?: { first?: unknown } } } } | null | undefined)?.extensions?.prf?.eval?.first;
+    if (typeof first !== 'string') {
+      return false;
+    }
+    try {
+      return bytesToBase64Url(base64UrlToBytes(first)) === bytesToBase64Url(PASSKEY_PRF_SALT);
+    } catch {
+      return false;
+    }
   }
 }

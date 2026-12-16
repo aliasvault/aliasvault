@@ -14,6 +14,7 @@ using AliasVault.Api.Models;
 using AliasVault.Api.Services;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2.Auth;
+using AliasVault.Shared.Models.WebApi.V2.Groups;
 using AliasVault.Shared.Models.WebApi.V2.Security;
 using AliasVault.Shared.Models.WebApi.V2.Vault;
 using Asp.Versioning;
@@ -29,7 +30,7 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="userManager">UserManager.</param>
 /// <param name="webAuthn">WebAuthnService instance.</param>
 /// <param name="timeProvider">TimeProvider instance.</param>
-/// <param name="cache">IMemoryCache instance for the SRP exchange of a passkey enrollment.</param>
+/// <param name="cache">IMemoryCache instance for the SRP exchanges that confirm a passkey enrollment or an unlock method removal.</param>
 [ApiVersion("2")]
 public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, WebAuthnService webAuthn, TimeProvider timeProvider, IMemoryCache cache) : AuthenticatedRequestController(userManager)
 {
@@ -186,12 +187,11 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
     }
 
     /// <summary>
-    /// Remove an unlock method. The master password cannot be removed.
+    /// Start removing an unlock method with the master password: get the SRP challenge to prove it with.
     /// </summary>
-    /// <param name="id">The unlock method id.</param>
-    /// <returns>The user's unlock methods, also when the method was already gone.</returns>
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    /// <returns>The SRP challenge.</returns>
+    [HttpGet("remove/initiate")]
+    public async Task<IActionResult> InitiateRemoval()
     {
         var user = await GetCurrentUserAsync();
         if (user is null)
@@ -200,6 +200,35 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
         }
 
         await using var context = await dbContextFactory.CreateDbContextAsync();
+        var credentials = await AuthHelper.GetUserLatestVaultEncryptionSettingsAsync(context, user);
+        var serverEphemeral = AuthHelper.CreateSrpEphemeral(cache, user, SrpPurpose.UnlockMethodRemoval, credentials);
+
+        return Ok(new PasswordChangeInitiateResponse(credentials.Salt, serverEphemeral, credentials.EncryptionType, credentials.EncryptionSettings, AuthHelper.GetSrpIdentity(user)));
+    }
+
+    /// <summary>
+    /// Remove an unlock method, confirmed with the master password so a stolen session cannot remove it. The master password
+    /// itself cannot be removed.
+    /// </summary>
+    /// <param name="id">The unlock method id.</param>
+    /// <param name="model">The master password proof for the challenge of <see cref="InitiateRemoval"/>.</param>
+    /// <returns>The user's unlock methods, also when the method was already gone.</returns>
+    [HttpPost("{id:guid}/remove")]
+    public async Task<IActionResult> Remove(Guid id, [FromBody] PasswordConfirmationRequest model)
+    {
+        var user = await GetCurrentUserAsync();
+        if (user is null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var srpResult = await AuthHelper.ValidateStepUpAsync(cache, context, GetUserManager(), user, SrpPurpose.UnlockMethodRemoval, model.ClientPublicEphemeral, model.ClientSessionProof);
+        if (srpResult.Session is null)
+        {
+            return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
+        }
+
         await context.UserUnlockMethods.Where(x => x.Id == id && x.UserId == user.Id && x.Type != UnlockMethodType.Password).ExecuteDeleteAsync();
         return Ok(await UnlockMethodHelper.GetResponseAsync(context, user, webAuthn));
     }

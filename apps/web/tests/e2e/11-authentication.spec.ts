@@ -245,10 +245,20 @@ test.describe('11. Authentication', () => {
       await app.expectVaultOpen(testUser.username);
     });
 
-    await test.step('a removed passkey no longer unlocks or logs in', async () => {
+    await test.step('removing a passkey needs the master password', async () => {
       await app.openSettingsPage('Vault Unlock Method');
       await page.locator('#passkey-unlock-list').getByRole('button', { name: 'Remove' }).click();
+      await page.locator('#password-confirm').fill('not the master password');
+      await page.getByRole('button', { name: 'Confirm' }).click();
+      await expect(page.getByText('Incorrect password. Please try again.')).toBeVisible();
+      await expect(page.locator('#passkey-unlock-list li')).toHaveCount(1);
+
+      await page.locator('#password-confirm').fill(testUser.password);
+      await page.getByRole('button', { name: 'Confirm' }).click();
       await expect(page.locator('#passkey-unlock-list')).toHaveCount(0);
+    });
+
+    await test.step('a removed passkey no longer unlocks or logs in', async () => {
       await page.reload();
       await expect(page).toHaveURL(/\/unlock$/);
       await expect(page.locator('#unlock-button')).toBeVisible();
