@@ -100,6 +100,8 @@ export const nativeRustCore: IRustCore = {
   createAccountKeyHierarchy: (unlockKeyBase64) => call('createAccountKeyHierarchyJson', unlockKeyBase64),
   reencryptAccountKey: (encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64) => call('reencryptAccountKeyJson', encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64),
   encryptAccountKeyWithUnlockKey: () => notImplementedOnMobile('encryptAccountKeyWithUnlockKey', PASSKEY_UNLOCK_IS_WEB),
+  encryptUnlockMethodName: () => notImplementedOnMobile('encryptUnlockMethodName', PASSKEY_UNLOCK_IS_WEB),
+  decryptUnlockMethodName: () => notImplementedOnMobile('decryptUnlockMethodName', PASSKEY_UNLOCK_IS_WEB),
 
   srpGenerateSalt: () => call('srpGenerateSalt'),
   srpDerivePrivateKey: (salt, identity, passwordHash) => call('srpDerivePrivateKey', salt, identity, passwordHash),

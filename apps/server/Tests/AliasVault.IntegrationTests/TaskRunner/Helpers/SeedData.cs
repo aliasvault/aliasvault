@@ -203,7 +203,7 @@ public static class SeedData
     /// </summary>
     /// <param name="userId">The user the credential belongs to.</param>
     /// <param name="daysOffset">How long ago the credential was archived.</param>
-    /// <param name="label">Label identifying the row in assertions.</param>
+    /// <param name="label">Stored as the encrypted Account Key, to identify the row in assertions.</param>
     /// <returns>UserUnlockMethodsHistory.</returns>
     private static UserUnlockMethodsHistory CreateTestUnlockMethodHistory(string userId, int daysOffset, string label)
     {
@@ -215,8 +215,7 @@ public static class SeedData
             UserId = userId,
             Type = UnlockMethodType.Password,
             Algorithm = VaultKeyAlgorithm.Aes256Gcm,
-            Label = label,
-            EncryptedAccountKey = "encrypted-account-key",
+            EncryptedAccountKey = label,
             Metadata = """{"salt":"salt","srpVerifier":"verifier"}""",
             CreatedAt = archivedAt.AddDays(-30),
             UpdatedAt = archivedAt,

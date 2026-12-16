@@ -29,6 +29,7 @@ const PasskeyUnlockSection: React.FC = () => {
   const notifications = useNotifications();
   const dates = useDateDisplay();
   const [methods, setMethods] = useState<UnlockMethodsResponse | null>(null);
+  const [names, setNames] = useState<Record<string, string>>({});
   const [isAdding, setIsAdding] = useState(false);
 
   /**
@@ -44,6 +45,12 @@ const PasskeyUnlockSection: React.FC = () => {
   }, [webApi, notifications, t]);
 
   useEffect(() => void loadData(), [loadData]);
+
+  useEffect(() => {
+    if (methods) {
+      void PasskeyUnlockService.names(methods.methods).then(setNames);
+    }
+  }, [methods]);
 
   /**
    * Show the passkey the wizard added.
@@ -87,7 +94,7 @@ const PasskeyUnlockSection: React.FC = () => {
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon name="user-key-lucide" className="flex-shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 dark:text-white truncate">{passkey.name}</p>
+                      <p className="font-medium text-gray-900 dark:text-white truncate">{names[passkey.id!] ?? t('passkeys.passkey')}</p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">{passkey.createdAt && dates.dateTime(passkey.createdAt)}</p>
                     </div>
                   </div>
@@ -107,7 +114,7 @@ const PasskeyUnlockSection: React.FC = () => {
         </>
       )}
 
-      {isAdding && <PasskeyUnlockWizard existingNames={passkeys.map(passkey => passkey.name)} onAdded={added} onClose={() => setIsAdding(false)} />}
+      {isAdding && <PasskeyUnlockWizard existingNames={Object.values(names)} onAdded={added} onClose={() => setIsAdding(false)} />}
     </Card>
   );
 };

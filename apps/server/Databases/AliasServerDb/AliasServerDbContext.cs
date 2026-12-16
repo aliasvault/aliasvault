@@ -475,9 +475,9 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Label is part of the key so a user can enroll several methods of one type (two hardware keys, say)
-            // while methods that must stay single, the password above all, keep it empty and so stay unique per type.
-            builder.HasIndex(e => new { e.UserId, e.Type, e.Label }).IsUnique().HasDatabaseName("UX_UserUnlockMethods_UserId_Type_Label");
+            // One master password per user. Passkeys are unique by their external id below.
+            builder.HasIndex(e => new { e.UserId, e.Type }).HasDatabaseName("IX_UserUnlockMethods_UserId_Type");
+            builder.HasIndex(e => e.UserId).IsUnique().HasFilter("\"Type\" = 'password'").HasDatabaseName("UX_UserUnlockMethods_UserId_Password");
 
             // A login that names no account finds the method by its external id alone, so that id must map to exactly one method.
             builder.HasIndex(e => e.ExternalId).IsUnique().HasFilter("\"ExternalId\" IS NOT NULL").HasDatabaseName("UX_UserUnlockMethods_ExternalId");

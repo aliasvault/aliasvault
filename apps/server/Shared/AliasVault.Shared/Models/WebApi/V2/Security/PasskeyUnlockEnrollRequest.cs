@@ -14,8 +14,8 @@ using System.Text.Json;
 /// </summary>
 public class PasskeyUnlockEnrollRequest
 {
-    /// <summary>Gets or sets the name for the passkey.</summary>
-    public string Name { get; set; } = string.Empty;
+    /// <summary>Gets or sets the passkey's name, encrypted with the Account Key on the client.</summary>
+    public string EncryptedName { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the created credential (attestation response) in its WebAuthn JSON form, without extension results.</summary>
     public JsonElement Credential { get; set; }

@@ -884,8 +884,9 @@ pub struct UnlockMethod {
     /// The `UnlockMethodType` token: `password` or `passkey`.
     #[serde(rename = "type")]
     pub method_type: String,
+    /// A passkey's name, encrypted with the Account Key; `None` for other methods.
     #[serde(default)]
-    pub name: String,
+    pub encrypted_name: Option<String>,
     /// `None` (LEGACY) for the master password of a sqlite-blob account.
     #[serde(default)]
     pub encrypted_account_key: Option<String>,

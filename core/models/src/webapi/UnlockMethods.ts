@@ -12,7 +12,10 @@ export type UnlockMethod = {
    * The UnlockMethodType token, e.g. 'password' or 'passkey'.
    */
   type: string;
-  name: string;
+  /**
+   * A passkey's name, encrypted with the Account Key and bound to its credential id; null for other methods.
+   */
+  encryptedName: string | null;
   encryptedAccountKey: string | null;
   encryptedAccountKeyAlgorithm: string | null;
   accountKeyVersion: number;

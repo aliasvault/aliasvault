@@ -44,11 +44,6 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
     private const int MaxPasskeys = 5;
 
     /// <summary>
-    /// The longest name a passkey can have.
-    /// </summary>
-    private const int MaxPasskeyNameLength = 100;
-
-    /// <summary>
     /// Get every unlock method of the user with the Account Key encrypted for it, which clients cache for an offline unlock.
     /// </summary>
     /// <returns>The unlock methods with their revision.</returns>
@@ -144,8 +139,7 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
             return ApiError.Result(ApiErrorCode.CAPABILITY_NOT_AVAILABLE, 400);
         }
 
-        var name = NormalizePasskeyName(model.Name);
-        if (name is null || string.IsNullOrEmpty(model.EncryptedAccountKey) || model.EncryptedAccountKey.Length > AccountKeysUpload.MaxWrappedKeyLength)
+        if (string.IsNullOrEmpty(model.EncryptedName) || model.EncryptedName.Length > UserUnlockMethod.MaxEncryptedNameLength || string.IsNullOrEmpty(model.EncryptedAccountKey) || model.EncryptedAccountKey.Length > AccountKeysUpload.MaxWrappedKeyLength)
         {
             return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
         }
@@ -169,7 +163,7 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
             UserId = user.Id,
             Type = UnlockMethodType.Passkey,
             Algorithm = algorithm,
-            Label = name,
+            EncryptedName = model.EncryptedName,
             EncryptedAccountKey = model.EncryptedAccountKey,
             ExternalId = registration.CredentialId,
             Metadata = new VaultKeyMetadata
@@ -215,7 +209,7 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="unlockMethod">The passkey unlock method to store.</param>
-    /// <returns>False when the limit is reached, the credential id or name is taken, or the account has no master password row.</returns>
+    /// <returns>False when the limit is reached, the credential id is taken, or the account has no master password row.</returns>
     private static async Task<bool> TryAddPasskeyAsync(AliasServerDbContext context, UserUnlockMethod unlockMethod)
     {
         var strategy = context.Database.CreateExecutionStrategy();
@@ -250,16 +244,5 @@ public class UnlockMethodController(IAliasServerDbContextFactory dbContextFactor
             await transaction.CommitAsync();
             return true;
         });
-    }
-
-    /// <summary>
-    /// Trim a passkey name and check its length.
-    /// </summary>
-    /// <param name="name">The name the client sent.</param>
-    /// <returns>The name to store, or null when it is empty or too long.</returns>
-    private static string? NormalizePasskeyName(string? name)
-    {
-        var trimmed = name?.Trim();
-        return string.IsNullOrEmpty(trimmed) || trimmed.Length > MaxPasskeyNameLength ? null : trimmed;
     }
 }

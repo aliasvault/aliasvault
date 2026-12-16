@@ -186,3 +186,13 @@ fn an_account_key_encrypted_under_any_other_label_is_refused() {
         assert_eq!(opened.err(), Some(KeyChainError::UnlockKeyRejected), "label {:?}", String::from_utf8_lossy(label));
     }
 }
+
+#[test]
+fn unlock_method_name_opens_only_for_its_own_credential_id_and_account_key() {
+    let account_key = generate_key();
+    let encrypted = encrypt_unlock_method_name("Work YubiKey", "cred-A", &account_key).unwrap();
+    assert_eq!(decrypt_unlock_method_name(&encrypted, "cred-A", &account_key).unwrap(), "Work YubiKey");
+    assert!(decrypt_unlock_method_name(&encrypted, "cred-B", &account_key).is_err(), "a name moved to another passkey is refused");
+    assert!(decrypt_unlock_method_name(&encrypted, "CRED-A", &account_key).is_err(), "credential ids are case-sensitive");
+    assert!(decrypt_unlock_method_name(&encrypted, "cred-A", &generate_key()).is_err());
+}

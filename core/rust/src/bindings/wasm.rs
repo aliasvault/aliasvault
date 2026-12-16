@@ -305,6 +305,18 @@ pub fn encrypt_account_key_with_unlock_key_js(account_key_base64: &str, unlock_k
     crate::crypto::encrypt_account_key_with_unlock_key(account_key_base64, unlock_key_base64).map_err(js_err)
 }
 
+/// Encrypt a passkey unlock method's name with the base64 Account Key, bound to its base64url credential id.
+#[wasm_bindgen(js_name = encryptUnlockMethodName)]
+pub fn encrypt_unlock_method_name_js(name: &str, credential_id: &str, account_key_base64: &str) -> Result<String, JsValue> {
+    crate::crypto::encrypt_unlock_method_name(name, credential_id, account_key_base64).map_err(js_err)
+}
+
+/// Decrypt a passkey unlock method's name with the base64 Account Key and its base64url credential id.
+#[wasm_bindgen(js_name = decryptUnlockMethodName)]
+pub fn decrypt_unlock_method_name_js(encrypted_name: &str, credential_id: &str, account_key_base64: &str) -> Result<String, JsValue> {
+    crate::crypto::decrypt_unlock_method_name(encrypted_name, credential_id, account_key_base64).map_err(js_err)
+}
+
 /// The SRP `password_hash` (uppercase hex) for an account's `encryptionType`, from the base64 unlock key.
 #[wasm_bindgen(js_name = deriveSrpPasswordHash)]
 pub fn derive_srp_password_hash_js(unlock_key_base64: &str, encryption_type: &str) -> Result<String, JsValue> {

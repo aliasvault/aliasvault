@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AliasServerDb.Migrations
 {
     [DbContext(typeof(AliasServerDbContext))]
-    [Migration("20261215105558_AddExternalIdToUnlockMethods")]
-    partial class AddExternalIdToUnlockMethods
+    [Migration("20261216133347_AddPasskeyUnlockMethods")]
+    partial class AddPasskeyUnlockMethods
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1206,14 +1206,13 @@ namespace AliasServerDb.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("EncryptedName")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<byte[]>("ExternalId")
                         .HasMaxLength(1023)
                         .HasColumnType("bytea");
-
-                    b.Property<string>("Label")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
 
                     b.Property<DateTime?>("LastUsedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1241,9 +1240,13 @@ namespace AliasServerDb.Migrations
                         .HasDatabaseName("UX_UserUnlockMethods_ExternalId")
                         .HasFilter("\"ExternalId\" IS NOT NULL");
 
-                    b.HasIndex("UserId", "Type", "Label")
+                    b.HasIndex("UserId")
                         .IsUnique()
-                        .HasDatabaseName("UX_UserUnlockMethods_UserId_Type_Label");
+                        .HasDatabaseName("UX_UserUnlockMethods_UserId_Password")
+                        .HasFilter("\"Type\" = 'password'");
+
+                    b.HasIndex("UserId", "Type")
+                        .HasDatabaseName("IX_UserUnlockMethods_UserId_Type");
 
                     b.ToTable("UserUnlockMethods");
                 });
@@ -1275,11 +1278,6 @@ namespace AliasServerDb.Migrations
                     b.Property<string>("EncryptedAccountKey")
                         .IsRequired()
                         .HasColumnType("text");
-
-                    b.Property<string>("Label")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Metadata")
                         .HasColumnType("jsonb");

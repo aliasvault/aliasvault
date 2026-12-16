@@ -99,7 +99,7 @@ export type PasskeyLoginResponse = {
  * Request of POST /v2/UnlockMethod/passkey.
  */
 export type PasskeyUnlockEnrollRequest = {
-  name: string;
+  encryptedName: string;
   credential: WebAuthnAttestationJson;
   encryptedAccountKey: string;
   encryptedAccountKeyAlgorithm: string;

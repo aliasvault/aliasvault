@@ -131,6 +131,16 @@ pub fn open_account_signing_private_key(encrypted_signing_private_key: &str, acc
     decrypt_key(encrypted_signing_private_key, account_key_base64, aad::ACCOUNT_SIGNING_PRIVATE_KEY)
 }
 
+/// Encrypt a passkey unlock method's name with the Account Key, bound to the passkey's credential id (base64url).
+pub fn encrypt_unlock_method_name(name: &str, credential_id: &str, account_key_base64: &str) -> VaultResult<String> {
+    encrypt_text(name, account_key_base64, &aad::unlock_method_name(credential_id))
+}
+
+/// Decrypt a passkey unlock method's name encrypted with [`encrypt_unlock_method_name`].
+pub fn decrypt_unlock_method_name(encrypted_name: &str, credential_id: &str, account_key_base64: &str) -> VaultResult<String> {
+    decrypt_text(encrypted_name, account_key_base64, &aad::unlock_method_name(credential_id))
+}
+
 /// The fingerprint of the account's own signing key, derived from the private key so that it never depends on the
 /// public key the server reports for the account.
 pub fn account_signing_key_fingerprint(encrypted_signing_private_key: &str, account_key_base64: &str) -> VaultResult<String> {

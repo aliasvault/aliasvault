@@ -49,7 +49,7 @@ public static class UnlockMethodHelper
             {
                 Id = x.Id,
                 Type = UnlockMethodTypes.ToToken(x.Type),
-                Name = x.Label,
+                EncryptedName = x.EncryptedName,
                 EncryptedAccountKey = x.EncryptedAccountKey,
                 EncryptedAccountKeyAlgorithm = VaultKeyAlgorithms.ToToken(x.Algorithm),
                 AccountKeyVersion = x.AccountKeyVersion,

@@ -53,12 +53,6 @@ public class UserUnlockMethodsHistory
     public required VaultKeyAlgorithm Algorithm { get; set; }
 
     /// <summary>
-    /// Gets or sets the label the archived method carried.
-    /// </summary>
-    [StringLength(100)]
-    public string Label { get; set; } = string.Empty;
-
-    /// <summary>
     /// Gets or sets the Account Key encrypted with this method's superseded KEK.
     /// </summary>
     public required string EncryptedAccountKey { get; set; }
@@ -111,7 +105,6 @@ public class UserUnlockMethodsHistory
             UserId = current.UserId,
             Type = current.Type,
             Algorithm = current.Algorithm,
-            Label = current.Label,
             EncryptedAccountKey = current.EncryptedAccountKey,
             AccountKeyVersion = current.AccountKeyVersion,
             Metadata = current.Metadata,

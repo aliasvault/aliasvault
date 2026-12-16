@@ -157,7 +157,7 @@ public class TaskRunnerTests
         var archivedKeys = await dbContext.UserUnlockMethodsHistory.ToListAsync();
 
         Assert.That(archivedKeys, Has.Count.EqualTo(1), "Only the archived credential inside the retention window should remain");
-        Assert.That(archivedKeys[0].Label, Is.EqualTo("recent"));
+        Assert.That(archivedKeys[0].EncryptedAccountKey, Is.EqualTo("recent"));
     }
 
     /// <summary>

@@ -69,7 +69,7 @@ public class UnlockMethodHistoryPolicyTests
             CreateRow("long-expired", now.AddDays(-90)),
         }.AsQueryable();
 
-        var usable = UnlockMethodHistoryPolicy.WithinRetention(rows, 7, now).Select(x => x.Label).ToList();
+        var usable = UnlockMethodHistoryPolicy.WithinRetention(rows, 7, now).Select(x => x.EncryptedAccountKey).ToList();
 
         Assert.That(usable, Is.EquivalentTo(new[] { "fresh", "nearly-expired" }));
     }
@@ -164,7 +164,7 @@ public class UnlockMethodHistoryPolicyTests
     /// <summary>
     /// Creates an archived unlock method for the tests, labelled so assertions read clearly.
     /// </summary>
-    /// <param name="label">Label identifying the row in assertions.</param>
+    /// <param name="label">Stored as the encrypted Account Key, to identify the row in assertions.</param>
     /// <param name="archivedAt">When the row was archived.</param>
     /// <returns>The archived unlock method.</returns>
     private static UserUnlockMethodsHistory CreateRow(string label, DateTime archivedAt)
@@ -176,8 +176,7 @@ public class UnlockMethodHistoryPolicyTests
             UserId = "user-1",
             Type = UnlockMethodType.Password,
             Algorithm = VaultKeyAlgorithm.Aes256Gcm,
-            Label = label,
-            EncryptedAccountKey = "encrypted-account-key",
+            EncryptedAccountKey = label,
             ArchivedAt = archivedAt,
         };
     }

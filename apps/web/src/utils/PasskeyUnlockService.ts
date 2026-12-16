@@ -12,7 +12,7 @@ import { vaultStore } from '@/vault/VaultStore';
 import type { WebApiService } from '@aliasvault/client/api/WebApiService';
 import type { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
-import type { PasskeyUnlockEnrollRequest, PasskeyUnlockOptionsRequest, PasswordConfirmationChallenge, UnlockMethodsResponse, WebAuthnOptionsResponse } from '@aliasvault/models/webapi';
+import type { PasskeyUnlockEnrollRequest, PasskeyUnlockOptionsRequest, PasswordConfirmationChallenge, UnlockMethod, UnlockMethodsResponse, WebAuthnOptionsResponse } from '@aliasvault/models/webapi';
 
 /** What the passkey settings show before the unlock methods could be read. */
 const NO_UNLOCK_METHODS: UnlockMethodsResponse = { revision: null, passkeysAvailable: false, methods: [] };
@@ -56,6 +56,7 @@ export const PasskeyUnlockService = {
     const challenge = await webApi.get<PasswordConfirmationChallenge>('UnlockMethod/passkey/initiate');
     const { options } = await webApi.post<PasskeyUnlockOptionsRequest, WebAuthnOptionsResponse>('UnlockMethod/passkey/options', await answerChallenge(challenge));
     const created = await createCredential(options, prfExtension(PASSKEY_PRF_SALT));
+    const credentialId = bytesToBase64Url(new Uint8Array(created.rawId));
     let { supported, output } = prfResult(created);
     if (!supported) {
       throw new WebAuthnNotSupportedError();
@@ -63,11 +64,11 @@ export const PasskeyUnlockService = {
     if (!output) {
       // Some authenticators (YubiKey among them) only return the PRF output on an assertion, not on creation.
       await onSecondPrompt();
-      ({ output } = await derivePasskeyPrfOutput(options.rp.id ?? window.location.hostname, [bytesToBase64Url(new Uint8Array(created.rawId))]));
+      ({ output } = await derivePasskeyPrfOutput(options.rp.id ?? window.location.hostname, [credentialId]));
     }
 
     const request: PasskeyUnlockEnrollRequest = {
-      name,
+      encryptedName: await rustCore().encryptUnlockMethodName(name, credentialId, accountKey),
       credential: attestationToJson(created),
       encryptedAccountKey: await rustCore().encryptAccountKeyWithUnlockKey(accountKey, bytesToBase64(output)),
       encryptedAccountKeyAlgorithm: VaultKeyAlgorithm.Aes256Gcm,
@@ -75,6 +76,25 @@ export const PasskeyUnlockService = {
     const methods = await webApi.post<PasskeyUnlockEnrollRequest, UnlockMethodsResponse>('UnlockMethod/passkey', request);
     await PasskeyUnlockService.refreshCache(webApi);
     return methods;
+  },
+
+  /**
+   * Decrypt the names of the passkeys with the session Account Key, by unlock method id. A name that does not decrypt is left out.
+   */
+  async names(methods: UnlockMethod[]): Promise<Record<string, string>> {
+    const accountKey = await VaultKeyService.getSessionAccountKey();
+    const names: Record<string, string> = {};
+    for (const method of methods) {
+      if (!accountKey || !method.id || !method.encryptedName || !method.credentialId) {
+        continue;
+      }
+      try {
+        names[method.id] = await rustCore().decryptUnlockMethodName(method.encryptedName, method.credentialId, accountKey);
+      } catch (err) {
+        logExpected('Decrypting a passkey name failed', err);
+      }
+    }
+    return names;
   },
 
   /**

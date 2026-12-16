@@ -17,6 +17,11 @@ using AliasVault.Shared.Models.Enums;
 public class UserUnlockMethod
 {
     /// <summary>
+    /// The longest <see cref="EncryptedName"/>: fits a 100-character name with a " (n)" suffix, encrypted and base64-encoded.
+    /// </summary>
+    public const int MaxEncryptedNameLength = 512;
+
+    /// <summary>
     /// Gets or sets the primary key.
     /// </summary>
     [Key]
@@ -47,11 +52,10 @@ public class UserUnlockMethod
     public required VaultKeyAlgorithm Algorithm { get; set; }
 
     /// <summary>
-    /// Gets or sets the label distinguishing two enrollments of the same <see cref="Type"/>, e.g. two hardware keys.
-    /// Empty for methods a user can only hold one of.
+    /// Gets or sets the name the user gave this method, encrypted with the Account Key on the client; null for the master password.
     /// </summary>
-    [StringLength(100)]
-    public string Label { get; set; } = string.Empty;
+    [StringLength(MaxEncryptedNameLength)]
+    public string? EncryptedName { get; set; }
 
     /// <summary>
     /// Gets or sets the Account Key encrypted with this method's KEK.

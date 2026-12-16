@@ -53,6 +53,12 @@ pub fn invitation_name(manifest_id: &str) -> Vec<u8> {
     format!("aliasvault/v1/invitation-name/{}", normalize(manifest_id)).into_bytes()
 }
 
+/// A passkey unlock method's name under the Account Key. The credential id is base64url and case-sensitive, so it is
+/// not normalized.
+pub fn unlock_method_name(credential_id: &str) -> Vec<u8> {
+    format!("aliasvault/v1/unlock-method-name/{}", credential_id).into_bytes()
+}
+
 /// An id as it appears in a label: lowercased, as the server prints a GUID.
 pub(crate) fn normalize(id: &str) -> String {
     id.to_ascii_lowercase()

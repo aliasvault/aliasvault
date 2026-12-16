@@ -123,6 +123,8 @@ export function createWasmRustCore(loadWasm: WasmLoader): IRustCore {
     reencryptAccountKey: (encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64): Promise<ReencryptedAccountKey | null> =>
       ready(() => core.reencryptAccountKey(encryptedAccountKey, oldUnlockKeyBase64, newUnlockKeyBase64) as ReencryptedAccountKey | null),
     encryptAccountKeyWithUnlockKey: (accountKeyBase64, unlockKeyBase64): Promise<string> => ready(() => core.encryptAccountKeyWithUnlockKey(accountKeyBase64, unlockKeyBase64)),
+    encryptUnlockMethodName: (name, credentialId, accountKeyBase64): Promise<string> => ready(() => core.encryptUnlockMethodName(name, credentialId, accountKeyBase64)),
+    decryptUnlockMethodName: (encryptedName, credentialId, accountKeyBase64): Promise<string> => ready(() => core.decryptUnlockMethodName(encryptedName, credentialId, accountKeyBase64)),
 
     srpGenerateSalt: (): Promise<string> => ready(() => core.srpGenerateSalt()),
     srpDerivePrivateKey: (salt, identity, passwordHash): Promise<string> => ready(() => core.srpDerivePrivateKey(salt, identity, passwordHash)),

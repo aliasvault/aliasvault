@@ -18,8 +18,8 @@ public class UnlockMethodModel
     /// <summary>Gets or sets the unlock method type token, e.g. "password" or "passkey".</summary>
     public required string Type { get; set; }
 
-    /// <summary>Gets or sets the name the user gave this unlock method. Applies to passkey type records only.</summary>
-    public string Name { get; set; } = string.Empty;
+    /// <summary>Gets or sets the name the user gave this unlock method, encrypted with the Account Key. Passkey only.</summary>
+    public string? EncryptedName { get; set; }
 
     /// <summary>Gets or sets the Account Key encrypted with this method's KEK; null for the master password of a legacy account.</summary>
     public string? EncryptedAccountKey { get; set; }
