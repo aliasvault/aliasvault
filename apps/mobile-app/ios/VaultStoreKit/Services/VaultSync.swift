@@ -71,18 +71,17 @@ internal final class VaultSync {
         return VaultVersionCheckResult(isNewVersionAvailable: result["hasNewerVault"] as? Bool ?? false, syncState: vaultStore.getSyncState())
     }
 
-    /// Resolve the vault key right after login: the account's key chain is opened with the unlock key (the password's
-    /// Argon2id output) and the Account Key encrypted for it, and cached as-is. The session then opens from that chain like
-    /// every later unlock, and the session keeps the Account Key. Throws when the vault key does not open from the new session.
-    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String, encryptedAccountKey: String?, unlockKeyDerivationParams: [String: Any]?) async throws {
-        let unlockKey = VaultSyncEngine.UnlockKeyInput(unlockKey: derivedKeyBase64, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: unlockKeyDerivationParams)
+    /// Resolve the vault key right after a password login: the account's key chain is opened with the unlock key (the
+    /// password's Argon2id output) and the password's encrypted Account Key from the unlock methods the engine refreshes,
+    /// and cached as-is. The session then opens from that chain like every later unlock, and the session keeps the Account
+    /// Key. Throws when the vault key does not open from the new session.
+    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String, unlockKeyDerivationParams: [String: Any]?) async throws {
+        let unlockKey = VaultSyncEngine.UnlockKeyInput(unlockKey: derivedKeyBase64, unlockMethod: ["type": UnlockMethodType.password], unlockKeyDerivationParams: unlockKeyDerivationParams)
         let result = try await run("resolveVaultKey", using: webApiService, unlockKey: unlockKey)
         guard result["success"] as? Bool == true else {
             throw Self.syncError(from: result)
         }
-        // LEGACY: servers before 0.33.0 return none with the login; the engine cached the master password's. TODO: remove the fallback once the minimum server is 0.33.0+.
-        let sessionEncryptedAccountKey = encryptedAccountKey ?? vaultStore.cachedPasswordEncryptedAccountKey()
-        try vaultStore.openSessionWithUnlockKey(base64Key: derivedKeyBase64, encryptedAccountKey: sessionEncryptedAccountKey, persistToKeychain: true)
+        try vaultStore.openSessionWithUnlockKey(base64Key: derivedKeyBase64, encryptedAccountKey: vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeychain: true)
         _ = try vaultStore.getEncryptionKey()
     }
 

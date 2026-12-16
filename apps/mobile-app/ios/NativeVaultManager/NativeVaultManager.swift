@@ -135,11 +135,10 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.signingKeyFingerprint())
     }
 
-    /// Resolve and store the vault key right after login from the password-derived key, the Account Key encrypted for it and
-    /// the password's derivation parameters as JSON (see VaultStore.resolveVaultKey).
+    /// Resolve and store the vault key right after a password login from the password-derived key and the password's
+    /// derivation parameters as JSON (see VaultStore.resolveVaultKey).
     @objc
     func resolveVaultKey(_ base64DerivedKey: String,
-                         encryptedAccountKey: String?,
                          unlockKeyDerivationParams: String?,
                          resolver resolve: @escaping RCTPromiseResolveBlock,
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
@@ -150,7 +149,7 @@ public class NativeVaultManager: NSObject {
         }
         Task {
             do {
-                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: params)
+                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey, unlockKeyDerivationParams: params)
                 await MainActor.run { resolve(nil) }
             } catch let vaultError as AppError {
                 await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }

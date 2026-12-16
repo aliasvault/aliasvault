@@ -114,8 +114,8 @@
     [vaultManager getAccountKeyChain:resolve rejecter:reject];
 }
 
-- (void)resolveVaultKey:(NSString *)base64DerivedKey encryptedAccountKey:(NSString *)encryptedAccountKey unlockKeyDerivationParams:(NSString *)unlockKeyDerivationParams resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager resolveVaultKey:base64DerivedKey encryptedAccountKey:encryptedAccountKey unlockKeyDerivationParams:unlockKeyDerivationParams resolver:resolve rejecter:reject];
+- (void)resolveVaultKey:(NSString *)base64DerivedKey unlockKeyDerivationParams:(NSString *)unlockKeyDerivationParams resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager resolveVaultKey:base64DerivedKey unlockKeyDerivationParams:unlockKeyDerivationParams resolver:resolve rejecter:reject];
 }
 
 - (void)getPersonalManifestId:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

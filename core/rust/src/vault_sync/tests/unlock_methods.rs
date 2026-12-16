@@ -5,7 +5,7 @@ use serde_json::json;
 
 use super::fake_server::FakeServer;
 use super::state;
-use super::test_host::{request_json, TestHost};
+use super::test_host::{password_method, request_json, TestHost};
 use super::server_with_item;
 use crate::crypto;
 use crate::vault_sync::session::SyncSession;
@@ -77,7 +77,7 @@ fn a_device_with_the_state_from_before_the_unlock_method_cache_keeps_working() {
     host.set_state(state::UNLOCK_KEY_DERIVATION_PARAMS, json!({ "salt": "salt", "encryptionType": "Argon2Id", "encryptionSettings": "{}" }));
     host.set_state(state::ENCRYPTED_VEK, json!(hierarchy.account_keys.encrypted_vek));
 
-    let result = host.run("resolveVaultKey");
+    let result = host.resolve_vault_key(&unlock_key, password_method());
     assert_eq!(result["encryptionKey"], hierarchy.vault_encryption_key, "{}", result);
 
     let server = FakeServer::new();
@@ -103,6 +103,7 @@ fn a_server_before_0_33_0_gets_the_password_from_the_chain_response() {
     host.serve(&server);
 
     let mut request = request_json("resolveVaultKey", &unlock_key, false, 0);
+    request["unlockMethod"] = password_method();
     request["unlockKeyDerivationParams"] = json!({ "salt": "login-salt", "encryptionType": "Argon2Id", "encryptionSettings": "{}" });
     let result = host.drive(&SyncSession::new(&request.to_string()).unwrap());
 

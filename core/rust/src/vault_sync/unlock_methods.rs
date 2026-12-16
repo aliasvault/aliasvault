@@ -9,7 +9,7 @@ use super::http;
 use super::legacy_server;
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{StatusResponse, UnlockKeyDerivationParams, UnlockMethod, UnlockMethods, ALGORITHM_AES256_GCM};
+use super::types::{StatusResponse, UnlockKeyDerivationParams, UnlockMethod, UnlockMethodRef, UnlockMethods, ALGORITHM_AES256_GCM};
 use crate::crypto::tokens::SUPPORTED_ACCOUNT_KEY_ALGORITHMS;
 
 /// The `UnlockMethodType` token of the master password.
@@ -26,6 +26,15 @@ pub(crate) async fn password(host: &Host) -> SyncResult<Option<UnlockMethod>> {
         Some(methods) => Ok(methods.methods.into_iter().find(|method| method.method_type == PASSWORD)),
         None => legacy_password(host).await,
     }
+}
+
+/// The cached unlock method `method` names; `None` when this device holds none.
+pub(crate) async fn find(host: &Host, method: &UnlockMethodRef) -> SyncResult<Option<UnlockMethod>> {
+    if method.method_type == PASSWORD {
+        return password(host).await;
+    }
+    let methods = cached(host).await?.map(|methods| methods.methods).unwrap_or_default();
+    Ok(methods.into_iter().find(|cached| cached.method_type == method.method_type && cached.credential_id == method.credential_id))
 }
 
 /// LEGACY: the master password's encrypted Account Key and derivation parameters as a device cached them before the
@@ -56,15 +65,12 @@ pub(crate) async fn refresh(ctx: &mut Ctx) -> SyncResult<()> {
     }
 }
 
-/// Refuse an encrypted Account Key that its unlock method says is encrypted with an algorithm this build cannot open,
-/// so the user is asked to update the app instead of seeing a wrong password. A login hands over only the encrypted
-/// Account Key, so its unlock method is looked up in the cache by that value.
-pub(crate) async fn ensure_known_algorithm(host: &Host, encrypted_account_key: &str) -> SyncResult<()> {
-    let Some(cached_methods) = cached(host).await? else { return Ok(()) };
-    let method = cached_methods.methods.iter().find(|method| method.encrypted_account_key.as_deref() == Some(encrypted_account_key));
-    match method.and_then(|method| method.encrypted_account_key_algorithm.as_deref()) {
+/// Refuse an unlock method whose Account Key is encrypted with an algorithm this build cannot open, so the user is asked
+/// to update the app instead of seeing a wrong password.
+pub(crate) fn ensure_known_algorithm(method: &UnlockMethod) -> SyncResult<()> {
+    match method.encrypted_account_key_algorithm.as_deref() {
         Some(algorithm) if !SUPPORTED_ACCOUNT_KEY_ALGORITHMS.contains(&algorithm) => Err(SyncError::VaultVersionIncompatible(format!("the Account Key is encrypted with '{}', which this app cannot open; update the app", algorithm))),
-        // Not in the cache, or no algorithm given: opening the key decides.
+        // No algorithm given: opening the key decides.
         _ => Ok(()),
     }
 }

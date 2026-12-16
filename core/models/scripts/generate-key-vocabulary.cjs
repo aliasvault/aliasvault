@@ -44,6 +44,11 @@ const VOCABULARIES = [
         token: 'password',
         summary: 'Master password: Argon2id of the password gives the unlock key, which the KEK and SRP input are HKDF-derived from.',
       },
+      {
+        name: 'Passkey',
+        token: 'passkey',
+        summary: 'Passkey: the PRF output of the passkey gives the KEK through HKDF. A user can enroll several.',
+      },
     ],
   },
   {
@@ -59,8 +64,8 @@ const VOCABULARIES = [
         summary: [
           'Whether this access path\'s encrypted VEK is delivered on the manifest itself.',
           'False does not mean the ciphertext is withheld, only that it reaches the client by another route:',
-          'an account-key VEK travels in the unlock envelope served by GET /v2/VaultKey/{type}, because the',
-          'client must already have derived its KEK before any manifest is worth fetching.',
+          'an account-key VEK travels in the key chain served by GET /v2/KeyChain, because the',
+          'client must already have opened its Account Key before any manifest is worth fetching.',
         ],
       },
     ],

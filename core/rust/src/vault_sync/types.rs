@@ -112,6 +112,10 @@ pub struct SyncRequest {
     pub username: String,
     #[serde(default)]
     pub encryption_key: Option<SecretString>,
+    /// The unlock method `encryptionKey` belongs to, for `resolveVaultKey`.
+    #[serde(default)]
+    pub unlock_method: Option<UnlockMethodRef>,
+    /// The master password's new encrypted Account Key, for `storePasswordUnlockMethod`.
     #[serde(default)]
     pub encrypted_account_key: Option<String>,
     #[serde(default)]
@@ -143,6 +147,18 @@ pub struct SyncRequest {
     /// `resolveVaultKey`/`refreshUnlockMethods`, which (LEGACY) a server before 0.33.0 does not list.
     #[serde(default)]
     pub unlock_key_derivation_params: Option<UnlockKeyDerivationParams>,
+}
+
+/// Names one of the account's unlock methods by the fields `GET v2/UnlockMethod` lists it with.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnlockMethodRef {
+    /// The `UnlockMethodType` token: `password` or `passkey`.
+    #[serde(rename = "type")]
+    pub method_type: String,
+    /// A passkey's WebAuthn credential id (base64url); `None` for the master password.
+    #[serde(default)]
+    pub credential_id: Option<String>,
 }
 
 /// How a failed operation reports itself: a coded error the host translates, or a forced logout.

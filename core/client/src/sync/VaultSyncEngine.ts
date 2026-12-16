@@ -3,6 +3,8 @@
  * against the host. The per-operation wrappers that call this live in VaultSync.
  */
 
+import { UnlockMethodType } from '@aliasvault/models/webapi';
+
 import { NetworkError } from '../api/errors/NetworkError';
 import { RequestTimeoutError } from '../api/errors/RequestTimeoutError';
 import { WebApiService } from '../api/WebApiService';
@@ -19,6 +21,7 @@ import { getDirtyScopes } from './VaultDirtyState';
 import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
+import type { UnlockMethodTypeValue } from '@aliasvault/models/webapi';
 
 /** The operations the engine runs. */
 /** The sharing operations, which take `VaultSyncSharingParams`. */
@@ -76,9 +79,22 @@ export type VaultSyncEngineRequest = {
   isOfflineMode: boolean;
   sharing?: VaultSyncSharingParams;
   keyRotation?: VaultSyncKeyRotationParams;
+  /** The unlock method `encryptionKey` belongs to, for `resolveVaultKey`. */
+  unlockMethod?: UnlockMethodRef;
+  /** The master password's new encrypted Account Key, for `storePasswordUnlockMethod`. */
   encryptedAccountKey?: string;
   unlockKeyDerivationParams?: UnlockKeyDerivationParams;
 };
+
+/** Names one of the account's unlock methods by the fields `GET v2/UnlockMethod` lists it with (the Rust `UnlockMethodRef`). */
+export type UnlockMethodRef = {
+  type: UnlockMethodTypeValue;
+  /** A passkey's WebAuthn credential id (base64url); absent for the master password. */
+  credentialId?: string;
+};
+
+/** The master password's unlock method: an account has one, so its type names it. */
+export const PASSWORD_UNLOCK_METHOD: UnlockMethodRef = { type: UnlockMethodType.Password };
 
 /** The email domains the server serves; hidden private domains are also in the private list. */
 export type VaultSyncEmailDomains = {

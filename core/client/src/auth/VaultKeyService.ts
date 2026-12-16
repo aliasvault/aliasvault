@@ -48,7 +48,7 @@ export class VaultKeyService {
   /**
    * After a login or for an online unlock: have the sync engine (operation `resolveVaultKey`) fetch the account's key
    * chain, refresh the cached unlock methods, open the chain with the key and cache it for offline unlock.
-   * @param key - the login's unlock key with its method's encrypted Account Key, or the Account Key a mobile app sent
+   * @param key - the login's unlock key with its unlock method, or the Account Key a mobile app sent
    * @param webApi - the API client of the session
    * @param unlockKeyDerivationParams - LEGACY: the login's derivation parameters, which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
    * @returns The Account Key to store for this session; LEGACY: the login's key itself for an account without a key chain.
@@ -56,7 +56,7 @@ export class VaultKeyService {
    * or {@link AppErrorCode.KEY_OUT_OF_SYNC} when the Account Key does not (a stale key).
    */
   public static async resolveKeyChain(key: LoginKey, webApi: WebApiService, unlockKeyDerivationParams?: UnlockKeyDerivationParams): Promise<string> {
-    const keyFields = 'accountKey' in key ? { accountKey: key.accountKey } : { encryptionKey: key.unlockKey, encryptedAccountKey: key.encryptedAccountKey ?? undefined };
+    const keyFields = 'accountKey' in key ? { accountKey: key.accountKey } : { encryptionKey: key.unlockKey, unlockMethod: key.unlockMethod };
     const result = await runWithoutVault<VaultSyncResolveVaultKeyResult>({ operation: 'resolveVaultKey', ...keyFields, unlockKeyDerivationParams }, webApi);
     if (!result.success) {
       throw new Error(formatErrorWithCode(result.error ?? 'Opening the key chain failed', VaultKeyService.resolveFailureCode(result)));

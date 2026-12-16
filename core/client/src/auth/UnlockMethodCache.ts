@@ -8,7 +8,7 @@ import { runWithoutVault } from '../sync/VaultSyncEngine';
 import type { WebApiService } from '../api/WebApiService';
 import type { VaultSyncEngineRequest, VaultSyncEngineResultBase } from '../sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { UnlockMethodsResponse } from '@aliasvault/models/webapi';
+import type { UnlockMethod, UnlockMethodsResponse } from '@aliasvault/models/webapi';
 
 /**
  * The master password's cached unlock method.
@@ -67,6 +67,13 @@ export class UnlockMethodCache {
     if (method?.encryptedAccountKeyAlgorithm && !SUPPORTED_ACCOUNT_KEY_ALGORITHMS.includes(method.encryptedAccountKeyAlgorithm)) {
       throw new Error(formatErrorWithCode(`Unsupported Account Key algorithm '${method.encryptedAccountKeyAlgorithm}'`, AppErrorCode.VAULT_VERSION_INCOMPATIBLE));
     }
+  }
+
+  /**
+   * The cached passkey unlock methods.
+   */
+  public static async cachedPasskeys(): Promise<UnlockMethod[]> {
+    return (await UnlockMethodCache.cachedUnlockMethods())?.methods.filter(method => method.type === UnlockMethodType.Passkey) ?? [];
   }
 
   /**

@@ -44,15 +44,15 @@ public final class VaultSyncEngine {
     public struct UnlockKeyInput {
         /// The unlock key (base64).
         public let unlockKey: String
-        /// The Account Key encrypted for the unlock method; nil to use the cached master password's.
-        public let encryptedAccountKey: String?
+        /// The unlock method the key belongs to, by the fields `GET v2/UnlockMethod` lists it with (`type`, and `credentialId` for a passkey).
+        public let unlockMethod: [String: Any]
         /// LEGACY: the master password's derivation parameters, which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
         public let unlockKeyDerivationParams: [String: Any]?
 
         /// Create the input of one `resolveVaultKey` run.
-        public init(unlockKey: String, encryptedAccountKey: String?, unlockKeyDerivationParams: [String: Any]?) {
+        public init(unlockKey: String, unlockMethod: [String: Any], unlockKeyDerivationParams: [String: Any]?) {
             self.unlockKey = unlockKey
-            self.encryptedAccountKey = encryptedAccountKey
+            self.unlockMethod = unlockMethod
             self.unlockKeyDerivationParams = unlockKeyDerivationParams
         }
     }
@@ -117,8 +117,8 @@ public final class VaultSyncEngine {
         if let key = unlockKey?.unlockKey ?? (try? vaultStore.getEncryptionKeyBase64()) {
             request["encryptionKey"] = key
         }
-        if let encryptedAccountKey = unlockKey?.encryptedAccountKey {
-            request["encryptedAccountKey"] = encryptedAccountKey
+        if let unlockMethod = unlockKey?.unlockMethod {
+            request["unlockMethod"] = unlockMethod
         }
         if let unlockKeyDerivationParams = unlockKey?.unlockKeyDerivationParams {
             request["unlockKeyDerivationParams"] = unlockKeyDerivationParams

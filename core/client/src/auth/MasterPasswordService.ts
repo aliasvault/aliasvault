@@ -4,6 +4,7 @@ import { AppErrorCode, extractErrorCode } from '../api/errors/AppErrorCodes';
 import { StorageKeys } from '../constants/StorageKeys';
 import { getPlatform } from '../platform/ClientPlatform';
 import { reencryptAccountKey } from '../rust/RustCore';
+import { PASSWORD_UNLOCK_METHOD } from '../sync/VaultSyncEngine';
 import { VaultSyncHoldReason, withVaultSyncHold } from '../sync/VaultSyncHold';
 
 import { SrpAuthService, type SrpClientProof } from './SrpAuthService';
@@ -242,7 +243,7 @@ export class MasterPasswordService {
 
     const { salt, encryptionType, encryptionSettings } = challenge;
     try {
-      await VaultKeyService.resolveKeyChain({ unlockKey: unlockKeyBase64 }, webApi, { salt, encryptionType, encryptionSettings });
+      await VaultKeyService.resolveKeyChain({ unlockKey: unlockKeyBase64, unlockMethod: PASSWORD_UNLOCK_METHOD }, webApi, { salt, encryptionType, encryptionSettings });
     } catch (error) {
       if (error instanceof Error && extractErrorCode(error.message) === AppErrorCode.UNLOCK_KEY_REJECTED) {
         throw new IncorrectPasswordError();

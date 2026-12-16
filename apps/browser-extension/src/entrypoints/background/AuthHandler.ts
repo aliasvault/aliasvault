@@ -8,6 +8,7 @@ import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import { MissingDerivationParamsError, UnlockService } from '@aliasvault/client/auth/UnlockService';
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
+import { PASSWORD_UNLOCK_METHOD } from '@aliasvault/client/sync/VaultSyncEngine';
 
 import { handleClearTwoFactorState, handleGetTwoFactorState, handleStoreTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
 import { handleClearSession, handleFullVaultSync, handleStoreAccountKey } from '@/entrypoints/background/VaultMessageHandler';
@@ -252,7 +253,7 @@ export function handleLoginWithPassword(data: { username: string; password: stri
         return { status: 'error', error: { key: 'common.errors.unknownError', wrongPassword: false } };
       }
 
-      const key = { unlockKey: credentials.unlockKeyBase64, encryptedAccountKey: validation.encryptedAccountKey };
+      const key: LoginKey = { unlockKey: credentials.unlockKeyBase64, unlockMethod: PASSWORD_UNLOCK_METHOD };
       return await completeLogin(username, validation.token.token, validation.token.refreshToken, key, loginResponse, data.password);
     } catch (err) {
       return failureResult('Login error', err);
@@ -278,7 +279,7 @@ export function handleLoginWithTwoFactor(data: { code: string }): Promise<Backgr
       }
 
       handleClearTwoFactorState();
-      const key = { unlockKey: state.unlockKeyBase64, encryptedAccountKey: validation.encryptedAccountKey };
+      const key: LoginKey = { unlockKey: state.unlockKeyBase64, unlockMethod: PASSWORD_UNLOCK_METHOD };
       return await completeLogin(state.username, validation.token.token, validation.token.refreshToken, key, state.derivationParams);
     } catch (err) {
       return failureResult('2FA error', err);

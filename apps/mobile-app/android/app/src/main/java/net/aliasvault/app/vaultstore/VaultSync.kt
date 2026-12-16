@@ -4,6 +4,7 @@ import android.util.Log
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import net.aliasvault.app.vaultstore.models.UnlockMethodType
 import net.aliasvault.app.vaultstore.models.VaultMetadata
 import net.aliasvault.app.vaultstore.storageprovider.StorageProvider
 import net.aliasvault.app.webapi.WebApiService
@@ -111,28 +112,23 @@ class VaultSync(
     }
 
     /**
-     * Resolve the vault key right after login: the account's key chain is opened with the unlock key and the Account Key
-     * encrypted for it, and cached as-is. The session then opens from that chain like every later unlock, and the session
-     * keeps the Account Key. [unlockKeyDerivationParams] (JSON) is LEGACY: the engine uses it only against a server before
-     * 0.33.0. TODO: remove once the minimum server is 0.33.0+.
+     * Resolve the vault key right after a password login: the account's key chain is opened with the unlock key and the
+     * password's encrypted Account Key from the unlock methods the engine refreshes, and cached as-is. The session then
+     * opens from that chain like every later unlock, and the session keeps the Account Key. [unlockKeyDerivationParams]
+     * (JSON) is LEGACY: the engine uses it only against a server before 0.33.0. TODO: remove once the minimum server is 0.33.0+.
      */
     suspend fun resolveVaultKey(
         webApiService: WebApiService,
         derivedKeyBase64: String,
-        encryptedAccountKey: String?,
         unlockKeyDerivationParams: String?,
     ) {
-        val input = VaultSyncEngine.ResolveVaultKeyInput(encryptedAccountKey, unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) })
+        val unlockMethod = JSONObject().put("type", UnlockMethodType.PASSWORD)
+        val input = VaultSyncEngine.ResolveVaultKeyInput(unlockMethod, unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) })
         val result = run("resolveVaultKey", webApiService, encryptionKey = derivedKeyBase64, resolveVaultKey = input)
         if (!result.optBoolean("success", false)) {
             throw syncError(result)
         }
-        /*
-         * LEGACY: servers before 0.33.0 return none with the login; the engine cached the master password's. TODO: remove
-         * the fallback once the minimum server is 0.33.0+.
-         */
-        val sessionEncryptedAccountKey = encryptedAccountKey ?: vaultStore.cachedPasswordEncryptedAccountKey()
-        vaultStore.openSessionWithUnlockKey(derivedKeyBase64, sessionEncryptedAccountKey, persistToKeystore = true)
+        vaultStore.openSessionWithUnlockKey(derivedKeyBase64, vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeystore = true)
         vaultStore.encryptionKey
     }
 

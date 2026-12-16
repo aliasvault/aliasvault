@@ -149,7 +149,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         await UpgradeLegacySrpVerifierAsync(unlockMethodId, model);
 
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
-        return Ok(new ValidateLoginResponse(false, serverSession!.Proof, tokenModel, await GetEncryptedAccountKeyAsync(unlockMethodId)));
+        return Ok(new ValidateLoginResponse(false, serverSession!.Proof, tokenModel));
     }
 
     /// <summary>
@@ -195,7 +195,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
 
         // Generate and return the JWT token.
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
-        return Ok(new ValidateLoginResponse(false, serverSession.Proof, tokenModel, await GetEncryptedAccountKeyAsync(unlockMethodId)));
+        return Ok(new ValidateLoginResponse(false, serverSession.Proof, tokenModel));
     }
 
     /// <summary>
@@ -1449,23 +1449,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         await AuthHelper.TouchUnlockMethodLastUsedAsync(context, result.UnlockMethodId, timeProvider.GetUtcNow().UtcDateTime);
 
         return (result.User, result.ServerSession, result.UnlockMethodId, null);
-    }
-
-    /// <summary>
-    /// The Account Key encrypted for the unlock method a login proved.
-    /// </summary>
-    /// <param name="unlockMethodId">The unlock method the login proved.</param>
-    /// <returns>The encrypted Account Key, or null.</returns>
-    private async Task<string?> GetEncryptedAccountKeyAsync(Guid? unlockMethodId)
-    {
-        // A legacy account can have no unlockMethod yet (password unlock metadata is part of legacy VaultManifest record).
-        if (unlockMethodId is null)
-        {
-            return null;
-        }
-
-        await using var context = await dbContextFactory.CreateDbContextAsync();
-        return await context.UserUnlockMethods.Where(x => x.Id == unlockMethodId.Value).Select(x => x.EncryptedAccountKey).FirstOrDefaultAsync();
     }
 
     /// <summary>

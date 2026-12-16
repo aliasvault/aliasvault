@@ -326,19 +326,18 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Resolve and store the vault key right after login from the unlock key and the Account Key encrypted for it (see
+     * Resolve and store the vault key right after a password login from the password-derived key (see
      * VaultStore.resolveVaultKey). Resolves with no value; rejects with the native error code when the chain does not open
      * or the session is gone.
      * @param base64DerivedKey The password-derived key as base64
-     * @param encryptedAccountKey The password's encrypted Account Key from the login, or null
      * @param unlockKeyDerivationParams The login's derivation parameters (JSON), which the engine uses only against a server before 0.33.0, or null
      * @param promise The promise to resolve
      */
     @ReactMethod
-    override fun resolveVaultKey(base64DerivedKey: String, encryptedAccountKey: String?, unlockKeyDerivationParams: String?, promise: Promise) {
+    override fun resolveVaultKey(base64DerivedKey: String, unlockKeyDerivationParams: String?, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                vaultStore.resolveVaultKey(webApiService, base64DerivedKey, encryptedAccountKey, unlockKeyDerivationParams)
+                vaultStore.resolveVaultKey(webApiService, base64DerivedKey, unlockKeyDerivationParams)
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (e: AppError) {
                 withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }

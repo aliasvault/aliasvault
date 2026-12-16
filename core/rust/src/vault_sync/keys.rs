@@ -11,7 +11,7 @@ use super::legacy_sqlite_blob;
 use super::legacy_server;
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{KeyChainResponse, ManifestDto, SharedManifestDto, SyncRequest, ALGORITHM_RSA_OAEP_SHA256};
+use super::types::{KeyChainResponse, ManifestDto, SharedManifestDto, SyncRequest, UnlockMethodRef, ALGORITHM_RSA_OAEP_SHA256};
 use super::unlock_methods;
 use crate::common::error::{VaultError, VaultResult};
 use crate::common::secret::from_zeroizing;
@@ -73,9 +73,6 @@ pub(super) struct OpenedChain {
 
 /// Open a key chain the server served.
 pub(super) async fn open_server_chain(ctx: &mut Ctx, key_chain: &KeyChainResponse, key: ChainKey<'_>) -> SyncResult<OpenedChain> {
-    if let ChainKey::Unlock { encrypted_account_key, .. } = key {
-        unlock_methods::ensure_known_algorithm(&ctx.host, encrypted_account_key).await?;
-    }
     let opened = open_chain(ctx, key, key_chain.encrypted_vek.as_deref().unwrap_or_default(), key_chain.encrypted_account_private_key.as_deref()).await?;
     if let (Some(public_key), Some(private_key)) = (&key_chain.account_public_key, &ctx.account_private_key) {
         ensure_own_key_pair(public_key, private_key.expose_secret())?;
@@ -134,9 +131,8 @@ pub(crate) async fn own_account_public_key(ctx: &Ctx) -> SyncResult<Option<Strin
 
 /// The key a login hands to `resolveVaultKey`.
 enum LoginKey {
-    /// An unlock key (in `encryptionKey`) with its unlock method's encrypted Account Key. Without one it is the master
-    /// password's: an online unlock sends none, and (LEGACY) neither does a login against a server before 0.33.0.
-    Unlock { unlock_key: SecretString, encrypted_account_key: Option<String> },
+    /// An unlock key (in `encryptionKey`) with the unlock method it belongs to (in `unlockMethod`).
+    Unlock { unlock_key: SecretString, method: UnlockMethodRef },
     /// The Account Key itself (in `accountKey`), which a login approved on the mobile app hands over.
     Account(SecretString),
 }
@@ -145,7 +141,10 @@ impl LoginKey {
     /// The key of the request: the unlock key when it has one, else the Account Key.
     fn of(request: &SyncRequest) -> SyncResult<Self> {
         match (&request.encryption_key, &request.account_key) {
-            (Some(unlock_key), _) => Ok(LoginKey::Unlock { unlock_key: unlock_key.clone(), encrypted_account_key: request.encrypted_account_key.clone() }),
+            (Some(unlock_key), _) => {
+                let method = request.unlock_method.clone().ok_or_else(|| SyncError::Other("resolveVaultKey needs the unlockMethod its encryptionKey belongs to".to_string()))?;
+                Ok(LoginKey::Unlock { unlock_key: unlock_key.clone(), method })
+            }
             (None, Some(account_key)) => Ok(LoginKey::Account(account_key.clone())),
             (None, None) => Err(SyncError::VaultLocked),
         }
@@ -159,14 +158,13 @@ impl LoginKey {
         }
     }
 
-    /// The encrypted Account Key an unlock key opens: the one the login handed over, else the master password's from the
-    /// cached unlock methods; `None` for an Account Key.
+    /// The encrypted Account Key an unlock key opens: its unlock method's, from the cached unlock methods; `None` for an
+    /// Account Key, or when the cache holds no such method.
     async fn encrypted_account_key(&self, host: &Host) -> SyncResult<Option<String>> {
-        match self {
-            LoginKey::Unlock { encrypted_account_key: Some(encrypted_account_key), .. } => Ok(Some(encrypted_account_key.clone())),
-            LoginKey::Unlock { encrypted_account_key: None, .. } => Ok(unlock_methods::password(host).await?.and_then(|password| password.encrypted_account_key)),
-            LoginKey::Account(_) => Ok(None),
-        }
+        let LoginKey::Unlock { method, .. } = self else { return Ok(None) };
+        let Some(method) = unlock_methods::find(host, method).await? else { return Ok(None) };
+        unlock_methods::ensure_known_algorithm(&method)?;
+        Ok(method.encrypted_account_key)
     }
 
     /// The key that opens the chain, given the encrypted Account Key from `encrypted_account_key`; `None` for an unlock key without one.
@@ -192,10 +190,10 @@ pub(super) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<ResolvedKeys>
     let login_key = LoginKey::of(&ctx.request)?;
     match fetch_key_chain(&ctx.host).await {
         Ok(Some(key_chain)) => {
-            // Refreshed before the chain opens: the master password's encrypted Account Key and each method's algorithm come from it.
+            // Refreshed before the chain opens: the encrypted Account Key of the login's unlock method comes from it.
             unlock_methods::refresh(ctx).await?;
             let encrypted_account_key = login_key.encrypted_account_key(&ctx.host).await?;
-            // An unlock key without one: the server holds a key chain but lists no encrypted Account Key for the master password.
+            // An unlock key without one: the server holds a key chain but lists no encrypted Account Key for the login's unlock method.
             let chain_key = login_key.chain_key(encrypted_account_key.as_deref()).ok_or(SyncError::KeyOutOfSync)?;
             let opened = open_server_chain(ctx, &key_chain, chain_key).await?;
             cache_key_chain(&ctx.host, &key_chain).await?;

@@ -205,6 +205,13 @@ impl TestHost {
         self.drive(&SyncSession::new(&request.to_string()).unwrap())
     }
 
+    /// Run `resolveVaultKey` with an unlock key and the unlock method it belongs to.
+    pub fn resolve_vault_key(&mut self, unlock_key: &str, unlock_method: Value) -> Value {
+        let mut request = request_json("resolveVaultKey", unlock_key, self.is_dirty, self.mutation_sequence);
+        request["unlockMethod"] = unlock_method;
+        self.drive(&SyncSession::new(&request.to_string()).unwrap())
+    }
+
     /// Drive a session to completion and return the `done` result.
     pub fn drive(&mut self, session: &SyncSession) -> Value {
         loop {
@@ -344,6 +351,16 @@ impl TestHost {
 }
 
 /// The JSON of a sync request.
+/// The `unlockMethod` of the master password.
+pub fn password_method() -> Value {
+    json!({ "type": "password" })
+}
+
+/// The `unlockMethod` of the passkey with `credential_id`.
+pub fn passkey_method(credential_id: &str) -> Value {
+    json!({ "type": "passkey", "credentialId": credential_id })
+}
+
 pub fn request_json(operation: &str, key: &str, dirty: bool, mutation_sequence: u64) -> Value {
     json!({
         "operation": operation,

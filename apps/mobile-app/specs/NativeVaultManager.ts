@@ -69,7 +69,7 @@ export interface Spec extends TurboModule {
   clearEncryptionKeyFromMemory(): Promise<void>;
   getPasswordUnlockMethod(): Promise<string | null>;
   getAccountKeyChain(): Promise<string | null>;
-  resolveVaultKey(base64DerivedKey: string, encryptedAccountKey: string | null, unlockKeyDerivationParams: string | null): Promise<void>;
+  resolveVaultKey(base64DerivedKey: string, unlockKeyDerivationParams: string | null): Promise<void>;
   getPersonalManifestId(): Promise<string | null>;
   decryptManifestInvitationName(encryptedName: string, manifestId: string): Promise<string | null>;
   getSigningKeyFingerprint(): Promise<string | null>;

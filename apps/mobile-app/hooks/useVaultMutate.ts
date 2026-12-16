@@ -158,7 +158,7 @@ export function useVaultMutate() : {
     }, false);
 
     // Like a login: cache the server's new chain and unlock methods (the sync compares their salt) and reopen the session.
-    await NativeVaultManager.resolveVaultKey(next.unlockKeyBase64, newEncryptedAccountKey, derivationParamsJson(next));
+    await NativeVaultManager.resolveVaultKey(next.unlockKeyBase64, derivationParamsJson(next));
   }, [dbContext, authContext, webApi]);
 
   /**

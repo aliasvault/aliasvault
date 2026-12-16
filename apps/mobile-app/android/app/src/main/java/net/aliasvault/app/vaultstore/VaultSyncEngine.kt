@@ -65,11 +65,12 @@ class VaultSyncEngine(
     /**
      * What a login hands `resolveVaultKey` next to the unlock key.
      *
-     * @property encryptedAccountKey The Account Key encrypted for the unlock method the unlock key belongs to, or null
+     * @property unlockMethod The unlock method the unlock key belongs to, by the fields `GET v2/UnlockMethod` lists it with
+     * (`type`, and `credentialId` for a passkey)
      * @property unlockKeyDerivationParams LEGACY: the login's derivation parameters (`{salt, encryptionType, encryptionSettings}`),
      * which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
      */
-    class ResolveVaultKeyInput(val encryptedAccountKey: String?, val unlockKeyDerivationParams: JSONObject?)
+    class ResolveVaultKeyInput(val unlockMethod: JSONObject, val unlockKeyDerivationParams: JSONObject?)
 
     /** Whether the live vault was written to since the last store went through. */
     private var localMutated = false
@@ -140,7 +141,7 @@ class VaultSyncEngine(
             put("isOfflineMode", vaultStore.getOfflineMode())
         }
         (encryptionKey ?: vaultStore.getEncryptionKeyBase64())?.let { request.put("encryptionKey", it) }
-        resolveVaultKey?.encryptedAccountKey?.let { request.put("encryptedAccountKey", it) }
+        resolveVaultKey?.unlockMethod?.let { request.put("unlockMethod", it) }
         resolveVaultKey?.unlockKeyDerivationParams?.let { request.put("unlockKeyDerivationParams", it) }
         (state("accountPublicKey") as? String)?.let { request.put("accountPublicKey", it) }
         vaultStore.accountPrivateKey?.let { request.put("accountPrivateKey", it) }

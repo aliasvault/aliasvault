@@ -797,16 +797,15 @@ class VaultStore(
     }
 
     /**
-     * Resolve and store the vault key right after login from the unlock key and the Account Key encrypted for it (see
+     * Resolve and store the vault key right after a password login from the password-derived key (see
      * VaultSync.resolveVaultKey).
      */
     suspend fun resolveVaultKey(
         webApiService: net.aliasvault.app.webapi.WebApiService,
         derivedKeyBase64: String,
-        encryptedAccountKey: String?,
         unlockKeyDerivationParams: String?,
     ) {
-        sync.resolveVaultKey(webApiService, derivedKeyBase64, encryptedAccountKey, unlockKeyDerivationParams)
+        sync.resolveVaultKey(webApiService, derivedKeyBase64, unlockKeyDerivationParams)
     }
 
     /**
