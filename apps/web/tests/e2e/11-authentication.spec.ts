@@ -247,6 +247,16 @@ test.describe('11. Authentication', () => {
       await app.expectVaultOpen(testUser.username);
     });
 
+    await test.step('the password change page reminds of the passkey, and warns that rotating the keys removes it', async () => {
+      await app.openSettingsPage('Change Master Password');
+      await expect(page.locator('#change-password-passkeys')).toBeVisible();
+      await expect(page.locator('#key-rotation-risk-passkeys')).toHaveCount(0);
+      await page.getByRole('button', { name: 'Advanced settings' }).click();
+      await page.getByLabel('Also rotate all encryption keys').check();
+      await expect(page.locator('#change-password-passkeys')).toHaveCount(0);
+      await expect(page.locator('#key-rotation-risk-passkeys')).toBeVisible();
+    });
+
     await test.step('removing a passkey needs the master password', async () => {
       await app.openSettingsPage('Vault Unlock Method');
       await page.locator('#passkey-unlock-list').getByRole('button', { name: 'Remove' }).click();

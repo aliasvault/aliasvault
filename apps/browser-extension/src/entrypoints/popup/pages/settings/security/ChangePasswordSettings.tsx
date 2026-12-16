@@ -2,6 +2,7 @@ import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { IncorrectPasswordError, MasterPasswordService, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/PasswordStrength';
+import { UnlockMethodType } from '@aliasvault/models/webapi';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,7 +17,9 @@ import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useVaultSync } from '@/entrypoints/popup/hooks/useVaultSync';
 
-import { logFailure } from '@/utils/Diagnostics';
+import { logExpected, logFailure } from '@/utils/Diagnostics';
+
+import type { UnlockMethodsResponse } from '@aliasvault/models/webapi';
 
 type PasswordInputProps = {
   id: string;
@@ -81,10 +84,18 @@ const ChangePasswordSettings: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [hasPasskeys, setHasPasskeys] = useState(false);
 
   useEffect(() => {
     setIsInitialLoading(false);
   }, [setIsInitialLoading]);
+
+  useEffect(() => {
+    // Passkeys keep logging in after a password change, so the page reminds the user of them.
+    webApi.get<UnlockMethodsResponse>('UnlockMethod')
+      .then(response => setHasPasskeys(response.methods.some(method => method.type === UnlockMethodType.Passkey)))
+      .catch(err => logExpected('Reading the unlock methods failed', err));
+  }, [webApi]);
 
   /**
    * Map a password change failure onto the message to show.
@@ -148,6 +159,7 @@ const ChangePasswordSettings: React.FC = () => {
       {error && <AlertMessage type="error" message={error} />}
       {success && <AlertMessage type="success" message={success} />}
       {dbContext.isOffline && <AlertMessage type="warning" message={t('common.errors.serverNotAvailable')} />}
+      {hasPasskeys && <AlertMessage type="warning" message={t('settings.securitySettings.changePassword.passkeysKeepWorking')} />}
 
       <SettingsGroup>
         <SettingsField>

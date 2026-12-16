@@ -1,8 +1,10 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { IncorrectPasswordError, MasterPasswordService, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
+import { UnlockMethodCache } from '@aliasvault/client/auth/UnlockMethodCache';
 import { syncErrorMessage } from '@aliasvault/client/sync/SyncErrorMessage';
 import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/PasswordStrength';
-import React, { useRef, useState } from 'react';
+import { UnlockMethodType } from '@aliasvault/models/webapi';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,6 +21,7 @@ import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVaultSync } from '@/hooks/useVaultSync';
+import { PasskeyUnlockService } from '@/utils/PasskeyUnlockService';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { KeyRotationOperationResult } from '@aliasvault/client/sync/VaultSync';
@@ -58,7 +61,15 @@ const ChangePassword: React.FC = () => {
   const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
   const [validationError, setValidationError] = useState('');
   const [acknowledged, setAcknowledged] = useState(false);
+  const [hasPasskeys, setHasPasskeys] = useState(false);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    // Passkeys keep logging in after a password change, so the page reminds the user of them; the cached list when the server cannot be reached.
+    void PasskeyUnlockService.list(webApi)
+      .catch(() => UnlockMethodCache.cachedUnlockMethods())
+      .then(methods => setHasPasskeys(methods?.methods.some(method => method.type === UnlockMethodType.Passkey) ?? false));
+  }, [webApi]);
 
   /**
    * Check length and match of the new password.
@@ -187,6 +198,7 @@ const ChangePassword: React.FC = () => {
 
       <Card>
         <form onSubmit={changePassword} className="space-y-4">
+          {hasPasskeys && !rotateKeys && <WarningBox id="change-password-passkeys" icon="exclamation">{t('settings.securitySettings.changePassword.passkeysKeepWorking')}</WarningBox>}
           <div>
             <FormLabel htmlFor="currentPassword">{t('settings.securitySettings.changePassword.currentPassword')}</FormLabel>
             <PasswordInputField id="currentPassword" value={currentPassword} onValueChange={setCurrentPassword} placeholder={t('settings.securitySettings.changePassword.currentPassword')} />
@@ -223,6 +235,7 @@ const ChangePassword: React.FC = () => {
                 <p><span className="font-semibold">{t('common.highRiskAction')}</span> {t('common.beforeYouContinue')}</p>
                 <ul className="list-disc pl-5 mt-2 space-y-1">
                   <li>{t('settings.securitySettings.keyRotation.riskSignOut')}</li>
+                  {hasPasskeys && <li id="key-rotation-risk-passkeys">{t('settings.securitySettings.keyRotation.riskPasskeys')}</li>}
                   <li>{t('settings.securitySettings.keyRotation.riskBackup')}</li>
                   <li>{t('settings.securitySettings.keyRotation.riskAfterwards')}</li>
                 </ul>

@@ -1,10 +1,11 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { IncorrectPasswordError, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
 import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/PasswordStrength';
+import { UnlockMethodType, type UnlockMethodsResponse } from '@aliasvault/models/webapi';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
 
@@ -24,6 +25,7 @@ import { UsernameDisplay } from '@/components/ui/UsernameDisplay';
 import { useAuth } from '@/context/AuthContext';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
+import { useWebApi } from '@/context/WebApiContext';
 
 /**
  * Change password screen.
@@ -37,12 +39,21 @@ export default function ChangePasswordScreen(): React.ReactNode {
   const { t } = useTranslation();
   const { showAlert } = useDialog();
   const headerHeight = useHeaderHeight();
+  const webApi = useWebApi();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
+  const [hasPasskeys, setHasPasskeys] = useState(false);
+
+  useEffect(() => {
+    // Passkeys keep logging in after a password change, so the screen reminds the user of them.
+    webApi.get<UnlockMethodsResponse>('UnlockMethod')
+      .then(response => setHasPasskeys(response.methods.some(method => method.type === UnlockMethodType.Passkey)))
+      .catch(error => console.warn('Reading the unlock methods failed:', error));
+  }, [webApi]);
 
   const styles = StyleSheet.create({
     button: {
@@ -70,7 +81,7 @@ export default function ChangePasswordScreen(): React.ReactNode {
       fontSize: 16,
       marginBottom: 8,
     },
-    offlineWarning: {
+    warningNotice: {
       alignItems: 'center',
       backgroundColor: colors.warningBackground,
       borderRadius: 12,
@@ -79,7 +90,7 @@ export default function ChangePasswordScreen(): React.ReactNode {
       marginTop: 16,
       padding: 12,
     },
-    offlineWarningText: {
+    warningNoticeText: {
       flex: 1,
       fontSize: 14,
       lineHeight: 20,
@@ -181,9 +192,15 @@ export default function ChangePasswordScreen(): React.ReactNode {
             </ThemedText>
             <UsernameDisplay />
             {dbContext.isOffline && (
-              <View style={styles.offlineWarning}>
+              <View style={styles.warningNotice}>
                 <Ionicons name="warning" size={20} color={colors.warning} />
-                <ThemedText style={styles.offlineWarningText}>{t('common.errors.serverNotAvailable')}</ThemedText>
+                <ThemedText style={styles.warningNoticeText}>{t('common.errors.serverNotAvailable')}</ThemedText>
+              </View>
+            )}
+            {hasPasskeys && (
+              <View testID="change-password-passkeys" style={styles.warningNotice}>
+                <Ionicons name="warning" size={20} color={colors.warning} />
+                <ThemedText style={styles.warningNoticeText}>{t('settings.securitySettings.changePassword.passkeysKeepWorking')}</ThemedText>
               </View>
             )}
             <View style={styles.form}>
