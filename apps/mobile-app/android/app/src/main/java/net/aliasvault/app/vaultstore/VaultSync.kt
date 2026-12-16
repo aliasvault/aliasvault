@@ -123,8 +123,9 @@ class VaultSync(
         unlockKeyDerivationParams: String?,
     ) {
         val unlockMethod = JSONObject().put("type", UnlockMethodType.PASSWORD)
-        val input = VaultSyncEngine.ResolveVaultKeyInput(unlockMethod, unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) })
-        val result = run("resolveVaultKey", webApiService, encryptionKey = derivedKeyBase64, resolveVaultKey = input)
+        val params = unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) }
+        val unlockKey = VaultSyncEngine.UnlockKeyInput(derivedKeyBase64, unlockMethod, params)
+        val result = run("resolveVaultKey", webApiService, unlockKey = unlockKey)
         if (!result.optBoolean("success", false)) {
             throw syncError(result)
         }
@@ -234,15 +235,14 @@ class VaultSync(
     private suspend fun run(
         operation: String,
         webApiService: WebApiService,
-        encryptionKey: String? = null,
-        resolveVaultKey: VaultSyncEngine.ResolveVaultKeyInput? = null,
+        unlockKey: VaultSyncEngine.UnlockKeyInput? = null,
         sharing: JSONObject? = null,
     ): JSONObject {
         waitForSyncHoldRelease(operation)
         return runMutex.withLock {
             val result = try {
                 val engine = VaultSyncEngine(vaultStore, storageProvider, webApiService)
-                engine.run(operation, encryptionKey = encryptionKey, resolveVaultKey = resolveVaultKey, sharing = sharing)
+                engine.run(operation, unlockKey = unlockKey, sharing = sharing)
             } catch (e: Exception) {
                 throw driverError(e)
             }

@@ -15,7 +15,6 @@ use secrecy::ExposeSecret;
 /// Run `resolveVaultKey` with the Account Key itself, as a login approved on the mobile app hands it over.
 fn resolve_vault_key_with_account_key(host: &mut TestHost, account_key: &str) -> Value {
     let mut request = request_json("resolveVaultKey", "", false, 0);
-    request["encryptionKey"] = Value::Null;
     request["accountKey"] = json!(account_key);
     host.drive(&SyncSession::new(&request.to_string()).unwrap())
 }
@@ -145,8 +144,17 @@ fn resolve_vault_key_refuses_an_unlock_key_without_its_unlock_method() {
     let mut host = TestHost::new(&unlock_key);
     host.serve(&server);
 
-    let result = host.run("resolveVaultKey");
+    let mut request = request_json("resolveVaultKey", "", false, 0);
+    request["unlockKey"] = json!(*unlock_key);
+    let result = host.drive(&SyncSession::new(&request.to_string()).unwrap());
 
+    assert_eq!(result["success"], false, "{}", result);
+    assert!(result.get("encryptionKey").is_none());
+
+    // `encryptionKey` carries the vault key, so an unlock key there is never taken as the login's.
+    let mut request = request_json("resolveVaultKey", &unlock_key, false, 0);
+    request["unlockMethod"] = password_method();
+    let result = host.drive(&SyncSession::new(&request.to_string()).unwrap());
     assert_eq!(result["success"], false, "{}", result);
     assert!(result.get("encryptionKey").is_none());
 }

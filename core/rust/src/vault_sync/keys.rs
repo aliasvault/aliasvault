@@ -131,7 +131,7 @@ pub(crate) async fn own_account_public_key(ctx: &Ctx) -> SyncResult<Option<Strin
 
 /// The key a login hands to `resolveVaultKey`.
 enum LoginKey {
-    /// An unlock key (in `encryptionKey`) with the unlock method it belongs to (in `unlockMethod`).
+    /// An unlock key (in `unlockKey`) with the unlock method it belongs to (in `unlockMethod`).
     Unlock { unlock_key: SecretString, method: UnlockMethodRef },
     /// The Account Key itself (in `accountKey`), which a login approved on the mobile app hands over.
     Account(SecretString),
@@ -140,9 +140,9 @@ enum LoginKey {
 impl LoginKey {
     /// The key of the request: the unlock key when it has one, else the Account Key.
     fn of(request: &SyncRequest) -> SyncResult<Self> {
-        match (&request.encryption_key, &request.account_key) {
+        match (&request.unlock_key, &request.account_key) {
             (Some(unlock_key), _) => {
-                let method = request.unlock_method.clone().ok_or_else(|| SyncError::Other("resolveVaultKey needs the unlockMethod its encryptionKey belongs to".to_string()))?;
+                let method = request.unlock_method.clone().ok_or_else(|| SyncError::Other("resolveVaultKey needs the unlockMethod its unlockKey belongs to".to_string()))?;
                 Ok(LoginKey::Unlock { unlock_key: unlock_key.clone(), method })
             }
             (None, Some(account_key)) => Ok(LoginKey::Account(account_key.clone())),

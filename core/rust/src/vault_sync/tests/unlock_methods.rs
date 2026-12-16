@@ -102,7 +102,8 @@ fn a_server_before_0_33_0_gets_the_password_from_the_chain_response() {
     let mut host = TestHost::new(&unlock_key);
     host.serve(&server);
 
-    let mut request = request_json("resolveVaultKey", &unlock_key, false, 0);
+    let mut request = request_json("resolveVaultKey", "", false, 0);
+    request["unlockKey"] = json!(*unlock_key);
     request["unlockMethod"] = password_method();
     request["unlockKeyDerivationParams"] = json!({ "salt": "login-salt", "encryptionType": "Argon2Id", "encryptionSettings": "{}" });
     let result = host.drive(&SyncSession::new(&request.to_string()).unwrap());

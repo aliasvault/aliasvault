@@ -114,14 +114,14 @@ public final class VaultSyncEngine {
             "minServerVersion": AppInfo.minServerVersion,
             "isOfflineMode": vaultStore.getOfflineMode()
         ]
-        if let key = unlockKey?.unlockKey ?? (try? vaultStore.getEncryptionKeyBase64()) {
+        if let unlockKey = unlockKey {
+            request["unlockKey"] = unlockKey.unlockKey
+            request["unlockMethod"] = unlockKey.unlockMethod
+            if let unlockKeyDerivationParams = unlockKey.unlockKeyDerivationParams {
+                request["unlockKeyDerivationParams"] = unlockKeyDerivationParams
+            }
+        } else if let key = try? vaultStore.getEncryptionKeyBase64() {
             request["encryptionKey"] = key
-        }
-        if let unlockMethod = unlockKey?.unlockMethod {
-            request["unlockMethod"] = unlockMethod
-        }
-        if let unlockKeyDerivationParams = unlockKey?.unlockKeyDerivationParams {
-            request["unlockKeyDerivationParams"] = unlockKeyDerivationParams
         }
         if let publicKey = state(forKey: "accountPublicKey") as? String {
             request["accountPublicKey"] = publicKey

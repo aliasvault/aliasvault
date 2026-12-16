@@ -207,7 +207,8 @@ impl TestHost {
 
     /// Run `resolveVaultKey` with an unlock key and the unlock method it belongs to.
     pub fn resolve_vault_key(&mut self, unlock_key: &str, unlock_method: Value) -> Value {
-        let mut request = request_json("resolveVaultKey", unlock_key, self.is_dirty, self.mutation_sequence);
+        let mut request = request_json("resolveVaultKey", "", self.is_dirty, self.mutation_sequence);
+        request["unlockKey"] = json!(unlock_key);
         request["unlockMethod"] = unlock_method;
         self.drive(&SyncSession::new(&request.to_string()).unwrap())
     }

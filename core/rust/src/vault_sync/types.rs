@@ -112,7 +112,10 @@ pub struct SyncRequest {
     pub username: String,
     #[serde(default)]
     pub encryption_key: Option<SecretString>,
-    /// The unlock method `encryptionKey` belongs to, for `resolveVaultKey`.
+    /// The login's unlock key, for `resolveVaultKey`.
+    #[serde(default)]
+    pub unlock_key: Option<SecretString>,
+    /// The unlock method `unlockKey` belongs to, for `resolveVaultKey`.
     #[serde(default)]
     pub unlock_method: Option<UnlockMethodRef>,
     /// The master password's new encrypted Account Key, for `storePasswordUnlockMethod`.
@@ -122,7 +125,7 @@ pub struct SyncRequest {
     pub account_public_key: Option<String>,
     #[serde(default)]
     pub account_private_key: Option<SecretString>,
-    /// The session's Account Key; for `resolveVaultKey` without `encryptionKey`, the one a login approved on the mobile app hands over.
+    /// The session's Account Key; for `resolveVaultKey` without `unlockKey`, the one a login approved on the mobile app hands over.
     #[serde(default)]
     pub account_key: Option<SecretString>,
     #[serde(default)]

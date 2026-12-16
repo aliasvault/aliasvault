@@ -79,7 +79,9 @@ export type VaultSyncEngineRequest = {
   isOfflineMode: boolean;
   sharing?: VaultSyncSharingParams;
   keyRotation?: VaultSyncKeyRotationParams;
-  /** The unlock method `encryptionKey` belongs to, for `resolveVaultKey`. */
+  /** The login's unlock key, for `resolveVaultKey`. */
+  unlockKey?: string;
+  /** The unlock method `unlockKey` belongs to, for `resolveVaultKey`. */
   unlockMethod?: UnlockMethodRef;
   /** The master password's new encrypted Account Key, for `storePasswordUnlockMethod`. */
   encryptedAccountKey?: string;

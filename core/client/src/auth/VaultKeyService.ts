@@ -56,7 +56,7 @@ export class VaultKeyService {
    * or {@link AppErrorCode.KEY_OUT_OF_SYNC} when the Account Key does not (a stale key).
    */
   public static async resolveKeyChain(key: LoginKey, webApi: WebApiService, unlockKeyDerivationParams?: UnlockKeyDerivationParams): Promise<string> {
-    const keyFields = 'accountKey' in key ? { accountKey: key.accountKey } : { encryptionKey: key.unlockKey, unlockMethod: key.unlockMethod };
+    const keyFields = 'accountKey' in key ? { accountKey: key.accountKey } : { unlockKey: key.unlockKey, unlockMethod: key.unlockMethod };
     const result = await runWithoutVault<VaultSyncResolveVaultKeyResult>({ operation: 'resolveVaultKey', ...keyFields, unlockKeyDerivationParams }, webApi);
     if (!result.success) {
       throw new Error(formatErrorWithCode(result.error ?? 'Opening the key chain failed', VaultKeyService.resolveFailureCode(result)));
