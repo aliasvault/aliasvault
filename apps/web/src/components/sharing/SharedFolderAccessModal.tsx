@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import AlertMessageSuccess from '@/components/alerts/AlertMessageSuccess';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import AccountFingerprint from '@/components/settings/AccountFingerprint';
 import InviteMemberWizard, { type AccountLookupResult } from '@/components/settings/InviteMemberWizard';
 import Button from '@/components/shared/Button';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import InlineSpinner from '@/components/shared/InlineSpinner';
 import SmallButton from '@/components/shared/SmallButton';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
@@ -290,7 +290,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
         onClose={onClose}
       >
         {/* While something runs (sharing, inviting, taking access away, making the folder personal) the content makes way for a spinner. */}
-        {busy && <InlineSpinner text={t('common.loading')} />}
+        {busy && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
         <div className={`space-y-4 ${busy ? 'hidden' : ''}`}>
           {error && <AlertMessageError message={error} hasTopMargin={false} />}
           {notice && <AlertMessageSuccess message={notice} />}

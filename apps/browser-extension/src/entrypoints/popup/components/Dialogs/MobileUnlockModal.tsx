@@ -1,9 +1,11 @@
 import { isMobileLoginErrorCode, MOBILE_LOGIN_REQUEST_LIFETIME_SECONDS, MobileLoginErrorCode, MobileLoginService } from '@aliasvault/client/auth/MobileLoginService';
+import { yieldToPaint } from '@aliasvault/client/utilities/YieldToPaint';
 import QRCode from 'qrcode';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import RingLoadingIndicator from '@/entrypoints/popup/components/RingLoadingIndicator';
 
 import type { WebApiService } from '@aliasvault/client/api/WebApiService';
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
@@ -78,6 +80,8 @@ const MobileUnlockModal: React.FC<IMobileUnlockModalProps> = ({
       return;
     }
 
+    let cancelled = false;
+
     /**
      * Initialize mobile login on modal open.
      */
@@ -87,6 +91,12 @@ const MobileUnlockModal: React.FC<IMobileUnlockModalProps> = ({
         setQrCodeUrl(null);
         setVerificationCode(null);
         setTimeRemaining(MOBILE_LOGIN_REQUEST_LIFETIME_SECONDS);
+
+        // The key pair is generated on the main thread, so let the modal and its spinner paint first.
+        await yieldToPaint();
+        if (cancelled) {
+          return;
+        }
 
         // Initialize mobile login utility
         if (!mobileLoginRef.current) {
@@ -133,6 +143,7 @@ const MobileUnlockModal: React.FC<IMobileUnlockModalProps> = ({
 
     // Cleanup on unmount or when modal closes
     return (): void => {
+      cancelled = true;
       if (mobileLoginRef.current) {
         mobileLoginRef.current.cleanup();
       }
@@ -212,9 +223,7 @@ const MobileUnlockModal: React.FC<IMobileUnlockModalProps> = ({
       )}
 
       {!qrCodeUrl && !error && (
-        <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-        </div>
+        <RingLoadingIndicator className="py-8" />
       )}
     </ModalWrapper>
   );

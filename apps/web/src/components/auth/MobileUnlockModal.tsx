@@ -1,9 +1,11 @@
 import { isMobileLoginErrorCode, MOBILE_LOGIN_REQUEST_LIFETIME_SECONDS, MobileLoginErrorCode, MobileLoginService } from '@aliasvault/client/auth/MobileLoginService';
+import { yieldToPaint } from '@aliasvault/client/utilities/YieldToPaint';
 import QRCode from 'qrcode';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import FormModal from '@/components/shared/FormModal';
 import { useWebApi } from '@/context/WebApiContext';
 
@@ -50,6 +52,11 @@ const MobileUnlockModal: React.FC<MobileUnlockModalProps> = ({ isOpen, mode, onC
      */
     const start = async (): Promise<void> => {
       try {
+        // The key pair is generated on the main thread, so let the modal and its spinner paint first.
+        await yieldToPaint();
+        if (cancelled) {
+          return;
+        }
         const { qrPayload, verificationCode: code } = await service.initiate();
         const dataUrl = await QRCode.toDataURL(qrPayload, { width: 400, margin: 2 });
         if (cancelled) {
@@ -160,9 +167,7 @@ const MobileUnlockModal: React.FC<MobileUnlockModalProps> = ({ isOpen, mode, onC
       )}
 
       {!qrCodeUrl && !error && (
-        <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
-        </div>
+        <RingLoadingIndicator className="py-8" />
       )}
     </FormModal>
   );
