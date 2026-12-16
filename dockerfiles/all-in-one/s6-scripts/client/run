@@ -28,7 +28,6 @@ done
 # Client service entrypoint
 DEFAULT_SUPPORT_EMAIL=""
 SUPPORT_EMAIL=${SUPPORT_EMAIL:-$DEFAULT_SUPPORT_EMAIL}
-PUBLIC_REGISTRATION_ENABLED=${PUBLIC_REGISTRATION_ENABLED:-true}
 
 mkdir -p /etc/nginx/ssl
 
@@ -52,7 +51,6 @@ fi
 cat > /app/client/wwwroot/appsettings.json << EOF
 {
     "SupportEmail": "$SUPPORT_EMAIL",
-    "PublicRegistrationEnabled": "$PUBLIC_REGISTRATION_ENABLED",
     "DeploymentMode": "${DEPLOYMENT_MODE:-aio-build}",
     "TermsUrl": "${TERMS_URL:-}"
 }

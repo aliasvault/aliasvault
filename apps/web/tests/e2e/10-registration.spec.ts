@@ -48,6 +48,14 @@ test.describe('10. Registration', () => {
     await expect(page.getByText('Username contains invalid characters. Only these characters are allowed: a-z 0-9 . _ - + @')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
   });
+
+  test('10.6 should offer registration when the server status cannot be read', async ({ app }) => {
+    const { page } = app;
+    await page.route('**/v2/Status/public', (route) => route.abort());
+    await app.openStart();
+    await expect(page.getByRole('link', { name: 'Create new vault' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Log in with existing account' })).toBeVisible();
+  });
 });
 
 test.describe('10. Registration with public registration disabled', () => {

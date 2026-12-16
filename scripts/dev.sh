@@ -145,7 +145,6 @@ write_web_dev_settings() {
 {
     "ApiUrl": "http://localhost:$API_HTTP",
     "SupportEmail": "support@example.tld",
-    "PublicRegistrationEnabled": "$AV_PUBLIC_REGISTRATION_ENABLED",
     "DeploymentMode": "dev"
 }
 JSON

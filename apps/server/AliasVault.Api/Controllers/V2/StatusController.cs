@@ -17,6 +17,7 @@ using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi;
 using AliasVault.Shared.Models.WebApi.V2.Vault;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -88,6 +89,20 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
             Capabilities = await capabilityService.GetCapabilitiesAsync(user.Id, ClientHeader),
             EmailDomains = EmailDomainHelper.GetEmailDomains(config),
             PendingSharingInvitations = openInvitationIds.Count,
+        });
+    }
+
+    /// <summary>
+    /// Status endpoint for logged out clients: the server settings the login page needs.
+    /// </summary>
+    /// <returns>The public status response.</returns>
+    [AllowAnonymous]
+    [HttpGet("public")]
+    public IActionResult PublicStatus()
+    {
+        return Ok(new StatusModels.PublicStatusResponse
+        {
+            PublicRegistrationEnabled = config.PublicRegistrationEnabled,
         });
     }
 }

@@ -1,11 +1,9 @@
 #!/bin/sh
 # Set the default values
 DEFAULT_SUPPORT_EMAIL=""
-DEFAULT_PUBLIC_REGISTRATION_ENABLED="true"
 
 # Use the provided environment variables if they exist, otherwise use defaults
 SUPPORT_EMAIL=${SUPPORT_EMAIL:-$DEFAULT_SUPPORT_EMAIL}
-PUBLIC_REGISTRATION_ENABLED=${PUBLIC_REGISTRATION_ENABLED:-$DEFAULT_PUBLIC_REGISTRATION_ENABLED}
 
 # Create SSL directory if it doesn't exist
 mkdir -p /etc/nginx/ssl
@@ -34,16 +32,13 @@ else
     sed -i "s|\"SupportEmail\": \".*\"|\"SupportEmail\": \"\"|g" /usr/share/nginx/html/appsettings.json
 fi
 
-# Update public registration enabled in appsettings.json
-sed -i "s|\"PublicRegistrationEnabled\": \".*\"|\"PublicRegistrationEnabled\": \"$PUBLIC_REGISTRATION_ENABLED\"|g" /usr/share/nginx/html/appsettings.json
-
 # Update deployment mode (install / build / aio) so the footer can show how this
 # instance was deployed. Comes from .env via install.sh; defaults to empty.
 DEPLOYMENT_MODE=${DEPLOYMENT_MODE:-}
 if grep -q "DeploymentMode" /usr/share/nginx/html/appsettings.json; then
     sed -i "s|\"DeploymentMode\": \".*\"|\"DeploymentMode\": \"$DEPLOYMENT_MODE\"|g" /usr/share/nginx/html/appsettings.json
 else
-    sed -i "s|\"PublicRegistrationEnabled\": \"$PUBLIC_REGISTRATION_ENABLED\"|\"PublicRegistrationEnabled\": \"$PUBLIC_REGISTRATION_ENABLED\",\n    \"DeploymentMode\": \"$DEPLOYMENT_MODE\"|g" /usr/share/nginx/html/appsettings.json
+    sed -i "s|\"SupportEmail\": \"$SUPPORT_EMAIL\"|\"SupportEmail\": \"$SUPPORT_EMAIL\",\n    \"DeploymentMode\": \"$DEPLOYMENT_MODE\"|g" /usr/share/nginx/html/appsettings.json
 fi
 
 # Update the terms URL new users must accept at registration. Empty (the default) skips the terms step.

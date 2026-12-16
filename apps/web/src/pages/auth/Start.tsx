@@ -6,9 +6,10 @@ import HttpsRequiredWarning from '@/components/alerts/HttpsRequiredWarning';
 import AuthPreferences from '@/components/auth/AuthPreferences';
 import Logo from '@/components/auth/Logo';
 import FooterLogin from '@/components/layout/FooterLogin';
-import { getAppConfig } from '@/config/AppConfig';
+import LoadingFrame from '@/components/shared/LoadingFrame';
 import { useAuth } from '@/context/AuthContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { usePublicStatus } from '@/hooks/usePublicStatus';
 
 /**
  * Landing page for visitors who are not logged in.
@@ -17,6 +18,7 @@ const Start: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isInitialized, isLoggedIn } = useAuth();
+  const { status: publicStatus, isLoading: isStatusLoading } = usePublicStatus();
   usePageTitle('AliasVault');
 
   useEffect(() => {
@@ -51,8 +53,8 @@ const Start: React.FC = () => {
                 {t('auth.start.taglineText')}
               </p>
               <HttpsRequiredWarning />
-              <div className="space-y-4">
-                {getAppConfig().publicRegistrationEnabled && (
+              <LoadingFrame isLoading={isStatusLoading} className="space-y-4">
+                {publicStatus.publicRegistrationEnabled && (
                   <Link to="/user/setup" className="block w-full py-3 px-4 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg transition duration-300 ease-in-out text-center">
                     {t('auth.createNewVault')}
                   </Link>
@@ -60,7 +62,7 @@ const Start: React.FC = () => {
                 <Link to="/user/login" className="block w-full py-3 px-4 bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-800 text-gray-800 dark:text-white font-semibold rounded-lg transition duration-300 ease-in-out text-center">
                   {t('auth.start.loginExistingAccountButton')}
                 </Link>
-              </div>
+              </LoadingFrame>
             </div>
           </div>
 

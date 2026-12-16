@@ -17,12 +17,13 @@ import Button from '@/components/shared/Button';
 import FormLabel from '@/components/shared/FormLabel';
 import Icon from '@/components/shared/Icon';
 import InputTextField from '@/components/shared/InputTextField';
-import { getAppConfig } from '@/config/AppConfig';
+import LoadingFrame from '@/components/shared/LoadingFrame';
 import { useAuth } from '@/context/AuthContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { usePublicStatus } from '@/hooks/usePublicStatus';
 import { asksForClientUpdate, updateApp } from '@/utils/ClientUpdate';
 import { focusWhenVisible } from '@/utils/FocusWhenVisible';
 import { StorageKeys } from '@/utils/StorageKeys';
@@ -59,6 +60,7 @@ const Login: React.FC = () => {
   const [loginResponse, setLoginResponse] = useState<LoginResponse | null>(null);
   const [credentials, setCredentials] = useState<PreparedCredentials | null>(null);
   const [showMobileLoginModal, setShowMobileLoginModal] = useState(false);
+  const { status: publicStatus, isLoading: isStatusLoading } = usePublicStatus();
   const usernameRef = useRef<HTMLInputElement>(null);
   const twoFactorRef = useRef<HTMLInputElement>(null);
   const isCompletingLogin = useRef(false);
@@ -340,38 +342,40 @@ const Login: React.FC = () => {
 
       <form onSubmit={handleLogin} className="mt-4 space-y-6" av-enable="true" av-suppress-save="true">
         <ServerValidationErrors errors={errors} />
-        <div>
-          <FormLabel htmlFor="email">{t('auth.register.usernameOrEmailLabel')}</FormLabel>
-          <InputTextField ref={usernameRef} id="email" value={username} onValueChange={setUsername} type="text" placeholder={t('auth.usernamePlaceholder')} autoCapitalize="off" autoCorrect="off" required />
-        </div>
-        <div>
-          <FormLabel htmlFor="password">{t('auth.register.passwordLabel')}</FormLabel>
-          <PasswordInputField id="password" value={password} onValueChange={setPassword} placeholder={t('auth.register.passwordPlaceholder')} />
-        </div>
-
-        <div className="flex items-start">
-          <div className="flex items-center h-5">
-            <input id="remember" type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300 dark:focus:ring-primary-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600" />
+        <LoadingFrame isLoading={isStatusLoading} className="space-y-6">
+          <div>
+            <FormLabel htmlFor="email">{t('auth.register.usernameOrEmailLabel')}</FormLabel>
+            <InputTextField ref={usernameRef} id="email" value={username} onValueChange={setUsername} type="text" placeholder={t('auth.usernamePlaceholder')} autoCapitalize="off" autoCorrect="off" required />
           </div>
-          <div className="ml-3 text-sm">
-            <label htmlFor="remember" className="font-medium text-gray-900 dark:text-white">{t('auth.rememberMe')}</label>
+          <div>
+            <FormLabel htmlFor="password">{t('auth.register.passwordLabel')}</FormLabel>
+            <PasswordInputField id="password" value={password} onValueChange={setPassword} placeholder={t('auth.register.passwordPlaceholder')} />
           </div>
-          <Link to="/user/forgot-password" className="ml-auto text-sm text-primary-700 hover:underline dark:text-primary-500">{t('auth.loginForm.lostPasswordLink')}</Link>
-        </div>
 
-        <div className="flex flex-col gap-4">
-          <Button type="submit" id="login-button" size="lg" display="flex" additionalClasses="w-full">{t('auth.login')}</Button>
-          <Button id="mobile-login-button" onClick={() => setShowMobileLoginModal(true)} color="outline" size="lg" display="flex" additionalClasses="hidden md:flex w-full">
-            <Icon name="device-mobile" className="w-5 h-5" />
-            {t('auth.loginWithMobile')}
-          </Button>
-        </div>
-
-        {getAppConfig().publicRegistrationEnabled && (
-          <div className="text-sm font-medium text-gray-500 dark:text-gray-400 text-center">
-            {t('auth.noAccountYet')} <Link to="/user/setup" className="text-primary-700 hover:underline dark:text-primary-500">{t('auth.createNewVault')}</Link>
+          <div className="flex items-start">
+            <div className="flex items-center h-5">
+              <input id="remember" type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300 dark:focus:ring-primary-600 dark:ring-offset-gray-800 dark:bg-gray-700 dark:border-gray-600" />
+            </div>
+            <div className="ml-3 text-sm">
+              <label htmlFor="remember" className="font-medium text-gray-900 dark:text-white">{t('auth.rememberMe')}</label>
+            </div>
+            <Link to="/user/forgot-password" className="ml-auto text-sm text-primary-700 hover:underline dark:text-primary-500">{t('auth.loginForm.lostPasswordLink')}</Link>
           </div>
-        )}
+
+          <div className="flex flex-col gap-4">
+            <Button type="submit" id="login-button" size="lg" display="flex" additionalClasses="w-full">{t('auth.login')}</Button>
+            <Button id="mobile-login-button" onClick={() => setShowMobileLoginModal(true)} color="outline" size="lg" display="flex" additionalClasses="hidden md:flex w-full">
+              <Icon name="device-mobile" className="w-5 h-5" />
+              {t('auth.loginWithMobile')}
+            </Button>
+          </div>
+
+          {publicStatus.publicRegistrationEnabled && (
+            <div className="text-sm font-medium text-gray-500 dark:text-gray-400 text-center">
+              {t('auth.noAccountYet')} <Link to="/user/setup" className="text-primary-700 hover:underline dark:text-primary-500">{t('auth.createNewVault')}</Link>
+            </div>
+          )}
+        </LoadingFrame>
       </form>
 
       <FooterLogin />

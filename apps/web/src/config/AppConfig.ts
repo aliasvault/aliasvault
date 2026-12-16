@@ -12,7 +12,6 @@ import { getPlatform } from '@aliasvault/client/platform';
 type AppSettingsFile = {
   ApiUrl?: string;
   SupportEmail?: string;
-  PublicRegistrationEnabled?: string | boolean;
   DeploymentMode?: string;
   TermsUrl?: string;
 };
@@ -23,7 +22,6 @@ type AppSettingsFile = {
 export type AppConfig = {
   apiUrl: string;
   supportEmail: string;
-  publicRegistrationEnabled: boolean;
   deploymentMode: string;
   termsUrl: string;
 };
@@ -65,7 +63,6 @@ export async function loadAppConfig(): Promise<AppConfig> {
   current = {
     apiUrl,
     supportEmail: file.SupportEmail ?? '',
-    publicRegistrationEnabled: String(file.PublicRegistrationEnabled ?? 'true').toLowerCase() === 'true',
     deploymentMode: file.DeploymentMode ?? '',
     termsUrl: (file.TermsUrl ?? '').trim(),
   };
