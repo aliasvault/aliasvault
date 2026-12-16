@@ -326,23 +326,44 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Resolve and store the vault key right after a password login from the password-derived key (see
+     * Resolve and store the vault key right after a password login from the password's unlock key (see
      * VaultStore.resolveVaultKey). Resolves with no value; rejects with the native error code when the chain does not open
      * or the session is gone.
-     * @param base64DerivedKey The password-derived key as base64
+     * @param unlockKeyBase64 The password's unlock key as base64
      * @param unlockKeyDerivationParams The login's derivation parameters (JSON), which the engine uses only against a server before 0.33.0, or null
      * @param promise The promise to resolve
      */
     @ReactMethod
-    override fun resolveVaultKey(base64DerivedKey: String, unlockKeyDerivationParams: String?, promise: Promise) {
+    override fun resolveVaultKey(unlockKeyBase64: String, unlockKeyDerivationParams: String?, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                vaultStore.resolveVaultKey(webApiService, base64DerivedKey, unlockKeyDerivationParams)
+                vaultStore.resolveVaultKey(webApiService, unlockKeyBase64, unlockKeyDerivationParams)
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (e: AppError) {
                 withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { promise.reject("E-001", "Failed to resolve the vault key: ${e.message}", e) }
+            }
+        }
+    }
+
+    /**
+     * Cache the master password's new encrypted Account Key and derivation parameters, right after this device stored
+     * them on the server (see VaultStore.storePasswordUnlockMethod).
+     * @param encryptedAccountKey The Account Key encrypted for the new password
+     * @param unlockKeyDerivationParams The new password's derivation parameters (JSON)
+     * @param promise The promise to resolve
+     */
+    @ReactMethod
+    override fun storePasswordUnlockMethod(encryptedAccountKey: String, unlockKeyDerivationParams: String, promise: Promise) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                vaultStore.storePasswordUnlockMethod(webApiService, encryptedAccountKey, unlockKeyDerivationParams)
+                withContext(Dispatchers.Main) { promise.resolve(null) }
+            } catch (e: AppError) {
+                withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) { promise.reject("E-001", "Failed to store the password unlock method: ${e.message}", e) }
             }
         }
     }

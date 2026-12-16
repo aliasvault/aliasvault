@@ -135,10 +135,10 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.signingKeyFingerprint())
     }
 
-    /// Resolve and store the vault key right after a password login from the password-derived key and the password's
-    /// derivation parameters as JSON (see VaultStore.resolveVaultKey).
+    /// Resolve and store the vault key right after a password login from the password's unlock key and derivation
+    /// parameters as JSON (see VaultStore.resolveVaultKey).
     @objc
-    func resolveVaultKey(_ base64DerivedKey: String,
+    func resolveVaultKey(_ unlockKeyBase64: String,
                          unlockKeyDerivationParams: String?,
                          resolver resolve: @escaping RCTPromiseResolveBlock,
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
@@ -149,12 +149,35 @@ public class NativeVaultManager: NSObject {
         }
         Task {
             do {
-                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey, unlockKeyDerivationParams: params)
+                try await vaultStore.resolveVaultKey(using: webApiService, unlockKeyBase64: unlockKeyBase64, unlockKeyDerivationParams: params)
                 await MainActor.run { resolve(nil) }
             } catch let vaultError as AppError {
                 await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }
             } catch {
                 await MainActor.run { reject("E-001", "Failed to resolve the vault key: \(error.localizedDescription)", error) }
+            }
+        }
+    }
+
+    /// Cache the master password's new encrypted Account Key and derivation parameters as JSON, right after this device
+    /// stored them on the server (see VaultStore.storePasswordUnlockMethod).
+    @objc
+    func storePasswordUnlockMethod(_ encryptedAccountKey: String,
+                                   unlockKeyDerivationParams: String,
+                                   resolver resolve: @escaping RCTPromiseResolveBlock,
+                                   rejecter reject: @escaping RCTPromiseRejectBlock) {
+        guard let params = unlockKeyDerivationParams.data(using: .utf8).flatMap({ (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }) else {
+            reject("E-001", "The unlock key derivation parameters are not a JSON object", nil)
+            return
+        }
+        Task {
+            do {
+                try await vaultStore.storePasswordUnlockMethod(using: webApiService, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: params)
+                await MainActor.run { resolve(nil) }
+            } catch let vaultError as AppError {
+                await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }
+            } catch {
+                await MainActor.run { reject("E-001", "Failed to store the password unlock method: \(error.localizedDescription)", error) }
             }
         }
     }

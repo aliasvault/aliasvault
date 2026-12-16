@@ -119,7 +119,7 @@ export function useVaultMutate() : {
 
   /**
    * Change the master password: prove the current one, re-encrypt the Account Key with the new password's KEK, commit
-   * on the server, then refresh the local key chain and derivation params. The vault itself is not re-encrypted.
+   * on the server, then cache the new password's unlock method. The vault itself is not re-encrypted.
    */
   const executePasswordChangeOperation = useCallback(async (currentPasswordPlainText: string, currentUnlockKeyBase64: string, newPasswordPlainText: string): Promise<void> => {
     const passwordMethod = await getCachedPasswordUnlockMethod();
@@ -157,8 +157,8 @@ export function useVaultMutate() : {
       newEncryptionSettings: next.encryptionSettings,
     }, false);
 
-    // Like a login: cache the server's new chain and unlock methods (the sync compares their salt) and reopen the session.
-    await NativeVaultManager.resolveVaultKey(next.unlockKeyBase64, derivationParamsJson(next));
+    // Cache the new password locally (the next sync compares its salt with the server's); the Account Key of the session is unchanged.
+    await NativeVaultManager.storePasswordUnlockMethod(newEncryptedAccountKey, derivationParamsJson(next));
   }, [dbContext, authContext, webApi]);
 
   /**

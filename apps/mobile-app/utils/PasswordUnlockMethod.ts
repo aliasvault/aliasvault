@@ -12,7 +12,7 @@ export async function getCachedPasswordUnlockMethod(): Promise<CachedPasswordUnl
 }
 
 /**
- * The derivation parameters as JSON for `resolveVaultKey`.
+ * The derivation parameters as JSON for `resolveVaultKey` and `storePasswordUnlockMethod`.
  */
 export function derivationParamsJson(params: UnlockKeyDerivationParams): string {
   const { salt, encryptionType, encryptionSettings } = params;

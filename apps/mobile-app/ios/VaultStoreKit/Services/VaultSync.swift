@@ -71,18 +71,34 @@ internal final class VaultSync {
         return VaultVersionCheckResult(isNewVersionAvailable: result["hasNewerVault"] as? Bool ?? false, syncState: vaultStore.getSyncState())
     }
 
-    /// Resolve the vault key right after a password login: the account's key chain is opened with the unlock key (the
-    /// password's Argon2id output) and the password's encrypted Account Key from the unlock methods the engine refreshes,
-    /// and cached as-is. The session then opens from that chain like every later unlock, and the session keeps the Account
-    /// Key. Throws when the vault key does not open from the new session.
-    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String, unlockKeyDerivationParams: [String: Any]?) async throws {
-        let unlockKey = VaultSyncEngine.UnlockKeyInput(unlockKey: derivedKeyBase64, unlockMethod: ["type": UnlockMethodType.password], unlockKeyDerivationParams: unlockKeyDerivationParams)
-        let result = try await run("resolveVaultKey", using: webApiService, unlockKey: unlockKey)
+    /// Resolve the vault key right after a password login: the engine opens the account's key chain with the unlock key
+    /// (the password's Argon2id output) and the password's encrypted Account Key from the unlock methods it refreshes, and
+    /// caches both as-is. The session keeps the Account Key the engine returns. Throws when the vault key does not open.
+    /// Other platform implementations: VaultSync.resolveVaultKey (Android), VaultKeyService.resolveKeyChain (core/client).
+    func resolveVaultKey(using webApiService: WebApiService, unlockKeyBase64: String, unlockKeyDerivationParams: [String: Any]?) async throws {
+        var fields: [String: Any] = ["unlockKey": unlockKeyBase64, "unlockMethod": ["type": UnlockMethodType.password]]
+        fields["unlockKeyDerivationParams"] = unlockKeyDerivationParams
+        let result = try await run("resolveVaultKey", using: webApiService, fields: fields)
         guard result["success"] as? Bool == true else {
             throw Self.syncError(from: result)
         }
-        try vaultStore.openSessionWithUnlockKey(base64Key: derivedKeyBase64, encryptedAccountKey: vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeychain: true)
+        // LEGACY: an account without a key chain returns no Account Key; its vault key is the login's key, which the session stores instead.
+        guard let accountKey = (result["accountKey"] ?? result["encryptionKey"]) as? String else {
+            throw AppError.syncEngineFailed(message: "The key resolution returned no key")
+        }
+        try vaultStore.storeAccountKey(base64Key: accountKey)
         _ = try vaultStore.getEncryptionKey()
+    }
+
+    /// Cache the master password's new encrypted Account Key and derivation parameters, right after this device stored
+    /// them on the server. Runs without the server.
+    /// Other platform implementations: VaultSync.storePasswordUnlockMethod (Android), UnlockMethodCache.storePassword (core/client).
+    func storePasswordUnlockMethod(using webApiService: WebApiService, encryptedAccountKey: String, unlockKeyDerivationParams: [String: Any]) async throws {
+        let fields: [String: Any] = ["encryptedAccountKey": encryptedAccountKey, "unlockKeyDerivationParams": unlockKeyDerivationParams]
+        let result = try await run("storePasswordUnlockMethod", using: webApiService, fields: fields)
+        guard result["success"] as? Bool == true else {
+            throw Self.syncError(from: result)
+        }
     }
 
     /// Classify the pending manifest migration as the engine sees it: `none`, `schemaRebuild` (runs unattended) or
@@ -132,7 +148,7 @@ internal final class VaultSync {
         }
         let result: [String: Any]
         do {
-            result = try await run(operation, using: webApiService, sharing: params)
+            result = try await run(operation, using: webApiService, fields: ["sharing": params])
         } catch {
             return failedSharing(Self.driverError(error))
         }
@@ -156,13 +172,13 @@ internal final class VaultSync {
     }
 
     /// Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
-    private func run(_ operation: String, using webApiService: WebApiService, unlockKey: VaultSyncEngine.UnlockKeyInput? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    private func run(_ operation: String, using webApiService: WebApiService, fields: [String: Any] = [:]) async throws -> [String: Any] {
         await waitForSyncHoldRelease(operation)
         let run: Task<[String: Any], Error> = runLock.withLock {
             let previous = lastRun
             let run = Task { () async throws -> [String: Any] in
                 await previous?.value
-                return try await self.runNow(operation, using: webApiService, unlockKey: unlockKey, sharing: sharing)
+                return try await self.runNow(operation, using: webApiService, fields: fields)
             }
             lastRun = Task { _ = try? await run.value }
             return run
@@ -170,11 +186,11 @@ internal final class VaultSync {
         return try await run.value
     }
 
-    private func runNow(_ operation: String, using webApiService: WebApiService, unlockKey: VaultSyncEngine.UnlockKeyInput?, sharing: [String: Any]?) async throws -> [String: Any] {
+    private func runNow(_ operation: String, using webApiService: WebApiService, fields: [String: Any]) async throws -> [String: Any] {
         let result: [String: Any]
         do {
             let engine = VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService)
-            result = try await engine.run(operation: operation, unlockKey: unlockKey, sharing: sharing)
+            result = try await engine.run(operation: operation, fields: fields)
         } catch {
             throw Self.driverError(error)
         }
@@ -183,9 +199,9 @@ internal final class VaultSync {
     }
 
     /// Wait while a sync hold is held (see VaultStore.setVaultSyncHold), so the run sees the state its holder leaves
-    /// behind. `resolveVaultKey` never waits: the password change runs it while holding the hold.
+    /// behind. `resolveVaultKey` and `storePasswordUnlockMethod` never wait: the password change runs while holding the hold.
     private func waitForSyncHoldRelease(_ operation: String) async {
-        guard operation != "resolveVaultKey", let reason = vaultStore.getVaultSyncHoldReason() else { return }
+        guard !["resolveVaultKey", "storePasswordUnlockMethod"].contains(operation), let reason = vaultStore.getVaultSyncHoldReason() else { return }
         print("[VaultSync] \(operation) waits: on hold for \(reason)")
         while vaultStore.getVaultSyncHoldReason() != nil {
             try? await Task.sleep(nanoseconds: 100_000_000)

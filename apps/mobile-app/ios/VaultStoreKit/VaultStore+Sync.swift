@@ -37,10 +37,15 @@ extension VaultStore {
         return try await sync.checkVaultVersion(using: webApiService)
     }
 
-    /// Resolve and store the vault key right after a password login from the password-derived key and the password's
-    /// derivation parameters (see VaultSync.resolveVaultKey).
-    public func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String, unlockKeyDerivationParams: [String: Any]?) async throws {
-        try await sync.resolveVaultKey(using: webApiService, derivedKeyBase64: derivedKeyBase64, unlockKeyDerivationParams: unlockKeyDerivationParams)
+    /// Resolve and store the vault key right after a password login from the password's unlock key and derivation
+    /// parameters (see VaultSync.resolveVaultKey).
+    public func resolveVaultKey(using webApiService: WebApiService, unlockKeyBase64: String, unlockKeyDerivationParams: [String: Any]?) async throws {
+        try await sync.resolveVaultKey(using: webApiService, unlockKeyBase64: unlockKeyBase64, unlockKeyDerivationParams: unlockKeyDerivationParams)
+    }
+
+    /// Cache the master password's new encrypted Account Key and derivation parameters (see VaultSync.storePasswordUnlockMethod).
+    public func storePasswordUnlockMethod(using webApiService: WebApiService, encryptedAccountKey: String, unlockKeyDerivationParams: [String: Any]) async throws {
+        try await sync.storePasswordUnlockMethod(using: webApiService, encryptedAccountKey: encryptedAccountKey, unlockKeyDerivationParams: unlockKeyDerivationParams)
     }
 
     /// Classify the pending manifest migration (see VaultSync.getVaultMigrationStatus).

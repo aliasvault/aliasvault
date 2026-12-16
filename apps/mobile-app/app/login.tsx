@@ -274,7 +274,7 @@ export default function LoginScreen() : React.ReactNode {
         username: SrpAuthService.normalizeUsername(credentials.username),
       });
       if (result) {
-        await NativeVaultManager.resolveVaultKey(result.unlockKeyBase64, derivationParamsJson(result.params));
+        await NativeVaultManager.storePasswordUnlockMethod(result.newEncryptedAccountKey, derivationParamsJson(result.params));
       }
     } catch (err) {
       console.warn('Key derivation upgrade failed:', err);

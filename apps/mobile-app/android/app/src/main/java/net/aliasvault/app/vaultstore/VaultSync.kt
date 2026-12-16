@@ -112,25 +112,48 @@ class VaultSync(
     }
 
     /**
-     * Resolve the vault key right after a password login: the account's key chain is opened with the unlock key and the
-     * password's encrypted Account Key from the unlock methods the engine refreshes, and cached as-is. The session then
-     * opens from that chain like every later unlock, and the session keeps the Account Key. [unlockKeyDerivationParams]
-     * (JSON) is LEGACY: the engine uses it only against a server before 0.33.0. TODO: remove once the minimum server is 0.33.0+.
+     * Resolve the vault key right after a password login: the engine opens the account's key chain with the unlock key
+     * and the password's encrypted Account Key from the unlock methods it refreshes, and caches both as-is. The session
+     * keeps the Account Key the engine returns. [unlockKeyDerivationParams] (JSON) is LEGACY: the engine uses it only
+     * against a server before 0.33.0. TODO: remove once the minimum server is 0.33.0+.
+     * Other platform implementations: VaultSync.resolveVaultKey (iOS), VaultKeyService.resolveKeyChain (core/client).
      */
     suspend fun resolveVaultKey(
         webApiService: WebApiService,
-        derivedKeyBase64: String,
+        unlockKeyBase64: String,
         unlockKeyDerivationParams: String?,
     ) {
         val unlockMethod = JSONObject().put("type", UnlockMethodType.PASSWORD)
         val params = unlockKeyDerivationParams?.takeIf { it.isNotBlank() }?.let { JSONObject(it) }
-        val unlockKey = VaultSyncEngine.UnlockKeyInput(derivedKeyBase64, unlockMethod, params)
-        val result = run("resolveVaultKey", webApiService, unlockKey = unlockKey)
+        val fields = JSONObject().put("unlockKey", unlockKeyBase64).put("unlockMethod", unlockMethod).putOpt("unlockKeyDerivationParams", params)
+        val result = run("resolveVaultKey", webApiService, fields)
         if (!result.optBoolean("success", false)) {
             throw syncError(result)
         }
-        vaultStore.openSessionWithUnlockKey(derivedKeyBase64, vaultStore.cachedPasswordEncryptedAccountKey(), persistToKeystore = true)
+        // LEGACY: an account without a key chain returns no Account Key; its vault key is the login's key, which the session stores instead.
+        val accountKey = result.optString("accountKey").ifEmpty { result.optString("encryptionKey") }
+        if (accountKey.isEmpty()) {
+            throw AppError.SyncEngineFailed("The key resolution returned no key")
+        }
+        vaultStore.storeAccountKey(accountKey)
         vaultStore.encryptionKey
+    }
+
+    /**
+     * Cache the master password's new encrypted Account Key and derivation parameters (JSON), right after this device
+     * stored them on the server. Runs without the server.
+     * Other platform implementations: VaultSync.storePasswordUnlockMethod (iOS), UnlockMethodCache.storePassword (core/client).
+     */
+    suspend fun storePasswordUnlockMethod(
+        webApiService: WebApiService,
+        encryptedAccountKey: String,
+        unlockKeyDerivationParams: String,
+    ) {
+        val fields = JSONObject().put("encryptedAccountKey", encryptedAccountKey).put("unlockKeyDerivationParams", JSONObject(unlockKeyDerivationParams))
+        val result = run("storePasswordUnlockMethod", webApiService, fields)
+        if (!result.optBoolean("success", false)) {
+            throw syncError(result)
+        }
     }
 
     /**
@@ -185,7 +208,7 @@ class VaultSync(
             return failedSharing(AppError.SyncEngineFailed("Unknown sharing operation $operation"))
         }
         val result = try {
-            run(operation, webApiService, sharing = params)
+            run(operation, webApiService, JSONObject().put("sharing", params))
         } catch (e: AppError) {
             return failedSharing(e)
         }
@@ -217,10 +240,10 @@ class VaultSync(
 
     /**
      * Wait while a sync hold is held (see VaultStore.setVaultSyncHold), so the run sees the state its holder leaves
-     * behind. `resolveVaultKey` never waits: the password change runs it while holding the hold.
+     * behind. `resolveVaultKey` and `storePasswordUnlockMethod` never wait: the password change runs while holding the hold.
      */
     private suspend fun waitForSyncHoldRelease(operation: String) {
-        if (operation == "resolveVaultKey") return
+        if (operation == "resolveVaultKey" || operation == "storePasswordUnlockMethod") return
         val reason = vaultStore.getVaultSyncHoldReason() ?: return
         Log.d(TAG, "$operation waits: on hold for $reason")
         while (vaultStore.getVaultSyncHoldReason() != null) {
@@ -232,17 +255,12 @@ class VaultSync(
      * Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
      */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun run(
-        operation: String,
-        webApiService: WebApiService,
-        unlockKey: VaultSyncEngine.UnlockKeyInput? = null,
-        sharing: JSONObject? = null,
-    ): JSONObject {
+    private suspend fun run(operation: String, webApiService: WebApiService, fields: JSONObject = JSONObject()): JSONObject {
         waitForSyncHoldRelease(operation)
         return runMutex.withLock {
             val result = try {
                 val engine = VaultSyncEngine(vaultStore, storageProvider, webApiService)
-                engine.run(operation, unlockKey = unlockKey, sharing = sharing)
+                engine.run(operation, fields = fields)
             } catch (e: Exception) {
                 throw driverError(e)
             }

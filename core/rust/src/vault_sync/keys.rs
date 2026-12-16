@@ -57,12 +57,11 @@ async fn clear_cached_chain(host: &Host) -> SyncResult<()> {
 }
 
 /// The key a key chain is opened with.
-#[derive(Clone, Copy)]
-pub(super) enum ChainKey<'a> {
+pub(super) enum ChainKey {
     /// An unlock key with the Account Key encrypted for its unlock method.
-    Unlock { unlock_key: &'a str, encrypted_account_key: &'a str },
+    Unlock { unlock_key: SecretString, encrypted_account_key: String },
     /// The Account Key itself, which a login approved on the mobile app hands over.
-    Account(&'a str),
+    Account(SecretString),
 }
 
 /// The keys of a key chain this session opened.
@@ -72,7 +71,7 @@ pub(super) struct OpenedChain {
 }
 
 /// Open a key chain the server served.
-pub(super) async fn open_server_chain(ctx: &mut Ctx, key_chain: &KeyChainResponse, key: ChainKey<'_>) -> SyncResult<OpenedChain> {
+pub(super) async fn open_server_chain(ctx: &mut Ctx, key_chain: &KeyChainResponse, key: &ChainKey) -> SyncResult<OpenedChain> {
     let opened = open_chain(ctx, key, key_chain.encrypted_vek.as_deref().unwrap_or_default(), key_chain.encrypted_account_private_key.as_deref()).await?;
     if let (Some(public_key), Some(private_key)) = (&key_chain.account_public_key, &ctx.account_private_key) {
         ensure_own_key_pair(public_key, private_key.expose_secret())?;
@@ -82,18 +81,18 @@ pub(super) async fn open_server_chain(ctx: &mut Ctx, key_chain: &KeyChainRespons
 }
 
 /// Open the key chain cached on this device; `None` when this device holds none.
-async fn open_cached_chain(ctx: &mut Ctx, key: ChainKey<'_>) -> SyncResult<Option<OpenedChain>> {
+async fn open_cached_chain(ctx: &mut Ctx, key: &ChainKey) -> SyncResult<Option<OpenedChain>> {
     let Some(encrypted_vek) = state::get::<String>(&ctx.host, state::ENCRYPTED_VEK).await? else { return Ok(None) };
     let encrypted_private_key = state::get::<String>(&ctx.host, state::ENCRYPTED_ACCOUNT_PRIVATE_KEY).await?;
     open_chain(ctx, key, &encrypted_vek, encrypted_private_key.as_deref()).await.map(Some)
 }
 
 /// Open a key chain from its encrypted parts.
-async fn open_chain(ctx: &mut Ctx, key: ChainKey<'_>, encrypted_vek: &str, encrypted_private_key: Option<&str>) -> SyncResult<OpenedChain> {
+async fn open_chain(ctx: &mut Ctx, key: &ChainKey, encrypted_vek: &str, encrypted_private_key: Option<&str>) -> SyncResult<OpenedChain> {
     let mut opened = match key {
-        ChainKey::Unlock { unlock_key, encrypted_account_key } => crypto::open_key_chain_with_unlock_key(unlock_key, encrypted_account_key, encrypted_vek, None)?,
+        ChainKey::Unlock { unlock_key, encrypted_account_key } => crypto::open_key_chain_with_unlock_key(unlock_key.expose_secret(), encrypted_account_key, encrypted_vek, None)?,
         // An Account Key the chain rejects is stale (the keys changed since it was handed over), never a wrong password.
-        ChainKey::Account(account_key) => crypto::open_key_chain_with_account_key(account_key, encrypted_vek, None).map_err(|error| match error {
+        ChainKey::Account(account_key) => crypto::open_key_chain_with_account_key(account_key.expose_secret(), encrypted_vek, None).map_err(|error| match error {
             crypto::KeyChainError::AccountKeyRejected => SyncError::KeyOutOfSync,
             other => other.into(),
         })?,
@@ -129,7 +128,7 @@ pub(crate) async fn own_account_public_key(ctx: &Ctx) -> SyncResult<Option<Strin
     Ok(Some(public_key))
 }
 
-/// The key a login hands to `resolveVaultKey`.
+/// The key `resolveVaultKey` is asked to open the chain with, after a login, for an online unlock or after a password change.
 enum LoginKey {
     /// An unlock key (in `unlockKey`) with the unlock method it belongs to (in `unlockMethod`).
     Unlock { unlock_key: SecretString, method: UnlockMethodRef },
@@ -140,6 +139,7 @@ enum LoginKey {
 impl LoginKey {
     /// The key of the request: the unlock key when it has one, else the Account Key.
     fn of(request: &SyncRequest) -> SyncResult<Self> {
+        // The unlock key wins: an unlocked session also sends its Account Key, which a password change must not open the chain with.
         match (&request.unlock_key, &request.account_key) {
             (Some(unlock_key), _) => {
                 let method = request.unlock_method.clone().ok_or_else(|| SyncError::Other("resolveVaultKey needs the unlockMethod its unlockKey belongs to".to_string()))?;
@@ -158,20 +158,16 @@ impl LoginKey {
         }
     }
 
-    /// The encrypted Account Key an unlock key opens: its unlock method's, from the cached unlock methods; `None` for an
-    /// Account Key, or when the cache holds no such method.
-    async fn encrypted_account_key(&self, host: &Host) -> SyncResult<Option<String>> {
-        let LoginKey::Unlock { method, .. } = self else { return Ok(None) };
-        let Some(method) = unlock_methods::find(host, method).await? else { return Ok(None) };
-        unlock_methods::ensure_known_algorithm(&method)?;
-        Ok(method.encrypted_account_key)
-    }
-
-    /// The key that opens the chain, given the encrypted Account Key from `encrypted_account_key`; `None` for an unlock key without one.
-    fn chain_key<'a>(&'a self, encrypted_account_key: Option<&'a str>) -> Option<ChainKey<'a>> {
+    /// The key that opens the chain. An unlock key opens it with the encrypted Account Key of its unlock method, taken
+    /// from the cached unlock methods; `None` when the cache holds none for that method.
+    async fn chain_key(&self, host: &Host) -> SyncResult<Option<ChainKey>> {
         match self {
-            LoginKey::Unlock { unlock_key, .. } => encrypted_account_key.map(|encrypted_account_key| ChainKey::Unlock { unlock_key: unlock_key.expose_secret(), encrypted_account_key }),
-            LoginKey::Account(account_key) => Some(ChainKey::Account(account_key.expose_secret())),
+            LoginKey::Account(account_key) => Ok(Some(ChainKey::Account(account_key.clone()))),
+            LoginKey::Unlock { unlock_key, method } => {
+                let Some(method) = unlock_methods::find(host, method).await? else { return Ok(None) };
+                unlock_methods::ensure_known_algorithm(&method)?;
+                Ok(method.encrypted_account_key.map(|encrypted_account_key| ChainKey::Unlock { unlock_key: unlock_key.clone(), encrypted_account_key }))
+            }
         }
     }
 }
@@ -190,12 +186,16 @@ pub(super) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<ResolvedKeys>
     let login_key = LoginKey::of(&ctx.request)?;
     match fetch_key_chain(&ctx.host).await {
         Ok(Some(key_chain)) => {
-            // Refreshed before the chain opens: the encrypted Account Key of the login's unlock method comes from it.
+            /*
+             * The unlock methods are refreshed and cached before the chain opens, because the encrypted Account Key of
+             * the login's unlock method comes from them. They need no proof from the key: the list is read with the
+             * session's token and `store_served` never lets it lower the cached derivation settings. The chain is
+             * cached only once the key opened it.
+             */
             unlock_methods::refresh(ctx).await?;
-            let encrypted_account_key = login_key.encrypted_account_key(&ctx.host).await?;
-            // An unlock key without one: the server holds a key chain but lists no encrypted Account Key for the login's unlock method.
-            let chain_key = login_key.chain_key(encrypted_account_key.as_deref()).ok_or(SyncError::KeyOutOfSync)?;
-            let opened = open_server_chain(ctx, &key_chain, chain_key).await?;
+            // `None`: the server holds a key chain but lists no encrypted Account Key for the login's unlock method.
+            let chain_key = login_key.chain_key(&ctx.host).await?.ok_or(SyncError::KeyOutOfSync)?;
+            let opened = open_server_chain(ctx, &key_chain, &chain_key).await?;
             cache_key_chain(&ctx.host, &key_chain).await?;
             ctx.log("[Keys] Opened the account's key chain.").await;
             Ok(ResolvedKeys::KeyChain(opened))
@@ -207,12 +207,11 @@ pub(super) async fn resolve_vault_key(ctx: &mut Ctx) -> SyncResult<ResolvedKeys>
             ctx.log("[Keys] The account has no key chain yet (legacy vault); the login's key is the vault key.").await;
             Ok(ResolvedKeys::Legacy(login_key.into_secret()))
         }
-        Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { .. })) => {
-            // Offline: open the chain this device cached; without one the fetch error stands.
+        Err(error @ (SyncError::Network(_) | SyncError::Timeout(_) | SyncError::Http { status: 500..=599, .. })) => {
+            // Server unreachable (as in `http::get_status`): open the chain this device cached; without one the fetch error stands.
             ctx.warn(format!("[Keys] Could not fetch the key chain, opening the cached one: {}", error)).await;
-            let encrypted_account_key = login_key.encrypted_account_key(&ctx.host).await?;
-            let Some(chain_key) = login_key.chain_key(encrypted_account_key.as_deref()) else { return Err(error) };
-            open_cached_chain(ctx, chain_key).await?.map(ResolvedKeys::KeyChain).ok_or(error)
+            let Some(chain_key) = login_key.chain_key(&ctx.host).await? else { return Err(error) };
+            open_cached_chain(ctx, &chain_key).await?.map(ResolvedKeys::KeyChain).ok_or(error)
         }
         Err(error) => Err(error),
     }

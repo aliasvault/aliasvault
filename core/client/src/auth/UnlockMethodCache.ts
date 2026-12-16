@@ -1,4 +1,4 @@
-import { UnlockMethodType, VaultKeyAlgorithm } from '@aliasvault/models/webapi';
+import { UnlockMethodType } from '@aliasvault/models/webapi';
 
 import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
 import { StorageKeys } from '../constants/StorageKeys';
@@ -20,9 +20,6 @@ export type CachedPasswordUnlockMethod = {
 
 /** Outcome of an engine operation on the cached unlock methods. */
 type UnlockMethodsResult = VaultSyncEngineResultBase & { success: boolean; errorCode?: string; error?: string };
-
-/** The algorithms of an encrypted Account Key the Rust core opens (`SUPPORTED_ACCOUNT_KEY_ALGORITHMS` in crypto/tokens.rs). */
-const SUPPORTED_ACCOUNT_KEY_ALGORITHMS: readonly string[] = [VaultKeyAlgorithm.Aes256Gcm];
 
 /**
  * The account's unlock methods, which the Rust sync engine caches (state `unlockMethods`) so a locked vault can be
@@ -55,18 +52,6 @@ export class UnlockMethodCache {
       return null;
     }
     return { encryptedAccountKey: encryptedAccountKey ?? null, unlockKeyDerivationParams: unlockKeyDerivationParams ?? null };
-  }
-
-  /**
-   * Refuse an encrypted Account Key whose cached unlock method is encrypted with an algorithm this build cannot open.
-   * @param encryptedAccountKey - the Account Key encrypted for the unlock method
-   * @throws Error with {@link AppErrorCode.VAULT_VERSION_INCOMPATIBLE} for an unknown algorithm.
-   */
-  public static async assertKnownAlgorithm(encryptedAccountKey: string): Promise<void> {
-    const method = (await UnlockMethodCache.cachedUnlockMethods())?.methods.find(candidate => candidate.encryptedAccountKey === encryptedAccountKey);
-    if (method?.encryptedAccountKeyAlgorithm && !SUPPORTED_ACCOUNT_KEY_ALGORITHMS.includes(method.encryptedAccountKeyAlgorithm)) {
-      throw new Error(formatErrorWithCode(`Unsupported Account Key algorithm '${method.encryptedAccountKeyAlgorithm}'`, AppErrorCode.VAULT_VERSION_INCOMPATIBLE));
-    }
   }
 
   /**

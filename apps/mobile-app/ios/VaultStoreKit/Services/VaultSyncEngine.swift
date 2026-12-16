@@ -40,37 +40,20 @@ public final class VaultSyncEngine {
     private var localMutated = false
     private var runLog = VaultSyncRunLog(operation: "")
 
-    /// The unlock key `resolveVaultKey` opens the key chain with, and what comes with it.
-    public struct UnlockKeyInput {
-        /// The unlock key (base64).
-        public let unlockKey: String
-        /// The unlock method the key belongs to, by the fields `GET v2/UnlockMethod` lists it with (`type`, and `credentialId` for a passkey).
-        public let unlockMethod: [String: Any]
-        /// LEGACY: the master password's derivation parameters, which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
-        public let unlockKeyDerivationParams: [String: Any]?
-
-        /// Create the input of one `resolveVaultKey` run.
-        public init(unlockKey: String, unlockMethod: [String: Any], unlockKeyDerivationParams: [String: Any]?) {
-            self.unlockKey = unlockKey
-            self.unlockMethod = unlockMethod
-            self.unlockKeyDerivationParams = unlockKeyDerivationParams
-        }
-    }
-
     public init(vaultStore: VaultStore, webApiService: WebApiService) {
         self.vaultStore = vaultStore
         self.webApiService = webApiService
     }
 
-    /// Run one engine operation (`fullSync`, `statusCheck`, `migrationStatus`, `migrateManifest`, `resolveVaultKey`, or a
-    /// sharing operation) and return its result. `unlockKey` is what `resolveVaultKey` runs on.
-    public func run(operation: String, forcePull: Bool = false, unlockKey: UnlockKeyInput? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    /// Run one engine operation and return its result. `fields` are the request fields only this operation takes (the Rust
+    /// `SyncRequest`), as `runWithoutVault` passes them in core/client.
+    public func run(operation: String, forcePull: Bool = false, fields: [String: Any] = [:]) async throws -> [String: Any] {
         let log = VaultSyncRunLog(operation: operation)
         runLog = log
         // The engine reads and pushes from the live database, so it must hold what the other process last stored.
         try vaultStore.reloadIfStoredVaultChanged()
         var finalResult: [String: Any]?
-        let requestJson = try buildRequest(operation: operation, forcePull: forcePull, unlockKey: unlockKey, sharing: sharing)
+        let requestJson = try buildRequest(operation: operation, forcePull: forcePull, fields: fields)
         let session = try VaultSyncSession(requestJson: requestJson)
         defer {
             discardLocalDatabaseIfNeeded()
@@ -100,7 +83,7 @@ public final class VaultSyncEngine {
 
     // MARK: - Request
 
-    private func buildRequest(operation: String, forcePull: Bool, unlockKey: UnlockKeyInput?, sharing: [String: Any]?) throws -> String {
+    private func buildRequest(operation: String, forcePull: Bool, fields: [String: Any]) throws -> String {
         let metadata = vaultStore.getVaultMetadataObject()
         let syncState = vaultStore.getSyncState()
         var request: [String: Any] = [
@@ -114,13 +97,8 @@ public final class VaultSyncEngine {
             "minServerVersion": AppInfo.minServerVersion,
             "isOfflineMode": vaultStore.getOfflineMode()
         ]
-        if let unlockKey = unlockKey {
-            request["unlockKey"] = unlockKey.unlockKey
-            request["unlockMethod"] = unlockKey.unlockMethod
-            if let unlockKeyDerivationParams = unlockKey.unlockKeyDerivationParams {
-                request["unlockKeyDerivationParams"] = unlockKeyDerivationParams
-            }
-        } else if let key = try? vaultStore.getEncryptionKeyBase64() {
+        // A run with an unlock key (`resolveVaultKey`) has no vault key yet.
+        if fields["unlockKey"] == nil, let key = try? vaultStore.getEncryptionKeyBase64() {
             request["encryptionKey"] = key
         }
         if let publicKey = state(forKey: "accountPublicKey") as? String {
@@ -132,9 +110,7 @@ public final class VaultSyncEngine {
         if let accountKey = vaultStore.accountKeyBase64 {
             request["accountKey"] = accountKey
         }
-        if let sharing = sharing {
-            request["sharing"] = sharing
-        }
+        request.merge(fields) { _, field in field }
         return try Self.serializeJson(request)
     }
 

@@ -62,36 +62,19 @@ class VaultSyncEngine(
         }
     }
 
-    /**
-     * The unlock key `resolveVaultKey` opens the key chain with, and what comes with it.
-     *
-     * @property unlockKey The unlock key (base64)
-     * @property unlockMethod The unlock method the key belongs to, by the fields `GET v2/UnlockMethod` lists it with
-     * (`type`, and `credentialId` for a passkey)
-     * @property unlockKeyDerivationParams LEGACY: the login's derivation parameters (`{salt, encryptionType, encryptionSettings}`),
-     * which a server before 0.33.0 does not list. TODO: remove once the minimum server is 0.33.0+.
-     */
-    class UnlockKeyInput(val unlockKey: String, val unlockMethod: JSONObject, val unlockKeyDerivationParams: JSONObject?)
-
     /** Whether the live vault was written to since the last store went through. */
     private var localMutated = false
     private var runLog = VaultSyncRunLog("")
 
     /**
-     * Run one engine operation (`fullSync`, `statusCheck`, `migrationStatus`, `migrateManifest`, `resolveVaultKey`, or a
-     * sharing operation) and return its result. [unlockKey] is what `resolveVaultKey` runs on.
+     * Run one engine operation and return its result.
      */
-    suspend fun run(
-        operation: String,
-        forcePull: Boolean = false,
-        unlockKey: UnlockKeyInput? = null,
-        sharing: JSONObject? = null,
-    ): JSONObject {
+    suspend fun run(operation: String, forcePull: Boolean = false, fields: JSONObject = JSONObject()): JSONObject {
         JnaInitializer.ensureInitialized()
         val log = VaultSyncRunLog(operation)
         runLog = log
         var success: Boolean? = null
-        val session = VaultSyncSession(buildRequest(operation, forcePull, unlockKey, sharing))
+        val session = VaultSyncSession(buildRequest(operation, forcePull, fields))
         try {
             while (true) {
                 val commandJson = log.engine { session.nextCommand() }
@@ -119,12 +102,7 @@ class VaultSyncEngine(
 
     // region Request
 
-    private fun buildRequest(
-        operation: String,
-        forcePull: Boolean,
-        unlockKey: UnlockKeyInput?,
-        sharing: JSONObject?,
-    ): String {
+    private fun buildRequest(operation: String, forcePull: Boolean, fields: JSONObject): String {
         val metadata = vaultStore.metadata.getVaultMetadataObject()
         val syncState = vaultStore.getSyncState()
         val request = JSONObject().apply {
@@ -138,17 +116,14 @@ class VaultSyncEngine(
             put("minServerVersion", AppInfo.MIN_SERVER_VERSION)
             put("isOfflineMode", vaultStore.getOfflineMode())
         }
-        if (unlockKey != null) {
-            request.put("unlockKey", unlockKey.unlockKey)
-            request.put("unlockMethod", unlockKey.unlockMethod)
-            unlockKey.unlockKeyDerivationParams?.let { request.put("unlockKeyDerivationParams", it) }
-        } else {
+        // A run with an unlock key (`resolveVaultKey`) has no vault key yet.
+        if (!fields.has("unlockKey")) {
             vaultStore.getEncryptionKeyBase64()?.let { request.put("encryptionKey", it) }
         }
         (state("accountPublicKey") as? String)?.let { request.put("accountPublicKey", it) }
         vaultStore.accountPrivateKey?.let { request.put("accountPrivateKey", it) }
         vaultStore.accountKeyBase64?.let { request.put("accountKey", it) }
-        sharing?.let { request.put("sharing", it) }
+        fields.keys().forEach { request.put(it, fields.get(it)) }
         return request.toString()
     }
 
