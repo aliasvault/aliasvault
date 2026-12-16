@@ -8,6 +8,7 @@ import GlobalNotificationDisplay from '@/components/alerts/GlobalNotificationDis
 import PasswordInputField from '@/components/auth/PasswordInputField';
 import TermsModal from '@/components/auth/setup/TermsModal';
 import EditFormRow from '@/components/forms/EditFormRow';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import FormLabel from '@/components/shared/FormLabel';
 import PasswordStrengthIndicator from '@/components/shared/PasswordStrengthIndicator';
 import { useAuth } from '@/context/AuthContext';
@@ -38,7 +39,7 @@ const StepFrame: React.FC<{ isLoading: boolean; children: React.ReactNode }> = (
   <div className="w-full mx-auto">
     {isLoading && (
       <div className="absolute inset-0 flex justify-center items-center z-10">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary-500"></div>
+        <RingLoadingIndicator />
       </div>
     )}
     <div className={`${isLoading ? 'invisible opacity-0' : 'opacity-100'} transition-opacity duration-300 w-full`}>
@@ -299,11 +300,7 @@ export const CreatingStep: React.FC<{ username: string; password: string; invite
     <div className="w-full mx-auto">
       <div className="relative inset-0 mt-10 z-10">
         <GlobalNotificationDisplay />
-        {isLoading && (
-          <div className="flex justify-center items-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary-500"></div>
-          </div>
-        )}
+        {isLoading && <RingLoadingIndicator />}
       </div>
     </div>
   );

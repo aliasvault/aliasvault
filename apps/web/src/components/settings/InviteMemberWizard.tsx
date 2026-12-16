@@ -3,10 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import AccountFingerprint from '@/components/settings/AccountFingerprint';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import InlineSpinner from '@/components/shared/InlineSpinner';
 import InputTextField from '@/components/shared/InputTextField';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { CheckboxBox } from '@/components/shared/SelectCheckbox';
@@ -178,7 +178,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
       <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} className="mb-5" />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
-      {isBusy && <InlineSpinner text={step === 2 && sharesFolder ? sharingText.wizardCreating : t('common.loading')} />}
+      {isBusy && <RingLoadingIndicator label={step === 2 && sharesFolder ? sharingText.wizardCreating : t('common.loading')} className="py-10" />}
 
       {step === 1 && !isBusy && (
         <div className="space-y-5">

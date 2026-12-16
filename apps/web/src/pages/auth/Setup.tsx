@@ -8,6 +8,7 @@ import AlertMessageError from '@/components/alerts/AlertMessageError';
 import AuthPreferences from '@/components/auth/AuthPreferences';
 import Logo from '@/components/auth/Logo';
 import { CreatingStep, PasswordStep, UsernameStep } from '@/components/auth/setup/SetupSteps';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import { ButtonLabel } from '@/components/shared/Button';
 import Icon from '@/components/shared/Icon';
 import { getAppConfig } from '@/config/AppConfig';
@@ -144,11 +145,7 @@ const Setup: React.FC = () => {
               e.preventDefault();
               goNext();
             }}>
-              {isLoading && (
-                <div className="flex justify-center items-center mt-10">
-                  <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary-500"></div>
-                </div>
-              )}
+              {isLoading && <RingLoadingIndicator className="mt-10" />}
               {inviteError.length > 0 && <AlertMessageError message={inviteError} />}
               {!isBlocked && step === 'username' && <UsernameStep defaultUsername={username} inviteCode={inviteCode || undefined} onUsernameChange={setUsername} />}
               {step === 'password' && <PasswordStep termsUrl={termsUrl} agreedToTerms={agreedToTerms} onAgreedToTermsChange={setAgreedToTerms} onPasswordChange={setPassword} />}

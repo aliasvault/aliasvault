@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import CopyPasteFormRow from '@/components/forms/CopyPasteFormRow';
 import CopyPastePasswordFormRow from '@/components/forms/CopyPastePasswordFormRow';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import Text from '@/components/shared/Text';
@@ -60,9 +61,7 @@ const FieldHistoryModal: React.FC<FieldHistoryModalProps> = ({ item, fieldKey, f
   return (
     <FormModal isOpen id="fieldHistoryModal" title={t('items.fieldHistory.title', { field: fieldLabel })} maxWidth="2xl" scrollable showCloseButton showDefaultFooter={false} onClose={onClose}>
       {isLoading ? (
-        <div className="flex justify-center items-center py-8">
-          <Icon name="spinner" className="animate-spin h-8 w-8 text-gray-500" />
-        </div>
+        <RingLoadingIndicator size="md" className="py-8" />
       ) : records.length === 0 ? (
         <Text variant="muted" className="text-center py-8">{t('items.noHistoryAvailable')}</Text>
       ) : (

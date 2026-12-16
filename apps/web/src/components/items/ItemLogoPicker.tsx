@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import ItemIcon from '@/components/items/ItemIcon';
 import LogoPickerModal from '@/components/items/LogoPickerModal';
-import Icon from '@/components/shared/Icon';
+import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 
 import type { Item, LogoSelection } from '@aliasvault/models/vault';
 
@@ -40,7 +40,7 @@ const ItemLogoPicker: React.FC<ItemLogoPickerProps> = ({ item, pendingSelection,
         className="flex items-center justify-center w-20 h-20 flex-shrink-0 cursor-pointer rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-primary-900/30 hover:border-primary-500 dark:hover:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
       >
         {isFetching ? (
-          <Icon name="spinner" className="animate-spin w-7 h-7 text-gray-500 dark:text-gray-300" />
+          <RingLoadingIndicator size="md" />
         ) : (
           <ItemIcon item={{ ...item, LogoInfo: effectiveLogo }} sizeClass="w-12 h-12" />
         )}
