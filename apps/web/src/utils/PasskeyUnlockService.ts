@@ -101,7 +101,7 @@ export const PasskeyUnlockService = {
    * Remove a passkey unlock method from the server.
    */
   async remove(webApi: WebApiService, id: string): Promise<UnlockMethodsResponse> {
-    const methods = await webApi.delete<UnlockMethodsResponse>(`UnlockMethod/${id}`);
+    const methods = await webApi.authFetch<UnlockMethodsResponse>(`UnlockMethod/${id}`, { method: 'DELETE' });
     await PasskeyUnlockService.refreshCache(webApi);
     return methods;
   },
