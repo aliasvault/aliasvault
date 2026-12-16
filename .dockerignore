@@ -42,3 +42,13 @@ apps/web/dist
 apps/web/playwright-report
 apps/web/tests/test-results
 apps/web/public/appsettings.Development.json
+
+# Exclude local Rust build output
+core/rust/target
+core/rust/dist
+apps/mobile-app
+apps/browser-extension
+apps/logs
+
+# Exclude local database dumps
+**/*.sql.gz
