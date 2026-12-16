@@ -292,4 +292,14 @@ test.describe('11. Authentication', () => {
       }
     });
   });
+
+  test('11.9 should hide passkey login when the server has no passkeys set up', async ({ app }) => {
+    const { page } = app;
+    await page.route('**/v2/Status/public', (route) => route.fulfill({ json: { passkeysAvailable: false } }));
+    const statusFetched = page.waitForResponse('**/v2/Status/public');
+    await page.goto('/user/login');
+    await statusFetched;
+    await expect(page.locator('#login-button')).toBeVisible();
+    await expect(page.locator('#passkey-login-button')).toHaveCount(0);
+  });
 });
