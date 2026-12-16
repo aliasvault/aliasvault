@@ -110,7 +110,7 @@ public static class GrantHelper
     /// <returns>Task.</returns>
     public static async Task LockUserCertificationsAsync(AliasServerDbContext context, string userId)
     {
-        await context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"user-certifications:" + userId}, 0))");
+        await context.Database.AdvisoryLockAsync($"user-certifications:{userId}");
     }
 
     /// <summary>
