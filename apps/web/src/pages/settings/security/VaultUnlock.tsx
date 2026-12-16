@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import QuickVaultUnlockSection from '@/components/settings/security/QuickVaultUnlockSection';
+import PasskeyUnlockSection from '@/components/settings/security/PasskeyUnlockSection';
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import Card from '@/components/shared/Card';
 import Icon from '@/components/shared/Icon';
@@ -23,7 +23,7 @@ const VaultUnlock: React.FC = () => {
       <SettingsPageHeader icon="vaultUnlock" title={t('settings.vaultUnlock')} description={t('settings.vaultUnlockSettings.description')} />
 
       <PageContent>
-        <QuickVaultUnlockSection />
+        <PasskeyUnlockSection />
 
         <Card className="bg-gray-50 dark:bg-gray-800/60">
           <div className="flex items-center justify-between gap-3 mb-3">

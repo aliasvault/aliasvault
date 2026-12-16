@@ -19,7 +19,6 @@ import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVaultSync } from '@/hooks/useVaultSync';
-import { WebAuthnService } from '@/utils/WebAuthnService';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { KeyRotationOperationResult } from '@aliasvault/client/sync/VaultSync';
@@ -136,8 +135,6 @@ const ChangePassword: React.FC = () => {
       return;
     }
 
-    // The passkey unlock on this browser holds the old Account Key.
-    WebAuthnService.disable();
     await dbContext.loadStoredDatabase();
     notifications.addSuccessMessage(t('settings.securitySettings.changePassword.passwordChangedSuccessfully'));
     navigate('/settings');

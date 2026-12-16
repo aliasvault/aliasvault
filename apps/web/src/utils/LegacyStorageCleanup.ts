@@ -5,26 +5,26 @@ import { getLocalPreference, removeLocalPreference, setLocalPreference } from '@
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
 
 /**
- * localStorage keys no current client reads: the previous (Blazor) web client's tokens, cached key chain, debug keys
- * and language key, plus the passkey unlock keys both web clients wrote before 0.31.0 (which held the unlock key;
- * passkey unlock is set up again under new keys).
+ * localStorage keys no current client reads, grouped by the client version that wrote them.
  */
 const LEGACY_ONLY_KEYS = [
+  // Blazor client tokens and test string, unused since 0.31.0.
   'token',
   'refreshToken',
-  'encryptedAccountKey',
-  'encryptedVek',
-  'accountPublicKey',
-  'encryptedAccountPrivateKey',
-  'encryptionKeyDerivationParams',
-  'debugSessionKeys',
   'encryptionTestString',
+  // Blazor client passkey quick unlock (0.17.0 to 0.30.x), unused since 0.31.0.
   'webAuthnEnabled',
   'webAuthnCredentialId',
   'webAuthnSalt',
   'webAuthnEncryptedEncryptionKey',
   'webAuthnCredentialDerivedKey',
+  // Blazor client language, unused since 0.31.0; cleanUpLegacyStorage reads it once to keep the chosen language.
   'blazorCulture',
+  // Web app passkey quick unlock (0.31.0 to 0.32.x), unused since 0.33.0; passkeys are now server-stored unlock methods.
+  'webAuthnUnlockEnabled',
+  'webAuthnUnlockCredentialId',
+  'webAuthnUnlockSalt',
+  'webAuthnEncryptedAccountKey',
 ];
 
 /**
@@ -45,7 +45,7 @@ function jsonStringValue(raw: string | null): string | null {
 /**
  * Remove what the previous web client left in localStorage on this origin, keeping the language it had chosen.
  * Safe to run on every start.
- * TODO: this file and calllers can be removed some time after 0.31.0 has been released, together with public/service-worker.js.
+ * TODO: this file and its callers can be removed some time after 0.33.0 has been released, together with public/service-worker.js.
  */
 export function cleanUpLegacyStorage(): void {
   /*

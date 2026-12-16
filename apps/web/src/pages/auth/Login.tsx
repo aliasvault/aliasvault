@@ -3,7 +3,10 @@ import { describeAuthError, formatErrorMessage } from '@aliasvault/client/auth/A
 import { SrpAuthService, type PreparedCredentials } from '@aliasvault/client/auth/SrpAuthService';
 import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import { UnlockService } from '@aliasvault/client/auth/UnlockService';
+import { isWebAuthnCancel, WebAuthnNotSupportedError } from '@aliasvault/client/auth/WebAuthn';
 import { getPlatform } from '@aliasvault/client/platform';
+import { PASSWORD_UNLOCK_METHOD } from '@aliasvault/client/sync/VaultSyncEngine';
+import { UnlockMethodType } from '@aliasvault/models/webapi';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,6 +29,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { usePublicStatus } from '@/hooks/usePublicStatus';
 import { asksForClientUpdate, updateApp } from '@/utils/ClientUpdate';
 import { focusWhenVisible } from '@/utils/FocusWhenVisible';
+import { PasskeyUnlockService } from '@/utils/PasskeyUnlockService';
 import { StorageKeys } from '@/utils/StorageKeys';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
@@ -115,7 +119,7 @@ const Login: React.FC = () => {
    * Store the tokens and the Account Key, then continue to the sync page which loads the vault. A password login also
    * raises older key derivation settings to the defaults (if applicable).
    */
-  const completeLogin = async (loginUsername: string, accessToken: string, refreshToken: string, key: LoginKey, params: UnlockKeyDerivationParams, loginPassword?: string): Promise<void> => {
+  const completeLogin = async (loginUsername: string, accessToken: string, refreshToken: string, key: LoginKey, params: UnlockKeyDerivationParams | undefined, loginPassword?: string): Promise<void> => {
     isCompletingLogin.current = true;
     try {
       const normalizedUsername = SrpAuthService.normalizeUsername(loginUsername);
@@ -123,7 +127,7 @@ const Login: React.FC = () => {
 
       // Fetch the key chain, check the unlock key opens it and cache it; without a usable chain the session is useless, so end it.
       await UnlockService.completeKeyChainLogin(key, params, webApi, () => auth.logout());
-      if (loginPassword && 'unlockKey' in key) {
+      if (loginPassword && params && 'unlockKey' in key) {
         await UnlockService.upgradeKeyDerivation(loginPassword, params, key.unlockKey, webApi, normalizedUsername);
       }
 
@@ -142,7 +146,7 @@ const Login: React.FC = () => {
       throw new Error(t('auth.loginForm.loginRequestErrorMessage'));
     }
     const params = { salt: response.salt, encryptionType: response.encryptionType, encryptionSettings: response.encryptionSettings };
-    const key = { unlockKey: hashBase64, encryptedAccountKey: validateLoginResponse.encryptedAccountKey };
+    const key: LoginKey = { unlockKey: hashBase64, unlockMethod: PASSWORD_UNLOCK_METHOD };
     await completeLogin(username, validateLoginResponse.token.token, validateLoginResponse.token.refreshToken, key, params, password);
   };
 
@@ -159,6 +163,28 @@ const Login: React.FC = () => {
       await completeLogin(result.username, result.token, result.refreshToken, { accountKey: result.accountKey }, params);
     } catch (err) {
       setErrors(await toErrorMessages(err));
+    } finally {
+      hideLoading();
+    }
+  };
+
+  /**
+   * Log in with a passkey that is enrolled as unlock method.
+   */
+  const handlePasskeyLogin = async (): Promise<void> => {
+    setErrors([]);
+    try {
+      notifications.clearMessages();
+      const result = await PasskeyUnlockService.login(srpUtil, rememberMe);
+      showLoading(t('auth.loggingIn'));
+      const key: LoginKey = { unlockKey: result.unlockKey, unlockMethod: { type: UnlockMethodType.Passkey, credentialId: result.credentialId } };
+      await completeLogin(result.username, result.token.token, result.token.refreshToken, key, undefined);
+    } catch (err) {
+      if (err instanceof WebAuthnNotSupportedError) {
+        setErrors([t('auth.unlockPage.webAuthnNotSupportedError')]);
+      } else if (!isWebAuthnCancel(err)) {
+        setErrors(await toErrorMessages(err));
+      }
     } finally {
       hideLoading();
     }
@@ -369,6 +395,12 @@ const Login: React.FC = () => {
               <Icon name="device-mobile" className="w-5 h-5" />
               {t('auth.loginWithMobile')}
             </Button>
+            {'PublicKeyCredential' in window && (
+              <Button id="passkey-login-button" onClick={() => void handlePasskeyLogin()} color="outline" size="lg" display="flex" additionalClasses="w-full">
+                <Icon name="user-key-lucide" className="w-5 h-5" />
+                {t('auth.loginWithPasskey')}
+              </Button>
+            )}
           </div>
 
           {publicStatus.publicRegistrationEnabled && (

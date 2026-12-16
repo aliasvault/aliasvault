@@ -7,7 +7,6 @@ import { useDb } from '@/context/DbContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { removeLocalPreference } from '@/utils/LocalPreferences';
 import { LocalPreferenceKeys, StorageKeys } from '@/utils/StorageKeys';
-import { WebAuthnService } from '@/utils/WebAuthnService';
 import { vaultStore } from '@/vault/VaultStore';
 
 /**
@@ -105,7 +104,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       isLoggingOutRef.current = true;
-      WebAuthnService.disable();
       try {
         await webApi.revokeTokens();
       } catch (error) {

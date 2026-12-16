@@ -3,6 +3,7 @@
  */
 import { test, expect } from '../fixtures';
 import { createTestUser, TEST_LOGIN_RATE_LIMIT_BUCKET_HEADER, TEST_LOGIN_RATE_LIMIT_HEADER } from '../helpers/test-api';
+import { addVirtualAuthenticator } from '../helpers/virtual-authenticator';
 
 import type { Page } from '@playwright/test';
 
@@ -198,6 +199,67 @@ test.describe('11. Authentication', () => {
     await test.step('the vault locks once the timeout passes after the last input', async () => {
       await page.clock.runFor('00:30');
       await expect(page).toHaveURL(/\/unlock\/true$/);
+    });
+  });
+
+  test('11.8 should unlock the vault and log in with a passkey until the passkey is removed', async ({ app, testUser }) => {
+    const { page } = app;
+    await addVirtualAuthenticator(page);
+    await app.login(testUser.username, testUser.password);
+
+    await test.step('add a passkey as unlock method', async () => {
+      await app.openSettingsPage('Vault Unlock Method');
+      await app.pause();
+      await page.locator('#passkey-unlock-add').click();
+      await page.locator('#passkey-unlock-name').fill('Test passkey');
+      await page.locator('#passkey-unlock-next').click();
+      await page.locator('#passkey-unlock-password').fill('not the master password');
+      await page.locator('#passkey-unlock-confirm').click();
+      await expect(page.getByText('Incorrect password. Please try again.')).toBeVisible();
+      await expect(page.locator('#passkey-unlock-list')).toHaveCount(0);
+
+      await page.locator('#passkey-unlock-password').fill(testUser.password);
+      await page.locator('#passkey-unlock-confirm').click();
+      await expect(page.locator('#passkey-unlock-list li')).toHaveCount(1);
+      await expect(page.locator('#passkey-unlock-list')).toContainText('Test passkey');
+      await app.pause();
+    });
+
+    await test.step('a reloaded vault unlocks with the passkey, without the password, and returns to the open page', async () => {
+      await page.reload();
+      await expect(page.locator('#passkey-unlock-list')).toContainText('Test passkey');
+    });
+
+    await test.step('the passkey is known again after logging out and in', async () => {
+      await app.logout();
+      await app.login(testUser.username, testUser.password);
+      await page.reload();
+      await app.expectVaultOpen(testUser.username);
+      await expect(page).not.toHaveURL(/\/unlock/);
+    });
+
+    await test.step('log in with the passkey, without username or password', async () => {
+      await app.logout();
+      await page.getByRole('link', { name: 'Log in with existing account' }).click();
+      await page.locator('#passkey-login-button').click();
+      await app.expectVaultOpen(testUser.username);
+    });
+
+    await test.step('a removed passkey no longer unlocks or logs in', async () => {
+      await app.openSettingsPage('Vault Unlock Method');
+      await page.locator('#passkey-unlock-list').getByRole('button', { name: 'Remove' }).click();
+      await expect(page.locator('#passkey-unlock-list')).toHaveCount(0);
+      await page.reload();
+      await expect(page).toHaveURL(/\/unlock$/);
+      await expect(page.locator('#unlock-button')).toBeVisible();
+
+      await page.locator('#password').fill(testUser.password);
+      await page.locator('#unlock-button').click();
+      await expect(page.locator('#passkey-unlock-add')).toBeVisible();
+      await app.logout();
+      await page.getByRole('link', { name: 'Log in with existing account' }).click();
+      await page.locator('#passkey-login-button').click();
+      await expect(page.getByText('Passkey verification failed. Please try again.')).toBeVisible();
     });
   });
 });
