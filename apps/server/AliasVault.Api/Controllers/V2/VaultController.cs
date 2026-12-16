@@ -856,7 +856,7 @@ public class VaultController(
     {
         foreach (var groupId in groupIds.Distinct().Order())
         {
-            await context.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"alias-quota:" + groupId}, 0))");
+            await context.Database.AdvisoryLockAsync($"alias-quota:{groupId}");
         }
     }
 

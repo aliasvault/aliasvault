@@ -110,7 +110,7 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
                 await using var transaction = await writeContext.Database.BeginTransactionAsync();
 
                 // Lock per user, so two concurrent requests cannot both pass the weekly limit.
-                await writeContext.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"username-change:" + userId}, 0))");
+                await writeContext.Database.AdvisoryLockAsync($"username-change:{userId}");
 
                 var user = await writeContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.Id == userId);
                 if (user is null)
