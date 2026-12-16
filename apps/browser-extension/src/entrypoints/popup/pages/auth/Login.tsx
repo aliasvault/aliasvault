@@ -12,6 +12,7 @@ import MobileUnlockModal from '@/entrypoints/popup/components/Dialogs/MobileUnlo
 import HeaderButton from '@/entrypoints/popup/components/HeaderButton';
 import { HeaderIcon, HeaderIconType } from '@/entrypoints/popup/components/Icons/HeaderIcons';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
+import LoadingFrame from '@/entrypoints/popup/components/LoadingFrame';
 import LoginServerInfo from '@/entrypoints/popup/components/LoginServerInfo';
 import VaultErrorReport from '@/entrypoints/popup/components/VaultErrorReport';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
@@ -19,6 +20,7 @@ import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsConte
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useFinishBackgroundAuth } from '@/entrypoints/popup/hooks/useFinishBackgroundAuth';
+import { usePublicStatus } from '@/entrypoints/popup/hooks/usePublicStatus';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
 
 import { StorageKeys } from '@/utils/constants/storageKeys';
@@ -59,6 +61,7 @@ const Login: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [vaultError, setVaultError] = useState<VaultProcessingError | null>(null);
   const [showMobileLoginModal, setShowMobileLoginModal] = useState(false);
+  const { status: publicStatus, isLoading: isStatusLoading } = usePublicStatus();
   const webApi = useWebApi();
   const finishBackgroundAuth = useFinishBackgroundAuth();
 
@@ -365,85 +368,89 @@ const Login: React.FC = () => {
           {error && <AlertMessage type="error" message={error} className="mb-4" />}
           {vaultError && <VaultErrorReport error={vaultError} />}
 
-          <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-200 font-medium mb-2" htmlFor="username">
-              {t('auth.username')}
-            </label>
-            <input
-              className="shadow appearance-none border rounded-lg w-full py-2 px-3 text-gray-700 dark:text-gray-200 dark:bg-gray-700 dark:border-gray-600 leading-tight focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              id="username"
-              type="text"
-              name="username"
-              placeholder={t('auth.usernamePlaceholder')}
-              value={credentials.username}
-              onChange={handleChange}
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-gray-700 dark:text-gray-200 font-medium mb-2" htmlFor="password">
-              {t('common.password')}
-            </label>
-            <div className="relative">
+          <LoadingFrame isLoading={isStatusLoading}>
+            <div className="mb-4">
+              <label className="block text-gray-700 dark:text-gray-200 font-medium mb-2" htmlFor="username">
+                {t('auth.username')}
+              </label>
               <input
-                className="shadow appearance-none border rounded-lg w-full py-2 px-3 pr-10 text-gray-700 dark:text-gray-200 dark:bg-gray-700 dark:border-gray-600 leading-tight focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                id="password"
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder={t('auth.passwordPlaceholder')}
-                value={credentials.password}
+                className="shadow appearance-none border rounded-lg w-full py-2 px-3 text-gray-700 dark:text-gray-200 dark:bg-gray-700 dark:border-gray-600 leading-tight focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                id="username"
+                type="text"
+                name="username"
+                placeholder={t('auth.usernamePlaceholder')}
+                value={credentials.username}
                 onChange={handleChange}
                 required
               />
-              <button
-                type="button"
-                className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-              >
-                <HeaderIcon type={showPassword ? HeaderIconType.EYE_OFF : HeaderIconType.EYE} className="w-5 h-5 text-gray-400 dark:text-gray-500" />
-              </button>
             </div>
-          </div>
-          <div className="mb-6">
-            <label className="flex items-center">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="mr-2"
-              />
-              <span className="text-sm text-gray-700 dark:text-gray-200">{t('auth.rememberMe')}</span>
-            </label>
-          </div>
-
-          <Button type="submit">
-            <div className="flex items-center justify-center gap-2">
-              {t('auth.login')}
+            <div className="mb-4">
+              <label className="block text-gray-700 dark:text-gray-200 font-medium mb-2" htmlFor="password">
+                {t('common.password')}
+              </label>
+              <div className="relative">
+                <input
+                  className="shadow appearance-none border rounded-lg w-full py-2 px-3 pr-10 text-gray-700 dark:text-gray-200 dark:bg-gray-700 dark:border-gray-600 leading-tight focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  placeholder={t('auth.passwordPlaceholder')}
+                  value={credentials.password}
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="absolute right-2 top-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  onClick={() => setShowPassword(!showPassword)}
+                  tabIndex={-1}
+                >
+                  <HeaderIcon type={showPassword ? HeaderIconType.EYE_OFF : HeaderIconType.EYE} className="w-5 h-5 text-gray-400 dark:text-gray-500" />
+                </button>
+              </div>
             </div>
-          </Button>
+            <div className="mb-6">
+              <label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="mr-2"
+                />
+                <span className="text-sm text-gray-700 dark:text-gray-200">{t('auth.rememberMe')}</span>
+              </label>
+            </div>
 
-          {/* Mobile Login Button */}
-          <button
-            type="button"
-            onClick={() => setShowMobileLoginModal(true)}
-            className="w-full max-w-md mt-4 px-4 py-2 text-sm font-medium text-center text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-500 dark:focus:ring-gray-700 flex items-center justify-center gap-2"
-          >
-            <Icon name="device-mobile" className="w-5 h-5" />
-            {t('auth.loginWithMobile')}
-          </button>
+            <Button type="submit">
+              <div className="flex items-center justify-center gap-2">
+                {t('auth.login')}
+              </div>
+            </Button>
 
-          <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-            {t('auth.noAccountYet')}{' '}
-            <a
-              href={clientUrl ?? ''}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-500"
+            {/* Mobile Login Button */}
+            <button
+              type="button"
+              onClick={() => setShowMobileLoginModal(true)}
+              className="w-full max-w-md mt-4 px-4 py-2 text-sm font-medium text-center text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 focus:ring-4 focus:ring-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-500 dark:hover:bg-gray-500 dark:focus:ring-gray-700 flex items-center justify-center gap-2"
             >
-              {t('auth.createNewVault')}
-            </a>
-          </div>
+              <Icon name="device-mobile" className="w-5 h-5" />
+              {t('auth.loginWithMobile')}
+            </button>
+
+            {publicStatus.publicRegistrationEnabled && (
+              <div className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+                {t('auth.noAccountYet')}{' '}
+                <a
+                  href={clientUrl ?? ''}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-500"
+                >
+                  {t('auth.createNewVault')}
+                </a>
+              </div>
+            )}
+          </LoadingFrame>
         </form>
 
         {/* Mobile Login Modal */}

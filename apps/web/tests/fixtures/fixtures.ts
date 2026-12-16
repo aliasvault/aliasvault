@@ -35,8 +35,7 @@ export const test = base.extend<TestFixtures>({
   apiUrl: [resolveApiUrl(), { option: true }],
 
   /**
-   * Set to false with `test.use` to run the test as if registration is closed, in both the web app and (for this test's
-   * requests only) the API.
+   * Set to false with `test.use` to run the test as if registration is closed; the API applies it to this test's requests only.
    */
   publicRegistrationEnabled: [true, { option: true }],
 
@@ -96,7 +95,6 @@ async function prepareContext(context: BrowserContext, apiUrl: string, publicReg
     body: JSON.stringify({
       ApiUrl: apiUrl,
       SupportEmail: 'support@example.tld',
-      PublicRegistrationEnabled: String(publicRegistrationEnabled),
       DeploymentMode: 'e2e',
       TermsUrl: 'https://example.tld/terms',
     }),

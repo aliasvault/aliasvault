@@ -29,6 +29,13 @@ export type EmailDomains = {
 }
 
 /**
+ * Response of GET /v2/Status/public: the server settings a logged out client needs for its login page.
+ */
+export type PublicStatusResponse = {
+  publicRegistrationEnabled: boolean;
+}
+
+/**
  * Status response type (v2).
  */
 export type StatusResponseV2 = {
