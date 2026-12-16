@@ -47,7 +47,7 @@ const requireCredential = (credential: Credential | null): PublicKeyCredential =
 };
 
 /**
- * Ask the browser to create a credential for the server's options.
+ * Ask the browser to create a discoverable, user verified credential for the server's options.
  */
 export async function createCredential(options: WebAuthnCreationOptionsJson, extensions?: AuthenticationExtensionsClientInputs): Promise<PublicKeyCredential> {
   return requireCredential(await navigator.credentials.create({
@@ -57,7 +57,7 @@ export async function createCredential(options: WebAuthnCreationOptionsJson, ext
       user: { ...options.user, id: base64UrlToBytes(options.user.id) },
       pubKeyCredParams: options.pubKeyCredParams.map(param => ({ alg: param.alg, type: 'public-key' })),
       excludeCredentials: descriptors(options.excludeCredentials),
-      authenticatorSelection: options.authenticatorSelection as AuthenticatorSelectionCriteria | undefined,
+      authenticatorSelection: { ...(options.authenticatorSelection as AuthenticatorSelectionCriteria | undefined), residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
       attestation: options.attestation as AttestationConveyancePreference | undefined,
       extensions,
     },
@@ -65,7 +65,7 @@ export async function createCredential(options: WebAuthnCreationOptionsJson, ext
 }
 
 /**
- * Ask the browser for an assertion of one of the allowed credentials.
+ * Ask the browser for a user verified assertion of one of the allowed credentials.
  */
 export async function getAssertion(options: WebAuthnRequestOptionsJson, extensions?: AuthenticationExtensionsClientInputs): Promise<PublicKeyCredential> {
   return requireCredential(await navigator.credentials.get({
@@ -73,7 +73,7 @@ export async function getAssertion(options: WebAuthnRequestOptionsJson, extensio
       ...options,
       challenge: base64UrlToBytes(options.challenge),
       allowCredentials: descriptors(options.allowCredentials),
-      userVerification: options.userVerification as UserVerificationRequirement | undefined,
+      userVerification: 'required',
       extensions,
     },
   }));

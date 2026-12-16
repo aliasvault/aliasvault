@@ -29,7 +29,7 @@ const localChallenge = (): string => bytesToBase64Url(crypto.getRandomValues(new
  * @throws {WebAuthnNotSupportedError} when the authenticator returns no PRF output.
  */
 export async function derivePasskeyPrfOutput(rpId: string, credentialIds: string[]): Promise<{ credentialId: string; output: Uint8Array }> {
-  const assertion = await getAssertion({ challenge: localChallenge(), rpId, allowCredentials: credentialIds.map(id => ({ id, type: 'public-key' })), userVerification: 'required' }, prfExtension(PASSKEY_PRF_SALT));
+  const assertion = await getAssertion({ challenge: localChallenge(), rpId, allowCredentials: credentialIds.map(id => ({ id, type: 'public-key' })) }, prfExtension(PASSKEY_PRF_SALT));
   const { output } = prfResult(assertion);
   if (!output) {
     throw new WebAuthnNotSupportedError();
