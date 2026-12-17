@@ -21,9 +21,8 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * The app's registration as a credential exchange exporter, which lists AliasVault when another app imports. It exists
- * while a vault is stored on the device and holds the secret entry id [CredentialExportActivity] checks requests against.
- * Registration goes through Google Play services.
+ * Lists AliasVault as an app to import from while a vault is stored, through Google Play services.
+ * Holds the secret entry id [CredentialExportActivity] checks requests against.
  * Other platform implementations: iOS registers statically through the autofill extension's Info.plist (CredentialExchange.swift).
  */
 class CredentialExchangeRegistry(private val context: Context) {

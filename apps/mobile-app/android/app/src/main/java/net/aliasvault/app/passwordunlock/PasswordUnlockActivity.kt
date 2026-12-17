@@ -386,7 +386,7 @@ class PasswordUnlockActivity : AppCompatActivity() {
                 withContext(Dispatchers.IO) {
                     vaultStore.clearVault()
                 }
-                CredentialExchangeRegistry(applicationContext).clear()
+                launch(Dispatchers.IO) { CredentialExchangeRegistry(applicationContext).clear() }
 
                 // Show logout message and close activity
                 showError(getString(R.string.password_unlock_max_attempts_reached))

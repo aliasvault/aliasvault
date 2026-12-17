@@ -1365,7 +1365,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     // MARK: - Credential exchange (FIDO CXF)
 
     /**
-     * Whether this build can exchange credentials with other apps. Whether the device can shows when a transfer starts.
+     * Whether this build can exchange credentials with other apps; whether the device supports it only shows once a transfer starts.
      */
     @ReactMethod(isBlockingSynchronousMethod = true)
     override fun credentialExchangeIsAvailable(): Boolean = CredentialExchangeRegistry.IS_SUPPORTED
@@ -1411,6 +1411,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
             } catch (e: ImportCredentialsNoExportOptionException) {
                 promise.reject("NO_EXPORTERS", "No app on this device offers credentials to import", e)
             } catch (e: ImportCredentialsUnknownErrorException) {
+                // A back press arrives as a cancellation above; Play services reports a dismissed app picker as a failure without a message.
                 val cancelled = e.errorMessage == null
                 Log.w(TAG, "Credential exchange import ended without a document (cancelled: $cancelled)", e)
                 promise.reject(if (cancelled) "CANCELLED" else "CREDENTIAL_EXCHANGE_ERROR", "Credential transfer failed: ${e.errorMessage}", e)
