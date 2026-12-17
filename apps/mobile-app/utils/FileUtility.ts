@@ -42,10 +42,15 @@ export const getFileForFilename = (directory: Directory, filename: string): File
 export const getExportDirectory = (): Directory => new Directory(Paths.cache, 'Exports');
 
 /**
- * Deletes export files left behind by an interrupted share, including the Documents folder older builds wrote to.
+ * Cache folder of the androidx.credentials.providerevents library's temp file during an import from another app (Android). Check the name when updating it.
  */
-export const clearExportDirectories = (): void => {
-  for (const directory of [getExportDirectory(), new Directory(Paths.document, 'Exports')]) {
+const ANDROID_IMPORT_TEMP_DIRECTORY = 'import_export_temp';
+
+/**
+ * Deletes plaintext files left behind by an interrupted export or import, including the Documents folder older builds wrote to.
+ */
+export const clearTempDirectories = (): void => {
+  for (const directory of [getExportDirectory(), new Directory(Paths.document, 'Exports'), new Directory(Paths.cache, ANDROID_IMPORT_TEMP_DIRECTORY)]) {
     try {
       if (directory.exists) {
         directory.delete();
