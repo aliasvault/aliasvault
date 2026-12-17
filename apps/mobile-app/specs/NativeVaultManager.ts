@@ -113,7 +113,7 @@ export interface Spec extends TurboModule {
 
   // Credential exchange (FIDO CXF): same-device transfer with other password managers (iOS 26+, and Android with Google Play services)
 
-  // Whether this build and OS version support it, e.g. F-Droid builds strip out Google Play Services and do not support CXP.
+  // Whether this build and OS version support it, e.g. the F-Droid build strip out Google Play Services and does not support CXP.
   credentialExchangeIsAvailable(): boolean;
   credentialExchangeHasPendingImport(): Promise<boolean>;
   credentialExchangeTakeImportToken(): Promise<string | null>;

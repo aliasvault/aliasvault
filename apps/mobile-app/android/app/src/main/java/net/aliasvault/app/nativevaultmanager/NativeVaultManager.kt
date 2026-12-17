@@ -72,6 +72,11 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
         private const val TAG = "NativeVaultManager"
 
         /**
+         * Why the export methods reject on Android.
+         */
+        private const val EXPORT_STARTS_IN_IMPORTING_APP = "On Android the importing app starts the transfer"
+
+        /**
          * Request code for PIN unlock activity.
          */
         const val PIN_UNLOCK_REQUEST_CODE = 1001
@@ -1420,41 +1425,19 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * What an export would hold: the counts of the Rust core's export of the personal manifest.
+     * Not used on Android: CredentialExportActivity shows what an export holds.
      */
     @ReactMethod
     override fun credentialExchangeExportSummary(promise: Promise) {
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val result = JSONObject(vaultStore.exportCredentialExchange())
-                val counts = Arguments.createMap()
-                counts.putInt("itemCount", result.optInt("itemCount"))
-                counts.putInt("passkeyCount", result.optInt("passkeyCount"))
-                counts.putInt("totpCount", result.optInt("totpCount"))
-                val typeCounts = Arguments.createArray()
-                val exportedTypes = result.getJSONArray("itemTypeCounts")
-                for (i in 0 until exportedTypes.length()) {
-                    val exportedType = exportedTypes.getJSONObject(i)
-                    val typeCount = Arguments.createMap()
-                    typeCount.putString("itemType", exportedType.getString("itemType"))
-                    typeCount.putInt("count", exportedType.getInt("count"))
-                    typeCounts.pushMap(typeCount)
-                }
-                counts.putArray("itemTypeCounts", typeCounts)
-                promise.resolve(counts)
-            } catch (e: Exception) {
-                Log.e(TAG, "Credential exchange export summary failed", e)
-                promise.reject("CREDENTIAL_EXCHANGE_ERROR", "Credential exchange export summary failed: ${e.message}", e)
-            }
-        }
+        promise.reject("UNAVAILABLE", EXPORT_STARTS_IN_IMPORTING_APP)
     }
 
     /**
-     * On Android the importing app starts the transfer and CredentialExportActivity answers it.
+     * Not used on Android: the importing app starts the transfer and CredentialExportActivity answers it.
      */
     @ReactMethod
     override fun credentialExchangeExport(promise: Promise) {
-        promise.reject("UNAVAILABLE", "On Android the importing app starts the transfer")
+        promise.reject("UNAVAILABLE", EXPORT_STARTS_IN_IMPORTING_APP)
     }
 
     // MARK: - Username Management
