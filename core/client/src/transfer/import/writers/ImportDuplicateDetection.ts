@@ -23,13 +23,15 @@ export type ImportEnrichment = {
 export type EnrichmentDetector = (existing: Item, imported: ImportedCredential) => ItemEnrichment | null;
 
 /**
- * Import preview stats.
+ * What an import will write: the counts leave out what duplicates hold.
  */
 export type ImportPreview = {
   credentials: ImportedCredential[];
   enrichments: ImportEnrichment[];
   duplicateCount: number;
   folderPaths: string[];
+  passkeyCount: number;
+  totpCodeCount: number;
   attachmentCount: number;
   attachmentsTotalSize: number;
 };
@@ -46,13 +48,17 @@ export function detectAndRemoveDuplicates(existingItems: Item[], credentials: Im
   const enrichments: ImportEnrichment[] = [];
   const enrichedItemKeys = new Set<string>();
   let duplicateCount = 0;
+  let passkeyCount = 0;
+  let totpCodeCount = 0;
   let attachmentCount = 0;
   let attachmentsTotalSize = 0;
 
   /**
-   * Count the attachments an import writes.
+   * Count the passkeys, 2FA codes and attachments an import writes.
    */
-  const countAttachments = (attachments: { Blob?: Uint8Array | null }[]): void => {
+  const countWritten = (passkeys: unknown[], totpCodes: unknown[], attachments: { Blob?: Uint8Array | null }[]): void => {
+    passkeyCount += passkeys.length;
+    totpCodeCount += totpCodes.length;
     for (const attachment of attachments) {
       attachmentCount++;
       attachmentsTotalSize += attachment.Blob?.length ?? 0;
@@ -63,7 +69,7 @@ export function detectAndRemoveDuplicates(existingItems: Item[], credentials: Im
     const matches = existingItems.filter(existing => isDuplicateItem(existing, credential));
     if (matches.length === 0) {
       remaining.push(credential);
-      countAttachments(credential.Attachments ?? []);
+      countWritten(credential.Passkeys ?? [], credential.TwoFactorCodes ?? [], credential.Attachments ?? []);
       continue;
     }
 
@@ -76,7 +82,7 @@ export function detectAndRemoveDuplicates(existingItems: Item[], credentials: Im
 
     enrichedItemKeys.add(scopedKey(target.item.ManifestId, target.item.Id));
     enrichments.push({ credential, target: { Id: target.item.Id, ManifestId: target.item.ManifestId }, additions: target.enrichment });
-    countAttachments(target.enrichment.Attachments);
+    countWritten(target.enrichment.Passkeys, target.enrichment.TotpCodes, target.enrichment.Attachments);
   }
 
   return {
@@ -84,6 +90,8 @@ export function detectAndRemoveDuplicates(existingItems: Item[], credentials: Im
     enrichments,
     duplicateCount,
     folderPaths: collectHierarchicalFolderPaths(remaining),
+    passkeyCount,
+    totpCodeCount,
     attachmentCount,
     attachmentsTotalSize,
   };

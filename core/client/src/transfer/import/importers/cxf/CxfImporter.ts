@@ -16,12 +16,10 @@ import type { ImportedPasskey } from '../../models/ImportedPasskey';
 import type { ImportFileResult } from '../../models/ImportFileResult';
 
 /**
- * What a CXF document holds, by credential type, for the import preview.
+ * How the items of a CXF document were read, for the import preview.
  */
 export type CxfImportSummary = {
   items: number;
-  passkeys: number;
-  totpCodes: number;
   /** Entries of a kind AliasVault has no equivalent item type for (e.g. API key, SSH key), whose data is saved as custom fields on the item. */
   savedAsCustomFields: number;
   /** Credentials left out: item references, file placeholders and passkeys with an unusable key. */
@@ -128,7 +126,7 @@ export async function importCxf(text: string, keys: PasskeyKeyConverter = rustPa
     throw new ImportException(ImportStage.Parse, 'The credential exchange document has neither accounts nor items');
   }
 
-  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, passkeys: 0, totpCodes: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
+  const result: CxfImportResult = { Credentials: [], FailedItems: [], Summary: { items: 0, savedAsCustomFields: 0, unsupported: 0, failedItems: 0 } };
   let index = 0;
   for (const account of accounts.filter(isJsonObject)) {
     const folderPaths = collectFolderPaths(arrayOf(account, 'collections') ?? []);
@@ -313,8 +311,6 @@ async function convertItem(element: unknown, folderPaths: Map<string, string>, k
     credential.ItemType = ItemTypes.Note;
   }
 
-  summary.passkeys += credential.Passkeys?.length ?? 0;
-  summary.totpCodes += credential.TwoFactorCodes?.length ?? 0;
   summary.savedAsCustomFields += counts.savedAsCustomFields;
   summary.unsupported += counts.unsupported;
   return credential;

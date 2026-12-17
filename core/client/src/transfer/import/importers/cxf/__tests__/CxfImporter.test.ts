@@ -82,7 +82,7 @@ describe('CxfImporter', () => {
     expect(result.FailedItems).toHaveLength(1);
     expect(result.FailedItems[0].ItemTitle).toBe('Broken passkey');
     expect(imported).toHaveLength(7);
-    expect(result.Summary).toEqual({ items: 7, passkeys: 1, totpCodes: 1, savedAsCustomFields: 1, unsupported: 1, failedItems: 1 });
+    expect(result.Summary).toEqual({ items: 7, savedAsCustomFields: 1, unsupported: 1, failedItems: 1 });
   });
 
   it('imports the credential id, PRF secret and extension data of a passkey', async () => {
@@ -236,7 +236,6 @@ describe('CxfImporter', () => {
     expect(item.TwoFactorCodes![0].Secret).toContain('secret=JBSWY3DPEHPK3PXP');
     expect(item.TwoFactorCodes![1].Secret).toContain('secret=GEZDGNBVGY3TQOJQ');
     expect(item.CustomFieldValues ?? []).toHaveLength(0);
-    expect(result.Summary.totpCodes).toBe(2);
     expect(convertToItem(item, null).TotpCodes.map(code => code.SecretKey)).toEqual(['JBSWY3DPEHPK3PXP', 'GEZDGNBVGY3TQOJQ']);
   });
 
