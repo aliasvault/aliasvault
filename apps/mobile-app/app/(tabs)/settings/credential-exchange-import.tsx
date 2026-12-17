@@ -6,7 +6,7 @@ import { VaultImportWriter } from '@aliasvault/client/transfer/import/writers/Va
 import { MaterialIcons } from '@expo/vector-icons';
 import { useNavigation, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import emitter, { type ItemChangedEvent } from '@/utils/EventEmitter';
 
@@ -34,7 +34,8 @@ type ImportStep = 'start' | 'receiving' | 'preview' | 'favicons' | 'importing' |
 
 /**
  * Import credentials another app on this device exported through the credential exchange standard: receive the
- * document natively, preview it, then write it into the vault.
+ * document natively, preview it, then write it into the vault. On iOS the other app starts the transfer; on Android
+ * the user picks that app from here.
  * @returns The screen component.
  */
 export default function CredentialExchangeImportScreen(): React.ReactNode {
@@ -58,9 +59,9 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
 
   /**
    * Receive the document from the other app, parse it and build the preview.
-   * @param token - The import token the other app's export launched the app with
+   * @param token - The import token the other app's export launched the app with (iOS), or null to pick an app (Android)
    */
-  const receive = useCallback(async (token: string): Promise<void> => {
+  const receive = useCallback(async (token: string | null): Promise<void> => {
     setStep('receiving');
     try {
       const document = await NativeVaultManager.credentialExchangeImport(token);
@@ -75,8 +76,16 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
       setStep('preview');
     } catch (error) {
       setStep('start');
+      const code = (error as { code?: string } | null)?.code;
+      if (code === 'CANCELLED') {
+        return;
+      }
+      if (code === 'NO_EXPORTERS') {
+        showAlert(t('common.notice'), t('settings.credentialExchange.noExportersAndroid'));
+        return;
+      }
       console.error('Credential exchange import failed:', error);
-      showAlert(t('common.error'), t('importExport.serviceCard.importErrorGeneric'));
+      showAlert(t('common.error'), t(code === 'UNAVAILABLE' ? 'settings.credentialExchange.notAvailableAndroid' : 'importExport.serviceCard.importErrorGeneric'));
     }
   }, [dbContext.sqliteClient, showAlert, t]);
 
@@ -269,7 +278,12 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
           {step !== 'preview' && step !== 'done' && (
             <View style={styles.section}>
               <ThemedText style={styles.sectionTitle}>{t('settings.credentialExchange.importTitle')}</ThemedText>
-              <ThemedText style={styles.sectionDescription}>{t('settings.credentialExchange.importInstructionsIos')}</ThemedText>
+              <ThemedText style={styles.sectionDescription}>
+                {t(Platform.OS === 'android' ? 'settings.credentialExchange.importInstructionsAndroid' : 'settings.credentialExchange.importInstructionsIos')}
+              </ThemedText>
+              {Platform.OS === 'android' && (
+                <ThemedButton title={t('common.continue')} onPress={() => void receive(null)} disabled={step !== 'start'} testID="credential-exchange-choose-app" />
+              )}
             </View>
           )}
 

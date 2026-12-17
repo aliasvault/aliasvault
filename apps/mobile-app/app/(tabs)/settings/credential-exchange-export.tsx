@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { toast } from 'sonner-native';
 
 import { type CredentialExchangeExportCounts } from '@/utils/CredentialExchange';
@@ -17,7 +17,8 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /**
- * Export the vault to another app on this device through the credential exchange standard.
+ * Export the vault to another app on this device through the credential exchange standard. On iOS the transfer starts
+ * here; on Android the receiving app starts it, so this screen explains how instead of showing a button.
  * @returns The screen component.
  */
 export default function CredentialExchangeExportScreen(): React.ReactNode {
@@ -97,7 +98,11 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
                 <CredentialExchangeCounts counts={{ items: counts.itemCount, passkeys: counts.passkeyCount, totpCodes: counts.totpCount, itemTypes: Object.fromEntries(counts.itemTypeCounts.map(counted => [counted.itemType, counted.count])) }} />
               </View>
             )}
-            <ThemedButton title={t('settings.credentialExchange.exportTitle')} onPress={() => void startExport()} disabled={isExporting} testID="credential-exchange-export-button" />
+            {Platform.OS === 'android' ? (
+              <ThemedText style={styles.sectionDescription}>{t('settings.credentialExchange.exportInstructionsAndroid')}</ThemedText>
+            ) : (
+              <ThemedButton title={t('settings.credentialExchange.exportTitle')} onPress={() => void startExport()} disabled={isExporting} testID="credential-exchange-export-button" />
+            )}
           </View>
         </ThemedScrollView>
       </ThemedContainer>

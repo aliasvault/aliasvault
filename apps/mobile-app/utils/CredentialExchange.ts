@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /**
@@ -14,13 +12,12 @@ export type CredentialExchangeExportCounts = {
 };
 
 /**
- * Whether this device can transfer credentials with another app. Currently supported:
- * - iOS 26+
+ * Whether this app can transfer credentials with another app: iOS 26+, and Android except the F-Droid build.
  */
-export const isCredentialExchangeAvailable = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26;
+export const isCredentialExchangeAvailable = NativeVaultManager.credentialExchangeIsAvailable();
 
 /**
- * The deep link to the import screen when another app's export cold-started the app, else null.
+ * The deep link to the import screen when another app's export cold-started the app (iOS), else null.
  */
 export async function pendingImportDeepLink(): Promise<string | null> {
   if (!isCredentialExchangeAvailable) {

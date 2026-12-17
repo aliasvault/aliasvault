@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View, TouchableOpacity } from 'react-native';
+import { Platform, StyleSheet, View, TouchableOpacity } from 'react-native';
 
 import { isCredentialExchangeAvailable } from '@/utils/CredentialExchange';
 
@@ -66,21 +66,23 @@ export default function ImportExportScreen(): React.ReactNode {
     <ThemedContainer>
       <ThemedScrollView>
         <SettingsHeader title={t('settings.importExport')} description={t('importExport.pageDescription')} icon="swap-horizontal" />
-        {/* Import: both options only explain where the import starts */}
+        {/* Import: on iOS both options only explain where the import starts; on Android the transfer starts in AliasVault */}
         <ThemedText style={styles.sectionTitle}>{t('settings.importSectionTitle')}</ThemedText>
         <View style={styles.section}>
           {isCredentialExchangeAvailable && (
             <>
               <TouchableOpacity
                 style={styles.optionRow}
-                onPress={() => showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
+                onPress={() => Platform.OS === 'android'
+                  ? navigate(() => router.push('/(tabs)/settings/credential-exchange-import'))
+                  : showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
                 testID="credential-exchange-import-link"
               >
                 <View style={styles.optionRowIcon}>
                   <Ionicons name="phone-portrait-outline" size={20} color={colors.text} />
                 </View>
                 <ThemedText style={styles.optionRowText}>{t('settings.credentialExchange.importTitle')}</ThemedText>
-                <Ionicons name="information-circle-outline" size={20} color={colors.textMuted} />
+                <Ionicons name={Platform.OS === 'android' ? 'chevron-forward' : 'information-circle-outline'} size={20} color={colors.textMuted} />
               </TouchableOpacity>
               <View style={styles.optionSeparator} />
             </>

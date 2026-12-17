@@ -111,17 +111,15 @@ export interface Spec extends TurboModule {
   registerCredentialIdentities(): Promise<void>;
   removeCredentialIdentities(): Promise<void>;
 
-  // Credential exchange (FIDO CXF): same-device transfer with other password managers through AuthenticationServices.
-  // Only supported on iOS currently. Android implementation stubs throw NOT_IMPLEMENTED.
-  // Whether another app's export opened the app and its import token has not been taken yet.
+  // Credential exchange (FIDO CXF): same-device transfer with other password managers (iOS 26+, and Android with Google Play services)
+
+  // Whether this build and OS version support it, e.g. F-Droid builds strip out Google Play Services and do not support CXP.
+  credentialExchangeIsAvailable(): boolean;
   credentialExchangeHasPendingImport(): Promise<boolean>;
-  // Retrieve import token another app's export launched the app with, or null.
   credentialExchangeTakeImportToken(): Promise<string | null>;
-  // Receive the items of that export as a CXF document (JSON text).
-  credentialExchangeImport(token: string): Promise<string>;
-  // What an export would hold: the personal manifest's active items, as the Rust exporter counts them.
+  // Receive items as a CXF document (JSON text). iOS needs the token, Android shows the system app picker instead.
+  credentialExchangeImport(token: string | null): Promise<string>;
   credentialExchangeExportSummary(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number; itemTypeCounts: { itemType: string; count: number }[] }>;
-  // Hand those items to another app: shows the system destination picker, then transfers. Resolves with the same counts.
   credentialExchangeExport(): Promise<{ itemCount: number; passkeyCount: number; totpCount: number; itemTypeCounts: { itemType: string; count: number }[] }>;
 
   // Username management
