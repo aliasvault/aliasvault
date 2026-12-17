@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Gagal memverifikasi kata sandi</string>
   <string name="password_unlock_attempts_warning">Kata sandi salah. Anda akan dikeluarkan dari sistem jika memasukkan kata sandi yang salah %d kali lagi.</string>
   <string name="password_unlock_max_attempts_reached">Terlalu banyak upaya membuka kunci yang gagal. Anda telah dikeluarkan dari sistem demi alasan keamanan.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Ekspor</string>
+  <string name="credential_exchange_items">Item</string>
+  <string name="credential_exchange_passkeys">Kunci Akses</string>
 </resources>

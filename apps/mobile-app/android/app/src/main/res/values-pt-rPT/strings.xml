@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Falha ao verificar senha</string>
   <string name="password_unlock_attempts_warning">Senha incorreta. Será desconectado se você digitar a senha incorretamente mais %d vezes.</string>
   <string name="password_unlock_max_attempts_reached">Muitas tentativas de desbloqueio falharam. Foi desconectado por motivos de segurança.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Exportar</string>
+  <string name="credential_exchange_items">Itens</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

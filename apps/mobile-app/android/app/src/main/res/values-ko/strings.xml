@@ -97,4 +97,9 @@
   <string name="password_unlock_error">비밀번호를 확인하지 못했습니다</string>
   <string name="password_unlock_attempts_warning">비밀번호가 올바르지 않습니다. 비밀번호를 %d회 더 잘못 입력하면 로그아웃됩니다.</string>
   <string name="password_unlock_max_attempts_reached">잠금 해제 시도 횟수를 초과했습니다. 보안을 위해 로그아웃되었습니다.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">내보내기</string>
+  <string name="credential_exchange_items">항목</string>
+  <string name="credential_exchange_passkeys">패스키</string>
 </resources>

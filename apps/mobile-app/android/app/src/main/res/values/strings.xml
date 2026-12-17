@@ -100,4 +100,9 @@
   <string name="password_unlock_error">Failed to verify password</string>
   <string name="password_unlock_attempts_warning">Incorrect password. You will be logged out if you enter the wrong password %d more times.</string>
   <string name="password_unlock_max_attempts_reached">Too many failed unlock attempts. You have been logged out for security reasons.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Export</string>
+  <string name="credential_exchange_items">Items</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

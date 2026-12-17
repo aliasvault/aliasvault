@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Не удалось проверить пароль</string>
   <string name="password_unlock_attempts_warning">Неверный пароль. Вы выйдете из системы, если ошибетесь еще %d раз.</string>
   <string name="password_unlock_max_attempts_reached">Слишком много неудачных попыток. Выход из системы выполнен в целях безопасности.</string>
+  <string name="credential_exchange_export_title">Перенести в другое приложение</string>
+  <string name="credential_exchange_description">Переносите пароли, ключи доступа и коды 2FA напрямую из AliasVault в другой менеджер паролей на этом устройстве.</string>
+  <string name="credential_exchange_export_button">Экспорт</string>
+  <string name="credential_exchange_items">Записи</string>
+  <string name="credential_exchange_passkeys">Ключи доступа</string>
 </resources>

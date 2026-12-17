@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Verifica della password non riuscita</string>
   <string name="password_unlock_attempts_warning">Password errata. Sarai disconnesso se inserisci la password errata %d altre volte.</string>
   <string name="password_unlock_max_attempts_reached">Troppi tentativi di sblocco falliti. Sei stato disconnesso per motivi di sicurezza.</string>
+  <string name="credential_exchange_export_title">Esporta in un\'altra app</string>
+  <string name="credential_exchange_description">Trasferisci password e codici 2FA direttamente da AliasVault a un altro gestore di password su questo dispositivo.</string>
+  <string name="credential_exchange_export_button">Esporta</string>
+  <string name="credential_exchange_items">Elementi</string>
+  <string name="credential_exchange_passkeys">Passkey</string>
 </resources>

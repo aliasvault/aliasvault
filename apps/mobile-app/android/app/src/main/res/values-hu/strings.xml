@@ -97,4 +97,9 @@
   <string name="password_unlock_error">A jelszó ellenőrzése sikertelen</string>
   <string name="password_unlock_attempts_warning">Hibás jelszó. Ha további %d alkalommal sem tudja megadni a helyes jelszót, a rendszer kijelentkezteti.</string>
   <string name="password_unlock_max_attempts_reached">Túl sok sikertelen belépési kísérlet. A rendszer biztonsági okok miatt kilépteti.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Exportálás</string>
+  <string name="credential_exchange_items">Elemek</string>
+  <string name="credential_exchange_passkeys">Azonosítókulcsok</string>
 </resources>

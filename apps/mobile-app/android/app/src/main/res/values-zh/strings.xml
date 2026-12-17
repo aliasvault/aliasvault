@@ -97,4 +97,9 @@
   <string name="password_unlock_error">密码验证失败</string>
   <string name="password_unlock_attempts_warning">密码错误。若您再输入 %d 次错误的密码，则会被退出登录。</string>
   <string name="password_unlock_max_attempts_reached">解锁尝试次数过多，出于安全考虑，您已被退出登录。</string>
+  <string name="credential_exchange_export_title">导出到其他应用</string>
+  <string name="credential_exchange_description">将您的密码、通行密钥和双因素验证码直接从 AliasVault 转移到本设备上的另一个密码管理器。</string>
+  <string name="credential_exchange_export_button">导出</string>
+  <string name="credential_exchange_items">项目</string>
+  <string name="credential_exchange_passkeys">通行密钥</string>
 </resources>

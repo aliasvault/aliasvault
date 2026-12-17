@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Error al verificar la contraseña</string>
   <string name="password_unlock_attempts_warning">Contraseña incorrecta. Se cerrará la sesión si introduce la contraseña incorrecta %d veces más.</string>
   <string name="password_unlock_max_attempts_reached">Demasiados intentos de desbloqueo fallidos. Se ha cerrado la sesión por razones de seguridad.</string>
+  <string name="credential_exchange_export_title">Exportar a otra aplicación</string>
+  <string name="credential_exchange_description">Transfiere tus contraseñas, claves de acceso y códigos de 2FA directamente desde AliasVault a otro gestor de contraseñas en este dispositivo.</string>
+  <string name="credential_exchange_export_button">Exportar</string>
+  <string name="credential_exchange_items">Elementos</string>
+  <string name="credential_exchange_passkeys">Llaves de acceso</string>
 </resources>

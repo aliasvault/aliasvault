@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Nie udało się zweryfikować hasła</string>
   <string name="password_unlock_attempts_warning">Nieprawidłowe hasło. Zostaniesz wylogowany, jeśli wprowadzisz nieprawidłowe hasło %d więcej razy.</string>
   <string name="password_unlock_max_attempts_reached">Zbyt wiele nieudanych prób odblokowania. Zostałeś wylogowany ze względów bezpieczeństwa.</string>
+  <string name="credential_exchange_export_title">Eksportuj do innej aplikacji</string>
+  <string name="credential_exchange_description">Przenieś swoje hasła, hasła i kody 2FA bezpośrednio z AliasVault do innego menedżera haseł na tym urządzeniu.</string>
+  <string name="credential_exchange_export_button">Eksportowanie</string>
+  <string name="credential_exchange_items">Elementy</string>
+  <string name="credential_exchange_passkeys">Klucze dostępu</string>
 </resources>
