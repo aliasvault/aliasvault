@@ -1310,9 +1310,12 @@
     "copyTotpOnFillDescription": "عند ملء بيانات اعتماد تتضمن 2FA تلقائيًا، انسخ رمز TOTP الخاص بها إلى الحافظة تلقائيًا حتى تتمكن من لصقه في الحقل التالي.",
     "credentialExchange": {
       "description": "انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "تصدير إلى تطبيق آخر",
       "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "استيراد من تطبيق آخر",
+      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "تم حفظ {{count}} عنصرًا من نوع لا يتوفر في AliasVault كحقول مخصصة.",
       "summaryUnsupported": "تم تخطي {{count}} من بيانات الاعتماد التي لا يمكن تخزينها في AliasVault."
     },
