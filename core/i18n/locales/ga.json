@@ -1314,7 +1314,7 @@
       "exportTitle": "Easpórtáil chuig aip eile",
       "importInstructionsIos": "Oscail an aip ar mian leat iompórtáil uaidh, mar shampla Apple Passwords nó Bitwarden, ansin roghnaigh \"Onnmhairigh Sonraí chuig Aip Eile\" agus roghnaigh AliasVault. Osclófar AliasVault ansin, ionas gur féidir leat na míreanna a athbhreithniú sula sábhálfar iad.",
       "importTitle": "Iompórtáil ó aip eile",
-      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
       "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "Sábháladh {{count}} mír de chineál nach bhfuil ag AliasVault mar réimsí saincheaptha.",
       "summaryUnsupported": "Rinneadh neamhaird de {{count}} dintiúr nach féidir a stóráil in AliasVault."
