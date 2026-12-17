@@ -42,7 +42,7 @@ export const getFileForFilename = (directory: Directory, filename: string): File
 export const getExportDirectory = (): Directory => new Directory(Paths.cache, 'Exports');
 
 /**
- * Cache folder of the androidx.credentials.providerevents library's temp file during an import from another app (Android). Check the name when updating it.
+ * Cache folder of the androidx.credentials.providerevents library's temp file during an import from another app (Android). Check this name when updating that library.
  */
 const ANDROID_IMPORT_TEMP_DIRECTORY = 'import_export_temp';
 
