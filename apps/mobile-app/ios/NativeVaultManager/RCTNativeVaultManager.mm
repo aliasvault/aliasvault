@@ -34,10 +34,6 @@
     return std::make_shared<facebook::react::NativeVaultManagerSpecJSI>(params);
 }
 
-- (void)clearVault {
-    [vaultManager clearVault];
-}
-
 - (void)executeQuery:(NSString *)query params:(NSArray *)params resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager executeQuery:query params:params resolver:resolve rejecter:reject];
 }
@@ -136,11 +132,6 @@
 
 - (void)unlockVault:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager unlockVault:resolve rejecter:reject];
-}
-
-- (void)clearVault:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager clearVault];
-    resolve(nil);
 }
 
 - (void)clearSession:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

@@ -24,7 +24,6 @@ export interface Spec extends TurboModule {
   getVaultMetadata(): Promise<string>;
   unlockVault(): Promise<boolean>;
   clearSession(): Promise<void>;  // Clears everything including vault data, keeps the username for the login prefill
-  clearVault(): Promise<void>;    // Clears everything including vault data
 
   // Rust core dispatch. The client core's Rust binding routes every call through here: `name` is the uniffi
   // function name in camelCase, `argsJson` a JSON array of its positional arguments (bytes as base64), and the
