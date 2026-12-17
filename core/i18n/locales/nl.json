@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Wanneer je autofill gebruikt met een credential voorzien van een 2FA code, wordt de 2FA-code automatisch naar het klembord gekopieerd, zodat je deze handmatig in het volgende veld kunt plakken.",
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Om je inloggegevens te exporteren naar een andere wachtwoordmanager, open je die app en start je daar het importproces.",
       "exportTitle": "Exporteren naar een andere app",
       "importInstructionsIos": "Open de app van waaruit u wilt importeren, bijv. Apple Passwords of Bitwarden, kies \"Gegevens exporteren naar een andere App\" en selecteer AliasVault. Hierop wordt AliasVault geopend en kunt u de items controleren en opslaan.",
       "importTitle": "Importeren uit een andere app",
-      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importeren uit een andere app vereist Google Play services, die op dit apparaat ontbreken of verouderd zijn.",
       "summaryCustomFields": "{{count}} item(s) van een type dat AliasVault niet heeft, zijn opgeslagen als aangepaste velden.",
       "summaryUnsupported": "{{count}} referentie(s) die niet in AliasVault kunnen worden opgeslagen, zijn overgeslagen."
     },
