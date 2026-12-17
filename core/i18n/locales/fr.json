@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Lorsque vous remplissez automatiquement un mot de passe avec 2FA, copiez automatiquement son code à usage unique dans le presse-papiers afin de pouvoir le coller dans le champ suivant.",
     "credentialExchange": {
       "description": "Transférez vos mots de passe, clés d'accès et codes 2FA directement depuis AliasVault vers un autre gestionnaire de mots de passe sur cet appareil.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Pour exporter vos identifiants vers un autre gestionnaire de mots de passe, ouvrez cette application et démarrez le processus d'importation à partir de là.",
       "exportTitle": "Exporter vers une autre application",
       "importInstructionsIos": "Ouvrez l'application depuis laquelle vous voulez importer, par exemple les mots de passe Apple ou Bitwarden, puis choisissez \"Exporter les données vers une autre application\" et sélectionnez AliasVault. AliasVault s'ouvre ensuite pour que vous puissiez vérifier les éléments avant qu'ils ne soient enregistrés.",
       "importTitle": "Importer depuis une autre application",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "Aucune application ne peut exporter les mots de passe vers AliasVault. Vérifiez que l'autre application est installée et à jour.",
+      "notAvailableAndroid": "L'importation à partir d'une autre application nécessite les services Google Play, qui sont manquants ou obsolètes sur cet appareil.",
       "summaryCustomFields": "{{count}} élément(s) d'un type qu'AliasVault n'a pas a (ont) été enregistré(s) en tant que champs personnalisés.",
       "summaryUnsupported": "{{count}} identifiant(s) qui ne peuvent pas être stockés dans AliasVault ont été ignorés."
     },
