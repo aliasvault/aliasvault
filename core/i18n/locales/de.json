@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Wenn Du Zugangsinformationen samt 2FA per Autofill eintragen lässt, kopiere automatisch den TOTPP code in die Zwischenablage, sodass Du diesen gleich in das dazugehörige Feld einfügen kannst.",
     "credentialExchange": {
       "description": "Übertrage Deine Passwörter, Passkeys und 2FA-Codes direkt von AliasVault an einen anderen Passwort-Manager auf diesem Gerät.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Um Deine Zugangsdaten in einen anderen Passwort-Manager zu exportieren, öffne diese App und starte den Importprozess von dort.",
       "exportTitle": "In eine andere App exportieren",
       "importInstructionsIos": "Öffnen die App, von der Du importieren möchtest, zum Beispiel Apple Passwörter oder Bitwarden, wähle dann \"Daten zu einer anderen App exportieren\" und wähle AliasVault. AliasVault öffnet sich dann, damit Du die Elemente prüfen kannst bevor sie gespeichert werden.",
       "importTitle": "Aus einer anderen App importieren",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "Es wurde keine App gefunden, die Passwörter in AliasVault exportieren kann. Überprüfe, ob die andere App installiert und aktuell ist.",
+      "notAvailableAndroid": "Das Importieren aus einer anderen App benötigt Google Play-Dienste, die auf diesem Gerät fehlen oder veraltet sind.",
       "summaryCustomFields": "{{count}} Element(e) eines Typs, den AliasVault nicht kennt, wurden als benutzerdefinierte Felder gespeichert.",
       "summaryUnsupported": "{{count}} Anmeldeinformation(en), die nicht in AliasVault gespeichert werden können, wurden übersprungen."
     },
