@@ -44,7 +44,6 @@ import net.aliasvault.app.webapi.WebApiService
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.aliasvault_core.ItemUsageAction
-import java.io.File
 import java.util.Locale
 
 /**
@@ -1418,8 +1417,6 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
             } catch (e: Exception) {
                 Log.e(TAG, "Credential exchange import failed", e)
                 promise.reject("CREDENTIAL_EXCHANGE_ERROR", "Credential transfer failed: ${e.message}", e)
-            } finally {
-                File(reactApplicationContext.cacheDir, "import_export_temp").deleteRecursively()
             }
         }
     }
