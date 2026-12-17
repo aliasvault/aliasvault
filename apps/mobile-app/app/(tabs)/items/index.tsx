@@ -841,7 +841,9 @@ export function ItemsScreen(): React.ReactNode {
           <View style={styles.clearButtonsContainer}>
             <TouchableOpacity
               style={styles.clearFilterButton}
-              onPress={() => showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
+              onPress={() => Platform.OS === 'android'
+                ? navigate(() => router.push('/(tabs)/settings/credential-exchange-import'))
+                : showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
               testID="empty-vault-device-import"
             >
               {/* The glyph of the same import in Settings > Import/Export. */}
