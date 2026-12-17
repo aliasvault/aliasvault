@@ -61,6 +61,9 @@ react {
     //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
     // hermesFlags = ["-O", "-output-source-map"]
 
+    // Debug variants skip JS bundling.
+    debuggableVariants = ["playDebug", "playDebugOptimized", "fdroidDebug", "fdroidDebugOptimized"]
+
     /* Autolinking */
     autolinkLibrariesWithApp()
 }
@@ -98,6 +101,22 @@ android {
         versionName "0.33.0-alpha"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
+    }
+    flavorDimensions "distribution"
+    productFlavors {
+        // The default: Google Play and the APK published on GitHub. This build contains all features, including Credential Exchange Protocol.
+        play {
+            dimension "distribution"
+            isDefault true
+            buildConfigField "boolean", "CREDENTIAL_EXCHANGE", "true"
+            manifestPlaceholders = [credentialExchangeEnabled: "true"]
+        }
+        // F-Droid: no Google Play services dependency, which results in Credential Exchange Protocol not being available in this build.
+        fdroid {
+            dimension "distribution"
+            buildConfigField "boolean", "CREDENTIAL_EXCHANGE", "false"
+            manifestPlaceholders = [credentialExchangeEnabled: "false"]
+        }
     }
     signingConfigs {
         debug {
@@ -196,6 +215,11 @@ dependencies {
 
     // Add Credential Manager dependencies for passkey support (Android 14+)
     implementation("androidx.credentials:credentials:1.6.0-beta02")
+
+    // Credential transfer (FIDO Credential Exchange Format) between password managers. The API is plain androidx; its only
+    // implementation goes through Google Play services, so the F-Droid flavor must not have it.
+    implementation("androidx.credentials.providerevents:providerevents:1.0.0-beta01")
+    playImplementation("androidx.credentials.providerevents:providerevents-play-services:1.0.0-beta01")
 
     // Add Material Design components for UI
     implementation("com.google.android.material:material:1.11.0")

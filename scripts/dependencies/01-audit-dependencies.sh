@@ -183,9 +183,9 @@ gradle_ready() {
     if [ ! -d "$REPO_ROOT/apps/mobile-app/node_modules" ]; then skip "gradle" "apps/mobile-app/node_modules missing (run npm ci there)"; return 1; fi
 }
 
-# Write the resolved release runtime classpath of the Android app to file $1.
+# Write the resolved release runtime classpath of the Android app to file $1 (the play flavor: it holds every dependency of the fdroid flavor too).
 gradle_dependencies() {
-    at "$GRADLE_DIR" ./gradlew :app:dependencies --configuration releaseRuntimeClasspath -q >"$1" 2>&1
+    at "$GRADLE_DIR" ./gradlew :app:dependencies --configuration playReleaseRuntimeClasspath -q >"$1" 2>&1
 }
 
 # ----------------------------------------------------------------------
@@ -221,7 +221,7 @@ audit_cargo() {
 
 audit_gradle() {
     in_scope gradle "$GRADLE_DIR" && gradle_ready || return 0
-    echo -e "  ${BLUE}→${RESET} gradle releaseRuntimeClasspath + osv.dev ($GRADLE_DIR)"
+    echo -e "  ${BLUE}→${RESET} gradle playReleaseRuntimeClasspath + osv.dev ($GRADLE_DIR)"
     local deps="$WORK_DIR/gradle-deps.txt"
     if ! gradle_dependencies "$deps"; then skip "gradle" "gradlew :app:dependencies failed, see output below"; tail -n 20 "$deps"; return 0; fi
     node "$HELPER" gradle-parse "$GRADLE_DIR" "$deps" || skip "gradle" "osv.dev lookup failed"
@@ -377,7 +377,7 @@ test_cargo() {
 test_gradle() {
     in_scope gradle "$GRADLE_DIR" && gradle_ready || return 0
     echo -e "  ${BLUE}→${RESET} $GRADLE_DIR"
-    step "$GRADLE_DIR: gradlew :app:testDebugUnitTest" "$GRADLE_DIR" ./gradlew :app:testDebugUnitTest --tests "net.aliasvault.app.*"
+    step "$GRADLE_DIR: gradlew :app:testPlayDebugUnitTest" "$GRADLE_DIR" ./gradlew :app:testPlayDebugUnitTest --tests "net.aliasvault.app.*"
 }
 
 test_cocoapods() {

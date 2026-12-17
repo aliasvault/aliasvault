@@ -30,7 +30,7 @@ Builds:
       - sed -i -e '/signingConfig /d' android/app/build.gradle
       - npm install --production --build-from-source
     gradle:
-      - yes
+      - fdroid
     srclibs:
       - rustup@1.27.1
     scanignore:

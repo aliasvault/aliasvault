@@ -3,6 +3,10 @@
 This folder contains Docker container scripts for testing F-Droid builds locally.
 When you run the local setup, it automatically pulls the latest `main` branch from aliasvault/aliasvault and builds the app. This process verifies that all app sources are fully FOSS (Free and Open Source Software).
 
+F-Droid builds the `fdroid` product flavor (`gradle: fdroid` in the recipe), which leaves out the Google Play services
+dependency of the `play` flavor. The recipe in this folder is only the local test copy: a change to it also needs a
+merge request to [fdroiddata](https://gitlab.com/fdroid/fdroiddata/-/blob/master/metadata/net.aliasvault.app.yml).
+
 ## Run local F-Droid build against latest main branch
 
 1. Navigate to this folder from root
@@ -22,12 +26,12 @@ cd apps/mobile-app/android/fdroid
 
 The build process can take a while, upwards of 30min. Final output should look like this:
 ```bash
- Task :app:packageRelease
-> Task :app:createReleaseApkListingFileRedirect
-> Task :app:lintVitalAnalyzeRelease
-> Task :app:lintVitalReportRelease
-> Task :app:lintVitalRelease
-> Task :app:assembleRelease
+ Task :app:packageFdroidRelease
+> Task :app:createFdroidReleaseApkListingFileRedirect
+> Task :app:lintVitalAnalyzeFdroidRelease
+> Task :app:lintVitalReportFdroidRelease
+> Task :app:lintVitalFdroidRelease
+> Task :app:assembleFdroidRelease
 
 [Incubating] Problems report is available at: file:///build/build/net.aliasvault.app/apps/mobile-app/android/build/reports/problems/problems-report.html
 

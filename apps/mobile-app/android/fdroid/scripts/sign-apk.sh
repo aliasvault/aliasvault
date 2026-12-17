@@ -29,7 +29,7 @@ echo -e "${YELLOW}=== APK Debug Signer (macOS) ===${RESET}"
 if [[ -n "${1:-}" ]]; then
   APK_IN="$1"
 else
-  read -rp "Enter unsigned APK filename (example: app-release-unsigned.apk): " APK_IN
+  read -rp "Enter unsigned APK filename (example: app-fdroid-release-unsigned.apk): " APK_IN
 fi
 
 if [[ ! -f "$APK_IN" ]]; then
