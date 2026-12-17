@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Theip ar an bpasfhocal a fhíorú</string>
   <string name="password_unlock_attempts_warning">Focal faire mícheart. Logálfar amach thú má chuireann tú an focal faire mícheart isteach %d níos mó uaireanta.</string>
   <string name="password_unlock_max_attempts_reached">Theip ar an iomarca iarrachtaí díghlasála. Logáladh amach thú ar chúiseanna slándála.</string>
+  <string name="credential_exchange_export_title">Easpórtáil chuig aip eile</string>
+  <string name="credential_exchange_description">Aistrigh do phasfhocail, eochracha pas agus cóid 2FA go díreach ó AliasVault chuig bainisteoir pasfhocal eile ar an ngléas seo.</string>
+  <string name="credential_exchange_export_button">Easpórtáil</string>
+  <string name="credential_exchange_items">Míreanna</string>
+  <string name="credential_exchange_passkeys">Eochracha pas</string>
 </resources>

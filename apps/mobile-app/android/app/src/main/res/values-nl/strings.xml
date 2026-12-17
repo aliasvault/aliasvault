@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Wachtwoord verifiëren mislukt</string>
   <string name="password_unlock_attempts_warning">Onjuist wachtwoord. Je wordt uitgelogd als je het verkeerde wachtwoord %d vaker invult.</string>
   <string name="password_unlock_max_attempts_reached">Te veel mislukte ontgrendel pogingen. Je bent uitgelogd om veiligheidsredenen.</string>
+  <string name="credential_exchange_export_title">Exporteren naar een andere app</string>
+  <string name="credential_exchange_description">Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.</string>
+  <string name="credential_exchange_export_button">Exporteren</string>
+  <string name="credential_exchange_items">Items</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

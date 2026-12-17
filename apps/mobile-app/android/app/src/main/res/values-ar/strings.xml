@@ -97,4 +97,9 @@
   <string name="password_unlock_error">تعذّر التحقق من كلمة المرور</string>
   <string name="password_unlock_attempts_warning">كلمة المرور غير صحيحة. سيتم تسجيل خروجك إذا أدخلت كلمة المرور الخاطئة %d مرات أخرى.</string>
   <string name="password_unlock_max_attempts_reached">محاولات فتح القفل الفاشلة كثيرة جدًا. تم تسجيل خروجك لأسباب أمنية.</string>
+  <string name="credential_exchange_export_title">تصدير إلى تطبيق آخر</string>
+  <string name="credential_exchange_description">انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.</string>
+  <string name="credential_exchange_export_button">تصدير</string>
+  <string name="credential_exchange_items">العناصر</string>
+  <string name="credential_exchange_passkeys">مفاتيح المرور</string>
 </resources>

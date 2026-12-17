@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Passwort konnte nicht verifiziert werden</string>
   <string name="password_unlock_attempts_warning">Ungültiges Passwort. Noch %d Versuche bis zur Abmeldung.</string>
   <string name="password_unlock_max_attempts_reached">Zu viele fehlgeschlagene Entsperrversuche. Du wurdest aus Sicherheitsgründen abgemeldet.</string>
+  <string name="credential_exchange_export_title">In eine andere App exportieren</string>
+  <string name="credential_exchange_description">Übertrage Deine Passwörter, Passkeys und 2FA-Codes direkt von AliasVault an einen anderen Passwort-Manager auf diesem Gerät.</string>
+  <string name="credential_exchange_export_button">Exportieren</string>
+  <string name="credential_exchange_items">Elemente</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

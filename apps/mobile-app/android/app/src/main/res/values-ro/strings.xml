@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Verificarea parolei a eșuat</string>
   <string name="password_unlock_attempts_warning">Parolă incorectă. Vei fi deconectat dacă introduci parola greșită de încă %d ori.</string>
   <string name="password_unlock_max_attempts_reached">Prea multe încercări eșuate de deblocare. Ai fost deconectat din motive de securitate.</string>
+  <string name="credential_exchange_export_title">Exportă într-o altă aplicație</string>
+  <string name="credential_exchange_description">Transferă parolele, cheile de acces și codurile 2FA direct din AliasVault către un alt manager de parole de pe acest dispozitiv.</string>
+  <string name="credential_exchange_export_button">Export</string>
+  <string name="credential_exchange_items">Elemente</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

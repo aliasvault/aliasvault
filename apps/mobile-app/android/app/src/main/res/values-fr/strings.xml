@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Échec de la vérification du mot de passe</string>
   <string name="password_unlock_attempts_warning">Mot de passe incorrect. Vous serez déconnecté si vous entrez le mauvais mot de passe plus de %d fois.</string>
   <string name="password_unlock_max_attempts_reached">Trop de tentatives de déverrouillage échouées. Vous avez été déconnecté pour des raisons de sécurité.</string>
+  <string name="credential_exchange_export_title">Exporter vers une autre application</string>
+  <string name="credential_exchange_description">Transférez vos mots de passe, clés d\'accès et codes 2FA directement depuis AliasVault vers un autre gestionnaire de mots de passe sur cet appareil.</string>
+  <string name="credential_exchange_export_button">Exporter</string>
+  <string name="credential_exchange_items">Éléments</string>
+  <string name="credential_exchange_passkeys">Clés d\'accès</string>
 </resources>

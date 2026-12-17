@@ -97,4 +97,9 @@
   <string name="password_unlock_error">אימות הסיסמה נכשל</string>
   <string name="password_unlock_attempts_warning">סיסמה שגויה. תתבצע יציאה מהחשבון אם הסיסמה הלא נכונה תוקלד עוד %d פעמים.</string>
   <string name="password_unlock_max_attempts_reached">Too many failed unlock attempts. You have been logged out for security reasons.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">ייצוא</string>
+  <string name="credential_exchange_items">פריטים</string>
+  <string name="credential_exchange_passkeys">מפתחות גישה</string>
 </resources>

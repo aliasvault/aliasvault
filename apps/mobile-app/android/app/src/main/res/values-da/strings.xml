@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Kunne ikke bekræfte adgangskode</string>
   <string name="password_unlock_attempts_warning">Forkert adgangskode. Du vil blive logget ud, hvis du indtaster den forkerte adgangskode %d flere gange.</string>
   <string name="password_unlock_max_attempts_reached">For mange mislykkede forsøg på oplåsning. Du er blevet logget ud af sikkerhedsårsager.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Eksport</string>
+  <string name="credential_exchange_items">Elementer</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>

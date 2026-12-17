@@ -97,4 +97,9 @@
   <string name="password_unlock_error">Kunde inte verifiera lösenord</string>
   <string name="password_unlock_attempts_warning">Felaktigt lösenord. Du kommer att loggas ut om du anger fel lösenord %d gång(er) till.</string>
   <string name="password_unlock_max_attempts_reached">För många misslyckade upplåsningsförsök. Du har blivit utloggad av säkerhetsskäl.</string>
+  <string name="credential_exchange_export_title">Export to another app</string>
+  <string name="credential_exchange_description">Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.</string>
+  <string name="credential_exchange_export_button">Exportera</string>
+  <string name="credential_exchange_items">Objekt</string>
+  <string name="credential_exchange_passkeys">Passkeys</string>
 </resources>
