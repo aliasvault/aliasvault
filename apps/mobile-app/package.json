@@ -4,7 +4,7 @@
   "version": "0.33.0",
   "scripts": {
     "start": "expo start",
-    "android": "expo run:android",
+    "android": "expo run:android --variant playDebug",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "eslint .",

@@ -31,5 +31,5 @@ npm install
 4. Deploy release build to your device via React Native automatically:
 
 ```bash
-npx react-native run-android --mode release
+npx react-native run-android --mode playRelease
 ```
