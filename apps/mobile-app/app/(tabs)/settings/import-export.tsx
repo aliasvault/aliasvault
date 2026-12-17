@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View, TouchableOpacity } from 'react-native';
 import { isCredentialExchangeAvailable } from '@/utils/CredentialExchange';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useImportFromOtherApp } from '@/hooks/useImportFromOtherApp';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -24,6 +25,7 @@ export default function ImportExportScreen(): React.ReactNode {
   const { showAlert } = useDialog();
   const router = useRouter();
   const navigate = useNavigationDebounce();
+  const importFromOtherApp = useImportFromOtherApp();
 
   const styles = StyleSheet.create({
     section: {
@@ -71,13 +73,7 @@ export default function ImportExportScreen(): React.ReactNode {
         <View style={styles.section}>
           {isCredentialExchangeAvailable && (
             <>
-              <TouchableOpacity
-                style={styles.optionRow}
-                onPress={() => Platform.OS === 'android'
-                  ? navigate(() => router.push('/(tabs)/settings/credential-exchange-import'))
-                  : showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
-                testID="credential-exchange-import-link"
-              >
+              <TouchableOpacity style={styles.optionRow} onPress={importFromOtherApp} testID="credential-exchange-import-link">
                 <View style={styles.optionRowIcon}>
                   <Ionicons name="phone-portrait-outline" size={20} color={colors.text} />
                 </View>

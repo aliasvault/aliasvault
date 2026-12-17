@@ -1,4 +1,5 @@
 import { MobileLoginProtocol } from '@aliasvault/client/auth/MobileLoginProtocol';
+import { Platform } from 'react-native';
 
 import { MobileLoginScanHandoff } from '@/utils/MobileLoginScanHandoff';
 import { TotpSetupHandoff } from '@/utils/TotpSetupHandoff';
@@ -47,8 +48,8 @@ export async function resolveOpenAction(
     }
 
     case 'credential-exchange-import':
-      // Another app wants to export credentials to AliasVault (via credential exchange protocol).
-      return { path: '/(tabs)/settings/credential-exchange-import' };
+      // Another app wants to export credentials to AliasVault (via credential exchange protocol). Only iOS starts a transfer this way.
+      return Platform.OS === 'ios' ? { path: '/(tabs)/settings/credential-exchange-import' } : null;
 
     case 'totp-setup':
       // A 2FA setup link (otpauth://) from the system camera or another app.
