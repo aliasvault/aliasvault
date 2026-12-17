@@ -1314,7 +1314,7 @@
       "exportTitle": "Exportar a otra aplicación",
       "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Importar desde otra aplicación",
-      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
       "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "Se ha(n) guardado {{count}} elemento(s) de un tipo que AliasVault no tiene como campos personalizados.",
       "summaryUnsupported": "Se ha(n) omitido {{count}} credencial(es) que no se puede(n) almacenar en AliasVault."
