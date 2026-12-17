@@ -99,7 +99,10 @@ object AutofillDatasetBuilder {
 
         // The returned dataset only fills, so its presentation is never displayed, but the builder requires one.
         val builder = Dataset.Builder(RemoteViews(context.packageName, R.layout.autofill_dataset_item_icon))
-        AutofillFieldMapper.applyItem(builder, item, fields)
+        if (!AutofillFieldMapper.applyItem(builder, item, fields).hasValue) {
+            // The builder throws without a field, so an item with nothing for these fields fills nothing instead of crashing.
+            fields.firstOrNull()?.let { builder.setValue(it.first, null) }
+        }
         val result = Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, builder.build())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Keep the original row in the cached response; otherwise it is replaced by this dataset and shows blank once the field is cleared.

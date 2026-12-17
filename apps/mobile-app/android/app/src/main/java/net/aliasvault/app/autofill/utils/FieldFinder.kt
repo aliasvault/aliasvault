@@ -16,6 +16,29 @@ import net.aliasvault.app.utils.AppSigners
  */
 class FieldFinder(private val structures: List<AssistStructure>, private val context: Context) {
     companion object {
+        /** Words of fields that are no login field, such as a search box or the text of a message. */
+        private val EXCLUDED_WORDS = listOf(
+            "recipient", "compose", "subject", "search", "query", "find", "comment", "reply", "message", "chat", "filter",
+        )
+
+        /** Email header labels; these only count as a whole word, so an "account" or "customer" field is no "cc" or "to" field. */
+        private val EXCLUDED_LABELS = setOf("to", "from", "cc", "bcc")
+
+        /** Splits a view id such as "et_toField" into its words. */
+        private val ID_WORD_BOUNDARY = Regex("[^A-Za-z0-9]+|(?<=[a-z0-9])(?=[A-Z])")
+
+        /** Whether a field with [idEntry], [hint] and [contentDescription] is no login field, such as the recipient of an email or a search box. */
+        internal fun isExcludedText(idEntry: String?, hint: String?, contentDescription: String?): Boolean {
+            val texts = listOfNotNull(idEntry, hint, contentDescription).map { it.lowercase() }
+            if (texts.any { text -> EXCLUDED_WORDS.any { it in text } }) {
+                return true
+            }
+            // An id matches a label by one of its words; a hint or description only when it is the label itself, such as "To:".
+            val idWords = idEntry?.split(ID_WORD_BOUNDARY).orEmpty().map { it.lowercase() }
+            val labels = listOfNotNull(hint, contentDescription).map { text -> text.lowercase().filter(Char::isLetter) }
+            return (idWords + labels).any { it in EXCLUDED_LABELS }
+        }
+
         /**
          * The tag for logging.
          */
@@ -228,32 +251,7 @@ class FieldFinder(private val structures: List<AssistStructure>, private val con
      * @return Whether the node should be excluded from autofill
      */
     private fun isExcludedField(node: AssistStructure.ViewNode): Boolean {
-        val idEntry = node.idEntry?.lowercase()
-        val hint = node.hint?.lowercase()
-        val contentDescription = node.contentDescription?.toString()?.lowercase()
-
-        // Common patterns for non-login fields that should be excluded
-        val excludePatterns = listOf(
-            // Email composition fields
-            "to", "from", "cc", "bcc", "recipient", "compose", "subject",
-            // Search fields
-            "search", "query", "find",
-            // Other non-login contexts
-            "comment", "reply", "message", "chat", "filter",
-        )
-
-        // Check if any exclude pattern matches
-        for (pattern in excludePatterns) {
-            val idEntryContains = idEntry?.contains(pattern, ignoreCase = false) == true
-            val hintContains = hint?.contains(pattern, ignoreCase = false) == true
-            val contentContains = contentDescription?.contains(pattern, ignoreCase = false) == true
-
-            if (idEntryContains || hintContains || contentContains) {
-                return true
-            }
-        }
-
-        return false
+        return isExcludedText(node.idEntry, node.hint, node.contentDescription?.toString())
     }
 
     /**
