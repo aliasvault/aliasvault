@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 # ================================
-# This script is used to sign an unsigned F-Droid APK file with the local debug keystore (on MacOS) for testing purposes.
+# This script is used to sign an unsigned F-Droid APK file with the repo's debug keystore (on MacOS) for testing purposes.
 # ================================
 # Flow:
 # 1. First do the run.sh / build.sh flow to build the F-Droid APK file on a (Linux) machine with enough memory and CPU power.
 # 2. Extract the unsigned APK file from the local (bind-mounted) outputs directory
-# 3. Then use this script to sign the APK file with the local debug keystore (on MacOS).
+# 3. Then use this script to sign the APK file with the repo's debug keystore (on MacOS).
 #
 # ================================
 
@@ -73,7 +73,7 @@ info "Temporary aligned APK: $APK_ALIGNED"
 info "Final signed APK:      $APK_SIGNED"
 
 # --- Debug keystore ---
-DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
+DEBUG_KEYSTORE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/app/debug.keystore"
 DEBUG_ALIAS="androiddebugkey"
 DEBUG_PASS="android"
 
