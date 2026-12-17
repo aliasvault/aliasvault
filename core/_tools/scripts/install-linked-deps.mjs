@@ -101,7 +101,7 @@ for (const packageDir of collectLinkedPackages()) {
   const relativeDir = path.relative(appDir, packageDir);
   console.log(`[core-deps] Installing dependencies for ${relativeDir} (missing: ${missing.join(", ")})`);
 
-  const result = spawnSync("npm", ["install", "--omit=dev", "--no-audit", "--no-fund"], {
+  const result = spawnSync("npm", ["install", "--omit=dev", "--no-audit", "--no-fund", "--install-links=false"], {
     cwd: packageDir,
     env: childEnv,
     stdio: "inherit",
