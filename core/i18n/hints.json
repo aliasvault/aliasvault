@@ -471,7 +471,7 @@
   "settings.browserAutofill.turnOff": "Button: turns the browser's own autofill off",
   "settings.credentialExchange.description": "Explains exporting directly to another password manager app; 'Credential Exchange' is the name of the FIDO standard and should stay recognizable",
   "settings.credentialExchange.importInstructionsIos": "'Export Data to Another App' is the menu item in Apple's Passwords app; use Apple's localized wording for that menu item",
-  "settings.credentialExchange.noExportersAndroid": "Shown after the user chose to import from another app, but Android found no password manager that supports it",
+  "settings.credentialExchange.noExportersAndroid": "Shown after the user chose to import from another app, but Android found no password manager that supports it. The other app exports, AliasVault imports",
   "settings.credentialExchange.summaryCustomFields": "Import preview: items such as addresses or Wi-Fi networks were kept as custom fields of a vault item; use the same word for custom field as in common.customFields",
   "settings.credentialExchange.summaryUnsupported": "Import preview: file placeholders and references to other items were not imported",
   "settings.exportConfirmTitle": "Export section title",
