@@ -1310,9 +1310,12 @@
     "copyTotpOnFillDescription": "При автозаполнении данных копировать TOTP-код в буфер обмена, чтобы его можно было вставить в следующее поле.",
     "credentialExchange": {
       "description": "Переносите пароли, ключи доступа и коды 2FA напрямую из AliasVault в другой менеджер паролей на этом устройстве.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Перенести в другое приложение",
       "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Перенести из другого приложения",
+      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "Записей из категорий, которых нет в AliasVault, сохранено как дополнительные поля: {{count}}.",
       "summaryUnsupported": "Данных, которые нельзя сохранить в AliasVault, пропущено: {{count}}."
     },
