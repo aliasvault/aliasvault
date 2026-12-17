@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">내보내기</string>
   <string name="credential_exchange_items">항목</string>
   <string name="credential_exchange_passkeys">패스키</string>
+  <string name="credential_exchange_two_factor">2단계 인증</string>
 </resources>

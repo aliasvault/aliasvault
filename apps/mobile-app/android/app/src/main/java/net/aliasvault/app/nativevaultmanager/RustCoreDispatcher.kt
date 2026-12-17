@@ -31,6 +31,7 @@ import uniffi.aliasvault_core.normalizeSvgLogo
 import uniffi.aliasvault_core.openKeyChainWithAccountKey
 import uniffi.aliasvault_core.openKeyChainWithUnlockKey
 import uniffi.aliasvault_core.parseEmailSource
+import uniffi.aliasvault_core.passkeyPkcs8ToJwk
 import uniffi.aliasvault_core.rebuildEmailSource
 import uniffi.aliasvault_core.reencryptAccountKeyJson
 import uniffi.aliasvault_core.rsaDecrypt
@@ -119,6 +120,8 @@ object RustCoreDispatcher {
 
             "vaultCodecLogoIdFor" -> json(vaultCodecLogoIdFor(args.string(0), args.string(1), args.string(2)))
             "vaultCodecLogoContentHash" -> json(vaultCodecLogoContentHash(args.bytes(0)))
+
+            "passkeyPkcs8ToJwk" -> passkeyPkcs8ToJwk(args.bytes(0))
 
             else -> throw IllegalArgumentException("Unknown Rust core function '$name'")
         }

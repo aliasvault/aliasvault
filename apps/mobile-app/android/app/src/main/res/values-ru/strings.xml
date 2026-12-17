@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Экспорт</string>
   <string name="credential_exchange_items">Записи</string>
   <string name="credential_exchange_passkeys">Ключи доступа</string>
+  <string name="credential_exchange_two_factor">Двухфакторная аутентификация</string>
 </resources>

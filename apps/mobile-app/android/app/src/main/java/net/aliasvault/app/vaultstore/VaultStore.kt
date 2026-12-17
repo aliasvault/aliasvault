@@ -17,6 +17,7 @@ import net.aliasvault.app.vaultstore.models.TotpCode
 import net.aliasvault.app.vaultstore.models.VaultDataBucketCategory
 import net.aliasvault.app.vaultstore.models.VaultMutationScope
 import net.aliasvault.app.vaultstore.storageprovider.StorageProvider
+import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.aliasvault_core.ItemUsageAction
 import uniffi.aliasvault_core.VaultException
@@ -69,6 +70,10 @@ class VaultStore(
 
         /** How long a sync hold stays valid without being released, so a crashed holder is forgotten. */
         private const val VAULT_SYNC_HOLD_TTL_MS = 2 * 60 * 1000L
+
+        /** The identifier and name a credential exchange export names AliasVault with. */
+        private const val CREDENTIAL_EXCHANGE_EXPORTER_RP_ID = "net.aliasvault.app"
+        private const val CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME = "AliasVault"
 
         /**
          * Get the instance of the vault store.
@@ -477,6 +482,21 @@ class VaultStore(
      */
     fun getAllItems(): List<Item> {
         return database.connection().getAllActiveItems().mapNotNull(::toItem)
+    }
+
+    /**
+     * The personal manifest of the open vault as the Rust core's `ExportResult` JSON (CXF document and counts).
+     * Other platform implementations: VaultStore+CredentialExchange.swift (iOS).
+     */
+    fun exportCredentialExchange(): String {
+        val manifestId = checkNotNull(database.getPersonalManifestId()) { "The personal manifest is not known yet" }
+        val username = getUsername()?.takeIf { it.isNotBlank() } ?: CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME
+        val options = JSONObject()
+            .put("exporterRpId", CREDENTIAL_EXCHANGE_EXPORTER_RP_ID)
+            .put("exporterDisplayName", CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME)
+            .put("accountUsername", username)
+            .put("manifestIds", JSONArray().put(manifestId))
+        return database.connection().credentialExchangeExport(options.toString())
     }
 
     /**

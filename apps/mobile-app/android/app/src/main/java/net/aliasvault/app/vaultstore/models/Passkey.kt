@@ -64,7 +64,7 @@ data class Passkey(
     val displayName: String,
 
     /**
-     * Opaque extra data, not written by any client today.
+     * Extra data, not written by AliasVault itself currently, but can be received through imports from other password managers.
      */
     val additionalData: ByteArray? = null,
 

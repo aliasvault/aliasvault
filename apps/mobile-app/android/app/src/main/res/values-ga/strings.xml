@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Easpórtáil</string>
   <string name="credential_exchange_items">Míreanna</string>
   <string name="credential_exchange_passkeys">Eochracha pas</string>
+  <string name="credential_exchange_two_factor">Fíordheimhniú dhá fhachtóir</string>
 </resources>

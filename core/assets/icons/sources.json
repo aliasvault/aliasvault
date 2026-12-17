@@ -2,7 +2,8 @@
   "ui": {
     "archive": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/archive"
+      "icon": "outline/archive",
+      "androidDrawable": true
     },
     "arrow-circle-down": {
       "source": "heroicons@1.0.6",
@@ -81,7 +82,8 @@
     },
     "clock": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/clock"
+      "icon": "outline/clock",
+      "androidDrawable": true
     },
     "cloud-upload": {
       "source": "heroicons@1.0.6",
@@ -373,7 +375,8 @@
     },
     "user-key-lucide": {
       "source": "lucide@1.91.0",
-      "icon": "user-key"
+      "icon": "user-key",
+      "androidDrawable": true
     },
     "users": {
       "source": "heroicons@1.0.6",

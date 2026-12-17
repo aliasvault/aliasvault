@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.aliasvault.app.R
+import net.aliasvault.app.credentialexchange.CredentialExchangeRegistry
 import net.aliasvault.app.vaultstore.VaultStore
 import net.aliasvault.app.vaultstore.keystoreprovider.AndroidKeystoreProvider
 import net.aliasvault.app.vaultstore.storageprovider.AndroidStorageProvider
@@ -385,6 +386,7 @@ class PasswordUnlockActivity : AppCompatActivity() {
                 withContext(Dispatchers.IO) {
                     vaultStore.clearVault()
                 }
+                CredentialExchangeRegistry(applicationContext).clear()
 
                 // Show logout message and close activity
                 showError(getString(R.string.password_unlock_max_attempts_reached))

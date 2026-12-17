@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Exportálás</string>
   <string name="credential_exchange_items">Elemek</string>
   <string name="credential_exchange_passkeys">Azonosítókulcsok</string>
+  <string name="credential_exchange_two_factor">Kétlépcsős hitelesítés</string>
 </resources>

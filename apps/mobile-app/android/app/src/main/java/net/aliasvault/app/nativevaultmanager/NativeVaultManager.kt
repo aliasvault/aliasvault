@@ -9,6 +9,13 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.credentials.providerevents.ProviderEventsManager
+import androidx.credentials.providerevents.exception.ImportCredentialsCancellationException
+import androidx.credentials.providerevents.exception.ImportCredentialsNoExportOptionException
+import androidx.credentials.providerevents.exception.ImportCredentialsProviderConfigurationException
+import androidx.credentials.providerevents.exception.ImportCredentialsUnknownErrorException
+import androidx.credentials.providerevents.transfer.ImportCredentialsRequest
+import androidx.credentials.providerevents.transfer.KnownExtensions
 import androidx.fragment.app.FragmentActivity
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -23,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import net.aliasvault.app.credentialexchange.CredentialExchangeRegistry
 import net.aliasvault.app.qrscanner.QRScannerActivity
 import net.aliasvault.app.utils.ScreenCaptureProtection
 import net.aliasvault.app.utils.TrustedAppStore
@@ -36,6 +44,7 @@ import net.aliasvault.app.webapi.WebApiService
 import org.json.JSONArray
 import org.json.JSONObject
 import uniffi.aliasvault_core.ItemUsageAction
+import java.io.File
 import java.util.Locale
 
 /**
@@ -146,6 +155,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun clearSession(promise: Promise) {
         try {
             vaultStore.clearSession()
+            CoroutineScope(Dispatchers.IO).launch { CredentialExchangeRegistry(reactApplicationContext).clear() }
 
             // Reset password unlock failed attempts counter on logout
             val sharedPreferences = reactApplicationContext.getSharedPreferences("aliasvault", android.content.Context.MODE_PRIVATE)
@@ -1323,6 +1333,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
             } catch (e: Exception) {
                 Log.e(TAG, "Error registering credential identities in background", e)
             }
+            runBlocking { CredentialExchangeRegistry(reactApplicationContext).register(vaultStore) }
         }.start()
     }
 
@@ -1350,26 +1361,101 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     // MARK: - Credential exchange (FIDO CXF)
 
     /**
-     * Credential exchange is currently only implemented on iOS; Android app throws not implemented on purpose.
+     * Whether this build can exchange credentials with other apps. Whether the device can shows when a transfer starts.
      */
-    private fun credentialExchangeNotImplemented(promise: Promise) {
-        promise.reject("NOT_IMPLEMENTED", "Credential exchange is not implemented on Android")
+    @ReactMethod(isBlockingSynchronousMethod = true)
+    override fun credentialExchangeIsAvailable(): Boolean = CredentialExchangeRegistry.IS_SUPPORTED
+
+    /**
+     * Never on Android: another app's export does not open this app, the import starts from inside AliasVault.
+     */
+    @ReactMethod
+    override fun credentialExchangeHasPendingImport(promise: Promise) {
+        promise.resolve(false)
     }
 
+    /**
+     * Android has no launch token: the import is started from the app itself.
+     */
     @ReactMethod
-    override fun credentialExchangeHasPendingImport(promise: Promise) = credentialExchangeNotImplemented(promise)
+    override fun credentialExchangeTakeImportToken(promise: Promise) {
+        promise.resolve(null)
+    }
 
+    /**
+     * Show the system's app picker and receive the chosen app's export as a Credential Exchange Format document.
+     */
     @ReactMethod
-    override fun credentialExchangeTakeImportToken(promise: Promise) = credentialExchangeNotImplemented(promise)
+    override fun credentialExchangeImport(token: String?, promise: Promise) {
+        val activity = reactApplicationContext.currentActivity
+        if (activity == null) {
+            promise.reject("NO_ACTIVITY", "No foreground activity to start the credential transfer from")
+            return
+        }
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                val request = ImportCredentialsRequest(
+                    credentialTypes = CredentialExchangeRegistry.IMPORTABLE_CREDENTIAL_TYPES,
+                    knownExtensions = setOf(KnownExtensions.KNOWN_EXTENSION_SHARED),
+                )
+                val response = ProviderEventsManager.create(reactApplicationContext).importCredentials(activity, request)
+                promise.resolve(response.response.responseJson)
+            } catch (e: ImportCredentialsCancellationException) {
+                promise.reject("CANCELLED", "The user cancelled the credential transfer", e)
+            } catch (e: ImportCredentialsProviderConfigurationException) {
+                promise.reject("UNAVAILABLE", "Credential transfer is not available on this device: ${e.message}", e)
+            } catch (e: ImportCredentialsNoExportOptionException) {
+                promise.reject("NO_EXPORTERS", "No app on this device offers credentials to import", e)
+            } catch (e: ImportCredentialsUnknownErrorException) {
+                val cancelled = e.errorMessage == null
+                Log.w(TAG, "Credential exchange import ended without a document (cancelled: $cancelled)", e)
+                promise.reject(if (cancelled) "CANCELLED" else "CREDENTIAL_EXCHANGE_ERROR", "Credential transfer failed: ${e.errorMessage}", e)
+            } catch (e: Exception) {
+                Log.e(TAG, "Credential exchange import failed", e)
+                promise.reject("CREDENTIAL_EXCHANGE_ERROR", "Credential transfer failed: ${e.message}", e)
+            } finally {
+                File(reactApplicationContext.cacheDir, "import_export_temp").deleteRecursively()
+            }
+        }
+    }
 
+    /**
+     * What an export would hold: the counts of the Rust core's export of the personal manifest.
+     */
     @ReactMethod
-    override fun credentialExchangeImport(token: String, promise: Promise) = credentialExchangeNotImplemented(promise)
+    override fun credentialExchangeExportSummary(promise: Promise) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val result = JSONObject(vaultStore.exportCredentialExchange())
+                val counts = Arguments.createMap()
+                counts.putInt("itemCount", result.optInt("itemCount"))
+                counts.putInt("passkeyCount", result.optInt("passkeyCount"))
+                counts.putInt("totpCount", result.optInt("totpCount"))
+                val typeCounts = Arguments.createArray()
+                val exportedTypes = result.getJSONArray("itemTypeCounts")
+                for (i in 0 until exportedTypes.length()) {
+                    val exportedType = exportedTypes.getJSONObject(i)
+                    val typeCount = Arguments.createMap()
+                    typeCount.putString("itemType", exportedType.getString("itemType"))
+                    typeCount.putInt("count", exportedType.getInt("count"))
+                    typeCounts.pushMap(typeCount)
+                }
+                counts.putArray("itemTypeCounts", typeCounts)
+                promise.resolve(counts)
+            } catch (e: Exception) {
+                Log.e(TAG, "Credential exchange export summary failed", e)
+                promise.reject("CREDENTIAL_EXCHANGE_ERROR", "Credential exchange export summary failed: ${e.message}", e)
+            }
+        }
+    }
 
+    /**
+     * On Android the importing app starts the transfer and CredentialExportActivity answers it.
+     */
     @ReactMethod
-    override fun credentialExchangeExportSummary(promise: Promise) = credentialExchangeNotImplemented(promise)
-
-    @ReactMethod
-    override fun credentialExchangeExport(promise: Promise) = credentialExchangeNotImplemented(promise)
+    override fun credentialExchangeExport(promise: Promise) {
+        promise.reject("UNAVAILABLE", "On Android the importing app starts the transfer")
+    }
 
     // MARK: - Username Management
 
