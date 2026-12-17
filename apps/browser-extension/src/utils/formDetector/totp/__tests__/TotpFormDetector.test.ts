@@ -334,6 +334,20 @@ describe('TotpFormDetector tests', () => {
     });
   });
 
+  describe('Recipient fields of a mail composer are no 2FA fields (mail-compose-tokenfield.html)', () => {
+    const htmlFile = 'mail-compose-tokenfield.html';
+
+    it('should not detect the recipient input', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.querySelector<HTMLElement>('.tt-input')!)).toEqual([]);
+    });
+
+    it('should not detect the typeahead hint input, which only has a "token-input" class', () => {
+      const document = createTestDom(htmlFile).window.document;
+      expect(detectFieldTypes(document, document.querySelector<HTMLElement>('.tt-hint')!)).toEqual([]);
+    });
+  });
+
   describe('Email verification form should NOT be detected as TOTP', () => {
     it('should NOT detect English email verification form as TOTP', () => {
       const htmlFile = 'en-email-verification-form1.html';
