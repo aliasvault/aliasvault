@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useColors } from '@/hooks/useColorScheme';
-import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
+import { useFloatingBottomInset } from '@/hooks/layout/useFloatingBottomInset';
 
 /** Extra list padding at the bottom so the floating bar never covers the last rows. */
 export const SELECTION_BAR_SPACE = 64;

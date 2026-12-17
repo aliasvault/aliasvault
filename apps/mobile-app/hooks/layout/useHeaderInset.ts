@@ -1,7 +1,7 @@
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { Platform } from 'react-native';
 
-import { usePaneScreen } from '@/hooks/usePaneStack';
+import { usePaneScreen } from '@/hooks/layout/usePaneStack';
 
 /**
  * Height of the native header that overlaps the screen content: the transparent iOS header, 0 on Android where the header is opaque.

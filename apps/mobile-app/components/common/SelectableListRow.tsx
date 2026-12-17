@@ -5,7 +5,7 @@ import ContextMenu, { type ContextMenuAction, type ContextMenuOnPressNativeEvent
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { CONTEXT_MENU_DISMISS_MS, ListRowPressable } from '@/components/ui/ListRowPressable';
 import { useColors } from '@/hooks/useColorScheme';
-import { useSelectionPressPreview } from '@/hooks/useSelectionPressPreview';
+import { useSelectionPressPreview } from '@/hooks/layout/useSelectionPressPreview';
 import { blendColors } from '@/utils/ColorUtility';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 

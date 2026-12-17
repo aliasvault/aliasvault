@@ -13,13 +13,13 @@ import emitter from '@/utils/EventEmitter';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { isServerUnreachable } from '@/utils/ServerReachability';
 
+import { useLayoutChangeCache } from '@/hooks/layout/useLayoutChangeCache';
+import { useRailSideBleed } from '@/hooks/layout/useRailSideFlush';
+import { useScrollSelectedIntoFlatList } from '@/hooks/layout/useScrollSelectedIntoView';
+import { isPathSelected } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
-import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
-import { useRailSideBleed } from '@/hooks/useRailSideFlush';
-import { useScrollSelectedIntoFlatList } from '@/hooks/useScrollSelectedIntoView';
-import { isPathSelected } from '@/hooks/useTwoPane';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
 import { ListMenu } from '@/components/common/ListMenu';

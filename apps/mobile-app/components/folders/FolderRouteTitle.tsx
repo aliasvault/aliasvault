@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { usePersonalManifestId } from '@/hooks/usePersonalManifestId';
-import type { ScreenParams } from '@/hooks/useTwoPane';
+import type { ScreenParams } from '@/hooks/layout/useTwoPane';
 
 import { FolderHeaderTitle } from '@/components/folders/FolderHeaderTitle';
 

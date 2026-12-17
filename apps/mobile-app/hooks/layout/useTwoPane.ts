@@ -2,9 +2,9 @@ import { useNavigation, type Href } from 'expo-router';
 import { createContext, useCallback, useContext } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
-import { useIsLargeScreenDeviceFlag, useTwoPanePreference } from '@/hooks/useTwoPanePreference';
+import { useIsLargeScreenDeviceFlag, useTwoPanePreference } from '@/hooks/layout/useTwoPanePreference';
 
-export { useTwoPanePreference } from '@/hooks/useTwoPanePreference';
+export { useTwoPanePreference } from '@/hooks/layout/useTwoPanePreference';
 
 /**
  * Narrowest window (points) that shows a list next to its detail: the open iPhone Duo in landscape (951 wide) and every

@@ -2,7 +2,7 @@ import { useNavigation, useRoute } from 'expo-router';
 import { useNavigationState } from 'expo-router/react-navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 
-import { useTwoPane, type ScreenParams } from '@/hooks/useTwoPane';
+import { useTwoPane, type ScreenParams } from '@/hooks/layout/useTwoPane';
 
 export type PaneScreen = { name: string; params: ScreenParams };
 

@@ -7,7 +7,7 @@ import { getFolderIdPath, getFolderPath } from '@aliasvault/client/items/FolderU
 import { useColors } from '@/hooks/useColorScheme';
 import { useDb } from '@/context/DbContext';
 import { folderRoute } from '@/utils/FolderRoute';
-import { usePaneRouter } from '@/hooks/usePaneRouter';
+import { usePaneRouter } from '@/hooks/layout/usePaneRouter';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 

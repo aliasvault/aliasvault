@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHidesTabBar } from '@/hooks/useBottomBar';
+import { useHidesTabBar } from '@/hooks/layout/useBottomBar';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';

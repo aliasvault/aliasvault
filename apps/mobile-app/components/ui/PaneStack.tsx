@@ -3,7 +3,7 @@ import { Platform, StyleSheet, useColorScheme } from 'react-native';
 import { Screen, ScreenStack, ScreenStackHeaderCenterView, ScreenStackHeaderConfig, ScreenStackHeaderRightView } from 'react-native-screens';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { PaneScreenContext, type PaneHeaderViews, type PaneScreen, type PaneScreenInfo, type PaneStackEntry } from '@/hooks/usePaneStack';
+import { PaneScreenContext, type PaneHeaderViews, type PaneScreen, type PaneScreenInfo, type PaneStackEntry } from '@/hooks/layout/usePaneStack';
 
 const iosMajorVersion = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
 

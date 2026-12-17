@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { isTabBarVisibleUnder, useReportTabBarVisible } from '@/hooks/useBottomBar';
+import { isTabBarVisibleUnder, useReportTabBarVisible } from '@/hooks/layout/useBottomBar';
 import { useColors } from '@/hooks/useColorScheme';
 
 type StackScreenLayoutProps = {

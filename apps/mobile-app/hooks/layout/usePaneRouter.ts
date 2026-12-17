@@ -3,8 +3,8 @@ import { useNavigation, useRouter, type Href } from 'expo-router';
 import { INTERNAL_EXPO_ROUTER_NO_ANIMATION_PARAM_NAME } from 'expo-router/build/navigationParams';
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 
-import { isSameScreen, usePaneScreen, usePaneStack, usePrimaryRoutes, type PaneScreen, type PrimaryRoutes } from '@/hooks/usePaneStack';
-import { hrefToPath, useTwoPane, type ScreenParams } from '@/hooks/useTwoPane';
+import { isSameScreen, usePaneScreen, usePaneStack, usePrimaryRoutes, type PaneScreen, type PrimaryRoutes } from '@/hooks/layout/usePaneStack';
+import { hrefToPath, useTwoPane, type ScreenParams } from '@/hooks/layout/useTwoPane';
 
 /**
  * expo-router's router, with one verb more: `openDetail` shows a detail next to a list where the layout has two panes,

@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text } from 'react-native';
 
-import { useEmailListHidden } from '@/hooks/useTwoPanePreference';
+import { useEmailListHidden } from '@/hooks/layout/useTwoPanePreference';
 
 import { EmailsScreen } from '@/app/(tabs)/emails/index';
 import { ServerSyncIndicator } from '@/components/ServerSyncIndicator';

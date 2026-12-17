@@ -17,8 +17,8 @@ import { toast } from 'sonner-native';
 import type { DisplayItem } from '@/utils/DisplayItem';
 import emitter from '@/utils/EventEmitter';
 
+import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
