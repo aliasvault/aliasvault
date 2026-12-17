@@ -5,6 +5,7 @@ import UIKit
 /**
  * The iOS side of the FIDO Credential Exchange handshake (iOS 26+): the import token another app's export launched
  * the app with, receiving that export as a CXF document, and handing the vault's CXF document to another app.
+ * Other platform implementations: CredentialExchangeRegistry.kt and CredentialExportActivity.kt (Android).
  */
 enum CredentialExchangeHandoff {
     private static let lock = NSLock()

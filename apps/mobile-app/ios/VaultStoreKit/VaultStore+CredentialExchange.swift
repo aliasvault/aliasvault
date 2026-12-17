@@ -3,6 +3,7 @@ import RustCoreFramework
 
 /**
  * The vault as a FIDO Credential Exchange Format document, built by the Rust core.
+ * Other platform implementations: VaultStore.kt (Android) exportCredentialExchange.
  */
 extension VaultStore {
     /// The identifier and name the export names AliasVault with.
