@@ -1,6 +1,6 @@
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { describeElement, getDescribingHosts, getFieldTexts, getLabelForText, getNearbyLabelTexts, readFieldAttribute } from '@/utils/formDetector/FieldDescription';
-import { CombinedFieldExclusionPatterns, type FieldPatternEntry, includeTerms } from '@/utils/formDetector/FieldPatterns';
+import { CombinedFieldExclusionPatterns, type FieldPatternEntry, includeTerms, specificIncludeTerms } from '@/utils/formDetector/FieldPatterns';
 import { DetectedFieldType, type FormFields } from '@/utils/formDetector/FormFields';
 import { closestAcrossShadow, collectShadowRoots, getComposedParentElement } from '@/utils/ShadowDom';
 
@@ -801,9 +801,12 @@ export abstract class FormDetector<TFields extends FormFields> {
       return textIndex;
     }
 
-    // A class name only styles the field, so it ranks after every text match ("street-address-2-field" on an "Address 1" field).
+    /*
+     * A class name only styles the field, so it ranks after every text match ("street-address-2-field" on an "Address 1" field)
+     * and a generic term in it is no match at all ("token-input" on a tag input).
+     */
     const classes = [input, ...describingHosts].map(element => element.getAttribute('class')?.toLowerCase() ?? '');
-    const classIndex = patterns.findIndex(pattern => classes.some(className => className.includes(pattern)));
+    const classIndex = specificIncludeTerms(entry).findIndex(pattern => classes.some(className => className.includes(pattern)));
     return classIndex >= 0 ? patterns.length + classIndex : null;
   }
 
