@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Gdy autouzupełniasz dane logowania za pomocą 2FA, automatycznie kopiuj swój kod TOTP do schowka, aby można było wkleić go do następnego pola.",
     "credentialExchange": {
       "description": "Przenieś swoje hasła, hasła i kody 2FA bezpośrednio z AliasVault do innego menedżera haseł na tym urządzeniu.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Aby wyeksportować swoje dane uwierzytelniające do innego menedżera haseł, otwórz tę aplikację i rozpocznij z niej proces importu.",
       "exportTitle": "Eksportuj do innej aplikacji",
       "importInstructionsIos": "Otwórz aplikację, z której chcesz importować, na przykład Apple Passwords lub Bitwarden, a następnie wybierz \"Eksportuj dane do innej aplikacji\" i wybierz AliasVault. AliasVault następnie otwiera się, abyś mógł przejrzeć przedmioty, zanim zostaną zapisane.",
       "importTitle": "Importuj z innej aplikacji",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "Nie znaleziono aplikacji, która może eksportować hasła do AliasVault. Sprawdź, czy inna aplikacja jest zainstalowana i aktualna.",
+      "notAvailableAndroid": "Importowanie z innej aplikacji wymaga usług Google Play, których brakuje lub są przestarzałe na tym urządzeniu.",
       "summaryCustomFields": "{{count}} element(ów) typu AliasVault nie zostały zapisane jako pola niestandardowe.",
       "summaryUnsupported": "{{count}} danych uwierzytelniających, których nie można zapisać w AliasVault, zostały pominięte."
     },
