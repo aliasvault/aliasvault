@@ -10,7 +10,7 @@ You can install the AliasVault Android app from several sources. Pick whichever 
 3. The app will be installed. Open the app and follow the instructions.
 
 ## Download from F-Droid
-[F-Droid](https://f-droid.org) is an open-source app store. The AliasVault build there is compiled from source by F-Droid and contains no proprietary dependencies.
+[F-Droid](https://f-droid.org) is an open-source app store. The AliasVault build there is compiled from source by F-Droid and contains no proprietary dependencies. Code that depends on Google Play services is left out of this build, so some features can differ from the other sources. For example, importing from or exporting to another password manager app directly (credential exchange) is not available. However importing via the web app is still fully supported.
 
 1. Open the [AliasVault page on F-Droid](https://f-droid.org/packages/net.aliasvault.app/) (the [F-Droid client](https://f-droid.org/#what-is-fdroid) is recommended for automatic updates)
 2. Tap "Install"
