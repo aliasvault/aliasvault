@@ -96,7 +96,7 @@ describe('detectItemEnrichment', () => {
 
 describe('detectAndRemoveDuplicates', () => {
   const personal = 'personal';
-  const credential: ImportedCredential = { ServiceName: 'Example', Username: 'user', Password: 'secret', Passkeys: [PASSKEY], Attachments: [{ Filename: 'a.txt', Blob: new Uint8Array(3) }] };
+  const credential: ImportedCredential = { ServiceName: 'Example', Username: 'user', Password: 'secret', Passkeys: [PASSKEY], TwoFactorCodes: [{ Secret: 'JBSWY3DPEHPK3PXP' }], Attachments: [{ Filename: 'a.txt', Blob: new Uint8Array(3) }] };
 
   /**
    * A vault item matching the credential.
@@ -119,30 +119,31 @@ describe('detectAndRemoveDuplicates', () => {
   });
 
   /**
-   * Plans against items that hold their fields and, when flagged, the passkey and attachment.
+   * Plans against items that hold their fields and, when flagged, the passkey, 2FA code and attachment.
    */
   const planner = (existing: Item, imported: ImportedCredential): ItemEnrichment => detect({
     FieldValues: existing.Fields.map(field => ({ FieldKey: field.FieldKey, Label: null, FieldType: null, Value: field.Value as string, Weight: 0 })),
     PasskeyCount: existing.HasPasskey ? 1 : 0,
+    TotpSecretKeys: existing.HasPasskey ? ['JBSWY3DPEHPK3PXP'] : [],
     Attachments: existing.HasPasskey ? [{ Filename: 'a.txt', Size: 3 }] : [],
   }, imported);
 
   it('imports a credential the vault does not hold', () => {
     const preview = detectAndRemoveDuplicates([], [credential], planner);
 
-    expect(preview).toMatchObject({ credentials: [credential], enrichments: [], duplicateCount: 0, attachmentCount: 1, attachmentsTotalSize: 3 });
+    expect(preview).toMatchObject({ credentials: [credential], enrichments: [], duplicateCount: 0, passkeyCount: 1, totpCodeCount: 1, attachmentCount: 1, attachmentsTotalSize: 3 });
   });
 
   it('completes a matching item instead of importing it a second time', () => {
     const preview = detectAndRemoveDuplicates([vaultItem('a')], [credential], planner);
 
-    expect(preview).toMatchObject({ credentials: [], enrichments: [{ credential, target: { Id: 'a', ManifestId: personal } }], duplicateCount: 0, attachmentCount: 1 });
+    expect(preview).toMatchObject({ credentials: [], enrichments: [{ credential, target: { Id: 'a', ManifestId: personal } }], duplicateCount: 0, passkeyCount: 1, totpCodeCount: 1, attachmentCount: 1 });
   });
 
   it('drops a credential a matching item already holds in full', () => {
     const preview = detectAndRemoveDuplicates([vaultItem('a'), vaultItem('b', true)], [credential], planner);
 
-    expect(preview).toMatchObject({ credentials: [], enrichments: [], duplicateCount: 1, attachmentCount: 0 });
+    expect(preview).toMatchObject({ credentials: [], enrichments: [], duplicateCount: 1, passkeyCount: 0, totpCodeCount: 0, attachmentCount: 0 });
   });
 
   it('completes an item once per import', () => {

@@ -292,7 +292,7 @@ export default function CredentialExchangeImportScreen(): React.ReactNode {
               <View style={styles.section}>
                 <ThemedText style={styles.sectionTitle}>{t('settings.credentialExchange.importTitle')}</ThemedText>
                 <ThemedText style={styles.sectionDescription}>{t('importExport.serviceCard.previewInstructions')}</ThemedText>
-                <CredentialExchangeCounts counts={{ items: preview.credentials.length, passkeys: summary.passkeys, totpCodes: summary.totpCodes, itemTypes: countItemTypes(preview.credentials) }} />
+                <CredentialExchangeCounts counts={{ items: preview.credentials.length, passkeys: preview.passkeyCount, totpCodes: preview.totpCodeCount, itemTypes: countItemTypes(preview.credentials) }} />
 
                 {preview.enrichments.length > 0 && (
                   <View style={styles.note}>
