@@ -1314,7 +1314,7 @@
       "exportTitle": "导出到其他应用",
       "importInstructionsIos": "打开您想要导出数据的应用（例如 Apple 密码或 Bitwarden），选择“将数据导出到其他应用”，然后选中 AliasVault。随后 AliasVault 会自动打开，让您在保存这些项目之前先行查看。",
       "importTitle": "从其他应用导入",
-      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
       "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "有 {{count}} 项属于 AliasVault 所不支持类型，已被保存为自定义字段。",
       "summaryUnsupported": "已跳过 {{count}} 条无法存储在 AliasVault 中的凭据。"
