@@ -286,7 +286,13 @@
             "count": "%d"
           }
         },
-        "password_unlock_max_attempts_reached": "auth.maxAttemptsReached"
+        "password_unlock_max_attempts_reached": "auth.maxAttemptsReached",
+        "credential_exchange_export_title": "settings.credentialExchange.exportTitle",
+        "credential_exchange_description": "settings.credentialExchange.description",
+        "credential_exchange_export_button": "settings.exportSectionTitle",
+        "credential_exchange_items": "items.title",
+        "credential_exchange_passkeys": "common.passkeys",
+        "credential_exchange_two_factor": "common.twoFactorAuthentication"
       },
       "constants": {
         "expo_system_ui_user_interface_style": "automatic",

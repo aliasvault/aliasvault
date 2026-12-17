@@ -24,6 +24,7 @@ import { itemRoute } from '@/utils/ItemRoute';
 
 import { useAppReviewPrompt } from '@/hooks/useAppReviewPrompt';
 import { useColors } from '@/hooks/useColorScheme';
+import { useImportFromOtherApp } from '@/hooks/useImportFromOtherApp';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useLayoutChangeCache } from '@/hooks/useLayoutChangeCache';
@@ -65,7 +66,6 @@ import { TAB_TITLE_TEXT_STYLE } from '@/components/ui/TitleContainer';
 import { TwoPaneRoot } from '@/components/ui/TwoPaneLayout';
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
-import { useDialog } from '@/context/DialogContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -76,8 +76,8 @@ import type { Folder, FolderRef } from '@aliasvault/client/database/repositories
 export function ItemsScreen(): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
-  const { showAlert } = useDialog();
   const navigate = useNavigationDebounce();
+  const importFromOtherApp = useImportFromOtherApp();
   const { scroll: headerScroll, onScroll: onHeaderScroll } = useCollapsibleHeaderScroll();
   const navigation = useNavigation();
   const setScreenOptions = useSetScreenOptions();
@@ -841,9 +841,7 @@ export function ItemsScreen(): React.ReactNode {
           <View style={styles.clearButtonsContainer}>
             <TouchableOpacity
               style={styles.clearFilterButton}
-              onPress={() => Platform.OS === 'android'
-                ? navigate(() => router.push('/(tabs)/settings/credential-exchange-import'))
-                : showAlert(t('settings.credentialExchange.importTitle'), t('settings.credentialExchange.importInstructionsIos'))}
+              onPress={importFromOtherApp}
               testID="empty-vault-device-import"
             >
               {/* The glyph of the same import in Settings > Import/Export. */}
