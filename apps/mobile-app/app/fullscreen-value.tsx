@@ -9,8 +9,8 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import { clearFullscreenValue, getFullscreenValue } from '@/utils/FullscreenValue';
 
+import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
 import { ThemedText } from '@/components/themed/ThemedText';

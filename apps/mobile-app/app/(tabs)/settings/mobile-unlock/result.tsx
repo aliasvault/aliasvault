@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { Platform, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { ThemedButton } from '@/components/themed/ThemedButton';

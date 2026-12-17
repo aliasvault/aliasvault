@@ -7,7 +7,7 @@ import { FullWindowOverlay } from 'react-native-screens';
 import { Toaster } from 'sonner-native';
 
 import { useColors, useColorScheme } from '@/hooks/useColorScheme';
-import { RAIL_EDGE_MARGIN, useBottomBar } from '@/hooks/useBottomBar';
+import { RAIL_EDGE_MARGIN, useBottomBar } from '@/hooks/layout/useBottomBar';
 import { setToastVisible } from '@/hooks/useToastVisible';
 
 /** Height of the Material bottom navigation bar of the Android tabs. */

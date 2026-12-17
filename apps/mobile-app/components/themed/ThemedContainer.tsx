@@ -1,6 +1,6 @@
 import { StyleSheet, type ViewProps } from 'react-native';
 
-import { useRailSideFlush } from '@/hooks/useRailSideFlush';
+import { useRailSideFlush } from '@/hooks/layout/useRailSideFlush';
 
 import { ThemedView } from '@/components/themed/ThemedView';
 

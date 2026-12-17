@@ -7,8 +7,8 @@ import { View, StyleSheet, Platform } from 'react-native';
 import { MobileLoginScanHandoff } from '@/utils/MobileLoginScanHandoff';
 import { TotpSetupHandoff } from '@/utils/TotpSetupHandoff';
 
+import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import LoadingIndicator from '@/components/LoadingIndicator';

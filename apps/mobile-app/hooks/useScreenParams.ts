@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { usePaneScreen } from '@/hooks/usePaneStack';
-import { useTwoPane, type ScreenParams } from '@/hooks/useTwoPane';
+import { usePaneScreen } from '@/hooks/layout/usePaneStack';
+import { useTwoPane, type ScreenParams } from '@/hooks/layout/useTwoPane';
 
 /**
  * The params of the screen, in place of useLocalSearchParams: its route's, or on the primary pane of a two-pane layout,

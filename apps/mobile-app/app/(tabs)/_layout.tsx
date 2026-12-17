@@ -7,10 +7,10 @@ import { Platform } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
 
-import { useIsTabBarHidden } from '@/hooks/useBottomBar';
+import { useIsTabBarHidden } from '@/hooks/layout/useBottomBar';
+import { useIsTwoPaneEnabled } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
 import { useForegroundSync } from '@/hooks/useForegroundSync';
-import { useIsTwoPaneEnabled } from '@/hooks/useTwoPane';
 
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';

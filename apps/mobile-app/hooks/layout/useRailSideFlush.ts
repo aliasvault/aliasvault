@@ -1,7 +1,7 @@
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
 import type { ViewStyle } from 'react-native';
 
-import { useTwoPane } from '@/hooks/useTwoPane';
+import { useTwoPane } from '@/hooks/layout/useTwoPane';
 
 /**
  * Padding override that lets content hug the iPhone Duo bar rail, so it ends where the header bar ends.

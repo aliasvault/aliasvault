@@ -10,7 +10,7 @@ import type { ItemType } from '@aliasvault/models/vault';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 
 import { useColorScheme, useColors } from '@/hooks/useColorScheme';
-import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
+import { useFloatingBottomInset } from '@/hooks/layout/useFloatingBottomInset';
 import { useToastVisible } from '@/hooks/useToastVisible';
 
 import { ModalBackdrop } from '@/components/common/ModalBackdrop';

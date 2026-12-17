@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { StyleSheet, View, Platform, Switch } from 'react-native';
 
+import { IS_TWO_PANE_PLATFORM, useIsLargeScreenDevice, useTwoPanePreference } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
 import { useTranslation } from '@/hooks/useTranslation';
-import { IS_TWO_PANE_PLATFORM, useIsLargeScreenDevice, useTwoPanePreference } from '@/hooks/useTwoPane';
 
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';

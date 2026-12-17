@@ -5,7 +5,7 @@ import { StyleSheet, TouchableOpacity, View, type LayoutChangeEvent, type TextSt
 import type { UiIconName } from '@aliasvault/models/icons';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useIsSelectedRoute } from '@/hooks/useTwoPane';
+import { useIsSelectedRoute } from '@/hooks/layout/useTwoPane';
 
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';

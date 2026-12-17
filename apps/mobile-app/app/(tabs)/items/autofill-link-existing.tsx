@@ -16,8 +16,8 @@ import { toast } from 'sonner-native';
 import type { DisplayItem } from '@/utils/DisplayItem';
 import { sanitizeServiceUrl } from '@/utils/UrlUtility';
 
+import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useColors } from '@/hooks/useColorScheme';
-import { useHeaderInset } from '@/hooks/useHeaderInset';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
 import { ItemIcon } from '@/components/items/ItemIcon';

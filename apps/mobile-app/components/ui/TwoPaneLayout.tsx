@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, useWindowDimensions, View, type HostInstance, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { isTabBarVisibleUnder } from '@/hooks/useBottomBar';
+import { isTabBarVisibleUnder } from '@/hooks/layout/useBottomBar';
 import { useColors } from '@/hooks/useColorScheme';
-import { LayoutChangeCacheContext } from '@/hooks/useLayoutChangeCache';
-import { PaneStackContext, PrimaryRoutesContext, usePaneStackState, usePrimaryRoutes, type PaneScreen, type PrimaryRoute, type PrimaryRoutes } from '@/hooks/usePaneStack';
-import { TwoPaneContext, useIsTwoPaneEnabled, useIsTwoPaneWindow, useTwoPane, type ScreenParams, type TwoPaneState } from '@/hooks/useTwoPane';
+import { LayoutChangeCacheContext } from '@/hooks/layout/useLayoutChangeCache';
+import { PaneStackContext, PrimaryRoutesContext, usePaneStackState, usePrimaryRoutes, type PaneScreen, type PrimaryRoute, type PrimaryRoutes } from '@/hooks/layout/usePaneStack';
+import { TwoPaneContext, useIsTwoPaneEnabled, useIsTwoPaneWindow, useTwoPane, type ScreenParams, type TwoPaneState } from '@/hooks/layout/useTwoPane';
 
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
+import { useFloatingBottomInset } from '@/hooks/layout/useFloatingBottomInset';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useVaultSync } from '@/hooks/useVaultSync';
 

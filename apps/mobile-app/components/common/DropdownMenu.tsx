@@ -2,7 +2,7 @@ import { Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useFloatingBottomInset } from '@/hooks/useFloatingBottomInset';
+import { useFloatingBottomInset } from '@/hooks/layout/useFloatingBottomInset';
 
 type DropdownMenuProps = {
   onClose: () => void;

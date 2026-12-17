@@ -6,7 +6,7 @@ import { StyleSheet, Platform, Animated, TouchableOpacity, useColorScheme, View 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useIsStackRoute } from '@/hooks/useTwoPane';
+import { useIsStackRoute } from '@/hooks/layout/useTwoPane';
 
 import { ThemedText } from '@/components/themed/ThemedText';
 

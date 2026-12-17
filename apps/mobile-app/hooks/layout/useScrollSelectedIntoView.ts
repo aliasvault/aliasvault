@@ -2,7 +2,7 @@ import type { Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { HostInstance, LayoutChangeEvent, ScrollViewInstance } from 'react-native';
 
-import { isPathSelected, useTwoPane } from '@/hooks/useTwoPane';
+import { isPathSelected, useTwoPane } from '@/hooks/layout/useTwoPane';
 
 /*
  * When the primary pane appears, these hooks scroll the row of the detail shown next to the list into the middle of it, once:

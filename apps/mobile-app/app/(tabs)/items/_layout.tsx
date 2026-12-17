@@ -3,9 +3,9 @@ import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
+import type { PrimaryRoute } from '@/hooks/layout/usePaneStack';
+import { useIsTwoPaneEnabled, useIsTwoPaneWindow, type ScreenParams } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
-import type { PrimaryRoute } from '@/hooks/usePaneStack';
-import { useIsTwoPaneEnabled, useIsTwoPaneWindow, type ScreenParams } from '@/hooks/useTwoPane';
 
 import FolderViewScreen from '@/app/(tabs)/items/folder/[manifestId]/[id]';
 import { ItemsScreen } from '@/app/(tabs)/items/index';

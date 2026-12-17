@@ -11,8 +11,8 @@ import type { MailboxEmail } from '@aliasvault/models/webapi';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
-import { usePaneRouter } from '@/hooks/usePaneRouter';
-import { useIsSelectedRoute } from '@/hooks/useTwoPane';
+import { usePaneRouter } from '@/hooks/layout/usePaneRouter';
+import { useIsSelectedRoute } from '@/hooks/layout/useTwoPane';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { SelectableListRow } from '@/components/common/SelectableListRow';

@@ -2,7 +2,7 @@ import { BlurView } from 'expo-blur';
 import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
-import { useTwoPane } from '@/hooks/useTwoPane';
+import { useTwoPane } from '@/hooks/layout/useTwoPane';
 
 const iosMajorVersion = Platform.OS === 'ios' ? parseInt(String(Platform.Version), 10) : 0;
 
