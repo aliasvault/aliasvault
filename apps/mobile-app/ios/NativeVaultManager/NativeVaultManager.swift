@@ -568,6 +568,14 @@ public class NativeVaultManager: NSObject {
     // MARK: - Credential exchange (FIDO CXF)
 
     @objc
+    func credentialExchangeIsAvailable() -> Bool {
+        if #available(iOS 26.0, *) {
+            return true
+        }
+        return false
+    }
+
+    @objc
     func credentialExchangeHasPendingImport(_ resolve: @escaping RCTPromiseResolveBlock,
                                             rejecter reject: @escaping RCTPromiseRejectBlock) {
         resolve(CredentialExchangeHandoff.hasPending)

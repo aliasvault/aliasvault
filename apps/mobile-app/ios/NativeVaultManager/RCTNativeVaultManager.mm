@@ -434,6 +434,10 @@
 
 // MARK: - Credential exchange (FIDO CXF)
 
+- (NSNumber *)credentialExchangeIsAvailable {
+    return @([vaultManager credentialExchangeIsAvailable]);
+}
+
 - (void)credentialExchangeHasPendingImport:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager credentialExchangeHasPendingImport:resolve rejecter:reject];
 }
