@@ -32,6 +32,7 @@ Builds:
         ../../node_modules/react-native-worklets/android/build.gradle.kts ../../node_modules/react-native-reanimated/android/build.gradle.kts
       - sed -i -e 's/JavaVersion.VERSION_17/JavaVersion.VERSION_21/g' -e 's/jvmToolchain(17)/jvmToolchain(21)/g'
         ../../node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+      - sed -i '/jvmTarget/s/17/21/' ../../node_modules/@react-native-community/datetimepicker/android/build.gradle
     scanignore:
       - apps/mobile-app/android/build.gradle
       - apps/mobile-app/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
