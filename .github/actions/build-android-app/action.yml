@@ -104,7 +104,7 @@ runs:
       if: ${{ inputs.run_tests == 'true' }}
       run: |
         cd android
-        ./gradlew :app:testDebugUnitTest --tests "net.aliasvault.app.*"
+        ./gradlew :app:testPlayDebugUnitTest --tests "net.aliasvault.app.*"
       shell: bash
       working-directory: apps/mobile-app
 
@@ -113,7 +113,7 @@ runs:
       uses: actions/upload-artifact@v7
       with:
         name: android-test-reports
-        path: apps/mobile-app/android/app/build/reports/tests/testDebugUnitTest/
+        path: apps/mobile-app/android/app/build/reports/tests/testPlayDebugUnitTest/
         retention-days: 7
 
     - name: Decode keystore
@@ -141,16 +141,16 @@ runs:
       if: ${{ inputs.signed == 'true' }}
       run: |
         cd android
-        ./gradlew bundleRelease
-        ./gradlew assembleRelease
+        ./gradlew bundlePlayRelease
+        ./gradlew assemblePlayRelease
       shell: bash
       working-directory: apps/mobile-app
 
     - name: Rename APK and AAB files
       if: ${{ inputs.signed == 'true' }}
       run: |
-        mv android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/aliasvault-${VERSION}-android.apk
-        mv android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/bundle/release/aliasvault-${VERSION}-android.aab
+        mv android/app/build/outputs/apk/play/release/app-play-release.apk android/app/build/outputs/apk/play/release/aliasvault-${VERSION}-android.apk
+        mv android/app/build/outputs/bundle/playRelease/app-play-release.aab android/app/build/outputs/bundle/playRelease/aliasvault-${VERSION}-android.aab
       shell: bash
       working-directory: apps/mobile-app
 
@@ -159,7 +159,7 @@ runs:
       uses: actions/upload-artifact@v7
       with:
         name: aliasvault-${{ env.VERSION }}-android.aab
-        path: apps/mobile-app/android/app/build/outputs/bundle/release/aliasvault-${{ env.VERSION }}-android.aab
+        path: apps/mobile-app/android/app/build/outputs/bundle/playRelease/aliasvault-${{ env.VERSION }}-android.aab
         retention-days: 14
 
     - name: Upload APK as artifact
@@ -167,7 +167,7 @@ runs:
       uses: actions/upload-artifact@v7
       with:
         name: aliasvault-${{ env.VERSION }}-android.apk
-        path: apps/mobile-app/android/app/build/outputs/apk/release/aliasvault-${{ env.VERSION }}-android.apk
+        path: apps/mobile-app/android/app/build/outputs/apk/play/release/aliasvault-${{ env.VERSION }}-android.apk
         retention-days: 14
 
     - name: Upload APK to release
@@ -184,7 +184,7 @@ runs:
           exit 1
         fi
 
-        APK="apps/mobile-app/android/app/build/outputs/apk/release/aliasvault-${VERSION}-android.apk"
+        APK="apps/mobile-app/android/app/build/outputs/apk/play/release/aliasvault-${VERSION}-android.apk"
         echo "Uploading $APK to release $RELEASE_TAG..."
         gh release upload "$RELEASE_TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
 

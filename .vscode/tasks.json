@@ -185,7 +185,7 @@
             "label": "Run release Android App (device)",
             "type": "shell",
             "command": "npx",
-            "args": ["expo", "run:android", "--device", "--variant", "release"],
+            "args": ["expo", "run:android", "--device", "--variant", "playRelease"],
             "problemMatcher": [],
             "group": {
                 "kind": "build",
