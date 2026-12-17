@@ -12,8 +12,8 @@ PACKAGE_NAME="net.aliasvault.app"
 # Play Console service account key location (kept outside the repo for safety)
 JSON_KEY_PATH="$HOME/.aliasvault/playstore.json"
 
-AAB_OUTPUT_DIR="$SCRIPT_DIR/app/build/outputs/bundle/release"
-AAB_RAW="$AAB_OUTPUT_DIR/app-release.aab"
+AAB_OUTPUT_DIR="$SCRIPT_DIR/app/build/outputs/bundle/playRelease"
+AAB_RAW="$AAB_OUTPUT_DIR/app-play-release.aab"
 
 # ------------------------------------------
 # Build core libraries if needed
@@ -95,13 +95,13 @@ fi
 # ------------------------------------------
 
 if [[ $CHOICE == "3" ]]; then
-  GRADLE_TASK="assembleRelease"
-  OUTPUT_DIR="$SCRIPT_DIR/app/build/outputs/apk/release"
-  RAW_OUTPUT="$OUTPUT_DIR/app-release.apk"
+  GRADLE_TASK="assemblePlayRelease"
+  OUTPUT_DIR="$SCRIPT_DIR/app/build/outputs/apk/play/release"
+  RAW_OUTPUT="$OUTPUT_DIR/app-play-release.apk"
   RENAMED_OUTPUT="$OUTPUT_DIR/aliasvault-${VERSION}-android.apk"
   ARTIFACT="APK"
 else
-  GRADLE_TASK="bundleRelease"
+  GRADLE_TASK="bundlePlayRelease"
   OUTPUT_DIR="$AAB_OUTPUT_DIR"
   RAW_OUTPUT="$AAB_RAW"
   RENAMED_OUTPUT="$AAB_RENAMED"
