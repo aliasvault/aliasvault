@@ -152,7 +152,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Clear the vault for a forced logout, keeping only the username for the login prefill.
+     * Clear the vault on logout, keeping only the username for the login prefill.
      * @param promise The promise to resolve
      */
     @ReactMethod
@@ -169,22 +169,6 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
         } catch (e: Exception) {
             Log.e(TAG, "Error clearing session", e)
             promise.reject("ERR_CLEAR_SESSION", "Failed to clear session: ${e.message}", e)
-        }
-    }
-
-    /**
-     * Clear all vault data including from persisted storage.
-     * This is used for user-initiated logout.
-     * @param promise The promise to resolve
-     */
-    @ReactMethod
-    override fun clearVault(promise: Promise) {
-        try {
-            vaultStore.clearVault()
-            promise.resolve(null)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error clearing vault", e)
-            promise.reject("ERR_CLEAR_VAULT", "Failed to clear vault: ${e.message}", e)
         }
     }
 

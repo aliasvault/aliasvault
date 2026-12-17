@@ -964,7 +964,7 @@ class VaultStore(
     }
 
     /**
-     * Clear the vault for a forced logout (e.g. 401, token revocation), keeping only the username for the login prefill.
+     * Clear the vault on logout, keeping only the username for the login prefill.
      */
     fun clearSession() {
         val username = getUsername()
@@ -974,8 +974,6 @@ class VaultStore(
 
     /**
      * Clear all vault data including from persisted storage.
-     * This is used for user-initiated logout where they explicitly
-     * choose to clear all local data.
      */
     fun clearVault() {
         cache.clearVault()

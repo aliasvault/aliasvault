@@ -12,7 +12,7 @@ extension VaultStore {
         clearLastSuccessfulAuth()
     }
 
-    /// Clear the vault for a forced logout (e.g. 401, token revocation), keeping only the username for the login prefill.
+    /// Clear the vault on logout, keeping only the username for the login prefill.
     public func clearSession() throws {
         let username = getUsername()
         try clearVault()
@@ -22,7 +22,6 @@ extension VaultStore {
     }
 
     /// Clear the vault storage - remove the encryption key and encrypted database from the device
-    /// This is used for user-initiated logout where they explicitly choose to clear all local data.
     public func clearVault() throws {
         print("Clearing vault - removing all stored data")
 
