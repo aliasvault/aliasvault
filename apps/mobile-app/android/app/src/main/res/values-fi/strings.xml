@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Vie</string>
   <string name="credential_exchange_items">Tiedot</string>
   <string name="credential_exchange_passkeys">Todennusavaimet</string>
+  <string name="credential_exchange_two_factor">Kaksivaiheinen todennus</string>
 </resources>

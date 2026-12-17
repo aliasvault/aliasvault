@@ -404,17 +404,28 @@ function expandPathData(d, file) {
 }
 
 /**
+ * The path data of an icon node; a vector drawable has no circle element, so a circle becomes two half arcs.
+ */
+function nodePathData([tag, attrs]) {
+  if (tag === 'circle') {
+    const { cx, cy, r } = attrs;
+    return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  }
+  return attrs.d;
+}
+
+/**
  * Generate an Android vector drawable for a stroked UI icon, drawn in the theme's text color at menu icon size.
  */
 function generateAndroidDrawable(name, icon) {
   const file = `ui/${name}.svg`;
   const { viewBox, stroke, 'stroke-width': strokeWidth, 'stroke-linecap': strokeLinecap, 'stroke-linejoin': strokeLinejoin } = icon.attrs;
-  if (stroke !== 'currentColor' || icon.nodes.some(([tag]) => tag !== 'path')) {
-    throw new Error(`${file}: an Android drawable needs a stroked icon made of <path> elements only`);
+  if (stroke !== 'currentColor' || icon.nodes.some(([tag]) => tag !== 'path' && tag !== 'circle')) {
+    throw new Error(`${file}: an Android drawable needs a stroked icon made of <path> and <circle> elements only`);
   }
   const [, , width, height] = viewBox.split(/\s+/);
-  const paths = icon.nodes.map(([, attrs]) => `    <path
-        android:pathData="${expandPathData(attrs.d, file)}"
+  const paths = icon.nodes.map((node) => `    <path
+        android:pathData="${expandPathData(nodePathData(node), file)}"
         android:strokeColor="?android:attr/textColorPrimary"
         android:strokeWidth="${strokeWidth ?? '1'}"
         android:strokeLineCap="${strokeLinecap ?? 'butt'}"

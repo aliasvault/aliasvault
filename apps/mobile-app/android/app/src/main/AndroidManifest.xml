@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
@@ -52,6 +52,29 @@
         android:windowSoftInputMode="adjustResize"
         android:fitsSystemWindows="true"
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|fontScale|density" />
+
+    <!-- Credential exchange export: the system credential selector starts this when another app imports from AliasVault. -->
+    <activity
+        android:name=".credentialexchange.CredentialExportActivity"
+        android:enabled="${credentialExchangeEnabled}"
+        android:exported="true"
+        android:excludeFromRecents="true"
+        android:requireContentUriPermissionFromCaller="write"
+        android:theme="@style/Theme.App.Overlay"
+        android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|fontScale|density"
+        tools:targetApi="35">
+      <intent-filter>
+        <action android:name="androidx.identitycredentials.action.IMPORT_CREDENTIALS" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="androidx.identitycredentials.action.IMPORT_CREDENTIALS" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:scheme="content" android:mimeType="application/octet-stream" />
+      </intent-filter>
+    </activity>
 
     <!-- PIN Unlock Activity -->
     <activity

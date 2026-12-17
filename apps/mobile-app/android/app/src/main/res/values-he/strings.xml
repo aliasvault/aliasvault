@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">ייצוא</string>
   <string name="credential_exchange_items">פריטים</string>
   <string name="credential_exchange_passkeys">מפתחות גישה</string>
+  <string name="credential_exchange_two_factor">אימות דו־שלבי</string>
 </resources>

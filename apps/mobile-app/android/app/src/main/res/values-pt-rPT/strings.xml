@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Exportar</string>
   <string name="credential_exchange_items">Itens</string>
   <string name="credential_exchange_passkeys">Passkeys</string>
+  <string name="credential_exchange_two_factor">Autenticação de Dois Fatores</string>
 </resources>

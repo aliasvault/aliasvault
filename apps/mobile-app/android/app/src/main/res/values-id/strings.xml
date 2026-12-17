@@ -102,4 +102,5 @@
   <string name="credential_exchange_export_button">Ekspor</string>
   <string name="credential_exchange_items">Item</string>
   <string name="credential_exchange_passkeys">Kunci Akses</string>
+  <string name="credential_exchange_two_factor">Otentikasi dua faktor</string>
 </resources>
