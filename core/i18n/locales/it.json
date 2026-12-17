@@ -1310,9 +1310,12 @@
     "copyTotpOnFillDescription": "Quando è attivo il riempimento automatico di una credenziale con 2FA, copia automaticamente il suo codice TOTP negli appunti in modo da poterlo incollare nel campo successivo.",
     "credentialExchange": {
       "description": "Trasferisci password e codici 2FA direttamente da AliasVault a un altro gestore di password su questo dispositivo.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Esporta in un'altra app",
       "importInstructionsIos": "Aprire l'applicazione da cui si desidera importare, ad esempio Apple Password o Bitwarden, quindi scegliere \"Esporta dati in un'altra app\" e selezionare AliasVault. AliasVault si aprirà in modo da poter rivedere gli elementi prima che vengano salvati.",
       "importTitle": "Importare da un'altra app",
+      "noExportersAndroid": "No other app on this device offers its passwords for import. Check that the app you want to import from is installed, up to date and logged in.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} elemento/i di un tipo AliasVault non sono stati salvati come campi personalizzati.",
       "summaryUnsupported": "{{count}} credenziale(i) che non possono essere archiviate in AliasVault sono state saltate."
     },
