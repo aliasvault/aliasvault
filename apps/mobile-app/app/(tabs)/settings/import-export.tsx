@@ -66,7 +66,7 @@ export default function ImportExportScreen(): React.ReactNode {
     <ThemedContainer>
       <ThemedScrollView>
         <SettingsHeader title={t('settings.importExport')} description={t('importExport.pageDescription')} icon="swap-horizontal" />
-        {/* Import: on iOS both options only explain where the import starts; on Android the transfer starts in AliasVault */}
+        {/* A transfer between apps starts in the sending app on iOS and in the receiving app on Android; the option for the other direction only explains that. */}
         <ThemedText style={styles.sectionTitle}>{t('settings.importSectionTitle')}</ThemedText>
         <View style={styles.section}>
           {isCredentialExchangeAvailable && (
@@ -100,12 +100,18 @@ export default function ImportExportScreen(): React.ReactNode {
         <View style={styles.section}>
           {isCredentialExchangeAvailable && (
             <>
-              <TouchableOpacity style={styles.optionRow} onPress={() => navigate(() => router.push('/(tabs)/settings/credential-exchange-export'))} testID="credential-exchange-export-link">
+              <TouchableOpacity
+                style={styles.optionRow}
+                onPress={() => Platform.OS === 'android'
+                  ? showAlert(t('settings.credentialExchange.exportTitle'), t('settings.credentialExchange.exportInstructionsAndroid'))
+                  : navigate(() => router.push('/(tabs)/settings/credential-exchange-export'))}
+                testID="credential-exchange-export-link"
+              >
                 <View style={styles.optionRowIcon}>
                   <Ionicons name="phone-portrait" size={20} color={colors.text} />
                 </View>
                 <ThemedText style={styles.optionRowText}>{t('settings.credentialExchange.exportTitle')}</ThemedText>
-                <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+                <Ionicons name={Platform.OS === 'android' ? 'information-circle-outline' : 'chevron-forward'} size={20} color={colors.textMuted} />
               </TouchableOpacity>
               <View style={styles.optionSeparator} />
             </>
