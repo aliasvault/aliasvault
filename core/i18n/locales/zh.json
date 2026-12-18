@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "自动填充双因素验证凭据时，自动将其 TOTP 验证码复制到剪贴板，以便您可以将其粘贴到下一个字段中。",
     "credentialExchange": {
       "description": "将您的密码、通行密钥和双因素验证码直接从 AliasVault 转移到本设备上的另一个密码管理器。",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "要将您的凭据导出到其他密码管理器，请打开目标应用并从那里开始导入过程。",
       "exportTitle": "导出到其他应用",
       "importInstructionsIos": "打开您想要导出数据的应用（例如 Apple 密码或 Bitwarden），选择“将数据导出到其他应用”，然后选中 AliasVault。随后 AliasVault 会自动打开，让您在保存这些项目之前先行查看。",
       "importTitle": "从其他应用导入",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "未找到可将密码导出到 AliasVault 的应用。请检查其他应用是否已安装且为最新版本。",
+      "notAvailableAndroid": "从其他应用导入数据需要 Google Play 服务，但此设备上缺失或版本过旧。",
       "summaryCustomFields": "有 {{count}} 项属于 AliasVault 所不支持类型，已被保存为自定义字段。",
       "summaryUnsupported": "已跳过 {{count}} 条无法存储在 AliasVault 中的凭据。"
     },
