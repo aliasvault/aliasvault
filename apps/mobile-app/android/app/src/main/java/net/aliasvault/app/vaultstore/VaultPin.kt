@@ -163,6 +163,10 @@ class VaultPin(
             throw PinUnlockException.Locked
         }
 
+        // Count the attempt before checking the PIN.
+        val failure = pinRegisterFailure(failedAttempts)
+        storePinFailedAttemptsInKeystore(failure.failedAttempts.toInt())
+
         try {
             val (encryptedKey, salt) = retrievePinDataFromKeystore()
             val decryptedKey = pinDecrypt(pin, salt, encryptedKey)
@@ -173,9 +177,6 @@ class VaultPin(
             // Return the decrypted key as base64
             return Base64.encodeToString(decryptedKey, Base64.NO_WRAP)
         } catch (e: Exception) {
-            val failure = pinRegisterFailure(failedAttempts)
-            storePinFailedAttemptsInKeystore(failure.failedAttempts.toInt())
-
             // If max attempts reached, disable PIN and clear all stored data
             if (failure.locked) {
                 removeAndDisablePin()
@@ -214,11 +215,7 @@ class VaultPin(
             }
 
             // Clear PIN metadata from SharedPreferences
-            sharedPreferences.edit().apply {
-                remove(PIN_ENABLED_KEY)
-                remove(PIN_LENGTH_KEY)
-                apply()
-            }
+            check(sharedPreferences.edit().remove(PIN_ENABLED_KEY).remove(PIN_LENGTH_KEY).commit()) { "Failed to remove PIN metadata" }
 
             Log.d(TAG, "PIN unlock disabled and all data removed")
         } catch (e: Exception) {
@@ -297,7 +294,7 @@ class VaultPin(
      */
     @Throws(Exception::class)
     private fun removePinDataFromKeystore() {
-        sharedPreferences.edit().remove(KEYSTORE_ALIAS_PIN_DATA).apply()
+        check(sharedPreferences.edit().remove(KEYSTORE_ALIAS_PIN_DATA).commit()) { "Failed to remove PIN data" }
     }
 
     // MARK: - Failed Attempts Counter (Keystore Storage)
@@ -332,7 +329,7 @@ class VaultPin(
 
         // Store in SharedPreferences
         val combinedBase64 = Base64.encodeToString(combined, Base64.NO_WRAP)
-        sharedPreferences.edit().putString(KEYSTORE_ALIAS_FAILED_ATTEMPTS, combinedBase64).apply()
+        check(sharedPreferences.edit().putString(KEYSTORE_ALIAS_FAILED_ATTEMPTS, combinedBase64).commit()) { "Failed to store PIN failed attempts" }
     }
 
     /**
@@ -373,7 +370,7 @@ class VaultPin(
      */
     @Throws(Exception::class)
     private fun removePinFailedAttemptsFromKeystore() {
-        sharedPreferences.edit().remove(KEYSTORE_ALIAS_FAILED_ATTEMPTS).apply()
+        check(sharedPreferences.edit().remove(KEYSTORE_ALIAS_FAILED_ATTEMPTS).commit()) { "Failed to remove PIN failed attempts" }
     }
 
     // MARK: - Keystore Helper Methods
