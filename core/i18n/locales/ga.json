@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Nuair a líonann tú dintiúir go huathoibríoch le 2FA, cóipeáiltear a chód TOTP go huathoibríoch chuig an ghearrthaisce ionas gur féidir leat é a ghreamú sa chéad réimse eile.",
     "credentialExchange": {
       "description": "Aistrigh do phasfhocail, eochracha pas agus cóid 2FA go díreach ó AliasVault chuig bainisteoir pasfhocal eile ar an ngléas seo.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Chun do chuid dintiúr a onnmhairiú chuig bainisteoir pasfhocal eile, oscail an aip sin agus cuir tús leis an bpróiseas allmhairithe as sin.",
       "exportTitle": "Easpórtáil chuig aip eile",
       "importInstructionsIos": "Oscail an aip ar mian leat iompórtáil uaidh, mar shampla Apple Passwords nó Bitwarden, ansin roghnaigh \"Onnmhairigh Sonraí chuig Aip Eile\" agus roghnaigh AliasVault. Osclófar AliasVault ansin, ionas gur féidir leat na míreanna a athbhreithniú sula sábhálfar iad.",
       "importTitle": "Iompórtáil ó aip eile",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "Níor aimsíodh aon aip atá in ann pasfhocail a onnmhairiú chuig AliasVault. Deimhnigh go bhfuil an aip eile suiteáilte agus cothrom le dáta.",
+      "notAvailableAndroid": "Teastaíonn seirbhísí Google Play chun sonraí a iompórtáil ó aip eile, ach tá siad ar iarraidh nó as dáta ar an ngléas seo.",
       "summaryCustomFields": "Sábháladh {{count}} mír de chineál nach bhfuil ag AliasVault mar réimsí saincheaptha.",
       "summaryUnsupported": "Rinneadh neamhaird de {{count}} dintiúr nach féidir a stóráil in AliasVault."
     },
