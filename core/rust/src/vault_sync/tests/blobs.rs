@@ -96,7 +96,7 @@ fn pushed_blobs_are_encrypted_under_their_own_key_and_stored_with_their_manifest
 
     // The uploaded blob opens through its own key at its own address (the key scheme itself is `blob_keys`' to test).
     let uploaded: blob_keys::EncryptedBlob = serde_json::from_value(upload["blobs"][0].clone()).unwrap();
-    assert_eq!(blob_keys::decrypt_blob(&uploaded, &s.vek, PERSONAL_MANIFEST_ID, &s.salt, hash).unwrap(), vec![1u8, 2, 3, 4]);
+    assert_eq!(blob_keys::decrypt_blob(&uploaded, &s.vek, PERSONAL_MANIFEST_ID, &secrecy::SecretString::from(s.salt.as_str()), hash).unwrap(), vec![1u8, 2, 3, 4]);
     s.server.borrow().assert_converged(&s.host);
 }
 

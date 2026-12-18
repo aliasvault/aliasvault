@@ -170,6 +170,7 @@ pub(crate) async fn accept_hierarchy_created_elsewhere(ctx: &mut Ctx) -> SyncRes
         state::store_vault_with_key(&ctx.host, &state::encrypt_vault_blob(&plaintext, vek.expose_secret())?, false, None, None, Some(vek.clone())).await?;
     }
     keys::re_encrypt_shared_manifest_records(ctx, vek.expose_secret()).await?;
+    keys::re_encrypt_personal_blob_ref_key(ctx, vek.expose_secret()).await?;
     ctx.set_encryption_key(vek);
     ctx.log("[Keys] Another device created the account's key hierarchy; accepted it and swapped the session key to the VEK.").await;
     Ok(true)

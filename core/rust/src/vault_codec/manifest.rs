@@ -17,7 +17,8 @@ pub type CodecRecord = HashMap<String, serde_json::Value>;
 #[serde(rename_all = "camelCase")]
 pub struct Manifest {
     pub schema_version: u32,
-    /// Per-manifest blob-hashing salt (hex), shared by every participant of a shared manifest.
+    /// Secret HMAC key, written as a hex string, that turns a blob's content into its address. Every member of a shared manifest holds the same one.
+    /// Stored as `manifestSalt`, an older name that stays because existing manifests use it.
     pub manifest_salt: String,
     pub canonicalized_at: String,
     pub manifest_id: String,

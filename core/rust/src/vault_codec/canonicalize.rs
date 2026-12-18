@@ -3,11 +3,12 @@
 
 use std::collections::HashMap;
 
+use secrecy::SecretString;
 use serde_json::{json, Value};
 
 use super::integrity;
 use super::normalize::{normalize_for_codec, normalize_id_spelling, upgrade_legacy_rows};
-use super::hash::salted_blob_hash;
+use super::hash::keyed_blob_hash;
 use super::row::{blob_ref, inline_b64, is_deleted, str_col};
 use super::manifest::{BlobEntry, CanonicalizeInput, CanonicalizedManifest, CanonicalizedVault, CodecOverflow, DataBucket, Manifest, CodecRecord};
 use super::sharing::{partition_by_manifest, referenced_tables};
@@ -68,7 +69,8 @@ pub fn canonicalize_from_sqlite(input: CanonicalizeInput) -> VaultResult<Canonic
         integrity::repair(&mut partition.tables);
         normalize_for_codec(&mut partition.tables);
         let mut blobs: HashMap<String, BlobEntry> = HashMap::new();
-        let tables: Tables = partition.tables.into_iter().map(|(name, records)| Ok((name.clone(), extract_table_blobs(&name, records, &partition.spec.manifest_salt, &mut blobs)?))).collect::<VaultResult<_>>()?;
+        let blob_ref_key = SecretString::from(partition.spec.manifest_salt.as_str());
+        let tables: Tables = partition.tables.into_iter().map(|(name, records)| Ok((name.clone(), extract_table_blobs(&name, records, &blob_ref_key, &mut blobs)?))).collect::<VaultResult<_>>()?;
         let extra = overflow.manifest_extra(&partition.spec.manifest_id);
         manifests.push(CanonicalizedManifest {
             manifest: Manifest { schema_version: SCHEMA_VERSION, manifest_salt: partition.spec.manifest_salt, canonicalized_at: input.canonicalized_at.clone(), manifest_id: partition.spec.manifest_id, tables, extra },
@@ -170,12 +172,12 @@ fn is_unstamped(row: &CodecRecord) -> bool {
 
 /// Extract `table`'s blob column (if it owns one) into `blobs`, returning the rewritten rows. A live row whose bytes
 /// are not loaded keeps the reference its local hash column remembers.
-fn extract_table_blobs(table: &str, records: Vec<CodecRecord>, manifest_salt: &str, blobs: &mut HashMap<String, BlobEntry>) -> VaultResult<Vec<CodecRecord>> {
+fn extract_table_blobs(table: &str, records: Vec<CodecRecord>, blob_ref_key: &SecretString, blobs: &mut HashMap<String, BlobEntry>) -> VaultResult<Vec<CodecRecord>> {
     let Some(spec) = blob_spec_for(table) else { return Ok(records) };
     let mut out_rows: Vec<CodecRecord> = Vec::with_capacity(records.len());
     for mut row in records {
         let known_hash = row.remove(spec.hash_column);
-        let mut cell = extract_blob_cell(row.get(spec.column), manifest_salt, spec.kind, blobs)?;
+        let mut cell = extract_blob_cell(row.get(spec.column), blob_ref_key, spec.kind, blobs)?;
         if cell.is_null() && !is_deleted(&row) {
             if let Some(hash) = known_hash.as_ref().and_then(Value::as_str).filter(|hash| !hash.is_empty()) {
                 cell = blob_ref(hash, spec.kind);
@@ -189,13 +191,13 @@ fn extract_table_blobs(table: &str, records: Vec<CodecRecord>, manifest_salt: &s
 
 /// Extract a blob cell: non-empty inline bytes are registered in `blobs` and replaced by a blob reference; anything
 /// else becomes JSON null.
-fn extract_blob_cell(cell: Option<&Value>, manifest_salt: &str, kind: &str, blobs: &mut HashMap<String, BlobEntry>) -> VaultResult<Value> {
+fn extract_blob_cell(cell: Option<&Value>, blob_ref_key: &SecretString, kind: &str, blobs: &mut HashMap<String, BlobEntry>) -> VaultResult<Value> {
     let Some(b64) = cell.and_then(inline_b64) else { return Ok(Value::Null) };
     let bytes = match crate::common::encoding::base64_decode(b64) {
         Ok(bytes) if !bytes.is_empty() => bytes,
         _ => return Ok(Value::Null),
     };
-    let hash = salted_blob_hash(&bytes, manifest_salt)?;
+    let hash = keyed_blob_hash(&bytes, blob_ref_key)?;
     blobs.entry(hash.clone()).or_insert_with(|| BlobEntry { kind: kind.to_string(), bytes });
     Ok(blob_ref(&hash, kind))
 }

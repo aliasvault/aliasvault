@@ -1,7 +1,9 @@
 //! Hashing and canonical JSON for the vault_codec format.
 
 use hmac::{Hmac, Mac};
+use secrecy::{ExposeSecret, SecretString};
 use sha2::{Digest, Sha256};
+use zeroize::Zeroizing;
 
 use crate::common::encoding::{hex_decode, hex_encode_lower, uuid_from_bytes};
 use crate::common::error::{VaultError, VaultResult};
@@ -58,11 +60,18 @@ pub fn content_hash(value: &serde_json::Value) -> String {
     sha256_hex(canonical_json(value).as_bytes())
 }
 
-/// Per-manifest blob address `HMAC-SHA256(key = salt_bytes, plaintext_bytes)`, lowercase hex. A missing or malformed
-/// salt is an error, since hashing without it would break the per-manifest separation.
-pub fn salted_blob_hash(bytes: &[u8], manifest_salt: &str) -> VaultResult<String> {
-    let salt_bytes = hex_decode(manifest_salt).filter(|salt| !salt.is_empty()).ok_or_else(|| VaultError::General("manifest salt is missing or not valid hex".to_string()))?;
-    let mut mac = Hmac::<Sha256>::new_from_slice(&salt_bytes).expect("HMAC takes a key of any length");
+/// Per-manifest blob address `HMAC-SHA256(key = blob_ref_key, plaintext_bytes)`, lowercase hex. The key is the manifest's
+/// `manifestSalt` (hex); a missing or malformed one is an error, since hashing without it would break the per-manifest separation.
+pub fn keyed_blob_hash(bytes: &[u8], blob_ref_key: &SecretString) -> VaultResult<String> {
+    // Text that is not valid hex decodes to no bytes, so one check covers a missing and a malformed key.
+    let key_hex = blob_ref_key.expose_secret();
+    let key_bytes = Zeroizing::new(hex_decode(key_hex).unwrap_or_default());
+    if key_bytes.is_empty() {
+        return Err(VaultError::General("blob reference key is missing or not valid hex".to_string()));
+    }
+
+    let mut mac = Hmac::<Sha256>::new_from_slice(&key_bytes).expect("HMAC takes a key of any length");
     mac.update(bytes);
-    Ok(hex_encode_lower(&mac.finalize().into_bytes()))
+    let digest = mac.finalize().into_bytes();
+    Ok(hex_encode_lower(&digest))
 }

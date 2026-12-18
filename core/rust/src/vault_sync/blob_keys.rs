@@ -1,5 +1,6 @@
 //! Blob keys: every blob is encrypted with a random key of its own which is then encrypted with the manifest's VEK.
 
+use secrecy::SecretString;
 use serde::{Deserialize, Serialize};
 
 use crate::common::encoding::{base64_decode, base64_encode};
@@ -28,10 +29,10 @@ pub(crate) fn encrypt_blob(bytes: &[u8], vek: &str, manifest_id: &str, hash: &st
 }
 
 /// Decrypt the blob stored at `(manifest_id, hash)` with the manifest's VEK, and check that its bytes hash to that address.
-pub(crate) fn decrypt_blob(blob: &EncryptedBlob, vek: &str, manifest_id: &str, manifest_salt: &str, hash: &str) -> VaultResult<Vec<u8>> {
+pub(crate) fn decrypt_blob(blob: &EncryptedBlob, vek: &str, manifest_id: &str, blob_ref_key: &SecretString, hash: &str) -> VaultResult<Vec<u8>> {
     let blob_key = crypto::decrypt_key(&blob.encrypted_blob_key, vek, &aad::blob_key(manifest_id, hash))?;
     let bytes = crypto::aes_gcm::decrypt(&blob.encrypted_data, &blob_key, &aad::blob_data(manifest_id, hash))?;
-    if !vault_codec::salted_blob_hash(&bytes, manifest_salt)?.eq_ignore_ascii_case(hash) {
+    if !vault_codec::keyed_blob_hash(&bytes, blob_ref_key)?.eq_ignore_ascii_case(hash) {
         return Err(VaultError::General(format!("blob {} does not hash to its address", hash)));
     }
     Ok(bytes)

@@ -134,7 +134,7 @@ fn a_vault_round_trips_through_manifest_buckets_and_blobs() {
 
     let blobs = &manifest_of(&out).blobs;
     assert_eq!(blobs.len(), 2);
-    let logo_hash = super::hash::salted_blob_hash(&favicon, SALT).unwrap();
+    let logo_hash = super::hash::keyed_blob_hash(&favicon, &secrecy::SecretString::from(SALT)).unwrap();
     assert_eq!(blobs[&logo_hash].kind, "favicon");
     assert_eq!(manifest.tables["Logos"][0]["FileData"], json!({ "__blobRef": logo_hash, "__blobKind": "favicon" }));
     let attachments: HashMap<&str, &CodecRecord> = manifest.tables["Attachments"].iter().map(|r| (r["Id"].as_str().unwrap(), r)).collect();
@@ -177,7 +177,7 @@ fn salts_and_fingerprints() {
     assert_eq!(salt.len(), 64);
     assert!(salt.chars().all(|c| c.is_ascii_hexdigit()));
     for bad in ["", "not-hex", "abc"] {
-        assert!(super::hash::salted_blob_hash(&[1, 2, 3], bad).is_err(), "a blob hash without a usable salt would break the per-manifest separation");
+        assert!(super::hash::keyed_blob_hash(&[1, 2, 3], &secrecy::SecretString::from(bad)).is_err(), "a blob hash without a usable salt would break the per-manifest separation");
     }
 
     // A content fingerprint ignores key order, whitespace and the volatile `canonicalizedAt`, and nothing else.

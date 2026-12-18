@@ -167,7 +167,7 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
             } else {
                 open_logged_manifest(ctx, dto, manifest_key.expose_secret(), true).await?
             };
-            state::set(&ctx.host, state::VAULT_MANIFEST_SALT, &entry.manifest.manifest_salt).await?;
+            keys::set_personal_blob_ref_key(ctx, &entry.manifest.manifest_salt, vek).await?;
             state::set(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID, &entry.manifest_id).await?;
             resolved.push(entry);
             continue;
@@ -335,7 +335,7 @@ async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> 
             continue;
         };
         let owner = owners[&reference.hash];
-        match blob_keys::decrypt_blob(encrypted, owner.vek.expose_secret(), &owner.manifest_id, &owner.manifest.manifest_salt, &reference.hash) {
+        match blob_keys::decrypt_blob(encrypted, owner.vek.expose_secret(), &owner.manifest_id, &SecretString::from(owner.manifest.manifest_salt.as_str()), &reference.hash) {
             Ok(bytes) => {
                 blob_map.insert(reference.hash.clone(), bytes);
                 pruned_cache.insert(reference.hash.clone(), encrypted.clone());
@@ -392,8 +392,8 @@ fn open_manifest(dto: &ManifestDto, vek: &str, is_personal: bool) -> SyncResult<
 
 /// The empty personal manifest of a new account, canonicalized from every syncable table with no rows.
 async fn empty_personal_manifest(ctx: &Ctx, dto: &ManifestDto, vek: &str) -> SyncResult<ResolvedManifest> {
-    // A salt from an earlier attempt is kept, so blob hashes stay stable until the first write lands.
-    let manifest_salt = state::get::<String>(&ctx.host, state::VAULT_MANIFEST_SALT).await?.unwrap_or_else(vault_codec::generate_manifest_salt);
+    // A key from an earlier attempt is kept, so blob hashes stay stable until the first write lands. One that does not open is replaced: the vault has no blobs yet.
+    let manifest_salt = keys::personal_blob_ref_key(ctx, vek).await.ok().flatten().unwrap_or_else(vault_codec::generate_manifest_salt);
     let tables = SYNCABLE_TABLE_NAMES.iter().map(|name| CodecTableData { name: name.to_string(), records: Vec::new() }).collect();
     let spec = ManifestSpec { manifest_id: dto.manifest_id.clone(), manifest_salt };
     let canonicalized = vault_codec::canonicalize_from_sqlite(CanonicalizeInput { tables, canonicalized_at: crate::common::timestamp::now_iso_utc(), manifests: vec![spec], stamp_unstamped_into: None })?;

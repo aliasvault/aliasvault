@@ -80,11 +80,12 @@ pub(crate) async fn canonicalize_vault(ctx: &Ctx, stamp_unstamped_into: Option<S
 
 /// Every manifest this vault can write, personal manifest first.
 async fn resolve_manifest_records(ctx: &Ctx) -> SyncResult<Vec<ManifestRecord>> {
-    let personal_salt = match state::get::<String>(&ctx.host, state::VAULT_MANIFEST_SALT).await? {
+    let session_key = ctx.encryption_key()?;
+    let personal_salt = match keys::personal_blob_ref_key(ctx, session_key.expose_secret()).await? {
         Some(salt) => salt,
         None => {
             let salt = vault_codec::generate_manifest_salt();
-            state::set(&ctx.host, state::VAULT_MANIFEST_SALT, &salt).await?;
+            keys::set_personal_blob_ref_key(ctx, &salt, session_key.expose_secret()).await?;
             salt
         }
     };
@@ -259,6 +260,7 @@ async fn write_whole_vault(ctx: &mut Ctx, cached: Option<CanonicalizedSet>, kind
     if let Some(new_key) = new_key {
         // LEGACY: the account upgrade succeeded; from now on the session key is the VEK, not the unlock key.
         keys::re_encrypt_shared_manifest_records(ctx, new_key.expose_secret()).await?;
+        keys::re_encrypt_personal_blob_ref_key(ctx, new_key.expose_secret()).await?;
         ctx.set_encryption_key(new_key);
     }
 

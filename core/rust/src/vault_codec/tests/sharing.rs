@@ -376,7 +376,7 @@ fn logos_are_scoped_per_manifest_and_hashed_with_its_salt() {
     assert_eq!(personal.blobs.len(), 2, "att-personal + github logo");
     assert_eq!(shared.blobs.len(), 3, "att-shared + both logos");
     let logo_bytes = [0xAAu8, 0xBB];
-    let (personal_hash, shared_hash) = (hash::salted_blob_hash(&logo_bytes, SALT_PERSONAL).unwrap(), hash::salted_blob_hash(&logo_bytes, SALT_SHARED).unwrap());
+    let (personal_hash, shared_hash) = (hash::keyed_blob_hash(&logo_bytes, &secrecy::SecretString::from(SALT_PERSONAL)).unwrap(), hash::keyed_blob_hash(&logo_bytes, &secrecy::SecretString::from(SALT_SHARED)).unwrap());
     assert_ne!(personal_hash, shared_hash);
     assert_eq!(logo_row(&personal.manifest, "github.com")["FileData"]["__blobRef"], json!(personal_hash));
     assert_eq!(logo_row(&shared.manifest, "github.com")["FileData"]["__blobRef"], json!(shared_hash));
