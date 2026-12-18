@@ -212,6 +212,7 @@
     "add": "Tilføj",
     "added": "Tilføjet",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Kunne ikke downloade vedhæftet fil",
     "attachments": "Vedhæftede filer",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "Brugerdefinerede felter",
     "datePlaceholder": "ÅÅÅÅ-MM-DD",
     "delete": "Slet",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Er du sikker på, at du vil slette dette element?",
     "disabled": "Deaktiveret",
     "dismiss": "Afvis",
@@ -302,6 +304,8 @@
     "logout": "Log ud",
     "more": "More",
     "moreOptions": "Flere valgmuligheder",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "Aldrig",
     "next": "Næste",
     "no": "Nej",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Vælg et emne for at se dets detaljer",
     "selection": {
       "count": "{{count}} valgt",
-      "disable": "Deaktiver valg",
-      "enable": "Aktiver valg",
       "selectAll": "Vælg alle"
     },
     "settings": "Indstillinger",
@@ -419,7 +421,6 @@
     "emailContent": "E-mailindhold",
     "emailDetails": "E-maildetaljer",
     "emailNotFound": "E-mail ikke fundet",
-    "emptyMessage": "Du har ikke modtaget nogen e-mails på dine private e-mailadresser endnu. Når du modtager en ny e-mail, vil den blive vist her.",
     "formatHtml": "HTML",
     "formatPlain": "Tekst",
     "formatSource": "Kilde",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Slet {{count}} e-mails?",
       "claimDoesNotExistError": "Der opstod en fejl under forsøget på at indlæse e-mails. Prøv at redigere og gemme loginoplysninger for at synkronisere databasen, og prøv igen.",
       "noEmailClaimsMessage": "Du bruger ikke nogen private e-mailadresser (endnu). Opret et nyt alias og brug en privat e-mailadresse som understøttes af AliasVault. Alle e-mails modtaget af disse private e-mailadresser vil blive vist her.",
-      "noEmailsReceivedMessage": "Der er endnu ikke modtaget e-mails.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "Du kan se alle e-mails modtaget af dine private e-mail adresser nedenfor."
     },
     "item": "Element",
@@ -478,8 +479,10 @@
     "expiryYear": "Udløbsår",
     "firstName": "Fornavn",
     "gender": "Køn",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Efternavn",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Noter",
     "password": "Adgangskode",
     "phone": "Telefon",
@@ -632,11 +635,10 @@
     "fieldLabel": "Feltmærkat",
     "fieldType": "Felttype",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Dato",
       "email": "E-mail",
       "hidden": "Skjult",
-      "hiddenMasked": "Skjult (maskeret tekst)",
-      "number": "Nummer",
       "password": "Adgangskode",
       "phone": "Telefon",
       "text": "Tekst",
@@ -664,7 +666,13 @@
       "title": "Note"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Elementtype"
+    "typeLabel": "Elementtype",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Passkeys oprettes via browserudvidelsen eller mobilapps, når et websted beder om det. De kan ikke redigeres eller oprettes manuelt via webappen. For at fjerne denne passkey skal du bruge slet-knappen nedenfor. For at erstatte eller oprette en ny passkey skal du besøge webstedet og følge dets anvisninger.",
       "passkeyWillBeDeleted": "Denne passkey slettes, når du gemmer dette element.",
       "removeField": "Fjern felt",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "Gemmer boks...",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Bank",
+        "default": "Default",
         "dev": "Udvikling",
         "game": "Spil",
         "health": "Sundhed",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Dette element vil blive slettet permanent og kan ikke gendannes.",
       "confirmDeleteTitle": "Slet permanent?",
       "confirmEmptyAllMessage": "Alle {{count}} elementer vil blive slettet permanent og kan ikke gendannes.",
-      "confirmEmptyAllTitle": "Tøm senest slettede?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "{{count}} dag tilbage",
       "daysRemaining_other": "{{count}} dage tilbage",
       "deletePermanently": "Slet permanent",
       "description": "Disse elementer slettes permanent efter {{days}} dage. Du kan gendanne dem eller slette dem med det samme.",
-      "emptyAll": "Tøm alle",
       "expiringSoon": "Udløber snart",
       "itemDeleted": "Element slettet permanent",
       "itemRestored": "Element gendannet",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Denne handling kan ikke fortrydes. Elementet vil blive fjernet permanent fra din boks.",
       "confirmDeleteTitle": "Slet element permanent?",
       "confirmEmptyAllMessage": "Dette vil slette {{count}} element(er) permanent. Denne handling kan ikke fortrydes.",
-      "confirmEmptyAllTitle": "Tøm papirkurv?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Slettes permanent om {{days}} dage",
       "deleteFailed": "Kunne ikke slette elementet.",
       "description": "Elementer nedenfor vil blive slettet permanent efter 30 dage. Du kan gendanne eller slette dem permanent før tid.",
-      "emptyAll": "Tøm papirkurv",
       "emptyAllPartialFailed": "Kunne ikke slette {{count}} element(er).",
       "noItems": "Ingen nyligt slettede elementer",
       "pageDescription": "Elementer, der er blevet slettet, kan gendannes inden for 30 dage.",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 sekunder"
     },
     "clipboardClearTimeout": "Ryd udklipsholder efter kopiering",
-    "clipboardClearTimeoutDescription": "Ryd automatisk udklipsholderen efter kopiering af følsomme data",
     "clipboardLocalOnly": "Kun Lokal Udklipsholder",
     "clipboardLocalOnlyDescription": "Behold kopierede legitimationsoplysninger på denne enhed i stedet for at synkronisere dem med dine andre Apple-enheder via Universal Udklipsholder.",
     "clipboardLocalOnlyDisabledWarning": "Med dette fra kan kopierede legitimationsoplysninger synkronisere til dine andre Apple-enheder (Mac, iPad osv.) via Universal Udklipsholder.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "Når du automatisk udfylder legitimationsoplysninger med 2FA, kopieres dens TOTP-kode automatisk til klippebordet, så du kan indsætte den i det næste felt.",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
     },

@@ -212,6 +212,7 @@
     "add": "Добавить",
     "added": "Добавлено",
     "alias": "Псевдоним",
+    "all": "All",
     "attachmentDownloadFailed": "Не удалось загрузить вложение",
     "attachments": "Вложения",
     "automatic": "Авто",
@@ -233,6 +234,7 @@
     "customFields": "Пользовательские поля",
     "datePlaceholder": "ГГГГ-ММ-ДД",
     "delete": "Удалить",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Вы уверены, что хотите удалить эту запись?",
     "disabled": "Отключено",
     "dismiss": "Закрыть",
@@ -302,6 +304,8 @@
     "logout": "Выйти",
     "more": "Ещё",
     "moreOptions": "Другие параметры",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "Никогда",
     "next": "Далее",
     "no": "Нет",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Выберите запись для просмотра деталей",
     "selection": {
       "count": "{{count}} выбрано",
-      "disable": "Отменить выбор",
-      "enable": "Выбрать несколько",
       "selectAll": "Выбрать все"
     },
     "settings": "Настройки",
@@ -419,7 +421,6 @@
     "emailContent": "Содержимое письма",
     "emailDetails": "E-mail Подробности",
     "emailNotFound": "Адрес электронной почты не найден",
-    "emptyMessage": "Вы еще не получали никаких электронных писем на свои личные адреса электронной почты. Когда вы получите новое электронное письмо, оно появится здесь.",
     "formatHtml": "HTML",
     "formatPlain": "Текст",
     "formatSource": "Источник",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Удалить письма {{count}}?",
       "claimDoesNotExistError": "Произошла ошибка при загрузке писем. Попробуйте отредактировать и сохранить любую запись с учётными данными, чтобы синхронизировать базу, а затем повторите попытку.",
       "noEmailClaimsMessage": "Вы ещё не используете личные адреса электронной почты. Создайте псевдоним и получите приватный адрес от AliasVault — все письма, пришедшие на него, будут появляться здесь.",
-      "noEmailsReceivedMessage": "Писем пока нет.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "Ниже вы можете просмотреть все письма, полученные на ваши личные адреса электронной почты."
     },
     "item": "Запись",
@@ -478,8 +479,10 @@
     "expiryYear": "Год окончания",
     "firstName": "Имя",
     "gender": "Пол",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Фамилия",
     "middleName": "Отчество",
+    "networkName": "Network Name",
     "notes": "Заметки",
     "password": "Пароль",
     "phone": "Телефон",
@@ -632,11 +635,10 @@
     "fieldLabel": "Название поля",
     "fieldType": "Тип поля",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Дата",
       "email": "Почта",
       "hidden": "Скрытое",
-      "hiddenMasked": "Скрыто (маскированный текст)",
-      "number": "Номер",
       "password": "Пароль",
       "phone": "Телефон",
       "text": "Текст",
@@ -664,7 +666,13 @@
       "title": "Заметка"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Тип записи"
+    "typeLabel": "Тип записи",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Ключи доступа создаются через расширение браузера или мобильные приложения по запросу веб-сайта. Их нельзя редактировать или создавать вручную через веб-приложение. Чтобы удалить этот ключ доступа, воспользуйтесь кнопкой удаления ниже. Чтобы заменить или создать новый ключ, перейдите на веб-сайт и следуйте его инструкциям.",
       "passkeyWillBeDeleted": "Этот ключ доступа будет удален после сохранения записи.",
       "removeField": "Удалить поле",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "Сохранение хранилища...",
       "typeChangeRemovesFields": "При смене типа записи удалятся эти поля: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Поля будут удалены"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Банки",
+        "default": "Default",
         "dev": "Разработка",
         "game": "Игры",
         "health": "Здоровье",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Этот элемент будет удален навсегда без возможности восстановления.",
       "confirmDeleteTitle": "Удалить безвозвратно?",
       "confirmEmptyAllMessage": "Все элементы {{count}} будут удалены навсегда без возможности восстановления.",
-      "confirmEmptyAllTitle": "Очистить «Недавно удалённые»?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "Остался {{count}} день",
       "daysRemaining_other": "Осталось {{count}} дней",
       "deletePermanently": "Удалить безвозвратно",
       "description": "Эти записи будут окончательно удалены через {{days}} дн. Вы можете восстановить их или удалить немедленно.",
-      "emptyAll": "Очистить все",
       "expiringSoon": "Скоро будут удалены",
       "itemDeleted": "Запись удалена навсегда",
       "itemRestored": "Запись восстановлена",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Данное действие невозможно отменить. Запись будет безвозвратно удалена из вашего хранилища.",
       "confirmDeleteTitle": "Удалить запись безвозвратно?",
       "confirmEmptyAllMessage": "Выбранные записи ({{count}} шт.) будут удалены безвозвратно. Данное действие невозможно отменить.",
-      "confirmEmptyAllTitle": "Очистить корзину?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Будет удалено безвозвратно через {{days}} дн",
       "deleteFailed": "Не удалось удалить запись.",
       "description": "Записи ниже будут безвозвратно удалены через 30 дней. Вы можете восстановить или удалить их вручную в любое время.",
-      "emptyAll": "Очистить корзину",
       "emptyAllPartialFailed": "Не удалось удалить записи ({{count}} шт.).",
       "noItems": "Недавно удаленные записи отсутствуют",
       "pageDescription": "Удалённые записи можно восстановить в течение 30 дней.",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 секунд"
     },
     "clipboardClearTimeout": "Очистить буфер обмена после копирования",
-    "clipboardClearTimeoutDescription": "Автоматическая очистка буфера обмена после копирования конфиденциальных данных",
     "clipboardLocalOnly": "Только локальный буфер",
     "clipboardLocalOnlyDescription": "Хранить данные только на этом устройстве, не передавая их в «Универсальный буфер обмена» Apple.",
     "clipboardLocalOnlyDisabledWarning": "Когда эта функция выключена, скопированные данные могут синхронизироваться с другими вашими устройствами Apple через «Универсальный буфер обмена».",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "При автозаполнении данных копировать TOTP-код в буфер обмена, чтобы его можно было вставить в следующее поле.",
     "credentialExchange": {
       "description": "Переносите пароли, ключи доступа и коды 2FA напрямую из AliasVault в другой менеджер паролей на этом устройстве.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Перенести в другое приложение",
-      "importInstructionsIos": "Откройте приложение с вашими данными (например, «Пароли» на iOS), выберите «Экспортировать данные в другое приложение» и укажите AliasVault. Приложение откроется, и вы сможете проверить записи перед сохранением.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Перенести из другого приложения",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "Записей из категорий, которых нет в AliasVault, сохранено как дополнительные поля: {{count}}.",
       "summaryUnsupported": "Данных, которые нельзя сохранить в AliasVault, пропущено: {{count}}."
     },

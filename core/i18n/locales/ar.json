@@ -212,6 +212,7 @@
     "add": "إضافة",
     "added": "تمت الإضافة",
     "alias": "الاسم المستعار",
+    "all": "All",
     "attachmentDownloadFailed": "تعذّر تنزيل المرفق",
     "attachments": "المرفقات",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "حقول مخصصة",
     "datePlaceholder": "YYYY-MM-DD",
     "delete": "حذف",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "هل أنت متأكد أنك تريد حذف هذا العنصر؟",
     "disabled": "معطل",
     "dismiss": "تجاهل",
@@ -302,6 +304,8 @@
     "logout": "تسجيل الخروج",
     "more": "More",
     "moreOptions": "خيارات أخرى",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "أبدًا",
     "next": "التالي",
     "no": "لا",
@@ -337,8 +341,6 @@
     "selectItemMessage": "حدد عنصرًا لعرض تفاصيله",
     "selection": {
       "count": "تم تحديد {{count}}",
-      "disable": "تعطيل التحديد",
-      "enable": "تفعيل التحديد",
       "selectAll": "تحديد الكل"
     },
     "settings": "الإعدادات",
@@ -419,7 +421,6 @@
     "emailContent": "محتوى البريد الإلكتروني",
     "emailDetails": "تفاصيل البريد الإلكتروني",
     "emailNotFound": "البريد الإلكتروني غير موجود",
-    "emptyMessage": "لم تتلقَّ أي رسائل بريد إلكتروني على عناوين بريدك الإلكتروني الخاصة بعد. عندما تتلقى بريدًا إلكترونيًا جديدًا، سيظهر هنا.",
     "formatHtml": "HTML",
     "formatPlain": "نص",
     "formatSource": "المصدر",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "حذف {{count}} رسائل بريد إلكتروني؟",
       "claimDoesNotExistError": "حدث خطأ أثناء محاولة تحميل رسائل البريد الإلكتروني. يرجى محاولة تعديل أي بيانات اعتماد وحفظها لمزامنة قاعدة البيانات، ثم المحاولة مرة أخرى.",
       "noEmailClaimsMessage": "أنت لا تستخدم أي عناوين بريد إلكتروني خاصة (بعد). أنشئ اسمًا مستعارًا جديدًا واستخدم عنوان بريد إلكتروني خاصًا مدعومًا من AliasVault. ستظهر جميع رسائل البريد الإلكتروني الواردة إلى عناوين البريد الإلكتروني الخاصة هذه هنا.",
-      "noEmailsReceivedMessage": "لم يتم تلقي أي رسائل بريد إلكتروني بعد.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "يمكنك عرض جميع رسائل البريد الإلكتروني الواردة إلى عناوين بريدك الإلكتروني الخاصة أدناه."
     },
     "item": "العنصر",
@@ -478,8 +479,10 @@
     "expiryYear": "سنة الانتهاء",
     "firstName": "الاسم الأول",
     "gender": "الجنس",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "اسم العائلة",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "ملاحظات",
     "password": "كلمة المرور",
     "phone": "هاتف",
@@ -632,11 +635,10 @@
     "fieldLabel": "تسمية الحقل",
     "fieldType": "نوع الحقل",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "التاريخ",
       "email": "البريد الإلكتروني",
       "hidden": "مخفي",
-      "hiddenMasked": "مخفي (نص مقنّع)",
-      "number": "رقم",
       "password": "كلمة المرور",
       "phone": "هاتف",
       "text": "نص",
@@ -664,7 +666,13 @@
       "title": "ملاحظة"
     },
     "sectionName": "Section Name",
-    "typeLabel": "نوع العنصر"
+    "typeLabel": "نوع العنصر",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "يتم إنشاء مفاتيح المرور عبر إضافة المتصفح أو تطبيقات الجوال عند طلب موقع ويب ذلك. ولا يمكن تعديلها أو إنشاؤها يدويًا عبر تطبيق الويب. لإزالة مفتاح المرور هذا، استخدم زر الحذف أدناه. لاستبدال مفتاح المرور أو إنشاء مفتاح جديد، زر الموقع واتبع تعليماته.",
       "passkeyWillBeDeleted": "سيتم حذف مفتاح المرور هذا عند حفظ هذا العنصر.",
       "removeField": "إزالة الحقل",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "جارٍ حفظ الخزنة...",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "الخدمات المصرفية",
+        "default": "Default",
         "dev": "التطوير",
         "game": "الألعاب",
         "health": "الصحة",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "سيتم حذف هذا العنصر نهائيًا ولا يمكن استرداده.",
       "confirmDeleteTitle": "حذف نهائيًا؟",
       "confirmEmptyAllMessage": "سيتم حذف جميع العناصر البالغ عددها {{count}} نهائيًا ولا يمكن استردادها.",
-      "confirmEmptyAllTitle": "إفراغ المحذوفات مؤخرًا؟",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "متبقٍ {{count}} يوم",
       "daysRemaining_other": "متبقٍ {{count}} أيام",
       "deletePermanently": "حذف نهائيًا",
       "description": "سيتم حذف هذه العناصر نهائيًا بعد {{days}} يومًا. يمكنك استعادتها أو حذفها فورًا.",
-      "emptyAll": "إفراغ الكل",
       "expiringSoon": "تنتهي صلاحيتها قريبًا",
       "itemDeleted": "تم حذف العنصر نهائيًا",
       "itemRestored": "تمت استعادة العنصر",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "لا يمكن التراجع عن هذا الإجراء. سيتم إزالة العنصر نهائيًا من خزنتك.",
       "confirmDeleteTitle": "حذف العنصر نهائيًا؟",
       "confirmEmptyAllMessage": "سيؤدي هذا إلى حذف {{count}} عنصرًا نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
-      "confirmEmptyAllTitle": "إفراغ سلة المهملات؟",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "يُحذف نهائيًا بعد {{days}} يومًا",
       "deleteFailed": "تعذّر حذف العنصر.",
       "description": "سيتم حذف العناصر أدناه نهائيًا بعد 30 يومًا. يمكنك استعادتها أو حذفها نهائيًا قبل ذلك.",
-      "emptyAll": "إفراغ سلة المهملات",
       "emptyAllPartialFailed": "تعذّر حذف {{count}} عنصرًا.",
       "noItems": "لا توجد عناصر محذوفة مؤخرًا",
       "pageDescription": "يمكن استعادة العناصر التي تم حذفها خلال 30 يومًا.",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 ثوانٍ"
     },
     "clipboardClearTimeout": "مسح الحافظة بعد النسخ",
-    "clipboardClearTimeoutDescription": "مسح الحافظة تلقائيًا بعد نسخ بيانات حساسة",
     "clipboardLocalOnly": "الحافظة المحلية فقط",
     "clipboardLocalOnlyDescription": "الاحتفاظ ببيانات الاعتماد المنسوخة على هذا الجهاز بدلًا من مزامنتها مع أجهزة Apple الأخرى عبر الحافظة العامة.",
     "clipboardLocalOnlyDisabledWarning": "عند تعطيل هذا الخيار، يمكن مزامنة بيانات الاعتماد المنسوخة مع أجهزة Apple الأخرى (Mac وiPad وغيرها) عبر الحافظة العامة.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "عند ملء بيانات اعتماد تتضمن 2FA تلقائيًا، انسخ رمز TOTP الخاص بها إلى الحافظة تلقائيًا حتى تتمكن من لصقه في الحقل التالي.",
     "credentialExchange": {
       "description": "انقل كلمات المرور ومفاتيح المرور ورموز 2FA الخاصة بك مباشرة من AliasVault إلى مدير كلمات مرور آخر على هذا الجهاز.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "تصدير إلى تطبيق آخر",
-      "importInstructionsIos": "افتح التطبيق الذي تريد الاستيراد منه، على سبيل المثال iOS Passwords، ثم اختر \"Export Data to Another App\" وحدد AliasVault. وسيفتح AliasVault بعد ذلك لتتمكن من مراجعة العناصر قبل حفظها.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "استيراد من تطبيق آخر",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "تم حفظ {{count}} عنصرًا من نوع لا يتوفر في AliasVault كحقول مخصصة.",
       "summaryUnsupported": "تم تخطي {{count}} من بيانات الاعتماد التي لا يمكن تخزينها في AliasVault."
     },

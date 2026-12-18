@@ -212,6 +212,7 @@
     "add": "Adaugă",
     "added": "Adăugat",
     "alias": "Alias",
+    "all": "Toate",
     "attachmentDownloadFailed": "Descărcarea atașamentului a eșuat",
     "attachments": "Atașamente",
     "automatic": "Automat",
@@ -233,6 +234,7 @@
     "customFields": "Câmpuri personalizate",
     "datePlaceholder": "AAAA-LL-ZZ",
     "delete": "Șterge",
+    "deleteAll": "Șterge tot",
     "deleteItemConfirmDescription": "Sigur dorești să ștergi acest element?",
     "disabled": "Dezactivat",
     "dismiss": "Închide",
@@ -302,6 +304,8 @@
     "logout": "Deconectare",
     "more": "Mai multe",
     "moreOptions": "Mai multe opțiuni",
+    "moveDown": "Mută în jos",
+    "moveUp": "Mută în sus",
     "never": "Niciodată",
     "next": "Înainte",
     "no": "Nu",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Selectează un element pentru a-i vedea detaliile",
     "selection": {
       "count": "{{count}} selectate",
-      "disable": "Dezactivează selecția",
-      "enable": "Activează selecția",
       "selectAll": "Selectează tot"
     },
     "settings": "Setări",
@@ -379,20 +381,20 @@
     "yes": "Da"
   },
   "content": {
-    "autofillCard": "Autofill card",
+    "autofillCard": "Autocompletare card",
     "autofillConfirm": {
       "description": "Completează această autentificare doar dacă ai ales-o tu și ai încredere în acest site.",
-      "fillIdentityOn": "You are about to fill an identity on {{host}}.",
+      "fillIdentityOn": "Ești pe cale să completezi o identitate pe {{host}}.",
       "fillOn": "Ești pe cale să completezi datele de autentificare pe {{host}}.",
       "title": "Confirmă completarea automată"
     },
-    "autofillIdentity": "Autofill identity",
+    "autofillIdentity": "Autocompletare identitate",
     "autofillTotp": "Completare automată 2FA",
     "autofillWithAliasVault": "Completează automat numele de utilizator/parola",
     "cardFill": {
-      "chooseFor": "Choose the card to fill on {{host}}.",
-      "frameNotice": "The payment form on this page is provided by {{host}}.",
-      "warning": "Only continue if you started this yourself and trust this website."
+      "chooseFor": "Alege cardul de completat pe {{host}}.",
+      "frameNotice": "Formularul de plată de pe această pagină este furnizat de {{host}}.",
+      "warning": "Continuă doar dacă ai inițiat tu acțiunea și ai încredere în acest site."
     },
     "dismissPopup": "Închide fereastra",
     "generateRandomPassword": "Generează o parolă aleatorie (copiază în clipboard)",
@@ -419,7 +421,6 @@
     "emailContent": "Conținut e-mail",
     "emailDetails": "Detalii E-mail",
     "emailNotFound": "E-mailul nu a fost găsit",
-    "emptyMessage": "Nu ai primit încă niciun e-mail pe adresele tale private. Atunci când vei primi un e-mail nou, acesta va apărea aici.",
     "formatHtml": "HTML",
     "formatPlain": "Text",
     "formatSource": "Sursă",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Ștergi {{count}} e-mailuri?",
       "claimDoesNotExistError": "A apărut o eroare la încărcarea e-mailurilor. Editează și salvează orice intrare pentru a sincroniza baza de date, apoi reîncearcă.",
       "noEmailClaimsMessage": "Nu utilizați nicio adresă de e-mail privată (încă). Creează un alias nou și folosește o adresă de e-mail privată acceptată de AliasVault. Toate e-mailurile tale primite pe aceste adrese private vor apărea aici.",
-      "noEmailsReceivedMessage": "Nu ai primit niciun e-mail încă.",
+      "noPrivateEmailsReceivedMessage": "Nu ai primit încă niciun e-mail. Aici sunt afișate doar e-mailurile trimise către adresele tale private. E-mailurile trimise către o adresă temporară publică sunt afișate în elementul care utilizează acea adresă.",
       "pageDescription": "Poți vizualiza mai jos toate e-mailurile primite pe adresele tale private."
     },
     "item": "Element",
@@ -478,8 +479,10 @@
     "expiryYear": "An expirare",
     "firstName": "Prenume",
     "gender": "Gen",
+    "hiddenNetwork": "Rețea ascunsă",
     "lastName": "Nume",
     "middleName": "Al doilea prenume",
+    "networkName": "Nume rețea",
     "notes": "Notițe",
     "password": "Parolă",
     "phone": "Telefon",
@@ -612,31 +615,30 @@
   "itemTypes": {
     "addCustomField": "Adaugă câmp personalizat",
     "addField": "Adaugă Câmp",
-    "addSection": "Add Section",
+    "addSection": "Adaugă o secțiune",
     "alias": {
       "addNew": "Adaugă un alias nou",
       "description": "O autentificare cu un nume și o adresă de e-mail generate.",
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
-      "description": "A credit or debit card with its number, expiry date and security code.",
+      "addNew": "Adaugă un card nou",
+      "description": "Un card de credit sau de debit, cu numărul, data de expirare și codul de securitate.",
       "title": "Card"
     },
     "deleteCustomField": "Șterge câmpul personalizat",
-    "deleteSectionDescription": "All fields in this section will also be deleted.",
-    "deleteSectionTitle": "Delete section \"{{name}}\"?",
+    "deleteSectionDescription": "Toate câmpurile din această secțiune vor fi șterse de asemenea.",
+    "deleteSectionTitle": "Ștergi secțiunea „{{name}}”?",
     "editCustomField": "Editează câmpul personalizat",
-    "editSection": "Edit Section",
+    "editSection": "Editează secțiunea",
     "enterFieldName": "Introdu numele câmpului",
     "fieldLabel": "Etichetă câmp",
     "fieldType": "Tip câmp",
     "fieldTypes": {
+      "checkbox": "Casetă de selectare",
       "date": "Dată",
       "email": "E-mail",
       "hidden": "Ascuns",
-      "hiddenMasked": "Ascuns (text mascat)",
-      "number": "Număr",
       "password": "Parolă",
       "phone": "Telefon",
       "text": "Text",
@@ -663,8 +665,14 @@
       "description": "Text important sau secret, cum ar fi coduri de recuperare sau coduri PIN.",
       "title": "Notiță"
     },
-    "sectionName": "Section Name",
-    "typeLabel": "Tip element"
+    "sectionName": "Nume secțiune",
+    "typeLabel": "Tip element",
+    "wifi": {
+      "addNew": "Adaugă o rețea Wi-Fi nouă",
+      "description": "Un nume de rețea Wi-Fi și o parolă, cu un cod QR pentru conectarea la rețea.",
+      "qrCodeDescription": "Scanează acest cod QR cu camera telefonului pentru a te conecta la rețea.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Passkey-urile sunt create prin extensia de browser sau aplicațiile mobile la solicitarea unui site web. Acestea nu pot fi editate sau create manual prin aplicația web. Pentru a elimina acest passkey, folosește butonul de ștergere de mai jos. Pentru a înlocui sau a crea un passkey nou, vizitează site-ul web respectiv și urmează instrucțiunile acestuia.",
       "passkeyWillBeDeleted": "Acest passkey va fi șters atunci când salvați acest element.",
       "removeField": "Elimină câmpul",
+      "saveWithoutLoginNotSuggested": "Acest element nu conține niciun nume de utilizator, e-mail sau parolă, așa că nu va apărea în sugestiile de completare automată. Vrei să îl salvezi oricum?",
       "savingVaultMessage": "Se salvează seiful...",
       "typeChangeRemovesFields": "Schimbarea tipului elementului va elimina din acesta următoarele câmpuri: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Câmpurile vor fi eliminate"
@@ -707,8 +716,8 @@
       "title": "Date de autentificare asociate"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Ascuns la completarea automată",
+      "show": "Afișează la completarea automată"
     },
     "avoidAmbiguousCharacters": "Evită caracterele ambigue (o, 0, etc.)",
     "avoidAmbiguousChars": "Evită caracterele ambigue",
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Servicii bancare",
+        "default": "Implicit",
         "dev": "Dezvoltare",
         "game": "Jocuri",
         "health": "Sănătate",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Acest element va fi șters definitiv și nu va putea fi recuperat.",
       "confirmDeleteTitle": "Ștergi Definitiv?",
       "confirmEmptyAllMessage": "Toate cele {{count}} elemente vor fi șterse definitiv și nu vor putea fi recuperate.",
-      "confirmEmptyAllTitle": "Golești elementele șterse recent?",
+      "confirmEmptyAllTitle": "Ștergi toate elementele?",
       "daysRemaining_one": "{{count}} zi rămasă",
       "daysRemaining_other": "{{count}} zile rămase",
       "deletePermanently": "Șterge Definitiv",
       "description": "Aceste elemente vor fi șterse definitiv după {{days}} zile. Le poți restaura sau șterge imediat.",
-      "emptyAll": "Golește tot",
       "expiringSoon": "Expiră în curând",
       "itemDeleted": "Element șters definitiv",
       "itemRestored": "Element restaurat",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Această acțiune este ireversibilă. Elementul va fi șters definitiv din seif.",
       "confirmDeleteTitle": "Ștergi definitiv elementul?",
       "confirmEmptyAllMessage": "Această acțiune va șterge definitiv {{count}} element(e). Această acțiune nu poate fi anulată.",
-      "confirmEmptyAllTitle": "Golești coșul?",
+      "confirmEmptyAllTitle": "Ștergi toate elementele?",
       "daysRemaining": "Șters definitiv în {{days}} zile",
       "deleteFailed": "Ștergerea elementului a eșuat.",
       "description": "Elementele de mai jos vor fi șterse definitiv după 30 de zile. Le poți restaura sau șterge definitiv mai devreme.",
-      "emptyAll": "Golește coșul",
       "emptyAllPartialFailed": "Nu s-a putut efectua ștergerea pentru {{count}} element(e).",
       "noItems": "Niciun element șters recent",
       "pageDescription": "Elementele care au fost șterse pot fi restaurate în termen de 30 de zile.",
@@ -1239,7 +1247,7 @@
       "pageDescription": "Instalează extensiile de browser și aplicațiile mobile pentru a-ți accesa seiful de pe toate dispozitivele și pentru a completa automat datele de autentificare pe site-uri.",
       "pageTitle": "Extensii și Aplicații"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Copiază automat codul 2FA",
     "autoCopyTotpOnAutofillDescription": "Copiază automat primul cod 2FA în clipboard după completarea automată a datelor de autentificare",
     "autoLock": "Interval auto-blocare",
     "autoLockOptions": {
@@ -1263,8 +1271,8 @@
     "autofillMatchingModeDescription": "Determină care date de autentificare sunt considerate potrivite și afișate ca sugestii în fereastra de completare automată pentru un anumit site web.",
     "autofillMatchingUrlExact": "Doar domeniul exact al URL-ului",
     "autofillMatchingUrlSubdomain": "URL + subdomeniu",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Deschide automat fereastra pop-up",
+    "autofillPopupAutoOpenDescription": "Deschide fereastra pop-up de completare automată când dai clic pe un câmp. Când este dezactivată, dă clic în schimb pe pictograma AliasVault din câmp.",
     "autofillSettings": "Setări completare automată",
     "autofillSetup": {
       "alreadyConfigured": "Am configurat deja",
@@ -1277,9 +1285,9 @@
     "blockScreenshots": "Blochează capturile de ecran",
     "blockScreenshotsDescription": "Blochează capturile de ecran și înregistrările de ecran ale aplicației.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Dezactivează pentru ca doar AliasVault să afișeze sugestii de completare automată.",
+      "title": "Completarea automată integrată în {{browser}}",
+      "turnOff": "Dezactivează"
     },
     "clearAllDisabledSites": "Șterge toate site-urile dezactivate",
     "clipboardClear": "Golește clipboardul",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 secunde"
     },
     "clipboardClearTimeout": "Golește clipboardul după copiere",
-    "clipboardClearTimeoutDescription": "Golește automat clipboardul după copierea datelor sensibile",
     "clipboardLocalOnly": "Doar clipboard local",
     "clipboardLocalOnlyDescription": "Păstrează datele de autentificare copiate pe acest dispozitiv, în loc să le sincronizezi cu celelalte dispozitive Apple prin intermediul Universal Clipboard.",
     "clipboardLocalOnlyDisabledWarning": "Dacă această opțiune este dezactivată, datele de autentificare copiate se pot sincroniza cu celelalte dispozitive Apple (Mac, iPad etc.) prin intermediul Universal Clipboard.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "Când completezi automat datele de autentificare cu 2FA, copiază automat codul TOTP în clipboard, astfel încât să îl poți insera în câmpul următor.",
     "credentialExchange": {
       "description": "Transferă parolele, cheile de acces și codurile 2FA direct din AliasVault către un alt manager de parole de pe acest dispozitiv.",
+      "exportInstructionsAndroid": "Pentru a-ți exporta datele de autentificare într-un alt manager de parole, deschide aplicația respectivă și începe procesul de import de acolo.",
       "exportTitle": "Exportă într-o altă aplicație",
-      "importInstructionsIos": "Deschide aplicația din care dorești să imporți datele, de exemplu Parole iOS, apoi selectează „Exportă datele către o altă aplicație” și alege AliasVault. AliasVault se va deschide automat, permițându-ți să verifici elementele înainte de a le salva.",
+      "importInstructionsIos": "Deschide aplicația din care vrei să imporți datele, de exemplu Apple Passwords sau Bitwarden, apoi alege „Exportă datele către o altă aplicație” și selectează AliasVault. AliasVault se va deschide pentru a putea verifica elementele înainte de a le salva.",
       "importTitle": "Importă din altă aplicație",
+      "noExportersAndroid": "Nu a fost găsită nicio aplicație care să poată exporta parole către AliasVault. Verifică dacă cealaltă aplicație este instalată și actualizată la zi.",
+      "notAvailableAndroid": "Importul dintr-o altă aplicație necesită serviciile Google Play, care lipsesc de pe acest dispozitiv sau nu sunt actualizate.",
       "summaryCustomFields": "{{count}} element(e) de un tip nesuportat de AliasVault s-au salvat ca câmpuri personalizate.",
       "summaryUnsupported": "{{count}} credentiale care nu pot fi stocate în AliasVault au fost omise."
     },
@@ -1538,7 +1548,7 @@
       },
       "description": "Gestionează setările de securitate ale contului și seifului.",
       "disable2fa": {
-        "codeHint": "Enter a code from your authenticator app, or one of your recovery codes that you haven't used yet.",
+        "codeHint": "Introdu un cod din aplicația ta de autentificare sau unul dintre codurile de recuperare pe care nu le-ai folosit încă.",
         "confirmDisableButton": "Confirmă dezactivarea autentificării cu doi factori",
         "failedToDisable2Fa": "Dezactivarea autentificării cu doi factori a eșuat.",
         "pageDescription": "Dezactivarea autentificării cu doi factori înseamnă că te vei putea autentifica folosind doar parola.",
@@ -1595,7 +1605,7 @@
     "serverVersion": "Versiune server",
     "sessionsAndLogs": "Sesiuni și jurnale",
     "sessionsAndLogsDescription": "Vezi unde ești autentificat și verifică încercările recente de autentificare.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Afișează completarea automată pentru",
     "siteSpecificSettings": "Setări specifice site-ului",
     "storageInsights": {
       "breakdownLogosLabel": "Logo-uri",

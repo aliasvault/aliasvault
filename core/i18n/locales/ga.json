@@ -212,6 +212,7 @@
     "add": "Cuir leis",
     "added": "Curtha leis",
     "alias": "Alias",
+    "all": "Uile",
     "attachmentDownloadFailed": "Theip ar an gceangaltán a íoslódáil",
     "attachments": "Ceangaltáin",
     "automatic": "Uathoibríoch",
@@ -233,6 +234,7 @@
     "customFields": "Réimsí Saincheaptha",
     "datePlaceholder": "BBBB-MM-LL",
     "delete": "Scrios",
+    "deleteAll": "Scrios gach rud",
     "deleteItemConfirmDescription": "An bhfuil tú cinnte gur mian leat an mhír seo a scriosadh?",
     "disabled": "Díchumasaithe",
     "dismiss": "Díbhe",
@@ -302,6 +304,8 @@
     "logout": "Logáil Amach",
     "more": "Tuilleadh",
     "moreOptions": "Tuilleadh roghanna",
+    "moveDown": "Bog síos",
+    "moveUp": "Bog Suas",
     "never": "Choíche",
     "next": "Ar Aghaidh",
     "no": "Níl",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Roghnaigh mír chun a sonraí a fheiceáil",
     "selection": {
       "count": "{{count}} roghnaithe",
-      "disable": "Díchumasaigh an roghnú",
-      "enable": "Cumasaigh roghnú",
       "selectAll": "Roghnaigh gach rud"
     },
     "settings": "Socruithe",
@@ -419,7 +421,6 @@
     "emailContent": "Ábhar ríomhphoist",
     "emailDetails": "Sonraí Ríomhphoist",
     "emailNotFound": "Níor aimsíodh an ríomhphost",
-    "emptyMessage": "Níl aon ríomhphoist faighte agat ag do sheoltaí ríomhphoist príobháideacha go fóill. Nuair a gheobhaidh tú ríomhphost nua, beidh sé le feiceáil anseo.",
     "formatHtml": "HTML",
     "formatPlain": "Téacs",
     "formatSource": "Foinse",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Scrios {{count}} ríomhphost?",
       "claimDoesNotExistError": "Tharla earráid agus na ríomhphoist á luchtú. Déan iarracht aon iontráil dintiúir a chur in eagar agus a shábháil chun an bunachar sonraí a shioncrónú, agus ansin déan iarracht arís.",
       "noEmailClaimsMessage": "Níl aon seoltaí ríomhphoist príobháideacha in úsáid agat (go fóill). Cruthaigh leasainm nua agus bain úsáid as seoladh ríomhphoist príobháideach a dtacaítear leis ag AliasVault. Taispeánfar anseo gach ríomhphost a fhaightear trí na seoltaí ríomhphoist príobháideacha seo.",
-      "noEmailsReceivedMessage": "Níl aon ríomhphoist faighte fós.",
+      "noPrivateEmailsReceivedMessage": "Níl aon ríomhphoist faighte go fóill. Ní thaispeánann an leathanach seo ach ríomhphoist a seoladh chuig do sheoltaí ríomhphoist príobháideacha. Taispeántar ríomhphoist a seoladh chuig seoladh ríomhphoist poiblí sealadach ar an mír a úsáideann an seoladh sin.",
       "pageDescription": "Is féidir leat féachaint ar na ríomhphoist uile a fuair tú ó do sheoltaí ríomhphoist príobháideacha thíos."
     },
     "item": "Mír",
@@ -478,8 +479,10 @@
     "expiryYear": "Bliain Éaga",
     "firstName": "Céad Ainm",
     "gender": "Inscne",
+    "hiddenNetwork": "Líonra i bhFolach",
     "lastName": "Sloinne",
     "middleName": "Ainm Láir",
+    "networkName": "Ainm an Líonra",
     "notes": "Nótaí",
     "password": "Pasfhocal",
     "phone": "Fón",
@@ -632,11 +635,10 @@
     "fieldLabel": "Lipéad Réimse",
     "fieldType": "Cineál Réimse",
     "fieldTypes": {
+      "checkbox": "Bosca seiceála",
       "date": "Dáta",
       "email": "Ríomhphost",
       "hidden": "I bhfolach",
-      "hiddenMasked": "I bhfolach (téacs faoi chumhdach)",
-      "number": "Uimhir",
       "password": "Pasfhocal",
       "phone": "Fón",
       "text": "Téacs",
@@ -664,7 +666,13 @@
       "title": "Nóta"
     },
     "sectionName": "Ainm na Rannóige",
-    "typeLabel": "Cineál Mír"
+    "typeLabel": "Cineál Mír",
+    "wifi": {
+      "addNew": "Cuir líonra Wi-Fi nua leis",
+      "description": "Ainm líonra Wi-Fi agus pasfhocal, mar aon le cód QR chun dul isteach sa líonra.",
+      "qrCodeDescription": "Scan an cód QR seo le ceamara fón chun dul isteach sa líonra.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Cruthaítear eochracha pas tríd an síneadh brabhsálaí nó aipeanna soghluaiste nuair a iarrann suíomh Gréasáin ort déanamh amhlaidh. Ní féidir iad a chur in eagar de láimh ná a chruthú tríd an aip ghréasáin. Chun an eochair pas seo a bhaint, bain úsáid as an gcnaipe scrios thíos. Chun eochair pas nua a athsholáthar nó a chruthú, tabhair cuairt ar an suíomh Gréasáin agus lean a leideanna.",
       "passkeyWillBeDeleted": "Scriosfar an eochair phas seo nuair a shábhálfaidh tú an mhír seo.",
       "removeField": "Bain réimse",
+      "saveWithoutLoginNotSuggested": "Níl ainm úsáideora, ríomhphost ná pasfhocal ag an mír seo, mar sin ní thaispeánfar í i moltaí uathlíonta. Ar mhaith leat í a shábháil mar sin féin?",
       "savingVaultMessage": "Ag sábháil an cruinneachán...",
       "typeChangeRemovesFields": "Má athraítear an cineál míre, baintear na nithe seo a leanas den mhír seo: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Bainfear réimsí amach"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Baincéireacht",
+        "default": "Réamhshocrú",
         "dev": "Forbairt",
         "game": "Cluichí",
         "health": "Sláinte",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Scriosfar an mhír seo go buan agus ní féidir í a aisghabháil.",
       "confirmDeleteTitle": "Scrios go Buan?",
       "confirmEmptyAllMessage": "Scriosfar na míreanna {{count}} go buan agus ní féidir iad a aisghabháil.",
-      "confirmEmptyAllTitle": "Folmhaigh Scriosta le Déanaí?",
+      "confirmEmptyAllTitle": "Scrios gach mír?",
       "daysRemaining_one": "{{count}} lá fágtha",
       "daysRemaining_other": "{{count}} lá fágtha",
       "deletePermanently": "Scrios go Buan",
       "description": "Scriosfar na míreanna seo go buan tar éis {{days}} lá. Is féidir leat iad a athchóiriú nó iad a scriosadh láithreach.",
-      "emptyAll": "Folmhaigh Gach Rud",
       "expiringSoon": "Ag dul in éag go luath",
       "itemDeleted": "Mír scriosta go buan",
       "itemRestored": "Mír athchóirithe",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Ní féidir an gníomh seo a chealú. Bainfear an mhír go buan as do chruinneachán.",
       "confirmDeleteTitle": "An bhfuil tú ag iarraidh an mhír a scriosadh go buan?",
       "confirmEmptyAllMessage": "Scriosfaidh sé seo {{count}} mír(í) go buan. Ní féidir an gníomh seo a chealú.",
-      "confirmEmptyAllTitle": "An bhfuil an bruscar folamh?",
+      "confirmEmptyAllTitle": "Scrios gach mír?",
       "daysRemaining": "Scriosta go buan i gceann {{days}} lá",
       "deleteFailed": "Theip ar an mír a scriosadh.",
       "description": "Scriosfar na míreanna thíos go buan tar éis 30 lá. Is féidir leat iad a athchóiriú nó a scriosadh go buan níos luaithe.",
-      "emptyAll": "Folmhaigh an bruscar",
       "emptyAllPartialFailed": "Theip ar {{count}} mír(í) a scriosadh.",
       "noItems": "Gan aon mhíreanna a scriosadh le déanaí",
       "pageDescription": "Is féidir míreanna atá scriosta a athchóiriú laistigh de 30 lá.",
@@ -1277,9 +1285,9 @@
     "blockScreenshots": "Blocáil Seat Scáileáin",
     "blockScreenshotsDescription": "Blocann sé seat scáileáin agus taifeadtaí scáileáin den aip.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Múch é ionas nach dtaispeánfaidh ach AliasVault moltaí uathlíonta.",
+      "title": "uathlíonadh ionsuite {{browser}}",
+      "turnOff": "Múch"
     },
     "clearAllDisabledSites": "Glan gach suíomh díchumasaithe",
     "clipboardClear": "Glan an Ghearrthaisce",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 soicind"
     },
     "clipboardClearTimeout": "Glan an ghearrthaisce tar éis cóipeála",
-    "clipboardClearTimeoutDescription": "Glan an ghearrthaisce go huathoibríoch tar éis sonraí íogaire a chóipeáil",
     "clipboardLocalOnly": "Gearrthaisce Áitiúil Amháin",
     "clipboardLocalOnlyDescription": "Coinnigh dintiúir chóipeáilte ar an ngléas seo in ionad iad a shioncronú le do ghléasanna Apple eile tríd an Ghearrthaisce Uilíoch.",
     "clipboardLocalOnlyDisabledWarning": "Agus é seo múchta, is féidir dintiúir chóipeáilte a shioncronú le do ghléasanna Apple eile (Mac, iPad, srl.) tríd an Ghearrthaisce Uilíoch.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "Nuair a líonann tú dintiúir go huathoibríoch le 2FA, cóipeáiltear a chód TOTP go huathoibríoch chuig an ghearrthaisce ionas gur féidir leat é a ghreamú sa chéad réimse eile.",
     "credentialExchange": {
       "description": "Aistrigh do phasfhocail, eochracha pas agus cóid 2FA go díreach ó AliasVault chuig bainisteoir pasfhocal eile ar an ngléas seo.",
+      "exportInstructionsAndroid": "Chun do chuid dintiúr a onnmhairiú chuig bainisteoir pasfhocal eile, oscail an aip sin agus cuir tús leis an bpróiseas allmhairithe as sin.",
       "exportTitle": "Easpórtáil chuig aip eile",
-      "importInstructionsIos": "Oscail an aip ar mhaith leat a allmhairiú uaidh, mar shampla Pasfhocail iOS, ansin roghnaigh \"Easpórtáil Sonraí chuig Aip Eile\" agus roghnaigh AliasVault. Osclófar AliasVault ansin, ionas gur féidir leat na míreanna a athbhreithniú sula sábhálfar iad.",
+      "importInstructionsIos": "Oscail an aip ar mian leat iompórtáil uaidh, mar shampla Apple Passwords nó Bitwarden, ansin roghnaigh \"Onnmhairigh Sonraí chuig Aip Eile\" agus roghnaigh AliasVault. Osclófar AliasVault ansin, ionas gur féidir leat na míreanna a athbhreithniú sula sábhálfar iad.",
       "importTitle": "Iompórtáil ó aip eile",
+      "noExportersAndroid": "Níor aimsíodh aon aip atá in ann pasfhocail a onnmhairiú chuig AliasVault. Deimhnigh go bhfuil an aip eile suiteáilte agus cothrom le dáta.",
+      "notAvailableAndroid": "Teastaíonn seirbhísí Google Play chun sonraí a iompórtáil ó aip eile, ach tá siad ar iarraidh nó as dáta ar an ngléas seo.",
       "summaryCustomFields": "Sábháladh {{count}} mír de chineál nach bhfuil ag AliasVault mar réimsí saincheaptha.",
       "summaryUnsupported": "Rinneadh neamhaird de {{count}} dintiúr nach féidir a stóráil in AliasVault."
     },

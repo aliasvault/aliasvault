@@ -212,6 +212,7 @@
     "add": "Añadir",
     "added": "Añadido",
     "alias": "Alias",
+    "all": "Todo",
     "attachmentDownloadFailed": "Error al descargar el archivo adjunto",
     "attachments": "Archivos adjuntos",
     "automatic": "Automático",
@@ -233,6 +234,7 @@
     "customFields": "Campos personalizados",
     "datePlaceholder": "AAAA-MM-DD",
     "delete": "Eliminar",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "¿Realmente quieres borrar este elemento?",
     "disabled": "Desactivado",
     "dismiss": "Descartar",
@@ -302,6 +304,8 @@
     "logout": "Cerrar sesión",
     "more": "Más",
     "moreOptions": "Más opciones",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "Nunca",
     "next": "Siguiente",
     "no": "No",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Seleccione un elemento para ver sus detalles",
     "selection": {
       "count": "{{count}} seleccionado(s)",
-      "disable": "Deshabilitar selección",
-      "enable": "Habilitar selección",
       "selectAll": "Seleccionar todo"
     },
     "settings": "Ajustes",
@@ -419,7 +421,6 @@
     "emailContent": "Contenido del correo electrónico",
     "emailDetails": "Detalles de correo",
     "emailNotFound": "Correo no encontrado",
-    "emptyMessage": "No has recibido ningún correo electrónico en tus direcciones privadas todavía. Cuando recibas un nuevo correo electrónico, aparecerá aquí.",
     "formatHtml": "HTML",
     "formatPlain": "Texto",
     "formatSource": "Origen",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "¿Deseas eliminar {{count}} correos electrónicos?",
       "claimDoesNotExistError": "Ocurrió un error mientras se trataba de cargar los correos electrónicos. Por favor, intenta editar y guardar la entrada de credenciales para sincronizar la base de datos, y vuelve a intentarlo.",
       "noEmailClaimsMessage": "No estás usando ninguna dirección de correo electrónico privada (aún). Crea un nuevo alias y usa una dirección de correo electrónico privada soportada por AliasVault. Todos los correos electrónicos recibidos por estas direcciones privadas aparecerán aquí.",
-      "noEmailsReceivedMessage": "Aún no se han recibido correos.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "Puede ver todos los correos recibidos por tu dirección de correo electrónico privada a continuación."
     },
     "item": "Elemento",
@@ -478,8 +479,10 @@
     "expiryYear": "Año de expiración",
     "firstName": "Nombre",
     "gender": "Género",
+    "hiddenNetwork": "Red oculta",
     "lastName": "Apellido",
     "middleName": "Apellido",
+    "networkName": "Nombre de la red",
     "notes": "Notas",
     "password": "Contraseña",
     "phone": "Teléfono",
@@ -632,11 +635,10 @@
     "fieldLabel": "Etiqueta de campo",
     "fieldType": "Tipo de campo",
     "fieldTypes": {
+      "checkbox": "Casilla",
       "date": "Fecha",
       "email": "Correo",
       "hidden": "Oculto",
-      "hiddenMasked": "Oculto (texto enmascarado)",
-      "number": "Número",
       "password": "Contraseña",
       "phone": "Teléfono",
       "text": "Texto",
@@ -664,7 +666,13 @@
       "title": "Nota"
     },
     "sectionName": "Nombre de la sección",
-    "typeLabel": "Tipo de elemento"
+    "typeLabel": "Tipo de elemento",
+    "wifi": {
+      "addNew": "Añadir nueva red wifi",
+      "description": "Nombre y contraseña de una red wifi, con un código QR para unirse a la red.",
+      "qrCodeDescription": "Escanea este código QR con la cámara de un teléfono para unirte a la red.",
+      "title": "Wifi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Las llaves de acceso se crean a través de la extensión del navegador o de las aplicaciones móviles cuando un sitio web lo solicita. No se pueden editar o crear manualmente a través de la aplicación web. Para eliminar esta clave de acceso, utiliza el botón de borrar a continuación. Para reemplazar o crear una nueva llave, visita el sitio web y siga tus indicaciones.",
       "passkeyWillBeDeleted": "Esta llave de acceso se eliminará cuando guardes este elemento.",
       "removeField": "Eliminar campo",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "Guardando bóveda...",
       "typeChangeRemovesFields": "Al cambiar el tipo de elemento, se eliminan los siguientes elementos de este elemento: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Se eliminarán los campos"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Banca",
+        "default": "Default",
         "dev": "Desarrollo",
         "game": "Juegos",
         "health": "Salud",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Este elemento se eliminará permanentemente y no se puede recuperar.",
       "confirmDeleteTitle": "¿Eliminar permanentemente?",
       "confirmEmptyAllMessage": "Todos los elementos {{count}} se eliminarán permanentemente y no se podrán recuperar.",
-      "confirmEmptyAllTitle": "¿Vaciar los recientemente eliminados?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "{{count}} día restante",
       "daysRemaining_other": "{{count}} días restantes",
       "deletePermanently": "Eliminar permanentemente",
       "description": "Estos elementos serán eliminados permanentemente después de {{days}} días. Puedes restaurarlos o eliminarlos inmediatamente.",
-      "emptyAll": "Vaciar todo",
       "expiringSoon": "Expira pronto",
       "itemDeleted": "Elemento eliminado permanentemente",
       "itemRestored": "Elemento restaurado",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Esta acción no se puede deshacer. El elemento se eliminará permanentemente de tu bóveda.",
       "confirmDeleteTitle": "¿Eliminar elemento permanentemente?",
       "confirmEmptyAllMessage": "Esto eliminará permanentemente {{count}} elemento(s). Esta acción no se puede deshacer.",
-      "confirmEmptyAllTitle": "¿Vaciar la papelera?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Eliminado de forma permanente en {{days}} días",
       "deleteFailed": "Error al eliminar el elemento.",
       "description": "Los siguientes elementos serán eliminados permanentemente después de 30 días. Puedes restaurarlos o eliminarlos permanentemente antes.",
-      "emptyAll": "Vaciar papelera",
       "emptyAllPartialFailed": "Error al eliminar un elemento {{count}}.",
       "noItems": "No hay elementos eliminados recientemente",
       "pageDescription": "Los elementos que han sido eliminados pueden ser restaurados en un plazo de 30 días.",
@@ -1277,9 +1285,9 @@
     "blockScreenshots": "Bloquear capturas de pantalla",
     "blockScreenshotsDescription": "Bloquea capturas de pantalla y grabaciones de pantalla de la aplicación.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Desactívalo para que solo AliasVault muestre sugerencias de autocompletado.",
+      "title": "Autocompletado de {{browser}}",
+      "turnOff": "Deshabilitar"
     },
     "clearAllDisabledSites": "Borrar todos los sitios desactivados",
     "clipboardClear": "Limpiar portapapeles",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 segundos"
     },
     "clipboardClearTimeout": "Limpiar portapapeles después de copiar",
-    "clipboardClearTimeoutDescription": "Limpiar automáticamente el portapapeles después de copiar datos sensibles",
     "clipboardLocalOnly": "Solo portapapeles locales",
     "clipboardLocalOnlyDescription": "Mantén las credenciales copiadas en este dispositivo en lugar de sincronizarlas con tus otros dispositivos Apple a través del Portapapeles Universal.",
     "clipboardLocalOnlyDisabledWarning": "Con esto desactivado, las credenciales copiadas pueden sincronizarse a tus otros dispositivos Apple (Mac, iPad, etc.) a través del Portapapeles Universal.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "Cuando autorrellenes una credencial con 2FA, copia automáticamente tu código TOTP al portapapeles para que puedas pegarlo en el siguiente campo.",
     "credentialExchange": {
       "description": "Transfiere tus contraseñas, claves de acceso y códigos de 2FA directamente desde AliasVault a otro gestor de contraseñas en este dispositivo.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Exportar a otra aplicación",
-      "importInstructionsIos": "Abre la aplicación desde la que quieras importar, por ejemplo Contraseñas de iOS, selecciona \"Exportar datos a otra aplicación\" y elige AliasVault. Se abrirá AliasVault para que puedas revisar los elementos antes de guardarlos.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Importar desde otra aplicación",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "Se ha(n) guardado {{count}} elemento(s) de un tipo que AliasVault no tiene como campos personalizados.",
       "summaryUnsupported": "Se ha(n) omitido {{count}} credencial(es) que no se puede(n) almacenar en AliasVault."
     },

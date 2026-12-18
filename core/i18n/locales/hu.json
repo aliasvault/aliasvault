@@ -212,6 +212,7 @@
     "add": "Hozzáadás",
     "added": "Added",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Sikertelen csatolmány letöltés",
     "attachments": "Csatolmányok",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "Egyedi mezők",
     "datePlaceholder": "ÉÉÉÉ-HH-NN",
     "delete": "Törlés",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Biztosan ki akarja törölni az elemet?",
     "disabled": "Kikapcsolva",
     "dismiss": "Elvet",
@@ -302,6 +304,8 @@
     "logout": "Kijelentkezés",
     "more": "More",
     "moreOptions": "More options",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "Soha",
     "next": "Következő",
     "no": "Nem",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "Beállítások",
@@ -419,7 +421,6 @@
     "emailContent": "E-mail tartalom",
     "emailDetails": "E-mail részletek",
     "emailNotFound": "E-mail nem található",
-    "emptyMessage": "Nem kapott még e-maileket a privát címére. Beérkezés esetén itt jelenik majd meg.",
     "formatHtml": "HTML",
     "formatPlain": "Szöveg",
     "formatSource": "Forrás",
@@ -435,7 +436,7 @@
       "bulkDeleteEmailTitle_other": "Delete {{count}} emails?",
       "claimDoesNotExistError": "Hiba lépett fel az e-mailek betöltése során. Próbálja meg szerkeszteni majd menteni a bejegyzéseket az adatbázis szinkronizáláshoz, majd próbálkozzon újra.",
       "noEmailClaimsMessage": "Nem használ privát e-mail címet (még). Hozzon létre egy új aliast, és vegye igénybe a privát e-mail címet amit az AliasVault biztosít. Minden ami ezekre a privát címekre érkezik, itt jelenik majd meg.",
-      "noEmailsReceivedMessage": "Még nem érkezett be e-mail.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "Lentebb megtekintheti az összes levelét, amit a privát címéről érkezett."
     },
     "item": "Elem",
@@ -478,8 +479,10 @@
     "expiryYear": "Lejárat éve",
     "firstName": "Keresztnév",
     "gender": "Neme",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Vezetéknév",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Jegyzetek",
     "password": "Jelszó",
     "phone": "Telefon",
@@ -632,11 +635,10 @@
     "fieldLabel": "Mező cím",
     "fieldType": "Mező típus",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Dátum",
       "email": "E-mail",
       "hidden": "Rejtett",
-      "hiddenMasked": "Rejtett (maszkolt szöveg)",
-      "number": "Szám",
       "password": "Jelszó",
       "phone": "Telefon",
       "text": "Szöveg",
@@ -664,7 +666,13 @@
       "title": "Jegyzet"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Elem típus"
+    "typeLabel": "Elem típus",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Az azonosítókulcs a böngésző bővítményen vagy a mobil app-on keresztül jön létre a weboldal kérésére. Nem szerkeszthető kézzel vagy hozható létre a web appon keresztül. Az azonosítókulcs törléséhez hasonlóan a többi elemhez, használja a törlés gombot. Ha ki akarja cserélni vagy újat akar létrehozni, kövesse a hozzá tartozó weboldal utasításait.",
       "passkeyWillBeDeleted": "Ez az azonosítókulcs törlésre kerül ha menti az elemet.",
       "removeField": "Mező eltávolítása",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "Széf mentése...",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -836,6 +845,7 @@
     "logo": {
       "builtin": {
         "bank": "Banking",
+        "default": "Default",
         "dev": "Development",
         "game": "Games",
         "health": "Health",
@@ -910,12 +920,11 @@
       "confirmDeleteMessage": "Ez az elem végleges törlésre kerül, és nem állítható helyre.",
       "confirmDeleteTitle": "Véglegesen törli?",
       "confirmEmptyAllMessage": "Mind a {{count}} elem véglegesen törlésre kerül, nem helyreállítható.",
-      "confirmEmptyAllTitle": "Legújabban eltávolítottak törlése?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "{{count}} nap van hátra",
       "daysRemaining_other": "{{count}} nap van hátra",
       "deletePermanently": "Végleges törlés",
       "description": "Ezek az elemek {{days}} napot követően végleg törlésre kerülnek. Addig visszaállíthatja őket, vagy akár törölheti is végleg.",
-      "emptyAll": "Összes ürítése",
       "expiringSoon": "Hamarosan lejár",
       "itemDeleted": "Elem véglegesen törölve",
       "itemRestored": "Elem helyreállítva",
@@ -986,11 +995,10 @@
       "confirmDeleteMessage": "Ez a művelet nem vonható vissza. Az elem végleges törlésre kerül a fiókjából.",
       "confirmDeleteTitle": "Elem végleges törlése?",
       "confirmEmptyAllMessage": "{{count}} elem végleges törlésre kerül. Ez a művelet nem vonható vissza.",
-      "confirmEmptyAllTitle": "Lomtár ürítése?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "{{days}} nap múlva véglegesen torlődik",
       "deleteFailed": "Nem sikerült az elem törlése.",
       "description": "A lenti elemek végleges törlésre kerülnek 30 napot követően. Ezen határidő előtt még visszaállíthatja, vagy akár véglegesen törölheti is őket.",
-      "emptyAll": "Lomtár ürítése",
       "emptyAllPartialFailed": "Nem sikerült a(z) {{count}} elem törlése.",
       "noItems": "Nincs nemrégiben törölt elem",
       "pageDescription": "Az utolsó 30 napban törölt elemek visszaállíthatóak.",
@@ -1293,7 +1301,6 @@
       "10seconds": "10 másodperc"
     },
     "clipboardClearTimeout": "Beillesztést követően üríti a vágólapot",
-    "clipboardClearTimeoutDescription": "Automatikusan üríti a vágólapot szenzitív adat beillesztését követően",
     "clipboardLocalOnly": "Csak helyi vágólap",
     "clipboardLocalOnlyDescription": "Maradjanak a másolt bejegyzések az eszközön, és nem szinkronizálódjanak a többi Apple eszközre az Univerzális Vágólap segítségével.",
     "clipboardLocalOnlyDisabledWarning": "Ha ez kikapcsolja, a másolt bejegyzések szinkronizálhatóak lesznek a többi Apple eszközével (Mac, iPad, stb.) Univerzális Vágólapon.",
@@ -1303,9 +1310,12 @@
     "copyTotpOnFillDescription": "Amikor egy bejegyzést illeszt be amely 2FA-val rendelkezik, automatikusan másolja a jelenlegi TOTP kódot is a vágólapra.",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
     },
