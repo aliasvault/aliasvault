@@ -1310,12 +1310,12 @@
     "copyTotpOnFillDescription": "Când completezi automat datele de autentificare cu 2FA, copiază automat codul TOTP în clipboard, astfel încât să îl poți insera în câmpul următor.",
     "credentialExchange": {
       "description": "Transferă parolele, cheile de acces și codurile 2FA direct din AliasVault către un alt manager de parole de pe acest dispozitiv.",
-      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
+      "exportInstructionsAndroid": "Pentru a-ți exporta datele de autentificare într-un alt manager de parole, deschide aplicația respectivă și începe procesul de import de acolo.",
       "exportTitle": "Exportă într-o altă aplicație",
       "importInstructionsIos": "Deschide aplicația din care vrei să imporți datele, de exemplu Apple Passwords sau Bitwarden, apoi alege „Exportă datele către o altă aplicație” și selectează AliasVault. AliasVault se va deschide pentru a putea verifica elementele înainte de a le salva.",
       "importTitle": "Importă din altă aplicație",
-      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
-      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
+      "noExportersAndroid": "Nu a fost găsită nicio aplicație care să poată exporta parole către AliasVault. Verifică dacă cealaltă aplicație este instalată și actualizată la zi.",
+      "notAvailableAndroid": "Importul dintr-o altă aplicație necesită serviciile Google Play, care lipsesc de pe acest dispozitiv sau nu sunt actualizate.",
       "summaryCustomFields": "{{count}} element(e) de un tip nesuportat de AliasVault s-au salvat ca câmpuri personalizate.",
       "summaryUnsupported": "{{count}} credentiale care nu pot fi stocate în AliasVault au fost omise."
     },
