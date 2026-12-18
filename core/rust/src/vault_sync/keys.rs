@@ -181,7 +181,7 @@ const PLAIN_BLOB_REF_KEY_LENGTH: usize = 64;
 /// The cached blob reference key of the personal manifest, `None` when there is none yet. A stored value that does not
 /// decrypt is treated as a critical error that we do not self-heal.
 pub(crate) async fn personal_blob_ref_key(ctx: &Ctx, key: &str) -> SyncResult<Option<String>> {
-    let Some(stored) = state::get::<String>(&ctx.host, state::VAULT_MANIFEST_SALT).await? else { return Ok(None) };
+    let Some(stored) = state::get::<String>(&ctx.host, state::VAULT_BLOB_REF_KEY).await? else { return Ok(None) };
     // LEGACY: builds before 0.33.0 stored the key as plain hex, so check if its plain and load it as such.
     // TODO: remove this plain check once every client has re-stored it on 0.33.0+.
     if stored.len() == PLAIN_BLOB_REF_KEY_LENGTH && hex_decode(&stored).is_some() {
@@ -196,7 +196,7 @@ pub(crate) async fn personal_blob_ref_key(ctx: &Ctx, key: &str) -> SyncResult<Op
 /// Persist the personal manifest's blob reference key, encrypted with `key`.
 pub(crate) async fn set_personal_blob_ref_key(ctx: &Ctx, blob_ref_key: &str, key: &str) -> SyncResult<()> {
     let ciphertext = crypto::aes_gcm::encrypt_text(blob_ref_key, key, crypto::aad::LOCAL_BLOB_REF_KEY)?;
-    state::set(&ctx.host, state::VAULT_MANIFEST_SALT, &ciphertext).await
+    state::set(&ctx.host, state::VAULT_BLOB_REF_KEY, &ciphertext).await
 }
 
 /// Re-encrypt the cached blob reference key under a new session key.

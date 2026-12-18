@@ -103,17 +103,17 @@ impl FakeServer {
      */
 
     /// Store `db` as the personal manifest at `revision`, encrypted under `vek`, every bucket at the same revision.
-    pub fn publish(&mut self, db: &Connection, vek: &str, salt: &str, revision: i64) {
-        self.publish_with_blob_key(db, vek, salt, revision, vek);
+    pub fn publish(&mut self, db: &Connection, vek: &str, blob_ref_key: &str, revision: i64) {
+        self.publish_with_blob_key(db, vek, blob_ref_key, revision, vek);
     }
 
     /// [`publish`](Self::publish) with the blobs encrypted under another key, to serve blobs this device cannot open.
-    pub fn publish_with_blob_key(&mut self, db: &Connection, vek: &str, salt: &str, revision: i64, blob_key: &str) {
+    pub fn publish_with_blob_key(&mut self, db: &Connection, vek: &str, blob_ref_key: &str, revision: i64, blob_key: &str) {
         let personal = self.personal_manifest_id.clone();
         let canonicalized = vault_codec::canonicalize_from_sqlite(CanonicalizeInput {
             tables: read_tables(db),
             canonicalized_at: "2026-09-11T00:00:00.000Z".to_string(),
-            manifests: vec![ManifestSpec { manifest_id: personal.clone(), manifest_salt: salt.to_string() }],
+            manifests: vec![ManifestSpec { manifest_id: personal.clone(), blob_ref_key: blob_ref_key.to_string() }],
             stamp_unstamped_into: None,
         })
         .unwrap();
@@ -195,11 +195,11 @@ impl FakeServer {
     /// manifest and its buckets: the convergence check every multi-device scenario ends with.
     pub fn assert_converged(&self, host: &TestHost) {
         let server_manifest = self.open_personal(&host.vault_key);
-        let salt = server_manifest["manifestSalt"].as_str().unwrap();
+        let blob_ref_key = server_manifest["manifestSalt"].as_str().unwrap();
         let local = vault_codec::canonicalize_from_sqlite(CanonicalizeInput {
             tables: read_tables(&host.local),
             canonicalized_at: String::new(),
-            manifests: vec![ManifestSpec { manifest_id: self.personal_manifest_id.clone(), manifest_salt: salt.to_string() }],
+            manifests: vec![ManifestSpec { manifest_id: self.personal_manifest_id.clone(), blob_ref_key: blob_ref_key.to_string() }],
             stamp_unstamped_into: None,
         })
         .unwrap();

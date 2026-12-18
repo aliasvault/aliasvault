@@ -26,7 +26,7 @@ public class VaultBlobObject
     public virtual VaultManifest Manifest { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the per-manifest salted SHA-256 (hex) of the plaintext payload. Part of the composite PK.
+    /// Gets or sets the per-manifest keyed hash (HMAC-SHA256, hex) of the plaintext payload. Part of the composite PK.
     /// </summary>
     [StringLength(64)]
     public string Hash { get; set; } = null!;

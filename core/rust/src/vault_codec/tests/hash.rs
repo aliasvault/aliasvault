@@ -32,7 +32,7 @@ fn derived_uuid_is_stable_and_well_formed() {
 
 /// Known-answer vector: a changed output re-addresses every stored blob. Never regenerate it.
 #[test]
-fn salted_hash_is_stable() {
+fn keyed_hash_is_stable() {
     // HMAC-SHA256(key = 00 ff, message = 01 02 03).
     assert_eq!(keyed_blob_hash(&[1, 2, 3], &secrecy::SecretString::from("00ff")).unwrap(), "4307c7b0faa3e0b307fc467d8f3c3db3cd548860c7555955b2f3f00fe70cbea1");
 }

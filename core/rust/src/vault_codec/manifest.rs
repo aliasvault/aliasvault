@@ -18,8 +18,10 @@ pub type CodecRecord = HashMap<String, serde_json::Value>;
 pub struct Manifest {
     pub schema_version: u32,
     /// Secret HMAC key, written as a hex string, that turns a blob's content into its address. Every member of a shared manifest holds the same one.
-    /// Stored as `manifestSalt`, an older name that stays because existing manifests use it.
-    pub manifest_salt: String,
+    // Called `manifest_salt` in code before 0.33.0. The stored name stays `manifestSalt` in manifest-v1, because released clients read and write it.
+    // TODO: store it as `blobRefKey` when a manifest-v2 format replaces manifest-v1.
+    #[serde(rename = "manifestSalt")]
+    pub blob_ref_key: String,
     pub canonicalized_at: String,
     pub manifest_id: String,
     /// Tables to rows; blob columns hold `{ "__blobRef", "__blobKind" }` references.
@@ -71,15 +73,17 @@ pub struct BlobEntry {
 #[serde(rename_all = "camelCase")]
 pub struct ManifestSpec {
     pub manifest_id: String,
-    pub manifest_salt: String,
+    // Called `manifest_salt` in code before 0.33.0. The JSON name stays `manifestSalt`, the same as in `Manifest`.
+    #[serde(rename = "manifestSalt")]
+    pub blob_ref_key: String,
 }
 
-/// One manifest produced by canonicalize: the manifest and the blob map hashed with its own salt.
+/// One manifest produced by canonicalize: the manifest and the blob map hashed with its own blob reference key.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CanonicalizedManifest {
     pub manifest: Manifest,
-    /// Hash to blob, hashed with this manifest's salt.
+    /// Hash to blob, hashed with this manifest's blob reference key.
     pub blobs: HashMap<String, BlobEntry>,
 }
 

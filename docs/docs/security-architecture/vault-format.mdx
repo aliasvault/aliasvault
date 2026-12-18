@@ -39,7 +39,7 @@ Because only the canonical model is stored, the client is free to choose how it 
 The canonical model is kept compact on purpose:
 
 - A row carries only its own columns; ids that can be derived from other columns (single-value field values, field history rows, item-tag links) are left out and derived again on materialize.
-- The bytes of attachments and logos leave the manifest and become blobs, referenced by their salted hash. The manifest stays small no matter how large the attachments are.
+- The bytes of attachments and logos leave the manifest and become blobs, referenced by their keyed hash. The manifest stays small no matter how large the attachments are.
 - Data that changes often moves to data buckets with their own revision, so a small, frequent change does not upload the items again. Each bucket is one more document to sync and keep consistent, so data only moves to a bucket when faster syncing of it outweighs this cost.
 - The canonical JSON is gzipped before it is encrypted.
 
@@ -71,6 +71,6 @@ When a vault is pushed, *canonicalize* turns the local projection into manifests
 
 - **Each vault is self-contained.** Every piece of data goes into the manifest of the vault it belongs to. A shared vault gets its own copy of any tag, custom field definition or logo its items use, so members of a shared vault never need, or see, anything from someone's personal vault.
 - **The output is normalized.** Two devices holding the same data write exactly the same bytes.
-- **Attachments and logos become blobs.** Each blob is referenced by a hash salted per vault, so members of a vault compute the same reference while the server cannot recognize the same file across vaults.
+- **Attachments and logos become blobs.** Each blob is referenced by a hash keyed per vault, so members of a vault compute the same reference while the server cannot recognize the same file across vaults.
 
 When a vault is pulled, *materialize* does the reverse. It refuses a vault written in a newer format than the app can read and asks the user to update, combines every vault the user can open into one local projection, and keeps data it does not recognize so it is written back unchanged.

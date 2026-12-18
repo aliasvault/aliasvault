@@ -14,7 +14,7 @@ using System.ComponentModel.DataAnnotations;
 /// </summary>
 public class BlobReference
 {
-    /// <summary>Gets or sets the per-manifest salted SHA-256 hex of the plaintext.</summary>
+    /// <summary>Gets or sets the per-manifest keyed hash (HMAC-SHA256, hex) of the plaintext.</summary>
     [RegularExpression(VaultWriteLimits.HashPattern)]
     public required string Hash { get; set; }
 

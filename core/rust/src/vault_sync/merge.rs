@@ -71,8 +71,8 @@ fn ground_moved_under_canonicalize(records: &[ManifestRecord], opened: &OpenedMa
     }
     for record in records {
         if let Some(server) = opened.resolved.iter().find(|m| ids_equal(&m.manifest_id, &record.manifest_id)) {
-            if server.manifest.manifest_salt != record.salt {
-                return Some(format!("the blob salt of manifest {}", record.manifest_id));
+            if server.manifest.blob_ref_key != record.blob_ref_key {
+                return Some(format!("the blob reference key of manifest {}", record.manifest_id));
             }
         }
     }

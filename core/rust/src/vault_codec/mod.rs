@@ -49,7 +49,7 @@ pub fn logo_content_hash(bytes: &[u8]) -> String {
 }
 
 /// A new 32-byte blob reference key (stored as `manifestSalt`), as lowercase hex.
-pub fn generate_manifest_salt() -> String {
+pub fn generate_blob_ref_key() -> String {
     hex_encode_lower(&crate::common::rng::random_array::<32>())
 }
 

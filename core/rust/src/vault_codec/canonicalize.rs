@@ -69,11 +69,11 @@ pub fn canonicalize_from_sqlite(input: CanonicalizeInput) -> VaultResult<Canonic
         integrity::repair(&mut partition.tables);
         normalize_for_codec(&mut partition.tables);
         let mut blobs: HashMap<String, BlobEntry> = HashMap::new();
-        let blob_ref_key = SecretString::from(partition.spec.manifest_salt.as_str());
+        let blob_ref_key = SecretString::from(partition.spec.blob_ref_key.as_str());
         let tables: Tables = partition.tables.into_iter().map(|(name, records)| Ok((name.clone(), extract_table_blobs(&name, records, &blob_ref_key, &mut blobs)?))).collect::<VaultResult<_>>()?;
         let extra = overflow.manifest_extra(&partition.spec.manifest_id);
         manifests.push(CanonicalizedManifest {
-            manifest: Manifest { schema_version: SCHEMA_VERSION, manifest_salt: partition.spec.manifest_salt, canonicalized_at: input.canonicalized_at.clone(), manifest_id: partition.spec.manifest_id, tables, extra },
+            manifest: Manifest { schema_version: SCHEMA_VERSION, blob_ref_key: partition.spec.blob_ref_key, canonicalized_at: input.canonicalized_at.clone(), manifest_id: partition.spec.manifest_id, tables, extra },
             blobs,
         });
     }

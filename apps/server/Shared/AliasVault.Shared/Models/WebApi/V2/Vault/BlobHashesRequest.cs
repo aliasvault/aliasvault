@@ -19,7 +19,7 @@ public class BlobHashesRequest
     /// <summary>Gets or sets the manifest the hashes belong to.</summary>
     public required Guid ManifestId { get; set; }
 
-    /// <summary>Gets or sets the per-manifest salted SHA-256 hex hashes.</summary>
+    /// <summary>Gets or sets the per-manifest keyed hashes (HMAC-SHA256, hex).</summary>
     [MaxLength(VaultWriteLimits.MaxHashesPerRequest)]
     public required List<string> Hashes { get; set; }
 }

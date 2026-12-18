@@ -138,7 +138,7 @@ fn a_device_with_a_cached_chain_is_not_probed_and_its_session_key_is_left_alone(
     let vek = hierarchy.vault_encryption_key.clone();
     let server = FakeServer::new();
     let db = open_schema_db();
-    server.borrow_mut().publish(&db, &vek, &vault_codec::generate_manifest_salt(), 4);
+    server.borrow_mut().publish(&db, &vek, &vault_codec::generate_blob_ref_key(), 4);
     let mut host = TestHost::new(&vek);
     host.serve(&server);
     host.store_local_as_blob();

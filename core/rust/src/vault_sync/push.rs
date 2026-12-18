@@ -73,7 +73,7 @@ pub(crate) struct UploadOutcome {
 pub(crate) async fn canonicalize_vault(ctx: &Ctx, stamp_unstamped_into: Option<String>) -> SyncResult<CanonicalizedSet> {
     let tables = db::read_tables(&ctx.host, Db::Local).await?;
     let manifest_records = resolve_manifest_records(ctx).await?;
-    let manifests: Vec<ManifestSpec> = manifest_records.iter().map(|r| ManifestSpec { manifest_id: r.manifest_id.clone(), manifest_salt: r.salt.clone() }).collect();
+    let manifests: Vec<ManifestSpec> = manifest_records.iter().map(|r| ManifestSpec { manifest_id: r.manifest_id.clone(), blob_ref_key: r.blob_ref_key.clone() }).collect();
     let canonicalized = vault_codec::canonicalize_from_sqlite(CanonicalizeInput { tables, canonicalized_at: crate::common::timestamp::now_iso_utc(), manifests, stamp_unstamped_into })?;
     Ok(CanonicalizedSet { canonicalized, manifest_records })
 }
@@ -81,19 +81,19 @@ pub(crate) async fn canonicalize_vault(ctx: &Ctx, stamp_unstamped_into: Option<S
 /// Every manifest this vault can write, personal manifest first.
 async fn resolve_manifest_records(ctx: &Ctx) -> SyncResult<Vec<ManifestRecord>> {
     let session_key = ctx.encryption_key()?;
-    let personal_salt = match keys::personal_blob_ref_key(ctx, session_key.expose_secret()).await? {
-        Some(salt) => salt,
+    let personal_blob_ref_key = match keys::personal_blob_ref_key(ctx, session_key.expose_secret()).await? {
+        Some(blob_ref_key) => blob_ref_key,
         None => {
-            let salt = vault_codec::generate_manifest_salt();
-            keys::set_personal_blob_ref_key(ctx, &salt, session_key.expose_secret()).await?;
-            salt
+            let blob_ref_key = vault_codec::generate_blob_ref_key();
+            keys::set_personal_blob_ref_key(ctx, &blob_ref_key, session_key.expose_secret()).await?;
+            blob_ref_key
         }
     };
     let personal_id = resolve_personal_manifest_id(ctx).await?;
     let stamped = db::manifest_ids_in_vault(&ctx.host, Db::Local).await?;
     let opened = keys::open_shared_manifest_veks(ctx).await?;
     let held = keys::shared_manifest_records(ctx).await?;
-    let (records, skipped) = write_set::resolve_write_set(&personal_id, &personal_salt, &stamped, &opened, &held);
+    let (records, skipped) = write_set::resolve_write_set(&personal_id, &personal_blob_ref_key, &stamped, &opened, &held);
     for (manifest_id, reason) in skipped {
         let why = match reason {
             SkipReason::NoRowsInVault => "has no rows in this vault; leaving it out of the write rather than emptying it server-side",
@@ -465,7 +465,7 @@ fn collect_candidates<'a>(canonicalized: &'a CanonicalizedVault, records: &'a [M
         .collect()
 }
 
-/// The plaintext blobs the candidates carry, each owned by the manifest whose salt its hash was computed with.
+/// The plaintext blobs the candidates carry, each owned by the manifest whose blob reference key its hash was computed with.
 fn collect_upload_blobs(candidates: &[Candidate]) -> SyncResult<UploadBlobs> {
     let mut blobs = UploadBlobs { entries: HashMap::new(), order: Vec::new() };
     for candidate in candidates {

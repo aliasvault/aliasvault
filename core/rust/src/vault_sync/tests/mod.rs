@@ -99,7 +99,7 @@ pub struct Synced {
     pub host: TestHost,
     pub db: Connection,
     pub vek: String,
-    pub salt: String,
+    pub blob_ref_key: String,
 }
 
 /// A server at revision 7 holding one item named "Server item", encrypted under `vek`.
@@ -107,7 +107,7 @@ pub fn server_with_item(vek: &str) -> Server {
     let db = open_schema_db();
     insert_item(&db, ITEM_A, "Server item");
     let server = FakeServer::new();
-    server.borrow_mut().publish(&db, vek, &vault_codec::generate_manifest_salt(), 7);
+    server.borrow_mut().publish(&db, vek, &vault_codec::generate_blob_ref_key(), 7);
     server
 }
 
@@ -119,29 +119,29 @@ pub fn legacy_device(unlock_key: &str, server: &Server, seed: impl FnOnce(&Conne
     host.store_local_as_blob();
     host.set_state(state::SERVER_MANIFEST_REVISIONS, json!({ PERSONAL_MANIFEST_ID: 3 }));
     host.set_state(state::VAULT_PERSONAL_MANIFEST_ID, json!(PERSONAL_MANIFEST_ID));
-    host.set_state(state::VAULT_MANIFEST_SALT, json!(vault_codec::generate_manifest_salt()));
+    host.set_state(state::VAULT_BLOB_REF_KEY, json!(vault_codec::generate_blob_ref_key()));
     host
 }
 
 /// A server at revision 7 holding the vault `seed` builds, pulled by a logged-in device.
 pub fn synced(seed: impl FnOnce(&Connection)) -> Synced {
     let vek = crypto::aes_gcm::generate_key();
-    let salt = vault_codec::generate_manifest_salt();
+    let blob_ref_key = vault_codec::generate_blob_ref_key();
     let db = open_schema_db();
     seed(&db);
     let server = FakeServer::new();
-    server.borrow_mut().publish(&db, &vek, &salt, 7);
+    server.borrow_mut().publish(&db, &vek, &blob_ref_key, 7);
     let mut host = TestHost::logged_in(&vek, &server);
     let pulled = host.sync();
     assert_eq!(pulled["success"], true, "{}", pulled);
     host.requests.clear();
     host.store_calls.clear();
-    Synced { server, host, db, vek: vek.to_string(), salt }
+    Synced { server, host, db, vek: vek.to_string(), blob_ref_key }
 }
 
 impl Synced {
     /// Publish `db` as the other device's push at `revision`.
     pub fn publish(&self, revision: i64) {
-        self.server.borrow_mut().publish(&self.db, &self.vek, &self.salt, revision);
+        self.server.borrow_mut().publish(&self.db, &self.vek, &self.blob_ref_key, revision);
     }
 }

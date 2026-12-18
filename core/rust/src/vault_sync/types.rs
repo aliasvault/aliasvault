@@ -836,7 +836,10 @@ pub struct SharedManifestDto {
     #[serde(alias = "encryptionPublicKey")]
     pub account_public_key: String,
     pub algorithm: String,
-    pub salt: String,
+    /// The manifest's blob reference key (its `manifestSalt`).
+    // Called `salt` in code before 0.33.0. The stored name stays `salt`, because released clients read and write it.
+    #[serde(rename = "salt")]
+    pub blob_ref_key: String,
     /// The manifest's name as the server last served it, encrypted with the manifest's own key.
     #[serde(default)]
     pub encrypted_name: Option<String>,

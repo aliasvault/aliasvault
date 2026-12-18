@@ -85,7 +85,7 @@
         <mxCell id="vault-storage-23" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="Blob bytes &lt;br&gt;(attachment file or logo image)" vertex="1">
           <mxGeometry height="50" width="190" x="1250" y="110" as="geometry" />
         </mxCell>
-        <mxCell id="vault-storage-24" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="HMAC-SHA256 key = manifest salt (random, stored inside the encrypted manifest)" vertex="1">
+        <mxCell id="vault-storage-24" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="HMAC-SHA256 key = blob reference key (random, stored inside the encrypted manifest)" vertex="1">
           <mxGeometry height="70" width="200" x="1355" y="200" as="geometry" />
         </mxCell>
         <mxCell id="vault-storage-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Blob address (hex): the row&#39;s BlobHash column" vertex="1">
@@ -135,7 +135,7 @@
             <Array as="points" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="vault-storage-38" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="The salted address makes identical files in different vaults unrecognizable to the server, and lets every member of a shared vault compute the same address. Blob bytes are never encrypted with the VEK itself, only their blob key is. Blobs never change; a blob is deleted once no kept manifest version refers to it anymore." vertex="1">
+        <mxCell id="vault-storage-38" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="The keyed address makes identical files in different vaults unrecognizable to the server, and lets every member of a shared vault compute the same address. Blob bytes are never encrypted with the VEK itself, only their blob key is. Blobs never change; a blob is deleted once no kept manifest version refers to it anymore." vertex="1">
           <mxGeometry height="90" width="640" x="930" y="533" as="geometry" />
         </mxCell>
         <mxCell id="vault-storage-39" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;spacingTop=2;absoluteArcSize=1;arcSize=36;" value="Local cache on the device" vertex="1">

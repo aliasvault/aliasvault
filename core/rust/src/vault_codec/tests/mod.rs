@@ -10,7 +10,7 @@ mod integrity;
 mod row;
 
 use super::*;
-use self::support::{b64, materialize_input, materialized_map, row, stamp_unstamped, stamped, table, PERSONAL_MANIFEST_ID as PERSONAL, PERSONAL_SALT as SALT};
+use self::support::{b64, materialize_input, materialized_map, row, stamp_unstamped, stamped, table, PERSONAL_MANIFEST_ID as PERSONAL, PERSONAL_BLOB_REF_KEY as BLOB_REF_KEY};
 use super::types::{bucket_category_for, SCHEMA_VERSION};
 use crate::vault_model::{MANIFESTS_TABLE, MANIFEST_ID_COL, OVERFLOW_ROW_ID, OVERFLOW_TABLE};
 use serde_json::json;
@@ -21,7 +21,7 @@ fn canonicalize(tables: Vec<CodecTableData>) -> CanonicalizedVault {
     canonicalize_from_sqlite(CanonicalizeInput {
         tables: stamp_unstamped(tables, PERSONAL),
         canonicalized_at: "2026-01-01T00:00:00.000Z".to_string(),
-        manifests: vec![ManifestSpec { manifest_id: PERSONAL.to_string(), manifest_salt: SALT.to_string() }],
+        manifests: vec![ManifestSpec { manifest_id: PERSONAL.to_string(), blob_ref_key: BLOB_REF_KEY.to_string() }],
         stamp_unstamped_into: None,
     })
     .unwrap()
@@ -134,7 +134,7 @@ fn a_vault_round_trips_through_manifest_buckets_and_blobs() {
 
     let blobs = &manifest_of(&out).blobs;
     assert_eq!(blobs.len(), 2);
-    let logo_hash = super::hash::keyed_blob_hash(&favicon, &secrecy::SecretString::from(SALT)).unwrap();
+    let logo_hash = super::hash::keyed_blob_hash(&favicon, &secrecy::SecretString::from(BLOB_REF_KEY)).unwrap();
     assert_eq!(blobs[&logo_hash].kind, "favicon");
     assert_eq!(manifest.tables["Logos"][0]["FileData"], json!({ "__blobRef": logo_hash, "__blobKind": "favicon" }));
     let attachments: HashMap<&str, &CodecRecord> = manifest.tables["Attachments"].iter().map(|r| (r["Id"].as_str().unwrap(), r)).collect();
@@ -172,12 +172,12 @@ fn packing_wraps_a_payload_in_a_verified_envelope() {
 }
 
 #[test]
-fn salts_and_fingerprints() {
-    let salt = generate_manifest_salt();
-    assert_eq!(salt.len(), 64);
-    assert!(salt.chars().all(|c| c.is_ascii_hexdigit()));
+fn blob_ref_keys_and_fingerprints() {
+    let blob_ref_key = generate_blob_ref_key();
+    assert_eq!(blob_ref_key.len(), 64);
+    assert!(blob_ref_key.chars().all(|c| c.is_ascii_hexdigit()));
     for bad in ["", "not-hex", "abc"] {
-        assert!(super::hash::keyed_blob_hash(&[1, 2, 3], &secrecy::SecretString::from(bad)).is_err(), "a blob hash without a usable salt would break the per-manifest separation");
+        assert!(super::hash::keyed_blob_hash(&[1, 2, 3], &secrecy::SecretString::from(bad)).is_err(), "a blob hash without a usable key would break the per-manifest separation");
     }
 
     // A content fingerprint ignores key order, whitespace and the volatile `canonicalizedAt`, and nothing else.
@@ -190,7 +190,7 @@ fn salts_and_fingerprints() {
 
 #[test]
 fn unknown_top_level_manifest_fields_round_trip() {
-    let manifest_json = json!({ "schemaVersion": 1, "manifestSalt": SALT, "canonicalizedAt": "2026-01-01T00:00:00.000Z", "manifestId": "m-1", "tables": { "Items": [] }, "futureField": { "nested": true } });
+    let manifest_json = json!({ "schemaVersion": 1, "manifestSalt": BLOB_REF_KEY, "canonicalizedAt": "2026-01-01T00:00:00.000Z", "manifestId": "m-1", "tables": { "Items": [] }, "futureField": { "nested": true } });
     let manifest: Manifest = serde_json::from_value(manifest_json).unwrap();
     assert!(manifest.extra.contains_key("futureField"));
     assert_eq!(serde_json::to_value(&manifest).unwrap()["futureField"], json!({ "nested": true }));
@@ -385,7 +385,7 @@ fn canonicalize_strips_derived_ids_and_renumbers_multi_value_rows() {
 fn materialize_derives_the_missing_ids_back() {
     let manifest = Manifest {
         schema_version: SCHEMA_VERSION,
-        manifest_salt: SALT.to_string(),
+        blob_ref_key: BLOB_REF_KEY.to_string(),
         canonicalized_at: "2026-01-01T00:00:00.000Z".to_string(),
         manifest_id: PERSONAL.to_string(),
         tables: [

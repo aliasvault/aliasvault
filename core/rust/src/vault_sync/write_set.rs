@@ -11,8 +11,8 @@ use crate::vault_model::{id_key, ids_equal};
 pub(crate) struct ManifestRecord {
     pub manifest_id: String,
     pub is_personal: bool,
-    /// The salt this manifest's blob hashes are derived with.
-    pub salt: String,
+    /// The key this manifest's blob addresses are derived with.
+    pub blob_ref_key: String,
     /// Whether this account may publish the manifest's email delivery key.
     pub can_administer: bool,
     /// The key this manifest encrypts with; None for the personal manifest, whose key the push supplies.
@@ -29,8 +29,8 @@ pub(crate) enum SkipReason {
 }
 
 /// The manifests the next push writes, personal first, plus the held shared manifests left out and why.
-pub(crate) fn resolve_write_set(personal_manifest_id: &str, personal_salt: &str, stamped: &[String], opened: &HashMap<String, SecretString>, held: &HashMap<String, SharedManifestDto>) -> (Vec<ManifestRecord>, Vec<(String, SkipReason)>) {
-    let mut records = vec![ManifestRecord { manifest_id: personal_manifest_id.to_string(), is_personal: true, salt: personal_salt.to_string(), can_administer: false, vek: None }];
+pub(crate) fn resolve_write_set(personal_manifest_id: &str, personal_blob_ref_key: &str, stamped: &[String], opened: &HashMap<String, SecretString>, held: &HashMap<String, SharedManifestDto>) -> (Vec<ManifestRecord>, Vec<(String, SkipReason)>) {
+    let mut records = vec![ManifestRecord { manifest_id: personal_manifest_id.to_string(), is_personal: true, blob_ref_key: personal_blob_ref_key.to_string(), can_administer: false, vek: None }];
     let mut skipped = Vec::new();
     let mut held: Vec<&SharedManifestDto> = held.values().collect();
     held.sort_by(|a, b| a.manifest_id.cmp(&b.manifest_id));
@@ -39,7 +39,7 @@ pub(crate) fn resolve_write_set(personal_manifest_id: &str, personal_salt: &str,
         match vek {
             _ if !stamped.iter().any(|id| ids_equal(id, &record.manifest_id)) => skipped.push((record.manifest_id.clone(), SkipReason::NoRowsInVault)),
             None => skipped.push((record.manifest_id.clone(), SkipReason::KeyDidNotOpen)),
-            Some(vek) => records.push(ManifestRecord { manifest_id: record.manifest_id.clone(), is_personal: false, salt: record.salt.clone(), can_administer: record.can_administer, vek: Some(vek) }),
+            Some(vek) => records.push(ManifestRecord { manifest_id: record.manifest_id.clone(), is_personal: false, blob_ref_key: record.blob_ref_key.clone(), can_administer: record.can_administer, vek: Some(vek) }),
         }
     }
     (records, skipped)

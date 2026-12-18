@@ -12,7 +12,7 @@ use crate::vault_model::names::{ENCRYPTION_KEYS_TABLE, FOLDERS_TABLE, ID_COL, IT
 use crate::vault_model::MANIFEST_ID_COL;
 
 /// The shortest `manifestSalt` (hex characters) a manifest may carry.
-const MIN_MANIFEST_SALT_LEN: usize = 32;
+const MIN_BLOB_REF_KEY_LEN: usize = 32;
 
 /// Outcome of a structural validation run.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -40,7 +40,7 @@ pub fn validate_manifest(manifest: &Manifest) -> ValidationResult {
     if manifest.schema_version < 1 {
         fail("schemaVersion-missing-or-too-low", String::new());
     }
-    if manifest.manifest_salt.len() < MIN_MANIFEST_SALT_LEN {
+    if manifest.blob_ref_key.len() < MIN_BLOB_REF_KEY_LEN {
         fail("manifestSalt-missing-or-short", String::new());
     }
     if manifest.manifest_id.is_empty() {

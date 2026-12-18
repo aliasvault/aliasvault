@@ -14,8 +14,8 @@ pub(crate) const PERSONAL_MANIFEST_ID: &str = "11111111-aaaa-4111-8111-111111111
 /// The shared manifest id every test suite uses.
 pub(crate) const SHARED_MANIFEST_ID: &str = "22222222-bbbb-4222-8222-222222222222";
 
-/// The blob salt of the personal manifest every test suite uses.
-pub(crate) const PERSONAL_SALT: &str = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
+/// The blob reference key of the personal manifest every test suite uses.
+pub(crate) const PERSONAL_BLOB_REF_KEY: &str = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
 
 /// Standard base64 of `bytes`, the inline byte spelling the tests hand the codec.
 pub(crate) fn b64(bytes: &[u8]) -> String {
