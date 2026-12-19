@@ -626,7 +626,6 @@
       "description": "Cárta creidmheasa nó dochair, mar aon lena uimhir, a dháta éaga agus a chód slándála.",
       "title": "Cárta"
     },
-    "deleteCustomField": "Scrios réimse saincheaptha",
     "deleteSectionDescription": "Scriosfar gach réimse sa rannán seo freisin.",
     "deleteSectionTitle": "Scrios an rannán \"{{name}}\"?",
     "editCustomField": "Cuir Réimse Saincheaptha in Eagar",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Íoslódáil an comhad chun é a fheiceáil",
     "editItem": "Cuir Mír in Eagar",
-    "editableFieldLabel": {
-      "deleteField": "Scrios réimse",
-      "editLabel": "Cuir lipéad in eagar"
-    },
     "emailLoadError": "Tharla earráid agus ríomhphoist á lódáil. Déan iarracht arís ar ball.",
     "emailUnexpectedError": "Tharla earráid gan choinne agus ríomhphoist á lódáil. Déan iarracht arís ar ball.",
     "emptyFolderHint": "Tá an fillteán seo folamh. Chun míreanna a bhogadh chuig an bhfillteán seo, cuir an mhír in eagar agus tapáil deilbhín an fhillteáin sa réimse ainm.",
