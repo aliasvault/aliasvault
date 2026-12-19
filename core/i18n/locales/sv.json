@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Radera anpassat fält",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Redigera anpassat fält",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Ladda ner filen för att visa den",
     "editItem": "Redigera objekt",
-    "editableFieldLabel": {
-      "deleteField": "Radera fält",
-      "editLabel": "Redigera etikett"
-    },
     "emailLoadError": "Ett fel uppstod när e-postmeddelanden laddades. Försök igen senare.",
     "emailUnexpectedError": "Ett oväntat fel inträffade när e-postmeddelanden laddades. Försök igen senare.",
     "emptyFolderHint": "Mappen är tom. För att flytta objekt till den här mappen, redigera objektet och tryck på mappikonen i namnfältet.",
