@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Удалить поле",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Редактировать поле",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Скачайте файл, чтобы просмотреть его",
     "editItem": "Редактировать запись",
-    "editableFieldLabel": {
-      "deleteField": "Удалить поле",
-      "editLabel": "Редактировать поле"
-    },
     "emailLoadError": "Произошла ошибка при загрузке писем. Пожалуйста, повторите попытку позже.",
     "emailUnexpectedError": "При загрузке писем произошла непредвиденная ошибка. Пожалуйста, повторите попытку позже.",
     "emptyFolderHint": "Эта папка пуста. Чтобы переместить сюда записи, перейдите в режим редактирования записи и нажмите на иконку папки в поле имени.",
