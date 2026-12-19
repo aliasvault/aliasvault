@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Delete custom field",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Edit Custom Field",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Letöltés a megtekintéshez",
     "editItem": "Elem szerkesztése",
-    "editableFieldLabel": {
-      "deleteField": "Mező törlése",
-      "editLabel": "Cím szerkesztése"
-    },
     "emailLoadError": "Hiba lépett fel az e-mailek betöltése során. Kérem próbálkozzon újra később.",
     "emailUnexpectedError": "Váratlan hiba lépett fel az e-mailek betöltése során. Kérem próbálkozzon újra később.",
     "emptyFolderHint": "Ez a mappa üres. Ahhoz, hogy elemeket helyezzen a mappába, szerkessze az elemet, majd koppintson a mappa ikonra a név mezőnél.",
