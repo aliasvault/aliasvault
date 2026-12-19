@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "맞춤 필드 삭제",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "맞춤 필드 수정",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "파일을 보려면 다운로드하세요",
     "editItem": "항목 수정",
-    "editableFieldLabel": {
-      "deleteField": "필드 삭제",
-      "editLabel": "라벨 수정"
-    },
     "emailLoadError": "이메일을 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     "emailUnexpectedError": "이메일을 불러오는 중 예기치 않은 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     "emptyFolderHint": "이 폴더가 비어 있습니다. 이 폴더로 항목을 이동하려면 항목을 수정한 후 이름 필드의 폴더 아이콘을 누르세요.",
