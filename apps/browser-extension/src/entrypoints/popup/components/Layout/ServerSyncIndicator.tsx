@@ -24,6 +24,20 @@ const MIN_SYNC_DISPLAY_TIME = 400;
  */
 const PENDING_DISPLAY_DELAY = 1000;
 
+/** Spinner colors per sync direction. */
+const PULL_FILL = 'fill-green-500';
+const PUSH_FILL = 'fill-primary-600';
+
+/** Same box as the header's other icon buttons, so the indicator lines up with them. */
+const INDICATOR_BOX = 'w-8 h-8 mr-2 inline-flex items-center justify-center';
+
+/**
+ * The circular sync spinner.
+ */
+const SyncSpinner: React.FC<{ fillClass: string }> = ({ fillClass }) => (
+  <Icon name="spinner-flowbite" className={`w-6 h-6 text-gray-100 dark:text-gray-700 animate-spin ${fillClass}`} />
+);
+
 /**
  * Keep the syncing indicator visible for a minimum amount of time, measured from the moment it first turned on to prevent flickering.
  * @param active - the underlying state the indicator reflects
@@ -67,13 +81,13 @@ const useMinimumVisible = (active: boolean, minVisibleMs: number): boolean => {
 
 /**
  * Sync status indicator component.
- * Displays clickable status badges for offline mode, syncing, and pending sync.
+ * Shows an offline badge, the web app's circular spinner while syncing, or an upload icon while changes are pending.
  *
  * Priority order (highest to lowest):
  * 1. Offline (gray) - network unavailable, clickable to retry
  * 2. Syncing (green spinner) - downloading new vault (minimum display time)
  * 3. Uploading (primary spinner) - uploading local changes to server (minimum display time)
- * 4. Pending (primary pulsing) - local changes waiting to be uploaded, clickable to retry
+ * 4. Pending (gray upload icon, primary dot) - local changes waiting to be uploaded, clickable to retry
  * 5. Hidden - when synced
  *
  * Note: The syncing indicator only appears when actually downloading a new vault,
@@ -180,48 +194,37 @@ const ServerSyncIndicator: React.FC = () => {
   }
 
   /*
-   * Priority 2: Syncing indicator (not clickable, shows progress)
-   * Only shown when actually downloading a new vault, with minimum display time
+   * Priority 2 and 3: in-flight indicator (not clickable), a spinning ring colored by direction.
+   * Syncing only shows when actually downloading a new vault; both are held for a minimum display time.
    */
-  if (showSyncing) {
+  if (showSyncing || showUploading) {
     return (
       <div
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-md text-xs font-medium"
-        title={t('vault.syncingVault')}
-        data-testid="sync-indicator-syncing"
+        role="status"
+        className={INDICATOR_BOX}
+        title={showSyncing ? t('vault.syncingVault') : t('common.syncingChanges')}
+        data-testid={showSyncing ? 'sync-indicator-syncing' : 'sync-indicator-uploading'}
       >
-        <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
+        <SyncSpinner fillClass={showSyncing ? PULL_FILL : PUSH_FILL} />
       </div>
     );
   }
 
-  // Priority 3: Uploading indicator (not clickable, shows progress)
-  if (showUploading) {
-    return (
-      <div
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium"
-        data-testid="sync-indicator-uploading"
-      >
-        <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
-      </div>
-    );
-  }
-
-  // Priority 4: Pending indicator (clickable to force sync) - icon only
+  // Priority 4: Pending indicator (clickable to force sync), styled like the header's icon buttons
   if (showPending) {
     return (
       <button
         onClick={handleRetry}
         disabled={isRetrying}
-        className="flex items-center gap-1.5 mx-2 px-2 py-1 bg-primary-500/10 dark:bg-primary-500/20 text-primary-700 dark:text-primary-400 rounded-md text-xs font-medium cursor-pointer hover:opacity-80 active:opacity-60 transition-colors"
+        className={`${INDICATOR_BOX} rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-700 transition-colors`}
         title={t('sync.tapToRetry')}
         data-testid="sync-indicator-pending"
       >
         {isRetrying ? (
-          <Icon name="refresh" className="w-3.5 h-3.5 animate-spin" />
+          <SyncSpinner fillClass={PUSH_FILL} />
         ) : (
           <div className="relative">
-            <Icon name="cloud-upload" className="w-3.5 h-3.5" />
+            <Icon name="cloud-upload" className="w-5 h-5" />
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-primary-500 dark:bg-primary-400 rounded-full animate-pulse" />
           </div>
         )}
