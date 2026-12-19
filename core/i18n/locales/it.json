@@ -626,7 +626,6 @@
       "description": "Una carta di credito o di debito con il suo numero, data di scadenza e codice di sicurezza.",
       "title": "Carta"
     },
-    "deleteCustomField": "Elimina campo personalizzato",
     "deleteSectionDescription": "Tutti i campi in questa sezione saranno eliminati.",
     "deleteSectionTitle": "Eliminare la sezione \"{{name}}\"?",
     "editCustomField": "Modifica campo personalizzato",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Scarica il file per visualizzarlo",
     "editItem": "Modifica Elemento",
-    "editableFieldLabel": {
-      "deleteField": "Elimina campo",
-      "editLabel": "Modifica etichetta"
-    },
     "emailLoadError": "Si è verificato un errore durante il caricamento delle email. Riprova più tardi.",
     "emailUnexpectedError": "Si è verificato un errore imprevisto durante il caricamento delle email. Riprova più tardi.",
     "emptyFolderHint": "Questa cartella è vuota. Per spostare gli elementi in questa cartella, modificare l'elemento e toccare l'icona della cartella nel campo nome.",
