@@ -626,7 +626,6 @@
       "description": "Une carte de crédit ou de débit avec son numéro, sa date d'expiration et son code de sécurité.",
       "title": "Carte"
     },
-    "deleteCustomField": "Supprimer le champ personnalisé",
     "deleteSectionDescription": "Tous les champs de cette section seront également supprimés.",
     "deleteSectionTitle": "Supprimer la section \"{{name}} \" ?",
     "editCustomField": "Modifier le champ personnalisé",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Télécharger le fichier pour le voir",
     "editItem": "Éditer l'élément",
-    "editableFieldLabel": {
-      "deleteField": "Supprimer le champ",
-      "editLabel": "Éditer l’étiquette"
-    },
     "emailLoadError": "Une erreur s'est produite lors du chargement des e-mails. Veuillez réessayer plus tard.",
     "emailUnexpectedError": "Une erreur inattendue s'est produite lors du chargement des e-mails. Veuillez réessayer plus tard.",
     "emptyFolderHint": "Ce dossier est vide. Pour déplacer des éléments vers ce dossier, éditez l'élément et appuyez sur l'icône du dossier dans le champ nom.",
