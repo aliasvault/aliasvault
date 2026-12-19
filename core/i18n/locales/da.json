@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Slet brugerdefineret felt",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Rediger brugerdefineret felt",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Download filen for at se den",
     "editItem": "Rediger element",
-    "editableFieldLabel": {
-      "deleteField": "Slet felt",
-      "editLabel": "Rediger label"
-    },
     "emailLoadError": "Der opstod en fejl under indlæsning af e-mails. Prøv igen senere.",
     "emailUnexpectedError": "Der opstod en uventet fejl under indlæsning af e-mails. Prøv igen senere.",
     "emptyFolderHint": "Denne mappe er tom. For at flytte elementer til denne mappe, skal du redigere elementet og trykke på mappe-ikonet i navnefeltet.",
