@@ -626,7 +626,6 @@
       "description": "Een creditcard of debitcard met zijn nummer, vervaldatum en beveiligingscode.",
       "title": "Betaalkaart"
     },
-    "deleteCustomField": "Extra veld verwijderen",
     "deleteSectionDescription": "Alle velden in deze sectie worden ook verwijderd.",
     "deleteSectionTitle": "Sectie \"{{name}}\" verwijderen?",
     "editCustomField": "Extra veld bewerken",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Download het bestand om het te bekijken",
     "editItem": "Item bewerken",
-    "editableFieldLabel": {
-      "deleteField": "Veld verwijderen",
-      "editLabel": "Bewerk label"
-    },
     "emailLoadError": "Er is een fout opgetreden bij het laden van e-mails. Probeer het later opnieuw.",
     "emailUnexpectedError": "Er is een onverwachte fout opgetreden bij het laden van e-mails. Probeer het later opnieuw.",
     "emptyFolderHint": "Deze map is leeg. Om items naar deze map te verplaatsen, wijzig het item en selecteer deze map.",
