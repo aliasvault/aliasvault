@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "מחיקת שדה מותאם אישית",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "עריכת שדה מותאם אישית",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "יש להוריד את הקובץ כדי לצפות בו",
     "editItem": "Edit Item",
-    "editableFieldLabel": {
-      "deleteField": "Delete field",
-      "editLabel": "Edit label"
-    },
     "emailLoadError": "אירעה שגיאה בטעינת הודעות הדוא״ל. נא לנסות שוב מאוחר יותר.",
     "emailUnexpectedError": "אירעה שגיאה לא צפויה בטעינת הודעות הדוא״ל. נא לנסות שוב מאוחר יותר.",
     "emptyFolderHint": "This folder is empty. To move items to this folder, edit the item and tap the folder icon in the name field.",
