@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Excluir campo personalizado",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Editar campo personalizado",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Baixe o arquivo para abri-lo",
     "editItem": "Editar Item",
-    "editableFieldLabel": {
-      "deleteField": "Excluir campo",
-      "editLabel": "Editar nome"
-    },
     "emailLoadError": "Ocorreu um erro ao carregar os e-mails. Por favor, tente novamente mais tarde.",
     "emailUnexpectedError": "Ocorreu um erro inesperado ao carregar e-mails. Por favor, tente novamente mais tarde.",
     "emptyFolderHint": "Esta pasta está vazia. Para mover itens para esta pasta, edite o item e toque no ícone da pasta no campo de nome.",
