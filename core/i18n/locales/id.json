@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Hapus kolom kustom",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Ubah Kolom Khusus",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Unduh berkas tersebut untuk melihatnya",
     "editItem": "Edit Item",
-    "editableFieldLabel": {
-      "deleteField": "Hapus kolom",
-      "editLabel": "Edit label"
-    },
     "emailLoadError": "Terjadi kesalahan saat memuat email. Mohon coba lagi nanti.",
     "emailUnexpectedError": "Terjadi kesalahan yang tidak terduga saat memuat email. Silakan coba lagi nanti.",
     "emptyFolderHint": "Folder ini kosong. Untuk memindahkan item ke folder ini, edit item tersebut dan ketuk ikon folder di kolom nama.",
