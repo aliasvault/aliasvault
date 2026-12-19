@@ -626,7 +626,6 @@
       "description": "Eine Kredit- oder Debitkarte mit Nummer, Ablaufdatum und Sicherheitscode.",
       "title": "Karte"
     },
-    "deleteCustomField": "Benutzerdefiniertes Feld löschen",
     "deleteSectionDescription": "Alle Felder in diesem Abschnitt werden ebenfalls gelöscht.",
     "deleteSectionTitle": "Abschnitt \"{{name}}\" löschen?",
     "editCustomField": "Benutzerdefiniertes Feld bearbeiten",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Lade die Datei herunterladen, um sie anzuzeigen",
     "editItem": "Element bearbeiten",
-    "editableFieldLabel": {
-      "deleteField": "Feld löschen",
-      "editLabel": "Bezeichnung bearbeiten"
-    },
     "emailLoadError": "Beim Laden der E-Mails ist ein Fehler aufgetreten. Bitte versuche es später erneut.",
     "emailUnexpectedError": "Beim Laden der E-Mails ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut.",
     "emptyFolderHint": "Dieser Ordner ist leer. Um Elemente in diesen Ordner zu verschieben, bearbeiten Sie das Element und wählen Sie diesen Ordner.",
