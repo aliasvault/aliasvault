@@ -12,7 +12,6 @@ type AddFieldMenuProps = {
   show2FA: boolean;
   showAttachments: boolean;
   supportsTotp: boolean;
-  hasCustomFields: boolean;
   onAddSystemField: (fieldKey: string) => void;
   onAdd2FA: () => void;
   onAddAttachments: () => void;
@@ -36,15 +35,10 @@ const FieldIcon: React.FC<{ category: string }> = ({ category }) => {
 /**
  * The "+" menu that adds optional fields and sections to the item form.
  */
-const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visibleFieldKeys, show2FA, showAttachments, supportsTotp, hasCustomFields, onAddSystemField, onAdd2FA, onAddAttachments, onAddCustomFields }) => {
+const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visibleFieldKeys, show2FA, showAttachments, supportsTotp, onAddSystemField, onAdd2FA, onAddAttachments, onAddCustomFields }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const hiddenFields = optionalSystemFields.filter(f => !visibleFieldKeys.has(f.FieldKey));
-
-  // Nothing left to add: no "+" at all, rather than one that opens an empty menu.
-  if (hiddenFields.length === 0 && (show2FA || !supportsTotp) && showAttachments && hasCustomFields) {
-    return null;
-  }
 
   return (
     <div className="relative">
@@ -76,12 +70,11 @@ const AddFieldMenu: React.FC<AddFieldMenuProps> = ({ optionalSystemFields, visib
             }} />
           )}
 
-          {!hasCustomFields && (
-            <MenuItem id="add-custom-fields" size="md" icon={<Icon name="collection" className="w-5 h-5" />} label={t('common.customFields')} onClick={() => {
-              onAddCustomFields();
-              setIsOpen(false);
-            }} />
-          )}
+          {/* Always offered: every pick adds a further section. */}
+          <MenuItem id="add-custom-fields" size="md" icon={<Icon name="collection" className="w-5 h-5" />} label={t('common.customFields')} onClick={() => {
+            onAddCustomFields();
+            setIsOpen(false);
+          }} />
         </div>
       )}
     </div>

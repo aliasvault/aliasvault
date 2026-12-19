@@ -231,14 +231,13 @@ export function addCustomField(edit: ItemEdit, label: string, fieldType: string,
 }
 
 /**
- * Add a section with the key `sectionKey` right after the section `afterSectionKey` (at the end without one), named
- * `baseName`, or "baseName (1)", "baseName (2)" and so on when that name is taken.
+ * Add a section with the key `sectionKey` at the end, named `baseName`, or "baseName (1)", "baseName (2)" and so on when
+ * that name is taken.
  */
-export function addCustomFieldSection(edit: ItemEdit, baseName: string, sectionKey: string, afterSectionKey?: string): ItemEdit {
+export function addCustomFieldSection(edit: ItemEdit, baseName: string, sectionKey: string): ItemEdit {
   const customFields = getCustomFields(edit);
   const section = createCustomField(nextSectionName(baseName, customFields.filter(isSectionEdit).map(f => f.Label)), FieldTypes.Section, sectionKey);
-  const afterIndex = afterSectionKey === undefined ? -1 : customFields.findIndex(f => f.FieldKey === afterSectionKey);
-  return reorderCustomFields(edit, afterIndex === -1 ? [...customFields, section] : insertIntoSection(customFields, afterIndex, section, isSectionEdit));
+  return reorderCustomFields(edit, [...customFields, section]);
 }
 
 /**

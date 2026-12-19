@@ -122,7 +122,6 @@ const ItemAddEditForm: React.FC = () => {
   const [passkeyMarkedForDeletion, setPasskeyMarkedForDeletion] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
-  const [addingFieldTo, setAddingFieldTo] = useState<string | null>(null);
   const [renamingSection, setRenamingSection] = useState<string | null>(null);
   const [showAttachments, setShowAttachments] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
@@ -521,22 +520,15 @@ const ItemAddEditForm: React.FC = () => {
   const nameError = itemNameErrorMessage(fieldErrors, edit.ServiceName);
 
   /**
-   * Add the custom fields (from the "+" menu, like notes and 2FA): a first section, with the add field dialog open so the
-   * user fills it right away and sees where the next field goes.
+   * Add a custom field section at the end (from the "+" menu): the first is named "Custom Fields", a further one opens the
+   * rename dialog on its numbered default name.
    */
-  const addCustomFields = (): void => {
+  const addCustomFieldsSection = (): void => {
     const sectionKey = crypto.randomUUID();
     update(current => addCustomFieldSection(current, t('common.customFields'), sectionKey));
-    setAddingFieldTo(sectionKey);
-  };
-
-  /**
-   * Add a section right after another one (from that section's "+" menu), with the rename dialog open on its default name.
-   */
-  const addSectionAfter = (afterSectionKey: string): void => {
-    const sectionKey = crypto.randomUUID();
-    update(current => addCustomFieldSection(current, t('common.customFields'), sectionKey, afterSectionKey));
-    setRenamingSection(sectionKey);
+    if (customFields.length > 0) {
+      setRenamingSection(sectionKey);
+    }
   };
 
   const addFieldMenu = (
@@ -546,11 +538,10 @@ const ItemAddEditForm: React.FC = () => {
       show2FA={show2FA}
       showAttachments={showAttachments}
       supportsTotp={supportsTotp}
-      hasCustomFields={customFields.length > 0}
       onAddSystemField={addOptionalField}
       onAdd2FA={add2FASection}
       onAddAttachments={addAttachmentsSection}
-      onAddCustomFields={addCustomFields}
+      onAddCustomFields={addCustomFieldsSection}
     />
   );
 
@@ -876,11 +867,8 @@ const ItemAddEditForm: React.FC = () => {
                       onFieldUpdate={(fieldKey, label, fieldType) => update(current => updateCustomField(current, fieldKey, label, fieldType))}
                       onDelete={fieldKey => update(current => removeCustomField(current, fieldKey))}
                       onAddToSection={(sectionKey, label, fieldType) => update(current => addCustomField(current, label, fieldType, sectionKey))}
-                      addingTo={addingFieldTo}
-                      onAddingToChange={setAddingFieldTo}
                       renaming={renamingSection}
                       onRenamingChange={setRenamingSection}
-                      onSectionAdd={addSectionAfter}
                     />
                   </div>
                 )}
