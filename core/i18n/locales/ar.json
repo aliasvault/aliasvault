@@ -626,7 +626,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "حذف حقل مخصص",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "تعديل حقل مخصص",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "نزّل الملف لعرضه",
     "editItem": "تعديل العنصر",
-    "editableFieldLabel": {
-      "deleteField": "حذف الحقل",
-      "editLabel": "تعديل التسمية"
-    },
     "emailLoadError": "حدث خطأ أثناء تحميل رسائل البريد الإلكتروني. يرجى المحاولة مرة أخرى لاحقًا.",
     "emailUnexpectedError": "حدث خطأ غير متوقع أثناء تحميل رسائل البريد الإلكتروني. يرجى المحاولة مرة أخرى لاحقًا.",
     "emptyFolderHint": "هذا المجلد فارغ. لنقل عناصر إلى هذا المجلد، عدّل العنصر وانقر على أيقونة المجلد في حقل الاسم.",
