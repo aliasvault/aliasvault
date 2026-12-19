@@ -4,13 +4,13 @@ use super::*;
 use crate::vault_codec::tests::support::{restamp, row, PERSONAL_MANIFEST_ID as PERSONAL, SHARED_MANIFEST_ID as SHARED};
 use serde_json::json;
 
-const SALT: &str = "0123456789abcdef0123456789abcdef";
+const BLOB_REF_KEY: &str = "0123456789abcdef0123456789abcdef";
 const T_OLD: &str = "2024-01-01T00:00:00Z";
 const T_MID: &str = "2024-01-05T00:00:00Z";
 const T_NEW: &str = "2024-01-09T00:00:00Z";
 
 fn manifest(manifest_id: &str, tables: &[(&str, Vec<CodecRecord>)]) -> Manifest {
-    Manifest { schema_version: 1, manifest_salt: SALT.to_string(), canonicalized_at: T_OLD.to_string(), manifest_id: manifest_id.to_string(), tables: tables.iter().map(|(name, rows)| (name.to_string(), rows.clone())).collect(), extra: HashMap::new() }
+    Manifest { schema_version: 1, blob_ref_key: BLOB_REF_KEY.to_string(), canonicalized_at: T_OLD.to_string(), manifest_id: manifest_id.to_string(), tables: tables.iter().map(|(name, rows)| (name.to_string(), rows.clone())).collect(), extra: HashMap::new() }
 }
 
 /// A row in `PERSONAL` with the given columns plus an `UpdatedAt`.
@@ -170,7 +170,7 @@ fn blob_references_and_server_metadata_ride_through() {
     let server = manifest(PERSONAL, &[("Items", vec![item("a", "server", T_OLD)])]);
     let output = merge(vec![server], vec![manifest(PERSONAL, &[("Items", vec![item("b", "local", T_MID)])])]);
     let merged = &output.manifests[0].manifest;
-    assert_eq!(merged.manifest_salt, SALT, "the salt comes from the server manifest");
+    assert_eq!(merged.blob_ref_key, BLOB_REF_KEY, "the blob reference key comes from the server manifest");
     assert!(crate::vault_codec::validate_manifest(merged).ok);
 }
 

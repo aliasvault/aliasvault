@@ -60,6 +60,7 @@ pub fn encrypt(plaintext: &[u8], public_key_jwk: &str, label: &[u8]) -> VaultRes
 /// Decrypt base64 ciphertext with a JWK private key, under the OAEP label it was encrypted with.
 pub fn decrypt(base64_ciphertext: &str, private_key_jwk: &str, label: &[u8]) -> VaultResult<Vec<u8>> {
     let private = rsa_private_from_jwk(private_key_jwk)?;
+    ensure_oaep_key_size(&private)?;
     let ciphertext = base64_decode(base64_ciphertext)?;
     let padding = Oaep::<Sha256>::new_with_label(label);
     // Blinded on top of the constant-time arithmetic that rsa 0.10 added against the Marvin attack (RUSTSEC-2023-0071).

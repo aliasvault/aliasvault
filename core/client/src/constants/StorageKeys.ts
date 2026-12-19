@@ -78,8 +78,8 @@ export const StorageKeys = {
   SERVER_MANIFEST_REVISIONS: 'local:serverManifestRevisions',
   /** The client's last known revision per data bucket. */
   VAULT_BUCKET_REVISIONS: 'local:vaultBucketRevisions',
-  /** The personal manifest's blob-hashing salt, cached from the last pull. */
-  VAULT_MANIFEST_SALT: 'local:vaultManifestSalt',
+  /** The personal manifest's blob reference key, cached encrypted from the last pull. The stored name stays `vaultManifestSalt`, because released clients use it. */
+  VAULT_BLOB_REF_KEY: 'local:vaultManifestSalt',
 
   /**
    * The server-side id of the user's personal manifest, learned from GET /v2/Vault. Fallback source for
@@ -141,7 +141,7 @@ export const vaultDataStorageKeys = (): StorageKey[] => [
   StorageKeys.HIDDEN_PRIVATE_EMAIL_DOMAINS,
   StorageKeys.SERVER_MANIFEST_REVISIONS,
   StorageKeys.VAULT_BUCKET_REVISIONS,
-  StorageKeys.VAULT_MANIFEST_SALT,
+  StorageKeys.VAULT_BLOB_REF_KEY,
   StorageKeys.VAULT_PERSONAL_MANIFEST_ID,
   StorageKeys.SHARED_MANIFESTS,
   StorageKeys.VAULT_CONTENT_FINGERPRINTS,

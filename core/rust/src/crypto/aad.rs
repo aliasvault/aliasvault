@@ -18,6 +18,9 @@ pub const MOBILE_LOGIN_ACCOUNT_KEY: &[u8] = b"aliasvault/v1/mobile-login/account
 /// The RSA-OAEP label of the session payload key the server encrypts for a mobile login request's one-off public key.
 pub const MOBILE_LOGIN_PAYLOAD_KEY: &[u8] = b"aliasvault/v1/mobile-login/payload-key";
 
+/// The personal manifest's blob reference key under the session key, in local state only.
+pub const LOCAL_BLOB_REF_KEY: &[u8] = b"aliasvault/v1/local/blob-ref-key";
+
 /// A manifest payload under its manifest's VEK.
 pub fn manifest(manifest_id: &str) -> Vec<u8> {
     format!("aliasvault/v1/manifest/{}", normalize(manifest_id)).into_bytes()

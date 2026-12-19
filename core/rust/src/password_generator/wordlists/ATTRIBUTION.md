@@ -18,6 +18,9 @@ were collected by that project from the following upstream sources:
 | `it.diceware` | Italian    | https://www.taringamberini.com/ |
 | `ro.diceware` | Romanian   | Community contribution |
 
+Some lists differ from their upstream source: AliasVault requires every list to hold 7776 different words, ignoring
+case, so repeated entries (if any) have been replaced. This requirement is enforced by automated tests within AliasVault.
+
 Refer to each upstream source for its specific license terms. If you redistribute
 these lists, preserve this attribution.
 

@@ -168,7 +168,9 @@ impl Ctx {
 
 pub(crate) const SERVER_MANIFEST_REVISIONS: &str = "serverManifestRevisions";
 pub(crate) const VAULT_BUCKET_REVISIONS: &str = "vaultBucketRevisions";
-pub(crate) const VAULT_MANIFEST_SALT: &str = "vaultManifestSalt";
+// The VAULT_BLOB_REF_KEY stored name still says salt: the value was called the manifest salt before 0.33.0.
+// TODO: store it under a new name, with a fallback that reads the old one.
+pub(crate) const VAULT_BLOB_REF_KEY: &str = "vaultManifestSalt";
 pub(crate) const VAULT_PERSONAL_MANIFEST_ID: &str = "vaultPersonalManifestId";
 pub(crate) const VAULT_CONTENT_FINGERPRINTS: &str = "vaultContentFingerprints";
 pub(crate) const VAULT_BLOB_CIPHER_CACHE: &str = "vaultBlobCipherCache";

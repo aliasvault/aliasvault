@@ -440,6 +440,7 @@ async fn store_rotated_keys(ctx: &mut Ctx, params: &KeyRotationParams, personal_
     ctx.account_private_key = Some(SecretString::from(rotated.account_private_key.as_str()));
     ctx.signing_private_key = Some(SecretString::from(rotated.signing_private_key.as_str()));
     keys::set_shared_manifest_records(ctx, reencrypted_grants, new_vek.expose_secret()).await?;
+    keys::re_encrypt_personal_blob_ref_key(ctx, new_vek.expose_secret()).await?;
     ctx.set_encryption_key(new_vek.clone());
     ctx.persist_local_vault(false).await
 }

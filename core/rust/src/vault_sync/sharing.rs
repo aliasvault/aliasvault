@@ -457,7 +457,7 @@ async fn create_shared_manifest(ctx: &mut Ctx) -> Outcome {
             encrypted_vek: self_encrypted_vek,
             account_public_key: self_public_key,
             algorithm: ALGORITHM_RSA_OAEP_SHA256.to_string(),
-            salt: vault_codec::generate_manifest_salt(),
+            blob_ref_key: vault_codec::generate_blob_ref_key(),
             encrypted_name: Some(encrypted_name),
             can_administer: true,
             key_version: NEW_MANIFEST_KEY_VERSION,

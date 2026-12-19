@@ -61,7 +61,8 @@ fn new_account_starts_from_an_empty_vault_and_writes_its_first_revision() {
     // The written manifest opens with the VEK and names the personal manifest.
     let manifest = decrypt_manifest(write["manifests"][0]["manifestBlob"].as_str().unwrap(), &vek, PERSONAL_MANIFEST_ID);
     assert_eq!(manifest["manifestId"], PERSONAL_MANIFEST_ID);
-    assert_eq!(manifest["manifestSalt"], host.state[state::VAULT_MANIFEST_SALT]);
+    let stored_blob_ref_key = crypto::aes_gcm::decrypt_text(host.state[state::VAULT_BLOB_REF_KEY].as_str().unwrap(), &vek, crypto::aad::LOCAL_BLOB_REF_KEY).unwrap();
+    assert_eq!(manifest["manifestSalt"], stored_blob_ref_key, "the key is stored encrypted with the VEK");
     server.borrow().assert_converged(&host);
 }
 

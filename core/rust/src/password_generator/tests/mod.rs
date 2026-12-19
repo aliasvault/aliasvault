@@ -200,10 +200,11 @@ fn invalid_seed_falls_back_to_random() {
 }
 
 #[test]
-fn all_wordlists_have_7776_words() {
+fn all_wordlists_have_7776_unique_words() {
     for code in wordlists::available_codes() {
         let words = wordlists::list(code);
         assert_eq!(words.len(), 7776, "{code} should have 7776 words");
+        assert_eq!(words.iter().map(|word| word.to_lowercase()).collect::<std::collections::HashSet<_>>().len(), 7776, "{code} should have no repeated words, ignoring case");
     }
 }
 

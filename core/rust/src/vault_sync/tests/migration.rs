@@ -13,7 +13,7 @@ use crate::vault_codec;
 fn legacy_account_without_vault_key_reports_the_manifest_migration() {
     let unlock_key = crypto::aes_gcm::generate_key();
     let server = FakeServer::new();
-    server.borrow_mut().publish(&open_schema_db(), &unlock_key, &vault_codec::generate_manifest_salt(), 3);
+    server.borrow_mut().publish(&open_schema_db(), &unlock_key, &vault_codec::generate_blob_ref_key(), 3);
     let mut host = legacy_device(&unlock_key, &server, |_| {});
 
     let result = host.sync();

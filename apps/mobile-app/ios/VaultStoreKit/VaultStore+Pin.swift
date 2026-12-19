@@ -95,6 +95,10 @@ extension VaultStore {
             throw PinUnlockError.locked
         }
 
+        // Count the attempt before checking the PIN.
+        let failure = RustCoreFramework.pinRegisterFailure(failedAttempts: failedAttempts)
+        try storePinFailedAttemptsInKeychain(Int(failure.failedAttempts))
+
         do {
             let (encryptedKey, salt) = try retrievePinDataFromKeychain()
             let decryptedKey = try RustCoreFramework.pinDecrypt(pin: pin, salt: salt, encrypted: encryptedKey)
@@ -105,9 +109,6 @@ extension VaultStore {
 
             return decryptedKey
         } catch {
-            let failure = RustCoreFramework.pinRegisterFailure(failedAttempts: failedAttempts)
-            try? storePinFailedAttemptsInKeychain(Int(failure.failedAttempts))
-
             // If max attempts reached, disable PIN and clear all stored data
             if failure.locked {
                 try? removeAndDisablePin()
@@ -225,16 +226,15 @@ extension VaultStore {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: VaultConstants.keychainService,
             kSecAttrAccount as String: Self.pinFailedAttemptsKey,
-            kSecAttrAccessGroup as String: VaultConstants.keychainAccessGroup,
-            kSecValueData as String: attemptsData,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly
+            kSecAttrAccessGroup as String: VaultConstants.keychainAccessGroup
         ]
 
-        // Delete existing item if present
-        SecItemDelete(query as CFDictionary)
-
-        // Add new item
-        let status = SecItemAdd(query as CFDictionary, nil)
+        // Update the existing item, or add it when there is none yet.
+        var status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: attemptsData] as CFDictionary)
+        if status == errSecItemNotFound {
+            let newItem = query.merging([kSecValueData as String: attemptsData, kSecAttrAccessible as String: kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly]) { _, new in new }
+            status = SecItemAdd(newItem as CFDictionary, nil)
+        }
         guard status == errSecSuccess else {
             throw NSError(domain: "VaultStore", code: 39, userInfo: [NSLocalizedDescriptionKey: "Failed to store attempts counter: \(status)"])
         }

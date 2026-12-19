@@ -1,7 +1,13 @@
-import { base64ToBytes } from '../utilities/Base64';
+import { base64ToBytes, base64UrlToBytes } from '../utilities/Base64';
 
 /** AES-GCM IV length in bytes; every AES-GCM payload starts with it. */
 const AES_GCM_IV_LENGTH = 12;
+
+/** The RSA modulus size the clients create and accept. */
+const RSA_MODULUS_BITS = 2048;
+
+/** The public exponent 65537 as a JWK `e` member. */
+const RSA_PUBLIC_EXPONENT = 'AQAB';
 
 /**
  * The WebCrypto operations the web app and browser extension run instead of calling the Rust core because of
@@ -45,7 +51,21 @@ export class EncryptionUtility {
    * Imports a JWK RSA-OAEP (SHA-256) private key as a non-extractable decrypt-only CryptoKey.
    */
   public static async importPrivateKey(privateKey: string): Promise<CryptoKey> {
-    return await crypto.subtle.importKey('jwk', JSON.parse(privateKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+    const jwk = JSON.parse(privateKey) as JsonWebKey;
+    EncryptionUtility.assertSupportedRsaKey(jwk);
+    return await crypto.subtle.importKey('jwk', jwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']);
+  }
+
+  /**
+   * Throws unless the JWK is a 2048-bit RSA key with public exponent 65537, the same check as `rsa_oaep.rs`.
+   */
+  private static assertSupportedRsaKey(jwk: JsonWebKey): void {
+    const modulus = typeof jwk.n === 'string' ? base64UrlToBytes(jwk.n) : new Uint8Array();
+    const modulusStart = modulus.findIndex(byte => byte !== 0);
+    const modulusBits = modulusStart < 0 ? 0 : (modulus.length - modulusStart) * 8 - Math.clz32(modulus[modulusStart]) + 24;
+    if (jwk.kty !== 'RSA' || modulusBits !== RSA_MODULUS_BITS || jwk.e !== RSA_PUBLIC_EXPONENT) {
+      throw new Error(`Unsupported RSA-OAEP key: expected ${RSA_MODULUS_BITS}-bit modulus with exponent 65537`);
+    }
   }
 
   /**

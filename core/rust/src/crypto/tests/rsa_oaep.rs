@@ -26,3 +26,11 @@ fn key_pair_validation_requires_matching_halves() {
     assert!(validate_rsa_key_pair(&mismatched).is_err());
     assert!(!format!("{:?}", pair).contains(&pair.private_key), "the private key is redacted in Debug output");
 }
+
+#[test]
+fn decrypt_rejects_a_private_key_of_another_size() {
+    let small = rsa::PrivateKey::new(&mut crate::common::rng::SysRng, 1024).unwrap();
+    let small_jwk = crate::crypto::jwk::rsa_private_to_jwk(&small, None).unwrap();
+    let ciphertext = encrypt(b"email key", &generate_rsa_key_pair().unwrap().public_key, b"").unwrap();
+    assert!(decrypt(&ciphertext, &small_jwk, b"").unwrap_err().to_string().contains("Unsupported RSA-OAEP key"));
+}

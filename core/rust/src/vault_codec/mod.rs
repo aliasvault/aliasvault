@@ -27,7 +27,7 @@ pub use manifest::{
 };
 pub use materialize::materialize_as_sqlite;
 pub use logos::logo_id_for;
-pub(crate) use hash::salted_blob_hash;
+pub(crate) use hash::keyed_blob_hash;
 pub(crate) use types::{blob_spec_for, ensure_readable_schema_version};
 pub use types::{bucket_categories, identity_part, is_bucketed_table, is_readable_schema_version, is_skip_table, manifest_scoped_tables, tables_for_category};
 pub use validate::{validate_data_bucket, validate_manifest, ValidationResult};
@@ -48,8 +48,8 @@ pub fn logo_content_hash(bytes: &[u8]) -> String {
     hash::sha256_hex(bytes)
 }
 
-/// A new 32-byte per-manifest blob-hashing salt as lowercase hex.
-pub fn generate_manifest_salt() -> String {
+/// A new 32-byte blob reference key (stored as `manifestSalt`), as lowercase hex.
+pub fn generate_blob_ref_key() -> String {
     hex_encode_lower(&crate::common::rng::random_array::<32>())
 }
 

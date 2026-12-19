@@ -3,17 +3,17 @@
 
 use super::super::*;
 use super::super::row::rows_of;
-use super::support::{b64, materialize_input, materialized_map, row, stamped, table, PERSONAL_MANIFEST_ID as PERSONAL, PERSONAL_SALT as SALT_PERSONAL, SHARED_MANIFEST_ID as SHARED};
+use super::support::{b64, materialize_input, materialized_map, row, stamped, table, PERSONAL_MANIFEST_ID as PERSONAL, PERSONAL_BLOB_REF_KEY as BLOB_REF_KEY_PERSONAL, SHARED_MANIFEST_ID as SHARED};
 use super::super::types::{is_bucketed_table, is_personal_table, manifest_scoped_tables, SCHEMA_VERSION};
 use crate::vault_model::OVERFLOW_TABLE;
 use serde_json::json;
 use std::collections::{HashMap, HashSet};
 
-const SALT_SHARED: &str = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100";
+const BLOB_REF_KEY_SHARED: &str = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100";
 
 fn spec(manifest_id: &str) -> ManifestSpec {
-    let salt = if manifest_id == PERSONAL { SALT_PERSONAL } else { SALT_SHARED };
-    ManifestSpec { manifest_id: manifest_id.to_string(), manifest_salt: salt.to_string() }
+    let blob_ref_key = if manifest_id == PERSONAL { BLOB_REF_KEY_PERSONAL } else { BLOB_REF_KEY_SHARED };
+    ManifestSpec { manifest_id: manifest_id.to_string(), blob_ref_key: blob_ref_key.to_string() }
 }
 
 /// A canonicalize input for the personal manifest plus `shared` manifests; rows carry their stamps already.
@@ -172,7 +172,7 @@ fn every_row_routes_to_the_manifest_its_stamp_names() {
     let personal = &manifest(&out, PERSONAL).manifest;
     let shared = &manifest(&out, SHARED).manifest;
 
-    assert_eq!(shared.manifest_salt, SALT_SHARED);
+    assert_eq!(shared.blob_ref_key, BLOB_REF_KEY_SHARED);
     assert_eq!(ids(rows_of(&shared.tables, "Folders")), vec!["f-shared", "f-sub"]);
     assert_eq!(ids(rows_of(&personal.tables, "Folders")), vec!["f-personal"]);
     assert_eq!(ids(rows_of(&shared.tables, "Items")), vec!["i-shared", "i-sub"]);
@@ -359,7 +359,7 @@ fn overflow_columns_regraft_onto_a_row_that_changed_manifest() {
  */
 
 #[test]
-fn logos_are_scoped_per_manifest_and_hashed_with_its_salt() {
+fn logos_are_scoped_per_manifest_and_hashed_with_its_blob_ref_key() {
     let out = canonicalize_owner();
     let personal = manifest(&out, PERSONAL);
     let shared = manifest(&out, SHARED);
@@ -372,11 +372,11 @@ fn logos_are_scoped_per_manifest_and_hashed_with_its_salt() {
     assert_eq!(find(rows_of(&personal.manifest.tables, "Items"), "i-personal")["LogoId"], logo_row(&personal.manifest, "github.com")["Id"]);
     assert_eq!(find(rows_of(&shared.manifest.tables, "Items"), "i-shared")["LogoId"], logo_row(&shared.manifest, "github.com")["Id"]);
 
-    // Blob maps: every manifest hashes its blobs with its own salt, and the refs inside it point at its own map.
+    // Blob maps: every manifest hashes its blobs with its own blob reference key, and the refs inside it point at its own map.
     assert_eq!(personal.blobs.len(), 2, "att-personal + github logo");
     assert_eq!(shared.blobs.len(), 3, "att-shared + both logos");
     let logo_bytes = [0xAAu8, 0xBB];
-    let (personal_hash, shared_hash) = (hash::salted_blob_hash(&logo_bytes, SALT_PERSONAL).unwrap(), hash::salted_blob_hash(&logo_bytes, SALT_SHARED).unwrap());
+    let (personal_hash, shared_hash) = (hash::keyed_blob_hash(&logo_bytes, &secrecy::SecretString::from(BLOB_REF_KEY_PERSONAL)).unwrap(), hash::keyed_blob_hash(&logo_bytes, &secrecy::SecretString::from(BLOB_REF_KEY_SHARED)).unwrap());
     assert_ne!(personal_hash, shared_hash);
     assert_eq!(logo_row(&personal.manifest, "github.com")["FileData"]["__blobRef"], json!(personal_hash));
     assert_eq!(logo_row(&shared.manifest, "github.com")["FileData"]["__blobRef"], json!(shared_hash));
@@ -665,7 +665,7 @@ fn combine_scopes_a_manifest_written_before_scoping_into_its_own_namespace() {
     let (recipient_manifest, buckets) = recipient_personal_manifest();
     let legacy_shared = Manifest {
         schema_version: SCHEMA_VERSION,
-        manifest_salt: SALT_SHARED.to_string(),
+        blob_ref_key: BLOB_REF_KEY_SHARED.to_string(),
         canonicalized_at: "2026-01-01T00:00:00.000Z".to_string(),
         manifest_id: "m-legacy".to_string(),
         tables: HashMap::from([
@@ -945,11 +945,11 @@ fn children_left_unstamped_follow_their_item_only_while_that_is_unambiguous() {
 
 #[test]
 fn manifest_specs_deserialize_from_camel_case_json() {
-    // Every manifest is described the same way on the wire (id, salt) with nothing marking one as special.
+    // Every manifest is described the same way on the wire (id, blob reference key) with nothing marking one as special.
     let input_json = json!({
         "tables": [{ "name": "Items", "records": [] }],
         "canonicalizedAt": "2026-01-01T00:00:00.000Z",
-        "manifests": [{ "manifestId": PERSONAL, "manifestSalt": SALT_PERSONAL }, { "manifestId": "m-1", "manifestSalt": SALT_SHARED, "anchorFolderId": "f-1" }]
+        "manifests": [{ "manifestId": PERSONAL, "manifestSalt": BLOB_REF_KEY_PERSONAL }, { "manifestId": "m-1", "manifestSalt": BLOB_REF_KEY_SHARED, "anchorFolderId": "f-1" }]
     })
     .to_string();
     let out_json = crate::common::error::json_call(&input_json, |input: CanonicalizeInput| canonicalize_from_sqlite(input)).unwrap();

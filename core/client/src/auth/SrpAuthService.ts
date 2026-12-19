@@ -75,7 +75,8 @@ export type NewPasswordMaterial = {
 };
 
 /**
- * The encryption type of a verifier made from the unlock key itself, created before the SRP input was split off.
+ * The encryption type of accounts from before 0.31.0, whose SRP verifier is made from the unlock key itself. A login replaces it with the default type.
+ * TODO: remove once all accounts have logged in on 0.31.0 or later.
  */
 export const LEGACY_ENCRYPTION_TYPE = 'Argon2Id';
 

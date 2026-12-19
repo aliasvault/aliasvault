@@ -153,8 +153,13 @@ export async function unlockWithPin(pin: string): Promise<string> {
 
   const failedAttempts = await getFailedAttempts();
   if (failedAttempts === null || await pinIsLocked(failedAttempts)) {
+    await removeAndDisablePin();
     throw new PinLockedError();
   }
+
+  // Count the attempt before checking the PIN.
+  const failure = await pinRegisterFailure(failedAttempts);
+  await storage.setItem(StorageKeys.PIN_FAILED_ATTEMPTS, failure.failedAttempts);
 
   try {
     const [encryptedKeyBase64, saltBase64] = await Promise.all([
@@ -173,9 +178,6 @@ export async function unlockWithPin(pin: string): Promise<string> {
 
     return storedKey;
   } catch {
-    const failure = await pinRegisterFailure(failedAttempts);
-    await storage.setItem(StorageKeys.PIN_FAILED_ATTEMPTS, failure.failedAttempts);
-
     // Locked: the encrypted key is deleted so it cannot be brute-forced offline.
     if (failure.locked) {
       await removeAndDisablePin();
