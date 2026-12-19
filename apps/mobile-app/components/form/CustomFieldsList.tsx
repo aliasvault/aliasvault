@@ -1,4 +1,4 @@
-import { sectionBlockRange, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
+import { insertSectionCopy, sectionBlockRange, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes, groupBySection, isSectionField } from '@aliasvault/models/vault';
@@ -13,6 +13,7 @@ import type { FieldType } from '@aliasvault/models/vault';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { ThemedText } from '@/components/themed/ThemedText';
+import { RobustPressable } from '@/components/ui/RobustPressable';
 import { useDialog } from '@/context/DialogContext';
 
 import { AdvancedPasswordField } from './AdvancedPasswordField';
@@ -69,6 +70,7 @@ const DropdownButton: React.FC<DropdownButtonProps> = ({ entries, accessibilityL
 
 type CustomFieldMenuProps = {
   onEdit: () => void;
+  onDuplicate?: () => void;
   onDelete: () => void;
   /** Moves the field or section one step; null when it cannot go that way. */
   onMoveUp: (() => void) | null;
@@ -78,13 +80,14 @@ type CustomFieldMenuProps = {
 };
 
 /**
- * The "more" menu of a field or section: edit, move up or down, and delete.
+ * The "more" menu of a field or section: edit, duplicate (a section), move up or down, and delete.
  */
-const CustomFieldMenu: React.FC<CustomFieldMenuProps> = ({ onEdit, onDelete, onMoveUp, onMoveDown, compact }) => {
+const CustomFieldMenu: React.FC<CustomFieldMenuProps> = ({ onEdit, onDuplicate, onDelete, onMoveUp, onMoveDown, compact }) => {
   const { t } = useTranslation();
   const colors = useColors();
   const entries: MenuEntry[] = [
     { title: t('common.edit'), iosIcon: 'pencil', androidIcon: 'ic_ui_pencil_alt', onPress: onEdit },
+    ...(onDuplicate ? [{ title: t('common.duplicate'), iosIcon: 'plus.square.on.square', androidIcon: 'ic_ui_document_duplicate', onPress: onDuplicate }] : []),
     { title: t('common.moveUp'), iosIcon: 'arrow.up', androidIcon: 'ic_ui_arrow_narrow_up', onPress: (): void => onMoveUp?.(), disabled: onMoveUp === null },
     { title: t('common.moveDown'), iosIcon: 'arrow.down', androidIcon: 'ic_ui_arrow_narrow_down', onPress: (): void => onMoveDown?.(), disabled: onMoveDown === null },
     { title: t('common.delete'), iosIcon: 'trash', androidIcon: 'ic_ui_trash', onPress: onDelete, destructive: true },
@@ -194,16 +197,15 @@ const CustomFieldItem: React.FC<CustomFieldItemProps> = ({
 
 type CustomFieldSectionHeaderProps = {
   label: string;
-  /** The entries of the dashed "+" menu, like the other form sections have. */
-  addMenu: MenuEntry[];
+  onAdd?: () => void;
   /** The section's "more" menu, right-aligned with the ones of its fields. */
   menu: React.ReactNode;
 };
 
 /**
- * The header of a section's card: its name, then the "+" menu and the "more" menu.
+ * The header of a section's card: its name, then the "+" and the "more" menu.
  */
-const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ label, addMenu, menu }) => {
+const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ label, onAdd, menu }) => {
   const { t } = useTranslation();
   const colors = useColors();
 
@@ -240,11 +242,11 @@ const CustomFieldSectionHeader: React.FC<CustomFieldSectionHeaderProps> = ({ lab
     <View style={headerStyles.container}>
       <ThemedText style={headerStyles.title} numberOfLines={1}>{label}</ThemedText>
       <View style={headerStyles.trailing}>
-        <DropdownButton entries={addMenu} accessibilityLabel={t('itemTypes.addField')}>
-          <View style={headerStyles.addButton}>
+        {onAdd && (
+          <RobustPressable onPress={onAdd} accessibilityLabel={t('itemTypes.addField')} style={headerStyles.addButton}>
             <MaterialIcons name="add" size={18} color={colors.textMuted} />
-          </View>
-        </DropdownButton>
+          </RobustPressable>
+        )}
         {menu}
       </View>
     </View>
@@ -261,20 +263,10 @@ type CustomFieldsListProps = {
   onFieldDelete: (tempId: string) => void;
   /** Adds a field at the end of the section with this id. */
   onFieldAddToSection: (sectionId: string, label: string, fieldType: FieldType) => void;
-  /** The section the add field dialog is open for; the item form opens it right after adding the first section. */
-  addingTo: string | null;
-  onAddingToChange: (sectionId: string | null) => void;
-  /** The section the rename dialog is open for; the item form opens it right after adding a further section. */
-  renaming: string | null;
-  onRenamingChange: (sectionId: string | null) => void;
-  /** Adds a section right after the given one. */
-  onSectionAdd: (afterSectionId: string) => void;
 };
 
 /**
- * The custom fields editor: a card per section (every custom field is in one), whose "+" menu adds a field to it or a
- * section after it; deleting a section deletes its fields too. The web app and extension reorder by dragging; on touch,
- * the "more" menu of a field or section moves it one step instead, a field into the next section at a section's edge.
+ * The custom fields editor.
  */
 export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
   customFields,
@@ -285,15 +277,11 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
   onFieldUpdate,
   onFieldDelete,
   onFieldAddToSection,
-  addingTo,
-  onAddingToChange,
-  renaming,
-  onRenamingChange,
-  onSectionAdd,
 }) => {
   const { t } = useTranslation();
   const colors = useColors();
   const { showConfirm } = useDialog();
+  const [addingTo, setAddingTo] = useState<string | null>(null);
   // The field being edited stays set while the edit dialog closes, so its title does not change during the close animation.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -302,9 +290,22 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
     () => editingField ? { label: editingField.label, fieldType: editingField.fieldType } : undefined,
     [editingField]
   );
-  const renamingLabel = renaming ? customFields.find((f) => f.tempId === renaming)?.label : undefined;
-  // Always set, so the rename dialog keeps its "Save" button while it closes.
-  const renamingValues = useMemo(() => ({ label: renamingLabel ?? '', fieldType: FieldTypes.Section }), [renamingLabel]);
+  /*
+   * The section the name dialog is for: to rename it, or to add a copy of it under the name given. It stays set while the
+   * dialog closes, so the dialog keeps its title and button during the close animation.
+   */
+  const [namingSection, setNamingSection] = useState<{ id: string; isCopy: boolean } | null>(null);
+  const [isNamingOpen, setIsNamingOpen] = useState(false);
+  const namingLabel = namingSection ? customFields.find((f) => f.tempId === namingSection.id)?.label : undefined;
+  const namingValues = useMemo(() => ({ label: namingLabel ?? '', fieldType: FieldTypes.Section }), [namingLabel]);
+
+  /**
+   * Open the name dialog of a section, to rename it or to name a copy of it.
+   */
+  const openNaming = useCallback((id: string, isCopy: boolean) => {
+    setNamingSection({ id, isCopy });
+    setIsNamingOpen(true);
+  }, []);
 
   /**
    * Open the edit dialog of a field.
@@ -330,22 +331,35 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
     }, { confirmStyle: 'destructive' });
   }, [customFields, onFieldDelete, showConfirm, t]);
 
+  /**
+   * Add a copy of the section with this id and its fields right after it, named `name`. The copies get new ids, so they start
+   * without values.
+   */
+  const duplicateSection = useCallback((id: string, name: string) => {
+    const index = customFields.findIndex((f) => f.tempId === id);
+    onFieldsReorder(insertSectionCopy(customFields, index, (field) => (field.tempId === id
+      ? { ...field, tempId: crypto.randomUUID(), label: name }
+      : { ...field, tempId: crypto.randomUUID() }), isSectionDefinition));
+  }, [customFields, onFieldsReorder]);
+
   const cardStyle = useMemo(() => [styles.card, { backgroundColor: colors.accentBackground }], [colors.accentBackground]);
+  const emptyButtonStyle = useMemo(() => [styles.emptyButton, { borderColor: colors.accentBorder }], [colors.accentBorder]);
 
   if (customFields.length === 0) {
     return null;
   }
 
   /**
-   * The menu of the field or section at `index`, with the moves it can make.
+   * The menu of the field or section at `index`, with the moves it can make; `onDuplicate` is for a section.
    */
-  const renderMenu = (index: number, onEdit: () => void, onDelete: () => void, compact?: boolean): React.ReactNode => {
+  const renderMenu = (index: number, onEdit: () => void, onDelete: () => void, onDuplicate?: () => void): React.ReactNode => {
     const up = stepCustomField(customFields, index, -1, isSectionDefinition);
     const down = stepCustomField(customFields, index, 1, isSectionDefinition);
     return (
       <CustomFieldMenu
-        compact={compact}
+        compact={!isSectionDefinition(customFields[index])}
         onEdit={onEdit}
+        onDuplicate={onDuplicate}
         onDelete={onDelete}
         onMoveUp={up && ((): void => onFieldsReorder(up))}
         onMoveDown={down && ((): void => onFieldsReorder(down))}
@@ -367,11 +381,8 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
           <View key={section.tempId} style={cardStyle}>
             <CustomFieldSectionHeader
               label={section.label}
-              addMenu={[
-                { title: t('itemTypes.addField'), iosIcon: 'plus', androidIcon: 'ic_ui_plus', onPress: (): void => onAddingToChange(section.tempId) },
-                { title: t('itemTypes.addSection'), iosIcon: 'rectangle.stack.badge.plus', androidIcon: 'ic_ui_view_grid_add', onPress: (): void => onSectionAdd(section.tempId) },
-              ]}
-              menu={renderMenu(sectionIndex, () => onRenamingChange(section.tempId), () => deleteSection(sectionIndex))}
+              onAdd={group.Fields.length > 0 ? (): void => setAddingTo(section.tempId) : undefined}
+              menu={renderMenu(sectionIndex, () => openNaming(section.tempId, false), () => deleteSection(sectionIndex), () => openNaming(section.tempId, true))}
             />
             {group.Fields.map((field) => (
               <View key={field.tempId} style={styles.row}>
@@ -380,10 +391,16 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
                   value={(fieldValues[field.tempId] as string) || ''}
                   error={fieldErrorMessage(fieldErrors, field.tempId, fieldValues[field.tempId])}
                   onValueChange={(value) => onFieldValueChange(field.tempId, value)}
-                  menu={renderMenu(customFields.indexOf(field), () => openEdit(field.tempId), () => onFieldDelete(field.tempId), true)}
+                  menu={renderMenu(customFields.indexOf(field), () => openEdit(field.tempId), () => onFieldDelete(field.tempId))}
                 />
               </View>
             ))}
+            {group.Fields.length === 0 && (
+              <RobustPressable onPress={() => setAddingTo(section.tempId)} style={emptyButtonStyle}>
+                <MaterialIcons name="add" size={18} color={colors.textMuted} />
+                <ThemedText style={[styles.emptyButtonText, { color: colors.textMuted }]}>{t('itemTypes.addCustomField')}</ThemedText>
+              </RobustPressable>
+            )}
           </View>
         );
       })}
@@ -396,15 +413,16 @@ export const CustomFieldsList: React.FC<CustomFieldsListProps> = ({
       />
 
       <CustomFieldModal
-        isOpen={renamingLabel !== undefined}
-        initialValues={renamingValues}
-        onClose={() => onRenamingChange(null)}
-        onSubmit={(label) => renaming && onFieldUpdate(renaming, label, FieldTypes.Section)}
+        isOpen={isNamingOpen && namingLabel !== undefined}
+        initialValues={namingValues}
+        isNew={namingSection?.isCopy}
+        onClose={() => setIsNamingOpen(false)}
+        onSubmit={(label) => namingSection && (namingSection.isCopy ? duplicateSection(namingSection.id, label) : onFieldUpdate(namingSection.id, label, FieldTypes.Section))}
       />
 
       <CustomFieldModal
         isOpen={addingTo !== null}
-        onClose={() => onAddingToChange(null)}
+        onClose={() => setAddingTo(null)}
         onSubmit={(label, fieldType) => addingTo && onFieldAddToSection(addingTo, label, fieldType)}
       />
     </>
@@ -419,6 +437,21 @@ const styles = StyleSheet.create({
   },
   compactButton: {
     marginVertical: -6,
+  },
+  emptyButton: {
+    alignItems: 'center',
+    borderRadius: 8,
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 12,
+    paddingVertical: 6,
+  },
+  emptyButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginLeft: 6,
   },
   labelContainer: {
     marginBottom: 4,

@@ -1,5 +1,5 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
-import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
+import { insertIntoSection } from '@aliasvault/client/items/CustomFieldSections';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { fieldTypeLabelKey } from '@aliasvault/client/items/FieldTypeLabel';
@@ -37,6 +37,7 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { AddFieldMenu, type OptionalSection } from '@/components/form/AddFieldMenu';
 import { AdvancedPasswordField } from '@/components/form/AdvancedPasswordField';
 import { CheckboxField } from '@/components/form/CheckboxField';
+import { CustomFieldModal } from '@/components/form/CustomFieldModal';
 import { CustomFieldsList, isSectionDefinition, type CustomFieldDefinition } from '@/components/form/CustomFieldsList';
 import { DateField } from '@/components/form/DateField';
 import { EmailDomainField, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/components/form/EmailDomainField';
@@ -69,6 +70,9 @@ import type { Attachment, Item, ItemField, Passkey, TotpCode, ItemType, FieldTyp
 
 // Default item type for new items
 const DEFAULT_ITEM_TYPE: ItemType = ItemTypes.Login;
+
+// Default values for new custom field section
+const NEW_SECTION = { label: '', fieldType: FieldTypes.Section };
 
 /**
  * Whether a custom field of the given type should be masked in the UI.
@@ -127,9 +131,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [personalManifestId, setPersonalManifestId] = useState<string | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
-  // The custom field section the add field dialog, or the rename dialog, is open for.
-  const [addingFieldTo, setAddingFieldTo] = useState<string | null>(null);
-  const [renamingSection, setRenamingSection] = useState<string | null>(null);
+  const [isAddingSection, setIsAddingSection] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -720,35 +722,24 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, []);
 
   /**
-   * Add a custom field section named "Custom Fields", or "Custom Fields (1)" and so on when taken, right after the section
-   * `afterSectionId` (at the end without one). Returns its id.
+   * Add a custom field section named `name` at the end.
    */
-  const addSection = useCallback((afterSectionId?: string): string => {
-    const tempId = crypto.randomUUID();
-    setCustomFields(prev => {
-      const section: CustomFieldDefinition = { tempId, label: nextSectionName(t('common.customFields'), prev.filter(isSectionDefinition).map(f => f.label)), fieldType: FieldTypes.Section, isHidden: false };
-      const afterIndex = afterSectionId === undefined ? -1 : prev.findIndex(f => f.tempId === afterSectionId);
-      return afterIndex === -1 ? [...prev, section] : insertIntoSection(prev, afterIndex, section, isSectionDefinition);
-    });
+  const addSection = useCallback((name: string) => {
+    setCustomFields(prev => [...prev, { tempId: crypto.randomUUID(), label: name, fieldType: FieldTypes.Section, isHidden: false }]);
     setHasUnsavedChanges(true);
-    return tempId;
-  }, [t]);
+  }, []);
 
   /**
-   * Add the custom fields (from the "Add Field" menu, like notes and 2FA): a first section, with the add field dialog open
-   * so the user fills it right away and sees where the next field goes.
+   * Add a custom field section (from the "Add Field" menu): the first is named "Custom Fields", a further one is added once
+   * the user names it.
    */
   const handleAddCustomFields = useCallback(() => {
-    setAddingFieldTo(addSection());
-  }, [addSection]);
-
-  /**
-   * Add a section right after another one (from that section's "+" menu), with the rename dialog open on its default name.
-   * It stays empty, since it may be meant for fields that are already there.
-   */
-  const handleAddSectionAfter = useCallback((afterSectionId: string) => {
-    setRenamingSection(addSection(afterSectionId));
-  }, [addSection]);
+    if (customFields.length > 0) {
+      setIsAddingSection(true);
+    } else {
+      addSection(t('common.customFields'));
+    }
+  }, [t, customFields.length, addSection]);
 
   /**
    * Delete custom field handler.
@@ -829,11 +820,11 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
     });
     sections.push({
       key: 'customFields',
-      isVisible: customFields.length > 0,
+      isVisible: false,
       onAdd: handleAddCustomFields,
     });
     return sections;
-  }, [supportsTotp, show2FA, showAttachments, handle2FAAdd, handleAttachmentsAdd, customFields.length, handleAddCustomFields]);
+  }, [supportsTotp, show2FA, showAttachments, handle2FAAdd, handleAttachmentsAdd, handleAddCustomFields]);
 
   /**
    * Save the item.
@@ -1648,12 +1639,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
               onFieldUpdate={handleUpdateCustomField}
               onFieldDelete={handleDeleteCustomField}
               onFieldAddToSection={handleAddCustomFieldToSection}
-              addingTo={addingFieldTo}
-              onAddingToChange={setAddingFieldTo}
-              renaming={renamingSection}
-              onRenamingChange={setRenamingSection}
-              onSectionAdd={handleAddSectionAfter}
             />
+            <CustomFieldModal isOpen={isAddingSection} initialValues={NEW_SECTION} isNew onClose={() => setIsAddingSection(false)} onSubmit={addSection} />
 
             {/* 2FA TOTP Section */}
             {show2FA && supportsTotp && (

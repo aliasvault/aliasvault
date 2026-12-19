@@ -154,13 +154,12 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       borderWidth: 2,
       flexDirection: 'row',
       justifyContent: 'center',
-      paddingVertical: 12,
+      paddingVertical: 9,
     },
     addButtonText: {
       color: colors.textMuted,
-      fontSize: 14,
       fontWeight: '600',
-      marginLeft: 8,
+      marginLeft: 6,
     },
     group: {
       backgroundColor: taskSheetRaisedColor(colors, 'fit'),
@@ -234,7 +233,7 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
         style={styles.addButton}
         onPress={() => setIsOpen(true)}
       >
-        <MaterialIcons name="add" size={24} color={colors.textMuted} />
+        <MaterialIcons name="add" size={20} color={colors.textMuted} />
         <ThemedText style={styles.addButtonText}>
           {t('itemTypes.addField')}
         </ThemedText>
