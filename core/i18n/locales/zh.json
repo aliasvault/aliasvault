@@ -626,7 +626,6 @@
       "description": "信用卡或借记卡，包括卡号、到期日期和安全码。",
       "title": "支付卡"
     },
-    "deleteCustomField": "删除自定义字段",
     "deleteSectionDescription": "本部分中的所有字段也将被删除。",
     "deleteSectionTitle": "删除“{{name}}”部分？",
     "editCustomField": "编辑自定义字段",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "下载文件即可查看",
     "editItem": "编辑项目",
-    "editableFieldLabel": {
-      "deleteField": "删除字段",
-      "editLabel": "编辑标签"
-    },
     "emailLoadError": "加载邮件时出错，请稍后重试。",
     "emailUnexpectedError": "加载邮件时发生意外错误，请稍后重试。",
     "emptyFolderHint": "此文件夹为空。要将项目移动到此文件夹，请编辑该项目，然后点击名称字段中的文件夹图标。",
