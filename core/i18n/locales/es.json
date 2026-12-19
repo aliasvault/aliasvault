@@ -626,7 +626,6 @@
       "description": "Una tarjeta de crédito o débito con su número, fecha de caducidad y código de seguridad.",
       "title": "Tarjeta"
     },
-    "deleteCustomField": "Eliminar campo personalizado",
     "deleteSectionDescription": "Todos los campos de esta sección serán eliminados.",
     "deleteSectionTitle": "¿Eliminar sección «{{name}}»?",
     "editCustomField": "Editar campo personalizado",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Descargar el archivo para verlo",
     "editItem": "Editar elemento",
-    "editableFieldLabel": {
-      "deleteField": "Borrar campo",
-      "editLabel": "Editar etiqueta"
-    },
     "emailLoadError": "Se ha producido un error al cargar los correos electrónicos. Por favor, inténtalo de nuevo más tarde.",
     "emailUnexpectedError": "Se ha producido un error inesperado al cargar los correos electrónicos. Por favor, inténtalo de nuevo más tarde.",
     "emptyFolderHint": "Esta carpeta está vacía. Para mover elementos a esta carpeta, edita el elemento y pulsa el icono de la carpeta en el campo nombre.",
