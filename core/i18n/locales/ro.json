@@ -626,7 +626,6 @@
       "description": "Un card de credit sau de debit, cu numărul, data de expirare și codul de securitate.",
       "title": "Card"
     },
-    "deleteCustomField": "Șterge câmpul personalizat",
     "deleteSectionDescription": "Toate câmpurile din această secțiune vor fi șterse de asemenea.",
     "deleteSectionTitle": "Ștergi secțiunea „{{name}}”?",
     "editCustomField": "Editează câmpul personalizat",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Descarcă fișierul pentru a-l vizualiza",
     "editItem": "Editează element",
-    "editableFieldLabel": {
-      "deleteField": "Șterge câmpul",
-      "editLabel": "Editează eticheta"
-    },
     "emailLoadError": "A apărut o eroare la încărcarea e-mailurile tale. Reîncearcă mai târziu.",
     "emailUnexpectedError": "A apărut o eroare neașteptată la încărcarea e-mailurile tale. Reîncearcă mai târziu.",
     "emptyFolderHint": "Acest dosar este gol. Pentru a muta elemente aici, editează elementul și apasă pe pictograma folderului din câmpul de nume.",
