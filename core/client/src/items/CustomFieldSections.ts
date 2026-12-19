@@ -126,16 +126,3 @@ export function insertSectionCopy<T>(fields: readonly T[], sectionIndex: number,
   const [start, end] = sectionBlockRange(fields, sectionIndex, isSection);
   return [...fields.slice(0, end), ...fields.slice(start, end).map(copy), ...fields.slice(end)];
 }
-
-/**
- * The name for a new section: `base` (without a " (n)" suffix) while no section has it, else "base (1)", "base (2)" and so on.
- */
-export function nextSectionName(base: string, sectionNames: readonly string[]): string {
-  const taken = new Set(sectionNames);
-  const name = base.replace(/ \(\d+\)$/, '');
-  let candidate = name;
-  for (let counter = 1; taken.has(candidate); counter++) {
-    candidate = `${name} (${counter})`;
-  }
-  return candidate;
-}

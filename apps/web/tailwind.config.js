@@ -32,15 +32,6 @@ export default {
       transitionProperty: {
         'width': 'width',
       },
-      animation: {
-        'drop-slot': 'drop-slot 150ms ease-out',
-      },
-      keyframes: {
-        'drop-slot': {
-          'from': { opacity: '0', transform: 'scaleY(0.6)' },
-          'to': { opacity: '1', transform: 'scaleY(1)' },
-        },
-      },
     },
   },
   plugins: [],

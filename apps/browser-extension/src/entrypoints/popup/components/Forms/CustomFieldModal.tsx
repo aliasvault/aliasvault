@@ -12,6 +12,8 @@ type CustomFieldModalProps = {
   isOpen: boolean;
   /** Existing field values when editing, omitted when adding a new field; with field type Section only the name is asked. */
   initialValues?: { label: string; fieldType: FieldType };
+  /** Whether `initialValues` are those of a new section, which is added instead of saved. */
+  isNew?: boolean;
   onClose: () => void;
   onSubmit: (label: string, fieldType: FieldType) => void;
 };
@@ -22,18 +24,19 @@ type CustomFieldModalProps = {
 const CustomFieldModal: React.FC<CustomFieldModalProps> = ({
   isOpen,
   initialValues,
+  isNew = false,
   onClose,
   onSubmit
 }) => {
   const { t } = useTranslation();
-  const isEditMode = initialValues !== undefined;
+  const isEditMode = initialValues !== undefined && !isNew;
   const isSection = initialValues?.fieldType === FieldTypes.Section;
   const [label, setLabel] = useState('');
   const [fieldType, setFieldType] = useState<FieldType>(FieldTypes.Text);
   const inputRef = useRef<HTMLInputElement>(null);
   // The label to select once the input shows it after the modal opens.
   const selectLabelRef = useRef<string | null>(null);
-  const title = isSection ? t('itemTypes.editSection') : (isEditMode ? t('itemTypes.editCustomField') : t('itemTypes.addCustomField'));
+  const title = t(isSection ? (isEditMode ? 'itemTypes.editSection' : 'itemTypes.addSection') : (isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField'));
 
   /**
    * Reset the form to the field being edited (or to defaults) whenever the modal opens.

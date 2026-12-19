@@ -1,4 +1,4 @@
-import { insertSectionCopy, moveCustomField, nextSectionName, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
+import { insertSectionCopy, moveCustomField, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes, groupBySection } from '@aliasvault/models/vault';
@@ -221,9 +221,6 @@ interface IDraggableCustomFieldsListProps {
   onFieldUpdate: (tempId: string, label: string, fieldType: FieldType) => void;
   onFieldDelete: (tempId: string) => void;
   onFieldAdd: (sectionId: string, label: string, fieldType: FieldType) => void;
-  /** The section the rename dialog is open for; the item form opens it right after adding a further section. */
-  renaming: string | null;
-  onRenamingChange: (sectionId: string | null) => void;
 }
 
 /**
@@ -238,15 +235,13 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
   onFieldUpdate,
   onFieldDelete,
   onFieldAdd,
-  renaming,
-  onRenamingChange,
 }) => {
   const { t } = useTranslation();
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
   // The section the add field dialog is open for.
   const [addingTo, setAddingTo] = useState<string | null>(null);
-  const renamingSection = renaming ? customFields.find((f) => f.tempId === renaming) : undefined;
-  const renamingValues = useMemo(() => renamingSection ? { label: renamingSection.label, fieldType: renamingSection.fieldType } : undefined, [renamingSection]);
+  const [namingSection, setNamingSection] = useState<{ section: CustomFieldDefinition; isCopy: boolean } | null>(null);
+  const namingValues = useMemo(() => namingSection ? { label: namingSection.section.label, fieldType: FieldTypes.Section } : undefined, [namingSection]);
   // The section waiting for the user to confirm deleting it with its fields.
   const [deletingSection, setDeletingSection] = useState<{ section: CustomFieldDefinition; fields: CustomFieldDefinition[] } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -283,16 +278,12 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
   };
 
   /**
-   * Add a copy of a section and its fields right after it, with the rename dialog open on its name. The copies get new
-   * ids, so they start without values.
+   * Add a copy of a section and its fields right after it, named `name`. The copies get new ids, so they start without values.
    */
-  const duplicateSection = (section: CustomFieldDefinition): void => {
-    const copyId = crypto.randomUUID();
-    const name = nextSectionName(section.label, customFields.filter(isSectionDefinition).map((f) => f.label));
+  const duplicateSection = (section: CustomFieldDefinition, name: string): void => {
     onFieldsReorder(insertSectionCopy(customFields, customFields.indexOf(section), (field) => (field === section
-      ? { ...field, tempId: copyId, label: name }
+      ? { ...field, tempId: crypto.randomUUID(), label: name }
       : { ...field, tempId: crypto.randomUUID() }), isSectionDefinition));
-    onRenamingChange(copyId);
   };
 
   /**
@@ -439,7 +430,7 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
                   style={isDragged ? DRAGGED_STYLE : undefined}
                   isEmpty={group.Fields.length === 0}
                   onAddField={() => setAddingTo(section.tempId)}
-                  menu={renderMenu(customFields.indexOf(section), () => onRenamingChange(section.tempId), () => deleteSection(section, group.Fields), () => duplicateSection(section))}
+                  menu={renderMenu(customFields.indexOf(section), () => setNamingSection({ section, isCopy: false }), () => deleteSection(section, group.Fields), () => setNamingSection({ section, isCopy: true }))}
                 >
                   {renderFields(group.Fields, endSlot)}
                 </SectionCard>
@@ -466,10 +457,11 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
       />
 
       <CustomFieldModal
-        isOpen={renamingValues !== undefined}
-        initialValues={renamingValues}
-        onClose={() => onRenamingChange(null)}
-        onSubmit={(label) => renaming && onFieldUpdate(renaming, label, FieldTypes.Section)}
+        isOpen={namingSection !== null}
+        initialValues={namingValues}
+        isNew={namingSection?.isCopy}
+        onClose={() => setNamingSection(null)}
+        onSubmit={(label) => namingSection && (namingSection.isCopy ? duplicateSection(namingSection.section, label) : onFieldUpdate(namingSection.section.tempId, label, FieldTypes.Section))}
       />
 
       <CustomFieldModal

@@ -52,9 +52,10 @@ const CustomFieldModal: React.FC<CustomFieldModalProps> = ({ isOpen, isEditMode 
   return (
     <FormModal
       isOpen={isOpen}
-      title={isSection ? t('itemTypes.editSection') : t(isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField')}
+      title={t(isSection ? (isEditMode ? 'itemTypes.editSection' : 'itemTypes.addSection') : (isEditMode ? 'itemTypes.editCustomField' : 'itemTypes.addCustomField'))}
       confirmText={isEditMode ? t('common.save') : t('common.add')}
       cancelText={t('common.cancel')}
+      confirmDisabled={label.trim() === ''}
       maxWidth="md"
       onClose={onClose}
       onConfirm={handleConfirm}

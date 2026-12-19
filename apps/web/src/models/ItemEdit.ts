@@ -1,5 +1,5 @@
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
-import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
+import { insertIntoSection } from '@aliasvault/client/items/CustomFieldSections';
 import { normalizeFieldValue } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldCategories, FieldTypes, getSystemField, isSectionField, type Attachment, type FieldCategory, type Item, type ItemField, type ItemType, ItemTypes, type Passkey, type TotpCode } from '@aliasvault/models/vault';
 
@@ -205,9 +205,9 @@ export const isSectionEdit = (field: FieldEdit): boolean => isSectionField(field
 /**
  * A new custom field (or a section, by its field type). Its key is the id of the field definition that will be created on save.
  */
-function createCustomField(label: string, fieldType: string, fieldKey: string = crypto.randomUUID()): FieldEdit {
+function createCustomField(label: string, fieldType: string): FieldEdit {
   return {
-    FieldKey: fieldKey,
+    FieldKey: crypto.randomUUID(),
     Label: label,
     FieldType: fieldType,
     Value: '',
@@ -231,13 +231,10 @@ export function addCustomField(edit: ItemEdit, label: string, fieldType: string,
 }
 
 /**
- * Add a section with the key `sectionKey` at the end, named `baseName`, or "baseName (1)", "baseName (2)" and so on when
- * that name is taken.
+ * Add a section named `name` at the end.
  */
-export function addCustomFieldSection(edit: ItemEdit, baseName: string, sectionKey: string): ItemEdit {
-  const customFields = getCustomFields(edit);
-  const section = createCustomField(nextSectionName(baseName, customFields.filter(isSectionEdit).map(f => f.Label)), FieldTypes.Section, sectionKey);
-  return reorderCustomFields(edit, [...customFields, section]);
+export function addCustomFieldSection(edit: ItemEdit, name: string): ItemEdit {
+  return reorderCustomFields(edit, [...getCustomFields(edit), createCustomField(name, FieldTypes.Section)]);
 }
 
 /**

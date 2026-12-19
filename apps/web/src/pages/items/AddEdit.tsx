@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import AttachmentUploader from '@/components/attachments/AttachmentUploader';
+import CustomFieldModal from '@/components/forms/CustomFieldModal';
 import DraggableCustomFieldsList from '@/components/forms/DraggableCustomFieldsList';
 import EditCheckboxFormRow from '@/components/forms/EditCheckboxFormRow';
 import EditDateFormRow from '@/components/forms/EditDateFormRow';
@@ -122,7 +123,7 @@ const ItemAddEditForm: React.FC = () => {
   const [passkeyMarkedForDeletion, setPasskeyMarkedForDeletion] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
-  const [renamingSection, setRenamingSection] = useState<string | null>(null);
+  const [isAddingSection, setIsAddingSection] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
   const [manuallyAddedFields, setManuallyAddedFields] = useState<Set<string>>(new Set());
   const [initiallyVisibleFields, setInitiallyVisibleFields] = useState<Set<string>>(new Set());
@@ -520,14 +521,14 @@ const ItemAddEditForm: React.FC = () => {
   const nameError = itemNameErrorMessage(fieldErrors, edit.ServiceName);
 
   /**
-   * Add a custom field section at the end (from the "+" menu): the first is named "Custom Fields", a further one opens the
-   * rename dialog on its numbered default name.
+   * Add a custom field section at the end (from the "+" menu): the first is named "Custom Fields", a further one is added once
+   * the user names it.
    */
   const addCustomFieldsSection = (): void => {
-    const sectionKey = crypto.randomUUID();
-    update(current => addCustomFieldSection(current, t('common.customFields'), sectionKey));
     if (customFields.length > 0) {
-      setRenamingSection(sectionKey);
+      setIsAddingSection(true);
+    } else {
+      update(current => addCustomFieldSection(current, t('common.customFields')));
     }
   };
 
@@ -867,13 +868,12 @@ const ItemAddEditForm: React.FC = () => {
                       onFieldUpdate={(fieldKey, label, fieldType) => update(current => updateCustomField(current, fieldKey, label, fieldType))}
                       onDelete={fieldKey => update(current => removeCustomField(current, fieldKey))}
                       onAddToSection={(sectionKey, label, fieldType) => update(current => addCustomField(current, label, fieldType, sectionKey))}
-                      renaming={renamingSection}
-                      onRenamingChange={setRenamingSection}
                     />
                   </div>
                 )}
 
                 <div className="col-span-1 md:col-span-1 lg:col-span-2 mb-4">{addFieldMenu}</div>
+                <CustomFieldModal isOpen={isAddingSection} initialFieldType={FieldTypes.Section} onClose={() => setIsAddingSection(false)} onSubmit={name => update(current => addCustomFieldSection(current, name))} />
               </div>
             </div>
             <button type="submit" className="hidden">{t('items.saveItem')}</button>

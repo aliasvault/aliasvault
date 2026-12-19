@@ -1,6 +1,6 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
-import { insertIntoSection, nextSectionName } from '@aliasvault/client/items/CustomFieldSections';
+import { insertIntoSection } from '@aliasvault/client/items/CustomFieldSections';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, itemNameErrorMessage, normalizeFieldValue, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
@@ -24,6 +24,7 @@ import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import AddFieldButton from '@/entrypoints/popup/components/Forms/AddFieldButton';
 import AddFieldMenu, { type OptionalSection } from '@/entrypoints/popup/components/Forms/AddFieldMenu';
 import CheckboxField from '@/entrypoints/popup/components/Forms/CheckboxField';
+import CustomFieldModal from '@/entrypoints/popup/components/Forms/CustomFieldModal';
 import DateField from '@/entrypoints/popup/components/Forms/DateField';
 import DraggableCustomFieldsList, { isSectionDefinition, type CustomFieldDefinition } from '@/entrypoints/popup/components/Forms/DraggableCustomFieldsList';
 import EmailDomainField, { detectEmailMode, EMPTY_EMAIL_DOMAINS, type EmailDomains } from '@/entrypoints/popup/components/Forms/EmailDomainField';
@@ -72,6 +73,9 @@ import { browser } from '#imports';
 
 // Default item type for new items
 const DEFAULT_ITEM_TYPE: ItemType = ItemTypes.Login;
+
+// Default values for new custom field section
+const NEW_SECTION = { label: '', fieldType: FieldTypes.Section };
 
 /**
  * Whether a new item of the type takes its name from the website the user is on.
@@ -146,7 +150,7 @@ const ItemAddEdit: React.FC = () => {
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [typeSwitchStash, setTypeSwitchStash] = useState<Record<string, FormFieldValue>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
-  const [renamingSection, setRenamingSection] = useState<string | null>(null);
+  const [isAddingSection, setIsAddingSection] = useState(false);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [suggestedNames, setSuggestedNames] = useState<string[]>([]);
   const detectedNameRef = useRef('');
@@ -1003,18 +1007,25 @@ const ItemAddEdit: React.FC = () => {
   }, []);
 
   /**
-   * Add a custom field section at the end (from the "+" menu) and scroll to it: the first is named "Custom Fields", a
-   * further one opens the rename dialog on its numbered default name.
+   * Add a custom field section named `name` at the end and scroll to it.
+   */
+  const addSection = useCallback((name: string) => {
+    const tempId = crypto.randomUUID();
+    setCustomFields(prev => [...prev, { tempId, label: name, fieldType: FieldTypes.Section, isHidden: false, displayOrder: 0 }]);
+    requestAnimationFrame(() => document.querySelector(`[data-section-id="${tempId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, []);
+
+  /**
+   * Add a custom field section (from the "+" menu): the first is named "Custom Fields", a further one is added once the user
+   * names it.
    */
   const handleAddCustomFields = useCallback(() => {
-    const tempId = crypto.randomUUID();
-    setCustomFields(prev => [...prev, { tempId, label: nextSectionName(t('common.customFields'), prev.filter(isSectionDefinition).map(f => f.label)), fieldType: FieldTypes.Section, isHidden: false, displayOrder: 0 }]);
     if (customFields.length > 0) {
-      setRenamingSection(tempId);
+      setIsAddingSection(true);
+    } else {
+      addSection(t('common.customFields'));
     }
-    // Scroll to new section.
-    requestAnimationFrame(() => document.querySelector(`[data-section-id="${tempId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-  }, [t, customFields.length]);
+  }, [t, customFields.length, addSection]);
 
   /**
    * Delete custom field handler; the editor deletes a section's fields along with it.
@@ -1622,9 +1633,8 @@ const ItemAddEdit: React.FC = () => {
         onFieldUpdate={handleUpdateCustomField}
         onFieldDelete={handleDeleteCustomField}
         onFieldAdd={handleAddCustomField}
-        renaming={renamingSection}
-        onRenamingChange={setRenamingSection}
       />
+      <CustomFieldModal isOpen={isAddingSection} initialValues={NEW_SECTION} isNew onClose={() => setIsAddingSection(false)} onSubmit={addSection} />
 
       {/* 2FA TOTP Section */}
       {show2FA && supportsTotp && (

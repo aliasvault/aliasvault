@@ -164,7 +164,12 @@ test.describe.serial('20. Create Credential', () => {
       await expect(sectionCard('Custom Fields').getByRole('button', { name: 'Add Custom Field', exact: true })).toHaveCount(0);
       await popup.getByLabel('Account number').fill('12345');
 
-      // A further section comes from the same menu, and opens the rename dialog on its numbered default name, selected.
+      // A further section comes from the same menu, and is only added once named: Add stays off without a name, Cancel adds nothing.
+      await addSection();
+      await expect(popup.locator('input:focus')).toHaveValue('');
+      await expect(popup.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+      await popup.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(popup.locator('[data-section-id]')).toHaveCount(1);
       await addSection();
       await popup.keyboard.type('Bank details');
       await popup.keyboard.press('Enter');
@@ -204,11 +209,9 @@ test.describe.serial('20. Create Credential', () => {
     });
 
     await test.step('a section dragged above another one takes its fields along', async () => {
-      // "Custom Fields" is free again, since its section was deleted; cancelling the rename dialog keeps that name.
       await addSection();
-      const renameDialog = popup.locator('div').filter({ hasText: 'Edit Section' }).filter({ has: popup.getByRole('button', { name: 'Cancel' }) }).last();
-      await renameDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-      await renameSection('Custom Fields', 'Other');
+      await nameField('Others');
+      await renameSection('Others', 'Other');
       await addField('Other', 'PIN');
       await addField('Other', 'PUK');
       await expect(sectionCard('Other').getByLabel('PUK')).toBeVisible();
@@ -245,9 +248,12 @@ test.describe.serial('20. Create Credential', () => {
 
     await test.step('duplicating a section adds its fields without their values right after it', async () => {
       await client.openEditForm();
+      // The copy is only added once named; the name dialog starts on the name of the section it copies, selected.
       await sectionMenu('Other', 'Duplicate');
-      // The rename dialog opens on the copy's numbered name, selected.
-      await expect(popup.locator('input:focus')).toHaveValue('Other (1)');
+      await expect(popup.locator('input:focus')).toHaveValue('Other');
+      await popup.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(popup.locator('[data-section-id]')).toHaveCount(1);
+      await sectionMenu('Other', 'Duplicate');
       await popup.keyboard.type('SIM 2');
       await popup.keyboard.press('Enter');
       await expect(sectionTitle('SIM 2')).toBeVisible();
