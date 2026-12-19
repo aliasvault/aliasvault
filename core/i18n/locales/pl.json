@@ -626,7 +626,6 @@
       "description": "Karta kredytowa lub debetowa z jej numerem, datą ważności i kodem bezpieczeństwa.",
       "title": "Karta"
     },
-    "deleteCustomField": "Usuń własne pole",
     "deleteSectionDescription": "Wszystkie pola w tej sekcji również zostaną usunięte.",
     "deleteSectionTitle": "Usuń sekcję \"{{name}}\"?",
     "editCustomField": "Edytuj własne pola",
@@ -763,10 +762,6 @@
     },
     "downloadToView": "Pobierz plik, aby go wyświetlić",
     "editItem": "Edytuj element",
-    "editableFieldLabel": {
-      "deleteField": "Usuń pole",
-      "editLabel": "Edytuj etykietę"
-    },
     "emailLoadError": "Wystąpił błąd podczas ładowania wiadomości e-mail. Spróbuj ponownie później.",
     "emailUnexpectedError": "Podczas ładowania wiadomości e-mail wystąpił nieoczekiwany błąd. Spróbuj ponownie później.",
     "emptyFolderHint": "Ten folder jest pusty. Aby przenieść elementy do tego folderu, edytuj element i wybierz ten folder.",
