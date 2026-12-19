@@ -120,13 +120,22 @@ export function insertIntoSection<T>(fields: readonly T[], sectionIndex: number,
 }
 
 /**
- * The name for a new section: `base` while no section has it, else "base (1)", "base (2)" and so on.
+ * Insert a copy of the section at `sectionIndex` and its fields, each made by `copy`, right after its last field.
+ */
+export function insertSectionCopy<T>(fields: readonly T[], sectionIndex: number, copy: (field: T) => T, isSection: IsSection<T>): T[] {
+  const [start, end] = sectionBlockRange(fields, sectionIndex, isSection);
+  return [...fields.slice(0, end), ...fields.slice(start, end).map(copy), ...fields.slice(end)];
+}
+
+/**
+ * The name for a new section: `base` (without a " (n)" suffix) while no section has it, else "base (1)", "base (2)" and so on.
  */
 export function nextSectionName(base: string, sectionNames: readonly string[]): string {
   const taken = new Set(sectionNames);
-  let candidate = base;
+  const name = base.replace(/ \(\d+\)$/, '');
+  let candidate = name;
   for (let counter = 1; taken.has(candidate); counter++) {
-    candidate = `${base} (${counter})`;
+    candidate = `${name} (${counter})`;
   }
   return candidate;
 }

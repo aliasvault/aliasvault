@@ -1,4 +1,4 @@
-import { moveCustomField, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary } from '@aliasvault/client/items/CustomFieldSections';
+import { insertSectionCopy, moveCustomField, nextSectionName, sectionBlockRange, snapToFieldSlot, snapToSectionBoundary, stepCustomField } from '@aliasvault/client/items/CustomFieldSections';
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { fieldErrorMessage, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
 import { FieldTypes, groupBySection } from '@aliasvault/models/vault';
@@ -49,6 +49,36 @@ export type CustomFieldDefinition = {
  */
 export const isSectionDefinition = (field: CustomFieldDefinition): boolean => field.fieldType === FieldTypes.Section;
 
+type CustomFieldMenuProps = {
+  onEdit: () => void;
+  onDuplicate?: () => void;
+  onDelete: () => void;
+  onMoveUp: (() => void) | null;
+  onMoveDown: (() => void) | null;
+  compact?: boolean;
+};
+
+/**
+ * The "more" menu of a field or section: edit, duplicate (a section), move up or down, and delete. The moves are the
+ * alternative to dragging.
+ */
+const CustomFieldMenu: React.FC<CustomFieldMenuProps> = ({ onEdit, onDuplicate, onDelete, onMoveUp, onMoveDown, compact }) => {
+  const { t } = useTranslation();
+  return (
+    <ContextMenu widthClass="w-max min-w-40" renderTrigger={(triggerProps) => (
+      <button type="button" onClick={triggerProps.onClick} aria-haspopup="menu" aria-expanded={triggerProps.isOpen} title={t('common.moreOptions')} className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 ${triggerProps.isOpen ? 'bg-gray-100 dark:bg-gray-700' : ''} ${compact ? '-my-1' : ''}`}>
+        <Icon name="dots-horizontal" className="w-5 h-5" />
+      </button>
+    )}>
+      <MenuItem icon="pencil-alt" onClick={onEdit}>{t('common.edit')}</MenuItem>
+      {onDuplicate && <MenuItem icon="document-duplicate" onClick={onDuplicate}>{t('common.duplicate')}</MenuItem>}
+      <MenuItem icon="arrow-narrow-up" disabled={onMoveUp === null} onClick={() => onMoveUp?.()}>{t('common.moveUp')}</MenuItem>
+      <MenuItem icon="arrow-narrow-down" disabled={onMoveDown === null} onClick={() => onMoveDown?.()}>{t('common.moveDown')}</MenuItem>
+      <MenuItem danger icon="trash" onClick={onDelete}>{t('common.delete')}</MenuItem>
+    </ContextMenu>
+  );
+};
+
 /**
  * What is being dragged: a field, or a section together with its fields.
  */
@@ -74,14 +104,14 @@ interface ICustomFieldBlockProps {
   error?: string;
   style?: React.CSSProperties;
   onValueChange: (value: string) => void;
-  onEdit: () => void;
-  onDelete: () => void;
+  /** The menu at the end of the label row. */
+  menu: React.ReactNode;
 }
 
 /**
  * A custom field: its label row (the drag handle) and its input.
  */
-const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, error, style, onValueChange, onEdit, onDelete }) => {
+const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, error, style, onValueChange, menu }) => {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id: field.tempId });
   const isCheckbox = field.fieldType === FieldTypes.Checkbox;
   const checked = isCheckboxChecked(value);
@@ -130,7 +160,7 @@ const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, erro
   return (
     <div ref={setNodeRef} data-drag-item={field.tempId} data-drag-block={field.tempId} style={style}>
       <div ref={setActivatorNodeRef} className="cursor-grab active:cursor-grabbing" {...attributes} {...listeners}>
-        <CustomFieldLabel htmlFor={field.tempId} label={field.label} onEdit={onEdit} onDelete={onDelete} checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined} />
+        <CustomFieldLabel htmlFor={field.tempId} label={field.label} trailing={menu} checkbox={isCheckbox ? { checked, onToggle: toggleCheckbox } : undefined} />
       </div>
       {renderFieldInput()}
     </div>
@@ -140,18 +170,17 @@ const CustomFieldBlock: React.FC<ICustomFieldBlockProps> = ({ field, value, erro
 interface ISectionCardProps {
   section: CustomFieldDefinition;
   style?: React.CSSProperties;
-  onEdit: () => void;
-  onDelete: () => void;
+  isEmpty: boolean;
   onAddField: () => void;
-  onAddSection: () => void;
+  menu: React.ReactNode;
   children: React.ReactNode;
 }
 
 /**
- * The card of a section, dragged by its title: its name plus edit and delete buttons and a "+" menu that adds a field to
- * it or a section after it, then its fields.
+ * The card of a section, dragged by its title: its name plus a "+" that adds a field to it (a full-width button while it
+ * is empty) and its "more" menu, then its fields.
  */
-const SectionCard: React.FC<ISectionCardProps> = ({ section, style, onEdit, onDelete, onAddField, onAddSection, children }) => {
+const SectionCard: React.FC<ISectionCardProps> = ({ section, style, isEmpty, onAddField, menu, children }) => {
   const { t } = useTranslation();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id: section.tempId });
 
@@ -164,26 +193,20 @@ const SectionCard: React.FC<ISectionCardProps> = ({ section, style, onEdit, onDe
           </span>
         )}
         actions={(
-          <>
-            <button type="button" onClick={onEdit} className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300" title={t('itemTypes.editSection')}>
-              <Icon name="pencil" className="w-4 h-4" />
-            </button>
-            <button type="button" onClick={onDelete} className="p-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300" title={t('common.delete')}>
-              <Icon name="trash" className="w-4 h-4" />
-            </button>
+          <div className="flex items-center gap-2 font-normal">
             {/* Not bold like the card title it sits in, the same as the "+" menu of the other sections */}
-            <div className="font-normal">
-              <ContextMenu widthClass="w-max min-w-40" renderTrigger={(triggerProps) => (
-                <AddFieldButton title={t('itemTypes.addField')} onClick={triggerProps.onClick} isMenuOpen={triggerProps.isOpen} />
-              )}>
-                <MenuItem icon="plus" onClick={onAddField}>{t('itemTypes.addField')}</MenuItem>
-                <MenuItem icon="view-grid-add" onClick={onAddSection}>{t('itemTypes.addSection')}</MenuItem>
-              </ContextMenu>
-            </div>
-          </>
+            {!isEmpty && <AddFieldButton title={t('itemTypes.addField')} onClick={onAddField} />}
+            {menu}
+          </div>
         )}
       >
         {children}
+        {isEmpty && (
+          <button type="button" onClick={onAddField} className="w-full flex items-center justify-center gap-2 py-1.5 text-sm border border-dashed rounded-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 text-gray-500 dark:text-gray-400 border-gray-300 dark:border-gray-600 hover:text-primary-600 dark:hover:text-primary-400 hover:border-primary-500 hover:bg-gray-100 dark:hover:bg-gray-700">
+            <Icon name="plus" className="w-4 h-4" />
+            {t('itemTypes.addCustomField')}
+          </button>
+        )}
       </FormSection>
     </div>
   );
@@ -198,20 +221,13 @@ interface IDraggableCustomFieldsListProps {
   onFieldUpdate: (tempId: string, label: string, fieldType: FieldType) => void;
   onFieldDelete: (tempId: string) => void;
   onFieldAdd: (sectionId: string, label: string, fieldType: FieldType) => void;
-  /** The section the add field dialog is open for; the item form opens it right after adding the first section. */
-  addingTo: string | null;
-  onAddingToChange: (sectionId: string | null) => void;
   /** The section the rename dialog is open for; the item form opens it right after adding a further section. */
   renaming: string | null;
   onRenamingChange: (sectionId: string | null) => void;
-  onSectionAdd: (afterSectionId: string) => void;
 }
 
 /**
- * The custom fields editor, the same as the web app's: a card per section (every custom field is in one), whose "+" menu
- * adds a field to it or a section after it. Fields are dragged by their label row into any card; a section is dragged by its
- * title and moves with its fields, and deleting a section deletes its fields too. While dragging, the dragged block is
- * collapsed and a placeholder shows where it lands.
+ * The custom fields editor.
  */
 const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
   customFields,
@@ -222,14 +238,13 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
   onFieldUpdate,
   onFieldDelete,
   onFieldAdd,
-  addingTo,
-  onAddingToChange,
   renaming,
   onRenamingChange,
-  onSectionAdd,
 }) => {
   const { t } = useTranslation();
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
+  // The section the add field dialog is open for.
+  const [addingTo, setAddingTo] = useState<string | null>(null);
   const renamingSection = renaming ? customFields.find((f) => f.tempId === renaming) : undefined;
   const renamingValues = useMemo(() => renamingSection ? { label: renamingSection.label, fieldType: renamingSection.fieldType } : undefined, [renamingSection]);
   // The section waiting for the user to confirm deleting it with its fields.
@@ -265,6 +280,28 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
     } else {
       setDeletingSection({ section, fields });
     }
+  };
+
+  /**
+   * Add a copy of a section and its fields right after it, with the rename dialog open on its name. The copies get new
+   * ids, so they start without values.
+   */
+  const duplicateSection = (section: CustomFieldDefinition): void => {
+    const copyId = crypto.randomUUID();
+    const name = nextSectionName(section.label, customFields.filter(isSectionDefinition).map((f) => f.label));
+    onFieldsReorder(insertSectionCopy(customFields, customFields.indexOf(section), (field) => (field === section
+      ? { ...field, tempId: copyId, label: name }
+      : { ...field, tempId: crypto.randomUUID() }), isSectionDefinition));
+    onRenamingChange(copyId);
+  };
+
+  /**
+   * The menu of the field or section at `index`, with the moves it can make; `onDuplicate` is for a section.
+   */
+  const renderMenu = (index: number, onEdit: () => void, onRemove: () => void, onDuplicate?: () => void): React.ReactNode => {
+    const up = stepCustomField(customFields, index, -1, isSectionDefinition);
+    const down = stepCustomField(customFields, index, 1, isSectionDefinition);
+    return <CustomFieldMenu compact={!isSectionDefinition(customFields[index])} onEdit={onEdit} onDuplicate={onDuplicate} onDelete={onRemove} onMoveUp={up && ((): void => onFieldsReorder(up))} onMoveDown={down && ((): void => onFieldsReorder(down))} />;
   };
 
   /**
@@ -365,8 +402,7 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
         error={fieldErrorMessage(fieldErrors, field.tempId, fieldValues[field.tempId])}
         style={fieldDrag && drag.blockIds.has(field.tempId) ? DRAGGED_STYLE : undefined}
         onValueChange={(value) => onFieldValueChange(field.tempId, value)}
-        onEdit={() => setEditingFieldId(field.tempId)}
-        onDelete={() => onFieldDelete(field.tempId)}
+        menu={renderMenu(customFields.indexOf(field), () => setEditingFieldId(field.tempId), () => onFieldDelete(field.tempId))}
       />
     </React.Fragment>
   );
@@ -401,10 +437,9 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
                 <SectionCard
                   section={section}
                   style={isDragged ? DRAGGED_STYLE : undefined}
-                  onEdit={() => onRenamingChange(section.tempId)}
-                  onDelete={() => deleteSection(section, group.Fields)}
-                  onAddField={() => onAddingToChange(section.tempId)}
-                  onAddSection={() => onSectionAdd(section.tempId)}
+                  isEmpty={group.Fields.length === 0}
+                  onAddField={() => setAddingTo(section.tempId)}
+                  menu={renderMenu(customFields.indexOf(section), () => onRenamingChange(section.tempId), () => deleteSection(section, group.Fields), () => duplicateSection(section))}
                 >
                   {renderFields(group.Fields, endSlot)}
                 </SectionCard>
@@ -414,7 +449,7 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
           {sectionDrag && dropIndex === others.length && placeholder}
         </div>
 
-        <DragOverlay dropAnimation={null}>
+        <DragOverlay dropAnimation={null} className="pointer-events-none">
           {drag && (
             <div className="inline-block rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-2 shadow-lg">
               <span className={drag.isSection ? 'text-lg font-semibold text-gray-900 dark:text-white' : 'text-sm font-medium text-gray-700 dark:text-gray-300'}>{drag.label}</span>
@@ -439,7 +474,7 @@ const DraggableCustomFieldsList: React.FC<IDraggableCustomFieldsListProps> = ({
 
       <CustomFieldModal
         isOpen={addingTo !== null}
-        onClose={() => onAddingToChange(null)}
+        onClose={() => setAddingTo(null)}
         onSubmit={(label, fieldType) => addingTo && onFieldAdd(addingTo, label, fieldType)}
       />
 

@@ -1,7 +1,7 @@
 import { groupCustomFieldsBySection } from '@aliasvault/models/vault';
 import { describe, expect, it } from 'vitest';
 
-import { wrapCustomFieldsInSection } from '../CustomFieldSections';
+import { insertSectionCopy, nextSectionName, wrapCustomFieldsInSection } from '../CustomFieldSections';
 
 import { customField, section, systemField } from './testFields';
 
@@ -32,5 +32,28 @@ describe('wrapCustomFieldsInSection', () => {
 
     expect(wrapCustomFieldsInSection(sectioned, NAME)).toBe(sectioned);
     expect(wrapCustomFieldsInSection(plain, NAME)).toBe(plain);
+  });
+});
+
+describe('insertSectionCopy', () => {
+  const isSection = (field: string): boolean => field.startsWith('#');
+
+  it('inserts a copy of the section and its fields right after its last field', () => {
+    const fields = ['#bank', 'iban', 'swift', '#passport', 'number'];
+
+    expect(insertSectionCopy(fields, 0, field => `${field}*`, isSection)).toEqual(['#bank', 'iban', 'swift', '#bank*', 'iban*', 'swift*', '#passport', 'number']);
+    expect(insertSectionCopy(fields, 3, field => `${field}*`, isSection)).toEqual([...fields, '#passport*', 'number*']);
+  });
+
+  it('copies an empty section on its own', () => {
+    expect(insertSectionCopy(['#a', '#b', 'x'], 0, field => `${field}*`, isSection)).toEqual(['#a', '#a*', '#b', 'x']);
+  });
+});
+
+describe('nextSectionName', () => {
+  it('numbers a taken name, and numbers a numbered name from its base instead of stacking suffixes', () => {
+    expect(nextSectionName('Bank', ['Passport'])).toBe('Bank');
+    expect(nextSectionName('Bank', ['Bank'])).toBe('Bank (1)');
+    expect(nextSectionName('Bank (1)', ['Bank', 'Bank (1)'])).toBe('Bank (2)');
   });
 });

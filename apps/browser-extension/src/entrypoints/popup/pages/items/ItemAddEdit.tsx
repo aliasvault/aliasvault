@@ -146,7 +146,6 @@ const ItemAddEdit: React.FC = () => {
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [typeSwitchStash, setTypeSwitchStash] = useState<Record<string, FormFieldValue>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
-  const [addingFieldTo, setAddingFieldTo] = useState<string | null>(null);
   const [renamingSection, setRenamingSection] = useState<string | null>(null);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [suggestedNames, setSuggestedNames] = useState<string[]>([]);
@@ -1004,33 +1003,18 @@ const ItemAddEdit: React.FC = () => {
   }, []);
 
   /**
-   * Add a custom field section named "Custom Fields", or "Custom Fields (1)" and so on when taken, right after the section
-   * `afterSectionId` (at the end without one). Returns its id.
-   */
-  const addSection = useCallback((afterSectionId?: string): string => {
-    const tempId = crypto.randomUUID();
-    setCustomFields(prev => {
-      const section: CustomFieldDefinition = { tempId, label: nextSectionName(t('common.customFields'), prev.filter(isSectionDefinition).map(f => f.label)), fieldType: FieldTypes.Section, isHidden: false, displayOrder: 0 };
-      const afterIndex = afterSectionId === undefined ? -1 : prev.findIndex(f => f.tempId === afterSectionId);
-      return afterIndex === -1 ? [...prev, section] : insertIntoSection(prev, afterIndex, section, isSectionDefinition);
-    });
-    return tempId;
-  }, [t]);
-
-  /**
-   * Add the custom fields (from the "+" menu, like notes and 2FA): a first section, with the add field dialog open so the
-   * user fills it right away and sees where the next field goes.
+   * Add a custom field section at the end (from the "+" menu) and scroll to it: the first is named "Custom Fields", a
+   * further one opens the rename dialog on its numbered default name.
    */
   const handleAddCustomFields = useCallback(() => {
-    setAddingFieldTo(addSection());
-  }, [addSection]);
-
-  /**
-   * Add a section right after another one (from that section's "+" menu), with the rename dialog open on its default name.
-   */
-  const handleAddSectionAfter = useCallback((afterSectionId: string) => {
-    setRenamingSection(addSection(afterSectionId));
-  }, [addSection]);
+    const tempId = crypto.randomUUID();
+    setCustomFields(prev => [...prev, { tempId, label: nextSectionName(t('common.customFields'), prev.filter(isSectionDefinition).map(f => f.label)), fieldType: FieldTypes.Section, isHidden: false, displayOrder: 0 }]);
+    if (customFields.length > 0) {
+      setRenamingSection(tempId);
+    }
+    // Scroll to new section.
+    requestAnimationFrame(() => document.querySelector(`[data-section-id="${tempId}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, [t, customFields.length]);
 
   /**
    * Delete custom field handler; the editor deletes a section's fields along with it.
@@ -1209,11 +1193,11 @@ const ItemAddEdit: React.FC = () => {
     });
     sections.push({
       key: 'customFields',
-      isVisible: customFields.length > 0,
+      isVisible: false,
       onAdd: handleAddCustomFields
     });
     return sections;
-  }, [supportsTotp, show2FA, showAttachments, handleAdd2FA, handleAddAttachments, customFields.length, handleAddCustomFields]);
+  }, [supportsTotp, show2FA, showAttachments, handleAdd2FA, handleAddAttachments, handleAddCustomFields]);
 
   /**
    * Handle removing an optional system field (e.g., email for Login type).
@@ -1638,10 +1622,7 @@ const ItemAddEdit: React.FC = () => {
         onFieldUpdate={handleUpdateCustomField}
         onFieldDelete={handleDeleteCustomField}
         onFieldAdd={handleAddCustomField}
-        addingTo={addingFieldTo}
-        onAddingToChange={setAddingFieldTo}
         renaming={renamingSection}
-        onSectionAdd={handleAddSectionAfter}
         onRenamingChange={setRenamingSection}
       />
 

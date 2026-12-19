@@ -119,18 +119,19 @@ type MenuItemProps = {
   danger?: boolean;
   /** An entry outside any group, with a bit more padding to stand apart from the headed groups. */
   standalone?: boolean;
+  disabled?: boolean;
   id?: string;
 };
 
 /**
  * A menu entry that closes the menu and runs its action.
  */
-export const MenuItem: React.FC<MenuItemProps> = ({ children, onClick, icon, danger = false, standalone = false, id }) => {
+export const MenuItem: React.FC<MenuItemProps> = ({ children, onClick, icon, danger = false, standalone = false, disabled = false, id }) => {
   const close = useContext(MenuCloseContext);
   return (
-    <button type="button" role="menuitem" id={id} onClick={() => {
+    <button type="button" role="menuitem" id={id} disabled={disabled} onClick={() => {
       close(); onClick();
-    }} className={`${itemClass} ${standalone ? 'py-2.5' : 'py-2'} ${danger ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'}`}>
+    }} className={`${itemClass} ${standalone ? 'py-2.5' : 'py-2'} ${danger ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'} disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent dark:disabled:hover:bg-transparent`}>
       {icon && <Icon name={icon} className="w-4 h-4" />}
       {children}
     </button>

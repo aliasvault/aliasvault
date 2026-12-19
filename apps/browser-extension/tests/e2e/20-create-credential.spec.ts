@@ -83,7 +83,7 @@ test.describe.serial('20. Create Credential', () => {
     });
   });
 
-  test('20.5 should group custom fields under sections', async () => {
+  test('20.5 should group custom fields under sections and duplicate a section', async () => {
     const { popup } = client;
     const bankSectionDetails = popup.getByRole('heading', { name: 'Bank details', exact: true }).locator('..');
 
@@ -106,27 +106,34 @@ test.describe.serial('20. Create Credential', () => {
     };
 
     /**
-     * Add a field to a section with "Add Field" in the "+" menu in its title.
+     * Add a section at the end with "Custom Fields" in the "+" menu of the form.
+     */
+    const addSection = async (): Promise<void> => {
+      await popup.locator('#add-field-menu').click();
+      await popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Custom Fields', exact: true }).click();
+    };
+
+    /**
+     * Add a field to a section: with the "Add Custom Field" button of an empty section, else with the "+" in its title.
      */
     const addField = async (section: string, name: string): Promise<void> => {
-      await sectionCard(section).getByTitle('Add Field').click();
-      await popup.getByRole('menuitem', { name: 'Add Field', exact: true }).click();
+      await sectionCard(section).getByRole('button', { name: /^Add (Custom )?Field$/ }).click();
       await nameField(name);
     };
 
     /**
-     * Add a section after another with "Add Section" in its "+" menu; the rename dialog opens on its default name, selected.
+     * Pick an entry in the "more" menu in the title of a section.
      */
-    const addSectionAfter = async (section: string): Promise<void> => {
-      await sectionCard(section).getByTitle('Add Field').click();
-      await popup.getByRole('menuitem', { name: 'Add Section', exact: true }).click();
+    const sectionMenu = async (section: string, entry: string): Promise<void> => {
+      await sectionCard(section).locator('h2').getByTitle('More options').click();
+      await popup.getByRole('menuitem', { name: entry, exact: true }).click();
     };
 
     /**
-     * Rename a section with the pencil in its title.
+     * Rename a section with "Edit" in its "more" menu.
      */
     const renameSection = async (from: string, to: string): Promise<void> => {
-      await sectionCard(from).getByTitle('Edit Section').click();
+      await sectionMenu(from, 'Edit');
       await popup.keyboard.press('ControlOrMeta+a');
       await popup.keyboard.type(to);
       await popup.keyboard.press('Enter');
@@ -149,20 +156,16 @@ test.describe.serial('20. Create Credential', () => {
     await client.goToVault().then((c) => c.clickCredential(testCredentialName)).then((c) => c.openEditForm());
 
     await test.step('add a first section, fill it and add a second one', async () => {
-      // "Custom Fields" in the "+" menu of the form adds a first section, and opens the dialog for its first field.
-      await popup.locator('#add-field-menu').click();
-      await popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Custom Fields', exact: true }).click();
-      await nameField('Account number');
+      // "Custom Fields" in the "+" menu of the form adds a first section, empty: its "+" is a full-width button in the card.
+      await addSection();
+      await expect(sectionCard('Custom Fields').getByTitle('Add Field')).toHaveCount(0);
+      await addField('Custom Fields', 'Account number');
       await expect(sectionCard('Custom Fields').getByLabel('Account number')).toBeVisible();
+      await expect(sectionCard('Custom Fields').getByRole('button', { name: 'Add Custom Field', exact: true })).toHaveCount(0);
       await popup.getByLabel('Account number').fill('12345');
 
-      // From then on the form's "+" menu no longer offers custom fields, like attachments; picking Attachments closes the menu.
-      await popup.locator('#add-field-menu').click();
-      await expect(popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Custom Fields', exact: true })).toHaveCount(0);
-      await popup.locator('#add-field-menu ~ div').getByRole('button', { name: 'Attachments', exact: true }).click();
-
-      // A further section comes from the "+" menu of a section, opens the rename dialog on its numbered default name, and stays empty.
-      await addSectionAfter('Custom Fields');
+      // A further section comes from the same menu, and opens the rename dialog on its numbered default name, selected.
+      await addSection();
       await popup.keyboard.type('Bank details');
       await popup.keyboard.press('Enter');
       await expect(sectionTitle('Bank details')).toBeVisible();
@@ -196,13 +199,13 @@ test.describe.serial('20. Create Credential', () => {
       await client.openEditForm();
       await expect(sectionTitle('Bank details')).toBeVisible();
       await expect(sectionTitle('Custom Fields')).toBeVisible();
-      await sectionCard('Custom Fields').getByTitle('Delete', { exact: true }).click();
+      await sectionMenu('Custom Fields', 'Delete');
       await expect(sectionTitle('Custom Fields')).toHaveCount(0);
     });
 
     await test.step('a section dragged above another one takes its fields along', async () => {
       // "Custom Fields" is free again, since its section was deleted; cancelling the rename dialog keeps that name.
-      await addSectionAfter('Bank details');
+      await addSection();
       const renameDialog = popup.locator('div').filter({ hasText: 'Edit Section' }).filter({ has: popup.getByRole('button', { name: 'Cancel' }) }).last();
       await renameDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
       await renameSection('Custom Fields', 'Other');
@@ -226,7 +229,7 @@ test.describe.serial('20. Create Credential', () => {
 
     await test.step('deleting a section with fields asks first, then deletes its fields too', async () => {
       await client.openEditForm();
-      await sectionCard('Bank details').getByTitle('Delete', { exact: true }).click();
+      await sectionMenu('Bank details', 'Delete');
       // The confirm dialog: the innermost element that holds both its title and its buttons.
       const dialog = popup.locator('div').filter({ hasText: 'Delete section "Bank details"?' }).filter({ has: popup.getByRole('button', { name: 'Cancel' }) }).last();
       await expect(dialog).toContainText('All fields in this section will also be deleted.');
@@ -238,6 +241,36 @@ test.describe.serial('20. Create Credential', () => {
       await popup.locator(ButtonSelectors.SAVE).click();
       await expect(popup.getByRole('heading', { name: 'Other', exact: true })).toBeVisible();
       await expect(popup.getByText('IBAN', { exact: true })).toHaveCount(0);
+    });
+
+    await test.step('duplicating a section adds its fields without their values right after it', async () => {
+      await client.openEditForm();
+      await sectionMenu('Other', 'Duplicate');
+      // The rename dialog opens on the copy's numbered name, selected.
+      await expect(popup.locator('input:focus')).toHaveValue('Other (1)');
+      await popup.keyboard.type('SIM 2');
+      await popup.keyboard.press('Enter');
+      await expect(sectionTitle('SIM 2')).toBeVisible();
+      await expect(sectionCard('SIM 2').getByLabel('PIN')).toHaveValue('');
+      await expect(sectionCard('SIM 2').getByLabel('PUK')).toBeVisible();
+      await expect(sectionCard('Other').getByLabel('PIN')).toHaveValue('0000');
+      expect((await sectionTitle('Other').boundingBox())!.y).toBeLessThan((await sectionTitle('SIM 2').boundingBox())!.y);
+      // A field is deleted from its own "more" menu.
+      await sectionCard('SIM 2').locator('[data-drag-block]').filter({ hasText: 'PUK' }).getByTitle('More options').click();
+      await popup.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+      await expect(sectionCard('SIM 2').getByLabel('PUK')).toHaveCount(0);
+      await expect(sectionCard('Other').getByLabel('PUK')).toBeVisible();
+      await sectionCard('SIM 2').getByLabel('PIN').fill('1111');
+      await popup.locator(ButtonSelectors.SAVE).click();
+      await expect(popup.getByRole('heading', { name: 'SIM 2', exact: true }).locator('..')).toContainText('PIN');
+    });
+
+    await test.step('the "more" menu moves a field a step, into the section above at its edge', async () => {
+      await client.openEditForm();
+      await sectionCard('SIM 2').locator('[data-drag-block]').filter({ hasText: 'PIN' }).getByTitle('More options').click();
+      await popup.getByRole('menuitem', { name: 'Move Up', exact: true }).click();
+      await expect(sectionCard('Other').getByLabel('PIN')).toHaveCount(2);
+      await expect(sectionCard('SIM 2').getByRole('button', { name: 'Add Custom Field', exact: true })).toBeVisible();
     });
   });
 });
