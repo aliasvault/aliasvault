@@ -155,6 +155,7 @@ const ItemAddEdit: React.FC = () => {
   const [suggestedNames, setSuggestedNames] = useState<string[]>([]);
   const detectedNameRef = useRef('');
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
   const aliasGeneratedRef = useRef(false);
@@ -1480,8 +1481,10 @@ const ItemAddEdit: React.FC = () => {
         showDropdown={showTypeDropdown}
         onDropdownToggle={setShowTypeDropdown}
         onTypeChange={handleTypeChange}
+        actionsMenuOpen={showAdvancedOptions}
+        onActionsMenuClose={() => setShowAdvancedOptions(false)}
         actions={hasAdvancedOptions(item) ? (
-          <ItemAdvancedOptions isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem({ ...item, IsHiddenFromAutofill: hidden })} />
+          <ItemAdvancedOptions isOpen={showAdvancedOptions} onOpenChange={setShowAdvancedOptions} isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem({ ...item, IsHiddenFromAutofill: hidden })} />
         ) : undefined}
       />
 

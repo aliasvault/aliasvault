@@ -122,6 +122,7 @@ const ItemAddEditForm: React.FC = () => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [passkeyMarkedForDeletion, setPasskeyMarkedForDeletion] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
+  const [showAdvancedOptions, setShowAdvancedOptions] = useState(false);
   const [show2FA, setShow2FA] = useState(false);
   const [isAddingSection, setIsAddingSection] = useState(false);
   const [showAttachments, setShowAttachments] = useState(false);
@@ -752,8 +753,8 @@ const ItemAddEditForm: React.FC = () => {
         titleSuffix={!loading && (
           <ItemTypeSelector selectedType={edit.ItemType} onSelectedTypeChange={(type) => {
             void handleItemTypeChange(edit, type).then(setEdit);
-          }} showDropdown={showTypeDropdown} onShowDropdownChange={setShowTypeDropdown} actions={hasAdvancedOptions(edit) ? (
-            <ItemAdvancedOptions isHiddenFromAutofill={edit.IsHiddenFromAutofill} onHiddenFromAutofillChange={hidden => update(current => ({ ...current, IsHiddenFromAutofill: hidden }))} />
+          }} showDropdown={showTypeDropdown} onShowDropdownChange={setShowTypeDropdown} actionsMenuOpen={showAdvancedOptions} onActionsMenuClose={() => setShowAdvancedOptions(false)} actions={hasAdvancedOptions(edit) ? (
+            <ItemAdvancedOptions isOpen={showAdvancedOptions} onOpenChange={setShowAdvancedOptions} isHiddenFromAutofill={edit.IsHiddenFromAutofill} onHiddenFromAutofillChange={hidden => update(current => ({ ...current, IsHiddenFromAutofill: hidden }))} />
           ) : undefined} />
         )}
         customActions={(

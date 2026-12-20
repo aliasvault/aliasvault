@@ -13,6 +13,8 @@ type ItemTypeSelectorProps = {
   showDropdown: boolean;
   onShowDropdownChange: (show: boolean) => void;
   actions?: React.ReactNode;
+  actionsMenuOpen?: boolean;
+  onActionsMenuClose?: () => void;
 };
 
 type ItemTypePillProps = {
@@ -60,9 +62,10 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
 /**
  * Dropdown to pick the item type.
  */
-const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSelectedTypeChange, showDropdown, onShowDropdownChange, actions }) => {
+const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSelectedTypeChange, showDropdown, onShowDropdownChange, actions, actionsMenuOpen = false, onActionsMenuClose }) => {
   const { t } = useTranslation();
   const close = useCallback(() => onShowDropdownChange(false), [onShowDropdownChange]);
+  const anyMenuOpen = showDropdown || actionsMenuOpen;
 
   useEffect(() => {
     if (!showDropdown) {
@@ -82,9 +85,15 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
 
   return (
     <div className="relative inline-block">
-      {showDropdown && <MenuBackdrop onClose={close} />}
-      <div className={`relative inline-flex rounded-lg ${showDropdown ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
-        <ItemTypePill itemType={selectedType} onClick={() => onShowDropdownChange(!showDropdown)} isOpen={showDropdown} actions={actions} />
+      {anyMenuOpen && <MenuBackdrop onClose={() => {
+        close();
+        onActionsMenuClose?.();
+      }} />}
+      <div className={`relative inline-flex rounded-lg ${anyMenuOpen ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
+        <ItemTypePill itemType={selectedType} onClick={() => {
+          onActionsMenuClose?.();
+          onShowDropdownChange(!showDropdown);
+        }} isOpen={showDropdown} actions={actions} />
       </div>
 
       {showDropdown && (

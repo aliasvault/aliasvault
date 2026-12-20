@@ -129,6 +129,7 @@ test.describe.serial('63. Autofill Popup', () => {
     await client.goToVault().then((c) => c.clickCredential(CREDENTIAL_NAME)).then((c) => c.openEditForm());
     await client.popup.locator('#item-advanced-options').click();
     await client.popup.locator('#item-show-in-autofill').click();
+    await client.popup.keyboard.press('Escape');
     await client.saveCredential();
     await expect(client.popup.locator('#item-autofill-hidden')).toBeVisible();
     await client.waitForServerSync();

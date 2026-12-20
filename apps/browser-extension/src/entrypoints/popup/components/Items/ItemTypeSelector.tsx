@@ -14,6 +14,9 @@ type ItemTypeSelectorProps = {
   onTypeChange: (type: ItemType) => void;
   /** Controls at the right end of the bar, behind a divider. */
   actions?: React.ReactNode;
+  /** Whether a popover opened from the actions is showing, which lifts the bar above the backdrop like the type menu. */
+  actionsMenuOpen?: boolean;
+  onActionsMenuClose?: () => void;
 };
 
 /**
@@ -24,21 +27,30 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
   showDropdown,
   onDropdownToggle,
   onTypeChange,
-  actions
+  actions,
+  actionsMenuOpen = false,
+  onActionsMenuClose
 }) => {
   const { t } = useTranslation();
 
   const selectedTypeInfo = getItemTypeInfo(selectedType);
+  const anyMenuOpen = showDropdown || actionsMenuOpen;
 
   return (
     <div className="relative">
-      {showDropdown && <MenuBackdrop onClose={() => onDropdownToggle(false)} />}
-      <div className={`relative rounded-lg ${showDropdown ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
+      {anyMenuOpen && <MenuBackdrop onClose={() => {
+        onDropdownToggle(false);
+        onActionsMenuClose?.();
+      }} />}
+      <div className={`relative rounded-lg ${anyMenuOpen ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
         <div className="flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
           <button
             type="button"
             id="item-type-selector"
-            onClick={() => onDropdownToggle(!showDropdown)}
+            onClick={() => {
+              onActionsMenuClose?.();
+              onDropdownToggle(!showDropdown);
+            }}
             aria-expanded={showDropdown}
             className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-primary-100 dark:bg-primary-900/40' : 'hover:bg-primary-100 dark:hover:bg-primary-900/40'}`}
           >

@@ -1,6 +1,6 @@
 import { itemTypeSupportsAutofill } from '@aliasvault/client/items/ItemTypeRegistry';
 import { type Item } from '@aliasvault/models/vault';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/components/shared/Icon';
@@ -14,17 +14,17 @@ export function hasAdvancedOptions(item: Pick<Item, 'ItemType'>): boolean {
 }
 
 type ItemAdvancedOptionsProps = {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
   isHiddenFromAutofill: boolean;
   onHiddenFromAutofillChange: (hidden: boolean) => void;
 };
 
 /**
- * Gear at the end of the item type pill that opens the item's less used options in a small popover.
+ * Gear at the end of the item type pill that opens the item's less used options in a small popover; the pill draws the backdrop.
  */
-const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHiddenFromAutofill, onHiddenFromAutofillChange }) => {
+const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isOpen, onOpenChange, isHiddenFromAutofill, onHiddenFromAutofillChange }) => {
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -35,31 +35,19 @@ const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHiddenFromA
      */
     const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-    /**
-     * Close the popover on a press outside it; the press still reaches its target, so Save works with the popover open.
-     */
-    const handlePointerDown = (e: PointerEvent): void => {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        setIsOpen(false);
+        onOpenChange(false);
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('pointerdown', handlePointerDown);
-    return (): void => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('pointerdown', handlePointerDown);
-    };
-  }, [isOpen]);
+    return (): void => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onOpenChange]);
 
   return (
-    <div ref={containerRef} className="relative flex">
+    <div className="relative flex">
       <button
         id="item-advanced-options"
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => onOpenChange(!isOpen)}
         title={t('settings.advancedOptions')}
         aria-label={t('settings.advancedOptions')}
         aria-expanded={isOpen}
