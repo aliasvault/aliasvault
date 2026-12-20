@@ -17,7 +17,7 @@ import { UiIcon } from '@/components/ui/UiIcon';
 const isIos = Platform.OS === 'ios';
 
 /** Left edge of the row text, where the separators start. */
-const TEXT_INSET = 16 + 32 + 16;
+const TEXT_INSET = 16 + 24 + 12;
 
 /** What the add screen gets along with the picked type. */
 export type AddItemParams = { itemUrl?: string; itemName?: string; folderId?: string; folderManifestId?: string };
@@ -45,6 +45,9 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
   }, [addParams, router]);
 
   const styles = StyleSheet.create({
+    chevron: {
+      alignSelf: 'center',
+    },
     description: {
       color: colors.textMuted,
       fontSize: 13,
@@ -59,10 +62,14 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
     groups: {
       gap: isIos ? 20 : 16,
     },
+    /** Centers the glyph on the title's lowercase letters rather than its line box, which reads as too high. */
+    icon: {
+      marginTop: 2,
+    },
     row: {
-      alignItems: 'center',
+      alignItems: 'flex-start',
       flexDirection: 'row',
-      gap: 16,
+      gap: 12,
       minHeight: 64,
       paddingHorizontal: 16,
       paddingVertical: 10,
@@ -80,8 +87,7 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
     },
     title: {
       color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
+      fontSize: isIos ? 17 : 16,
     },
   });
 
@@ -94,12 +100,12 @@ export function ItemTypePickerSheet({ isOpen, onClose, addParams }: ItemTypePick
         <React.Fragment key={option.type}>
           {index > 0 && <View style={styles.separator} />}
           <Pressable style={({ pressed }) => [styles.row, isIos && pressed && styles.rowPressed]} android_ripple={{ color: colors.accentBorder }} onPress={() => selectType(option.type)} accessibilityRole="button" testID={`select-item-type-${option.type}`}>
-            <UiIcon name={option.icon} size={32} strokeWidth={1.5} color={option.color} />
+            <UiIcon name={option.icon} size={24} color={option.color} style={styles.icon} />
             <View style={styles.text}>
               <ThemedText style={styles.title}>{t(option.titleKey)}</ThemedText>
               <ThemedText style={styles.description}>{t(option.descriptionKey)}</ThemedText>
             </View>
-            {isIos && <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />}
+            {isIos && <Ionicons name="chevron-forward" size={20} color={colors.textMuted} style={styles.chevron} />}
           </Pressable>
         </React.Fragment>
       ))}

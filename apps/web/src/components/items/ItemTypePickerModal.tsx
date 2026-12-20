@@ -23,10 +23,10 @@ const ItemTypePickerModal: React.FC<ItemTypePickerModalProps> = ({ onSelect, onC
    */
   const renderType = ({ type, icon, color, titleKey, descriptionKey }: ItemTypeInfo): React.ReactNode => (
     <li key={type}>
-      <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="w-full flex items-center gap-4 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors">
-        <Icon name={icon} className="w-8 h-8 shrink-0" strokeWidth={1.5} style={{ color }} />
+      <button type="button" id={`select-item-type-${type}`} onClick={() => onSelect(type)} className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 transition-colors">
+        <Icon name={icon} className="w-6 h-6 mt-0.5 shrink-0" style={{ color }} />
         <span className="flex-1 min-w-0">
-          <span className="block text-base font-medium text-gray-900 dark:text-white">{t(titleKey)}</span>
+          <span className="block text-base text-gray-900 dark:text-white">{t(titleKey)}</span>
           <span className="block text-sm text-gray-500 dark:text-gray-400">{t(descriptionKey)}</span>
         </span>
       </button>
