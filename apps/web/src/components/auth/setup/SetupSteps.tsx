@@ -121,7 +121,7 @@ export const UsernameStep: React.FC<{ defaultUsername: string; inviteCode?: stri
           <div className="flex-shrink-0">
             <img className="h-10 w-10" src="/img/logo.svg" alt={t('auth.setup.usernameStep.assistantAvatarAlt')} />
           </div>
-          <div className="ml-3 bg-primary-500/10 rounded-lg p-3">
+          <div className="ml-3 bg-primary-500/10 dark:border dark:border-primary-500/40 rounded-lg p-3">
             <p className="text-sm text-gray-900 dark:text-white">{t('auth.setup.usernameStep.welcomeMessage')}</p>
             <p className="text-sm text-gray-900 dark:text-white mt-3">{t('auth.setup.usernameStep.enterUsernameInstructions')}</p>
             <p className="text-sm text-gray-900 dark:text-white mt-3 font-semibold">{t('auth.setup.usernameStep.rememberUsernameNote')}</p>
@@ -219,7 +219,7 @@ export const PasswordStep: React.FC<{ termsUrl: string; agreedToTerms: boolean; 
           <div className="flex-shrink-0">
             <img className="h-10 w-10" src="/img/logo.svg" alt={t('auth.setup.usernameStep.assistantAvatarAlt')} />
           </div>
-          <div className="ml-3 bg-primary-500/10 rounded-lg p-3">
+          <div className="ml-3 bg-primary-500/10 dark:border dark:border-primary-500/40 rounded-lg p-3">
             <p className="text-sm text-gray-900 dark:text-white">{t('auth.setup.passwordStep.welcomeMessage')}</p>
           </div>
         </div>
