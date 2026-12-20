@@ -6,7 +6,7 @@ import { SrpLoginService } from '@aliasvault/client/auth/SrpLoginService';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { StyleSheet, View, Text, TextInput, ActivityIndicator, Animated, ScrollView, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -142,10 +142,10 @@ export default function LoginScreen() : React.ReactNode {
     loadSavedUsername();
   }, [loadApiUrl, logoScale, logoOpacity, titleTranslateY, titleOpacity, formOpacity, formTranslateY]);
 
-  // Update URL when returning from settings
-  useFocusEffect(() => {
+  // Update URL when returning from settings.
+  useFocusEffect(useCallback(() => {
     loadApiUrl();
-  });
+  }, [loadApiUrl]));
 
   const authContext = useApp();
   const dbContext = useDb();
@@ -353,11 +353,13 @@ export default function LoginScreen() : React.ReactNode {
       },
     });
 
-    if (!syncSuccess || upgradeRequired) {
-      /*
-       * Sync failed or upgrade required - don't continue with login
-       * Critical errors already showed alert via app.logout()
-       */
+    // The upgrade screen replaces this one, which keeps its loading state until then.
+    if (upgradeRequired) {
+      return;
+    }
+
+    // Sync failed: critical errors already showed an alert via app.logout().
+    if (!syncSuccess) {
       setIsLoading(false);
       return;
     }
@@ -367,20 +369,10 @@ export default function LoginScreen() : React.ReactNode {
      * Immediately mark the database as available without file system checks for faster bootstrap.
      */
     dbContext.setDatabaseAvailable();
-
     await authContext.login();
-
-    // Reset prefill flag so next logout will prefill again
     usernamePrefillAttemptedRef.current = false;
-
     authContext.setOfflineMode(false);
-    setTwoFactorRequired(false);
-    setTwoFactorCode('');
-    setLoginCredentials(null);
-    setInitiateLoginResponse(null);
-    setLoginStatus(null);
     router.replace('/(tabs)/items');
-    setIsLoading(false);
   };
 
   /**
