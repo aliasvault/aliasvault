@@ -629,6 +629,7 @@ test.describe('20. Items', () => {
     await test.step('save it with a custom field only', async () => {
       await page.locator('[data-add-field-menu]').last().click();
       await page.locator('#add-custom-fields').click();
+      await page.getByRole('button', { name: 'Add Custom Field', exact: true }).click();
       await page.locator('#custom-field-label-input').fill('Locker code');
       await page.getByRole('button', { name: 'Add', exact: true }).click();
       await page.getByLabel('Locker code').fill('1234');

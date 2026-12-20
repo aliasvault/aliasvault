@@ -36,6 +36,9 @@ describe('wrapCustomFieldsInSection', () => {
 });
 
 describe('insertSectionCopy', () => {
+  /**
+   * Whether a test field is a section (its name starts with "#").
+   */
   const isSection = (field: string): boolean => field.startsWith('#');
 
   it('inserts a copy of the section and its fields right after its last field', () => {

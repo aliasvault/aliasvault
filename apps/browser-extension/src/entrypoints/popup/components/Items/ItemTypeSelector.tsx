@@ -47,9 +47,9 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
             <span className="shrink-0 text-xs text-primary-900/75 dark:text-primary-400/80">{t('itemTypes.typeLabel')}</span>
             <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-700 group-hover:text-primary-900 dark:text-primary-400 dark:group-hover:text-primary-300 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
           </button>
-          {/* While the menu is open a press on the actions falls through to the backdrop and closes the menu */}
+          {/* While the menu is open a press on the actions closes the menu and still reaches the action */}
           {actions && (
-            <div className={`flex items-stretch border-l border-primary-200 dark:border-primary-800 ${showDropdown ? 'pointer-events-none' : ''}`}>
+            <div onClickCapture={showDropdown ? (): void => onDropdownToggle(false) : undefined} className="flex items-stretch border-l border-primary-200 dark:border-primary-800">
               {actions}
             </div>
           )}

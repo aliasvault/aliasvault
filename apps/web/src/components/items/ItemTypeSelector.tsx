@@ -51,8 +51,8 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
         <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
         <Icon name="chevron-down" className={`w-3.5 h-3.5 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
-      {/* While the menu is open a press on the actions falls through to the backdrop and closes the menu */}
-      {actions && <div className={`flex items-stretch border-l border-primary-200 dark:border-primary-800 ${isOpen ? 'pointer-events-none' : ''}`}>{actions}</div>}
+      {/* While the menu is open a press on the actions closes the menu and still reaches the action */}
+      {actions && <div onClickCapture={isOpen ? onClick : undefined} className="flex items-stretch border-l border-primary-200 dark:border-primary-800">{actions}</div>}
     </div>
   );
 };

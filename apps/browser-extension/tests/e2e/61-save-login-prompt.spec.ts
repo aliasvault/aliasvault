@@ -424,6 +424,7 @@ test.describe.serial('61. Save Login Prompt', () => {
     await client.popup.fill(FieldSelectors.LOGIN_URL, `https://${domain}`);
     await client.popup.locator(ButtonSelectors.ADD_FIELD_MENU).click();
     await client.popup.locator(`${ButtonSelectors.ADD_FIELD_MENU} ~ div`).getByRole('button', { name: 'Custom Fields', exact: true }).click();
+    await client.popup.getByRole('button', { name: 'Add Custom Field', exact: true }).click();
     await client.popup.keyboard.type('API key');
     await client.popup.getByRole('button', { name: 'Add', exact: true }).click();
     await client.popup.getByLabel('API key').fill('sk-test-0123456789');
