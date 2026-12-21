@@ -1,0 +1,7 @@
+- Nieuwe itemtypes voor identiteiten en wifi-netwerken
+- Wachtwoorden en passkeys importeren en exporteren met andere apps via Credential Exchange (Google Play)
+- Extra velden groeperen in secties
+- Items verbergen voor autofill, en autofill suggesties worden nu gesorteerd op laatst gebruikt
+- Steam Guard 2FA codes genereren
+- Betere ondersteuning voor grote lettergroottes en navigatie met 3 knoppen
+- UI verbeteringen

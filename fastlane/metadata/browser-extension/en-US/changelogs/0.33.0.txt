@@ -1,0 +1,7 @@
+- Add card and identity autofill
+- Add identity and Wi-Fi item types
+- Move items to a folder with drag-and-drop
+- Group custom fields into sections
+- Hide items from autofill, and autofill suggestions are now sorted by last use
+- Generate Steam Guard 2FA codes
+- Fix autofill popup appearing on fields that are not login fields
