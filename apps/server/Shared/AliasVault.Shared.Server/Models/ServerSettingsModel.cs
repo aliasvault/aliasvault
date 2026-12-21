@@ -29,6 +29,11 @@ public class ServerSettingsModel
     public int MobileLoginLogRetentionDays { get; set; } = 30;
 
     /// <summary>
+    /// Gets or sets the number of days user feedback is kept. Defaults to 365. Set to 0 to keep it indefinitely.
+    /// </summary>
+    public int UserFeedbackRetentionDays { get; set; } = 365;
+
+    /// <summary>
     /// Gets or sets the number of days a superseded unlock method is kept so an operator can revert a password change.
     /// Defaults to 7. Set to 0 to disable retention which means superseded unlock methods are immediately deleted.
     /// </summary>

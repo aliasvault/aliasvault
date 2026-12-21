@@ -614,6 +614,29 @@ public class TaskRunnerTests
     }
 
     /// <summary>
+    /// Tests that user feedback older than the configured retention is deleted.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task UserFeedbackCleanup()
+    {
+        // Arrange
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        dbContext.ServerSettings.Add(new ServerSetting { Key = "UserFeedbackRetentionDays", Value = "30" });
+        dbContext.UserFeedback.Add(new UserFeedback { Id = Guid.NewGuid(), Type = UserFeedback.AccountDeletionType, Comment = "old", CreatedAt = DateTime.UtcNow.Date.AddDays(-40) });
+        dbContext.UserFeedback.Add(new UserFeedback { Id = Guid.NewGuid(), Type = UserFeedback.AccountDeletionType, Comment = "recent", CreatedAt = DateTime.UtcNow.Date.AddDays(-10) });
+        await dbContext.SaveChangesAsync();
+
+        // Act
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        // Assert
+        var remaining = await dbContext.UserFeedback.Select(x => x.Comment).ToListAsync();
+        Assert.That(remaining, Is.EqualTo(new[] { "recent" }), "Only feedback within the 30 day retention should remain");
+    }
+
+    /// <summary>
     /// Tests the Mobile Login Sensitive Data Cleanup task (runs during nightly maintenance).
     /// Sensitive data is automatically cleared after 10 minutes (hardcoded).
     /// </summary>

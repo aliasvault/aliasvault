@@ -198,6 +198,11 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
     public DbSet<CapabilityRule> CapabilityRules { get; set; }
 
     /// <summary>
+    /// Gets or sets the UserFeedback DbSet.
+    /// </summary>
+    public DbSet<UserFeedback> UserFeedback { get; set; }
+
+    /// <summary>
     /// Gets or sets the UserUnlockMethods DbSet.
     /// </summary>
     public DbSet<UserUnlockMethod> UserUnlockMethods { get; set; }
