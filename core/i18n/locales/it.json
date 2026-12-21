@@ -349,7 +349,7 @@
     "showDetails": "Mostra dettagli",
     "showList": "Mostra elenco",
     "showPassword": "Mostra password",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Fase {current} di {total}",
     "success": "Successo",
     "suggestions": {
       "title": "Suggerimenti"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Eliminazione account...",
         "errorProcessingRequest": "Si è verificato un errore elaborando la richiesta.",
         "failedToDelete": "Eliminazione account fallita. Riprova.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "C'è qualcosa che potremmo migliorare? La tua risposta ci aiuta a migliorare AliasVault.",
+        "feedbackLabel": "Perché stai andando via? (opzionale)",
         "finalWarning": "Avviso finale: inserisci la password per cancellare definitivamente il tuo account.",
         "initiatingDeletion": "Inizio cancellazione account",
         "permanentActionWarning": "Attenzione: questa azione è irreversibile. Tutti i tuoi dati saranno cancellati definitivamente.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Digita <bold>{{username}}</bold> per confermare",
         "verifyingWithServer": "Verifica con il server",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Qualsiasi alias email che hai creato non potrà mai essere utilizzato di nuovo da nessuno, neanche da un tuo nuovo account",
         "warningRecovery": "Il tuo account non potrà essere recuperato dopo l'eliminazione",
         "warningVaults": "Tutte le cassaforti criptate, inclusi i dati delle tue credenziali, saranno cancellate definitivamente"
       },
