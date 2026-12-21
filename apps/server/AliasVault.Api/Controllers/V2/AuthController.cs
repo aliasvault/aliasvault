@@ -30,6 +30,7 @@ using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi;
 using AliasVault.Shared.Models.WebApi.V2.Auth;
 using AliasVault.Shared.Models.WebApi.V2.Vault;
+using AliasVault.Shared.Server.Capabilities;
 using AliasVault.Shared.Server.Services;
 using AliasVault.Shared.Server.Utilities;
 using Asp.Versioning;
@@ -54,10 +55,11 @@ using SecureRemotePassword;
 /// <param name="ipBlockListService">IpBlockListService instance.</param>
 /// <param name="registrationInviteService">RegistrationInviteService instance.</param>
 /// <param name="tokenService">TokenService instance.</param>
+/// <param name="capabilityService">CapabilityService instance.</param>
 [Route("v{version:apiVersion}/[controller]")]
 [ApiController]
 [ApiVersion("2")]
-public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, IMemoryCache cache, TimeProvider timeProvider, AuthLoggingService authLoggingService, Config config, ServerSettingsService settingsService, IpBlockListService ipBlockListService, RegistrationInviteService registrationInviteService, TokenService tokenService) : ControllerBase
+public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, IMemoryCache cache, TimeProvider timeProvider, AuthLoggingService authLoggingService, Config config, ServerSettingsService settingsService, IpBlockListService ipBlockListService, RegistrationInviteService registrationInviteService, TokenService tokenService, CapabilityService capabilityService) : ControllerBase
 {
     /// <summary>
     /// Login endpoint used to process login attempt using credentials.
@@ -1320,6 +1322,14 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
 
         // The 2FA tokens have no foreign key to the user, so they are deleted explicitly.
         context.UserTokens.RemoveRange(await context.UserTokens.Where(t => t.UserId == user.Id).ToListAsync());
+
+        // Optional feedback.
+        var feedbackReason = string.IsNullOrWhiteSpace(model.FeedbackReason) ? null : model.FeedbackReason.Trim();
+        var feedbackComment = string.IsNullOrWhiteSpace(model.FeedbackComment) ? null : model.FeedbackComment.Trim();
+        if ((feedbackReason is not null || feedbackComment is not null) && await capabilityService.IsEnabledAsync(user.Id, CapabilityKeys.AccountDeletionFeedback, ClientHeaderInfo.GetRawValue(Request)))
+        {
+            context.UserFeedback.Add(new UserFeedback { Id = Guid.NewGuid(), Type = UserFeedback.AccountDeletionType, Reason = feedbackReason, Comment = feedbackComment, CreatedAt = timeProvider.GetUtcNow().UtcDateTime.Date });
+        }
 
         // Delete the personal group and user.
         var personalGroup = await context.Groups.FirstAsync(g => g.Id == user.PersonalGroupId);

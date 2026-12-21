@@ -1,5 +1,6 @@
 import { unlockKeyForChallenge } from '@aliasvault/client/auth/DerivationSettings';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
+import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
 import { router } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useState } from 'react';
@@ -16,6 +17,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedTextInput } from '@/components/themed/ThemedTextInput';
 import { UsernameDisplay } from '@/components/ui/UsernameDisplay';
 import { useApp } from '@/context/AppContext';
+import { useCapabilities } from '@/context/CapabilityContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
@@ -33,9 +35,11 @@ export default function DeleteAccountScreen(): React.ReactNode {
   const { t } = useTranslation();
   const { showAlert, showConfirm } = useDialog();
   const headerHeight = useHeaderHeight();
+  const hasCapability = useCapabilities();
 
   const [confirmUsername, setConfirmUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
   const [step, setStep] = useState<'username' | 'password'>('username');
@@ -43,6 +47,15 @@ export default function DeleteAccountScreen(): React.ReactNode {
   const styles = StyleSheet.create({
     button: {
       marginTop: 16,
+    },
+    feedbackDescription: {
+      color: colors.textMuted,
+      fontSize: 12,
+      marginTop: 6,
+    },
+    feedbackInput: {
+      minHeight: 80,
+      textAlignVertical: 'top',
     },
     form: {
       backgroundColor: colors.accentBackground,
@@ -185,6 +198,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
         username: username,
         clientPublicEphemeral: clientProof.clientPublicEphemeral,
         clientSessionProof: clientProof.clientSessionProof,
+        feedbackComment: feedback.trim() || undefined,
       };
 
       setLoadingStatus(t('settings.securitySettings.deleteAccount.deletingAccount'));
@@ -254,6 +268,22 @@ export default function DeleteAccountScreen(): React.ReactNode {
                       autoCapitalize="none"
                     />
                   </View>
+                  {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
+                    <View style={styles.inputContainer}>
+                      <ThemedText style={styles.label}>{t('settings.securitySettings.deleteAccount.feedbackLabel')}</ThemedText>
+                      <ThemedTextInput
+                        value={feedback}
+                        onChangeText={setFeedback}
+                        multiline
+                        numberOfLines={3}
+                        maxLength={DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH}
+                        autoCapitalize="sentences"
+                        autoCorrect
+                        style={styles.feedbackInput}
+                      />
+                      <ThemedText style={styles.feedbackDescription}>{t('settings.securitySettings.deleteAccount.feedbackDescription')}</ThemedText>
+                    </View>
+                  )}
                   <ThemedButton
                     title={t('common.continue')}
                     onPress={handleUsernameSubmit}

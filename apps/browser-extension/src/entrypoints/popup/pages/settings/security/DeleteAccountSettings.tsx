@@ -1,6 +1,7 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
+import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +13,7 @@ import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Set
 import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useAuth } from '@/entrypoints/popup/context/AuthContext';
+import { useCapabilities } from '@/entrypoints/popup/context/CapabilityContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -31,10 +33,12 @@ const DeleteAccountSettings: React.FC = () => {
   const dbContext = useDb();
   const webApi = useWebApi();
   const { setIsInitialLoading, showLoading, hideLoading } = useLoading();
+  const hasCapability = useCapabilities();
 
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [error, setError] = useState<string | null>(null);
   const currentUsername = app.username ?? '';
 
@@ -73,7 +77,7 @@ const DeleteAccountSettings: React.FC = () => {
       const initiate = await webApi.post<DeleteAccountInitiateRequest, DeleteAccountInitiateResponse>('auth/delete-account/initiate', { username: currentUsername });
       const prepared = await SrpAuthService.prepareCredentials(password, initiate.salt, initiate.encryptionType, initiate.encryptionSettings);
       const proof = await SrpAuthService.deriveClientProof(initiate.salt, initiate.srpIdentity, prepared.passwordHashString, initiate.serverEphemeral);
-      await webApi.post<DeleteAccountRequest, unknown>('auth/delete-account/confirm', { username: currentUsername, clientPublicEphemeral: proof.clientPublicEphemeral, clientSessionProof: proof.clientSessionProof }, false);
+      await webApi.post<DeleteAccountRequest, unknown>('auth/delete-account/confirm', { username: currentUsername, clientPublicEphemeral: proof.clientPublicEphemeral, clientSessionProof: proof.clientSessionProof, feedbackComment: feedback.trim() || undefined }, false);
       await auth.clearAuthUserInitiated();
     } catch (err) {
       logFailure('Account deletion failed', err);
@@ -112,6 +116,12 @@ const DeleteAccountSettings: React.FC = () => {
             {!showPasswordConfirm ? (
               <form onSubmit={confirmUsername} className="space-y-3">
                 <FormInput id="delete-account-username" label={t('settings.securitySettings.deleteAccount.confirmUsernameLabel')} value={username} onChange={setUsername} autoComplete="off" />
+                {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
+                  <div>
+                    <FormInput id="delete-account-feedback" label={t('settings.securitySettings.deleteAccount.feedbackLabel')} value={feedback} onChange={setFeedback} multiline rows={3} maxLength={DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH} />
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('settings.securitySettings.deleteAccount.feedbackDescription')}</p>
+                  </div>
+                )}
                 <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.continueWithAccountDeletion')}</Button>
                 <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
               </form>

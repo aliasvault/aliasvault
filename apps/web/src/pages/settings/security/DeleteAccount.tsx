@@ -1,5 +1,6 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
+import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +12,7 @@ import Card from '@/components/shared/Card';
 import FormLabel from '@/components/shared/FormLabel';
 import InputTextField from '@/components/shared/InputTextField';
 import { useAuth } from '@/context/AuthContext';
+import { useCapabilities } from '@/context/CapabilityContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -29,12 +31,14 @@ const DeleteAccount: React.FC = () => {
   const webApi = useWebApi();
   const notifications = useNotifications();
   const { showLoading, hideLoading } = useLoading();
+  const hasCapability = useCapabilities();
   
   usePageTitle(t('settings.securitySettings.deleteAccount.deleteAccount'));
 
   const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [feedback, setFeedback] = useState('');
   const currentUsername = auth.username ?? '';
 
   /**
@@ -69,7 +73,7 @@ const DeleteAccount: React.FC = () => {
       const initiate = await webApi.post<DeleteAccountInitiateRequest, DeleteAccountInitiateResponse>('auth/delete-account/initiate', { username: currentUsername });
       const prepared = await SrpAuthService.prepareCredentials(password, initiate.salt, initiate.encryptionType, initiate.encryptionSettings);
       const proof = await SrpAuthService.deriveClientProof(initiate.salt, initiate.srpIdentity, prepared.passwordHashString, initiate.serverEphemeral);
-      await webApi.post<DeleteAccountRequest, unknown>('auth/delete-account/confirm', { username: currentUsername, clientPublicEphemeral: proof.clientPublicEphemeral, clientSessionProof: proof.clientSessionProof }, false);
+      await webApi.post<DeleteAccountRequest, unknown>('auth/delete-account/confirm', { username: currentUsername, clientPublicEphemeral: proof.clientPublicEphemeral, clientSessionProof: proof.clientSessionProof, feedbackComment: feedback.trim() || undefined }, false);
       navigate('/user/logout');
     } catch (error) {
       console.error('Account deletion failed:', error);
@@ -100,6 +104,13 @@ const DeleteAccount: React.FC = () => {
                 <FormLabel htmlFor="username">{t('settings.securitySettings.deleteAccount.confirmUsernameLabel')}</FormLabel>
                 <InputTextField id="username" type="text" value={username} onValueChange={setUsername} />
               </div>
+              {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
+                <div className="mb-4">
+                  <FormLabel htmlFor="feedback">{t('settings.securitySettings.deleteAccount.feedbackLabel')}</FormLabel>
+                  <textarea id="feedback" rows={3} maxLength={DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH} value={feedback} onChange={(e) => setFeedback(e.target.value)} className="bg-gray-50 border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500" />
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('settings.securitySettings.deleteAccount.feedbackDescription')}</p>
+                </div>
+              )}
               <div className="flex space-x-3">
                 <Button type="submit" color="danger">{t('settings.securitySettings.deleteAccount.continueWithAccountDeletion')}</Button>
                 <Button type="button" color="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
