@@ -349,7 +349,7 @@
     "showDetails": "Taispeáin sonraí",
     "showList": "Taispeáin liosta",
     "showPassword": "Taispeáin pasfhocal",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Céim {{current}} as {{total}}",
     "success": "Rath",
     "suggestions": {
       "title": "Moltaí"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Cuntas á scriosadh...",
         "errorProcessingRequest": "Tharla earráid agus an t-iarratas á phróiseáil.",
         "failedToDelete": "Theip ar an gcuntas a scriosadh. Déan iarracht arís.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "An bhfuil rud éigin ann a d’fhéadfaimis a fheabhsú? Cabhraíonn do fhreagra linn AliasVault a dhéanamh níos fearr.",
+        "feedbackLabel": "Cén fáth a bhfuil tú ag imeacht? (roghnach)",
         "finalWarning": "Rabhadh deiridh: Cuir isteach do phasfhocal chun do chuntas a scriosadh go buan.",
         "initiatingDeletion": "Scriosadh cuntais á thionscnamh",
         "permanentActionWarning": "Rabhadh: Tá an gníomh seo buan agus ní féidir é a chealú. Scriosfar do chuid sonraí go léir go buan.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Clóscríobh <bold>{{username}}</bold> le deimhniú",
         "verifyingWithServer": "Ag fíorú leis an bhfreastalaí",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Ní féidir le duine ar bith aon leasainmneacha ríomhphoist a chruthaigh tú a úsáid arís, lena n-áirítear cuntas nua de do chuid féin",
         "warningRecovery": "Ní féidir do chuntas a aisghabháil tar éis scriosadh",
         "warningVaults": "Scriosfar go buan na cruinneacháin chriptithe go léir ina bhfuil do chuid dintiúir go léir"
       },
