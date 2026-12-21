@@ -12,7 +12,7 @@ import * as RustCore from '@aliasvault/client/rust/RustCore';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ModalWrapper } from '@/components/common/ModalWrapper';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { PasswordGeneratorPanel } from '@/components/form/PasswordGeneratorPanel';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { useDb } from '@/context/DbContext';
@@ -53,7 +53,7 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
   const { t } = useTranslation();
   const inputRef = useRef<TextInputInstance>(null);
   const [internalShowPassword, setInternalShowPassword] = useState(false);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showSettingsSheet, setShowSettingsSheet] = useState(false);
   const [currentSettings, setCurrentSettings] = useState<PasswordSettings | null>(initialSettings || null);
   // Preview produced by the settings panel; used by the "Use" button.
   const previewPassword = useRef<string>('');
@@ -206,13 +206,13 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
     if (previewPassword.current) {
       onChangeText(previewPassword.current);
       setShowPasswordState(true);
-      setShowSettingsModal(false);
+      setShowSettingsSheet(false);
     }
   }, [onChangeText, setShowPasswordState]);
 
   const handleOpenSettings = useCallback(() => {
     if (currentSettings) {
-      setShowSettingsModal(true);
+      setShowSettingsSheet(true);
     }
   }, [currentSettings]);
 
@@ -226,9 +226,6 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
     clearButton: {
       paddingHorizontal: 8,
       paddingVertical: 10,
-    },
-    closeButton: {
-      padding: 8,
     },
     input: {
       color: colors.text,
@@ -257,18 +254,6 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
       flexDirection: 'row',
       justifyContent: 'space-between',
       marginBottom: 4,
-    },
-    modalHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 12,
-      marginTop: 10,
-    },
-    modalTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: '600',
     },
     removeButton: {
       padding: 4,
@@ -308,21 +293,6 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
     sliderValueContainer: {
       alignItems: 'center',
       flexDirection: 'row',
-    },
-    useButton: {
-      alignItems: 'center',
-      backgroundColor: colors.primary,
-      borderRadius: 6,
-      flexDirection: 'row',
-      justifyContent: 'center',
-      marginTop: 12,
-      padding: 12,
-    },
-    useButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-      marginLeft: 8,
     },
   }), [colors]);
 
@@ -440,41 +410,23 @@ const AdvancedPasswordFieldComponent = forwardRef<AdvancedPasswordFieldRef, Adva
         )}
       </View>
 
-      <ModalWrapper
-        isOpen={showSettingsModal}
-        onClose={() => setShowSettingsModal(false)}
-        showHeaderBorder={false}
-        showFooterBorder={false}
+      <TaskSheet
+        isOpen={showSettingsSheet}
+        onClose={() => setShowSettingsSheet(false)}
+        title={t('items.passwordSettings')}
+        primaryAction={{ label: t('common.use'), onPress: handleUsePassword }}
+        scrollable
+        testID="password-settings-sheet"
       >
-        <View style={styles.modalHeader}>
-          <ThemedText style={styles.modalTitle}>{t('items.passwordSettings')}</ThemedText>
-          <TouchableOpacity
-            style={styles.closeButton}
-            onPress={() => setShowSettingsModal(false)}
-            activeOpacity={0.7}
-          >
-            <MaterialIcons name="close" size={24} color={colors.textMuted} />
-          </TouchableOpacity>
-        </View>
-
         {currentSettings && (
           <PasswordGeneratorPanel
             initialSettings={currentSettings}
             onSettingsChange={setCurrentSettings}
             onPreviewChange={(password) => { previewPassword.current = password; }}
-            footer={
-              <TouchableOpacity
-                style={styles.useButton}
-                onPress={handleUsePassword}
-                activeOpacity={0.7}
-              >
-                <MaterialIcons name="keyboard-arrow-down" size={20} color={colors.text} />
-                <ThemedText style={styles.useButtonText}>{t('common.use')}</ThemedText>
-              </TouchableOpacity>
-            }
+            raisedColor={taskSheetRaisedColor(colors)}
           />
         )}
-      </ModalWrapper>
+      </TaskSheet>
     </View>
   );
 });

@@ -27,17 +27,20 @@ interface IPasswordGeneratorPanelProps {
   initialSettings: PasswordSettings;
   onSettingsChange: (settings: PasswordSettings) => void;
   onPreviewChange?: (password: string) => void;
-  footer?: React.ReactNode;
+  /** The color of the cards; defaults to the raised modal surface. */
+  raisedColor?: string;
 }
 
 /**
  * Shared password generator configuration panel (preview, type switcher, type options).
  */
-export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPreviewChange, footer }: IPasswordGeneratorPanelProps): React.ReactNode {
+export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPreviewChange, raisedColor }: IPasswordGeneratorPanelProps): React.ReactNode {
   const colors = useColors();
+  const cardColor = raisedColor ?? colors.modalSurfaceRaised;
   const { t, i18n } = useTranslation();
 
   const [settings, setSettings] = useState<PasswordSettings>(initialSettings);
+  const settingsRef = useRef<PasswordSettings>(initialSettings);
   const [previewPassword, setPreviewPassword] = useState<string>('');
   const [dicewareLanguages, setDicewareLanguages] = useState<string[]>([]);
   const [lengthSlider, setLengthSlider] = useState<number>(lengthToSlider(initialSettings.Length));
@@ -77,12 +80,11 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
    * the stable seed so only the changed option affects the output.
    */
   const applyChange = useCallback((changed: Partial<PasswordSettings>): void => {
-    setSettings((prev) => {
-      const next = { ...prev, ...changed };
-      void generatePreview(next, seedRef.current);
-      onSettingsChange(next);
-      return next;
-    });
+    const next = { ...settingsRef.current, ...changed };
+    settingsRef.current = next;
+    setSettings(next);
+    onSettingsChange(next);
+    void generatePreview(next, seedRef.current);
   }, [generatePreview, onSettingsChange]);
 
   /**
@@ -100,7 +102,7 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
 
   const styles = useMemo(() => StyleSheet.create({
     card: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: cardColor,
       borderRadius: 10,
       marginBottom: 16,
       paddingHorizontal: 16,
@@ -151,7 +153,7 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
     },
     previewContainer: {
       alignItems: 'center',
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: cardColor,
       borderColor: colors.accentBorder,
       borderRadius: 6,
       borderWidth: 1,
@@ -214,7 +216,7 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
       backgroundColor: colors.primary,
     },
     tabRow: {
-      backgroundColor: colors.modalSurfaceRaised,
+      backgroundColor: cardColor,
       borderRadius: 10,
       flexDirection: 'row',
       marginBottom: 16,
@@ -250,7 +252,7 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
       fontSize: 14,
       fontWeight: '500',
     },
-  }), [colors]);
+  }), [colors, cardColor]);
 
   /**
    * The options of a diceware setting, labelled in the UI language.
@@ -395,8 +397,6 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
           {renderMenuRow(t('items.passphraseLanguage'), languageOptions, currentLanguage, value => applyChange({ Language: value }), 'diceware-language')}
         </View>
       )}
-
-      {footer}
     </View>
   );
 }

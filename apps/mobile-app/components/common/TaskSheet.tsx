@@ -315,7 +315,7 @@ export function TaskSheetScreen(): React.ReactNode {
   const isFit = size === 'fit';
   const contentStyle = [styles.content, hasPageHeader && styles.contentBelowPageHeader];
   const body = content.scrollable ? (
-    <ScrollView style={isFit ? styles.fitScroll : styles.flex} contentContainerStyle={[contentStyle, styles.scrollContent]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" nestedScrollEnabled>
+    <ScrollView style={isFit ? styles.fitScroll : styles.flex} contentContainerStyle={[contentStyle, styles.scrollContent]} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets={!isFit} nestedScrollEnabled>
       {content.children}
     </ScrollView>
   ) : (
