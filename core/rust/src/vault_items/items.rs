@@ -12,7 +12,13 @@ use crate::vault_model::{id_key, system_field};
 /// Folder nesting cap (root is depth 0), the same as core/client `FolderUtils.MAX_FOLDER_DEPTH`.
 const MAX_FOLDER_DEPTH: usize = 4;
 
-/// Every active item: not deleted, not in the trash and not archived. This is what autofill reads.
+/*
+ * Autofill order: the items the user used last first, then personal before shared, then newest first. A shared item's stats rows
+ * hold every member's uses, so only the user's own devices count. The extension reads the same order through core/client
+ * `ItemQueries.GET_ALL_ACTIVE_FOR_AUTOFILL`.
+ */
+
+/// Every active item (not deleted, not in the trash and not archived) in autofill order. This is what autofill reads.
 const GET_ALL_ACTIVE: &str = "
     SELECT
       i.Id, i.ManifestId, i.Name, i.ItemType, i.FolderId,
@@ -24,7 +30,12 @@ const GET_ALL_ACTIVE: &str = "
     FROM Items i
     LEFT JOIN Logos l ON l.Id = i.LogoId AND l.ManifestId = i.ManifestId
     WHERE i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ArchivedAt IS NULL
-    ORDER BY i.CreatedAt DESC";
+    ORDER BY
+      (SELECT MAX(st.LastUsedAt) FROM ItemStats st
+        WHERE st.Id = i.Id AND st.ManifestId = i.ManifestId AND st.IsDeleted = 0
+          AND (st.DeviceId = ?1 OR st.DeviceId IN (SELECT own.DeviceId FROM ItemStats own WHERE own.ManifestId = ?2))) DESC,
+      i.ManifestId = ?2 DESC,
+      i.CreatedAt DESC";
 
 /// The live field values of every active item, in display order.
 const GET_ACTIVE_FIELD_VALUES: &str = "
@@ -53,14 +64,14 @@ pub(super) const INSERT_FIELD_VALUE: &str = "
         (SELECT COALESCE(MAX(ValueIndex), -1) + 1 FROM FieldValues WHERE ItemId = ?2 AND ManifestId = ?7 AND FieldKey = ?3 AND IsDeleted = 0),
         ?6, ?6, 0, ?7)";
 
-/// Every active item with its fields and folder path, newest first.
-pub fn get_all_active_items(conn: &Connection) -> VaultResult<Vec<VaultItem>> {
+/// Every active item with its fields and folder path, in autofill order for the user of this device and personal manifest; newest first without them.
+pub fn get_all_active_items(conn: &Connection, device_id: Option<&str>, personal_manifest_id: Option<&str>) -> VaultResult<Vec<VaultItem>> {
     let mut fields = active_fields(conn)?;
     let folder_paths = folder_paths(conn)?;
 
     let mut statement = conn.prepare_cached(GET_ALL_ACTIVE).map_err(sql_error)?;
     let rows = statement
-        .query_map([], |row| {
+        .query_map(params![device_id.map(id_key), personal_manifest_id.map(id_key)], |row| {
             let id: String = row.get("Id")?;
             let manifest_id: String = row.get("ManifestId")?;
             let folder_id: Option<String> = row.get("FolderId")?;

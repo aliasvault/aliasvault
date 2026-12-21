@@ -100,12 +100,22 @@ export class ItemRepository extends BaseRepository {
   }
 
   /**
-   * Fetch all active items with their dynamic fields and tags. Archived and trashed items are
-   * excluded; this is what both the main item list and autofill read.
+   * Fetch all active items with their dynamic fields and tags, newest first. Archived and trashed items are excluded.
    * @returns Array of Item objects (empty array if Items table doesn't exist yet)
    */
   public *getAll(): DbOp<Item[]> {
     const itemRows = yield* this.selectItemRows(ItemQueries.GET_ALL_ACTIVE);
+    return yield* this.hydrateItems(itemRows);
+  }
+
+  /**
+   * Fetch all active items in autofill order: the ones the user used last first, then personal before shared, then newest first.
+   * @param deviceId - The random id of this install
+   * @returns Array of Item objects
+   */
+  public *getAllForAutofill(deviceId: string): DbOp<Item[]> {
+    const personalManifestId = yield* this.personalManifestId();
+    const itemRows = yield* this.selectItemRows(ItemQueries.GET_ALL_ACTIVE_FOR_AUTOFILL, [deviceId, personalManifestId, personalManifestId]);
     return yield* this.hydrateItems(itemRows);
   }
 

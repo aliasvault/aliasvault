@@ -15,9 +15,10 @@ public class CredentialIdentityStore {
 
     private init() {}
 
-    /// Save credentials into the native iOS credential store.
+    /// Save credentials into the native iOS credential store. Each identity ranks by its credential's place in the list, so iOS
+    /// suggests the first of several credentials for the same website first.
     /// - Parameters:
-    ///   - credentials: The credentials to register
+    ///   - credentials: The credentials to register, in autofill order
     public func saveCredentialIdentities(_ credentials: [AutofillCredential]) async throws {
         var allIdentities: [ASCredentialIdentity] = []
 
@@ -68,7 +69,7 @@ public class CredentialIdentityStore {
     /// Create password credential identities from credentials
     /// Creates one identity per URL for multi-URL support (iOS matches by domain itself)
     private func createPasswordIdentities(from credentials: [AutofillCredential]) -> [ASPasswordCredentialIdentity] {
-        return credentials.flatMap { credential -> [ASPasswordCredentialIdentity] in
+        return credentials.enumerated().flatMap { index, credential -> [ASPasswordCredentialIdentity] in
             guard !credential.hasPasskey else {
                 // Skip if this record has a passkey as they will be saved in createPasskeyIdentities
                 return []
@@ -99,6 +100,7 @@ public class CredentialIdentityStore {
                     user: identifier,
                     recordIdentifier: credential.id.uuidString.lowercased()
                 )
+                identity.rank = credentials.count - index
 
                 return identity
             }
@@ -109,7 +111,7 @@ public class CredentialIdentityStore {
 
     /// Create passkey credential identities from credentials
     private func createPasskeyIdentities(from credentials: [AutofillCredential]) -> [ASPasskeyCredentialIdentity] {
-        return credentials.compactMap { credential -> ASPasskeyCredentialIdentity? in
+        return credentials.enumerated().compactMap { index, credential -> ASPasskeyCredentialIdentity? in
             guard let passkey = credential.passkey, !passkey.isDeleted else {
                 return nil
             }
@@ -120,13 +122,15 @@ public class CredentialIdentityStore {
 
             // For passkeys, we use the rpId from the passkey itself, not the service URL
             // This is because passkeys are tied to the RP ID, which may differ from the service URL
-            return ASPasskeyCredentialIdentity(
+            let identity = ASPasskeyCredentialIdentity(
                 relyingPartyIdentifier: passkey.rpId,
                 userName: userName,
                 credentialID: passkey.webAuthnCredentialId,
                 userHandle: passkey.userHandle ?? Data(),
                 recordIdentifier: passkey.id.uuidString.lowercased()
             )
+            identity.rank = credentials.count - index
+            return identity
         }
     }
 }

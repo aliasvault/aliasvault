@@ -452,9 +452,10 @@ impl SqliteMemoryDatabase {
 /// the host wraps each call in the transaction whose commit persists the vault.
 #[uniffi::export]
 impl SqliteMemoryDatabase {
-    /// Every active item (not deleted, trashed or archived) with its fields and folder path, newest first.
-    pub fn get_all_active_items(&self) -> Result<Vec<vault_items::VaultItem>, VaultError> {
-        self.inner.with_connection(vault_items::get_all_active_items)
+    /// Every active item (not deleted, trashed or archived) with its fields and folder path, in autofill order: the items the user
+    /// of this device and personal manifest used last first, then personal before shared, then newest first.
+    pub fn get_all_active_items(&self, device_id: String, personal_manifest_id: Option<String>) -> Result<Vec<vault_items::VaultItem>, VaultError> {
+        self.inner.with_connection(|conn| vault_items::get_all_active_items(conn, Some(&device_id), personal_manifest_id.as_deref()))
     }
 
     /// The live TOTP codes of one item.
