@@ -200,13 +200,14 @@ export async function postTwoFactorAuth(apiUrl: string, token: string, action: '
 }
 
 /**
- * Turn a capability on for one account via the DEBUG-only test controller; the API drops its capability cache so it applies on the next request.
+ * Turn a capability on or off for one account via the DEBUG-only test controller. The per-account rule overrides any global rule in the
+ * database, and the API drops its capability cache so it applies on the next request.
  */
-export async function enableCapability(apiUrl: string, username: string, key: string): Promise<void> {
+export async function setCapability(apiUrl: string, username: string, key: string, enabled: boolean): Promise<void> {
   const url = `${apiUrl}/v2/test/capabilities/by-username/${encodeURIComponent(username)}`;
-  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, value: 'true' }) });
+  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, value: String(enabled) }) });
   if (!response.ok) {
-    throw new Error(`Enabling capability "${key}" via ${url} failed with status ${response.status}: ${await response.text()}`);
+    throw new Error(`Setting capability "${key}" to ${enabled} via ${url} failed with status ${response.status}: ${await response.text()}`);
   }
 }
 

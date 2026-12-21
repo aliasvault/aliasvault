@@ -2,7 +2,7 @@
  * Category 70: Vault sharing between two clients (requires API)
  */
 import { test, expect } from '../fixtures';
-import { createTestUser, enableCapability } from '../helpers/test-api';
+import { createTestUser, setCapability } from '../helpers/test-api';
 
 import type { WebApp } from '../fixtures/WebApp';
 
@@ -39,8 +39,8 @@ test.describe('70. Sharing', () => {
     const memberUser = await createTestUser(apiUrl);
 
     await test.step('enable the sharing capability on the server', async () => {
-      await enableCapability(apiUrl, ownerUser.username, 'vault-sharing');
-      await enableCapability(apiUrl, memberUser.username, 'vault-sharing');
+      await setCapability(apiUrl, ownerUser.username, 'vault-sharing', true);
+      await setCapability(apiUrl, memberUser.username, 'vault-sharing', true);
     });
 
     const member = await newApp();

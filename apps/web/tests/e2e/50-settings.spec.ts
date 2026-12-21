@@ -3,7 +3,7 @@
  */
 import { test, expect, type WebApp } from '../fixtures';
 import { requireSmtp, sendMail } from '../helpers/smtp';
-import { createTestUser, enableCapability, getKeyState } from '../helpers/test-api';
+import { createTestUser, getKeyState, setCapability } from '../helpers/test-api';
 
 import type { Locator } from '@playwright/test';
 
@@ -284,7 +284,9 @@ test.describe('50. Settings', () => {
   test('50.5 should ask for optional feedback on account deletion only when the server has it enabled', async ({ app, newApp, apiUrl, testUser }) => {
     const comment = 'Moving to a self-hosted server.';
     const feedbackUser = await createTestUser(apiUrl);
-    await enableCapability(apiUrl, feedbackUser.username, 'account-deletion-feedback');
+    await setCapability(apiUrl, feedbackUser.username, 'account-deletion-feedback', true);
+    // Pinned off for this account so a global rule in the dev database (as in a prod copy) cannot turn it on.
+    await setCapability(apiUrl, testUser.username, 'account-deletion-feedback', false);
 
     await test.step('the feedback field is hidden without the capability', async () => {
       await app.login(testUser.username, testUser.password);
