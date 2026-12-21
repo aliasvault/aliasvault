@@ -23,6 +23,16 @@ public static class CapabilityRegistry
             CapabilityRuleKind.Entitlement,
             CapabilityValue.Off,
             "Shared vaults: creating a shared vault, giving other people access to it and accepting such access. Currently in beta."),
+        new(
+            CapabilityKeys.AccountDeletionFeedback,
+            CapabilityRuleKind.Entitlement,
+            CapabilityValue.Off,
+            "Feedback on account deletion: an optional question on the delete account screen. Answers are stored without a reference to the account."),
+        new(
+            CapabilityKeys.OfficialServer,
+            CapabilityRuleKind.Entitlement,
+            CapabilityValue.Off,
+            "Official server: links and mentions that only apply to the official AliasVault server, such as Contact support on the About screen."),
     }.AsReadOnly();
 
     private static readonly Dictionary<string, CapabilityDefinition> ByKey = Definitions.ToDictionary(d => d.Key, StringComparer.OrdinalIgnoreCase);

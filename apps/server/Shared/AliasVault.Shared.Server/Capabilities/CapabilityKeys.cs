@@ -16,4 +16,14 @@ public static class CapabilityKeys
     /// Shared manifests.
     /// </summary>
     public const string VaultSharing = "vault-sharing";
+
+    /// <summary>
+    /// The optional feedback question on the delete account screen.
+    /// </summary>
+    public const string AccountDeletionFeedback = "account-deletion-feedback";
+
+    /// <summary>
+    /// Mentions that only apply to the official AliasVault server, such as the contact support link.
+    /// </summary>
+    public const string OfficialServer = "official-server";
 }

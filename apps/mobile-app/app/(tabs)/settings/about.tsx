@@ -13,6 +13,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { useCapabilities } from '@/context/CapabilityContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 const LINK_ICONS: Record<AboutLink['id'], keyof typeof Ionicons.glyphMap> = {
@@ -30,13 +31,13 @@ const LINK_ICONS: Record<AboutLink['id'], keyof typeof Ionicons.glyphMap> = {
 export default function AboutScreen(): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
-  const { apiUrl, loadApiUrl, getDisplayUrl } = useApiUrl();
+  const { loadApiUrl, getDisplayUrl } = useApiUrl();
+  const hasCapability = useCapabilities();
   const { registerTap } = useDeveloperToolsUnlock();
   const [serverVersion, setServerVersion] = useState<string | null>(null);
-  const [isApiUrlLoaded, setIsApiUrlLoaded] = useState(false);
 
   useEffect(() => {
-    loadApiUrl().then(() => setIsApiUrlLoaded(true));
+    void loadApiUrl();
     NativeVaultManager.getServerVersion().then((version) => setServerVersion(version ?? null));
   }, [loadApiUrl]);
 
@@ -109,7 +110,7 @@ export default function AboutScreen(): React.ReactNode {
           </View>
         </View>
 
-        {getAboutLinkGroups(isApiUrlLoaded ? apiUrl : '').map((group) => (
+        {getAboutLinkGroups(hasCapability).map((group) => (
           <View key={group[0].id} style={[styles.groupSection, styles.linksSection]}>
             {group.map((link, index) => (
               <View key={link.id}>
