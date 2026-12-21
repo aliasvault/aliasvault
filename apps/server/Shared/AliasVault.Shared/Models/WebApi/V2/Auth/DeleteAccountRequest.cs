@@ -7,6 +7,8 @@
 
 namespace AliasVault.Shared.Models.WebApi.V2.Auth;
 
+using System.ComponentModel.DataAnnotations;
+
 /// <summary>
 /// Request model for deleting an account, carrying the SRP proof of the current password.
 /// </summary>
@@ -39,4 +41,16 @@ public class DeleteAccountRequest
     /// Gets or sets the client session proof of the account to delete.
     /// </summary>
     public string ClientSessionProof { get; set; }
+
+    /// <summary>
+    /// Gets or sets the code of the reason for leaving picked from a fixed list, if any.
+    /// </summary>
+    [StringLength(50)]
+    public string? FeedbackReason { get; set; }
+
+    /// <summary>
+    /// Gets or sets the optional comment on why the user is leaving.
+    /// </summary>
+    [StringLength(1000)]
+    public string? FeedbackComment { get; set; }
 }

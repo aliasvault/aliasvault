@@ -28,6 +28,7 @@ type FormInputProps = {
   autoComplete?: string;
   multiline?: boolean;
   rows?: number;
+  maxLength?: number;
   error?: string;
   buttons?: FormInputButton[];
   showPassword?: boolean;
@@ -48,6 +49,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
   autoComplete,
   multiline = false,
   rows = 1,
+  maxLength,
   error,
   buttons = [],
   showPassword: controlledShowPassword,
@@ -105,6 +107,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             rows={rows}
+            maxLength={maxLength}
             placeholder={placeholder}
             className={inputClasses}
           />
@@ -115,6 +118,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
             id={id}
             value={value}
             onChange={(e) => onChange(e.target.value)}
+            maxLength={maxLength}
             placeholder={placeholder}
             autoComplete={autoComplete}
             className={inputClasses}

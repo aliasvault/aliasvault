@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SettingsGroup, SettingsRow } from '@/entrypoints/popup/components/Settings/SettingsMenu';
 import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
+import { useCapabilities } from '@/entrypoints/popup/context/CapabilityContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useApiUrl } from '@/entrypoints/popup/utils/ApiUrlUtility';
 
@@ -40,9 +41,9 @@ const InfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) =
 const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
   const { setIsInitialLoading } = useLoading();
-  const { apiUrl, loadApiUrl, getDisplayUrl } = useApiUrl();
+  const { loadApiUrl, getDisplayUrl } = useApiUrl();
+  const hasCapability = useCapabilities();
   const [serverVersion, setServerVersion] = useState<string | null>(null);
-  const [isApiUrlLoaded, setIsApiUrlLoaded] = useState(false);
 
   useEffect(() => {
     /**
@@ -50,7 +51,6 @@ const AboutSettings: React.FC = () => {
      */
     const load = async (): Promise<void> => {
       await loadApiUrl();
-      setIsApiUrlLoaded(true);
       setServerVersion(await storage.getItem(StorageKeys.SERVER_VERSION) as string | undefined ?? null);
       setIsInitialLoading(false);
     };
@@ -66,7 +66,7 @@ const AboutSettings: React.FC = () => {
         {serverVersion && <InfoRow label={t('settings.serverVersion')} value={serverVersion} />}
         <InfoRow label={t('settings.serverUrl')} value={getDisplayUrl()} />
       </SettingsGroup>
-      {getAboutLinkGroups(isApiUrlLoaded ? apiUrl : '').map((group) => (
+      {getAboutLinkGroups(hasCapability).map((group) => (
         <SettingsGroup key={group[0].id}>
           {group.map((link) => (
             <SettingsRow
