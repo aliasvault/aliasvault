@@ -1,7 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import type { UiIconName } from '@aliasvault/models/icons';
 import type { SystemFieldDefinition } from '@aliasvault/models/vault';
@@ -9,18 +9,9 @@ import { FieldCategories, getFieldLabelKey } from '@aliasvault/models/vault';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { TaskSheet, TaskSheetOptionList, useAfterTaskSheetDismiss, type TaskSheetOption } from '@/components/common/TaskSheet';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { RobustPressable } from '@/components/ui/RobustPressable';
-import { UiIcon } from '@/components/ui/UiIcon';
-
-const isIos = Platform.OS === 'ios';
-
-/** Time an iOS sheet takes to slide away; a picked action that opens a modal of its own (2FA, custom field) waits for it. */
-const IOS_SHEET_DISMISS_DELAY_MS = 400;
-
-/** Left edge of the option text, where the separators start. */
-const TEXT_INSET = 16 + 22 + 16;
 
 /**
  * Configuration for an optional section (not field-based).
@@ -60,16 +51,6 @@ type AddFieldMenuProps = {
    * Callbacks for adding fields.
    */
   callbacks: AddFieldMenuCallbacks;
-};
-
-/**
- * Menu option for internal use.
- */
-type MenuOption = {
-  key: string;
-  label: string;
-  icon: UiIconName;
-  action: () => void;
 };
 
 /**
@@ -118,32 +99,15 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
   const { t } = useTranslation();
   const colors = useColors();
   const [isOpen, setIsOpen] = useState(false);
-  const pickedActionRef = useRef<(() => void) | null>(null);
+  const { runAfterDismiss, onDismiss } = useAfterTaskSheetDismiss();
 
   /**
-   * Close the sheet and keep the picked action until it is gone.
+   * Close the sheet and run the picked action once it is gone: some open a sheet of their own (2FA, custom field).
    */
   const pick = useCallback((action: () => void): void => {
-    pickedActionRef.current = action;
+    runAfterDismiss(action);
     setIsOpen(false);
-  }, []);
-
-  /**
-   * Run the picked action once the sheet closed: some open a modal of their own, which iOS cannot present while the sheet still
-   * slides away.
-   */
-  const runPickedAction = useCallback((): void => {
-    const action = pickedActionRef.current;
-    pickedActionRef.current = null;
-    if (!action) {
-      return;
-    }
-    if (isIos) {
-      setTimeout(action, IOS_SHEET_DISMISS_DELAY_MS);
-    } else {
-      action();
-    }
-  }, []);
+  }, [runAfterDismiss]);
 
   const styles = StyleSheet.create({
     addButton: {
@@ -161,39 +125,13 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
       fontWeight: '600',
       marginLeft: 6,
     },
-    group: {
-      backgroundColor: taskSheetRaisedColor(colors, 'fit'),
-      borderRadius: isIos ? 12 : 16,
-      overflow: 'hidden',
-    },
-    row: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 16,
-      minHeight: 52,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-    },
-    rowPressed: {
-      backgroundColor: colors.accentBorder,
-    },
-    rowText: {
-      color: colors.text,
-      flex: 1,
-      fontSize: 16,
-    },
-    separator: {
-      backgroundColor: colors.accentBorder,
-      height: StyleSheet.hairlineWidth,
-      marginLeft: TEXT_INSET,
-    },
   });
 
   /**
    * Build menu options based on optional system fields and sections.
    */
-  const menuOptions = useMemo((): MenuOption[] => {
-    const options: MenuOption[] = [];
+  const menuOptions = useMemo((): TaskSheetOption[] => {
+    const options: TaskSheetOption[] = [];
 
     // Add optional system fields that are not currently visible
     optionalSystemFields.forEach(field => {
@@ -202,7 +140,8 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
           key: field.FieldKey,
           label: t(getFieldLabelKey(field.FieldKey), { defaultValue: field.FieldKey }),
           icon: getFieldIcon(field.Category),
-          action: (): void => pick(() => callbacks.onAddSystemField(field.FieldKey)),
+          onPress: (): void => pick(() => callbacks.onAddSystemField(field.FieldKey)),
+          testID: `add-field-${field.FieldKey}`,
         });
       }
     });
@@ -214,7 +153,8 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
           key: section.key,
           label: t(`common.${section.key === '2fa' ? 'twoFactorAuthentication' : section.key}`),
           icon: getSectionIcon(section.key),
-          action: (): void => pick(section.onAdd),
+          onPress: (): void => pick(section.onAdd),
+          testID: `add-field-${section.key}`,
         });
       }
     });
@@ -239,18 +179,8 @@ export const AddFieldMenu: React.FC<AddFieldMenuProps> = ({
         </ThemedText>
       </RobustPressable>
 
-      <TaskSheet isOpen={isOpen} onClose={() => setIsOpen(false)} onDismiss={runPickedAction} title={t('itemTypes.addField')} size="fit" scrollable testID="add-field-sheet">
-        <View style={styles.group}>
-          {menuOptions.map((option, index) => (
-            <React.Fragment key={option.key}>
-              {index > 0 && <View style={styles.separator} />}
-              <Pressable style={({ pressed }) => [styles.row, isIos && pressed && styles.rowPressed]} android_ripple={{ color: colors.accentBorder }} onPress={option.action} accessibilityRole="button" testID={`add-field-${option.key}`}>
-                <UiIcon name={option.icon} size={22} color={colors.textMuted} />
-                <ThemedText style={styles.rowText}>{option.label}</ThemedText>
-              </Pressable>
-            </React.Fragment>
-          ))}
-        </View>
+      <TaskSheet isOpen={isOpen} onClose={() => setIsOpen(false)} onDismiss={onDismiss} title={t('itemTypes.addField')} size="fit" scrollable testID="add-field-sheet">
+        <TaskSheetOptionList options={menuOptions} />
       </TaskSheet>
     </>
   );

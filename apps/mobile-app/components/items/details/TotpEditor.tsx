@@ -2,13 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, StyleSheet, TextInput, Modal, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, StyleSheet, TextInput, TouchableOpacity, Platform } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
-import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { TaskSheet, TaskSheetOptionList, TaskSheetSection, useAfterTaskSheetDismiss } from '@/components/common/TaskSheet';
 import { TotpAdvancedFields, TotpSettingsButton } from '@/components/items/details/TotpAdvancedFields';
 import { ThemedText } from '@/components/themed/ThemedText';
-import { ThemedView } from '@/components/themed/ThemedView';
 import { useDialog } from '@/context/DialogContext';
 import { useColors } from '@/hooks/useColorScheme';
 import NativeVaultManager from '@/specs/NativeVaultManager';
@@ -48,7 +47,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   const { t } = useTranslation();
   const colors = useColors();
   const { showConfirm, showAlert } = useDialog();
-  const [isAddChoiceModalVisible, setIsAddChoiceModalVisible] = useState(false);
+  const [isAddChoiceOpen, setIsAddChoiceOpen] = useState(false);
   const [isAddFormVisible, setIsAddFormVisible] = useState(false);
   const [formData, setFormData] = useState<TotpFormData>({ name: '', secretKey: '' });
   const [formError, setFormError] = useState<string | null>(null);
@@ -64,26 +63,37 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   const [showEditAdvanced, setShowEditAdvanced] = useState(false);
   const [showQrCode, setShowQrCode] = useState(false);
   const hasLaunchedScanner = React.useRef(false);
+  const { runAfterDismiss, onDismiss: onAddChoiceDismiss } = useAfterTaskSheetDismiss();
 
   /**
-   * Shows the add choice modal (scan QR code or enter manually)
+   * Shows the add choice sheet (scan QR code or enter manually)
    */
-  const showAddChoiceModal = (): void => {
-    setIsAddChoiceModalVisible(true);
+  const showAddChoice = (): void => {
+    setIsAddChoiceOpen(true);
   };
 
   /**
-   * Hides the add choice modal
+   * Closes the add choice sheet and runs the picked way to add once it is gone: the scanner and the form present themselves.
    */
-  const hideAddChoiceModal = (): void => {
-    setIsAddChoiceModalVisible(false);
+  const pickAddChoice = (action: () => void): void => {
+    runAfterDismiss(action);
+    setIsAddChoiceOpen(false);
   };
+
+  /**
+   * Closes the add choice sheet, then opens the QR code scanner.
+   */
+  const pickScanQrCode = (): void => pickAddChoice(() => void launchQRScanner());
+
+  /**
+   * Closes the add choice sheet, then opens the manual entry form.
+   */
+  const pickEnterManually = (): void => pickAddChoice(showManualEntryForm);
 
   /**
    * Shows the manual entry form
    */
   const showManualEntryForm = (): void => {
-    hideAddChoiceModal();
     setFormData({ name: '', secretKey: '' });
     setFormError(null);
     setShowNameField(false);
@@ -102,12 +112,6 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
     }
 
     hasLaunchedScanner.current = true;
-
-    // Hide modal and wait for animation to complete
-    hideAddChoiceModal();
-
-    // Wait for modal dismiss animation to complete
-    await new Promise(resolve => setTimeout(resolve, 350));
 
     try {
       // Scan QR code with otpauth:// and steam:// prefix filter
@@ -146,10 +150,10 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
     }
   }, [totpCodes, onTotpCodesChange, t, showAlert]);
 
-  // Expose showAddChoiceModal to parent via ref
+  // Expose showAddChoice to parent via ref
   React.useEffect(() => {
     if (showAddFormRef) {
-      showAddFormRef.current = showAddChoiceModal;
+      showAddFormRef.current = showAddChoice;
     }
     return () => {
       if (showAddFormRef) {
@@ -260,7 +264,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   };
 
   /**
-   * Shows the edit modal for a TOTP code
+   * Shows the edit sheet for a TOTP code
    */
   const showEditModal = (totpCode: TotpCode): void => {
     setEditingTotpCode(totpCode);
@@ -275,7 +279,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   };
 
   /**
-   * Closes the edit modal
+   * Closes the edit sheet
    */
   const closeEditModal = (): void => {
     setIsEditModalOpen(false);
@@ -317,7 +321,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   };
 
   /**
-   * Toggles the QR code visibility in the edit modal
+   * Toggles the QR code visibility in the edit sheet
    */
   const toggleQrCode = (): void => {
     setShowQrCode(!showQrCode);
@@ -328,6 +332,11 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
   const hasActiveTotpCodes = activeTotpCodes.length > 0;
 
   const styles = StyleSheet.create({
+    actionButtons: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 8,
+    },
     addButton: {
       alignItems: 'center',
       backgroundColor: colors.primary,
@@ -345,10 +354,11 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
       justifyContent: 'center',
       width: 35,
     },
-    addButtonText: {
-      color: colors.primarySurfaceText,
-      fontSize: 16,
+    addNameLink: {
+      color: colors.primary,
+      fontSize: 14,
       fontWeight: '600',
+      marginTop: 16,
     },
     codeItem: {
       alignItems: 'center',
@@ -364,11 +374,6 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
       fontSize: 14,
       fontWeight: '600',
     },
-    actionButtons: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 8,
-    },
     deleteButton: {
       padding: 4,
     },
@@ -376,166 +381,86 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
       padding: 4,
     },
     errorText: {
-      color: colors.errorText,
+      color: colors.destructive,
       fontSize: 12,
       marginTop: 4,
     },
-    header: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 8,
-    },
-    helperText: {
+    fieldLabel: {
       color: colors.textMuted,
       fontSize: 12,
-      marginTop: 4,
     },
     input: {
       backgroundColor: colors.background,
       borderColor: colors.accentBorder,
-      borderRadius: 8,
+      borderRadius: 6,
       borderWidth: 1,
       color: colors.text,
-      fontSize: 14,
-      marginTop: 8,
-      padding: 12,
+      fontSize: 16,
+      padding: 10,
     },
     inputError: {
-      borderColor: colors.errorBorder,
+      borderColor: colors.destructive,
     },
-    label: {
-      color: colors.text,
+    instructions: {
+      color: colors.textMuted,
       fontSize: 14,
-      fontWeight: '600',
-      marginTop: 12,
+      lineHeight: 20,
+      marginBottom: 16,
     },
-    addNameLink: {
-      color: colors.primary,
-      fontSize: 14,
-      fontWeight: '600',
+    labelActions: {
+      alignItems: 'center',
+      flexDirection: 'row',
+    },
+    labelRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginBottom: 4,
+    },
+    monospace: {
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    },
+    nameRow: {
       marginTop: 16,
     },
-    nameLabelRow: {
+    qrCodeButton: {
+      padding: 4,
+    },
+    qrCodeContainer: {
       alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
+      alignSelf: 'center',
+      backgroundColor: 'white',
+      borderRadius: 8,
+      marginTop: 16,
+      padding: 16,
     },
     removeNameButton: {
-      marginTop: 12,
       padding: 4,
-    },
-    modalButtons: {
-      flexDirection: 'row',
-      gap: 12,
-      marginTop: 24,
-    },
-    modalCancelButton: {
-      alignItems: 'center',
-      backgroundColor: colors.accentBackground,
-      borderRadius: 8,
-      flex: 1,
-      padding: 14,
-    },
-    modalCancelButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    modalCloseButton: {
-      padding: 4,
-    },
-    modalBackdrop: {
-      flex: 1,
-    },
-    modalContainer: {
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
-    modalContent: {
-      backgroundColor: colors.accentBackground,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-      maxHeight: '90%',
-      paddingTop: 20,
-      paddingHorizontal: 20,
-      paddingBottom: 20,
-    },
-    modalHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      marginBottom: 12,
-    },
-    modalSaveButton: {
-      alignItems: 'center',
-      backgroundColor: colors.primary,
-      borderRadius: 8,
-      flex: 1,
-      padding: 14,
-    },
-    modalSaveButtonText: {
-      color: colors.primarySurfaceText,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    modalTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: '700',
     },
     saveToViewText: {
       color: colors.textMuted,
       fontSize: 12,
     },
-    sectionTitle: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    qrCodeContainer: {
-      alignItems: 'center',
-      backgroundColor: 'white',
-      borderRadius: 8,
-      marginTop: 16,
-      marginBottom: 16,
-      padding: 16,
-      alignSelf: 'center',
-    },
-    choiceButton: {
-      alignItems: 'center',
-      backgroundColor: colors.background,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      flexDirection: 'row',
-      gap: 12,
-      justifyContent: 'center',
-      marginTop: 12,
-      padding: 16,
-    },
-    choiceButtonText: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    dividerContainer: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      marginTop: 20,
-      marginBottom: 8,
-    },
-    dividerLine: {
-      backgroundColor: colors.accentBorder,
-      flex: 1,
-      height: 1,
-    },
-    dividerText: {
-      color: colors.textMuted,
-      fontSize: 14,
-      marginHorizontal: 12,
-    },
   });
+
+  /**
+   * The optional name field, or the link that reveals it.
+   */
+  const renderNameField = (name: string, onChangeName: (name: string) => void, isShown: boolean, onShow: () => void, onHide: () => void): React.ReactNode => (isShown ? (
+    <View style={styles.nameRow}>
+      <View style={styles.labelRow}>
+        <ThemedText style={styles.fieldLabel}>{t('totp.nameOptional')}</ThemedText>
+        <TouchableOpacity style={styles.removeNameButton} onPress={onHide} accessibilityRole="button" accessibilityLabel={t('common.remove')}>
+          <MaterialIcons name="close" size={18} color={colors.textMuted} />
+        </TouchableOpacity>
+      </View>
+      <TextInput style={styles.input} placeholder={t('totp.nameOptional')} placeholderTextColor={colors.placeholder} value={name} onChangeText={onChangeName} autoCapitalize="words" autoFocus />
+    </View>
+  ) : (
+    <TouchableOpacity onPress={onShow} accessibilityRole="button">
+      <ThemedText style={styles.addNameLink}>{t('totp.addName')}</ThemedText>
+    </TouchableOpacity>
+  ));
 
   return (
     <View>
@@ -543,7 +468,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
       {!showAddFormRef && !hasActiveTotpCodes && (
         <TouchableOpacity
           style={styles.addButton}
-          onPress={showAddChoiceModal}
+          onPress={showAddChoice}
         >
           <Ionicons name="add" size={24} color={colors.background} />
         </TouchableOpacity>
@@ -552,7 +477,7 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
       {!showAddFormRef && hasActiveTotpCodes && (
         <TouchableOpacity
           style={styles.addButtonCompact}
-          onPress={showAddChoiceModal}
+          onPress={showAddChoice}
         >
           <Ionicons name="add" size={24} color={colors.background} />
         </TouchableOpacity>
@@ -589,310 +514,84 @@ export const TotpEditor: React.FC<TotpEditorProps> = ({
         </View>
       )}
 
-      {/* Add Choice Modal (Scan or Enter Manually) */}
-      <Modal
-        visible={isAddChoiceModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={hideAddChoiceModal}
-      >
-        <ModalBackdrop />
-        <TouchableOpacity
-          style={styles.modalContainer}
-          activeOpacity={1}
-          onPress={hideAddChoiceModal}
-        >
-          <View style={styles.modalContent}>
-            <TouchableOpacity activeOpacity={1}>
-              <View style={styles.modalHeader}>
-                <ThemedText style={styles.modalTitle}>
-                  {t('totp.addCode')}
-                </ThemedText>
-                <TouchableOpacity
-                  style={styles.modalCloseButton}
-                  onPress={hideAddChoiceModal}
-                >
-                  <MaterialIcons name="close" size={24} color={colors.textMuted} />
-                </TouchableOpacity>
-              </View>
+      {/* How to add a code: scan a QR code or enter the secret key. */}
+      <TaskSheet isOpen={isAddChoiceOpen} onClose={() => setIsAddChoiceOpen(false)} onDismiss={onAddChoiceDismiss} title={t('totp.addCode')} size="fit" testID="totp-add-choice-sheet">
+        <TaskSheetOptionList options={[
+          { key: 'scan', label: t('totp.scanQrCode'), icon: 'qrcode', onPress: pickScanQrCode, testID: 'totp-add-scan' },
+          { key: 'manual', label: t('totp.enterManually'), icon: 'keyboard', onPress: pickEnterManually, testID: 'totp-add-manual' },
+        ]} />
+      </TaskSheet>
 
-              {/* Scan QR Code Button */}
-              <TouchableOpacity
-                style={styles.choiceButton}
-                onPress={launchQRScanner}
-              >
-                <MaterialIcons name="qr-code-scanner" size={24} color={colors.primary} />
-                <ThemedText style={styles.choiceButtonText}>
-                  {t('totp.scanQrCode')}
-                </ThemedText>
-              </TouchableOpacity>
-
-              {/* Divider with "or" */}
-              <View style={styles.dividerContainer}>
-                <View style={styles.dividerLine} />
-                <ThemedText style={styles.dividerText}>{t('common.or')}</ThemedText>
-                <View style={styles.dividerLine} />
-              </View>
-
-              {/* Enter Manually Button */}
-              <TouchableOpacity
-                style={styles.choiceButton}
-                onPress={showManualEntryForm}
-              >
-                <MaterialIcons name="keyboard" size={24} color={colors.textMuted} />
-                <ThemedText style={styles.choiceButtonText}>
-                  {t('totp.enterManually')}
-                </ThemedText>
-              </TouchableOpacity>
-            </TouchableOpacity>
+      <TaskSheet isOpen={isAddFormVisible} onClose={hideAddForm} title={t('totp.addCode')} primaryAction={{ label: t('common.add'), onPress: handleAddTotpCode, disabled: formData.secretKey.trim() === '' }} scrollable testID="totp-add-sheet">
+        <ThemedText style={styles.instructions}>{t('totp.instructions')}</ThemedText>
+        <TaskSheetSection>
+          <View style={styles.labelRow}>
+            <ThemedText style={styles.fieldLabel}>{t('totp.secretKey')}</ThemedText>
+            <TotpSettingsButton isOpen={showAdvanced} onToggle={() => setShowAdvanced(!showAdvanced)} />
           </View>
-        </TouchableOpacity>
-      </Modal>
-
-      {/* Add TOTP Modal */}
-      <Modal
-        visible={isAddFormVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={hideAddForm}
-      >
-        <ModalBackdrop />
-        <KeyboardAvoidingView
-          style={styles.modalContainer}
-          behavior="padding"
-          keyboardVerticalOffset={Platform.OS === 'android' ? 20 : 0}
-        >
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={hideAddForm}
+          <TextInput
+            style={[styles.input, formError && styles.inputError]}
+            placeholderTextColor={colors.placeholder}
+            value={formData.secretKey}
+            onChangeText={updateSecretKey}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            autoFocus
+            multiline
           />
-          <View style={styles.modalContent}>
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-              >
-                <View style={styles.modalHeader}>
-                  <ThemedText style={styles.modalTitle}>
-                    {t('totp.addCode')}
-                  </ThemedText>
-                  <TouchableOpacity
-                    style={styles.modalCloseButton}
-                    onPress={hideAddForm}
-                  >
-                    <MaterialIcons name="close" size={24} color={colors.textMuted} />
+          <TotpAdvancedFields values={advanced} onChange={setAdvanced} isOpen={showAdvanced} onOpen={() => setShowAdvanced(true)} />
+          {formError && <ThemedText style={styles.errorText}>{formError}</ThemedText>}
+          {/* Name is optional and hidden by default; revealed on demand since most codes don't need one. */}
+          {renderNameField(formData.name, name => setFormData({ ...formData, name }), showNameField, () => setShowNameField(true), hideNameField)}
+        </TaskSheetSection>
+      </TaskSheet>
+
+      <TaskSheet isOpen={isEditModalOpen} onClose={closeEditModal} title={t('common.edit')} primaryAction={{ label: t('common.save'), onPress: saveEditedTotpCode, disabled: editSecret.trim() === '' }} scrollable testID="totp-edit-sheet">
+        {editingTotpCode && (
+          <>
+            <TaskSheetSection>
+              <View style={styles.labelRow}>
+                <ThemedText style={styles.fieldLabel}>{t('totp.secretKey')}</ThemedText>
+                <View style={styles.labelActions}>
+                  <TotpSettingsButton isOpen={showEditAdvanced} onToggle={() => setShowEditAdvanced(!showEditAdvanced)} />
+                  <TouchableOpacity onPress={toggleQrCode} style={styles.qrCodeButton} accessibilityRole="button" accessibilityLabel={t('common.qrCode')} accessibilityState={{ selected: showQrCode }}>
+                    <Ionicons name="qr-code-outline" size={20} color={showQrCode ? colors.primary : colors.textMuted} />
                   </TouchableOpacity>
                 </View>
+              </View>
+              <TextInput
+                style={[styles.input, styles.monospace]}
+                placeholder={t('totp.secretKey')}
+                placeholderTextColor={colors.placeholder}
+                value={editSecret}
+                onChangeText={setEditSecret}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                multiline
+              />
+              <TotpAdvancedFields values={editAdvanced} onChange={setEditAdvanced} isOpen={showEditAdvanced} onOpen={() => setShowEditAdvanced(true)} />
+              {/* Name is optional; hidden by default unless a custom name was set. */}
+              {renderNameField(editName, setEditName, showEditNameField, () => setShowEditNameField(true), hideEditNameField)}
+            </TaskSheetSection>
 
-                <ThemedText style={styles.helperText}>
-                  {t('totp.instructions')}
-                </ThemedText>
-
-                <View style={styles.nameLabelRow}>
-                  <ThemedText style={styles.label}>
-                    {t('totp.secretKey')}
-                  </ThemedText>
-                  <View style={{ marginTop: 12 }}>
-                    <TotpSettingsButton isOpen={showAdvanced} onToggle={() => setShowAdvanced(!showAdvanced)} />
-                  </View>
-                </View>
-                <TextInput
-                  style={[styles.input, formError && styles.inputError]}
-                  placeholderTextColor={colors.placeholder}
-                  value={formData.secretKey}
-                  onChangeText={updateSecretKey}
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  autoFocus
-                  multiline
+            {showQrCode && (
+              <View style={styles.qrCodeContainer}>
+                <QRCode
+                  value={(() => {
+                    const issuer = itemDisplayName || 'AliasVault';
+                    const accountName = itemUsername || editingTotpCode.Name;
+                    const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(accountName)}`;
+                    return buildOtpAuthUri(label, editingTotpCode.SecretKey, issuer, editingTotpCode);
+                  })()}
+                  size={200}
+                  backgroundColor="white"
+                  color="black"
                 />
-                <TotpAdvancedFields values={advanced} onChange={setAdvanced} isOpen={showAdvanced} onOpen={() => setShowAdvanced(true)} />
-
-                {formError && (
-                  <ThemedText style={styles.errorText}>
-                    {formError}
-                  </ThemedText>
-                )}
-
-                {/* Name is optional and hidden by default; revealed on demand since most codes don't need one. */}
-                {showNameField ? (
-                  <>
-                    <View style={styles.nameLabelRow}>
-                      <ThemedText style={styles.label}>
-                        {t('totp.nameOptional')}
-                      </ThemedText>
-                      <TouchableOpacity style={styles.removeNameButton} onPress={hideNameField}>
-                        <MaterialIcons name="close" size={18} color={colors.textMuted} />
-                      </TouchableOpacity>
-                    </View>
-                    <TextInput
-                      style={styles.input}
-                      placeholder={t('totp.nameOptional')}
-                      placeholderTextColor={colors.placeholder}
-                      value={formData.name}
-                      onChangeText={(text) => setFormData({ ...formData, name: text })}
-                      autoCapitalize="words"
-                      autoFocus
-                    />
-                  </>
-                ) : (
-                  <TouchableOpacity onPress={() => setShowNameField(true)}>
-                    <ThemedText style={styles.addNameLink}>
-                      {t('totp.addName')}
-                    </ThemedText>
-                  </TouchableOpacity>
-                )}
-
-                <View style={styles.modalButtons}>
-                  <TouchableOpacity
-                    style={styles.modalCancelButton}
-                    onPress={hideAddForm}
-                  >
-                    <ThemedText style={styles.modalCancelButtonText}>
-                      {t('common.cancel')}
-                    </ThemedText>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.modalSaveButton}
-                    onPress={handleAddTotpCode}
-                  >
-                    <ThemedText style={styles.modalSaveButtonText}>
-                      {t('common.save')}
-                    </ThemedText>
-                  </TouchableOpacity>
-                </View>
-              </ScrollView>
-            </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Edit TOTP Modal */}
-      <Modal
-        visible={isEditModalOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={closeEditModal}
-      >
-        <ModalBackdrop />
-        <KeyboardAvoidingView
-          style={styles.modalContainer}
-          behavior="padding"
-          keyboardVerticalOffset={Platform.OS === 'android' ? 20 : 0}
-        >
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={closeEditModal}
-          />
-          <View style={styles.modalContent}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              <View style={styles.modalHeader}>
-                <ThemedText style={styles.modalTitle}>
-                  {t('common.edit')}
-                </ThemedText>
-                <TouchableOpacity
-                  style={styles.modalCloseButton}
-                  onPress={closeEditModal}
-                >
-                  <MaterialIcons name="close" size={24} color={colors.textMuted} />
-                </TouchableOpacity>
               </View>
-
-              {editingTotpCode && (
-                <View>
-                  <View style={styles.label}>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <ThemedText style={styles.label}>
-                        {t('totp.secretKey')}
-                      </ThemedText>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        <TotpSettingsButton isOpen={showEditAdvanced} onToggle={() => setShowEditAdvanced(!showEditAdvanced)} />
-                        <TouchableOpacity
-                          onPress={toggleQrCode}
-                          style={{ padding: 4 }}
-                          accessibilityRole="button"
-                          accessibilityLabel={t('common.qrCode')}
-                          accessibilityState={{ selected: showQrCode }}
-                        >
-                          <Ionicons name="qr-code-outline" size={20} color={showQrCode ? colors.primary : colors.textMuted} />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                  <TextInput
-                    style={[styles.input, { fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace' }]}
-                    placeholder={t('totp.secretKey')}
-                    placeholderTextColor={colors.placeholder}
-                    value={editSecret}
-                    onChangeText={setEditSecret}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    multiline
-                  />
-                  <TotpAdvancedFields values={editAdvanced} onChange={setEditAdvanced} isOpen={showEditAdvanced} onOpen={() => setShowEditAdvanced(true)} />
-
-                  {/* Name is optional; hidden by default unless a custom name was set. */}
-                  {showEditNameField ? (
-                    <>
-                      <View style={styles.nameLabelRow}>
-                        <ThemedText style={styles.label}>
-                          {t('totp.nameOptional')}
-                        </ThemedText>
-                        <TouchableOpacity style={styles.removeNameButton} onPress={hideEditNameField}>
-                          <MaterialIcons name="close" size={18} color={colors.textMuted} />
-                        </TouchableOpacity>
-                      </View>
-                      <TextInput
-                        style={styles.input}
-                        placeholder={t('totp.nameOptional')}
-                        placeholderTextColor={colors.placeholder}
-                        value={editName}
-                        onChangeText={setEditName}
-                        autoCapitalize="words"
-                        autoFocus
-                      />
-                    </>
-                  ) : (
-                    <TouchableOpacity onPress={() => setShowEditNameField(true)}>
-                      <ThemedText style={styles.addNameLink}>
-                        {t('totp.addName')}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  )}
-
-                  {showQrCode && (
-                    <View style={styles.qrCodeContainer}>
-                      <QRCode
-                        value={(() => {
-                          const issuer = itemDisplayName || 'AliasVault';
-                          const accountName = itemUsername || editingTotpCode.Name;
-                          const label = `${encodeURIComponent(issuer)}:${encodeURIComponent(accountName)}`;
-                          return buildOtpAuthUri(label, editingTotpCode.SecretKey, issuer, editingTotpCode);
-                        })()}
-                        size={200}
-                        backgroundColor="white"
-                        color="black"
-                      />
-                    </View>
-                  )}
-
-                  <TouchableOpacity
-                    style={[styles.modalSaveButton, { marginTop: 16 }]}
-                    onPress={saveEditedTotpCode}
-                  >
-                    <ThemedText style={styles.modalSaveButtonText}>
-                      {t('common.save')}
-                    </ThemedText>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </ScrollView>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+            )}
+          </>
+        )}
+      </TaskSheet>
     </View>
   );
 };

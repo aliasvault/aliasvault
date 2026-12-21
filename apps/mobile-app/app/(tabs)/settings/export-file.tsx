@@ -134,10 +134,9 @@ export default function ExportFileScreen(): React.ReactNode {
   };
 
   /**
-   * The export password was entered: create the .avex export.
+   * The export password was entered and its sheet is gone: create the .avex export.
    */
   const handleExportPasswordSubmitted = (exportPassword: string): void => {
-    setShowExportPasswordModal(false);
     void runExport('avex', exportPassword);
   };
 

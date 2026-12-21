@@ -11,8 +11,10 @@ import { useColors } from '@/hooks/useColorScheme';
 
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { UiIcon } from '@/components/ui/UiIcon';
 
 import type { ThemeColors } from '@/constants/Colors';
+import type { UiIconName } from '@aliasvault/models/icons';
 
 /*
  * A task sheet shows a scoped task or detail over the current screen, in one of three sizes:
@@ -22,6 +24,9 @@ import type { ThemeColors } from '@/constants/Colors';
  * - fit: sized to its content, such as one input field; a native sheet on both, which iOS keeps above the keyboard.
  * A page is no sheet: a pushed page under the native header, such as a settings option list; its content lays itself out as a screen.
  */
+
+/** Time an iOS sheet takes to slide away after its route is gone; iOS cannot present anything else before. */
+const IOS_SHEET_DISMISS_DELAY_MS = 400;
 
 /** Route name of the generic task sheet screen, in every stack that registers it. */
 export const TASK_SHEET_ROUTE = 'task-sheet';
@@ -162,6 +167,30 @@ function closeEntry(id: string): void {
 }
 
 /**
+ * Defers an action until a task sheet is gone: `runAfterDismiss` keeps it, `onDismiss` (the sheet's prop) runs it. For actions that
+ * present something of their own (a scanner, a share sheet, another sheet), which iOS cannot do while the sheet still slides away.
+ */
+export function useAfterTaskSheetDismiss(): { runAfterDismiss: (action: () => void) => void; onDismiss: () => void } {
+  const actionRef = useRef<(() => void) | null>(null);
+  const runAfterDismiss = useCallback((action: () => void): void => {
+    actionRef.current = action;
+  }, []);
+  const onDismiss = useCallback((): void => {
+    const action = actionRef.current;
+    actionRef.current = null;
+    if (!action) {
+      return;
+    }
+    if (Platform.OS === 'ios') {
+      setTimeout(action, IOS_SHEET_DISMISS_DELAY_MS);
+    } else {
+      action();
+    }
+  }, []);
+  return { runAfterDismiss, onDismiss };
+}
+
+/**
  * The color of raised content in a task sheet (grouped rows, inputs): the raised modal surface in a sheet, the card color of the
  * settings screen on a full Android page, which has the normal app background.
  */
@@ -181,6 +210,35 @@ type TaskSheetSectionProps = {
 export function TaskSheetSection({ children, size = 'full' }: TaskSheetSectionProps): React.ReactNode {
   const colors = useColors();
   return <View style={[styles.section, { backgroundColor: taskSheetRaisedColor(colors, size) }]}>{children}</View>;
+}
+
+/** One row of a TaskSheetOptionList. */
+export type TaskSheetOption = {
+  key: string;
+  label: string;
+  icon: UiIconName;
+  onPress: () => void;
+  testID?: string;
+};
+
+/**
+ * A grouped list of one-tap options in a fit task sheet, such as the fields Add Field can add.
+ */
+export function TaskSheetOptionList({ options }: { options: TaskSheetOption[] }): React.ReactNode {
+  const colors = useColors();
+  return (
+    <View style={[styles.optionGroup, { backgroundColor: taskSheetRaisedColor(colors, 'fit') }]}>
+      {options.map((option, index) => (
+        <React.Fragment key={option.key}>
+          {index > 0 && <View style={[styles.optionSeparator, { backgroundColor: colors.accentBorder }]} />}
+          <Pressable style={({ pressed }) => [styles.optionRow, Platform.OS === 'ios' && pressed && { backgroundColor: colors.accentBorder }]} android_ripple={{ color: colors.accentBorder }} onPress={option.onPress} accessibilityRole="button" testID={option.testID}>
+            <UiIcon name={option.icon} size={22} color={colors.textMuted} />
+            <ThemedText style={[styles.optionText, { color: colors.text }]}>{option.label}</ThemedText>
+          </Pressable>
+        </React.Fragment>
+      ))}
+    </View>
+  );
 }
 
 /**
@@ -409,6 +467,27 @@ const styles = StyleSheet.create({
   leading: {
     left: 0,
     position: 'absolute',
+  },
+  optionGroup: {
+    borderRadius: Platform.OS === 'ios' ? 12 : 16,
+    overflow: 'hidden',
+  },
+  optionRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 16,
+    minHeight: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  // Starts at the option text: the row padding, the icon and the gap.
+  optionSeparator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 16 + 22 + 16,
+  },
+  optionText: {
+    flex: 1,
+    fontSize: 16,
   },
   scrollContent: {
     paddingBottom: 32,

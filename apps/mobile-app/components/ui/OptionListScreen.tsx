@@ -4,6 +4,7 @@ import { SectionList, StyleSheet, Text, TouchableOpacity, View, type SectionList
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { SearchField } from '@/components/ui/SearchField';
@@ -19,23 +20,20 @@ type OptionListScreenProps = {
   sections: OptionListSection[];
   selected: string;
   onSelect: (value: string) => void;
-  /** Text above the list. */
   description?: string;
-  /** Shows a search field with this placeholder; leave out for a list without search. */
   searchPlaceholder?: string;
-  /** Whether an option matches the trimmed, lowercased search text; defaults to its label containing it. */
   matches?: (option: OptionListItem, query: string) => boolean;
-  /** Prefix of the test ids of the options and the search field. */
   testID?: string;
+  inTaskSheet?: boolean;
 };
 
 /** A section as the list renders it. */
 type ListSection = { key: string; title?: string; description?: string; first: boolean; data: OptionListItem[] };
 
 /**
- * A settings subview that lists options with a check on the selected one, optionally grouped and searchable.
+ * A settings subview, or the content of a full task sheet, that lists options with a check on the selected one, optionally grouped and searchable.
  */
-export function OptionListScreen({ sections, selected, onSelect, description, searchPlaceholder, matches, testID }: OptionListScreenProps): React.ReactNode {
+export function OptionListScreen({ sections, selected, onSelect, description, searchPlaceholder, matches, testID, inTaskSheet = false }: OptionListScreenProps): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -65,11 +63,12 @@ export function OptionListScreen({ sections, selected, onSelect, description, se
     },
     listContent: {
       paddingBottom: 32,
-      paddingTop: 16,
+      // A task sheet already spaces its content from its header.
+      paddingTop: inTaskSheet ? 0 : 16,
     },
     option: {
       alignItems: 'center',
-      backgroundColor: colors.accentBackground,
+      backgroundColor: inTaskSheet ? taskSheetRaisedColor(colors) : colors.accentBackground,
       borderBottomColor: colors.accentBorder,
       borderBottomWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
@@ -92,6 +91,9 @@ export function OptionListScreen({ sections, selected, onSelect, description, se
     },
     searchField: {
       marginBottom: 16,
+    },
+    sheetContainer: {
+      flex: 1,
     },
     sectionDescription: {
       color: colors.textMuted,
@@ -144,21 +146,22 @@ export function OptionListScreen({ sections, selected, onSelect, description, se
     </>
   );
 
-  return (
-    <ThemedContainer>
-      <SectionList
-        sections={listSections}
-        keyExtractor={item => `option-${item.value}`}
-        renderItem={renderItem}
-        renderSectionHeader={renderSectionHeader}
-        stickySectionHeadersEnabled={false}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={styles.listContent}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        ListHeaderComponent={header}
-        ListEmptyComponent={query ? <Text style={styles.hint}>{t('items.search.noResultsFoundMessage')}</Text> : undefined}
-      />
-    </ThemedContainer>
+  const list = (
+    <SectionList
+      sections={listSections}
+      keyExtractor={item => `option-${item.value}`}
+      renderItem={renderItem}
+      renderSectionHeader={renderSectionHeader}
+      stickySectionHeadersEnabled={false}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={styles.listContent}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets={inTaskSheet}
+      ListHeaderComponent={header}
+      ListEmptyComponent={query ? <Text style={styles.hint}>{t('items.search.noResultsFoundMessage')}</Text> : undefined}
+    />
   );
+
+  return inTaskSheet ? <View style={styles.sheetContainer}>{list}</View> : <ThemedContainer>{list}</ThemedContainer>;
 }

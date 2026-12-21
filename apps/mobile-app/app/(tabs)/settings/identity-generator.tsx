@@ -10,7 +10,7 @@ import { useColors } from '@/hooks/useColorScheme';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
 import { TaskSheet } from '@/components/common/TaskSheet';
-import { EMPTY_EMAIL_DOMAINS, offeredEmailDomains } from '@/components/form/EmailDomainField';
+import { EMPTY_EMAIL_DOMAINS, emailDomainSections } from '@/components/form/EmailDomainField';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -67,16 +67,11 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
             getIdentityLanguages(),
             getIdentityAgeRanges(),
           ]);
-          const { privateDomains, publicDomains } = offeredEmailDomains(metadata ?? EMPTY_EMAIL_DOMAINS);
           const randomLabel = t('settings.identityGeneratorSettings.genderOptions.random');
           /**
            * A language with its flag.
            */
           const languageLabel = (code: string): string => `${getLanguageInfo(code).flag} ${getLanguageInfo(code).label}`;
-          const emailDomainSections: OptionListSection[] = [
-            { title: t('items.privateEmailTitle'), description: t('items.privateEmailDescription'), options: privateDomains.map(domain => ({ value: domain, label: domain })) },
-            { title: t('items.publicEmailTitle'), description: t('items.publicEmailDescription'), options: publicDomains.map(domain => ({ value: domain, label: domain })) },
-          ];
 
           setValues({ language, gender, ageRange, emailDomain: emailDomain ?? '' });
           setOptions({
@@ -87,7 +82,7 @@ export default function IdentityGeneratorSettingsScreen(): React.ReactNode {
               { value: 'female', label: t('settings.identityGeneratorSettings.genderOptions.female') },
             ] }],
             ageRange: [{ options: ageRanges.map(range => ({ value: range, label: range === 'random' ? randomLabel : range })) }],
-            emailDomain: emailDomainSections.filter(section => section.options.length > 0),
+            emailDomain: emailDomainSections(metadata ?? EMPTY_EMAIL_DOMAINS, t),
           });
         } catch (error) {
           console.error('Error loading identity generator settings:', error);

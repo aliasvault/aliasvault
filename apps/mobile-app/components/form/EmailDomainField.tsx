@@ -1,14 +1,16 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { LoginIdentifierSwitcher } from '@/components/form/LoginIdentifierSwitcher';
-import { ThemedText } from '@/components/themed/ThemedText';
+import { OptionListScreen, type OptionListSection } from '@/components/ui/OptionListScreen';
 import { useDb } from '@/context/DbContext';
+
+import type { TFunction } from 'i18next';
 
 /**
  * The email domain lists the server published on the last sync.
@@ -22,14 +24,18 @@ export type EmailDomains = {
 export const EMPTY_EMAIL_DOMAINS: EmailDomains = { publicEmailDomains: [], privateEmailDomains: [], hiddenPrivateEmailDomains: [] };
 
 /**
- * The private and public domains new aliases can use, without hidden domains and the disabled placeholder.
+ * The domains new aliases can use as option list sections, private then public, without hidden domains and the disabled placeholder.
  */
-export const offeredEmailDomains = (domains: EmailDomains): { privateDomains: string[]; publicDomains: string[] } => {
+export const emailDomainSections = (domains: EmailDomains, t: TFunction): OptionListSection[] => {
   /**
    * Whether a domain may be picked for new aliases.
    */
   const isOffered = (domain: string): boolean => domain !== '' && domain !== 'DISABLED.TLD' && !domains.hiddenPrivateEmailDomains.includes(domain);
-  return { privateDomains: domains.privateEmailDomains.filter(isOffered), publicDomains: domains.publicEmailDomains.filter(isOffered) };
+  const sections: OptionListSection[] = [
+    { title: t('items.privateEmailTitle'), description: t('items.privateEmailDescription'), options: domains.privateEmailDomains.filter(isOffered).map(domain => ({ value: domain, label: domain })) },
+    { title: t('items.publicEmailTitle'), description: t('items.publicEmailDescription'), options: domains.publicEmailDomains.filter(isOffered).map(domain => ({ value: domain, label: domain })) },
+  ];
+  return sections.filter(section => section.options.length > 0);
 };
 
 /**
@@ -296,54 +302,6 @@ export const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
       color: colors.text,
       fontSize: 16,
     },
-    domainChip: {
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    domainChipSelected: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-    },
-    domainChipText: {
-      color: colors.text,
-      fontSize: 14,
-    },
-    domainChipTextSelected: {
-      color: colors.primarySurfaceText,
-    },
-    domainList: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-    },
-    domainSection: {
-      marginBottom: 24,
-    },
-    domainSectionDescription: {
-      color: colors.textMuted,
-      fontSize: 13,
-      marginBottom: 12,
-      marginTop: 4,
-    },
-    domainSectionHeader: {
-      alignItems: 'center',
-      flexDirection: 'row',
-    },
-    domainSectionSubtitle: {
-      color: colors.textMuted,
-      fontSize: 12,
-      marginLeft: 4,
-    },
-    domainSectionTitle: {
-      color: colors.text,
-      fontSize: 16,
-      fontWeight: '600',
-      marginBottom: 4,
-    },
     errorText: {
       color: colors.errorText,
       fontSize: 12,
@@ -388,45 +346,8 @@ export const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
     removeButton: {
       padding: 4,
     },
-    modalCloseButton: {
-      padding: 8,
-    },
-    modalContent: {
-      backgroundColor: colors.background,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
-      maxHeight: '80%',
-      paddingBottom: 34,
-    },
-    modalHeader: {
-      alignItems: 'center',
-      borderBottomColor: colors.headerBorder,
-      borderBottomWidth: 1,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    modalOverlay: {
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
-    modalScrollView: {
-      paddingHorizontal: 16,
-      paddingVertical: 16,
-    },
-    modalTitle: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: '600',
-    },
     requiredAsterisk: {
       color: colors.errorText,
-    },
-    separator: {
-      backgroundColor: colors.headerBorder,
-      height: 1,
-      marginVertical: 16,
     },
     textInput: {
       backgroundColor: colors.background,
@@ -522,97 +443,9 @@ export const EmailDomainField: React.FC<EmailDomainFieldProps> = ({
 
       {error && <Text style={styles.errorText}>{error}</Text>}
 
-      {/* Domain selection modal */}
-      <Modal
-        visible={isModalVisible && !isCustomDomain}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setIsModalVisible(false)}
-      >
-        <ModalBackdrop />
-        <Pressable style={styles.modalOverlay} onPress={() => setIsModalVisible(false)}>
-          <Pressable style={styles.modalContent} onPress={(e) => e.stopPropagation()}>
-            <View style={styles.modalHeader}>
-              <ThemedText style={styles.modalTitle}>
-                {t('items.selectEmailDomain')}
-              </ThemedText>
-              <TouchableOpacity
-                style={styles.modalCloseButton}
-                onPress={() => setIsModalVisible(false)}
-              >
-                <MaterialIcons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={styles.modalScrollView}>
-              {showPrivateDomains && (
-                <View style={styles.domainSection}>
-                  <View style={styles.domainSectionHeader}>
-                    <Text style={styles.domainSectionTitle}>
-                      {t('items.privateEmailTitle')}
-                    </Text>
-                    <Text style={styles.domainSectionSubtitle}>
-                      ({t('items.privateEmailAliasVaultServer')})
-                    </Text>
-                  </View>
-                  <Text style={styles.domainSectionDescription}>
-                    {t('items.privateEmailDescription')}
-                  </Text>
-                  <View style={styles.domainList}>
-                    {selectablePrivateEmailDomains.map((domain) => (
-                      <TouchableOpacity
-                        key={domain}
-                        style={[
-                          styles.domainChip,
-                          selectedDomain === domain && styles.domainChipSelected
-                        ]}
-                        onPress={() => selectDomain(domain)}
-                      >
-                        <Text style={[
-                          styles.domainChipText,
-                          selectedDomain === domain && styles.domainChipTextSelected
-                        ]}>
-                          {domain}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-              )}
-
-              {showPrivateDomains && <View style={styles.separator} />}
-
-              <View style={styles.domainSection}>
-                <Text style={styles.domainSectionTitle}>
-                  {t('items.publicEmailTitle')}
-                </Text>
-                <Text style={styles.domainSectionDescription}>
-                  {t('items.publicEmailDescription')}
-                </Text>
-                <View style={styles.domainList}>
-                  {publicEmailDomains.map((domain) => (
-                    <TouchableOpacity
-                      key={domain}
-                      style={[
-                        styles.domainChip,
-                        selectedDomain === domain && styles.domainChipSelected
-                      ]}
-                      onPress={() => selectDomain(domain)}
-                    >
-                      <Text style={[
-                        styles.domainChipText,
-                        selectedDomain === domain && styles.domainChipTextSelected
-                      ]}>
-                        {domain}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-            </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      <TaskSheet isOpen={isModalVisible && !isCustomDomain} onClose={() => setIsModalVisible(false)} title={t('items.selectEmailDomain')} testID="email-domain-sheet">
+        <OptionListScreen inTaskSheet sections={emailDomainSections(domains, t)} selected={selectedDomain} onSelect={selectDomain} testID="email-domain" />
+      </TaskSheet>
     </View>
   );
 };

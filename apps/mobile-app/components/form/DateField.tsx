@@ -2,13 +2,13 @@ import { MaterialIcons } from '@expo/vector-icons';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, StyleSheet, TextInput, TouchableHighlight, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, TouchableHighlight, TouchableOpacity, View } from 'react-native';
 
 import { formatDatePlaceholder, formatDateTyping, formatDateValue, joinIsoDate, normalizeDateValue, splitIsoDate } from '@aliasvault/client/utilities/DisplayFormat';
 
 import { useColors, useColorScheme } from '@/hooks/useColorScheme';
 
-import { ModalBackdrop } from '@/components/common/ModalBackdrop';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { UiIcon } from '@/components/ui/UiIcon';
 import { useDisplayFormat } from '@/context/DisplayFormatContext';
@@ -106,7 +106,25 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
   };
 
   /**
-   * Open the native picker on the current date.
+   * Store the date on the iOS wheels and close their sheet.
+   */
+  const confirmPendingDate = (): void => {
+    if (pendingDate) {
+      handlePicked(toValue(pendingDate));
+    }
+    setPendingDate(null);
+  };
+
+  /**
+   * Remove the date from the iOS sheet and close it.
+   */
+  const removeDate = (): void => {
+    handlePicked('');
+    setPendingDate(null);
+  };
+
+  /**
+   * Open the native picker on the current date: the Material dialog on Android, the date wheels in a sheet on iOS.
    */
   const openPicker = (): void => {
     const start = current ?? defaultDate();
@@ -173,35 +191,17 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
       fontSize: 12,
       marginBottom: 4,
     },
-    modalOverlay: {
-      flex: 1,
-      justifyContent: 'flex-end',
-    },
     picker: {
       alignSelf: 'center',
     },
-    sheet: {
-      backgroundColor: colors.modalSurface,
-      borderTopLeftRadius: 12,
-      borderTopRightRadius: 12,
-      // No safe area padding: the empty band below the wheels' last row already sits behind the home indicator.
+    removeButton: {
+      alignItems: 'center',
+      minHeight: 44,
+      justifyContent: 'center',
     },
-    sheetButton: {
-      color: colors.primary,
-      fontSize: 16,
-      padding: 16,
-    },
-    sheetButtonBold: {
-      fontWeight: '600',
-    },
-    sheetButtonDestructive: {
+    removeText: {
       color: colors.destructive,
-    },
-    sheetButtons: {
-      borderBottomColor: colors.accentBorder,
-      borderBottomWidth: 1,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
+      fontSize: 16,
     },
   });
 
@@ -236,38 +236,16 @@ export function DateField({ label, value, onChange, error, testID }: DateFieldPr
       </View>
       {error ? <ThemedText style={styles.errorText}>{error}</ThemedText> : null}
       {Platform.OS === 'ios' && (
-        <Modal visible={pendingDate !== null} transparent animationType="slide" onRequestClose={() => setPendingDate(null)}>
-          <ModalBackdrop />
-          <View style={styles.modalOverlay}>
-            <Pressable style={StyleSheet.absoluteFill} onPress={() => setPendingDate(null)} accessibilityLabel={t('common.cancel')} />
-            <View style={styles.sheet}>
-              <View style={styles.sheetButtons}>
-                <TouchableOpacity onPress={() => setPendingDate(null)}>
-                  <ThemedText style={styles.sheetButton}>{t('common.cancel')}</ThemedText>
-                </TouchableOpacity>
-                {current && (
-                  <TouchableOpacity onPress={() => {
-                    handlePicked('');
-                    setPendingDate(null);
-                  }}>
-                    <ThemedText style={[styles.sheetButton, styles.sheetButtonDestructive]}>{t('common.remove')}</ThemedText>
-                  </TouchableOpacity>
-                )}
-                <TouchableOpacity onPress={() => {
-                  if (pendingDate) {
-                    handlePicked(toValue(pendingDate));
-                  }
-                  setPendingDate(null);
-                }}>
-                  <ThemedText style={[styles.sheetButton, styles.sheetButtonBold]}>{t('common.ok')}</ThemedText>
-                </TouchableOpacity>
-              </View>
-              {pendingDate && (
-                <DateTimePicker style={styles.picker} value={pendingDate} mode="date" display="spinner" maximumDate={new Date()} themeVariant={colorScheme === 'dark' ? 'dark' : 'light'} onChange={(_, date) => date && setPendingDate(date)} />
-              )}
-            </View>
-          </View>
-        </Modal>
+        <TaskSheet isOpen={pendingDate !== null} onClose={() => setPendingDate(null)} title={accessibilityLabel} size="fit" primaryAction={{ label: t('common.ok'), onPress: confirmPendingDate }} testID={testID ? `${testID}-picker` : undefined}>
+          {pendingDate && (
+            <DateTimePicker style={styles.picker} value={pendingDate} mode="date" display="spinner" maximumDate={new Date()} themeVariant={colorScheme === 'dark' ? 'dark' : 'light'} onChange={(_, date) => date && setPendingDate(date)} />
+          )}
+          {current && (
+            <TouchableOpacity style={styles.removeButton} onPress={removeDate} accessibilityRole="button">
+              <ThemedText style={styles.removeText}>{t('common.remove')}</ThemedText>
+            </TouchableOpacity>
+          )}
+        </TaskSheet>
       )}
     </View>
   );
