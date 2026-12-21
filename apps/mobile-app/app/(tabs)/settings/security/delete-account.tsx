@@ -1,13 +1,14 @@
 import { unlockKeyForChallenge } from '@aliasvault/client/auth/DerivationSettings';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
-import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { Trans, useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useLogout } from '@/hooks/useLogout';
 
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedButton } from '@/components/themed/ThemedButton';
@@ -15,7 +16,7 @@ import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedTextInput } from '@/components/themed/ThemedTextInput';
-import { UsernameDisplay } from '@/components/ui/UsernameDisplay';
+import { StepProgress } from '@/components/ui/StepProgress';
 import { useApp } from '@/context/AppContext';
 import { useCapabilities } from '@/context/CapabilityContext';
 import { useDialog } from '@/context/DialogContext';
@@ -25,13 +26,16 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { DeleteAccountInitiateRequest, DeleteAccountInitiateResponse, DeleteAccountRequest } from '@aliasvault/models/webapi';
 
+const STEP_COUNT = 2;
+
 /**
- * Delete account screen.
+ * Delete account screen: confirm the username, then prove the password over SRP and delete.
  */
 export default function DeleteAccountScreen(): React.ReactNode {
   const colors = useColors();
   const webApi = useWebApi();
-  const { username, verifyPassword, logout } = useApp();
+  const { username, verifyPassword } = useApp();
+  const { logoutForced } = useLogout();
   const { t } = useTranslation();
   const { showAlert, showConfirm } = useDialog();
   const headerHeight = useHeaderHeight();
@@ -42,11 +46,24 @@ export default function DeleteAccountScreen(): React.ReactNode {
   const [feedback, setFeedback] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
-  const [step, setStep] = useState<'username' | 'password'>('username');
+  const [step, setStep] = useState<1 | 2>(1);
+  const usernameMatches = !!username && confirmUsername.trim().toLowerCase() === username.toLowerCase();
 
   const styles = StyleSheet.create({
-    button: {
-      marginTop: 16,
+    bulletIcon: {
+      color: colors.textMuted,
+      fontSize: 14,
+    },
+    bulletItem: {
+      flexDirection: 'row',
+      marginBottom: 8,
+      paddingLeft: 4,
+    },
+    bulletText: {
+      color: colors.text,
+      flex: 1,
+      fontSize: 14,
+      marginLeft: 8,
     },
     feedbackDescription: {
       color: colors.textMuted,
@@ -59,19 +76,11 @@ export default function DeleteAccountScreen(): React.ReactNode {
     },
     form: {
       backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
-      borderRadius: 12,
-      borderWidth: 1,
-      marginTop: 20,
-      padding: 20,
-    },
-    headerText: {
-      color: colors.textMuted,
-      fontSize: 13,
-      marginBottom: 16,
+      borderRadius: 10,
+      padding: 16,
     },
     inputContainer: {
-      marginTop: 10,
+      marginBottom: 16,
     },
     keyboardAvoidingView: {
       flex: 1,
@@ -79,56 +88,58 @@ export default function DeleteAccountScreen(): React.ReactNode {
     label: {
       color: colors.text,
       fontSize: 16,
-      fontWeight: '500',
       marginBottom: 8,
     },
-    warningIcon: {
-      alignSelf:'flex-start',
-      color: colors.errorText,
-      fontSize: 16,
+    secondaryButton: {
+      marginTop: 10,
     },
-    warningItem: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      marginBottom: 10,
-      paddingLeft: 8,
-    },
-    warningItemText: {
+    sectionTitle: {
       color: colors.text,
-      flex: 1,
-      fontSize: 14,
-      marginLeft: 8,
+      fontSize: 15,
+      fontWeight: '600',
+      marginBottom: 10,
     },
-    warningText: {
+    usernameCode: {
+      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+      fontWeight: '700',
+    },
+    usernameContainer: {
+      marginBottom: 16,
+      marginTop: 16,
+    },
+    warning: {
+      alignItems: 'center',
       backgroundColor: colors.errorBackground,
       borderColor: colors.errorBorder,
-      borderRadius: 12,
+      borderRadius: 10,
       borderWidth: 1,
+      flexDirection: 'row',
+      gap: 12,
+      marginBottom: 16,
+      padding: 12,
+    },
+    warningText: {
       color: colors.errorText,
+      flex: 1,
       fontSize: 14,
-      marginBottom: 20,
-      padding: 16,
-      textAlign: 'center',
+      lineHeight: 20,
     },
   });
 
   /**
-   * Handles the username confirmation step
+   * First step: continue once the typed username matches the account.
    */
   const handleUsernameSubmit = (): void => {
-    if (confirmUsername !== username) {
-      showAlert(t('common.error'), t('settings.securitySettings.deleteAccount.usernameDoesNotMatch'));
-      return;
+    if (usernameMatches) {
+      setStep(2);
     }
-    setStep('password');
   };
 
   /**
-   * Handles the account deletion process
+   * Second step: ask a last confirmation, then delete.
    */
   const handleDeleteAccount = async (): Promise<void> => {
     if (!password) {
-      showAlert(t('common.error'), t('settings.securitySettings.deleteAccount.enterPassword'));
       return;
     }
 
@@ -207,9 +218,9 @@ export default function DeleteAccountScreen(): React.ReactNode {
       // Send final delete request with SRP proof.
       await webApi.post('auth/delete-account/confirm', deleteAccountRequest);
 
-      // Logout silently and navigate to login screen.
-      await logout(t('settings.securitySettings.deleteAccount.accountDeleted'));
-      router.replace('/login');
+      // The account no longer exists: log out without a prompt, which also forgets the username, and confirm on the login screen.
+      await logoutForced();
+      showAlert(t('common.success'), t('settings.securitySettings.deleteAccount.accountDeleted'));
     } catch (error) {
       console.error('Error deleting account:', error);
       showAlert(t('common.error'), t('settings.securitySettings.deleteAccount.failedToDelete'));
@@ -220,22 +231,28 @@ export default function DeleteAccountScreen(): React.ReactNode {
   };
 
   /**
-   * Renders a warning item with a bullet point.
+   * Renders one bullet of the list of what gets deleted.
    * Called inline (not as a JSX component) to avoid creating a new component on every render.
-   * @param text - The warning text to display
-   * @returns The warning item JSX
+   * @param text - the bullet text
    */
-  const renderWarningItem = (text: string): React.ReactNode => (
-    <View style={styles.warningItem}>
-      <ThemedText style={styles.warningIcon}>•</ThemedText>
-      <ThemedText style={styles.warningItemText}>{text}</ThemedText>
+  const renderBullet = (text: string): React.ReactNode => (
+    <View style={styles.bulletItem}>
+      <ThemedText style={styles.bulletIcon}>•</ThemedText>
+      <ThemedText style={styles.bulletText}>{text}</ThemedText>
     </View>
   );
 
   /**
-   * Renders the delete account screen
-   * @returns A React component
+   * Renders a red warning box.
+   * @param text - the warning text
    */
+  const renderWarning = (text: string): React.ReactNode => (
+    <View style={styles.warning}>
+      <Ionicons name="warning" size={20} color={colors.errorText} />
+      <ThemedText style={styles.warningText}>{text}</ThemedText>
+    </View>
+  );
+
   return (
     <>
       {isLoading && <LoadingOverlay status={loadingStatus ?? ''} />}
@@ -246,26 +263,27 @@ export default function DeleteAccountScreen(): React.ReactNode {
       >
         <ThemedContainer>
           <ThemedScrollView>
-            <ThemedText style={styles.headerText}>
-              {t('settings.securitySettings.deleteAccount.headerText')}
-            </ThemedText>
-            <UsernameDisplay />
             <View style={styles.form}>
-              {step === 'username' ? (
+              <StepProgress step={step} total={STEP_COUNT} label={t('common.stepProgress', { current: step, total: STEP_COUNT })} />
+              {step === 1 ? (
                 <>
-                  <ThemedText style={styles.warningText}>
-                    {t('settings.securitySettings.deleteAccount.warningText')}
-                  </ThemedText>
-                  {renderWarningItem(t('settings.securitySettings.deleteAccount.warningVaults'))}
-                  {renderWarningItem(t('settings.securitySettings.deleteAccount.warningAliases'))}
-                  {renderWarningItem(t('settings.securitySettings.deleteAccount.warningRecovery'))}
-                  <View style={styles.inputContainer}>
-                    <ThemedText style={styles.label}>{t('settings.securitySettings.deleteAccount.enterUsername')}</ThemedText>
+                  {renderWarning(t('settings.securitySettings.deleteAccount.permanentActionWarning'))}
+                  <ThemedText style={styles.sectionTitle}>{t('common.beforeYouContinue')}</ThemedText>
+                  {renderBullet(t('settings.securitySettings.deleteAccount.warningVaults'))}
+                  {renderBullet(t('settings.securitySettings.deleteAccount.warningAliasesUnusable'))}
+                  {renderBullet(t('settings.securitySettings.deleteAccount.warningRecovery'))}
+                  <View style={styles.usernameContainer}>
+                    <ThemedText style={styles.label}>
+                      <Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username }} components={{ bold: <Text style={styles.usernameCode} /> }} />
+                    </ThemedText>
                     <ThemedTextInput
                       value={confirmUsername}
                       onChangeText={setConfirmUsername}
-                      placeholder={t('settings.securitySettings.deleteAccount.enterUsername')}
                       autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="off"
+                      importantForAutofill="no"
+                      onSubmitEditing={handleUsernameSubmit}
                     />
                   </View>
                   {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
@@ -284,33 +302,24 @@ export default function DeleteAccountScreen(): React.ReactNode {
                       <ThemedText style={styles.feedbackDescription}>{t('settings.securitySettings.deleteAccount.feedbackDescription')}</ThemedText>
                     </View>
                   )}
-                  <ThemedButton
-                    title={t('common.continue')}
-                    onPress={handleUsernameSubmit}
-                    style={styles.button}
-                  />
+                  <ThemedButton title={t('common.continue')} onPress={handleUsernameSubmit} disabled={!usernameMatches} />
                 </>
               ) : (
                 <>
-                  <ThemedText style={styles.warningText}>
-                    {t('settings.securitySettings.deleteAccount.finalWarning')}
-                  </ThemedText>
-                  {renderWarningItem(t('settings.securitySettings.deleteAccount.irreversibleWarning'))}
+                  {renderWarning(t('settings.securitySettings.deleteAccount.finalWarning'))}
                   <View style={styles.inputContainer}>
                     <ThemedText style={styles.label}>{t('common.password')}</ThemedText>
                     <ThemedTextInput
                       secureTextEntry
                       value={password}
                       onChangeText={setPassword}
-                      placeholder={t('settings.securitySettings.deleteAccount.enterPassword')}
+                      placeholder={t('auth.passwordPlaceholder')}
+                      autoFocus
+                      onSubmitEditing={() => void handleDeleteAccount()}
                     />
                   </View>
-                  <ThemedButton
-                    title={t('settings.securitySettings.deleteAccount.deleteAccount')}
-                    onPress={handleDeleteAccount}
-                    loading={isLoading}
-                    style={styles.button}
-                  />
+                  <ThemedButton title={t('settings.securitySettings.deleteAccount.deleteMyAccount')} onPress={handleDeleteAccount} loading={isLoading} disabled={!password} />
+                  <ThemedButton title={t('common.back')} variant="secondary" onPress={() => setStep(1)} style={styles.secondaryButton} />
                 </>
               )}
             </View>

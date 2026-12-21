@@ -3,14 +3,15 @@ import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
-import Button from '@/entrypoints/popup/components/Button';
+import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
 import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
 import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
+import StepProgress from '@/entrypoints/popup/components/StepProgress';
 import { useApp } from '@/entrypoints/popup/context/AppContext';
 import { useAuth } from '@/entrypoints/popup/context/AuthContext';
 import { useCapabilities } from '@/entrypoints/popup/context/CapabilityContext';
@@ -21,6 +22,8 @@ import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { logFailure } from '@/utils/Diagnostics';
 
 import type { DeleteAccountInitiateRequest, DeleteAccountInitiateResponse, DeleteAccountRequest } from '@aliasvault/models/webapi';
+
+const STEP_COUNT = 2;
 
 /**
  * Delete account page: confirm the username, then prove the password over SRP and delete.
@@ -35,29 +38,27 @@ const DeleteAccountSettings: React.FC = () => {
   const { setIsInitialLoading, showLoading, hideLoading } = useLoading();
   const hasCapability = useCapabilities();
 
-  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState<string | null>(null);
   const currentUsername = app.username ?? '';
+  const usernameMatches = currentUsername.length > 0 && username.trim().toLowerCase() === currentUsername.toLowerCase();
 
   useEffect(() => {
     setIsInitialLoading(false);
   }, [setIsInitialLoading]);
 
   /**
-   * First step: the typed username must match the account.
+   * First step: continue once the typed username matches the account.
    * @param e - the form submit event
    */
-  const confirmUsername = (e: React.FormEvent): void => {
+  const continueToPassword = (e: React.FormEvent): void => {
     e.preventDefault();
-    setError(null);
-    if (username.trim().toLowerCase() !== currentUsername.trim().toLowerCase()) {
-      setError(t('settings.securitySettings.deleteAccount.usernameMismatchDescription'));
-      return;
+    if (usernameMatches) {
+      setStep(2);
     }
-    setShowPasswordConfirm(true);
   };
 
   /**
@@ -66,11 +67,10 @@ const DeleteAccountSettings: React.FC = () => {
    */
   const deleteAccountConfirmed = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    setError(null);
     if (password.length === 0) {
-      setError(t('validation.passwordRequired'));
       return;
     }
+    setError(null);
 
     try {
       showLoading();
@@ -96,43 +96,47 @@ const DeleteAccountSettings: React.FC = () => {
 
       <SettingsGroup>
         <SettingsField>
-          <div className="space-y-4">
-            <AlertMessage type="warning" message={showPasswordConfirm ? t('settings.securitySettings.deleteAccount.finalWarning') : t('settings.securitySettings.deleteAccount.permanentActionWarning')} />
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              <p className="mb-2">{t('settings.resetVault.resetVaultPleaseNote')}</p>
-              <ul className="list-disc list-inside space-y-1">
-                {showPasswordConfirm ? (
-                  <li>{t('settings.securitySettings.deleteAccount.deletionIrreversibleNote')}</li>
-                ) : (
-                  <>
-                    <li>{t('settings.securitySettings.deleteAccount.warningVaults')}</li>
-                    <li>{t('settings.securitySettings.deleteAccount.warningAliases')}</li>
-                    <li>{t('settings.securitySettings.deleteAccount.warningRecovery')}</li>
-                  </>
-                )}
-              </ul>
-            </div>
+          <StepProgress step={step} total={STEP_COUNT} label={t('common.stepProgress', { current: step, total: STEP_COUNT })} />
 
-            {!showPasswordConfirm ? (
-              <form onSubmit={confirmUsername} className="space-y-3">
-                <FormInput id="delete-account-username" label={t('settings.securitySettings.deleteAccount.confirmUsernameLabel')} value={username} onChange={setUsername} autoComplete="off" />
-                {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
-                  <div>
-                    <FormInput id="delete-account-feedback" label={t('settings.securitySettings.deleteAccount.feedbackLabel')} value={feedback} onChange={setFeedback} multiline rows={3} maxLength={DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH} />
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('settings.securitySettings.deleteAccount.feedbackDescription')}</p>
-                  </div>
-                )}
-                <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.continueWithAccountDeletion')}</Button>
-                <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
-              </form>
-            ) : (
-              <form onSubmit={deleteAccountConfirmed} className="space-y-3">
-                <FormInput id="delete-account-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
-                <Button type="submit" variant="danger" disabled={dbContext.isOffline}>{t('settings.securitySettings.deleteAccount.deleteMyAccount')}</Button>
-                <Button variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</Button>
-              </form>
-            )}
-          </div>
+          {step === 1 ? (
+            <form onSubmit={continueToPassword} className="space-y-4">
+              <AlertMessage type="warning" message={t('settings.securitySettings.deleteAccount.permanentActionWarning')} />
+              <div className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="mb-2">{t('common.beforeYouContinue')}</p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>{t('settings.securitySettings.deleteAccount.warningVaults')}</li>
+                  <li>{t('settings.securitySettings.deleteAccount.warningAliasesUnusable')}</li>
+                  <li>{t('settings.securitySettings.deleteAccount.warningRecovery')}</li>
+                </ul>
+              </div>
+              <FormInput
+                id="delete-account-username"
+                label={<Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username: currentUsername }} components={{ bold: <code className="rounded bg-gray-100 px-1 py-0.5 font-mono font-semibold text-gray-900 break-all dark:bg-gray-700 dark:text-white" /> }} />}
+                value={username}
+                onChange={setUsername}
+                autoComplete="off"
+              />
+              {hasCapability(CapabilityKeys.AccountDeletionFeedback) && (
+                <div>
+                  <FormInput id="delete-account-feedback" label={t('settings.securitySettings.deleteAccount.feedbackLabel')} value={feedback} onChange={setFeedback} multiline rows={3} maxLength={DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH} />
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('settings.securitySettings.deleteAccount.feedbackDescription')}</p>
+                </div>
+              )}
+              <ModalActions>
+                <ModalButton variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</ModalButton>
+                <ModalButton type="submit" variant="danger" disabled={dbContext.isOffline || !usernameMatches}>{t('common.continue')}</ModalButton>
+              </ModalActions>
+            </form>
+          ) : (
+            <form onSubmit={deleteAccountConfirmed} className="space-y-4">
+              <AlertMessage type="warning" message={t('settings.securitySettings.deleteAccount.finalWarning')} />
+              <FormInput id="delete-account-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
+              <ModalActions>
+                <ModalButton variant="secondary" onClick={() => setStep(1)}>{t('common.back')}</ModalButton>
+                <ModalButton type="submit" variant="danger" disabled={dbContext.isOffline || password.length === 0}>{t('settings.securitySettings.deleteAccount.deleteMyAccount')}</ModalButton>
+              </ModalActions>
+            </form>
+          )}
         </SettingsField>
       </SettingsGroup>
     </div>
