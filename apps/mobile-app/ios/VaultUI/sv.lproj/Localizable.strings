@@ -58,7 +58,7 @@
 "create_passkey_explanation" = "Detta skapar en ny passkey och lagrar den i ditt valv. Den synkroniseras automatiskt mellan alla dina enheter som använder AliasVault.";
 "passkey_add_to_existing" = "Eller, lägg till passkey till ett befintligt objekt";
 "add_passkey" = "Lägg till Passkey";
-"merge_passkey_explanation" = "Detta kommer att lägga till en passkey till ditt befintliga objekt. Ditt lösenord och andra data kommer att bevaras.";
+"merge_passkey_explanation" = "En passkey läggs till i ditt befintliga objekt. Ditt lösenord och övriga data bevaras.";
 "unlock_vault" = "Lås upp valvet";
 "enter_pin_to_unlock_vault" = "Ange din PIN-kod för att låsa upp valvet";
 "pin_locked_max_attempts" = "PIN-koden låst efter för många misslyckade försök";
