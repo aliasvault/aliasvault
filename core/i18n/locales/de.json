@@ -349,7 +349,7 @@
     "showDetails": "Details anzeigen",
     "showList": "Liste anzeigen",
     "showPassword": "Passwort anzeigen",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Schritt {{current}} von {{total}}",
     "success": "Erfolg",
     "suggestions": {
       "title": "Vorschläge"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Konto wird gelöscht...",
         "errorProcessingRequest": "Beim Ausführen der Abfrage ist ein Fehler aufgetreten.",
         "failedToDelete": "Kontolöschung fehlgeschlagen. Bitte versuche es erneut.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Gibt es etwas, was wir verbessern könnten? Deine Antwort hilft uns, AliasVault besser zu machen.",
+        "feedbackLabel": "Warum verlässt Du uns? (optional)",
         "finalWarning": "Letzte Warnung: Gib Dein Passwort ein, um Dein Konto endgültig zu löschen.",
         "initiatingDeletion": "Löschung des Kontos wird gestartet",
         "permanentActionWarning": "Achtung: Diese Aktion kann nicht rückgängig gemacht werden. Alle Deine Daten werden unwiderruflich gelöscht.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Gebe <bold>{{username}}</bold> ein, um zu bestätigen",
         "verifyingWithServer": "Server-Verifizierung läuft",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Jede von Dir erstellter E-Mail-Alias kann nie wieder von irgendjemandem verwendet werden, einschließlich eines eigenen Accounts",
         "warningRecovery": "Dein Konto kann nach dem Löschen nicht wiederhergestellt werden.",
         "warningVaults": "Alle verschlüsselten Tresore mit allen Zugangsdaten werden dauerhaft gelöscht."
       },
