@@ -222,6 +222,11 @@ public class ServerSettingsService(IAliasServerDbContextFactory dbContextFactory
             model.MobileLoginLogRetentionDays = mobileLoginDays;
         }
 
+        if (int.TryParse(settings.GetValueOrDefault("UserFeedbackRetentionDays"), out var userFeedbackDays))
+        {
+            model.UserFeedbackRetentionDays = userFeedbackDays;
+        }
+
         if (int.TryParse(settings.GetValueOrDefault("MaxUsernameChangesPerWeek"), out var maxUsernameChanges))
         {
             model.MaxUsernameChangesPerWeek = maxUsernameChanges;
@@ -255,6 +260,7 @@ public class ServerSettingsService(IAliasServerDbContextFactory dbContextFactory
         await SetSettingAsync("MaxMobileLoginRequestsPerIpPerMinute", model.MaxMobileLoginRequestsPerIpPerMinute.ToString());
         await SetSettingAsync("MaxLoginAttemptsPerIpPerMinute", model.MaxLoginAttemptsPerIpPerMinute.ToString());
         await SetSettingAsync("MobileLoginLogRetentionDays", model.MobileLoginLogRetentionDays.ToString());
+        await SetSettingAsync("UserFeedbackRetentionDays", model.UserFeedbackRetentionDays.ToString());
         await SetSettingAsync("MaxUsernameChangesPerWeek", model.MaxUsernameChangesPerWeek.ToString());
     }
 
