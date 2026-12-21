@@ -34,14 +34,14 @@
     <!-- Transitive pin for GHSA-rqwp-67g9-2w53 (E2ETests only): Blazor-ApexCharts 6.x requires 10.0.0. Remove once it requires 10.0.16 or newer. -->
     <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-    <PackageVersion Include="Microsoft.Playwright.NUnit" Version="1.66.0" />
+    <PackageVersion Include="Microsoft.Playwright.NUnit" Version="1.66.1" />
     <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageVersion Include="MimeKit" Version="4.18.2" />
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="NUglify" Version="1.24.1" />
     <PackageVersion Include="NUnit" Version="4.6.1" />
-    <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.16.0" />
     <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageVersion Include="Otp.NET" Version="1.4.1" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
