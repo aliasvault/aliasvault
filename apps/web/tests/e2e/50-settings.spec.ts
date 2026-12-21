@@ -3,7 +3,7 @@
  */
 import { test, expect, type WebApp } from '../fixtures';
 import { requireSmtp, sendMail } from '../helpers/smtp';
-import { getKeyState } from '../helpers/test-api';
+import { createTestUser, enableCapability, getKeyState } from '../helpers/test-api';
 
 import type { Locator } from '@playwright/test';
 
@@ -278,6 +278,43 @@ test.describe('50. Settings', () => {
 
     await test.step('mail received before the rotation still decrypts with the previous delivery key', async () => {
       await expect(page.getByText(subjectBefore).filter({ visible: true }).first()).toBeVisible();
+    });
+  });
+
+  test('50.5 should ask for optional feedback on account deletion only when the server has it enabled', async ({ app, newApp, apiUrl, testUser }) => {
+    const comment = 'Moving to a self-hosted server.';
+    const feedbackUser = await createTestUser(apiUrl);
+    await enableCapability(apiUrl, feedbackUser.username, 'account-deletion-feedback');
+
+    await test.step('the feedback field is hidden without the capability', async () => {
+      await app.login(testUser.username, testUser.password);
+      await app.openSettingsPage('Delete Account');
+      await expect(app.page.locator('#username')).toBeVisible();
+      await expect(app.page.locator('#feedback')).toHaveCount(0);
+    });
+
+    const other = await newApp();
+    await test.step('with the capability the comment is sent along with the deletion', async () => {
+      await other.login(feedbackUser.username, feedbackUser.password);
+      await other.openSettingsPage('Delete Account');
+      const continueButton = other.page.getByRole('button', { name: 'Continue', exact: true });
+      await expect(continueButton).toBeDisabled();
+      await other.page.locator('#username').fill(feedbackUser.username);
+      await other.page.locator('#feedback').fill(comment);
+      await continueButton.click();
+      await other.page.locator('#password').fill(feedbackUser.password);
+      const confirmRequest = other.page.waitForRequest((r) => /\/auth\/delete-account\/confirm$/i.test(r.url()));
+      const confirmResponse = other.page.waitForResponse((r) => /\/auth\/delete-account\/confirm$/i.test(r.url()));
+      await other.page.getByRole('button', { name: 'Delete My Account' }).click();
+      expect((await confirmRequest).postDataJSON().feedbackComment).toBe(comment);
+      expect((await confirmResponse).status()).toBe(200);
+      await expect(other.page).toHaveURL(/\/user\/start$/);
+    });
+
+    await test.step('the deleted account can no longer log in', async () => {
+      await other.page.goto('/user/login');
+      await other.submitLogin(feedbackUser.username, feedbackUser.password);
+      await expect(other.page.getByText('Invalid username or password')).toBeVisible();
     });
   });
 });

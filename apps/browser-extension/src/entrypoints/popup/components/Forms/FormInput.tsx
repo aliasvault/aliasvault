@@ -19,7 +19,7 @@ type FormInputButton = {
  */
 type FormInputProps = {
   id: string;
-  label: string;
+  label: React.ReactNode;
   value: string;
   onChange: (value: string) => void;
   type?: 'text' | 'password';
