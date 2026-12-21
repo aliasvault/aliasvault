@@ -1,0 +1,5 @@
+- Nieuwe itemtypes voor identiteiten en wifi-netwerken
+- Extra velden groeperen in secties
+- Items verbergen voor autofill, en autofill suggesties worden nu gesorteerd op laatst gebruikt
+- Steam Guard 2FA codes genereren
+- UI verbeteringen

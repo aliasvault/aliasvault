@@ -1,0 +1,5 @@
+- Add identity and Wi-Fi item types
+- Group custom fields into sections
+- Hide items from autofill, and autofill suggestions are now sorted by last use
+- Generate Steam Guard 2FA codes
+- Many UI improvements

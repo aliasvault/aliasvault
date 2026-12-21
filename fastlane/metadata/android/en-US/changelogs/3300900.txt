@@ -1,0 +1,7 @@
+- Add identity and Wi-Fi item types
+- Import and export passwords and passkeys with other apps via Credential Exchange (Google Play)
+- Group custom fields into sections
+- Hide items from autofill, and autofill suggestions are now sorted by last use
+- Generate Steam Guard 2FA codes
+- Improve support for large font sizes and 3-button navigation
+- Many UI improvements
