@@ -349,7 +349,7 @@
     "showDetails": "Mostrar detalles",
     "showList": "Mostrar lista",
     "showPassword": "Mostrar contraseña",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Paso {{current}} de {{total}}",
     "success": "Correcto",
     "suggestions": {
       "title": "Sugerencias"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Eliminando cuenta...",
         "errorProcessingRequest": "Se ha producido un error al procesar la solicitud.",
         "failedToDelete": "Error al eliminar la cuenta. Por favor, inténtalo de nuevo.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "¿Hay algo que podamos mejorar? Tu respuesta nos ayuda a mejorar AliasVault.",
+        "feedbackLabel": "¿Por qué te vas? (opcional)",
         "finalWarning": "Advertencia final: Introduce tu contraseña para eliminar permanentemente tu cuenta.",
         "initiatingDeletion": "Iniciando eliminación de cuenta",
         "permanentActionWarning": "Advertencia: Esta acción es permanente y no se puede deshacer. Todos tus datos serán eliminados permanentemente.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Escribe <bold>{{username}}</bold> para confirmar",
         "verifyingWithServer": "Verificando con el servidor",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Los alias de correo electrónico que hayas creado no podrán volver a utilizarlos nunca más otras personas, ni siquiera en una nueva cuenta tuya",
         "warningRecovery": "Tu cuenta no puede ser recuperada después de la eliminación",
         "warningVaults": "Todas las bóvedas cifradas que incluyen todas tus credenciales serán eliminadas permanentemente"
       },
