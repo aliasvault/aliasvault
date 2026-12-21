@@ -99,7 +99,7 @@ object AutofillDatasetBuilder {
 
         // The returned dataset only fills, so its presentation is never displayed, but the builder requires one.
         val builder = Dataset.Builder(RemoteViews(context.packageName, R.layout.autofill_dataset_item_icon))
-        if (!AutofillFieldMapper.applyItem(builder, item, fields).hasValue) {
+        if (!AutofillFieldMapper.applyItem(builder, item, fields)) {
             // The builder throws without a field, so an item with nothing for these fields fills nothing instead of crashing.
             fields.firstOrNull()?.let { builder.setValue(it.first, null) }
         }
@@ -135,17 +135,14 @@ object AutofillDatasetBuilder {
         val presentation = RemoteViews(context.packageName, R.layout.autofill_dataset_item_icon)
         val builder = Dataset.Builder(presentation)
 
-        val applyResult = AutofillFieldMapper.applyItem(builder, item, fields)
-        if (!applyResult.hasValue && fields.isNotEmpty()) {
+        if (!AutofillFieldMapper.applyItem(builder, item, fields) && fields.isNotEmpty()) {
             Log.w(TAG, "Item ${item.name} has no autofillable data - this should have been filtered")
             builder.setValue(fields.first().first, AutofillValue.forText(""))
         }
 
-        val displayValue = if (applyResult.labelSuffix != null) {
-            "${item.name} (${applyResult.labelSuffix})"
-        } else {
-            item.name
-        }
+        // The row names the username before the email, like iOS and the browser extension, whichever of the two fills the field.
+        val identifier = item.username.takeUnless { it.isNullOrEmpty() } ?: item.email.takeUnless { it.isNullOrEmpty() }
+        val displayValue = if (identifier != null) "${item.name} ($identifier)" else item.name
         presentation.setTextViewText(R.id.text, displayValue)
 
         val bitmap = buildLogoBitmap(context, item, presentation)
@@ -162,7 +159,7 @@ object AutofillDatasetBuilder {
                 spec = inlineSpec,
                 content = InlinePresentationHelper.CredentialContent(
                     title = item.name.orEmpty(),
-                    subtitle = applyResult.labelSuffix,
+                    subtitle = identifier,
                     icon = bitmap,
                 ),
                 attributionIntent = attribIntent,
