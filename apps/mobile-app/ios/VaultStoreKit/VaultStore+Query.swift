@@ -148,9 +148,11 @@ extension VaultStore {
 
     // MARK: - Items
 
-    /// Get all active items (not deleted, trashed or archived) with their fields and folder paths, newest first.
+    /// Get all active items (not deleted, trashed or archived) with their fields and folder paths, in autofill order: the ones the
+    /// user used last first, then personal before shared, then newest first.
     public func getAllItems() throws -> [Item] {
-        return try requireDatabase().getAllActiveItems().compactMap(Self.item(from:))
+        let deviceId = getOrCreateDeviceId()
+        return try requireDatabase().getAllActiveItems(deviceId: deviceId, personalManifestId: getPersonalManifestId()).compactMap(Self.item(from:))
     }
 
     /// Append a URL to an existing credential's `login.url` values without touching its other URLs. The caller

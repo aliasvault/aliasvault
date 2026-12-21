@@ -1,8 +1,7 @@
 import { AppErrorCode, formatErrorWithCode } from '@aliasvault/client/api/errors/AppErrorCodes';
-import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { countryCode, countryName } from '@aliasvault/client/items/fieldRules/CountryRules';
-import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
+import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { extractRootDomain } from '@aliasvault/client/rust/RustCore';
 import { toGender } from '@aliasvault/models/identity';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
@@ -107,7 +106,7 @@ export async function handleGetIdentityItems(sender: FrameSender): Promise<Items
   }
 
   try {
-    const identities = sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.Identity), CredentialSortOrder.RecentlyUsedFirst);
+    const identities = (await createVaultSqliteClient()).items.getAllForAutofill(await getOrCreateDeviceId()).filter((item) => item.ItemType === ItemTypes.Identity);
     const items = identities.map((item) => ({ Id: item.Id, ManifestId: item.ManifestId, Name: item.Name ?? '', LogoSrc: itemLogoSrc(item), TypeIcon: getItemTypeIcon(item), Details: getItemSubtitle(item), IsHiddenFromAutofill: item.IsHiddenFromAutofill }));
     return { success: true, items };
   } catch (error) {

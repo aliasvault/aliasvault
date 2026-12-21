@@ -59,15 +59,31 @@ export class ItemQueries {
     WHERE i.Id = ? AND i.ManifestId = ?`;
 
   /**
-   * Get all active items (not deleted, not in trash, not archived).
-   *
-   * This is the source list for both the main item list and autofill, so archived items are excluded
-   * from both by this single predicate.
+   * Get all active items (not deleted, not in trash, not archived), newest first.
    */
   public static readonly GET_ALL_ACTIVE = `
     ${ItemQueries.BASE_SELECT}
     WHERE i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ArchivedAt IS NULL
     ORDER BY i.CreatedAt DESC`;
+
+  /*
+   * Autofill order: the items the user used last first, then personal before shared, then newest first. A shared item's stats rows
+   * hold every member's uses, so only the user's own devices count: this device and every device with a stats row in the personal
+   * manifest, which only the user's own devices write. The native apps read the same order through Rust `vault_items::items::GET_ALL_ACTIVE`.
+   */
+
+  /**
+   * Get all active items in autofill order. Takes (deviceId, personalManifestId, personalManifestId).
+   */
+  public static readonly GET_ALL_ACTIVE_FOR_AUTOFILL = `
+    ${ItemQueries.BASE_SELECT}
+    WHERE i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ArchivedAt IS NULL
+    ORDER BY
+      (SELECT MAX(st.LastUsedAt) FROM ItemStats st
+        WHERE st.Id = i.Id AND st.ManifestId = i.ManifestId AND st.IsDeleted = 0
+          AND (st.DeviceId = ? OR st.DeviceId IN (SELECT own.DeviceId FROM ItemStats own WHERE own.ManifestId = ?))) DESC,
+      i.ManifestId = ? DESC,
+      i.CreatedAt DESC`;
 
   /**
    * Get the active items of one folder, matched on the folder's whole key.

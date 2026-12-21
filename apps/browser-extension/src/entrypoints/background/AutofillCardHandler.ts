@@ -1,9 +1,8 @@
 import { AppErrorCode, formatErrorWithCode } from '@aliasvault/client/api/errors/AppErrorCodes';
 import { isSameItem, type ItemRef } from '@aliasvault/client/database/ItemRef';
-import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { normalizeCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
-import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { getItemSubtitle, getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
+import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { FieldKey, ItemTypes, getFieldValue, type Item } from '@aliasvault/models/vault';
 
 import { type FrameSender, hostOf, secureFrameUrl } from '@/entrypoints/background/FrameSender';
@@ -54,10 +53,10 @@ function toCardFillData(item: Item): CardFillData {
 }
 
 /**
- * The card items of the vault that are not hidden from autofill, last used first.
+ * The card items of the vault that are not hidden from autofill, in autofill order.
  */
 async function getCards(): Promise<Item[]> {
-  return sortItems((await createVaultSqliteClient()).items.getAll().filter((item) => item.ItemType === ItemTypes.CreditCard && !item.IsHiddenFromAutofill), CredentialSortOrder.RecentlyUsedFirst);
+  return (await createVaultSqliteClient()).items.getAllForAutofill(await getOrCreateDeviceId()).filter((item) => item.ItemType === ItemTypes.CreditCard && !item.IsHiddenFromAutofill);
 }
 
 /**

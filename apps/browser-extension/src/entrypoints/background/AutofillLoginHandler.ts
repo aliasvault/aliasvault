@@ -3,6 +3,7 @@ import { isSameItem, scopedKey, type ItemRef } from '@aliasvault/client/database
 import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { generateTotpCode } from '@aliasvault/client/items/TotpUtility';
+import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { filterItems, AutofillMatchingMode, extractRootDomain } from '@aliasvault/client/rust/RustCore';
 import { FieldKey, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, ItemTypes, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
@@ -228,7 +229,7 @@ export async function handleGetFilteredItems(
     }
 
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll().filter(canFillLoginForm).filter((item) => !message.onlyAliases || item.ItemType === ItemTypes.Alias);
+    const allItems = sqliteClient.items.getAllForAutofill(await getOrCreateDeviceId()).filter(canFillLoginForm).filter((item) => !message.onlyAliases || item.ItemType === ItemTypes.Alias);
     const filteredItems = await filterItemsByUrl(allItems.filter(isSuggested), sender.pageUrl, message.pageTitle, message.matchingMode);
 
     // Prioritize recently selected item for multi-step login flows (opt-in only)
@@ -337,7 +338,7 @@ export async function handleGetItemsWithTotp(
     }
 
     const sqliteClient = await createVaultSqliteClient();
-    const allItems = sqliteClient.items.getAll();
+    const allItems = sqliteClient.items.getAllForAutofill(await getOrCreateDeviceId());
 
     // Filter to only items with TOTP codes
     const itemsWithTotp = allItems.filter((item: Item) => item.HasTotp === true);
