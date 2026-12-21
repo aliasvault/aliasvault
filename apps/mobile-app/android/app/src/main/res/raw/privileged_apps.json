@@ -1,10 +1,10 @@
 {
-  "_generated": "Built by scripts/dependencies/02-refresh-external-dependencies.sh (task privileged-apps) on 2026-11-12; do not edit by hand.",
+  "_generated": "Built by scripts/dependencies/02-refresh-external-dependencies.sh (task privileged-apps) on 2026-12-21; do not edit by hand.",
   "_sources": [
-    "https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json (sha256 0891ee2507894999)",
-    "https://github.com/bitwarden/android/blob/6b14199a0ff2d0b4ff9dd5b7fa524eacda6563ae/app/src/main/assets/fido2_privileged_community.json",
-    "https://github.com/protonpass/android-pass/blob/60cf8cb0ae7d2f26ff0f313ce3d726e3280e97b6/scripts/ci/browser_cert_extras.json",
-    "https://github.com/protonpass/android-pass/blob/60cf8cb0ae7d2f26ff0f313ce3d726e3280e97b6/scripts/ci/browser_cert_extras_fdroid.json"
+    "https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json (sha256 250500b7e0191650)",
+    "https://github.com/bitwarden/android/blob/ee004e17e650d504d6fc01f341dcc3319dcea632/app/src/main/assets/fido2_privileged_community.json",
+    "https://github.com/protonpass/android-pass/blob/3d036c26f0134d2ff1e662e77e3708a621a770f1/scripts/ci/browser_cert_extras.json",
+    "https://github.com/protonpass/android-pass/blob/3d036c26f0134d2ff1e662e77e3708a621a770f1/scripts/ci/browser_cert_extras_fdroid.json"
   ],
   "apps": [
     {
@@ -847,6 +847,30 @@
           {
             "build": "release",
             "cert_fingerprint_sha256": "B8:BB:F5:9C:BD:84:EB:21:7B:F4:3D:1C:50:E8:5C:53:43:E7:93:69:03:93:90:06:9D:C0:0B:A8:A8:8F:BA:DE"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "org.barebrowser",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "AE:2A:0E:7F:B7:A1:32:EC:51:7D:26:A8:E7:C8:3D:27:5E:83:74:7B:0A:77:7D:4A:42:22:5B:1D:34:32:71:A0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.microsoft.rdc.androidx",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "80:24:77:23:8A:21:58:84:68:43:AF:80:D7:FC:82:3D:36:6C:AA:3D:0F:26:F9:6D:A4:F8:E2:2E:85:F1:D2:F5"
           }
         ]
       }
