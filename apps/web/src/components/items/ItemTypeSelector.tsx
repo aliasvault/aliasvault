@@ -98,7 +98,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
 
       {showDropdown && (
         <div className={`absolute left-0 ${ABOVE_MENU_BACKDROP} mt-2 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg overflow-hidden`}>
-          {ITEM_TYPES.map(({ type: itemType, titleKey }) => {
+          {ITEM_TYPES.map(({ type: itemType, icon, color, titleKey }) => {
             const selected = selectedType === itemType;
             return (
               <button key={itemType} type="button" id={`itemTypeSelector_${itemType}`} onClick={() => {
@@ -107,7 +107,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
                 }
                 onShowDropdownChange(false);
               }} className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${selected ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-300' : 'text-gray-900 dark:text-white'}`}>
-                <span className={selected ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}><ItemTypeIcon itemType={itemType} /></span>
+                <Icon name={icon} className="w-5 h-5 shrink-0" style={{ color }} />
                 <span className="font-medium text-sm">{t(titleKey)}</span>
                 {selected && (
                   <Icon name="check" className="w-5 h-5 ml-auto text-primary-600 dark:text-primary-400" />

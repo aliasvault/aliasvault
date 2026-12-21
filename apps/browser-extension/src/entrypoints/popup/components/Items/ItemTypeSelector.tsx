@@ -81,9 +81,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
                     isSelected ? 'bg-gray-50 dark:bg-gray-700/50' : 'hover:bg-gray-50 dark:hover:bg-gray-700/50'
                   }`}
                 >
-                  <span className={isSelected ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400'}>
-                    <Icon name={option.icon} className="w-5 h-5" />
-                  </span>
+                  <Icon name={option.icon} className="w-5 h-5 shrink-0" style={{ color: option.color }} />
                   <span className="font-medium text-sm text-gray-900 dark:text-white">{t(option.titleKey)}</span>
                   {isSelected && (
                     <Icon name="check" className="w-5 h-5 ml-auto shrink-0 text-primary-600 dark:text-primary-400" />
