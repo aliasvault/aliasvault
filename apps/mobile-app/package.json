@@ -110,9 +110,10 @@
   },
   "overrides": {
     "react-dom": "19.3.0",
-    "glob": "^14.0.3",
+    "glob": "^14.0.9",
+    "css-what": "^8.1.0",
     "@expo/fingerprint": {
-      "minimatch": "^11.0.4"
+      "minimatch": "^11.0.20"
     }
   },
   "expo": {
