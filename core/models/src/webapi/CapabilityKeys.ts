@@ -9,6 +9,16 @@ export const CapabilityKeys = {
    * behind the sharing screens, and behind anything else built on a vault more than one account holds.
    */
   VaultSharing: 'vault-sharing',
+
+  /**
+   * The optional feedback question on the delete account screen.
+   */
+  AccountDeletionFeedback: 'account-deletion-feedback',
+
+  /**
+   * Mentions that only apply to the official AliasVault server, such as the contact support link.
+   */
+  OfficialServer: 'official-server',
 } as const;
 
 /**

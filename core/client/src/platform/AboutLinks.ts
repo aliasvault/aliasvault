@@ -1,4 +1,4 @@
-import { AppInfo } from './AppInfo';
+import { type CapabilityKey, CapabilityKeys } from '@aliasvault/models/webapi';
 
 /**
  * An external link shown on the About screen.
@@ -7,7 +7,7 @@ export type AboutLink = {
   id: 'contactSupport' | 'website' | 'documentation' | 'sourceCode' | 'privacyPolicy' | 'reportIssue';
   labelKey: string;
   url: string;
-  officialServerOnly?: boolean;
+  capability?: CapabilityKey;
 };
 
 /**
@@ -15,7 +15,7 @@ export type AboutLink = {
  */
 const ABOUT_LINK_GROUPS: readonly (readonly AboutLink[])[] = [
   [
-    { id: 'contactSupport', labelKey: 'settings.about.contactSupport', url: 'https://www.aliasvault.com/contact', officialServerOnly: true },
+    { id: 'contactSupport', labelKey: 'settings.about.contactSupport', url: 'https://www.aliasvault.com/contact', capability: CapabilityKeys.OfficialServer },
     { id: 'website', labelKey: 'settings.about.website', url: 'https://www.aliasvault.com' },
     { id: 'documentation', labelKey: 'settings.about.documentation', url: 'https://docs.aliasvault.com' },
     { id: 'privacyPolicy', labelKey: 'settings.about.privacyPolicy', url: 'https://www.aliasvault.com/privacy-policy' },
@@ -27,9 +27,8 @@ const ABOUT_LINK_GROUPS: readonly (readonly AboutLink[])[] = [
 ];
 
 /**
- * The About screen link sections for the given API URL; support is only offered on the official server.
+ * The About screen link sections, without the links whose capability is off for this account.
  */
-export function getAboutLinkGroups(apiUrl: string): AboutLink[][] {
-  const isOfficialServer = apiUrl === AppInfo.DEFAULT_API_URL;
-  return ABOUT_LINK_GROUPS.map((group) => group.filter((link) => !link.officialServerOnly || isOfficialServer));
+export function getAboutLinkGroups(hasCapability: (key: CapabilityKey) => boolean): AboutLink[][] {
+  return ABOUT_LINK_GROUPS.map((group) => group.filter((link) => !link.capability || hasCapability(link.capability)));
 }
