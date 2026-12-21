@@ -42,7 +42,7 @@ public static class AppInfo
     /// for all clients as we are using a monorepo to build all clients from the same source code. But it's
     /// possible to override the minimum client version for a specific client if needed.
     /// </summary>
-    public const string MinimumClientVersion = "0.26.3";
+    public const string MinimumClientVersion = "0.31.0";
 
     /// <summary>
     /// Gets a dictionary of minimum supported client versions that the WebApi supports.
@@ -78,10 +78,8 @@ public static class AppInfo
     /// </summary>
     public static IReadOnlyDictionary<string, HashSet<string>> UnsupportedClientVersions { get; } = new Dictionary<string, HashSet<string>>
     {
-        // Block version across all platforms: "*" applies to all clients.
-        { "*", ["0.26.0"] }, // Version with vault migration bug, fixed in 0.26.1
-
-        // Platform-specific blocks (examples):
+        // Examples: "*" blocks a version on every platform, a client name only on that platform.
+        // { "*", ["0.26.0"] },
         // { "chrome", ["0.25.0"] },
         // { "ios", ["0.24.0", "0.24.1"] },
     };

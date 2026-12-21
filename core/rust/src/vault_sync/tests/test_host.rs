@@ -341,7 +341,7 @@ pub fn request_json(operation: &str, key: &str, dirty: bool, mutation_sequence: 
         "mutationSequence": mutation_sequence,
         "dirtyScopes": if dirty { vec!["Main"] } else { vec![] },
         "privateEmailDomains": ["private.io"],
-        "minServerVersion": "0.31.0-alpha",
+        "minServerVersion": "0.31.0",
     })
 }
 
