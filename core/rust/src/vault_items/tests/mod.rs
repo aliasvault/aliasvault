@@ -55,7 +55,7 @@ fn active_items_carry_registry_metadata_and_skip_unknown_system_fields() {
         insert_value(conn, PERSONAL, ITEM, "login.url", "https://b.example.com", 1);
         insert_value(conn, PERSONAL, ITEM, "future.field", "x", 0);
 
-        let items = get_all_active_items(conn).unwrap();
+        let items = get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap();
         assert_eq!(items.len(), 1);
         let keys: Vec<(&str, &str)> = items[0].fields.iter().map(|f| (f.field_key.as_str(), f.value.as_str())).collect();
         assert_eq!(keys, vec![("login.url", "https://a.example.com"), ("login.url", "https://b.example.com"), ("login.password", "secret")]);
@@ -77,9 +77,9 @@ fn active_items_keep_two_manifests_apart_and_leave_out_trash_and_archive() {
         insert_item(conn, PERSONAL, "cccccccc-cccc-4ccc-8ccc-cccccccccccc", "Archived", T0);
         conn.execute("UPDATE Items SET ArchivedAt = ?1 WHERE Name = 'Archived'", [T1]).unwrap();
 
-        let items = get_all_active_items(conn).unwrap();
+        let items = get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap();
         let names: Vec<_> = items.iter().map(|i| (i.name.clone().unwrap(), i.fields.len())).collect();
-        assert_eq!(names, vec![("Shared".to_string(), 1), ("Personal".to_string(), 0)]);
+        assert_eq!(names, vec![("Personal".to_string(), 0), ("Shared".to_string(), 1)]);
     });
 }
 
@@ -98,7 +98,7 @@ fn folder_paths_resolve_within_the_item_manifest() {
         insert_item(conn, PERSONAL, ITEM, "Example", T0);
         conn.execute("UPDATE Items SET FolderId = ?1", [child]).unwrap();
 
-        assert_eq!(get_all_active_items(conn).unwrap()[0].folder_path, vec!["Work", "Mail"]);
+        assert_eq!(get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap()[0].folder_path, vec!["Work", "Mail"]);
     });
 }
 
@@ -108,7 +108,7 @@ fn passkey_item_is_created_with_url_username_and_favicon() {
         let passkey = new_passkey("ABCDEF00-0000-4000-8000-000000000001", "example.com", b"user-1");
         create_item_with_passkey(conn, PERSONAL, ITEM, "Example", "https://example.com", Some("alice"), &passkey, Some(b"icon")).unwrap();
 
-        let item = &get_all_active_items(conn).unwrap()[0];
+        let item = &get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap()[0];
         assert!(item.has_passkey);
         assert_eq!(item.logo.as_deref(), Some(&b"icon"[..]));
         let weights: Vec<i64> = conn.prepare("SELECT Weight FROM FieldValues ORDER BY Weight").unwrap().query_map([], |r| r.get(0)).unwrap().map(Result::unwrap).collect();
@@ -193,7 +193,7 @@ fn a_favicon_from_another_manifest_is_copied_into_the_item_manifest() {
 
         let logo_id: String = conn.query_row("SELECT LogoId FROM Items WHERE ManifestId = ?1", [PERSONAL], |r| r.get(0)).unwrap();
         assert_eq!(logo_id, logo_id_for(PERSONAL, "favicon", "example.com"));
-        let personal = get_all_active_items(conn).unwrap().into_iter().find(|i| i.manifest_id == PERSONAL).unwrap();
+        let personal = get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap().into_iter().find(|i| i.manifest_id == PERSONAL).unwrap();
         assert_eq!(personal.logo.as_deref(), Some(&b"icon"[..]));
     });
 }
@@ -212,7 +212,7 @@ fn adding_a_passkey_keeps_a_chosen_logo_and_the_domain_favicon() {
         conn.execute("UPDATE Items SET LogoId = NULL", []).unwrap();
         add_passkey_to_item(conn, ITEM, PERSONAL, &new_passkey("00000000-0000-4000-8000-000000000002", "example.com", b"u"), "https://example.com", Some(b"icon")).unwrap();
         add_passkey_to_item(conn, ITEM, PERSONAL, &new_passkey("00000000-0000-4000-8000-000000000003", "example.com", b"u"), "https://example.com", Some(b"newer")).unwrap();
-        assert_eq!(get_all_active_items(conn).unwrap()[0].logo.as_deref(), Some(&b"icon"[..]));
+        assert_eq!(get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap()[0].logo.as_deref(), Some(&b"icon"[..]));
     });
 }
 
@@ -265,6 +265,36 @@ fn each_device_counts_the_uses_of_an_item_in_its_own_row() {
     });
 }
 
+fn insert_use(conn: &Connection, manifest_id: &str, item_id: &str, device_id: &str, at: &str) {
+    conn.execute(
+        "INSERT INTO ItemStats (ManifestId, Id, DeviceId, LastUsedAt, UseCount, LastAutofilledAt, AutofillCount, LastCopiedAt, CopyCount, LastPasskeyAuthAt, PasskeyAuthCount, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, ?3, ?4, 1, ?4, 1, NULL, 0, NULL, 0, ?4, ?4, 0)",
+        params![manifest_id, item_id, device_id, at],
+    )
+    .unwrap();
+}
+
+#[test]
+fn active_items_come_last_used_by_the_user_first_then_personal_before_shared() {
+    with_vault(|conn| {
+        const COLLEAGUE_DEVICE: &str = "5e4d3c2b-1a09-4f8e-9d7c-6b5a49382716";
+        insert_item(conn, SHARED, "a0000000-0000-4000-8000-000000000001", "Used here", T0);
+        insert_item(conn, SHARED, "a0000000-0000-4000-8000-000000000002", "Used on my other device", T0);
+        insert_item(conn, PERSONAL, "a0000000-0000-4000-8000-000000000003", "Personal, used on my other device", T0);
+        insert_item(conn, PERSONAL, "a0000000-0000-4000-8000-000000000004", "Personal, never used", T0);
+        insert_item(conn, SHARED, "a0000000-0000-4000-8000-000000000005", "Shared, used by a colleague", T1);
+
+        // The other device is the user's own because it used a personal item; the colleague's device never shows up there.
+        insert_use(conn, PERSONAL, "a0000000-0000-4000-8000-000000000003", OTHER_DEVICE, "2026-01-02 10:00:00.000");
+        insert_use(conn, SHARED, "a0000000-0000-4000-8000-000000000001", DEVICE, "2026-01-03 09:00:00.000");
+        insert_use(conn, SHARED, "a0000000-0000-4000-8000-000000000002", OTHER_DEVICE, "2026-01-03 10:00:00.000");
+        insert_use(conn, SHARED, "a0000000-0000-4000-8000-000000000005", COLLEAGUE_DEVICE, "2026-01-04 10:00:00.000");
+
+        let names = |personal: Option<&str>| -> Vec<String> { get_all_active_items(conn, Some(DEVICE), personal).unwrap().into_iter().map(|i| i.name.unwrap()).collect() };
+        assert_eq!(names(Some(PERSONAL)), vec!["Used on my other device", "Used here", "Personal, used on my other device", "Personal, never used", "Shared, used by a colleague"]);
+        assert_eq!(names(None)[0], "Used here", "without a personal manifest only this device's uses count");
+    });
+}
+
 #[test]
 fn appended_values_go_after_the_existing_ones() {
     with_vault(|conn| {
@@ -272,7 +302,7 @@ fn appended_values_go_after_the_existing_ones() {
         insert_value(conn, PERSONAL, ITEM, "login.url", "https://a.example.com", 0);
         append_field_value(conn, ITEM, PERSONAL, "login.url", "https://b.example.com").unwrap();
 
-        let urls: Vec<String> = get_all_active_items(conn).unwrap()[0].fields.iter().map(|f| f.value.clone()).collect();
+        let urls: Vec<String> = get_all_active_items(conn, Some(DEVICE), Some(PERSONAL)).unwrap()[0].fields.iter().map(|f| f.value.clone()).collect();
         assert_eq!(urls, vec!["https://a.example.com", "https://b.example.com"]);
     });
 }

@@ -477,11 +477,11 @@ class VaultStore(
     }
 
     /**
-     * Get all items from the vault. Archived and trashed items are excluded, so this is safe to use
-     * as the autofill candidate list.
+     * Get all items from the vault in autofill order: the ones the user used last first, then personal before shared, then newest
+     * first. Archived and trashed items are excluded.
      */
     fun getAllItems(): List<Item> {
-        return database.connection().getAllActiveItems().mapNotNull(::toItem)
+        return database.connection().getAllActiveItems(metadata.getOrCreateDeviceId(), database.getPersonalManifestId()).mapNotNull(::toItem)
     }
 
     /**

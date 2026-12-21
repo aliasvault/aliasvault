@@ -103,7 +103,7 @@ struct ItemFields<'a> {
 pub fn export_document(conn: &Connection, options: &ExportOptions) -> VaultResult<ExportResult> {
     let personal_manifest_id = options.manifest_ids.first().ok_or_else(|| VaultError::General("An export needs at least one manifest".to_string()))?;
     let in_scope = |manifest_id: &str| options.manifest_ids.iter().any(|id| ids_equal(id, manifest_id));
-    let items: Vec<VaultItem> = get_all_active_items(conn)?.into_iter().filter(|item| in_scope(&item.manifest_id)).collect();
+    let items: Vec<VaultItem> = get_all_active_items(conn, None, None)?.into_iter().filter(|item| in_scope(&item.manifest_id)).collect();
     let mut passkeys = passkeys_by_item(conn)?;
     let folders: Vec<FolderRow> = folders(conn)?.into_iter().filter(|folder| in_scope(&folder.manifest_id)).collect();
 
