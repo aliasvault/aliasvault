@@ -349,7 +349,7 @@
     "showDetails": "Pokaż szczegóły",
     "showList": "Pokaż listę",
     "showPassword": "Pokaż hasło",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Krok {{current}} z {{total}}",
     "success": "Gotowe",
     "suggestions": {
       "title": "Sugestie"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Usuwanie konta...",
         "errorProcessingRequest": "Wystąpił błąd podczas przetwarzania żądania.",
         "failedToDelete": "Nie udało się usunąć konta. Spróbuj ponownie.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Czy jest coś, co możemy poprawić? Twoja odpowiedź pomaga nam tworzyć lepszy AliasVault.",
+        "feedbackLabel": "Dlaczego rezygnujesz? (opcjonalnie)",
         "finalWarning": "Ostatnie ostrzeżenie: wprowadź swoje hasło, aby trwale usunąć swoje konto.",
         "initiatingDeletion": "Rozpoczęcie procesu usuwania konta",
         "permanentActionWarning": "Ostrzeżenie: Ta czynność jest nieodwracalna i nie można jej cofnąć. Wszystkie dane zostaną trwale usunięte.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Wpisz <bold>{{username}}</bold>, aby potwierdzić",
         "verifyingWithServer": "Weryfikacja z serwerem",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Każdy utworzony przez Ciebie alias e-mailowy, nigdy więcej nie może zostać użyty przez nikogo, nawet przez Twoje nowe konto",
         "warningRecovery": "Po usunięciu konta nie można go odzyskać",
         "warningVaults": "Wszystkie zaszyfrowane sejfy zawierające wszystkie Twoje dane uwierzytelniające zostaną trwale usunięte"
       },
