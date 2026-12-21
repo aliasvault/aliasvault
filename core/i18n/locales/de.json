@@ -212,6 +212,7 @@
     "add": "Hinzufügen",
     "added": "Hinzugefügt",
     "alias": "Alias",
+    "all": "Alle",
     "attachmentDownloadFailed": "Herunterladen des Anhangs ist fehlgeschlagen",
     "attachments": "Anhänge",
     "automatic": "Automatik",
@@ -233,6 +234,7 @@
     "customFields": "Benutzerdefinierte Felder",
     "datePlaceholder": "JJJJ-MM-TT",
     "delete": "Löschen",
+    "deleteAll": "Alle löschen",
     "deleteItemConfirmDescription": "Bist Du sicher, dass Du dieses Element löschen möchtest?",
     "disabled": "Deaktiviert",
     "dismiss": "Schließen",
@@ -302,6 +304,8 @@
     "logout": "Abmelden",
     "more": "Mehr",
     "moreOptions": "Weitere Optionen",
+    "moveDown": "Nach unten",
+    "moveUp": "Nach oben",
     "never": "Niemals",
     "next": "Nächste",
     "no": "Nein",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Wähle ein Element, um seine Details anzuzeigen",
     "selection": {
       "count": "{{count}} ausgewählt",
-      "disable": "Auswahl deaktivieren",
-      "enable": "Auswahl aktivieren",
       "selectAll": "Alles auswählen"
     },
     "settings": "Einstellungen",
@@ -347,6 +349,7 @@
     "showDetails": "Details anzeigen",
     "showList": "Liste anzeigen",
     "showPassword": "Passwort anzeigen",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "Erfolg",
     "suggestions": {
       "title": "Vorschläge"
@@ -419,7 +422,6 @@
     "emailContent": "Inhalt der E-Mail",
     "emailDetails": "E-Mail-Details",
     "emailNotFound": "E-Mail nicht gefunden",
-    "emptyMessage": "Du hast bisher keine E-Mails an Deine privaten E-Mail-Adressen erhalten. Neue E-Mails werden hier angezeigt, sobald sie eintreffen.",
     "formatHtml": "HTML",
     "formatPlain": "Text",
     "formatSource": "Quelle",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "{{count}} E-Mails löschen?",
       "claimDoesNotExistError": "Beim Laden der E-Mails ist ein Fehler aufgetreten. Bitte bearbeite und speichere einen beliebigen Eintrag, um die Datenbank zu synchronisieren, und versuche es dann erneut.",
       "noEmailClaimsMessage": "Du verwendest (noch) keine privaten E-Mail-Adressen. Erstelle einen neuen Alias und verwende eine private E-Mail-Adresse, die von AliasVault unterstützt wird. Alle E-Mails, die von diesen privaten E-Mail-Adressen empfangen werden, werden hier angezeigt.",
-      "noEmailsReceivedMessage": "Bisher wurden noch keine E-Mails empfangen.",
+      "noPrivateEmailsReceivedMessage": "Es wurden noch keine E-Mails empfangen. Diese Seite zeigt nur E-Mails an Deine privaten E-Mail-Adressen. E-Mails an eine öffentliche temporäre E-Mail-Adresse werden auf dem Element, das die Adresse verwendet, angezeigt.",
       "pageDescription": "Nachfolgend kannst Du alle von Deinen privaten E-Mail-Adressen erhaltenen E-Mails anzeigen."
     },
     "item": "Element",
@@ -478,8 +480,10 @@
     "expiryYear": "Ablaufjahr",
     "firstName": "Vorname",
     "gender": "Geschlecht",
+    "hiddenNetwork": "Verborgenes Netzwerk",
     "lastName": "Nachname",
     "middleName": "Weitere Vornamen",
+    "networkName": "Netzwerkname",
     "notes": "Notizen",
     "password": "Passwort",
     "phone": "Telefon",
@@ -623,7 +627,6 @@
       "description": "Eine Kredit- oder Debitkarte mit Nummer, Ablaufdatum und Sicherheitscode.",
       "title": "Karte"
     },
-    "deleteCustomField": "Benutzerdefiniertes Feld löschen",
     "deleteSectionDescription": "Alle Felder in diesem Abschnitt werden ebenfalls gelöscht.",
     "deleteSectionTitle": "Abschnitt \"{{name}}\" löschen?",
     "editCustomField": "Benutzerdefiniertes Feld bearbeiten",
@@ -632,11 +635,10 @@
     "fieldLabel": "Feldbezeichnung",
     "fieldType": "Feldtyp",
     "fieldTypes": {
+      "checkbox": "Auswahlbox",
       "date": "Datum",
       "email": "E-Mail",
       "hidden": "Versteckt",
-      "hiddenMasked": "Versteckt (maskierter Text)",
-      "number": "Nummer",
       "password": "Passwort",
       "phone": "Telefon",
       "text": "Text",
@@ -664,7 +666,13 @@
       "title": "Notiz"
     },
     "sectionName": "Abschnittsname",
-    "typeLabel": "Elementtyp"
+    "typeLabel": "Elementtyp",
+    "wifi": {
+      "addNew": "Neues WLAN-Netzwerk hinzufügen",
+      "description": "Ein WLAN-Netzwerk-Name und Passwort mit einem QR-Code, um dem Netzwerk beizutreten.",
+      "qrCodeDescription": "Scanne diesen QR-Code mit einer Smartphone-Kamera, um dem Netzwerk beizutreten.",
+      "title": "WLAN"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Passkeys werden über die Browser‑Extension oder die mobilen Apps erstellt, wenn eine Website danach fragt. Sie können nicht manuell über die Web‑App erstellt oder bearbeitet werden. Um diesen Passkey zu entfernen, kannst Du ihn von diesem Eintrag löschen. Um einen Passkey zu ersetzen oder neu zu erstellen, rufe die entsprechende Webseite auf und folge den dortigen Anweisungen.",
       "passkeyWillBeDeleted": "Dieser Passkey wird gelöscht, wenn du das Element speicherst.",
       "removeField": "Feld entfernen",
+      "saveWithoutLoginNotSuggested": "Dieses Element hat keinen Benutzernamen, keine E-Mail oder kein Passwort, sodass er nicht in den Autofill-Vorschlägen angezeigt wird. Trotzdem speichern?",
       "savingVaultMessage": "Tresor wird gespeichert...",
       "typeChangeRemovesFields": "Das Ändern des Elementtyps entfernt folgendes von diesem Element: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Felder werden entfernt"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "Lade die Datei herunterladen, um sie anzuzeigen",
     "editItem": "Element bearbeiten",
-    "editableFieldLabel": {
-      "deleteField": "Feld löschen",
-      "editLabel": "Bezeichnung bearbeiten"
-    },
     "emailLoadError": "Beim Laden der E-Mails ist ein Fehler aufgetreten. Bitte versuche es später erneut.",
     "emailUnexpectedError": "Beim Laden der E-Mails ist ein unerwarteter Fehler aufgetreten. Bitte versuche es später erneut.",
     "emptyFolderHint": "Dieser Ordner ist leer. Um Elemente in diesen Ordner zu verschieben, bearbeiten Sie das Element und wählen Sie diesen Ordner.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Finanzen",
+        "default": "Standard",
         "dev": "Entwicklung",
         "game": "Spiele",
         "health": "Gesundheit",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "Dieses Element wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.",
       "confirmDeleteTitle": "Endgültig löschen?",
       "confirmEmptyAllMessage": "Alle {{count}} Elemente werden dauerhaft gelöscht und können nicht wiederhergestellt werden.",
-      "confirmEmptyAllTitle": "Zuletzt gelöscht leeren?",
+      "confirmEmptyAllTitle": "Alle Elemente löschen?",
       "daysRemaining_one": "Noch {{count}} Tage",
       "daysRemaining_other": "Noch {{count}} Tage",
       "deletePermanently": "Endgültig löschen",
       "description": "Diese Elemente werden nach {{days}} Tagen endgültig gelöscht. Du kannst sie wiederherstellen oder sofort löschen.",
-      "emptyAll": "Alle leeren",
       "expiringSoon": "Läuft bald ab",
       "itemDeleted": "Element endgültig gelöscht",
       "itemRestored": "Element wiederhergestellt",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "Diese Aktion kann nicht rückgängig gemacht werden. Das Element wird unwiederbringlich aus Deinem Tresor entfernt.",
       "confirmDeleteTitle": "Element endgültig löschen?",
       "confirmEmptyAllMessage": "Dies wird {{count}} Element(e) dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "confirmEmptyAllTitle": "Papierkorb leeren?",
+      "confirmEmptyAllTitle": "Alle Elemente löschen?",
       "daysRemaining": "Endgültig gelöscht in {{days}} Tagen",
       "deleteFailed": "Element konnte nicht gelöscht werden.",
       "description": "Diese Elemente werden nach 30 Tagen dauerhaft gelöscht. Du kannst sie vorab wiederherstellen oder sofort löschen.",
-      "emptyAll": "Papierkorb leeren",
       "emptyAllPartialFailed": "Fehler beim Löschen von {{count}} Element(en).",
       "noItems": "Keine kürzlich gelöschten Elemente",
       "pageDescription": "Gelöschte Elemente können innerhalb von 30 Tagen wiederhergestellt werden.",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 Sekunden"
     },
     "clipboardClearTimeout": "Zwischenablage nach dem Kopieren automatisch löschen",
-    "clipboardClearTimeoutDescription": "Zwischenablage nach dem Kopieren sensibler Daten automatisch löschen",
     "clipboardLocalOnly": "Nur lokale Zwischenablage",
     "clipboardLocalOnlyDescription": "Behalte kopierte Anmeldedaten auf diesem Gerät, anstatt sie über die allgemeine Zwischenablage mit Deinen anderen Apple-Geräten zu synchronisieren.",
     "clipboardLocalOnlyDisabledWarning": "Damit können kopierte Anmeldedaten mit Deinen anderen Apple-Geräten (Mac, iPad, etc.) über die allgemeine Zwischenablage synchronisiert werden.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "Wenn Du Zugangsinformationen samt 2FA per Autofill eintragen lässt, kopiere automatisch den TOTPP code in die Zwischenablage, sodass Du diesen gleich in das dazugehörige Feld einfügen kannst.",
     "credentialExchange": {
       "description": "Übertrage Deine Passwörter, Passkeys und 2FA-Codes direkt von AliasVault an einen anderen Passwort-Manager auf diesem Gerät.",
+      "exportInstructionsAndroid": "Um Deine Zugangsdaten in einen anderen Passwort-Manager zu exportieren, öffne diese App und starte den Importprozess von dort.",
       "exportTitle": "In eine andere App exportieren",
-      "importInstructionsIos": "Öffnen die App, von der Du importieren möchtest, zum Beispiel iOS-Passwörter, wähle dann \"Daten zu einer anderen App exportieren\" und wähle AliasVault. AliasVault öffnet sich dann, damit Du die Elemente prüfen kannst bevor sie gespeichert werden.",
+      "importInstructionsIos": "Öffnen die App, von der Du importieren möchtest, zum Beispiel Apple Passwörter oder Bitwarden, wähle dann \"Daten zu einer anderen App exportieren\" und wähle AliasVault. AliasVault öffnet sich dann, damit Du die Elemente prüfen kannst bevor sie gespeichert werden.",
       "importTitle": "Aus einer anderen App importieren",
+      "noExportersAndroid": "Es wurde keine App gefunden, die Passwörter in AliasVault exportieren kann. Überprüfe, ob die andere App installiert und aktuell ist.",
+      "notAvailableAndroid": "Das Importieren aus einer anderen App benötigt Google Play-Dienste, die auf diesem Gerät fehlen oder veraltet sind.",
       "summaryCustomFields": "{{count}} Element(e) eines Typs, den AliasVault nicht kennt, wurden als benutzerdefinierte Felder gespeichert.",
       "summaryUnsupported": "{{count}} Anmeldeinformation(en), die nicht in AliasVault gespeichert werden können, wurden übersprungen."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "Konto wurde erfolgreich gelöscht.",
-        "confirmUsernameLabel": "Bestätige Deinen Benutzernamen",
         "confirmationMessage": "Bist Du sicher, dass Du Dein Konto löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
-        "continueWithAccountDeletion": "Mit der Kontolöschung fortfahren",
         "deleteAccount": "Account löschen",
         "deleteMyAccount": "Mein Konto löschen",
         "deletingAccount": "Konto wird gelöscht...",
-        "deletionIrreversibleNote": "Das Löschen Deines Kontos ist unwiderruflich und kann nicht rückgängig gemacht werden. Durch das Drücken der folgenden Schaltfläche wird Dein Konto sofort und dauerhaft gelöscht.",
-        "enterPassword": "Gib Dein Passwort ein",
-        "enterUsername": "Gib Deinen Benutzernamen ein, um fortzufahren",
         "errorProcessingRequest": "Beim Ausführen der Abfrage ist ein Fehler aufgetreten.",
         "failedToDelete": "Kontolöschung fehlgeschlagen. Bitte versuche es erneut.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "Letzte Warnung: Gib Dein Passwort ein, um Dein Konto endgültig zu löschen.",
-        "headerText": "Durch das Löschen Deines Kontos werden alle Deine Daten sofort und unwiderruflich gelöscht.",
         "initiatingDeletion": "Löschung des Kontos wird gestartet",
-        "irreversibleWarning": "Das Löschen Deines Kontos ist unwiderruflich und kann nicht rückgängig gemacht werden. Durch das Drücken der folgenden Schaltfläche wird Dein Konto sofort und dauerhaft gelöscht.",
         "permanentActionWarning": "Achtung: Diese Aktion kann nicht rückgängig gemacht werden. Alle Deine Daten werden unwiderruflich gelöscht.",
-        "usernameDoesNotMatch": "Benutzername stimmt nicht überein",
-        "usernameMismatchDescription": "Der eingegebene Benutzername stimmt nicht mit Deinem Benutzernamen überein. Bitte versuche es erneut.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "Server-Verifizierung läuft",
-        "warningAliases": "Deine E-Mail-Aliase bleiben ohne Besitzer und können von anderen nicht wiederverwendet werden",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Dein Konto kann nach dem Löschen nicht wiederhergestellt werden.",
-        "warningText": "Achtung: Diese Aktion kann nicht rückgängig gemacht werden. Alle Deine Daten werden unwiderruflich gelöscht.",
         "warningVaults": "Alle verschlüsselten Tresore mit allen Zugangsdaten werden dauerhaft gelöscht."
       },
       "deleteAccountSection": {

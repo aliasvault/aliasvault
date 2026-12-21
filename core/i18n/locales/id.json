@@ -212,6 +212,7 @@
     "add": "Tambah",
     "added": "Added",
     "alias": "Alias",
+    "all": "All",
     "attachmentDownloadFailed": "Gagal mengunduh lampiran",
     "attachments": "Lampiran",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "Kolom khusus",
     "datePlaceholder": "YYYY-MM-DD",
     "delete": "Hapus",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Apakah Anda yakin Anda ingin menghapus item ini?",
     "disabled": "Dinonaktifkan",
     "dismiss": "Abaikan",
@@ -302,6 +304,8 @@
     "logout": "Keluar",
     "more": "More",
     "moreOptions": "More options",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "Jangan pernah",
     "next": "Berikutnya",
     "no": "Tidak",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "Pengaturan",
@@ -347,6 +349,7 @@
     "showDetails": "Tampilkan rincian",
     "showList": "Show list",
     "showPassword": "Tampilkan kata sandi",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "Berhasil",
     "suggestions": {
       "title": "Suggestions"
@@ -419,7 +422,6 @@
     "emailContent": "Isi Email",
     "emailDetails": "Rincian email",
     "emailNotFound": "Email tidak ditemukan",
-    "emptyMessage": "Anda belum menerima email apa pun di alamat email privat Anda. Ketika Anda menerima email baru, email tersebut akan muncul di sini.",
     "formatHtml": "HTML",
     "formatPlain": "Teks",
     "formatSource": "Sumber",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "Delete {{count}} emails?",
       "claimDoesNotExistError": "Terjadi kesalahan saat mencoba memuat email. Silakan coba mengedit dan menyimpan entri kredensial apa pun untuk menyinkronkan basis data, lalu coba lagi.",
       "noEmailClaimsMessage": "Anda (belum) menggunakan alamat email pribadi apa pun. Buat alias baru dan gunakan alamat email pribadi yang didukung oleh AliasVault. Semua email yang diterima oleh alamat email pribadi tersebut akan muncul di sini.",
-      "noEmailsReceivedMessage": "Belum ada email yang diterima.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "Anda dapat melihat semua email yang diterima oleh alamat email pribadi Anda di bawah ini."
     },
     "item": "Item",
@@ -478,8 +480,10 @@
     "expiryYear": "Tahun Kedaluwarsa",
     "firstName": "Nama Depan",
     "gender": "Jenis kelamin",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "Nama Belakang",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "Catatan",
     "password": "Kata sandi",
     "phone": "Telepon",
@@ -623,7 +627,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "Hapus kolom kustom",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "Ubah Kolom Khusus",
@@ -632,11 +635,10 @@
     "fieldLabel": "Bidang Label",
     "fieldType": "Tipe kolom",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Tanggal",
       "email": "Email",
       "hidden": "Tersembunyi",
-      "hiddenMasked": "Tersembunyi (text disamarkan)",
-      "number": "Nomor",
       "password": "Kata sandi",
       "phone": "Telepon",
       "text": "Teks",
@@ -664,7 +666,13 @@
       "title": "Catatan"
     },
     "sectionName": "Section Name",
-    "typeLabel": "Tipe Item"
+    "typeLabel": "Tipe Item",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Kunci akses dibuat melalui ekstensi browser atau aplikasi seluler saat diminta oleh sebuah situs web. Kunci akses ini tidak dapat diedit atau dibuat secara manual melalui aplikasi web. Untuk menghapus kunci akses ini, gunakan tombol hapus di bawah ini. Untuk mengganti atau membuat kunci akses baru, kunjungi situs web tersebut dan ikuti petunjuk yang diberikan.",
       "passkeyWillBeDeleted": "Kunci akses ini akan dihapus saat Anda menyimpan item ini.",
       "removeField": "Hapus kolom",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "Menyimpan brankas...",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "Unduh berkas tersebut untuk melihatnya",
     "editItem": "Edit Item",
-    "editableFieldLabel": {
-      "deleteField": "Hapus kolom",
-      "editLabel": "Edit label"
-    },
     "emailLoadError": "Terjadi kesalahan saat memuat email. Mohon coba lagi nanti.",
     "emailUnexpectedError": "Terjadi kesalahan yang tidak terduga saat memuat email. Silakan coba lagi nanti.",
     "emptyFolderHint": "Folder ini kosong. Untuk memindahkan item ke folder ini, edit item tersebut dan ketuk ikon folder di kolom nama.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Banking",
+        "default": "Default",
         "dev": "Development",
         "game": "Games",
         "health": "Health",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "Item ini akan dihapus secara permanen dan tidak dapat dipulihkan.",
       "confirmDeleteTitle": "Hapus Permanen?",
       "confirmEmptyAllMessage": "Semua {{count}} item akan dihapus secara permanen dan tidak dapat dipulihkan.",
-      "confirmEmptyAllTitle": "Kosongkan Item yang Baru Saja Dihapus?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "Tersisa {{count}} hari",
       "daysRemaining_other": "Tersisa {{count}} hari",
       "deletePermanently": "Hapus Permanen",
       "description": "Item-item ini akan dihapus secara permanen setelah {{days}} hari. Anda dapat memulihkannya atau segera menghapusnya.",
-      "emptyAll": "Kosongkan Semua",
       "expiringSoon": "Segera kedaluwarsa",
       "itemDeleted": "Item dihapus secara permanen",
       "itemRestored": "Item telah dipulihkan",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "Tindakan ini tidak dapat dibatalkan. Item tersebut akan dihapus secara permanen dari brankas Anda.",
       "confirmDeleteTitle": "Hapus item secara permanen?",
       "confirmEmptyAllMessage": "Tindakan ini akan menghapus {{count}} item secara permanen. Tindakan ini tidak dapat dibatalkan.",
-      "confirmEmptyAllTitle": "Kosongkan tempat sampah?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Akan dihapus secara permanen dalam {{days}} hari",
       "deleteFailed": "Gagal menghapus item.",
       "description": "Items below will be permanently deleted after 30 days. You can restore or permanently delete them sooner.",
-      "emptyAll": "Kosongkan tempat sampah",
       "emptyAllPartialFailed": "Gagal menghapus {{count}} item.",
       "noItems": "Tidak ada yang baru dihapus",
       "pageDescription": "Item yang telah dihapus dapat dipulihkan dalam waktu 30 hari.",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 detik"
     },
     "clipboardClearTimeout": "Kosongkan papan klip setelah menyalin",
-    "clipboardClearTimeoutDescription": "Kosongkan papan klip secara otomatis setelah menyalin data sensitif",
     "clipboardLocalOnly": "Hanya Clipboard Lokal",
     "clipboardLocalOnlyDescription": "Simpan kredensial yang telah disalin di perangkat ini, alih-alih menyinkronkannya ke perangkat Apple Anda yang lain melalui Universal Clipboard.",
     "clipboardLocalOnlyDisabledWarning": "Jika fitur ini dinonaktifkan, kredensial yang disalin dapat disinkronkan ke perangkat Apple Anda yang lain (Mac, iPad, dll.) melalui Universal Clipboard.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "Saat Anda mengisi kredensial secara otomatis dengan 2FA, salin kode TOTP-nya secara otomatis ke papan klip agar Anda dapat menempelkannya ke kolom berikutnya.",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "Akun telah berhasil dihapus",
-        "confirmUsernameLabel": "Konfirmasikan nama pengguna Anda",
         "confirmationMessage": "Apakah Anda benar-benar yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.",
-        "continueWithAccountDeletion": "Lanjutkan dengan Penghapusan Akun",
         "deleteAccount": "Hapus akun",
         "deleteMyAccount": "Hapus Akun Saya",
         "deletingAccount": "Menghapus akun...",
-        "deletionIrreversibleNote": "Penghapusan akun bersifat permanen dan tidak dapat dibatalkan. Dengan menekan tombol di bawah ini, akun Anda akan dihapus secara langsung dan permanen.",
-        "enterPassword": "Masukkan kata sandi",
-        "enterUsername": "Masukkan nama pengguna Anda untuk melanjutkan",
         "errorProcessingRequest": "Terjadi kesalahan saat memproses permintaan tersebut.",
         "failedToDelete": "Gagal menghapus akun. Mohon coba lagi.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "Peringatan terakhir: Masukkan kata sandi Anda untuk menghapus akun Anda secara permanen.",
-        "headerText": "Menghapus akun Anda akan langsung dan secara permanen menghapus semua data Anda.",
         "initiatingDeletion": "Memulai proses penghapusan akun",
-        "irreversibleWarning": "Penghapusan akun bersifat permanen dan tidak dapat dibatalkan. Dengan menekan tombol di bawah ini, akun Anda akan dihapus secara langsung dan permanen.",
         "permanentActionWarning": "Peringatan: Tindakan ini bersifat permanen dan tidak dapat dibatalkan. Semua data Anda akan dihapus secara permanen.",
-        "usernameDoesNotMatch": "Nama pengguna tidak sesuai",
-        "usernameMismatchDescription": "Nama pengguna yang Anda masukkan tidak sesuai dengan nama pengguna Anda saat ini. Silakan coba lagi.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "Melakukan verifikasi dengan server",
-        "warningAliases": "Email alias Anda akan menjadi alias yang tidak terpakai dan tidak dapat diklaim oleh pengguna lain",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Akun Anda tidak dapat dipulihkan setelah dihapus",
-        "warningText": "Peringatan: Tindakan ini tidak dapat dibatalkan. Semua data Anda akan dihapus secara permanen.",
         "warningVaults": "Semua brankas terenkripsi yang berisi seluruh kredensial Anda akan dihapus secara permanen"
       },
       "deleteAccountSection": {

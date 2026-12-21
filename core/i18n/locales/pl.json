@@ -212,6 +212,7 @@
     "add": "Dodaj",
     "added": "Dodane",
     "alias": "Alias",
+    "all": "Wszystkie",
     "attachmentDownloadFailed": "Nie udało się pobrać załącznika",
     "attachments": "Załączniki",
     "automatic": "Automatyczny",
@@ -233,6 +234,7 @@
     "customFields": "Pola niestandardowe",
     "datePlaceholder": "RRRR-MM-DD",
     "delete": "Usuń",
+    "deleteAll": "Usuń wszystko",
     "deleteItemConfirmDescription": "Czy na pewno chcesz usunąć ten element?",
     "disabled": "Nie aktywne",
     "dismiss": "Odrzuć",
@@ -302,6 +304,8 @@
     "logout": "Wyloguj się",
     "more": "Więcej",
     "moreOptions": "Więcej opcji",
+    "moveDown": "Przenieś w dół",
+    "moveUp": "Przenieś w górę",
     "never": "Nigdy",
     "next": "Dalej",
     "no": "Nie",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Wybierz element, aby wyświetlić jego szczegóły",
     "selection": {
       "count": "{{count}} Zaznaczony",
-      "disable": "Wyłącz zaznaczenie",
-      "enable": "Włącz zaznaczenie",
       "selectAll": "Zaznacz wszystko"
     },
     "settings": "Ustawienia",
@@ -347,6 +349,7 @@
     "showDetails": "Pokaż szczegóły",
     "showList": "Pokaż listę",
     "showPassword": "Pokaż hasło",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "Gotowe",
     "suggestions": {
       "title": "Sugestie"
@@ -419,7 +422,6 @@
     "emailContent": "Treść wiadomości e-mail",
     "emailDetails": "Szczegóły wiadomości e-mail",
     "emailNotFound": "Nie znaleziono wiadomości e-mail",
-    "emptyMessage": "Nie otrzymałeś jeszcze żadnych wiadomości e-mail na swoje prywatne adresy e-mail. Gdy otrzymasz nową wiadomość e-mail, pojawi się ona tutaj.",
     "formatHtml": "HTML",
     "formatPlain": "Tekst",
     "formatSource": "Źródło",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "Usunąć wiadomości {{count}}?",
       "claimDoesNotExistError": "Wystąpił błąd podczas próby załadowania wiadomości e-mail. Spróbuj edytować i zapisać dowolny wpis poświadczeń, aby zsynchronizować bazę danych, a następnie spróbuj ponownie.",
       "noEmailClaimsMessage": "Nie korzystasz (jeszcze) z żadnych prywatnych adresów e-mail. Utwórz nowy alias i używaj prywatnego adresu e-mail obsługiwanego przez AliasVault. Wszystkie wiadomości e-mail otrzymane na te prywatne adresy e-mail będą wyświetlane tutaj.",
-      "noEmailsReceivedMessage": "Nie otrzymano jeszcze żadnych wiadomości e-mail.",
+      "noPrivateEmailsReceivedMessage": "Nie otrzymano jeszcze żadnych wiadomości e-mail. Ta strona pokazuje tylko wiadomości e-mail wysłane na prywatne adresy e-mail. E-maile wysyłane na publiczny tymczasowy adres e-mail, są wyświetlane na elemencie używającym adresu.",
       "pageDescription": "Możesz wyświetlić wszystkie wiadomości otrzymywane przez prywatne adresy e-mail poniżej."
     },
     "item": "Element",
@@ -478,8 +480,10 @@
     "expiryYear": "Rok wygaśnięcia",
     "firstName": "Imię",
     "gender": "Płeć",
+    "hiddenNetwork": "Ukryta sieć",
     "lastName": "Nazwisko",
     "middleName": "Drugie imię",
+    "networkName": "Nazwa sieci",
     "notes": "Notatki",
     "password": "Hasło",
     "phone": "Numer telefonu",
@@ -623,7 +627,6 @@
       "description": "Karta kredytowa lub debetowa z jej numerem, datą ważności i kodem bezpieczeństwa.",
       "title": "Karta"
     },
-    "deleteCustomField": "Usuń własne pole",
     "deleteSectionDescription": "Wszystkie pola w tej sekcji również zostaną usunięte.",
     "deleteSectionTitle": "Usuń sekcję \"{{name}}\"?",
     "editCustomField": "Edytuj własne pola",
@@ -632,11 +635,10 @@
     "fieldLabel": "Etykieta pola",
     "fieldType": "Typ pola",
     "fieldTypes": {
+      "checkbox": "Pole wyboru",
       "date": "Data",
       "email": "Adres e-mail",
       "hidden": "Ukryte",
-      "hiddenMasked": "Ukryty (zamaskowany tekst)",
-      "number": "Numer",
       "password": "Hasło",
       "phone": "Numer telefonu",
       "text": "Tekst",
@@ -664,7 +666,13 @@
       "title": "Notatka"
     },
     "sectionName": "Nazwa Sekcji",
-    "typeLabel": "Typ elementu"
+    "typeLabel": "Typ elementu",
+    "wifi": {
+      "addNew": "Dodaj nową sieć Wi-Fi",
+      "description": "Nazwa i hasło sieci Wi-Fi z kodem QR do przyłączenia się.",
+      "qrCodeDescription": "Zeskanuj ten kod QR za pomocą aparatu w telefonie, aby dołączyć do sieci.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Klucze dostępu są tworzone za pomocą rozszerzenia przeglądarki lub aplikacji mobilnych, gdy zostaną o to poproszone przez stronę internetową. Nie można ich ręcznie edytować ani tworzyć za pomocą aplikacji internetowej. Aby usunąć to hasło, użyj poniższego przycisku \"Usuń\". Aby zastąpić lub utworzyć nowe hasło, odwiedź stronę i postępuj zgodnie z jej wskazówkami.",
       "passkeyWillBeDeleted": "Ten klucz dostępu zostanie usunięty po zapisaniu tych danych logowania.",
       "removeField": "Usuń pole",
+      "saveWithoutLoginNotSuggested": "Ten element nie ma nazwy użytkownika, adresu e-mail ani hasła, więc nie pojawi się w sugestiach autouzupełniania. Zapisać go mimo to?",
       "savingVaultMessage": "Zapisywanie sejfu...",
       "typeChangeRemovesFields": "Zmiana typu elementu usunie następujące elementy z tego przedmiotu: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Pola zostaną usunięte"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "Pobierz plik, aby go wyświetlić",
     "editItem": "Edytuj element",
-    "editableFieldLabel": {
-      "deleteField": "Usuń pole",
-      "editLabel": "Edytuj etykietę"
-    },
     "emailLoadError": "Wystąpił błąd podczas ładowania wiadomości e-mail. Spróbuj ponownie później.",
     "emailUnexpectedError": "Podczas ładowania wiadomości e-mail wystąpił nieoczekiwany błąd. Spróbuj ponownie później.",
     "emptyFolderHint": "Ten folder jest pusty. Aby przenieść elementy do tego folderu, edytuj element i wybierz ten folder.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Bankowość",
+        "default": "Domyślnie",
         "dev": "Programowanie",
         "game": "Gry",
         "health": "Zdrowie",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "Ten element zostanie trwale usunięty i nie będzie można go odzyskać.",
       "confirmDeleteTitle": "Usunąć trwale?",
       "confirmEmptyAllMessage": "Wszystkie elementy {{count}} zostaną trwale usunięte i nie mogą zostać odzyskane.",
-      "confirmEmptyAllTitle": "Opróżnij ostatnio usunięte?",
+      "confirmEmptyAllTitle": "Usunąć wszystkie elementy?",
       "daysRemaining_one": "Pozostało {{count}} dni",
       "daysRemaining_other": "Pozostało {{count}} dni",
       "deletePermanently": "Usuń bezpowrotnie",
       "description": "Te elementy zostaną trwale usunięte po {{days}} dniach. Możesz je przywrócić lub natychmiast usunąć.",
-      "emptyAll": "Opróżnij wszystkie",
       "expiringSoon": "Wkrótce wygasa",
       "itemDeleted": "Element został trwale usunięty",
       "itemRestored": "Element został przywrócony",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "Tej czynności nie można cofnąć. Element zostanie trwale usunięty z Twojego sejfu.",
       "confirmDeleteTitle": "Czy usunąć trwale ten element?",
       "confirmEmptyAllMessage": "Spowoduje to trwałe usunięcie elementu(ów) {{count}}. Tej akcji nie można cofnąć.",
-      "confirmEmptyAllTitle": "Opróżnij kosz?",
+      "confirmEmptyAllTitle": "Usunąć wszystkie elementy?",
       "daysRemaining": "Trwale usunięte w dniu {{days}} dni",
       "deleteFailed": "Nie udało się usunąć elementu.",
       "description": "Te elementy zostaną trwale usunięte po 30 dniach. Możesz je przywrócić lub natychmiast usunąć.",
-      "emptyAll": "Opróżnij kosz",
       "emptyAllPartialFailed": "Nie udało się usunąć {{count}} elementu(ów).",
       "noItems": "Brak ostatnio usuniętych elementów",
       "pageDescription": "Pozycje, które zostały usunięte, mogą zostać przywrócone w ciągu 30 dni.",
@@ -1277,9 +1281,9 @@
     "blockScreenshots": "Blokuj wykonywanie zrzutów ekranu",
     "blockScreenshotsDescription": "Blokuje zrzuty ekranu i nagrywania ekranu aplikacji.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Wyłącz, aby tylko AliasVault wyświetlał podpowiedzi autouzupełniania.",
+      "title": "{{browser}} wbudowane autouzupełnianie",
+      "turnOff": "Wyłącz"
     },
     "clearAllDisabledSites": "Usuń wszystkie wyłączone witryny",
     "clipboardClear": "Wyczyść schowek",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 sekund"
     },
     "clipboardClearTimeout": "Wyczyść schowek po skopiowaniu",
-    "clipboardClearTimeoutDescription": "Automatycznie wyczyść schowek po skopiowaniu poufnych danych",
     "clipboardLocalOnly": "Tylko lokalny schowek",
     "clipboardLocalOnlyDescription": "Zachowaj skopiowane dane uwierzytelniające na tym urządzeniu zamiast synchronizować je z innymi urządzeniami Apple za pośrednictwem Universal Cslipboard.",
     "clipboardLocalOnlyDisabledWarning": "Dzięki temu skopiowane dane uwierzytelniające mogą synchronizować się z innymi urządzeniami Apple (Mac, iPad, itp.) za pośrednictwem Universal Cschowk.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "Gdy autouzupełniasz dane logowania za pomocą 2FA, automatycznie kopiuj swój kod TOTP do schowka, aby można było wkleić go do następnego pola.",
     "credentialExchange": {
       "description": "Przenieś swoje hasła, hasła i kody 2FA bezpośrednio z AliasVault do innego menedżera haseł na tym urządzeniu.",
+      "exportInstructionsAndroid": "Aby wyeksportować swoje dane uwierzytelniające do innego menedżera haseł, otwórz tę aplikację i rozpocznij z niej proces importu.",
       "exportTitle": "Eksportuj do innej aplikacji",
-      "importInstructionsIos": "Otwórz aplikację, z której chcesz importować hasła, na przykład iOS Passwords, a następnie wybierz \"Eksportuj dane do innej aplikacji\" i wybierz AliasVault. AliasVault następnie otwiera się, abyś mógł przejrzeć elementy zanim zostaną zapisane.",
+      "importInstructionsIos": "Otwórz aplikację, z której chcesz importować, na przykład Apple Passwords lub Bitwarden, a następnie wybierz \"Eksportuj dane do innej aplikacji\" i wybierz AliasVault. AliasVault następnie otwiera się, abyś mógł przejrzeć przedmioty, zanim zostaną zapisane.",
       "importTitle": "Importuj z innej aplikacji",
+      "noExportersAndroid": "Nie znaleziono aplikacji, która może eksportować hasła do AliasVault. Sprawdź, czy inna aplikacja jest zainstalowana i aktualna.",
+      "notAvailableAndroid": "Importowanie z innej aplikacji wymaga usług Google Play, których brakuje lub są przestarzałe na tym urządzeniu.",
       "summaryCustomFields": "{{count}} element(ów) typu AliasVault nie zostały zapisane jako pola niestandardowe.",
       "summaryUnsupported": "{{count}} danych uwierzytelniających, których nie można zapisać w AliasVault, zostały pominięte."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "Konto zostało pomyślnie usunięte",
-        "confirmUsernameLabel": "Potwierdź swoją nazwę użytkownika",
         "confirmationMessage": "Czy na pewno chcesz usunąć swoje konto? Tego działania nie można cofnąć.",
-        "continueWithAccountDeletion": "Kliknij, żeby usunąć konto",
         "deleteAccount": "Usuń konto",
         "deleteMyAccount": "Usuń moje konto",
         "deletingAccount": "Usuwanie konta...",
-        "deletionIrreversibleNote": "Usunięcie konta jest nieodwracalne i nie można go cofnąć. Naciśnięcie poniższego przycisku spowoduje natychmiastowe i trwałe usunięcie konta.",
-        "enterPassword": "Wpisz hasło",
-        "enterUsername": "Wpisz swoją nazwę użytkownika, aby kontynuować",
         "errorProcessingRequest": "Wystąpił błąd podczas przetwarzania żądania.",
         "failedToDelete": "Nie udało się usunąć konta. Spróbuj ponownie.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "Ostatnie ostrzeżenie: wprowadź swoje hasło, aby trwale usunąć swoje konto.",
-        "headerText": "Usunięcie konta spowoduje natychmiastowe i trwałe usunięcie wszystkich danych.",
         "initiatingDeletion": "Rozpoczęcie procesu usuwania konta",
-        "irreversibleWarning": "Usunięcie konta jest nieodwracalne i nie można go cofnąć. Naciśnięcie poniższego przycisku spowoduje natychmiastowe i trwałe usunięcie konta.",
         "permanentActionWarning": "Ostrzeżenie: Ta czynność jest nieodwracalna i nie można jej cofnąć. Wszystkie dane zostaną trwale usunięte.",
-        "usernameDoesNotMatch": "Nazwa użytkownika nie jest zgodna",
-        "usernameMismatchDescription": "Podana nazwa użytkownika nie zgadza się z aktualną nazwą użytkownika. Spróbuj ponownie.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "Weryfikacja z serwerem",
-        "warningAliases": "Twoje aliasy e-mailowe zostaną osierocone i nie będą mogły zostać przejęte przez innych użytkowników",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Po usunięciu konta nie można go odzyskać",
-        "warningText": "Ostrzeżenie: tej czynności nie można cofnąć. Wszystkie dane zostaną trwale usunięte.",
         "warningVaults": "Wszystkie zaszyfrowane sejfy zawierające wszystkie Twoje dane uwierzytelniające zostaną trwale usunięte"
       },
       "deleteAccountSection": {

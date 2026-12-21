@@ -212,6 +212,7 @@
     "add": "Aggiungi",
     "added": "Aggiunto",
     "alias": "Alias",
+    "all": "Tutto",
     "attachmentDownloadFailed": "Download allegato non riuscito",
     "attachments": "Allegati",
     "automatic": "Automatico",
@@ -233,6 +234,7 @@
     "customFields": "Campi Personalizzati",
     "datePlaceholder": "AAAA-MM-GG",
     "delete": "Elimina",
+    "deleteAll": "Elimina tutto",
     "deleteItemConfirmDescription": "Sei sicuro di voler rimuovere questo elemento?",
     "disabled": "Disabilitato",
     "dismiss": "Annulla",
@@ -302,6 +304,8 @@
     "logout": "Esci",
     "more": "Altro",
     "moreOptions": "Altre opzioni",
+    "moveDown": "Sposta giù",
+    "moveUp": "Sposta su",
     "never": "Mai",
     "next": "Avanti",
     "no": "No",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Seleziona un elemento per visualizzare i dettagli",
     "selection": {
       "count": "{{count}} selezionati",
-      "disable": "Disabilita selezione",
-      "enable": "Abilita selezione",
       "selectAll": "Seleziona tutti"
     },
     "settings": "Impostazioni",
@@ -347,6 +349,7 @@
     "showDetails": "Mostra dettagli",
     "showList": "Mostra elenco",
     "showPassword": "Mostra password",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "Successo",
     "suggestions": {
       "title": "Suggerimenti"
@@ -419,7 +422,6 @@
     "emailContent": "Contenuto email",
     "emailDetails": "Dettagli email",
     "emailNotFound": "Email non trovata",
-    "emptyMessage": "Non hai ancora ricevuto email ai tuoi indirizzi privati. Quando ne riceverai una nuova, apparirà qui.",
     "formatHtml": "HTML",
     "formatPlain": "Testo",
     "formatSource": "Fonte",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "Cancellare {{count}} mail?",
       "claimDoesNotExistError": "Si è verificato un errore durante il tentativo di caricare le email. Si prega di provare a modificare e salvare una qualsiasi delle credenziali per sincronizzare il database, quindi riprovare.",
       "noEmailClaimsMessage": "Non stai ancora usando alcun indirizzo email privato (per ora). Crea un nuovo alias e utilizza un indirizzo email privato supportato da AliasVault. Tutte le email ricevute da questi indirizzi email privati verranno visualizzate qui.",
-      "noEmailsReceivedMessage": "Nessuna email è stata ancora ricevuta.",
+      "noPrivateEmailsReceivedMessage": "Nessuna email è stata ancora ricevuta. Questa pagina mostra solo le email inviate ai tuoi indirizzi email privati. Le email inviate a un indirizzo email temporaneo pubblico sono mostrate sull'elemento che utilizza l'indirizzo.",
       "pageDescription": "Puoi visualizzare tutte le email ricevute dai tuoi indirizzi email privati qui sotto."
     },
     "item": "Elemento",
@@ -478,8 +480,10 @@
     "expiryYear": "Anno di Scadenza",
     "firstName": "Nome",
     "gender": "Genere",
+    "hiddenNetwork": "Rete nascosta",
     "lastName": "Cognome",
     "middleName": "Secondo nome",
+    "networkName": "Nome rete",
     "notes": "Note",
     "password": "Password",
     "phone": "Telefono",
@@ -623,7 +627,6 @@
       "description": "Una carta di credito o di debito con il suo numero, data di scadenza e codice di sicurezza.",
       "title": "Carta"
     },
-    "deleteCustomField": "Elimina campo personalizzato",
     "deleteSectionDescription": "Tutti i campi in questa sezione saranno eliminati.",
     "deleteSectionTitle": "Eliminare la sezione \"{{name}}\"?",
     "editCustomField": "Modifica campo personalizzato",
@@ -632,11 +635,10 @@
     "fieldLabel": "Nome Campo",
     "fieldType": "Tipo di campo",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "Data",
       "email": "Email",
       "hidden": "Nascosto",
-      "hiddenMasked": "Nascosto (testo mascherato)",
-      "number": "Numero",
       "password": "Password",
       "phone": "Telefono",
       "text": "Testo",
@@ -664,7 +666,13 @@
       "title": "Nota"
     },
     "sectionName": "Nome sezione",
-    "typeLabel": "Tipo Elemento"
+    "typeLabel": "Tipo Elemento",
+    "wifi": {
+      "addNew": "Aggiungi nuova rete Wi-Fi",
+      "description": "Un nome di rete Wi-Fi e una password, con un codice QR per accedere alla rete.",
+      "qrCodeDescription": "Scansiona questo codice QR con una telecamera telefonica per accedere alla rete.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Le passkey vengono create attraverso l'estensione del browser o applicazioni mobili quando richiesto da un sito web. Non possono essere modificate manualmente o creati tramite l'app web. Per rimuovere questa passkey, è possibile eliminarla da questa credenziale. Per sostituire o creare una nuova passkey, visitare il sito web e seguire i relativi suggerimenti.",
       "passkeyWillBeDeleted": "Questa passkey verrà eliminata quando si salva questo elemento.",
       "removeField": "Rimuovere campo",
+      "saveWithoutLoginNotSuggested": "Questo elemento non ha nome utente, email o password, quindi non verrà visualizzato nei suggerimenti di riempimento automatico. Salvarlo comunque?",
       "savingVaultMessage": "Salvataggio cassaforte...",
       "typeChangeRemovesFields": "Cambiare il tipo di elemento rimuove i seguenti campi da questo elemento: {{fields}}",
       "typeChangeRemovesFieldsTitle": "I campi verranno rimossi"
@@ -707,8 +716,8 @@
       "title": "Credenziali collegate"
     },
     "autofillVisibility": {
-      "hidden": "Hidden from autofill",
-      "show": "Show in autofill"
+      "hidden": "Nascosto dal riempimento automatico",
+      "show": "Mostra nel riempimento automatico"
     },
     "avoidAmbiguousCharacters": "Evita caratteri ambigui (o, 0, ecc.)",
     "avoidAmbiguousChars": "Evita caratteri ambigui",
@@ -754,10 +763,6 @@
     },
     "downloadToView": "Scarica il file per visualizzarlo",
     "editItem": "Modifica Elemento",
-    "editableFieldLabel": {
-      "deleteField": "Elimina campo",
-      "editLabel": "Modifica etichetta"
-    },
     "emailLoadError": "Si è verificato un errore durante il caricamento delle email. Riprova più tardi.",
     "emailUnexpectedError": "Si è verificato un errore imprevisto durante il caricamento delle email. Riprova più tardi.",
     "emptyFolderHint": "Questa cartella è vuota. Per spostare gli elementi in questa cartella, modificare l'elemento e toccare l'icona della cartella nel campo nome.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Banking",
+        "default": "Predefinito",
         "dev": "Sviluppo",
         "game": "Giochi",
         "health": "Salute",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "Questo elemento verrà eliminato definitivamente e non può essere recuperato.",
       "confirmDeleteTitle": "Elimina definitivamente?",
       "confirmEmptyAllMessage": "Questi {{count}} elementi verranno eliminati permanentemente e non potranno essere recuperati.",
-      "confirmEmptyAllTitle": "Svuotare \"Eliminati di recente\"?",
+      "confirmEmptyAllTitle": "Eliminare tutti gli elementi?",
       "daysRemaining_one": "{{count}} giorno rimanente",
       "daysRemaining_other": "{{count}} giorni rimanenti",
       "deletePermanently": "Elimina Definitivamente",
       "description": "Questi elementi saranno eliminati definitivamente dopo {{days}} giorni. Puoi ripristinarli o eliminarli immediatamente.",
-      "emptyAll": "Svuota Tutto",
       "expiringSoon": "In scadenza a breve",
       "itemDeleted": "Elemento eliminato definitivamente",
       "itemRestored": "Elemento ripristinato",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "Questa azione non può essere annullata. L'oggetto verrà rimosso definitivamente dalla tua cassaforte.",
       "confirmDeleteTitle": "Eliminare definitivamente l'elemento?",
       "confirmEmptyAllMessage": "Questo eliminerà definitivamente {{count}} elementi. Questa azione non può essere annullata.",
-      "confirmEmptyAllTitle": "Vuoi svuotare il cestino?",
+      "confirmEmptyAllTitle": "Eliminare tutti gli elementi?",
       "daysRemaining": "Eliminato permanentemente in {{days}} giorni",
       "deleteFailed": "Eliminazione dell'elemento fallita.",
       "description": "Gli elementi qui sotto verranno eliminati definitivamente dopo 30 giorni. È possibile ripristinarli o eliminarli definitivamente prima.",
-      "emptyAll": "Svuota il cestino",
       "emptyAllPartialFailed": "Eliminazione di {{count}} elementi fallita.",
       "noItems": "Nessun elemento eliminato di recente",
       "pageDescription": "Gli elementi che sono stati eliminati possono essere ripristinati entro 30 giorni.",
@@ -1239,7 +1243,7 @@
       "pageDescription": "Installa le estensioni del browser e le app per dispositivi mobili per accedere alla cassaforte da tutti i dispositivi e riempire automaticamente le credenziali sui siti web.",
       "pageTitle": "Estensioni & Applicazioni"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "Copia automatica codice 2FA",
     "autoCopyTotpOnAutofillDescription": "Copia automaticamente il primo codice 2FA negli appunti dopo l'auto-compilazione delle credenziali",
     "autoLock": "Blocco automatico per Timeout",
     "autoLockOptions": {
@@ -1263,8 +1267,8 @@
     "autofillMatchingModeDescription": "Determina quali credenziali vengono considerate corrispondenti e mostrate come suggerimenti nel popup di compilazione automatica per un determinato sito web.",
     "autofillMatchingUrlExact": "Solo dominio URL esatto",
     "autofillMatchingUrlSubdomain": "URL + sottodominio",
-    "autofillPopupAutoOpen": "Auto-open popup",
-    "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
+    "autofillPopupAutoOpen": "Apertura automatica popup",
+    "autofillPopupAutoOpenDescription": "Aprire la finestra di riempimento automatico quando si fa clic su un campo. Quando non è attivo, fare clic sull'icona AliasVault nel campo.",
     "autofillSettings": "Impostazioni di riempimento automatico",
     "autofillSetup": {
       "alreadyConfigured": "Ho già configurato",
@@ -1277,9 +1281,9 @@
     "blockScreenshots": "Blocco screenshots",
     "blockScreenshotsDescription": "Blocca screenshots e registrazioni dello schermo dell'app.",
     "browserAutofill": {
-      "description": "Turn off so only AliasVault shows autofill suggestions.",
-      "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "description": "Disattivare per fare in modo che solo AliasVault possa mostrare i suggerimenti di riempimento automatico.",
+      "title": "{{browser}} riempimento automatico integrato",
+      "turnOff": "Disattiva"
     },
     "clearAllDisabledSites": "Cancella tutti i siti disabilitati",
     "clipboardClear": "Cancella appunti",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 secondi"
     },
     "clipboardClearTimeout": "Cancella appunti dopo la copia",
-    "clipboardClearTimeoutDescription": "Cancella automaticamente gli appunti dopo aver copiato i dati sensibili",
     "clipboardLocalOnly": "Solo Appunti Locali",
     "clipboardLocalOnlyDescription": "Mantieni le credenziali copiate su questo dispositivo invece di sincronizzarle con gli altri dispositivi Apple tramite Universal Clipboard.",
     "clipboardLocalOnlyDisabledWarning": "Con questo disattivato, le credenziali copiate potranno essere sincronizzare con gli altri dispositivi Apple (Mac, iPad, ecc.) tramite Universal Clipboard.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "Quando è attivo il riempimento automatico di una credenziale con 2FA, copia automaticamente il suo codice TOTP negli appunti in modo da poterlo incollare nel campo successivo.",
     "credentialExchange": {
       "description": "Trasferisci password e codici 2FA direttamente da AliasVault a un altro gestore di password su questo dispositivo.",
+      "exportInstructionsAndroid": "Per esportare le tue credenziali in un altro gestore di password, apri quell'app e avvia il processo di importazione da lì.",
       "exportTitle": "Esporta in un'altra app",
-      "importInstructionsIos": "Aprire l'applicazione da cui si desidera importare, per esempio iOS Password, quindi scegliere \"Esporta dati in un'altra app\" e selezionare AliasVault. AliasVault si aprirà in modo da poter rivedere gli elementi prima che vengano salvati.",
+      "importInstructionsIos": "Aprire l'applicazione da cui si desidera importare, ad esempio Apple Password o Bitwarden, quindi scegliere \"Esporta dati in un'altra app\" e selezionare AliasVault. AliasVault si aprirà in modo da poter rivedere gli elementi prima che vengano salvati.",
       "importTitle": "Importare da un'altra app",
+      "noExportersAndroid": "Non è stata trovata alcuna app in grado di esportare le password su AliasVault. Controlla che l'altra app sia installata e aggiornata.",
+      "notAvailableAndroid": "L'importazione da un'altra app ha bisogno di servizi Google Play, mancanti o obsoleti su questo dispositivo.",
       "summaryCustomFields": "{{count}} elemento/i di un tipo AliasVault non sono stati salvati come campi personalizzati.",
       "summaryUnsupported": "{{count}} credenziale(i) che non possono essere archiviate in AliasVault sono state saltate."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "Account eliminato con successo",
-        "confirmUsernameLabel": "Conferma il tuo nome utente",
         "confirmationMessage": "Sei assolutamente sicuro di voler eliminare il tuo account? Questa azione non può essere annullata.",
-        "continueWithAccountDeletion": "Continua con Eliminazione Account",
         "deleteAccount": "Elimina account",
         "deleteMyAccount": "Elimina il Mio Account",
         "deletingAccount": "Eliminazione account...",
-        "deletionIrreversibleNote": "La cancellazione dell'account è irreversibile e non può essere annullata. Premendo il pulsante seguente cancellerai il tuo account immediatamente e definitivamente.",
-        "enterPassword": "Inserisci password",
-        "enterUsername": "Inserisci il tuo nome utente per continuare",
         "errorProcessingRequest": "Si è verificato un errore elaborando la richiesta.",
         "failedToDelete": "Eliminazione account fallita. Riprova.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "Avviso finale: inserisci la password per cancellare definitivamente il tuo account.",
-        "headerText": "Eliminando il tuo account tutti i dati saranno cancellati immediatamente e definitivamente.",
         "initiatingDeletion": "Inizio cancellazione account",
-        "irreversibleWarning": "La cancellazione dell'account è irreversibile e non può essere annullata. Premendo il pulsante seguente cancellerai il tuo account immediatamente e definitivamente.",
         "permanentActionWarning": "Attenzione: questa azione è irreversibile. Tutti i tuoi dati saranno cancellati definitivamente.",
-        "usernameDoesNotMatch": "Il nome utente non corrisponde",
-        "usernameMismatchDescription": "Il nome utente che hai inserito non corrisponde al tuo nome utente corrente. Riprova.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "Verifica con il server",
-        "warningAliases": "I tuoi alias email saranno orfani e non potranno essere reclamati da altri utenti",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Il tuo account non potrà essere recuperato dopo l'eliminazione",
-        "warningText": "Attenzione: questa azione è irreversibile. Tutti i tuoi dati saranno cancellati definitivamente.",
         "warningVaults": "Tutte le cassaforti criptate, inclusi i dati delle tue credenziali, saranno cancellate definitivamente"
       },
       "deleteAccountSection": {
@@ -1595,7 +1594,7 @@
     "serverVersion": "Versione server",
     "sessionsAndLogs": "Sessioni & Log",
     "sessionsAndLogsDescription": "Visualizza dove si è connessi e controlla i recenti tentativi di accesso.",
-    "showAutofillFor": "Show autofill for",
+    "showAutofillFor": "Mostra riempimento automatico per",
     "siteSpecificSettings": "Impostazioni specifiche per sito",
     "storageInsights": {
       "breakdownLogosLabel": "Loghi",

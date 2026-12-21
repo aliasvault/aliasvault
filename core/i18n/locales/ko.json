@@ -212,6 +212,7 @@
     "add": "추가",
     "added": "Added",
     "alias": "에일리어스",
+    "all": "All",
     "attachmentDownloadFailed": "첨부 파일을 다운로드하지 못했습니다",
     "attachments": "첨부 파일",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "맞춤 필드",
     "datePlaceholder": "YYYY-MM-DD",
     "delete": "삭제",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "이 항목을 정말 삭제하시겠습니까?",
     "disabled": "비활성화됨",
     "dismiss": "닫기",
@@ -302,6 +304,8 @@
     "logout": "로그아웃",
     "more": "More",
     "moreOptions": "More options",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "안 함",
     "next": "다음",
     "no": "아니요",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "설정",
@@ -347,6 +349,7 @@
     "showDetails": "세부 정보 표시",
     "showList": "Show list",
     "showPassword": "비밀번호 표시",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "성공",
     "suggestions": {
       "title": "Suggestions"
@@ -419,7 +422,6 @@
     "emailContent": "이메일 내용",
     "emailDetails": "이메일 상세 정보",
     "emailNotFound": "이메일을 찾을 수 없습니다",
-    "emptyMessage": "개인 이메일 주소로 받은 이메일이 아직 없습니다. 새 이메일을 받으면 여기에 표시됩니다.",
     "formatHtml": "HTML",
     "formatPlain": "텍스트",
     "formatSource": "소스",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "Delete {{count}} emails?",
       "claimDoesNotExistError": "이메일을 불러오는 중 오류가 발생했습니다. 데이터베이스 동기화를 위해 아무 계정 정보 항목이나 수정한 후 저장하고 다시 시도하세요.",
       "noEmailClaimsMessage": "(아직) 개인 이메일 주소를 사용하고 있지 않습니다. 새 에일리어스를 생성하고 AliasVault에서 지원하는 개인 이메일 주소를 사용하세요. 이 개인 이메일 주소로 수신된 모든 이메일이 여기에 표시됩니다.",
-      "noEmailsReceivedMessage": "아직 수신된 이메일이 없습니다.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "아래에서 개인 이메일 주소로 수신된 모든 이메일을 확인할 수 있습니다."
     },
     "item": "항목",
@@ -478,8 +480,10 @@
     "expiryYear": "만료 연도",
     "firstName": "이름",
     "gender": "성별",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "성",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "메모",
     "password": "비밀번호",
     "phone": "전화번호",
@@ -623,7 +627,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "맞춤 필드 삭제",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "맞춤 필드 수정",
@@ -632,11 +635,10 @@
     "fieldLabel": "필드 라벨",
     "fieldType": "필드 유형",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "날짜",
       "email": "이메일",
       "hidden": "숨김",
-      "hiddenMasked": "숨김 (마스킹된 텍스트)",
-      "number": "숫자",
       "password": "비밀번호",
       "phone": "전화번호",
       "text": "텍스트",
@@ -664,7 +666,13 @@
       "title": "노트"
     },
     "sectionName": "Section Name",
-    "typeLabel": "항목 유형"
+    "typeLabel": "항목 유형",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "패스키는 웹사이트의 요청 시 브라우저 확장 프로그램이나 모바일 앱을 통해 생성됩니다. 웹 앱에서는 직접 수정하거나 생성할 수 없습니다. 이 패스키를 삭제하려면 아래의 삭제 버튼을 사용하세요. 패스키를 변경하거나 새로 생성하려면 해당 웹사이트를 방문하여 안내를 따르세요.",
       "passkeyWillBeDeleted": "이 항목을 저장할 때 패스키가 삭제됩니다.",
       "removeField": "필드 제거",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "보관함 저장 중...",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "파일을 보려면 다운로드하세요",
     "editItem": "항목 수정",
-    "editableFieldLabel": {
-      "deleteField": "필드 삭제",
-      "editLabel": "라벨 수정"
-    },
     "emailLoadError": "이메일을 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     "emailUnexpectedError": "이메일을 불러오는 중 예기치 않은 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
     "emptyFolderHint": "이 폴더가 비어 있습니다. 이 폴더로 항목을 이동하려면 항목을 수정한 후 이름 필드의 폴더 아이콘을 누르세요.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Banking",
+        "default": "Default",
         "dev": "Development",
         "game": "Games",
         "health": "Health",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "이 항목은 영구적으로 삭제되며 복구할 수 없습니다.",
       "confirmDeleteTitle": "영구적으로 삭제하시겠습니까?",
       "confirmEmptyAllMessage": "{{count}}개의 모든 항목이 영구적으로 삭제되며 복구할 수 없습니다.",
-      "confirmEmptyAllTitle": "최근 삭제된 항목을 모두 비우시겠습니까?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "{{count}}일 남음",
       "daysRemaining_other": "{{count}}일 남음",
       "deletePermanently": "영구 삭제",
       "description": "이 항목들은 {{days}}일 후에 영구적으로 삭제됩니다. 복원하거나 즉시 삭제할 수 있습니다.",
-      "emptyAll": "모두 비우기",
       "expiringSoon": "곧 만료됨",
       "itemDeleted": "항목이 영구적으로 삭제되었습니다",
       "itemRestored": "항목이 복원되었습니다",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "이 작업은 취소할 수 없습니다. 보관함에서 항목이 영구적으로 제거됩니다.",
       "confirmDeleteTitle": "항목을 영구적으로 삭제하시겠습니까?",
       "confirmEmptyAllMessage": "This will permanently delete {{count}} item(s). This action cannot be undone.",
-      "confirmEmptyAllTitle": "휴지통을 비우시겠습니까?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Permanently deleted in {{days}} days",
       "deleteFailed": "항목을 삭제하지 못했습니다.",
       "description": "아래 항목은 30일 후에 영구적으로 삭제됩니다. 그 전에 복구하거나 영구 삭제할 수 있습니다.",
-      "emptyAll": "휴지통 비우기",
       "emptyAllPartialFailed": "Failed to delete {{count}} item(s).",
       "noItems": "최근 삭제된 항목 없음",
       "pageDescription": "삭제된 항목은 30일 이내에 복구할 수 있습니다.",
@@ -1293,7 +1297,6 @@
       "10seconds": "10초"
     },
     "clipboardClearTimeout": "복사 후 클립보드 지우기",
-    "clipboardClearTimeoutDescription": "민감한 정보를 복사한 후 자동으로 클립보드를 지웁니다",
     "clipboardLocalOnly": "로컬 클립보드만 사용",
     "clipboardLocalOnlyDescription": "유니버설 클립보드를 통해 다른 Apple 기기와 동기화하지 않고, 복사한 로그인 정보를 이 기기에만 유지합니다.",
     "clipboardLocalOnlyDisabledWarning": "이 옵션을 끄면 복사한 로그인 정보가 유니버설 클립보드를 통해 다른 Apple 기기(Mac, iPad 등)와 동기화될 수 있습니다.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "2단계 인증이 설정된 로그인 정보를 자동 완성할 때, 다음 필드에 바로 붙여넣을 수 있도록 TOTP 코드를 클립보드에 자동으로 복사합니다.",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "계정이 성공적으로 삭제되었습니다.",
-        "confirmUsernameLabel": "사용자 이름 확인",
         "confirmationMessage": "정말 계정을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
-        "continueWithAccountDeletion": "계정 삭제 계속 진행",
         "deleteAccount": "계정 삭제",
         "deleteMyAccount": "내 계정 삭제",
         "deletingAccount": "계정 삭제 중...",
-        "deletionIrreversibleNote": "계정 삭제는 되돌릴 수 없으며 취소할 수 없습니다. 아래 버튼을 누르면 계정이 즉시 영구적으로 삭제됩니다.",
-        "enterPassword": "비밀번호 입력",
-        "enterUsername": "계속하려면 사용자 이름을 입력하세요.",
         "errorProcessingRequest": "요청을 처리하는 동안 오류가 발생했습니다.",
         "failedToDelete": "계정을 삭제하지 못했습니다. 다시 시도해 주세요.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "최종 경고: 계정을 영구적으로 삭제하려면 비밀번호를 입력하세요.",
-        "headerText": "계정을 삭제하면 모든 데이터가 즉시 영구적으로 삭제됩니다.",
         "initiatingDeletion": "계정 삭제 시작 중",
-        "irreversibleWarning": "계정 삭제는 되돌릴 수 없습니다. 아래 버튼을 누르면 계정이 즉각적이고 영구적으로 삭제됩니다.",
         "permanentActionWarning": "경고: 이 작업은 영구적이며 취소할 수 없습니다. 귀하의 모든 데이터가 영구적으로 삭제됩니다.",
-        "usernameDoesNotMatch": "사용자 이름이 일치하지 않습니다.",
-        "usernameMismatchDescription": "입력한 사용자 이름이 현재 사용자 이름과 일치하지 않습니다. 다시 시도하세요.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "서버와 확인 중",
-        "warningAliases": "귀하의 이메일 에일리어스는 연결이 끊어지며, 다른 사용자가 소유권을 가질 수 없습니다.",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "삭제된 계정은 복구할 수 없습니다.",
-        "warningText": "경고: 이 작업은 되돌릴 수 없습니다. 모든 데이터가 영구적으로 삭제됩니다.",
         "warningVaults": "모든 로그인 정보가 포함된 암호화된 모든 보관함이 영구적으로 삭제됩니다."
       },
       "deleteAccountSection": {

@@ -212,6 +212,7 @@
     "add": "הוספה",
     "added": "Added",
     "alias": "כינוי",
+    "all": "All",
     "attachmentDownloadFailed": "הורדת הצרופה נכשלה",
     "attachments": "צרופות",
     "automatic": "Automatic",
@@ -233,6 +234,7 @@
     "customFields": "שדות מותאמים אישית",
     "datePlaceholder": "YYYY-MM-DD",
     "delete": "מחיקה",
+    "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "למחוק את הפריט הזה?",
     "disabled": "כבוי",
     "dismiss": "סילוק",
@@ -302,6 +304,8 @@
     "logout": "יציאה",
     "more": "More",
     "moreOptions": "More options",
+    "moveDown": "Move Down",
+    "moveUp": "Move Up",
     "never": "אף פעם",
     "next": "הבא",
     "no": "לא",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Select an item to view its details",
     "selection": {
       "count": "{{count}} selected",
-      "disable": "Disable selection",
-      "enable": "Enable selection",
       "selectAll": "Select all"
     },
     "settings": "הגדרות",
@@ -347,6 +349,7 @@
     "showDetails": "הצגת פרטים",
     "showList": "Show list",
     "showPassword": "הצגת סיסמה",
+    "stepProgress": "Step {{current}} of {{total}}",
     "success": "הצליח",
     "suggestions": {
       "title": "Suggestions"
@@ -419,7 +422,6 @@
     "emailContent": "תוכן הודעת דוא״ל",
     "emailDetails": "פרטי הודעת דוא״ל",
     "emailNotFound": "הודעת הדוא״ל לא נמצאה",
-    "emptyMessage": "לא קיבלת הודעות דוא״ל כלשהן לכתובות הדוא״ל הפרטיות שלך עדיין. כשמגיעה הודעה חדשה היא תופיע כאן.",
     "formatHtml": "HTML",
     "formatPlain": "טקסט",
     "formatSource": "מקור",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "Delete {{count}} emails?",
       "claimDoesNotExistError": "אירעה שגיאה בניסיון לטעון את הודעות הדוא״ל. נא לנסות לערוך ולשמור רשומת פרטי קשר כלשהי כדי לסנכרן את מסד הנתונים ואז לנסות שוב.",
       "noEmailClaimsMessage": "עוד אין לך אף כתובת דוא״ל פרטית בשימוש (עדיין). אפשר ליצור כינוי חדש ולהשתמש בכתובת דוא״ל פרטית שנתמכת על ידי AliasVault. כל הודעות הדוא״ל שמגיעות לכתובת הדוא״ל הפרטיות האלה תופענה כאן.",
-      "noEmailsReceivedMessage": "לא התקבלו עדיין הודעות דוא״ל.",
+      "noPrivateEmailsReceivedMessage": "No emails have been received yet. This page only shows emails sent to your private email addresses. Emails sent to a public temp email address are shown on the item that uses the address.",
       "pageDescription": "אפשר לצפות בכל הודעות הדוא״ל שמגיעות לכתובות הדוא״ל הפרטיות שלך להלן."
     },
     "item": "פריט",
@@ -478,8 +480,10 @@
     "expiryYear": "שנת תפוגה",
     "firstName": "שם פרטי",
     "gender": "מגדר",
+    "hiddenNetwork": "Hidden Network",
     "lastName": "שם משפחה",
     "middleName": "Middle Name",
+    "networkName": "Network Name",
     "notes": "הערות",
     "password": "סיסמה",
     "phone": "טלפון",
@@ -623,7 +627,6 @@
       "description": "A credit or debit card with its number, expiry date and security code.",
       "title": "Card"
     },
-    "deleteCustomField": "מחיקת שדה מותאם אישית",
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
     "editCustomField": "עריכת שדה מותאם אישית",
@@ -632,11 +635,10 @@
     "fieldLabel": "תווית שדה",
     "fieldType": "סוג שדה",
     "fieldTypes": {
+      "checkbox": "Checkbox",
       "date": "תאריך",
       "email": "דוא״ל",
       "hidden": "מוסתר",
-      "hiddenMasked": "מוסתר (טקסט ממוסך)",
-      "number": "מספר",
       "password": "סיסמה",
       "phone": "טלפון",
       "text": "טקסט",
@@ -664,7 +666,13 @@
       "title": "הערה"
     },
     "sectionName": "Section Name",
-    "typeLabel": "סוג פריט"
+    "typeLabel": "סוג פריט",
+    "wifi": {
+      "addNew": "Add new Wi-Fi network",
+      "description": "A Wi-Fi network name and password, with a QR code to join the network.",
+      "qrCodeDescription": "Scan this QR code with a phone camera to join the network.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Passkeys are created through the browser extension or mobile apps when prompted by a website. They cannot be manually edited or created through the web app. To remove this passkey, use the delete button below. To replace or create a new passkey, visit the website and follow its prompts.",
       "passkeyWillBeDeleted": "This passkey will be deleted when you save this item.",
       "removeField": "הסרת שדה",
+      "saveWithoutLoginNotSuggested": "This item has no username, email or password, so it won't show up in autofill suggestions. Save it anyway?",
       "savingVaultMessage": "הכספת נשמרת…",
       "typeChangeRemovesFields": "Changing the item type removes the following from this item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Fields will be removed"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "יש להוריד את הקובץ כדי לצפות בו",
     "editItem": "Edit Item",
-    "editableFieldLabel": {
-      "deleteField": "Delete field",
-      "editLabel": "Edit label"
-    },
     "emailLoadError": "אירעה שגיאה בטעינת הודעות הדוא״ל. נא לנסות שוב מאוחר יותר.",
     "emailUnexpectedError": "אירעה שגיאה לא צפויה בטעינת הודעות הדוא״ל. נא לנסות שוב מאוחר יותר.",
     "emptyFolderHint": "This folder is empty. To move items to this folder, edit the item and tap the folder icon in the name field.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "בנקאות",
+        "default": "Default",
         "dev": "פיתוח",
         "game": "משחקים",
         "health": "בריאות",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "This item will be permanently deleted and cannot be recovered.",
       "confirmDeleteTitle": "Delete Permanently?",
       "confirmEmptyAllMessage": "All {{count}} items will be permanently deleted and cannot be recovered.",
-      "confirmEmptyAllTitle": "Empty Recently Deleted?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining_one": "{{count}} day remaining",
       "daysRemaining_other": "{{count}} days remaining",
       "deletePermanently": "Delete Permanently",
       "description": "These items will be permanently deleted after {{days}} days. You can restore them or delete them immediately.",
-      "emptyAll": "Empty All",
       "expiringSoon": "Expiring soon",
       "itemDeleted": "Item permanently deleted",
       "itemRestored": "הפריט שוחזר",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "זאת פעולה בלתי הפיכה. הפריט יוסר מהכספת שלך לצמיתות.",
       "confirmDeleteTitle": "למחוק את הפריט לצמיתות?",
       "confirmEmptyAllMessage": "This will permanently delete {{count}} item(s). This action cannot be undone.",
-      "confirmEmptyAllTitle": "לרוקן את האשפה?",
+      "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Permanently deleted in {{days}} days",
       "deleteFailed": "Failed to delete item.",
       "description": "Items below will be permanently deleted after 30 days. You can restore or permanently delete them sooner.",
-      "emptyAll": "פינוי אשפה",
       "emptyAllPartialFailed": "Failed to delete {{count}} item(s).",
       "noItems": "No recently deleted items",
       "pageDescription": "Items that have been deleted can be restored within 30 days.",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 שניות"
     },
     "clipboardClearTimeout": "לפנות את לוח הגזירים לאחר העתקה",
-    "clipboardClearTimeoutDescription": "לפנות את לוח הגזירים אוטומטית לאחר העתקת נתונים רגישים",
     "clipboardLocalOnly": "לוח גזירים מקומי בלבד",
     "clipboardLocalOnlyDescription": "להשאיר את פרטי הגישה המועתקים במכשיר הזה במקום לסנכרן אותם למכשירים אחרים של Apple דרך לוח גזירים אוניברסלי.",
     "clipboardLocalOnlyDisabledWarning": "כשהאפשרות הזאת כבויה, פרטי גישה יכולים להסתנכרן למכשירי Apple אחרים שלך (Mac,‏ iPad וכו׳) דרך לוח הגזירים האוניברסלי.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "When you autofill a credential with 2FA, automatically copy its TOTP code to the clipboard so you can paste it into the next field.",
     "credentialExchange": {
       "description": "Transfer your passwords, passkeys and 2FA codes directly from AliasVault to another password manager on this device.",
+      "exportInstructionsAndroid": "To export your credentials to another password manager, open that app and start the import process from there.",
       "exportTitle": "Export to another app",
-      "importInstructionsIos": "Open the app you want to import from, for example iOS Passwords, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
+      "importInstructionsIos": "Open the app you want to import from, for example Apple Passwords or Bitwarden, then choose \"Export Data to Another App\" and select AliasVault. AliasVault then opens so you can review the items before they are saved.",
       "importTitle": "Import from another app",
+      "noExportersAndroid": "No app was found that can export passwords to AliasVault. Check that the other app is installed and up to date.",
+      "notAvailableAndroid": "Importing from another app needs Google Play services, which is missing or outdated on this device.",
       "summaryCustomFields": "{{count}} item(s) of a type AliasVault does not have were saved as custom fields.",
       "summaryUnsupported": "{{count}} credential(s) that cannot be stored in AliasVault were skipped."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "החשבון נמחק בהצלחה",
-        "confirmUsernameLabel": "אישור שם המשתמש שלך",
         "confirmationMessage": "למחוק את החשבון שלך? זאת פעולה בלתי הפיכה.",
-        "continueWithAccountDeletion": "להמשיך במחיקת החשבון",
         "deleteAccount": "מחיקת חשבון",
         "deleteMyAccount": "למחוק את החשבון שלי",
         "deletingAccount": "חשבון נמחק…",
-        "deletionIrreversibleNote": "מחיקת חשבון היא בלתי הפיכה ואי אפשר להשתקם ממנה. לחיצה על הכפתור להלן תמחק את החשבון שלך מיידית ולצמיתות.",
-        "enterPassword": "נא למלא סיסמה",
-        "enterUsername": "נא למלא את שם המשתמש שלך כדי להמשיך",
         "errorProcessingRequest": "אירעה שגיאה בעיבוד הבקשה.",
         "failedToDelete": "מחיקת החשבון נכשלה. נא לנסות שוב.",
+        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
+        "feedbackLabel": "Why are you leaving? (optional)",
         "finalWarning": "אזהרה אחרונה: נא למלא את הסיסמה שלך כדי למחוק את החשבון שלך לצמיתות.",
-        "headerText": "מחיקת החשבון שלך תמחק את כל הנתונים שלך מיידית ולצמיתות.",
         "initiatingDeletion": "מתבצעת יזימת מחיקת חשבון",
-        "irreversibleWarning": "מחיקת חשבון היא בלתי הפיכה ואי אפשר להשתקם ממנה. לחיצה על הכפתור להלן תמחק את החשבון שלך מיידית ולצמיתות.",
         "permanentActionWarning": "אזהרה: הפעולה הזאת היא לצמיתות ואינה הפיכה. כל הנתונים שלך יימחקו לצמיתות.",
-        "usernameDoesNotMatch": "שם המשתמש לא תואם",
-        "usernameMismatchDescription": "שם המשתמש שמילאת לא תואם את שם המשתמש הנוכחי שלך. נא לנסות שוב.",
+        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
         "verifyingWithServer": "מתבצע אימות מול השרת",
-        "warningAliases": "כינויי הדוא״ל שלך יהיו יתומים ומשתמשים אחרים לא יוכלו לדרוש אותם",
+        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "אי אפשר לשחזר את החשבון שלך לאחר מחיקה",
-        "warningText": "אזהרה: הפעולה הזאת בלתי הפיכה. כל הנתונים שלך יימחקו לצמיתות.",
         "warningVaults": "כל הכספות המוצפנות שכוללות את כל פרטי הגישה שלך תימחקנה לצמיתות"
       },
       "deleteAccountSection": {

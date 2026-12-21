@@ -212,6 +212,7 @@
     "add": "Toevoegen",
     "added": "Toegevoegd",
     "alias": "Alias",
+    "all": "Alles",
     "attachmentDownloadFailed": "Downloaden van bijlage mislukt",
     "attachments": "Bijlagen",
     "automatic": "Automatisch",
@@ -233,6 +234,7 @@
     "customFields": "Extra velden",
     "datePlaceholder": "jjjj-mm-dd",
     "delete": "Verwijderen",
+    "deleteAll": "Alles verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
     "disabled": "Uitgeschakeld",
     "dismiss": "Sluiten",
@@ -302,6 +304,8 @@
     "logout": "Uitloggen",
     "more": "Meer",
     "moreOptions": "Meer opties",
+    "moveDown": "Omlaag verplaatsen",
+    "moveUp": "Omhoog verplaatsen",
     "never": "Nooit",
     "next": "Volgende",
     "no": "Nee",
@@ -337,8 +341,6 @@
     "selectItemMessage": "Selecteer een item om de details te bekijken",
     "selection": {
       "count": "{{count}} geselecteerd",
-      "disable": "Selectie uitschakelen",
-      "enable": "Selectie inschakelen",
       "selectAll": "Alles selecteren"
     },
     "settings": "Instellingen",
@@ -347,6 +349,7 @@
     "showDetails": "Toon details",
     "showList": "Lijst weergeven",
     "showPassword": "Wachtwoord tonen",
+    "stepProgress": "Stap {{current}} van {{total}}",
     "success": "Succes",
     "suggestions": {
       "title": "Suggesties"
@@ -419,7 +422,6 @@
     "emailContent": "E-mailinhoud",
     "emailDetails": "E-mail details",
     "emailNotFound": "E-mail niet gevonden",
-    "emptyMessage": "Je hebt nog geen berichten ontvangen op je privé e-mailadressen. Wanneer je een nieuwe e-mail ontvangt, zal deze hier verschijnen.",
     "formatHtml": "HTML",
     "formatPlain": "Tekst",
     "formatSource": "Bron",
@@ -435,7 +437,7 @@
       "bulkDeleteEmailTitle_other": "{{count}} e-mails verwijderen?",
       "claimDoesNotExistError": "Er is een fout opgetreden bij het laden van de e-mails. Probeer een credential te bewerken en op te slaan om de database te synchroniseren, en probeer het vervolgens opnieuw.",
       "noEmailClaimsMessage": "Je gebruikt (nog) geen privé e-mailadressen. Maak een nieuwe alias aan en gebruik een privé e-mailadres dat ondersteund wordt door AliasVault. Alle e-mails ontvangen op deze privé e-mailadressen zullen hier verschijnen.",
-      "noEmailsReceivedMessage": "Nog geen e-mails ontvangen.",
+      "noPrivateEmailsReceivedMessage": "Er zijn nog geen e-mails ontvangen. Deze pagina toont alleen e-mails die naar uw privé e-mailadressen worden verzonden. E-mails verzonden naar een openbaar tijdelijk e-mailadres worden weergegeven op het item dat het adres gebruikt.",
       "pageDescription": "Je kunt alle e-mails ontvangen op je privé e-mailadressen hieronder bekijken."
     },
     "item": "Item",
@@ -478,8 +480,10 @@
     "expiryYear": "Vervaljaar",
     "firstName": "Voornaam",
     "gender": "Geslacht",
+    "hiddenNetwork": "Verborgen netwerk",
     "lastName": "Achternaam",
     "middleName": "Tweede voornaam",
+    "networkName": "Netwerknaam",
     "notes": "Notities",
     "password": "Wachtwoord",
     "phone": "Telefoon",
@@ -623,7 +627,6 @@
       "description": "Een creditcard of debitcard met zijn nummer, vervaldatum en beveiligingscode.",
       "title": "Betaalkaart"
     },
-    "deleteCustomField": "Extra veld verwijderen",
     "deleteSectionDescription": "Alle velden in deze sectie worden ook verwijderd.",
     "deleteSectionTitle": "Sectie \"{{name}}\" verwijderen?",
     "editCustomField": "Extra veld bewerken",
@@ -632,11 +635,10 @@
     "fieldLabel": "Veldlabel",
     "fieldType": "Type veld",
     "fieldTypes": {
+      "checkbox": "Selectievakje",
       "date": "Datum",
       "email": "E-mail",
       "hidden": "Verborgen",
-      "hiddenMasked": "Verborgen (gemaskeerde tekst)",
-      "number": "Nummer",
       "password": "Wachtwoord",
       "phone": "Telefoon",
       "text": "Tekst",
@@ -664,7 +666,13 @@
       "title": "Notitie"
     },
     "sectionName": "Sectienaam",
-    "typeLabel": "Type item"
+    "typeLabel": "Type item",
+    "wifi": {
+      "addNew": "Nieuw wifi-netwerk toevoegen",
+      "description": "Een Wi-Fi-netwerknaam en -wachtwoord, met een QR-code om er verbinding mee te maken.",
+      "qrCodeDescription": "Scan deze QR-code met een telefooncamera om verbinding te maken met het netwerk.",
+      "title": "Wi-Fi"
+    }
   },
   "items": {
     "addEdit": {
@@ -675,6 +683,7 @@
       "passkeyHelpText": "Passkeys worden gemaakt via de browserextensie of mobiele apps wanneer er door een website om wordt gevraagd. Ze kunnen niet handmatig worden bewerkt of aangemaakt via de web-app. Om deze passkey te verwijderen kun je deze verwijderen uit dit item. Om een nieuwe passkey maken of te vervangen, bezoek de website in kwestie en volg de instructies.",
       "passkeyWillBeDeleted": "Deze passkey zal worden verwijderd wanneer je dit item opslaat.",
       "removeField": "Verwijder veld",
+      "saveWithoutLoginNotSuggested": "Dit item heeft geen gebruikersnaam, e-mail of wachtwoord, dus het zal niet worden weergegeven in automatische invulsuggesties. Toch opslaan?",
       "savingVaultMessage": "Vault opslaan...",
       "typeChangeRemovesFields": "Het wijzigen van het type item verwijdert het volgende van dit item: {{fields}}",
       "typeChangeRemovesFieldsTitle": "Velden worden verwijderd"
@@ -754,10 +763,6 @@
     },
     "downloadToView": "Download het bestand om het te bekijken",
     "editItem": "Item bewerken",
-    "editableFieldLabel": {
-      "deleteField": "Veld verwijderen",
-      "editLabel": "Bewerk label"
-    },
     "emailLoadError": "Er is een fout opgetreden bij het laden van e-mails. Probeer het later opnieuw.",
     "emailUnexpectedError": "Er is een onverwachte fout opgetreden bij het laden van e-mails. Probeer het later opnieuw.",
     "emptyFolderHint": "Deze map is leeg. Om items naar deze map te verplaatsen, wijzig het item en selecteer deze map.",
@@ -836,6 +841,7 @@
     "logo": {
       "builtin": {
         "bank": "Bankieren",
+        "default": "Standaard",
         "dev": "Ontwikkeling",
         "game": "Spellen",
         "health": "Gezondheid",
@@ -910,12 +916,11 @@
       "confirmDeleteMessage": "Dit item zal permanent worden verwijderd en kan niet worden hersteld.",
       "confirmDeleteTitle": "Permanent verwijderen?",
       "confirmEmptyAllMessage": "Alle {{count}} items zullen permanent worden verwijderd en kunnen niet worden hersteld.",
-      "confirmEmptyAllTitle": "Recent verwijderd leegmaken?",
+      "confirmEmptyAllTitle": "Alle items verwijderen?",
       "daysRemaining_one": "{{count}} dag resterend",
       "daysRemaining_other": "{{count}} dagen resterend",
       "deletePermanently": "Permanent verwijderen",
       "description": "Deze items worden permanent verwijderd na {{days}} dagen. Je kunt ze herstellen of direct verwijderen.",
-      "emptyAll": "Alles verwijderen",
       "expiringSoon": "Vervalt binnenkort",
       "itemDeleted": "Item permanent verwijderd",
       "itemRestored": "Item hersteld",
@@ -986,11 +991,10 @@
       "confirmDeleteMessage": "Deze actie kan niet ongedaan worden gemaakt. Het item zal permanent uit je kluis worden verwijderd.",
       "confirmDeleteTitle": "Item definitief verwijderen?",
       "confirmEmptyAllMessage": "Dit zal {{count}} item(s) permanent verwijderen. Deze actie kan niet ongedaan worden gemaakt.",
-      "confirmEmptyAllTitle": "Prullenbak legen?",
+      "confirmEmptyAllTitle": "Alle items verwijderen?",
       "daysRemaining": "Permanent verwijderd in {{days}} dagen",
       "deleteFailed": "Verwijderen van item is mislukt.",
       "description": "Deze items zullen na 30 dagen permanent verwijderd worden. Je kunt ze herstellen of ze direct verwijderen.",
-      "emptyAll": "Prullenbak legen",
       "emptyAllPartialFailed": "Verwijderen van {{count}} item(s) mislukt.",
       "noItems": "Geen recent verwijderde items",
       "pageDescription": "Items die zijn verwijderd, kunnen binnen 30 dagen worden hersteld.",
@@ -1293,7 +1297,6 @@
       "10seconds": "10 seconden"
     },
     "clipboardClearTimeout": "Automatisch klembord wissen na kopiëren",
-    "clipboardClearTimeoutDescription": "Automatisch het klembord wissen na kopiëren van gevoelige gegevens",
     "clipboardLocalOnly": "Alleen lokaal klembord",
     "clipboardLocalOnlyDescription": "Houd gekopieerde inloggegevens op dit apparaat in plaats van ze te synchroniseren met andere Apple-apparaten via het universele klembord.",
     "clipboardLocalOnlyDisabledWarning": "Als dit uit staat, kunnen gekopieerde inloggegevens synchroniseren met je andere Apple-apparaten (Mac, iPad, enz.) via het universele klembord.",
@@ -1303,9 +1306,12 @@
     "copyTotpOnFillDescription": "Wanneer je autofill gebruikt met een credential voorzien van een 2FA code, wordt de 2FA-code automatisch naar het klembord gekopieerd, zodat je deze handmatig in het volgende veld kunt plakken.",
     "credentialExchange": {
       "description": "Wachtwoorden, toegangscodes en 2FA-codes rechtstreeks van AliasVault overzetten naar een andere wachtwoordbeheerder op dit apparaat.",
+      "exportInstructionsAndroid": "Om je inloggegevens te exporteren naar een andere wachtwoordmanager, open je die app en start je daar het importproces.",
       "exportTitle": "Exporteren naar een andere app",
-      "importInstructionsIos": "Open de app waarvan je wilt importeren, bijv. iOS Wachtwoorden, kies vervolgens \"Data exporteren naar een andere app\" en selecteer AliasVault. AliasVault opent zodat je de items kunt beoordelen voordat ze worden opgeslagen.",
+      "importInstructionsIos": "Open de app van waaruit u wilt importeren, bijv. Apple Passwords of Bitwarden, kies \"Gegevens exporteren naar een andere App\" en selecteer AliasVault. Hierop wordt AliasVault geopend en kunt u de items controleren en opslaan.",
       "importTitle": "Importeren uit een andere app",
+      "noExportersAndroid": "Er is geen app gevonden die wachtwoorden naar AliasVault kan exporteren. Controleer of de andere app geïnstalleerd en up-to-date is.",
+      "notAvailableAndroid": "Importeren uit een andere app vereist Google Play services, die op dit apparaat ontbreken of verouderd zijn.",
       "summaryCustomFields": "{{count}} item(s) van een type dat AliasVault niet heeft, zijn opgeslagen als aangepaste velden.",
       "summaryUnsupported": "{{count}} referentie(s) die niet in AliasVault kunnen worden opgeslagen, zijn overgeslagen."
     },
@@ -1509,28 +1515,21 @@
       },
       "deleteAccount": {
         "accountDeleted": "Account succesvol verwijderd",
-        "confirmUsernameLabel": "Bevestig je gebruikersnaam",
         "confirmationMessage": "Weet je zeker dat je je account wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
-        "continueWithAccountDeletion": "Doorgaan met verwijderen van account",
         "deleteAccount": "Account verwijderen",
         "deleteMyAccount": "Verwijder mijn account",
         "deletingAccount": "Account verwijderen...",
-        "deletionIrreversibleNote": "De verwijdering van je account is onomkeerbaar en kan niet ongedaan worden gemaakt. Als je op de onderstaande knop drukt, wordt je account onmiddelijk en permanent verwijderd.",
-        "enterPassword": "Voer wachtwoord in",
-        "enterUsername": "Voer je gebruikersnaam in om door te gaan",
         "errorProcessingRequest": "Er is een fout opgetreden tijdens het verwerken van het verzoek.",
         "failedToDelete": "Account verwijderen mislukt. Probeer het opnieuw.",
+        "feedbackDescription": "Is er iets wat we kunnen verbeteren? Je antwoord helpt ons AliasVault beter te maken.",
+        "feedbackLabel": "Waarom ga je weg? (optioneel)",
         "finalWarning": "Laatste waarschuwing: Voer je wachtwoord in om je account permanent te verwijderen.",
-        "headerText": "Het verwijderen van je account zal onmiddellijk en permanent al je gegevens verwijderen.",
         "initiatingDeletion": "Accountverwijdering starten",
-        "irreversibleWarning": "Het verwijderen van je account is onomkeerbaar en kan niet ongedaan worden gemaakt. Door op de knop hieronder te drukken wordt je account onmiddellijk en permanent verwijderd.",
         "permanentActionWarning": "Waarschuwing: Deze actie is permanent en kan niet ongedaan worden gemaakt. Al je gegevens worden permanent verwijderd.",
-        "usernameDoesNotMatch": "Gebruikersnaam komt niet overeen",
-        "usernameMismatchDescription": "De gebruikersnaam die je hebt ingevoerd komt niet overeen met je huidige gebruikersnaam. Probeer het opnieuw.",
+        "typeUsernameToConfirm": "Typ <bold>{{username}}</bold> om te bevestigen",
         "verifyingWithServer": "Verifiëren met server",
-        "warningAliases": "Je e-mailaliassen zullen worden geanonimiseerd en kunnen niet door andere gebruikers worden geclaimd",
+        "warningAliasesUnusable": "Alle e-mailaliassen die je hebt aangemaakt kunnen nooit meer door iemand worden gebruikt, inclusief een nieuw eigen account",
         "warningRecovery": "Je account kan niet worden hersteld na verwijdering",
-        "warningText": "Waarschuwing: Deze actie kan niet ongedaan worden gemaakt. Al je gegevens zullen permanent verwijderd worden.",
         "warningVaults": "Alle versleutelde vaults inclusief al je credentials zullen permanent verwijderd worden"
       },
       "deleteAccountSection": {
