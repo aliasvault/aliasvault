@@ -166,7 +166,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         return Ok(await context.UserKeyCertifications
             .Where(c => c.CertifierUserId == me.Id)
             .OrderBy(c => c.CreatedAt)
-            .Select(c => new KeyCertificationInfo { SubjectUserId = c.SubjectUserId, SubjectSigningPublicKey = c.SubjectSigningPublicKey, Signature = c.Signature })
+            .Select(c => new KeyCertificationInfo { SubjectUserId = c.SubjectUserId, SubjectUsername = c.Subject.UserName ?? string.Empty, SubjectSigningPublicKey = c.SubjectSigningPublicKey, Signature = c.Signature })
             .ToListAsync());
     }
 
@@ -257,8 +257,17 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             // The signature is checked against the signing key under the lock a key rotation takes, so it cannot be replaced in between.
             await GrantHelper.LockUserCertificationsAsync(writeContext, me.Id);
+
+            // Lock the subject's username to avoid a race with a username change.
+            await UsernameChangeService.LockUsernameAsync(writeContext, model.SubjectUserId);
+            var subjectUsername = await writeContext.AliasVaultUsers.Where(u => u.Id == model.SubjectUserId).Select(u => u.UserName).FirstOrDefaultAsync();
+            if (subjectUsername is null || !string.Equals(subjectUsername, model.SubjectUsername, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
+            }
+
             var signerPublicKey = await GrantHelper.GetPrimarySigningKeyAsync(writeContext, me.Id);
-            if (!Signing.Verify(signerPublicKey, Signing.KeyCertificationMessage(me.Id, model.SubjectUserId, model.SubjectSigningPublicKey), model.Signature))
+            if (!Signing.Verify(signerPublicKey, Signing.KeyCertificationMessage(me.Id, model.SubjectUserId, subjectUsername, model.SubjectSigningPublicKey), model.Signature))
             {
                 return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
             }

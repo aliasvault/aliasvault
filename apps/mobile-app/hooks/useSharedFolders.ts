@@ -5,9 +5,9 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import emitter from '@/utils/EventEmitter';
+import { loadSharingOverview } from '@/utils/SharingErrors';
 
 import { useCapabilities } from '@/context/CapabilityContext';
-import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
@@ -34,7 +34,6 @@ export type SharedFolders = {
  * Load the sharing overview while vault sharing is enabled: when the screen gains focus, after every sync, and on request.
  */
 export function useSharedFolders(): SharedFolders {
-  const webApi = useWebApi();
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
@@ -45,7 +44,7 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await SharingService.getOverview(webApi);
+      const overview = await loadSharingOverview();
       setView(sharingView(overview));
       setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations, decryptNameNatively));
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
@@ -53,7 +52,7 @@ export function useSharedFolders(): SharedFolders {
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.
     }
-  }, [isEnabled, webApi]);
+  }, [isEnabled]);
 
   useFocusEffect(useCallback(() => {
     void reload();

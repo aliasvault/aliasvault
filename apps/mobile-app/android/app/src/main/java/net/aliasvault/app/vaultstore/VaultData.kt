@@ -73,6 +73,7 @@ data class VaultMigrationResult(
  * @property manifestId The shared manifest the operation created, invited to or accepted.
  * @property username The account an account fingerprint belonged to.
  * @property alreadyMember The account is already in the folder's group, so only its key was certified.
+ * @property overviewJson The sharing overview as JSON.
  */
 data class VaultSharingResult(
     val success: Boolean,
@@ -83,4 +84,5 @@ data class VaultSharingResult(
     val manifestId: String? = null,
     val username: String? = null,
     val alreadyMember: Boolean = false,
+    val overviewJson: String? = null,
 )

@@ -23,6 +23,7 @@ import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 import type { EmailClaimTransfer, IVaultSyncEngineHost, LogoutReason, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingOperation, VaultSyncSharingParams, VaultSyncSharingResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /**
  * What a failed sync reports, in the form the UI translates for display.
@@ -200,9 +201,10 @@ export class VaultSync {
    * @param groupId - the group the shared manifest belongs to
    * @param manifestId - the shared manifest to invite them to
    * @param userId - the member being invited
+   * @param username - their username as shown to the user
    */
-  public async inviteToSharedManifest(groupId: string, manifestId: string, userId: string): Promise<SharingOperationResult> {
-    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, userId });
+  public async inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<SharingOperationResult> {
+    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, userId, username });
   }
 
   /**
@@ -211,9 +213,10 @@ export class VaultSync {
    * @param groupId - the group the shared manifest belongs to
    * @param manifestId - the shared manifest to invite them to
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
+   * @param username - the username the lookup showed for that fingerprint
    */
-  public async inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string): Promise<SharingOperationResult> {
-    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, accountFingerprint });
+  public async inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<SharingOperationResult> {
+    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, accountFingerprint, username });
   }
 
   /**
@@ -237,13 +240,26 @@ export class VaultSync {
   }
 
   /**
+   * The sharing overview as the engine fetched and verified it: the shared folders this account is in (each with its
+   * group of people), the invitations awaiting an answer, and the people verified before. Throws when it cannot be loaded.
+   */
+  public async getSharingOverview(): Promise<GroupOverviewResponse> {
+    const result = await this.run<VaultSyncSharingResult>('sharingOverview', {}, { sharing: {} });
+    if (!result.success || !result.overview) {
+      throw new Error(result.error ?? 'The sharing overview could not be loaded');
+    }
+    return result.overview;
+  }
+
+  /**
    * Accept an invitation to a shared manifest: the engine checks the certified inviter signed it and signs the grant as
    * this account's own. Never throws.
    * @param invitationId - the invitation
+   * @param inviterUsername - the inviter's username as shown to the user
    * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
    */
-  public async acceptSharedManifestInvitation(invitationId: string, accountFingerprint?: string): Promise<SharingOperationResult> {
-    return this.runSharingOperation('acceptSharedManifestInvitation', { invitationId, accountFingerprint });
+  public async acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharingOperationResult> {
+    return this.runSharingOperation('acceptSharedManifestInvitation', { invitationId, username: inviterUsername, accountFingerprint });
   }
 
   /**

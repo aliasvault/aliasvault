@@ -111,7 +111,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     setBusy(true);
     setError(null);
     try {
-      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined }));
+      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined }));
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }

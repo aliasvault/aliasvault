@@ -1,4 +1,4 @@
-import { VaultKeyAlgorithm, type GroupOverviewResponse, type PasswordConfirmationChallenge, type PasswordConfirmationRequest, type ReceivedManifestInvitation } from '@aliasvault/models/webapi';
+import { VaultKeyAlgorithm, type PasswordConfirmationChallenge, type PasswordConfirmationRequest, type ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
 import { VaultKeyService } from '../auth/VaultKeyService';
 import { StorageKeys } from '../constants/StorageKeys';
@@ -56,14 +56,6 @@ export class SharingService {
       devWarn('[Sharing] The own signing key did not open, so no account fingerprint can be shown.', error);
       return null;
     }
-  }
-
-  /**
-   * The shared folders this account is in (each with its group of people), the invitations awaiting an answer, and the people verified before.
-   * @param webApi - API client to reuse.
-   */
-  public static async getOverview(webApi: SharingApi): Promise<GroupOverviewResponse> {
-    return webApi.get<GroupOverviewResponse>('groups');
   }
 
   /**

@@ -37,6 +37,7 @@ class VaultSync(
             "updateSharedManifest",
             "lookupAccountFingerprint",
             "acceptSharedManifestInvitation",
+            "sharingOverview",
             "transferEmailClaim",
             "approveMobileLogin",
         )
@@ -186,6 +187,7 @@ class VaultSync(
                 manifestId = result.optString("manifestId").takeIf { it.isNotEmpty() },
                 username = result.optString("username").takeIf { it.isNotEmpty() },
                 alreadyMember = result.optBoolean("alreadyMember", false),
+                overviewJson = result.optJSONObject("overview")?.toString(),
             )
         }
         val apiErrorCode = result.optString("apiErrorCode").takeIf { it.isNotEmpty() }

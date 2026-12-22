@@ -1040,7 +1040,8 @@ public class NativeVaultManager: NSObject {
                     "errorMessage": result.errorMessage as Any,
                     "manifestId": result.manifestId as Any,
                     "username": result.username as Any,
-                    "alreadyMember": result.alreadyMember
+                    "alreadyMember": result.alreadyMember,
+                    "overviewJson": result.overviewJson as Any
                 ]
                 resolve(response)
             }

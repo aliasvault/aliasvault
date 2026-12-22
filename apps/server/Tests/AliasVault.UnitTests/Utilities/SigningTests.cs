@@ -36,8 +36,8 @@ public class SigningTests
     [Test]
     public void KeyCertificationMessageKnownAnswer()
     {
-        var message = Signing.KeyCertificationMessage("user-1", "user-2", PublicKeyVector);
-        Assert.That(Convert.ToHexStringLower(message), Is.EqualTo("00000023616c6961737661756c742f76312f7369672f6b65792d63657274696669636174696f6e00000006757365722d3100000006757365722d320000002c41364548762f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d62673d"));
+        var message = Signing.KeyCertificationMessage("user-1", "user-2", "alice", PublicKeyVector);
+        Assert.That(Convert.ToHexStringLower(message), Is.EqualTo("00000023616c6961737661756c742f76312f7369672f6b65792d63657274696669636174696f6e00000006757365722d3100000006757365722d3200000005616c6963650000002c41364548762f504f454c3464634e3059353076416d57666b316a436270513166486479475a424a564d62673d"));
     }
 
     /// <summary>

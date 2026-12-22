@@ -137,6 +137,12 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             await using var tx = await writeContext.Database.BeginTransactionAsync();
             await GrantHelper.LockUserCertificationsAsync(writeContext, user.Id);
 
+            // Lock each subject's username to avoid a race with a username change.
+            foreach (var subjectUserId in model.Certifications.Select(c => c.SubjectUserId).Order(StringComparer.Ordinal))
+            {
+                await UsernameChangeService.LockUsernameAsync(writeContext, subjectUserId);
+            }
+
             var manifest = await writeContext.VaultManifests.FirstOrDefaultAsync(x => x.ManifestId == model.Expected.PersonalManifestId && x.OwnerGroupId == user.PersonalGroupId);
             if (manifest == null)
             {
@@ -156,6 +162,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             var buckets = await writeContext.VaultDataBuckets.Where(x => x.ManifestId == manifest.ManifestId).ToListAsync();
             var heldGrants = await writeContext.VaultManifestAccessKeys.Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.GrantKey).ToListAsync();
             var certifications = await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == user.Id).ToListAsync();
+            var certifiedUsernames = await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == user.Id).ToDictionaryAsync(c => c.SubjectUserId, c => c.Subject.UserName);
             var personalAccessKeys = await writeContext.VaultManifestAccessKeys.Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.AccountKey && x.VaultManifestId == manifest.ManifestId).ToListAsync();
 
             // Revision gate: the rotation was computed against exactly this vault state, or it is not applied.
@@ -173,7 +180,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             var rewrappedGrantIds = model.Grants.Select(g => g.ManifestId).ToHashSet();
             var grantVersionsMatch = model.Grants.All(g => heldGrants.Any(h => h.VaultManifestId == g.ManifestId && h.KeyVersion == g.KeyVersion));
             var bucketsCovered = buckets.All(b => model.Buckets.Any(w => w.Category == b.Category));
-            var certificationsCovered = certifications.All(c => model.Certifications.Any(w => w.SubjectUserId == c.SubjectUserId && w.SubjectSigningPublicKey == c.SubjectSigningPublicKey)) && model.Certifications.Count == certifications.Count;
+            var certificationsCovered = certifications.All(c => model.Certifications.Any(w => w.SubjectUserId == c.SubjectUserId && w.SubjectSigningPublicKey == c.SubjectSigningPublicKey && w.SubjectUsername == certifiedUsernames[c.SubjectUserId])) && model.Certifications.Count == certifications.Count;
             var blobsCovered = rewrappedHashes.SetEquals(referencedHashes) && writtenHashes.SetEquals(referencedHashes);
             var grantsCovered = rewrappedGrantIds.SetEquals(heldGrantIds) && grantVersionsMatch;
             if (!blobsCovered || !grantsCovered || !bucketsCovered || !certificationsCovered || personalAccessKeys.Count == 0)
@@ -435,7 +442,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
         var accountKeyIsSigned = Signing.VerifyAccountPublicKey(keys.SigningPublicKey, keys.AccountPublicKey, keys.AccountPublicKeySignature);
         var grantsAreSigned = model.Grants.All(g => Signing.Verify(keys.SigningPublicKey, Signing.GrantMessage(g.ManifestId, g.KeyVersion, user.Id, keys.AccountPublicKey, g.Algorithm, g.EncryptedVek), g.Signature));
         var deliveryKeyIsSigned = string.IsNullOrEmpty(deliveryKey) || Signing.Verify(keys.SigningPublicKey, Signing.DeliveryKeyMessage(model.Manifest.ManifestId, deliveryKey, model.Manifest.CurrentRevision), model.Manifest.DeliveryPublicKeySignature);
-        var certificationsAreSigned = model.Certifications.All(c => Signing.Verify(keys.SigningPublicKey, Signing.KeyCertificationMessage(user.Id, c.SubjectUserId, c.SubjectSigningPublicKey), c.Signature));
+        var certificationsAreSigned = model.Certifications.All(c => Signing.Verify(keys.SigningPublicKey, Signing.KeyCertificationMessage(user.Id, c.SubjectUserId, c.SubjectUsername, c.SubjectSigningPublicKey), c.Signature));
         if (!accountKeyIsSigned || !grantsAreSigned || !deliveryKeyIsSigned || !certificationsAreSigned)
         {
             return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);

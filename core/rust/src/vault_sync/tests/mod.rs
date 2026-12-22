@@ -11,6 +11,7 @@ mod item_move;
 mod keys;
 mod merge;
 mod migration;
+mod sharing;
 mod sync;
 mod test_host;
 

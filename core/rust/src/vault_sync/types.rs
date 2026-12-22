@@ -37,6 +37,8 @@ pub enum SyncOperation {
     LookupAccountFingerprint,
     /// Accept an invitation to a shared manifest, signing the grant with this account's own key.
     AcceptSharedManifestInvitation,
+    /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
+    SharingOverview,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
     /// Move an email alias to another manifest, signed with this account's own key.
@@ -71,6 +73,10 @@ pub struct SharingParams {
     pub manifest_id: Option<String>,
     #[serde(default)]
     pub user_id: Option<String>,
+    /// The other party's username as the app showed it, for the operations that rely on a key certification.
+    #[serde(default)]
+    pub username: Option<String>,
+    /// The name of the shared manifest (the shared folder) to create or rename.
     #[serde(default)]
     pub name: Option<String>,
     #[serde(default)]
@@ -264,6 +270,9 @@ pub struct SharingOperationResult {
     pub username: Option<String>,
     /// The account was already a member, so only its key was certified.
     pub already_member: bool,
+    /// The sharing overview (`GET v2/groups`) with only the key certifications this account signed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub overview: Option<serde_json::Value>,
     /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
     pub vault_upgrade_required: bool,
     /// A refusal carries only `failure.api_error_code`; the engine reports `INVITE_RECIPIENT_NOT_READY` itself when the

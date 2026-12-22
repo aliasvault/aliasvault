@@ -45,10 +45,10 @@ type InviteMemberWizardProps = {
   people?: KnownPerson[];
   /** Find the account behind an account fingerprint; throws an error with the message to show. */
   onLookup: (code: string) => Promise<AccountLookupResult>;
-  /** Invite the account behind an account fingerprint; throws an error with the message to show. */
-  onInvite: (code: string) => Promise<void>;
+  /** Invite the account behind an account fingerprint, shown under `username`; throws an error with the message to show. */
+  onInvite: (code: string, username: string) => Promise<void>;
   /** Invite somebody verified before; throws an error with the message to show. */
-  onInvitePerson?: (userId: string) => Promise<void>;
+  onInvitePerson?: (userId: string, username: string) => Promise<void>;
   onClose: () => void;
 };
 
@@ -123,9 +123,9 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
    */
   const invite = (): Promise<void> => runStep(async () => {
     if (selected && onInvitePerson) {
-      await onInvitePerson(selected.userId);
+      await onInvitePerson(selected.userId, selected.username);
     } else {
-      await onInvite(trimmedCode);
+      await onInvite(trimmedCode, account?.username ?? '');
     }
     setCloseCountdown(CLOSE_DELAY_SECONDS);
     setStep(3);

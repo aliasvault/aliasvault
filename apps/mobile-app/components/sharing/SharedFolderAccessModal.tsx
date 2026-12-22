@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
-import { runSharingOperation, sharingFailureMessage, SharingOperationError } from '@/utils/SharingErrors';
+import { runSharingOperation, sharingFailureMessage, SharingOperationError, loadSharingOverview } from '@/utils/SharingErrors';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
@@ -111,7 +111,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     await syncVault();
     emitter.emit('itemChanged');
 
-    const created = sharingView(await SharingService.getOverview(webApi)).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
+    const created = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
     if (!created) {
       throw new SharingOperationError(sharingText.errors.createVaultFailed);
     }
@@ -122,12 +122,13 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   /**
    * Invite somebody verified before (picked in the wizard), sharing a personal folder at this point.
    * @param userId - the person to invite.
+   * @param username - their username as shown.
    */
-  const inviteKnown = async (userId: string): Promise<void> => {
+  const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId }, sharingText.errors.inviteFailed);
-      setInviteNotice(sharingText.invitationSent(shared.verifiedPeople.find(person => person.userId === userId)?.username ?? ''));
+      await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }, sharingText.errors.inviteFailed);
+      setInviteNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -154,11 +155,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   /**
    * Invite the account behind an account fingerprint, sharing a personal folder at this point; the sync engine checks its key against the fingerprint and certifies it.
    * @param code - the account fingerprint entered.
+   * @param username - the username the lookup showed for it.
    */
-  const inviteByFingerprint = async (code: string): Promise<void> => {
+  const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code }, sharingText.errors.inviteFailed);
+      const result = await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }, sharingText.errors.inviteFailed);
       setInviteNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -192,7 +194,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const latest = sharingView(await SharingService.getOverview(webApi)).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
+    const latest = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
     const client = dbContext.sqliteClient;
     if (!latest || latest.group.role !== 'owner' || hasOtherPeople(latest, shared.myUserId) || !client) {
       return;

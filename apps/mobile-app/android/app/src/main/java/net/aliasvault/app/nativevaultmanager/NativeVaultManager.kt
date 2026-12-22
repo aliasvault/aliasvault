@@ -1744,6 +1744,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
                     putString("manifestId", result.manifestId)
                     putString("username", result.username)
                     putBoolean("alreadyMember", result.alreadyMember)
+                    putString("overviewJson", result.overviewJson)
                 }
                 withContext(Dispatchers.Main) {
                     promise.resolve(resultMap)

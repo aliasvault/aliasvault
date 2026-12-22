@@ -4,7 +4,7 @@ import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useCapabilities } from '@/context/CapabilityContext';
-import { useWebApi } from '@/context/WebApiContext';
+import { vaultStore } from '@/vault/VaultStore';
 
 import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
@@ -28,7 +28,6 @@ export type SharedFolders = {
  * invitations, and on request.
  */
 export function useSharedFolders(): SharedFolders {
-  const webApi = useWebApi();
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
@@ -39,14 +38,14 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await SharingService.getOverview(webApi);
+      const overview = await vaultStore.getSharingOverview();
       setView(sharingView(overview));
       setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations));
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.
     }
-  }, [isEnabled, webApi]);
+  }, [isEnabled]);
 
   useEffect(() => {
     void reload();

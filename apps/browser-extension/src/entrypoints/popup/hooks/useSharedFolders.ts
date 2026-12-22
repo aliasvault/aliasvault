@@ -4,9 +4,21 @@ import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useCallback, useEffect, useState } from 'react';
 
 import { useCapabilities } from '@/entrypoints/popup/context/CapabilityContext';
-import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 
-import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
+import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
+
+import type { GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
+
+/**
+ * The sharing overview from the background.
+ */
+export async function loadSharingOverview(): Promise<GroupOverviewResponse> {
+  const overview = await sendMessage('GROUP_GET_OVERVIEW');
+  if (!overview) {
+    throw new Error('The sharing overview could not be loaded');
+  }
+  return overview;
+}
 
 /**
  * What the vault shows of sharing: the shared folders with their people, the invitations waiting for an answer, the
@@ -28,7 +40,6 @@ export type SharedFolders = {
  * invitations, and on request.
  */
 export function useSharedFolders(): SharedFolders {
-  const webApi = useWebApi();
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
@@ -39,14 +50,14 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await SharingService.getOverview(webApi);
+      const overview = await loadSharingOverview();
       setView(sharingView(overview));
       setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations));
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.
     }
-  }, [isEnabled, webApi]);
+  }, [isEnabled]);
 
   useEffect(() => {
     void reload();

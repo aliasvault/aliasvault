@@ -15,6 +15,9 @@ public class CertifyKeyRequest
     /// <summary>Gets or sets the user the key belongs to.</summary>
     public required string SubjectUserId { get; set; }
 
+    /// <summary>Gets or sets the username the caller saw for the subject, which must be the subject's current one.</summary>
+    public required string SubjectUsername { get; set; }
+
     /// <summary>Gets or sets the certified signing public key (base64), which must be the subject's current one.</summary>
     public required string SubjectSigningPublicKey { get; set; }
 

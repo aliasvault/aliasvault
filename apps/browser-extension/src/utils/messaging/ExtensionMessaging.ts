@@ -41,6 +41,7 @@ import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigration
 import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /**
  * How the background stores an encrypted vault blob, sent along with its last chunk (see VaultBlobTransfer).
@@ -114,10 +115,11 @@ export interface IExtensionMessageProtocol {
   CONTENT_GET_SETTINGS(): ContentSettings;
   CONTEXT_MENU_TOGGLE(data: any): BoolResponse;
   EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharingActionResponse;
-  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; accountFingerprint?: string }): SharingActionResponse;
+  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharingActionResponse;
   GROUP_CREATE_VAULT(data: { name: string }): SharingActionResponse;
-  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string }): SharingActionResponse;
-  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string }): SharingActionResponse;
+  GROUP_GET_OVERVIEW(): GroupOverviewResponse | null;
+  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string; username: string }): SharingActionResponse;
+  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): SharingActionResponse;
   GROUP_LOOKUP_ACCOUNT_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): SharingActionResponse;
   GROUP_UPDATE_VAULT(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharingActionResponse;
   LOGIN_CAPTURE_DISMISS(data: { never: boolean }): void;

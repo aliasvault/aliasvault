@@ -18,10 +18,11 @@ import { getDirtyScopes } from './VaultDirtyState';
 
 import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /** The operations the engine runs. */
 /** The sharing operations, which take `VaultSyncSharingParams`. */
-export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'transferEmailClaim' | 'approveMobileLogin';
+export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'transferEmailClaim' | 'approveMobileLogin';
 
 export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
 
@@ -44,6 +45,9 @@ export type VaultSyncSharingParams = {
   groupId?: string;
   manifestId?: string;
   userId?: string;
+  /** The other party's username as the app showed it; the engine refuses when the server names them differently. */
+  username?: string;
+  /** The name of the shared manifest (the shared folder). */
   name?: string;
   invitationId?: string;
   accountFingerprint?: string;
@@ -150,6 +154,7 @@ export type VaultSyncSharingResult = VaultSyncEngineResultBase & {
   manifestId?: string;
   username?: string;
   alreadyMember: boolean;
+  overview?: GroupOverviewResponse;
   apiErrorCode?: string;
   vaultUpgradeRequired: boolean;
   error?: string;

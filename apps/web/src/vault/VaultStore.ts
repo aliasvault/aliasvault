@@ -21,6 +21,7 @@ import { AUTH_STORAGE_KEYS, dirtyScopeStorageKey, SESSION_STORAGE_KEYS, StorageK
 
 import type { ISqliteDatabase, SqliteValue } from '@aliasvault/client/platform';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /** What a running sync is doing, or idle. */
 export type VaultSyncPhase = 'pull' | 'push' | 'idle';
@@ -537,9 +538,10 @@ export const vaultStore = {
    * @param groupId - the group
    * @param manifestId - the shared manifest
    * @param userId - the member being invited
+   * @param username - their username as shown to the user
    */
-  inviteToSharedManifest(groupId: string, manifestId: string, userId: string): Promise<SharingOperationResult> {
-    return vaultSync.inviteToSharedManifest(groupId, manifestId, userId);
+  inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<SharingOperationResult> {
+    return vaultSync.inviteToSharedManifest(groupId, manifestId, userId, username);
   },
 
   /**
@@ -547,9 +549,17 @@ export const vaultStore = {
    * @param groupId - the group
    * @param manifestId - the shared manifest
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
+   * @param username - the username the lookup showed for that fingerprint
    */
-  inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string): Promise<SharingOperationResult> {
-    return vaultSync.inviteToSharedManifestByFingerprint(groupId, manifestId, accountFingerprint);
+  inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<SharingOperationResult> {
+    return vaultSync.inviteToSharedManifestByFingerprint(groupId, manifestId, accountFingerprint, username);
+  },
+
+  /**
+   * The sharing overview from the sync engine.
+   */
+  getSharingOverview(): Promise<GroupOverviewResponse> {
+    return vaultSync.getSharingOverview();
   },
 
   /**
@@ -572,10 +582,11 @@ export const vaultStore = {
   /**
    * Accept an invitation to a shared manifest, signing its grant as this account's own.
    * @param invitationId - the invitation
+   * @param inviterUsername - the inviter's username as shown to the user
    * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
    */
-  acceptSharedManifestInvitation(invitationId: string, accountFingerprint?: string): Promise<SharingOperationResult> {
-    return vaultSync.acceptSharedManifestInvitation(invitationId, accountFingerprint);
+  acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharingOperationResult> {
+    return vaultSync.acceptSharedManifestInvitation(invitationId, inviterUsername, accountFingerprint);
   },
 
   /**

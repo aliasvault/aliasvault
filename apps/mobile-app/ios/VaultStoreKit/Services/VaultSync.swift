@@ -135,7 +135,7 @@ internal final class VaultSync {
             return failedSharing(Self.driverError(error))
         }
         if result["success"] as? Bool == true {
-            return VaultSharingResult(success: true, manifestId: result["manifestId"] as? String, username: result["username"] as? String, alreadyMember: result["alreadyMember"] as? Bool ?? false)
+            return VaultSharingResult(success: true, manifestId: result["manifestId"] as? String, username: result["username"] as? String, alreadyMember: result["alreadyMember"] as? Bool ?? false, overviewJson: Self.jsonString(result["overview"]))
         }
         let apiErrorCode = result["apiErrorCode"] as? String
         let vaultUpgradeRequired = result["vaultUpgradeRequired"] as? Bool ?? false
@@ -232,6 +232,12 @@ internal final class VaultSync {
         return VaultSharingResult(success: false, error: error.code, errorMessage: error.message)
     }
 
+    /// A JSON value of an engine result as text, for the JS side to parse.
+    private static func jsonString(_ value: Any?) -> String? {
+        guard let value, JSONSerialization.isValidJSONObject(value), let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
     /// An error the driver itself threw (a request it could not build, a command it could not decode).
     private static func driverError(_ error: Error) -> AppError {
         if let appError = error as? AppError {
@@ -252,7 +258,7 @@ internal final class VaultSync {
     }
 
     /// The engine operations the sharing screen may ask for.
-    private static let sharingOperations: Set<String> = ["createSharedManifest", "inviteToSharedManifest", "updateSharedManifest", "lookupAccountFingerprint", "acceptSharedManifestInvitation", "transferEmailClaim", "approveMobileLogin"]
+    private static let sharingOperations: Set<String> = ["createSharedManifest", "inviteToSharedManifest", "updateSharedManifest", "lookupAccountFingerprint", "acceptSharedManifestInvitation", "sharingOverview", "transferEmailClaim", "approveMobileLogin"]
 
     /// The forced logouts by the engine's reason.
     private static let logoutErrors: [String: AppError] = [

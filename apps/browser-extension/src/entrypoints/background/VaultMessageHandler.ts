@@ -43,6 +43,7 @@ import { t } from '@/i18n/StandaloneI18n';
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ISqliteDatabase, SqliteValue } from '@aliasvault/client/platform';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 import { storage } from '#imports';
 
@@ -1021,10 +1022,10 @@ export async function handleGroupUpdateVault(message: { groupId: string; manifes
 /**
  * Invite somebody verified before to a shared folder, handing them its key encrypted to their account keypair.
  *
- * @param message - the group, the manifest, and the person being invited.
+ * @param message - the group, the manifest, and the person being invited with their username as shown.
  */
-export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId), sharingText.errors.inviteFailed);
+export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string; username: string }): Promise<SharingActionResponse> {
+  return sharingActionResponse(await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId, message.username), sharingText.errors.inviteFailed);
 }
 
 /**
@@ -1037,23 +1038,34 @@ export async function handleGroupLookupAccountFingerprint(message: { groupId?: s
 }
 
 /**
+ * The sharing overview from the sync engine; null when it cannot be loaded.
+ */
+export async function handleGroupGetOverview(): Promise<GroupOverviewResponse | null> {
+  try {
+    return await vaultSync.getSharingOverview();
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Invite the account behind an account fingerprint to a shared folder. The sync engine checks the key the server returns
  * against the fingerprint and certifies it first; accepting makes the account a member of the folder's group.
  *
- * @param message - the group, the manifest, and the account fingerprint.
+ * @param message - the group, the manifest, the account fingerprint and the username the lookup showed for it.
  */
-export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint), sharingText.errors.inviteFailed);
+export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): Promise<SharingActionResponse> {
+  return sharingActionResponse(await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint, message.username), sharingText.errors.inviteFailed);
 }
 
 /**
  * Accept an invitation to a shared manifest: the sync engine signs the grant as this account's own, and the sync that
  * follows pulls the shared manifest.
  *
- * @param message - the invitation and the inviter's account fingerprint, when they are not verified yet.
+ * @param message - the invitation, the inviter's username as shown and their account fingerprint, when they are not verified yet.
  */
-export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; accountFingerprint?: string }): Promise<SharingActionResponse> {
-  const result = await vaultSync.acceptSharedManifestInvitation(message.invitationId, message.accountFingerprint);
+export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): Promise<SharingActionResponse> {
+  const result = await vaultSync.acceptSharedManifestInvitation(message.invitationId, message.inviterUsername, message.accountFingerprint);
   if (result.success) {
     await handleFullVaultSync();
   }

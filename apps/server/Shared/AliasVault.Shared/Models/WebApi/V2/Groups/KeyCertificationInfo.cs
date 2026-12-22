@@ -15,6 +15,9 @@ public class KeyCertificationInfo
     /// <summary>Gets or sets the user whose key was certified.</summary>
     public required string SubjectUserId { get; set; }
 
+    /// <summary>Gets or sets the username of that user, which the certification is signed over.</summary>
+    public required string SubjectUsername { get; set; }
+
     /// <summary>Gets or sets the certified signing public key (base64).</summary>
     public required string SubjectSigningPublicKey { get; set; }
 

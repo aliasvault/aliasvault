@@ -1,10 +1,12 @@
 //! The sharing operations that take vault keys or sign something: creating and updating a shared manifest, inviting to
-//! one, accepting an invitation, moving an email alias to another manifest and approving a Login with Mobile request.
+//! one, accepting an invitation, loading the verified sharing overview, moving an email alias to another manifest and approving a
+//! Login with Mobile request.
 
 use std::collections::HashMap;
 
 use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
@@ -58,6 +60,8 @@ struct ReceivedManifestInvitation {
     manifest_id: String,
     inviter_user_id: String,
     #[serde(default)]
+    inviter_username: String,
+    #[serde(default)]
     key_version: i64,
     #[serde(default)]
     encrypted_vek: Option<String>,
@@ -105,6 +109,7 @@ struct AccountFingerprintLookupResponse {
 #[serde(rename_all = "camelCase")]
 struct CertifyKeyRequest<'a> {
     subject_user_id: &'a str,
+    subject_username: &'a str,
     subject_signing_public_key: &'a str,
     signature: &'a str,
 }
@@ -236,6 +241,7 @@ struct Done {
     manifest_id: Option<String>,
     username: Option<String>,
     already_member: bool,
+    overview: Option<Value>,
 }
 
 impl Done {
@@ -271,6 +277,12 @@ pub(crate) async fn lookup_account_fingerprint_operation(ctx: &mut Ctx) -> Shari
     finish(ctx, "look up account fingerprint", outcome).await
 }
 
+/// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
+pub(crate) async fn sharing_overview_operation(ctx: &mut Ctx) -> SharingOperationResult {
+    let outcome = sharing_overview(ctx).await;
+    finish(ctx, "load the sharing overview", outcome).await
+}
+
 /// Accept an invitation to a shared manifest.
 pub(crate) async fn accept_shared_manifest_invitation_operation(ctx: &mut Ctx) -> SharingOperationResult {
     let outcome = accept_shared_manifest_invitation(ctx).await;
@@ -292,7 +304,7 @@ pub(crate) async fn approve_mobile_login_operation(ctx: &mut Ctx) -> SharingOper
 /// Turn an operation's outcome into the result the host acts on.
 async fn finish(ctx: &Ctx, what: &str, outcome: Outcome) -> SharingOperationResult {
     match outcome {
-        Ok(Ok(done)) => SharingOperationResult { success: true, manifest_id: done.manifest_id, username: done.username, already_member: done.already_member, ..Default::default() },
+        Ok(Ok(done)) => SharingOperationResult { success: true, manifest_id: done.manifest_id, username: done.username, already_member: done.already_member, overview: done.overview, ..Default::default() },
         Ok(Err(Refusal::Api(code))) => refused(code),
         Ok(Err(Refusal::VaultUpgradeRequired)) => SharingOperationResult { vault_upgrade_required: true, ..Default::default() },
         Err(error) => {
@@ -356,10 +368,36 @@ fn check_name_length(name: &str) -> SyncResult<()> {
 /*
  * Trust between two accounts rests on key certifications: after checking another account's signing key against the
  * account fingerprint that person gave them outside AliasVault, a user signs that the served key belongs to that
- * account. A certification is only ever checked under the certifier's own signing key, derived from their private key,
- * so the server can hide one but not forge one. An admin certifies a member before inviting them anywhere; a member
- * certifies the admin before accepting anything from them. A grant opens only once signed by its holder.
+ * account under the username it carried then. A certification is only ever checked under the certifier's own signing
+ * key, derived from their private key, so the server can hide one but not forge one. An admin certifies a member before
+ * inviting them anywhere; a member certifies the admin before accepting anything from them. A grant opens only once
+ * signed by its holder.
+ *
+ * The username is the only thing the user sees of the other account, so it is part of what is signed, and every
+ * operation takes the username the app showed and refuses when the server names the account differently. An account
+ * that changes its username is therefore no longer certified and has to be verified again by its account fingerprint.
  */
+
+/// The account a key certification is about, as the server serves it.
+#[derive(Clone, Copy)]
+struct Subject<'a> {
+    user_id: &'a str,
+    username: &'a str,
+    signing_public_key: &'a str,
+}
+
+/// The username the app showed for the other party of an operation.
+fn shown_username(target: &SharingParams) -> SyncResult<&str> {
+    target.username.as_deref().filter(|username| !username.is_empty()).ok_or_else(|| SyncError::Other("The operation carries no username of the other account".to_string()))
+}
+
+/// Refuse to go on when the server names an account differently than the app showed it to the user.
+fn check_shown_username(shown: &str, served: &str, user_id: &str) -> SyncResult<()> {
+    if shown != served {
+        return Err(SyncError::Other(format!("The server names account {} differently than the app showed it", user_id)));
+    }
+    Ok(())
+}
 
 /// This account as a signer: its user id and its signing keypair.
 struct OwnIdentity {
@@ -370,10 +408,10 @@ struct OwnIdentity {
 
 impl OwnIdentity {
     /// `None` until the account's key hierarchy has reached this device.
-    async fn open(ctx: &mut Ctx, overview: &GroupOverview) -> SyncResult<Option<Self>> {
+    async fn open(ctx: &mut Ctx, user_id: &str) -> SyncResult<Option<Self>> {
         let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(None) };
         let signing_public_key = crypto::signing::signing_public_key_of(signing_key.expose_secret())?;
-        Ok(Some(OwnIdentity { user_id: overview.user_id.clone(), signing_key, signing_public_key }))
+        Ok(Some(OwnIdentity { user_id: user_id.to_string(), signing_key, signing_public_key }))
     }
 
     fn sign(&self, message: &[u8]) -> SyncResult<String> {
@@ -385,33 +423,38 @@ impl OwnIdentity {
         crypto::signing::fingerprint_matches(&self.signing_public_key, code)
     }
 
-    /// Whether `certification` is this account's own signed statement that `subject_key` belongs to `subject_user_id`.
-    fn certified(&self, subject_user_id: &str, subject_key: &str, certification: Option<&str>) -> bool {
-        certification.is_some_and(|certification| crypto::signing::verify(&self.signing_public_key, &crypto::signing::key_certification_message(&self.user_id, subject_user_id, subject_key), certification))
+    /// The message of this account's certification of `subject`.
+    fn certification_message(&self, subject: Subject) -> Vec<u8> {
+        crypto::signing::key_certification_message(&self.user_id, subject.user_id, subject.username, subject.signing_public_key)
     }
 
-    /// Make sure this account certified `subject_key` as `subject_user_id`'s, before or now from `account_fingerprint`; refuse with `not_verified` otherwise.
-    async fn ensure_certified(&self, ctx: &Ctx, subject_user_id: &str, subject_key: &str, certification: Option<&str>, account_fingerprint: Option<&str>, not_verified: &str) -> SyncResult<Result<(), Refusal>> {
-        if self.certified(subject_user_id, subject_key, certification) {
+    /// Whether `certification` is this account's own signed statement that `subject`'s key belongs to it under its username.
+    fn certified(&self, subject: Subject, certification: Option<&str>) -> bool {
+        certification.is_some_and(|certification| crypto::signing::verify(&self.signing_public_key, &self.certification_message(subject), certification))
+    }
+
+    /// Make sure this account certified `subject`, before or now from `account_fingerprint`; refuse with `not_verified` otherwise.
+    async fn ensure_certified(&self, ctx: &Ctx, subject: Subject<'_>, certification: Option<&str>, account_fingerprint: Option<&str>, not_verified: &str) -> SyncResult<Result<(), Refusal>> {
+        if self.certified(subject, certification) {
             return Ok(Ok(()));
         }
         match account_fingerprint.map(str::trim).filter(|code| !code.is_empty()) {
-            Some(code) => self.certify_with_fingerprint(ctx, subject_user_id, subject_key, code).await,
+            Some(code) => self.certify_with_fingerprint(ctx, subject, code).await,
             None => Ok(Err(Refusal::Api(not_verified.to_string()))),
         }
     }
 
-    /// Check `subject_key` against the typed account fingerprint and store this account's certification of it.
-    async fn certify_with_fingerprint(&self, ctx: &Ctx, subject_user_id: &str, subject_key: &str, code: &str) -> SyncResult<Result<(), Refusal>> {
+    /// Check `subject`'s key against the typed account fingerprint and store this account's certification of it.
+    async fn certify_with_fingerprint(&self, ctx: &Ctx, subject: Subject<'_>, code: &str) -> SyncResult<Result<(), Refusal>> {
         if self.is_own_fingerprint(code) {
             return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
         }
-        if !crypto::signing::fingerprint_matches(subject_key, code) {
+        if !crypto::signing::fingerprint_matches(subject.signing_public_key, code) {
             return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_MISMATCH.to_string())));
         }
-        let signature = self.sign(&crypto::signing::key_certification_message(&self.user_id, subject_user_id, subject_key))?;
-        http::post_no_content(&ctx.host, "groups/certifications", &CertifyKeyRequest { subject_user_id, subject_signing_public_key: subject_key, signature: &signature }).await?;
-        ctx.log(format!("[Sharing] Certified the signing key of {} with their account fingerprint.", subject_user_id)).await;
+        let signature = self.sign(&self.certification_message(subject))?;
+        http::post_no_content(&ctx.host, "groups/certifications", &CertifyKeyRequest { subject_user_id: subject.user_id, subject_username: subject.username, subject_signing_public_key: subject.signing_public_key, signature: &signature }).await?;
+        ctx.log(format!("[Sharing] Certified the signing key of {} with their account fingerprint.", subject.user_id)).await;
         Ok(Ok(()))
     }
 }
@@ -428,7 +471,7 @@ async fn create_shared_manifest(ctx: &mut Ctx) -> Outcome {
     let overview = fetch_overview(ctx).await?;
 
     let Some(self_public_key) = keys::own_account_public_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
-    let Some(me) = OwnIdentity::open(ctx, &overview).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+    let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
     if state::get::<String>(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID).await?.is_none() {
         return Ok(Err(Refusal::VaultUpgradeRequired));
     }
@@ -521,7 +564,8 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
     let overview = fetch_overview(ctx).await?;
     let group = administered_group(&overview, &group_id(&target)?)?;
     let manifest = group.manifests.iter().find(|candidate| ids_equal(&candidate.manifest_id, &manifest_id)).ok_or_else(|| SyncError::Other("The shared manifest does not belong to the group".to_string()))?;
-    let Some(me) = OwnIdentity::open(ctx, &overview).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+    let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+    let username = shown_username(&target)?;
 
     // The recipient is an account found by a typed account fingerprint, certified with it now, or a member or verified person certified before.
     let recipient = match target.account_fingerprint.as_deref().map(str::trim).filter(|code| !code.is_empty()) {
@@ -530,7 +574,8 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
                 return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
             }
             let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
-            if let Err(refusal) = me.certify_with_fingerprint(ctx, &account.user_id, &account.signing_public_key, code).await? {
+            check_shown_username(username, &account.username, &account.user_id)?;
+            if let Err(refusal) = me.certify_with_fingerprint(ctx, Subject { user_id: &account.user_id, username, signing_public_key: &account.signing_public_key }, code).await? {
                 return Ok(Err(refusal));
             }
             GroupMemberInfo {
@@ -546,7 +591,8 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
         None => {
             let user_id = target.user_id.clone().ok_or_else(|| SyncError::Other("The invitation names no recipient".to_string()))?;
             let member = group.members.iter().chain(overview.verified_people.iter()).find(|candidate| candidate.user_id == user_id).ok_or_else(|| SyncError::Other("The recipient is neither in the group nor verified".to_string()))?;
-            if member.signing_public_key.as_deref().is_some_and(|key| !me.certified(&member.user_id, key, member.key_certification.as_deref())) {
+            check_shown_username(username, &member.username, &member.user_id)?;
+            if member.signing_public_key.as_deref().is_some_and(|key| !me.certified(Subject { user_id: &member.user_id, username, signing_public_key: key }, member.key_certification.as_deref())) {
                 return Ok(Err(Refusal::Api(MEMBER_NOT_VERIFIED.to_string())));
             }
             member.clone()
@@ -599,7 +645,7 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx) -> Outcome {
 
     let overview = fetch_overview(ctx).await?;
     let group = target.group_id.as_deref().map(|group_id| administered_group(&overview, group_id)).transpose()?;
-    if OwnIdentity::open(ctx, &overview).await?.is_some_and(|me| me.is_own_fingerprint(code)) {
+    if OwnIdentity::open(ctx, &overview.user_id).await?.is_some_and(|me| me.is_own_fingerprint(code)) {
         return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
     }
     let account: AccountFingerprintLookupResponse = http::post(&ctx.host, "groups/lookup", &AccountFingerprintLookupRequest { code }, false).await?;
@@ -609,6 +655,51 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx) -> Outcome {
 
     let already_member = group.is_some_and(|group| group.members.iter().any(|member| member.user_id == account.user_id));
     Ok(Ok(Done { username: Some(account.username), already_member, ..Default::default() }))
+}
+
+/// The sharing overview as the apps show it: the server's answer with every key certification this account did not
+/// sign removed. Nothing counts as verified while the signing key is not on this device.
+async fn sharing_overview(ctx: &mut Ctx) -> Outcome {
+    let mut overview: Value = http::get(&ctx.host, "groups", false).await?;
+    let own_user_id = overview["userId"].as_str().unwrap_or_default().to_string();
+    let signing_public_key = match keys::signing_private_key(ctx).await? {
+        Some(signing_key) => Some(crypto::signing::signing_public_key_of(signing_key.expose_secret())?),
+        None => None,
+    };
+    prune_unverified_certifications(&mut overview, &own_user_id, signing_public_key.as_deref());
+    Ok(Ok(Done { overview: Some(overview), ..Default::default() }))
+}
+
+/// Clear every key certification in a served sharing overview that is not `own_user_id`'s signature, under
+/// `own_signing_public_key`, over the account, username and key it is served with, and drop the verified people left
+/// without one.
+pub(super) fn prune_unverified_certifications(overview: &mut Value, own_user_id: &str, own_signing_public_key: Option<&str>) {
+    // Clear `entry[certification]` unless it verifies for the account the other fields of the entry name.
+    let prune = |entry: &mut Value, user_id: &str, username: &str, signing_public_key: &str, certification: &str| {
+        let field = |name: &str| entry[name].as_str().unwrap_or_default();
+        let message = crypto::signing::key_certification_message(own_user_id, field(user_id), field(username), field(signing_public_key));
+        if !own_signing_public_key.is_some_and(|own_key| crypto::signing::verify(own_key, &message, field(certification))) {
+            entry[certification] = Value::Null;
+        }
+    };
+    let entries = |list: &mut Value| list.as_array_mut().map(std::mem::take).unwrap_or_default();
+
+    let mut groups = entries(&mut overview["groups"]);
+    for group in &mut groups {
+        let mut members = entries(&mut group["members"]);
+        members.iter_mut().for_each(|member| prune(member, "userId", "username", "signingPublicKey", "keyCertification"));
+        group["members"] = Value::Array(members);
+    }
+    overview["groups"] = Value::Array(groups);
+
+    let mut people = entries(&mut overview["verifiedPeople"]);
+    people.iter_mut().for_each(|person| prune(person, "userId", "username", "signingPublicKey", "keyCertification"));
+    people.retain(|person| !person["keyCertification"].is_null());
+    overview["verifiedPeople"] = Value::Array(people);
+
+    let mut invitations = entries(&mut overview["receivedInvitations"]);
+    invitations.iter_mut().for_each(|invitation| prune(invitation, "inviterUserId", "inviterUsername", "signerPublicKey", "inviterCertification"));
+    overview["receivedInvitations"] = Value::Array(invitations);
 }
 
 /// Move an email alias to another manifest, signed with this account's own key so a stolen session token alone cannot redirect mail.
@@ -660,10 +751,12 @@ async fn accept_shared_manifest_invitation(ctx: &mut Ctx) -> Outcome {
     if invitation.algorithm != ALGORITHM_RSA_OAEP_SHA256 {
         return Err(SyncError::VaultVersionIncompatible(format!("the invitation grants its key under an unsupported algorithm \"{}\"; update the app", invitation.algorithm)));
     }
-    let Some(me) = OwnIdentity::open(ctx, &overview).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+    let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
     let Some(own_public_key) = keys::own_account_public_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
 
-    if let Err(refusal) = me.ensure_certified(ctx, &invitation.inviter_user_id, signer_public_key, invitation.inviter_certification.as_deref(), target.account_fingerprint.as_deref(), INVITER_NOT_VERIFIED).await? {
+    let inviter = Subject { user_id: &invitation.inviter_user_id, username: shown_username(&target)?, signing_public_key: signer_public_key };
+    check_shown_username(inviter.username, &invitation.inviter_username, inviter.user_id)?;
+    if let Err(refusal) = me.ensure_certified(ctx, inviter, invitation.inviter_certification.as_deref(), target.account_fingerprint.as_deref(), INVITER_NOT_VERIFIED).await? {
         return Ok(Err(refusal));
     }
 

@@ -55,7 +55,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     setError(null);
     try {
       // The background syncs after accepting, which pulls the shared folder.
-      const result = await sendMessage('GROUP_ACCEPT_MANIFEST_INVITATION', { invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined });
+      const result = await sendMessage('GROUP_ACCEPT_MANIFEST_INVITATION', { invitationId: invitation.id, inviterUsername: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }
