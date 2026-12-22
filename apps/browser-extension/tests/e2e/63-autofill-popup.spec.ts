@@ -18,6 +18,7 @@ import { test, expect, TestClient, openTestPage, isAutofillPopupOpen, waitForAut
 
 const PAGE_URL = 'https://example.com/login';
 const CREDENTIAL_NAME = 'Example Site Login';
+const TWO_STEP_CREDENTIAL_NAME = 'Two-Step Site Login';
 const CREDENTIAL_USERNAME = 'user@example.com';
 const CREDENTIAL_PASSWORD = 'ExamplePass123!';
 const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
@@ -25,10 +26,10 @@ const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
 /**
  * Pick the test credential in the open autofill popup.
  */
-async function pickCredential(page: Page): Promise<void> {
+async function pickCredential(page: Page, credentialName: string = CREDENTIAL_NAME): Promise<void> {
   // The popup only accepts a pick once it has been visible for a while (clickjacking guard); a faster one asks for confirmation.
   await page.waitForTimeout(1000);
-  await page.locator('aliasvault-ui .av-credential-item', { hasText: CREDENTIAL_NAME }).click();
+  await page.locator('aliasvault-ui .av-credential-item', { hasText: credentialName }).click();
 }
 
 test.describe.serial('63. Autofill Popup', () => {
@@ -198,6 +199,33 @@ test.describe.serial('63. Autofill Popup', () => {
     expect(await waitForAutofillPopupCredentials(testPage)).not.toContain(itemName);
 
     await testPage.screenshot({ path: 'tests/screenshots/63.6-no-login-item-not-suggested.png' });
+    await testPage.close();
+  });
+
+  test('63.7 should keep the popup open when clicking the already focused field of a second step', async () => {
+    await client.goToVault().then((c) => c.createCredentialWithUrl(TWO_STEP_CREDENTIAL_NAME, CREDENTIAL_USERNAME, CREDENTIAL_PASSWORD, PAGE_URL));
+    await client.goToVault().then((c) => c.waitForVaultReady());
+
+    const testPage = await openTestPage(client.context, PAGE_URL, 'login-two-step.html');
+    const identifierInput = testPage.locator('input#identifier-field');
+
+    await identifierInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(TWO_STEP_CREDENTIAL_NAME);
+
+    // Enter submits the email step while the first field's popup is open, like a keyboard-driven sign-in flow.
+    await identifierInput.press('Enter');
+    const passwordInput = testPage.locator('input#password-field');
+    await expect(passwordInput).toBeFocused();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(TWO_STEP_CREDENTIAL_NAME);
+
+    // The password field was focused programmatically, so clicking it fires no new focus event; its popup must stay open.
+    await passwordInput.click();
+    expect(await isAutofillPopupOpen(testPage)).toBe(true);
+
+    await pickCredential(testPage, TWO_STEP_CREDENTIAL_NAME);
+    await expect(passwordInput).toHaveValue(CREDENTIAL_PASSWORD);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.7-two-step-focused-field.png' });
     await testPage.close();
   });
 });
