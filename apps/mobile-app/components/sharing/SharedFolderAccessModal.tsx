@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
-import { sharingFailureMessage, SharingOperationError } from '@/utils/SharingErrors';
-import { loadSharingOverview, runSharingOperation } from '@/utils/SharingOperations';
+import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@/utils/SharingErrors';
+import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
@@ -101,7 +101,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       throw new SharingOperationError(isShared ? sharingText.errors.inviteFailed : sharingText.errors.createVaultFailed);
     }
 
-    const result = await runSharingOperation('createSharedManifest', { name: folder.Name }, sharingText.errors.createVaultFailed);
+    const result = unwrapSharingResult(await SharingOperations.createSharedManifest({ name: folder.Name }), sharingText.errors.createVaultFailed);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
     // The sync pushes the new shared folder; the contents then move into it with a push of their own.
@@ -112,7 +112,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     await syncVault();
     emitter.emit('itemChanged');
 
-    const created = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
+    const created = sharingView(await SharingOperations.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
     if (!created) {
       throw new SharingOperationError(sharingText.errors.createVaultFailed);
     }
@@ -128,7 +128,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }, sharingText.errors.inviteFailed);
+      unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed);
       setInviteNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -143,7 +143,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    */
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
-      const result = await runSharingOperation('lookupAccountFingerprint', { groupId: current?.group.groupId, accountFingerprint: code }, sharingText.errors.inviteFailed);
+      const result = unwrapSharingResult(await SharingOperations.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code }), sharingText.errors.inviteFailed);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
       }
@@ -161,7 +161,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = await runSharingOperation('inviteToSharedManifest', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }, sharingText.errors.inviteFailed);
+      const result = unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }), sharingText.errors.inviteFailed);
       setInviteNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -195,7 +195,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const latest = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
+    const latest = sharingView(await SharingOperations.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
     const client = dbContext.sqliteClient;
     if (!latest || latest.group.role !== 'owner' || hasOtherPeople(latest, shared.myUserId) || !client) {
       return;

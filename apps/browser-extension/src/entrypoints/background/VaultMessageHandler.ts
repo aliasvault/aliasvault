@@ -966,10 +966,10 @@ export type SharingActionResponse = { success: boolean; error?: string; apiError
 
 /**
  * Put the outcome of a sharing engine operation into the words the shared folders page shows.
- * @param result - what the sync engine reported, with the output fields of whichever operation ran.
+ * @param result - what the sync engine reported.
  * @param failureMessage - the message for a failure without a more specific reason.
  */
-async function sharingActionResponse(result: SharingOperationResult<'inviteToSharedManifest'> & SharingOperationResult<'lookupAccountFingerprint'>, failureMessage: string): Promise<SharingActionResponse> {
+async function sharingActionResponse(result: SharingOperationResult, failureMessage: string): Promise<SharingActionResponse> {
   if (result.success) {
     return { success: true, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember };
   }

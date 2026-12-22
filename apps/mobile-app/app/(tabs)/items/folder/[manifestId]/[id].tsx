@@ -21,8 +21,8 @@ import emitter from '@/utils/EventEmitter';
 import { folderRoute } from '@/utils/FolderRoute';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { itemRoute } from '@/utils/ItemRoute';
-import { sharingFailureMessage } from '@/utils/SharingErrors';
-import { runSharingOperation } from '@/utils/SharingOperations';
+import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useLayoutChangeCache } from '@/hooks/layout/useLayoutChangeCache';
@@ -521,7 +521,7 @@ export default function FolderViewScreen(): React.ReactNode {
     if (!currentShared) {
       return;
     }
-    await runSharingOperation('updateSharedManifest', { groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, name: newName }, t('common.errors.unknownErrorTryAgain'));
+    unwrapSharingResult(await SharingOperations.updateSharedManifest({ groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, name: newName }), t('common.errors.unknownErrorTryAgain'));
     await syncVault();
     await loadItems();
     emitter.emit('itemChanged');

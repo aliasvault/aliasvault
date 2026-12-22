@@ -4,14 +4,13 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
 import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { useWebApi } from '@/context/WebApiContext';
-import NativeVaultManager from '@/specs/NativeVaultManager';
 
-import type { VaultSyncSharingInputs } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
 interface ISharedFolderInvitationModalProps {
@@ -112,7 +111,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     setBusy(true);
     setError(null);
     try {
-      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined } satisfies VaultSyncSharingInputs['acceptSharedManifestInvitation']));
+      const result = await SharingOperations.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }

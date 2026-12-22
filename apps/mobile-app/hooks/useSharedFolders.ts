@@ -5,7 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import emitter from '@/utils/EventEmitter';
-import { loadSharingOverview } from '@/utils/SharingOperations';
+import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useCapabilities } from '@/context/CapabilityContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
@@ -44,7 +44,7 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await loadSharingOverview();
+      const overview = await SharingOperations.getSharingOverview();
       setView(sharingView(overview));
       setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations, decryptNameNatively));
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.

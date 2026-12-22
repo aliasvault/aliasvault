@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { EmailClaimTransfer, IVaultSyncEngineHost, LogoutReason, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInputs, VaultSyncSharingOperation, VaultSyncSharingOutputs, VaultSyncSharingResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
@@ -75,15 +75,27 @@ export type KeyRotationOperationResult = SyncErrorDetail & {
 };
 
 /**
- * Result of the sharing operation `Operation` as the UI reads it: its output on success, else why it did not succeed.
+ * What every sharing result carries, whichever operation ran.
  */
-export type SharingOperationResult<Operation extends VaultSyncSharingOperation = VaultSyncSharingOperation> = SyncErrorDetail & Partial<VaultSyncSharingOutputs[Operation]> & {
+type SharingResultBase = SyncErrorDetail & {
   success: boolean;
   /** The API error code the server refused with, which the sharing screen has words for. */
   apiErrorCode?: string;
   /** The vault (or the account's key hierarchy) has to finish upgrading before it can be shared. */
   vaultUpgradeRequired: boolean;
 };
+
+/** Result of creating, renaming or joining a shared manifest, or of moving an alias to one. */
+export type SharedManifestResult = SharingResultBase & Partial<SharedManifestOutput>;
+
+/** Result of inviting somebody to a shared manifest. */
+export type InviteToSharedManifestResult = SharingResultBase & Partial<InviteToSharedManifestOutput>;
+
+/** Result of looking up an account fingerprint. */
+export type LookupAccountFingerprintResult = SharingResultBase & Partial<LookupAccountFingerprintOutput>;
+
+/** Result of any sharing operation, for code that handles them all. */
+export type SharingOperationResult = SharedManifestResult & InviteToSharedManifestResult & LookupAccountFingerprintResult;
 
 /** What every engine result may report for the host to persist. */
 type PersistableSyncResult = VaultSyncEngineResultBase & {
@@ -185,8 +197,9 @@ export class VaultSync {
    * next sync pushes the new manifest. Never throws.
    * @param name - name of the shared manifest / shared vault
    */
-  public async createSharedManifest(name: string): Promise<SharingOperationResult<'createSharedManifest'>> {
-    return this.runSharingOperation('createSharedManifest', { name });
+  public async createSharedManifest(name: string): Promise<SharedManifestResult> {
+    const input: CreateSharedManifestInput = { name };
+    return this.runSharingOperation('createSharedManifest', input);
   }
 
   /**
@@ -197,8 +210,9 @@ export class VaultSync {
    * @param userId - the member being invited
    * @param username - their username as shown to the user
    */
-  public async inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<SharingOperationResult<'inviteToSharedManifest'>> {
-    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, userId, username });
+  public async inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<InviteToSharedManifestResult> {
+    const input: InviteToSharedManifestInput = { groupId, manifestId, userId, username };
+    return this.runSharingOperation('inviteToSharedManifest', input);
   }
 
   /**
@@ -209,8 +223,9 @@ export class VaultSync {
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
    * @param username - the username the lookup showed for that fingerprint
    */
-  public async inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<SharingOperationResult<'inviteToSharedManifest'>> {
-    return this.runSharingOperation('inviteToSharedManifest', { groupId, manifestId, accountFingerprint, username });
+  public async inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<InviteToSharedManifestResult> {
+    const input: InviteToSharedManifestInput = { groupId, manifestId, accountFingerprint, username };
+    return this.runSharingOperation('inviteToSharedManifest', input);
   }
 
   /**
@@ -219,8 +234,9 @@ export class VaultSync {
    * @param manifestId - the shared manifest to change
    * @param details - the details to change; null values are ignored during update
    */
-  public async updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharingOperationResult<'updateSharedManifest'>> {
-    return this.runSharingOperation('updateSharedManifest', { groupId, manifestId, ...details });
+  public async updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharedManifestResult> {
+    const input: UpdateSharedManifestInput = { groupId, manifestId, ...details };
+    return this.runSharingOperation('updateSharedManifest', input);
   }
 
   /**
@@ -229,8 +245,9 @@ export class VaultSync {
    * @param groupId - the group of the shared folder the person is invited to, if it is shared already
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
    */
-  public async lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<SharingOperationResult<'lookupAccountFingerprint'>> {
-    return this.runSharingOperation('lookupAccountFingerprint', { groupId, accountFingerprint });
+  public async lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<LookupAccountFingerprintResult> {
+    const input: LookupAccountFingerprintInput = { groupId, accountFingerprint };
+    return this.runSharingOperation('lookupAccountFingerprint', input);
   }
 
   /**
@@ -238,7 +255,7 @@ export class VaultSync {
    * group of people), the invitations awaiting an answer, and the people verified before. Throws when it cannot be loaded.
    */
   public async getSharingOverview(): Promise<GroupOverviewResponse> {
-    const result = await this.runSharingOperation('sharingOverview', {});
+    const result = await this.run<VaultSyncSharingResult>('sharingOverview', {}, { sharing: {} });
     if (!result.success || !result.overview) {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
@@ -252,15 +269,16 @@ export class VaultSync {
    * @param inviterUsername - the inviter's username as shown to the user
    * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
    */
-  public async acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharingOperationResult<'acceptSharedManifestInvitation'>> {
-    return this.runSharingOperation('acceptSharedManifestInvitation', { invitationId, username: inviterUsername, accountFingerprint });
+  public async acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharedManifestResult> {
+    const input: AcceptSharedManifestInvitationInput = { invitationId, username: inviterUsername, accountFingerprint };
+    return this.runSharingOperation('acceptSharedManifestInvitation', input);
   }
 
   /**
    * Move an email alias to another manifest, signed with this account's own key so the server accepts it. Never throws.
    * @param transfer - the alias, its current and new manifest, and the claim version the mailbox reported
    */
-  public async transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharingOperationResult<'transferEmailClaim'>> {
+  public async transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharedManifestResult> {
     return this.runSharingOperation('transferEmailClaim', transfer);
   }
 
@@ -285,14 +303,14 @@ export class VaultSync {
    * @param operation - the operation
    * @param input - the operation's input
    */
-  private async runSharingOperation<Operation extends VaultSyncSharingOperation>(operation: Operation, input: VaultSyncSharingInputs[Operation]): Promise<SharingOperationResult<Operation>> {
+  private async runSharingOperation(operation: VaultSyncSharingOperation, input: VaultSyncSharingInput): Promise<SharingOperationResult> {
     try {
-      const result = await this.run<VaultSyncSharingResult<Operation>>(operation, {}, { sharing: input });
-      return { ...result, ...VaultSync.syncError(result) };
+      const result = await this.run<VaultSyncSharingResult>(operation, {}, { sharing: input });
+      return { success: result.success, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember, apiErrorCode: result.apiErrorCode, vaultUpgradeRequired: result.vaultUpgradeRequired, ...VaultSync.syncError(result) };
     } catch (error) {
       const detail = VaultSync.driverError(error);
       devError(`[Sharing] ${operation} failed (${detail.errorCode ?? 'no code'}): ${detail.error ?? 'no detail'}`);
-      return { success: false, vaultUpgradeRequired: false, ...detail } as SharingOperationResult<Operation>;
+      return { success: false, vaultUpgradeRequired: false, ...detail };
     }
   }
 

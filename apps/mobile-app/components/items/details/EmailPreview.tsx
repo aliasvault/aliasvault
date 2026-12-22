@@ -14,6 +14,8 @@ import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine
 import type { ApiErrorResponse, Mailbox, MailboxEmail } from '@aliasvault/models/webapi';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 
+import { SharingOperations } from '@/utils/SharingOperations';
+
 import { useColors } from '@/hooks/useColorScheme';
 
 import { PulseDot } from '@/components/PulseDot';
@@ -23,7 +25,6 @@ import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
-import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /** Client for the SpamOK mailboxes of the public email domains. */
 const spamOk = new SpamOkClient('av-mobile', AppInfo.VERSION);
@@ -389,7 +390,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    */
   const confirmMoveHere = (transfer: EmailClaimTransfer, moveConfirm: string): void => {
     showConfirm(sharingText.aliasOwner.moveHere, moveConfirm, t('common.confirm'), async () => {
-      const result = await NativeVaultManager.runSharingOperation('transferEmailClaim', JSON.stringify(transfer));
+      const result = await SharingOperations.transferEmailClaim(transfer);
       if (!result.success) {
         setError(aliasOwnerErrorText(result.apiErrorCode) ?? t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
         return;

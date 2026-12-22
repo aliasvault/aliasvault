@@ -10,7 +10,7 @@ import { getPlatform } from '@aliasvault/client/platform';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type KeyRotationOperationResult, type SharedManifestDetails, type SharingOperationResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
+import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestDetails, type SharedManifestResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
 import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { base64ToBytes } from '@aliasvault/client/utilities/Base64';
@@ -529,7 +529,7 @@ export const vaultStore = {
    * Create a shared manifest with a group of its own. Leaves the vault dirty, so the next sync pushes it.
    * @param name - the shared manifest's name
    */
-  createSharedManifest(name: string): Promise<SharingOperationResult<'createSharedManifest'>> {
+  createSharedManifest(name: string): Promise<SharedManifestResult> {
     return vaultSync.createSharedManifest(name);
   },
 
@@ -540,7 +540,7 @@ export const vaultStore = {
    * @param userId - the member being invited
    * @param username - their username as shown to the user
    */
-  inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<SharingOperationResult<'inviteToSharedManifest'>> {
+  inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<InviteToSharedManifestResult> {
     return vaultSync.inviteToSharedManifest(groupId, manifestId, userId, username);
   },
 
@@ -551,7 +551,7 @@ export const vaultStore = {
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
    * @param username - the username the lookup showed for that fingerprint
    */
-  inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<SharingOperationResult<'inviteToSharedManifest'>> {
+  inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<InviteToSharedManifestResult> {
     return vaultSync.inviteToSharedManifestByFingerprint(groupId, manifestId, accountFingerprint, username);
   },
 
@@ -567,7 +567,7 @@ export const vaultStore = {
    * @param groupId - the group of the shared folder the person is invited to, if it is shared already
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
    */
-  lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<SharingOperationResult<'lookupAccountFingerprint'>> {
+  lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<LookupAccountFingerprintResult> {
     return vaultSync.lookupAccountFingerprint(groupId, accountFingerprint);
   },
 
@@ -575,7 +575,7 @@ export const vaultStore = {
    * Move an email alias to another manifest, signed with this account's own key.
    * @param transfer - the alias, its current and new manifest, and the claim version the mailbox reported
    */
-  transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharingOperationResult<'transferEmailClaim'>> {
+  transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharedManifestResult> {
     return vaultSync.transferEmailClaim(transfer);
   },
 
@@ -585,7 +585,7 @@ export const vaultStore = {
    * @param inviterUsername - the inviter's username as shown to the user
    * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
    */
-  acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharingOperationResult<'acceptSharedManifestInvitation'>> {
+  acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharedManifestResult> {
     return vaultSync.acceptSharedManifestInvitation(invitationId, inviterUsername, accountFingerprint);
   },
 
@@ -595,7 +595,7 @@ export const vaultStore = {
    * @param manifestId - the shared manifest
    * @param details - the details to change
    */
-  updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharingOperationResult<'updateSharedManifest'>> {
+  updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharedManifestResult> {
     return vaultSync.updateSharedManifest(groupId, manifestId, details);
   },
 
