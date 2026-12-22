@@ -80,25 +80,18 @@ export async function createFolder(client: TestClient, name: string): Promise<vo
 
 /**
  * Invite someone to a folder with their account fingerprint, which shares the folder, and close the people dialog.
- *
- * The wizard's last step (Close disabled for a few seconds) is closed when it shows; on the invitation that first
- * shares a folder the popup drops the wizard before that step, unlike the web app.
  */
 export async function inviteWithFingerprint(owner: TestClient, folderName: string, fingerprint: string, username: string): Promise<void> {
-  const close = owner.popup.locator('#invite-wizard-close');
-  const invited = owner.popup.locator(`[data-person="${username}"]`, { hasText: 'Invited' });
   await openFolder(owner, folderName);
   await owner.popup.locator('#folder-people').click();
   await owner.popup.locator('#invite-someone-new').click();
   await owner.popup.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.popup.locator('#invite-wizard-next').click();
   await owner.popup.locator('#invite-wizard-confirm').click();
-  await expect(close.or(invited).first()).toBeVisible({ timeout: Timeouts.LONG });
-  if (await close.isVisible()) {
-    await expect(close).toBeEnabled({ timeout: Timeouts.MEDIUM });
-    await close.click();
-  }
-  await expect(invited).toBeVisible();
+  // The last step of the wizard keeps Close disabled for a few seconds.
+  await expect(owner.popup.locator('#invite-wizard-close')).toBeEnabled({ timeout: Timeouts.LONG });
+  await owner.popup.locator('#invite-wizard-close').click();
+  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText('Invited');
   await owner.popup.getByRole('button', { name: 'Close' }).click();
 }
 

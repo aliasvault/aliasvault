@@ -600,7 +600,6 @@ const ItemsList: React.FC = () => {
      */
     const refreshItems = async () : Promise<void> => {
       if (dbContext?.sqliteClient) {
-        setIsLoading(true);
         const results = dbContext.sqliteClient?.items.getAll() ?? [];
         setItems(results);
         // Also get recently deleted count
