@@ -182,13 +182,7 @@ class VaultSync(
             return failedSharing(e)
         }
         if (result.optBoolean("success", false)) {
-            return VaultSharingResult(
-                true,
-                manifestId = result.optString("manifestId").takeIf { it.isNotEmpty() },
-                username = result.optString("username").takeIf { it.isNotEmpty() },
-                alreadyMember = result.optBoolean("alreadyMember", false),
-                overviewJson = result.optJSONObject("overview")?.toString(),
-            )
+            return VaultSharingResult(true, outputJson = result.optJSONObject("output")?.toString())
         }
         val apiErrorCode = result.optString("apiErrorCode").takeIf { it.isNotEmpty() }
         val vaultUpgradeRequired = result.optBoolean("vaultUpgradeRequired", false)
@@ -287,7 +281,7 @@ class VaultSync(
      */
     private fun failedSharing(error: AppError): VaultSharingResult {
         Log.e(TAG, "Sharing operation failed (${error.code}): ${error.message}", error.cause)
-        return VaultSharingResult(false, error = error.code, errorMessage = error.message)
+        return VaultSharingResult(false, errorCode = error.code)
     }
 
     /**

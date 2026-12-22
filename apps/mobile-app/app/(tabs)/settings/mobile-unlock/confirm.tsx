@@ -192,7 +192,7 @@ export default function MobileUnlockConfirmScreen() : React.ReactNode {
       const encryptedAccountKey = await NativeVaultManager.encryptAccountKeyForMobileLogin(request.details.clientPublicKey);
       const result = await SharingOperations.approveMobileLogin({ requestId: scan.requestId, encryptedAccountKey, algorithm: request.details.algorithm });
       if (!result.success) {
-        console.error('Mobile login approval failed:', result.apiErrorCode ?? result.error);
+        console.error('Mobile login approval failed:', result.apiErrorCode ?? result.errorCode);
         showResult(false);
         return;
       }

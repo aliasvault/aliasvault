@@ -173,9 +173,10 @@ export type VaultSyncKeyRotationResult = VaultSyncEngineResultBase & {
   requiresLogout: boolean;
 };
 
-/** Outcome of a sharing operation (the Rust `SharingOperationResult`): the operation's output fields on success, else why it did not succeed. */
-export type VaultSyncSharingResult = VaultSyncEngineResultBase & Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & SharingOverviewOutput> & {
+/** Outcome of a sharing operation (the Rust `SharingOperationResult`): the operation's own output on success, else why it did not succeed. */
+export type VaultSyncSharingResult = VaultSyncEngineResultBase & {
   success: boolean;
+  output?: Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & SharingOverviewOutput>;
   apiErrorCode?: string;
   vaultUpgradeRequired: boolean;
   error?: string;

@@ -1739,12 +1739,8 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
                     putBoolean("success", result.success)
                     putBoolean("vaultUpgradeRequired", result.vaultUpgradeRequired)
                     putString("apiErrorCode", result.apiErrorCode)
-                    putString("error", result.error)
-                    putString("errorMessage", result.errorMessage)
-                    putString("manifestId", result.manifestId)
-                    putString("username", result.username)
-                    putBoolean("alreadyMember", result.alreadyMember)
-                    putString("overviewJson", result.overviewJson)
+                    putString("errorCode", result.errorCode)
+                    putString("outputJson", result.outputJson)
                 }
                 withContext(Dispatchers.Main) {
                     promise.resolve(resultMap)

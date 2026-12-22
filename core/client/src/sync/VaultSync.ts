@@ -77,7 +77,7 @@ export type KeyRotationOperationResult = SyncErrorDetail & {
 /**
  * What every sharing result carries, whichever operation ran.
  */
-type SharingResultBase = SyncErrorDetail & {
+export type SharingResultBase = SyncErrorDetail & {
   success: boolean;
   /** The API error code the server refused with, which the sharing screen has words for. */
   apiErrorCode?: string;
@@ -93,6 +93,9 @@ export type InviteToSharedManifestResult = SharingResultBase & Partial<InviteToS
 
 /** Result of looking up an account fingerprint. */
 export type LookupAccountFingerprintResult = SharingResultBase & Partial<LookupAccountFingerprintOutput>;
+
+/** Result of approving a Login with Mobile request, which reports nothing but success. */
+export type ApproveMobileLoginResult = SharingResultBase;
 
 /** Result of any sharing operation, for code that handles them all. */
 export type SharingOperationResult = SharedManifestResult & InviteToSharedManifestResult & LookupAccountFingerprintResult;
@@ -256,10 +259,10 @@ export class VaultSync {
    */
   public async getSharingOverview(): Promise<GroupOverviewResponse> {
     const result = await this.run<VaultSyncSharingResult>('sharingOverview', {}, { sharing: {} });
-    if (!result.success || !result.overview) {
+    if (!result.success || !result.output?.overview) {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
-    return result.overview;
+    return result.output.overview;
   }
 
   /**
@@ -306,7 +309,7 @@ export class VaultSync {
   private async runSharingOperation(operation: VaultSyncSharingOperation, input: VaultSyncSharingInput): Promise<SharingOperationResult> {
     try {
       const result = await this.run<VaultSyncSharingResult>(operation, {}, { sharing: input });
-      return { success: result.success, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember, apiErrorCode: result.apiErrorCode, vaultUpgradeRequired: result.vaultUpgradeRequired, ...VaultSync.syncError(result) };
+      return { success: result.success, manifestId: result.output?.manifestId, username: result.output?.username, alreadyMember: result.output?.alreadyMember, apiErrorCode: result.apiErrorCode, vaultUpgradeRequired: result.vaultUpgradeRequired, ...VaultSync.syncError(result) };
     } catch (error) {
       const detail = VaultSync.driverError(error);
       devError(`[Sharing] ${operation} failed (${detail.errorCode ?? 'no code'}): ${detail.error ?? 'no detail'}`);

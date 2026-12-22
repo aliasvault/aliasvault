@@ -135,7 +135,7 @@ internal final class VaultSync {
             return failedSharing(Self.driverError(error))
         }
         if result["success"] as? Bool == true {
-            return VaultSharingResult(success: true, manifestId: result["manifestId"] as? String, username: result["username"] as? String, alreadyMember: result["alreadyMember"] as? Bool ?? false, overviewJson: Self.jsonString(result["overview"]))
+            return VaultSharingResult(success: true, outputJson: Self.jsonString(result["output"]))
         }
         let apiErrorCode = result["apiErrorCode"] as? String
         let vaultUpgradeRequired = result["vaultUpgradeRequired"] as? Bool ?? false
@@ -229,7 +229,7 @@ internal final class VaultSync {
     /// A failed sharing operation return.
     private func failedSharing(_ error: AppError) -> VaultSharingResult {
         print("[VaultSync] Sharing operation failed (\(error.code)): \(error.message)")
-        return VaultSharingResult(success: false, error: error.code, errorMessage: error.message)
+        return VaultSharingResult(success: false, errorCode: error.code)
     }
 
     /// A JSON value of an engine result as text, for the JS side to parse.

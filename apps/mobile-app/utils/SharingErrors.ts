@@ -1,7 +1,7 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { sharingText, sharingErrorMessage } from '@aliasvault/client/sharing/SharingView';
 
-import type { NativeSharingResult } from '@/utils/SharingOperations';
+import type { SharingOperationResult } from '@aliasvault/client/sync/VaultSync';
 
 /**
  * Error thrown by a failed sharing operation, carrying the message to show.
@@ -27,15 +27,15 @@ export function sharingFailureMessage(error: unknown, fallback: string): string 
  * @param result - what the operation returned.
  * @param fallback - the message for a failure without a more specific reason.
  */
-export function unwrapSharingResult(result: NativeSharingResult, fallback: string): NativeSharingResult {
+export function unwrapSharingResult(result: SharingOperationResult, fallback: string): void {
   if (result.success) {
-    return result;
+    return;
   }
 
   if (result.vaultUpgradeRequired) {
     throw new SharingOperationError(sharingText.errors.vaultUpgradeRequired);
   }
 
-  const code = result.apiErrorCode ?? result.error;
+  const code = result.apiErrorCode ?? result.errorCode;
   throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode) ?? (code ? `${fallback} [${code}]` : fallback));
 }

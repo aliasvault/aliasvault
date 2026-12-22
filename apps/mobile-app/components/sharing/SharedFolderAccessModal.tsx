@@ -98,7 +98,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       throw new SharingOperationError(isShared ? sharingText.errors.inviteFailed : sharingText.errors.createVaultFailed);
     }
 
-    const result = unwrapSharingResult(await SharingOperations.createSharedManifest({ name: folder.Name }), sharingText.errors.createVaultFailed);
+    const result = await SharingOperations.createSharedManifest({ name: folder.Name });
+    unwrapSharingResult(result, sharingText.errors.createVaultFailed);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
     // The sync pushes the new shared folder; the contents then move into it with a push of their own.
@@ -140,7 +141,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    */
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
-      const result = unwrapSharingResult(await SharingOperations.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code }), sharingText.errors.inviteFailed);
+      const result = await SharingOperations.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code });
+      unwrapSharingResult(result, sharingText.errors.inviteFailed);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
       }
@@ -158,7 +160,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }), sharingText.errors.inviteFailed);
+      const result = await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
+      unwrapSharingResult(result, sharingText.errors.inviteFailed);
       setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));

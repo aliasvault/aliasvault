@@ -345,12 +345,12 @@ struct SharingOverviewOutput {
     overview: Value,
 }
 
-/// The result of a sharing operation as the host reads it: the output's fields on success, else why it did not succeed.
+/// The result of a sharing operation as the host reads it: the operation's own output on success, else why it did not succeed.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SharingOperationResult<T: Serialize> {
     success: bool,
-    #[serde(flatten)]
+    #[serde(skip_serializing_if = "Option::is_none")]
     output: Option<T>,
     /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
     vault_upgrade_required: bool,

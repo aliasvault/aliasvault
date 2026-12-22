@@ -44,7 +44,7 @@ export const sharingText = {
   inviteWizardChooseTitle: 'Who do you want to invite?',
   inviteWizardNewPerson: 'Another person',
   inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you want to invite',
-  inviteWizardFingerprintHint: 'Ask the person to share their account fingerprint with you. They can copy it from Settings > Folder sharing.',
+  inviteWizardFingerprintHint: 'Ask the person for their account fingerprint. They can find it in Settings > Folder sharing.',
   inviteWizardConfirmTitle: 'Confirm the invitation',
   inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. They can see, change and delete everything in it.`,
   inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”.`,

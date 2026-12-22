@@ -1036,12 +1036,8 @@ public class NativeVaultManager: NSObject {
                     "success": result.success,
                     "vaultUpgradeRequired": result.vaultUpgradeRequired,
                     "apiErrorCode": result.apiErrorCode as Any,
-                    "error": result.error as Any,
-                    "errorMessage": result.errorMessage as Any,
-                    "manifestId": result.manifestId as Any,
-                    "username": result.username as Any,
-                    "alreadyMember": result.alreadyMember,
-                    "overviewJson": result.overviewJson as Any
+                    "errorCode": result.errorCode as Any,
+                    "outputJson": result.outputJson as Any
                 ]
                 resolve(response)
             }
