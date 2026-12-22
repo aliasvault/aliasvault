@@ -43,7 +43,7 @@ export class WebApp {
      */
     await expect(async () => {
       expect(this.page.url()).toMatch(/\/(items|welcome)$/);
-      await expect(this.page.locator('.aliasvault-spinner-inline')).toHaveCount(0, { timeout: 0 });
+      await expect(this.page.locator('#items-skeleton')).toHaveCount(0, { timeout: 0 });
     }).toPass();
     if (this.page.url().endsWith('/welcome')) {
       await this.finishTutorial();

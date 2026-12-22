@@ -21,9 +21,9 @@ import ItemCard from '@/components/items/ItemCard';
 import ItemFilterDropdown from '@/components/items/ItemFilterDropdown';
 import { type ItemListEntry, toItemListEntry } from '@/components/items/ItemListEntry';
 import ItemSelectionBar from '@/components/items/ItemSelectionBar';
+import ItemsSkeleton from '@/components/items/ItemsSkeleton';
 import ItemsTable from '@/components/items/ItemsTable';
 import ItemTypeEmptyState from '@/components/items/ItemTypeEmptyState';
-import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
 import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/components/shared/ContextMenu';
@@ -45,6 +45,7 @@ import { useItemDrag } from '@/hooks/useItemDrag';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
@@ -59,12 +60,16 @@ import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type SqliteClient from '@aliasvault/client/database/SqliteClient';
 
 /** How many items render per infinite scroll batch (180 makes up for 30 equal rows in full width desktop view) */
 const BATCH_SIZE = 180;
 
 /** Grid or table. */
 type ViewMode = 'grid' | 'table';
+
+/** The view mode stored in the vault settings. */
+const storedViewMode = (client: SqliteClient): ViewMode => (client.settings.getSetting('CredentialsViewMode', 'grid') === 'table' ? 'table' : 'grid');
 
 /** View modes in the list menu. */
 const VIEW_MODE_OPTIONS: { value: ViewMode; labelKey: string }[] = [
@@ -119,7 +124,8 @@ const ItemsHome: React.FC = () => {
   const isInFolder = folderRef !== null;
   const filterType = parseItemFilterType(searchParams.get('filter'));
 
-  const [isLoading, setIsLoading] = useState(true);
+  /** Only the first load shows the skeleton; later reloads are synchronous and swap the list in place. */
+  const [isLoading, setIsLoading] = useMinDurationLoading(true, 75);
   const [items, setItems] = useState<ItemListEntry[]>([]);
   const [allFolders, setAllFolders] = useState<Folder[]>([]);
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
@@ -135,7 +141,7 @@ const ItemsHome: React.FC = () => {
   const { showConfirmation } = useConfirmModal();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [showFolders, setShowFolders] = useState<boolean>(() => getLocalPreferenceJson<boolean>(LocalPreferenceKeys.ITEMS_SHOW_FOLDERS) ?? true);
-  const [viewMode, setViewModeState] = useState<ViewMode>('grid');
+  const [viewMode, setViewModeState] = useState<ViewMode>(() => (dbContext.sqliteClient ? storedViewMode(dbContext.sqliteClient) : 'grid'));
   const [sortOrder, setSortOrderState] = useState<CredentialSortOrder>(CredentialSortOrder.NewestFirst);
   const [tableSortColumn, setTableSortColumn] = useState('CreatedAt');
   const [tableSortDirection, setTableSortDirection] = useState<SortDirection>('desc');
@@ -160,7 +166,6 @@ const ItemsHome: React.FC = () => {
     if (!client) {
       return;
     }
-    setIsLoading(true);
     setVisibleItemCount(BATCH_SIZE);
     try {
       const vaultItems: Item[] = client.items.getAll();
@@ -171,8 +176,7 @@ const ItemsHome: React.FC = () => {
       setItems(vaultItems.map(toItemListEntry));
       setAllFolders(client.folders.getAll());
       setRecentlyDeletedCount(client.items.getRecentlyDeletedCount());
-      const mode = client.settings.getSetting('CredentialsViewMode', 'grid');
-      setViewModeState(mode === 'table' ? 'table' : 'grid');
+      setViewModeState(storedViewMode(client));
       const order = client.settings.getCredentialsSortOrder();
       setSortOrderState(order);
       syncTableSortWithSortOrder(order);
@@ -182,7 +186,7 @@ const ItemsHome: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [dbContext.sqliteClient, folderRef, navigate, notifications, syncTableSortWithSortOrder, t]);
+  }, [dbContext.sqliteClient, folderRef, navigate, notifications, setIsLoading, syncTableSortWithSortOrder, t]);
 
   useEffect(() => {
     loadItems();
@@ -658,7 +662,9 @@ const ItemsHome: React.FC = () => {
         )} />
 
       {isLoading ? (
-        <LoadingIndicator />
+        <PageContent className="px-4 mb-4">
+          <ItemsSkeleton viewMode={viewMode} />
+        </PageContent>
       ) : (
         <PageContent className="px-4 mb-4">
           {filterType !== ItemFilter.All && (
