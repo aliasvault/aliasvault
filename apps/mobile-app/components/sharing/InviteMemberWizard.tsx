@@ -10,6 +10,7 @@ import { TaskSheet } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { StepProgress } from '@/components/ui/StepProgress';
+import { useDialog } from '@/context/DialogContext';
 
 /** The account an account fingerprint belongs to. */
 export type AccountLookupResult = { username: string };
@@ -18,24 +19,17 @@ export type AccountLookupResult = { username: string };
 export type KnownPerson = {
   userId: string;
   username: string;
-  /** Why they cannot be invited yet, or null when they can. */
-  problem: string | null;
 };
 
 interface IInviteMemberWizardProps {
   isOpen: boolean;
-  /** The folder the invitation is for. */
   folderName: string;
-  /** Whether inviting turns a personal folder into a shared one. */
   sharesFolder?: boolean;
-  /** Find the account behind an account fingerprint; throws an error with the message to show. */
   onLookup: (code: string) => Promise<AccountLookupResult>;
-  /** Invite the account behind an account fingerprint, shown under `username`; throws an error with the message to show. */
   onInvite: (code: string, username: string) => Promise<void>;
-  /** The people verified before who are not in the folder yet, offered before the fingerprint field. */
   people?: KnownPerson[];
-  /** Invite somebody verified before; throws an error with the message to show. */
   onInvitePerson?: (userId: string, username: string) => Promise<void>;
+  onRemovePerson?: (userId: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -45,9 +39,10 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access sheet behind it shows the fingerprint the invitee needs.
  */
-export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, sharesFolder = false, onLookup, onInvite, people = [], onInvitePerson, onClose }) => {
+export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, sharesFolder = false, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, onClose }) => {
   const { t } = useTranslation();
   const colors = useColors();
+  const { showConfirm } = useDialog();
   const [step, setStep] = useState(1);
   const [code, setCode] = useState('');
   const [account, setAccount] = useState<AccountLookupResult | null>(null);
@@ -115,6 +110,17 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   });
 
   /**
+   * Remove a person from the people known, once confirmed.
+   * @param knownPerson - the person to remove.
+   */
+  const removePerson = (knownPerson: KnownPerson): void => {
+    showConfirm(sharingText.removePerson, sharingText.removePersonConfirm(knownPerson.username), t('common.remove'), () => void runStep(async () => {
+      await onRemovePerson?.(knownPerson.userId);
+      setSelected(previous => (previous?.userId === knownPerson.userId ? null : previous));
+    }), { confirmStyle: 'destructive' });
+  };
+
+  /**
    * Close, unless a step is running.
    */
   const close = (): void => {
@@ -179,13 +185,19 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       backgroundColor: colors.accentBackground,
       borderColor: colors.primary,
     },
-    personProblem: {
-      color: colors.warning,
-      fontSize: 12,
-      marginTop: 2,
+    personRemove: {
+      padding: 10,
     },
-    personText: {
+    personRow: {
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    },
+    personSelect: {
+      alignItems: 'center',
       flex: 1,
+      flexDirection: 'row',
+      paddingLeft: 12,
+      paddingVertical: 10,
     },
     primaryButton: {
       alignItems: 'center',
@@ -272,20 +284,22 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
               {people.map(knownPerson => {
                 const isSelected = selected?.userId === knownPerson.userId;
                 return (
-                  <TouchableOpacity
-                    key={knownPerson.userId}
-                    style={[styles.personOption, isSelected && styles.personOptionSelected, knownPerson.problem !== null && styles.disabled]}
-                    disabled={knownPerson.problem !== null}
-                    activeOpacity={0.7}
-                    accessibilityState={{ selected: isSelected, disabled: knownPerson.problem !== null }}
-                    onPress={() => setSelected(isSelected ? null : knownPerson)}
-                  >
-                    <SelectCheckbox isSelected={isSelected} />
-                    <View style={styles.personText}>
+                  <View key={knownPerson.userId} style={[styles.personOption, styles.personRow, isSelected && styles.personOptionSelected]}>
+                    <TouchableOpacity
+                      style={styles.personSelect}
+                      activeOpacity={0.7}
+                      accessibilityState={{ selected: isSelected }}
+                      onPress={() => setSelected(isSelected ? null : knownPerson)}
+                    >
+                      <SelectCheckbox isSelected={isSelected} />
                       <Text style={styles.personName} numberOfLines={1}>{knownPerson.username}</Text>
-                      {knownPerson.problem && <Text style={styles.personProblem}>{knownPerson.problem}</Text>}
-                    </View>
-                  </TouchableOpacity>
+                    </TouchableOpacity>
+                    {onRemovePerson && (
+                      <TouchableOpacity style={styles.personRemove} onPress={() => removePerson(knownPerson)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`${sharingText.removePerson}: ${knownPerson.username}`}>
+                        <Ionicons name="close" size={20} color={colors.textMuted} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 );
               })}
               {/* The last option opens the fingerprint field instead of being picked, so it looks like a way on rather than a person. */}

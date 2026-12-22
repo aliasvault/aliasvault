@@ -1,5 +1,5 @@
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { canAdministerGroup, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, memberKeyProblem, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { canAdministerGroup, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -138,6 +138,19 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     } finally {
       await shared.reload();
     }
+  };
+
+  /**
+   * Remove somebody from the people verified before, which the wizard then no longer offers.
+   * @param userId - the person to remove.
+   */
+  const removeKnown = async (userId: string): Promise<void> => {
+    try {
+      await SharingService.removeVerifiedPerson(webApi, userId);
+    } catch (removeError) {
+      throw new Error(sharingFailureMessage(removeError, sharingText.errors.removePersonFailed));
+    }
+    await shared.reload();
   };
 
   /**
@@ -364,8 +377,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
         folderName={folder.Name}
         onLookup={lookup}
         onInvite={inviteByFingerprint}
-        people={invitable.map(person => ({ userId: person.userId, username: person.username, problem: memberKeyProblem(person) }))}
+        people={invitable}
         onInvitePerson={inviteKnown}
+        onRemovePerson={removeKnown}
         onClose={() => setIsInviteOpen(false)}
       />
 

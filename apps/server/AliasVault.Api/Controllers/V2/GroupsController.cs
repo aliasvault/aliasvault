@@ -289,6 +289,37 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
+    /// Remove an account from the caller's list of verified people, called when the user removes a known person in the folder sharing wizard.
+    /// Folders already shared with that account stay shared.
+    /// </summary>
+    /// <param name="subjectUserId">The user whose key was certified.</param>
+    /// <returns>Ok, also when there was no certification.</returns>
+    [HttpDelete("certifications/{subjectUserId}")]
+    public async Task<IActionResult> DeleteCertification(string subjectUserId)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var me = await GetCurrentUserAsync();
+        if (me == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<IActionResult>(async () =>
+        {
+            await using var writeContext = await dbContextFactory.CreateDbContextAsync();
+            await using var tx = await writeContext.Database.BeginTransactionAsync();
+
+            // A key rotation signs every certification again under this lock, so none may disappear while it runs.
+            await GrantHelper.LockUserCertificationsAsync(writeContext, me.Id);
+            await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == me.Id && c.SubjectUserId == subjectUserId).ExecuteDeleteAsync();
+            await tx.CommitAsync();
+
+            return Ok();
+        });
+    }
+
+    /// <summary>
     /// Create a shared manifest with a group of its own, owned by the caller, together with the caller's own grant on it.
     /// </summary>
     /// <param name="model">The create manifest request.</param>

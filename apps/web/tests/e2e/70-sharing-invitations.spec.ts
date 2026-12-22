@@ -1,6 +1,8 @@
 /**
  * Category 70: Folder sharing, inviting and accepting (requires API)
  */
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
+
 import { test, expect } from '../fixtures';
 import { acceptInvitation, createFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
 
@@ -29,6 +31,40 @@ test.describe('70. Sharing: invitations', () => {
       await acceptInvitation(member, ownerFingerprint);
       await expect(member.page.getByText(itemName, { exact: true })).toBeVisible();
       await member.pause();
+    });
+  });
+
+  test('70.2 should remove someone from the people to invite, who then needs their fingerprint again', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const { owner, member, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const { page } = owner;
+
+    await test.step('someone invited before is offered for the next folder without their fingerprint', async () => {
+      await createFolder(owner, 'Household');
+      await inviteWithFingerprint(owner, 'Household', memberFingerprint, memberUser.username);
+      await createFolder(owner, 'Travel');
+      await page.locator('#folder-people').click();
+      await page.locator('#invite-someone-new').click();
+      await expect(page.locator(`[data-person-option="${memberUser.username}"]`)).toBeVisible();
+      await owner.pause();
+    });
+
+    await test.step('removing them leaves only the fingerprint field, and their open invitation stays', async () => {
+      await page.locator(`[data-remove-person="${memberUser.username}"]`).click();
+      await page.locator('#confirmButton').click();
+      await expect(page.locator('#invite-wizard-fingerprint')).toBeVisible();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Cancel' }).click();
+      await page.getByRole('button', { name: 'Close' }).click();
+      await owner.openFolder('Household');
+      await page.locator('#folder-people').click();
+      await expect(page.locator(`[data-person="${memberUser.username}"]`)).toContainText(sharingText.invited);
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('their fingerprint invites them again', async () => {
+      await inviteWithFingerprint(owner, 'Travel', memberFingerprint, memberUser.username);
     });
   });
 });

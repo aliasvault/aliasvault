@@ -153,6 +153,15 @@ export class SharingService {
   }
 
   /**
+   * Remove somebody from the people verified before, so inviting them again takes their account fingerprint.
+   * @param webApi - API client to reuse.
+   * @param userId - the person to remove.
+   */
+  public static async removeVerifiedPerson(webApi: SharingApi, userId: string): Promise<void> {
+    await webApi.delete<void>(`groups/certifications/${userId}`);
+  }
+
+  /**
    * Decline an invitation addressed to this user.
    * @param webApi - API client to reuse.
    * @param invitationId - the invitation to decline.

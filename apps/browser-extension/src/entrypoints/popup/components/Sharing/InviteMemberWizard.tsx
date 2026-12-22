@@ -2,6 +2,7 @@ import { sharingText, splitAround } from '@aliasvault/client/sharing/SharingView
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
@@ -29,8 +30,6 @@ export type AccountLookupResult = { username: string };
 export type KnownPerson = {
   userId: string;
   username: string;
-  /** Why they cannot be invited yet, or null when they can. */
-  problem: string | null;
 };
 
 type InviteMemberWizardProps = {
@@ -41,12 +40,14 @@ type InviteMemberWizardProps = {
   sharesFolder?: boolean;
   /** The people verified before who are not in the folder yet, offered before the fingerprint field. */
   people?: KnownPerson[];
-  /** Find the account behind an account fingerprint; throws an error with the message to show. */
+  /** Find the account behind an account fingerprint. */
   onLookup: (code: string) => Promise<AccountLookupResult>;
-  /** Invite the account behind an account fingerprint, shown under `username`; throws an error with the message to show. */
+  /** Invite the account behind an account fingerprint, shown under `username`. */
   onInvite: (code: string, username: string) => Promise<void>;
   /** Invite somebody verified before; throws an error with the message to show. */
   onInvitePerson?: (userId: string, username: string) => Promise<void>;
+  /** Remove somebody from the people verified before. */
+  onRemovePerson?: (userId: string) => Promise<void>;
   onClose: () => void;
 };
 
@@ -56,15 +57,14 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access dialog behind it shows the fingerprint the invitee needs.
  */
-const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderName, sharesFolder = false, people = [], onLookup, onInvite, onInvitePerson, onClose }) => {
+const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderName, sharesFolder = false, people = [], onLookup, onInvite, onInvitePerson, onRemovePerson, onClose }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [code, setCode] = useState('');
   const [account, setAccount] = useState<AccountLookupResult | null>(null);
-  /** The person verified before who was picked instead of entering a fingerprint. */
   const [selected, setSelected] = useState<KnownPerson | null>(null);
-  /** Whether the fingerprint field for someone new is open instead of the list of people known. */
   const [isNewPerson, setIsNewPerson] = useState(false);
+  const [personToRemove, setPersonToRemove] = useState<KnownPerson | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -75,6 +75,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
       setAccount(null);
       setSelected(null);
       setIsNewPerson(false);
+      setPersonToRemove(null);
       setError(null);
     }
   }, [isOpen]);
@@ -122,10 +123,22 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
   });
 
   /**
-   * Close, unless a step is running.
+   * Remove a person from the people known.
+   * @param knownPerson - the person to remove.
+   */
+  const removePerson = (knownPerson: KnownPerson): Promise<void> => {
+    setPersonToRemove(null);
+    return runStep(async () => {
+      await onRemovePerson?.(knownPerson.userId);
+      setSelected(previous => (previous?.userId === knownPerson.userId ? null : previous));
+    });
+  };
+
+  /**
+   * Close, unless a step is running or a removal is being confirmed on top.
    */
   const close = (): void => {
-    if (!isBusy) {
+    if (!isBusy && !personToRemove) {
       onClose();
     }
   };
@@ -165,18 +178,28 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
                 {people.map(knownPerson => {
                   const isSelected = selected?.userId === knownPerson.userId;
                   return (
-                    <li key={knownPerson.userId}>
+                    <li key={knownPerson.userId} className="relative">
                       <button
                         type="button"
                         data-person-option={knownPerson.username}
-                        disabled={knownPerson.problem !== null}
-                        title={knownPerson.problem ?? undefined}
                         onClick={() => setSelected(isSelected ? null : knownPerson)}
-                        className={`flex w-full items-center gap-1 rounded-lg border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50 ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
+                        className={`flex w-full items-center gap-1 rounded-lg border py-2 pl-3 pr-10 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
                         <SelectCheckbox isSelected={isSelected} />
                         <span className="truncate">{knownPerson.username}</span>
                       </button>
+                      {onRemovePerson && (
+                        <button
+                          type="button"
+                          data-remove-person={knownPerson.username}
+                          title={sharingText.removePerson}
+                          aria-label={`${sharingText.removePerson}: ${knownPerson.username}`}
+                          onClick={() => setPersonToRemove(knownPerson)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-gray-100 dark:hover:text-red-400 dark:hover:bg-gray-700"
+                        >
+                          <Icon name="x" className="w-4 h-4" />
+                        </button>
+                      )}
                     </li>
                   );
                 })}
@@ -216,6 +239,15 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
       )}
 
       {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+
+      <ConfirmDeleteModal
+        isOpen={personToRemove !== null}
+        onClose={() => setPersonToRemove(null)}
+        onConfirm={() => personToRemove && void removePerson(personToRemove)}
+        title={sharingText.removePerson}
+        message={sharingText.removePersonConfirm(personToRemove?.username ?? '')}
+        confirmText={t('common.remove')}
+      />
     </ModalWrapper>
   );
 };

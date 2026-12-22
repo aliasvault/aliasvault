@@ -46,6 +46,8 @@ export const sharingText = {
   notSharedYet: 'This folder is not shared with anyone yet. Invite someone to start sharing it.',
   inviteWizardChooseTitle: 'Who do you want to invite?',
   inviteWizardNewPerson: 'Another person',
+  removePerson: 'Remove from list',
+  removePersonConfirm: (username: string): string => `Remove ${username} from this list? Folders you already share stay shared. To invite this person to another folder, you will need to re-enter their account fingerprint.`,
   inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you want to invite',
   inviteWizardFingerprintHint: 'Ask the person for their account fingerprint. They can find it in Settings > Folder sharing.',
   inviteWizardConfirmTitle: 'Confirm the invitation',
@@ -87,6 +89,7 @@ export const sharingText = {
     vaultUpgradeRequired: 'Your vault has to finish upgrading before you can share folders.',
     revokeAccessFailed: 'The access could not be changed. Please try again.',
     inviteFailed: 'The invitation could not be sent. Please try again.',
+    removePersonFailed: 'This person could not be removed from the list. Please try again.',
     userNotReady: 'That account has to finish upgrading AliasVault before a folder can be shared with it.',
     alreadyInvited: 'That person has already been invited.',
     invitationGone: 'That invitation is no longer available.',
@@ -215,18 +218,6 @@ function sortMembers<T extends Pick<GroupMemberInfo, 'role' | 'username'>>(membe
  */
 export function isInviterVerified(invitation: Pick<ReceivedManifestInvitation, 'inviterCertification'>): boolean {
   return invitation.inviterCertification !== null;
-}
-
-/**
- * Why a person cannot be handed a manifest key yet, or null when they can: their key is not certified, or their account
- * has no keys yet.
- * @param member - the person as served by the API.
- */
-export function memberKeyProblem(member: Pick<GroupMemberInfo, 'accountPublicKey' | 'signingPublicKey' | 'keyCertification'>): string | null {
-  if (!member.accountPublicKey || !member.signingPublicKey) {
-    return sharingText.errors.userNotReady;
-  }
-  return member.keyCertification ? null : sharingText.errors.memberNotVerified;
 }
 
 /**

@@ -10,6 +10,7 @@ import Icon from '@/components/shared/Icon';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { CheckboxBox } from '@/components/shared/SelectCheckbox';
 import StepProgress from '@/components/shared/StepProgress';
+import { useConfirmModal } from '@/context/ConfirmModalContext';
 
 /**
  * `text` with `value` in bold.
@@ -34,8 +35,6 @@ export type AccountLookupResult = {
 export type KnownPerson = {
   userId: string;
   username: string;
-  /** Why they cannot be invited yet, or null when they can. */
-  problem: string | null;
 };
 
 type InviteMemberWizardProps = {
@@ -48,6 +47,8 @@ type InviteMemberWizardProps = {
   people?: KnownPerson[];
   /** Invite somebody verified before; throws an error with the message to show. */
   onInvitePerson?: (userId: string, username: string) => Promise<void>;
+  /** Remove somebody from the people verified before; throws an error with the message to show. */
+  onRemovePerson?: (userId: string) => Promise<void>;
   /** The folder the invitation is for. */
   folderName: string;
   /** Whether inviting turns a personal folder into a shared one. */
@@ -61,8 +62,9 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access dialog behind it shows the fingerprint the invitee needs.
  */
-const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, folderName, sharesFolder = false, onClose }) => {
+const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, folderName, sharesFolder = false, onClose }) => {
   const { t } = useTranslation();
+  const { showConfirmation } = useConfirmModal();
   const [step, setStep] = useState(1);
   const [code, setCode] = useState('');
   const [account, setAccount] = useState<AccountLookupResult | null>(null);
@@ -141,6 +143,20 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
   };
 
   /**
+   * Remove a person from the people known, once confirmed.
+   * @param knownPerson - the person to remove.
+   */
+  const removePerson = async (knownPerson: KnownPerson): Promise<void> => {
+    if (!await showConfirmation(sharingText.removePerson, sharingText.removePersonConfirm(knownPerson.username), t('common.remove'), t('common.cancel'), 'danger')) {
+      return;
+    }
+    await runStep(async () => {
+      await onRemovePerson?.(knownPerson.userId);
+      setSelected(previous => (previous?.userId === knownPerson.userId ? null : previous));
+    });
+  };
+
+  /**
    * Close, unless a step is running.
    */
   const close = (): void => {
@@ -175,18 +191,34 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                 {people.map(knownPerson => {
                   const isSelected = selected?.userId === knownPerson.userId;
                   return (
-                    <li key={knownPerson.userId}>
+                    <li key={knownPerson.userId} className="relative">
                       <button
                         type="button"
                         data-person-option={knownPerson.username}
-                        disabled={knownPerson.problem !== null}
-                        title={knownPerson.problem ?? undefined}
                         onClick={() => setSelected(isSelected ? null : knownPerson)}
-                        className={`flex w-full items-center gap-3 rounded-lg border px-4 py-2.5 text-left text-sm transition-colors disabled:opacity-50 ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
+                        className={`flex w-full items-center gap-3 rounded-lg border py-2.5 pl-4 pr-12 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
                         <CheckboxBox isSelected={isSelected} />
                         <span className="truncate">{knownPerson.username}</span>
                       </button>
+                      {onRemovePerson && (
+                        <button
+                          type="button"
+                          data-remove-person={knownPerson.username}
+                          title={sharingText.removePerson}
+                          aria-label={`${sharingText.removePerson}: ${knownPerson.username}`}
+                          onClick={() => void removePerson(knownPerson)}
+                          onKeyDown={event => {
+                            // Enter presses this button only, not the wizard's Next.
+                            if (event.key === 'Enter') {
+                              event.stopPropagation();
+                            }
+                          }}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-gray-100 dark:hover:text-red-400 dark:hover:bg-gray-700"
+                        >
+                          <Icon name="x" className="w-4 h-4" />
+                        </button>
+                      )}
                     </li>
                   );
                 })}
