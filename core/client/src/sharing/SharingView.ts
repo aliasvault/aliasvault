@@ -10,6 +10,9 @@ import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifes
  */
 export const MAX_SHARED_VAULT_NAME_LENGTH = 60;
 
+/** What every member of a shared folder may do, shown before inviting someone; there are no per-member permissions. */
+const MEMBER_FULL_ACCESS = 'They get full access: they can see, change and delete everything in it, read its emails and move its email aliases to their personal vault. Only invite people you trust.';
+
 /**
  * The shared folders screen's text strings, in English only on purpose (temporary) as the UI is pending changes
  * so we don't let the translation platform see this yet until its finalized. TODO: move these strings to locale files.
@@ -17,7 +20,7 @@ export const MAX_SHARED_VAULT_NAME_LENGTH = 60;
 /* eslint-disable jsdoc/require-jsdoc */
 export const sharingText = {
   peopleTitle: 'People with access',
-  shareFolderHint: 'Invite people to share this folder with them. Everyone you invite can see, change and delete its items.',
+  shareFolderHint: 'Invite people to share this folder with them. Everyone you invite can see, change and delete its items, read its emails and move its email aliases to their personal vault.',
   invitationPending: 'Invitation',
   sharedWithYou: (username: string, folder: string): string => `${username} shared “${folder}” with you`,
   sharedWithYouHint: 'Accept to add this folder to your vault.',
@@ -46,8 +49,8 @@ export const sharingText = {
   inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you want to invite',
   inviteWizardFingerprintHint: 'Ask the person for their account fingerprint. They can find it in Settings > Folder sharing.',
   inviteWizardConfirmTitle: 'Confirm the invitation',
-  inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. They can see, change and delete everything in it.`,
-  inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”.`,
+  inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. ${MEMBER_FULL_ACCESS}`,
+  inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”. ${MEMBER_FULL_ACCESS}`,
   yourFingerprint: 'Account fingerprint',
   accept: 'Accept',
   decline: 'Decline',

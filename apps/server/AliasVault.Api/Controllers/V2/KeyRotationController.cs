@@ -227,7 +227,8 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             });
 
             // 3) The account keypairs. Old encryption keypairs are deleted: every grant is rewrapped below and stale invitations are
-            // emptied, so nothing references them. Old signing keys stay demoted, as their public halves chain to the new one.
+            // emptied, so nothing references them. Old signing keys stay as demoted history; nothing signed links them to the new key,
+            // so whoever certified the old key verifies the new one by its fingerprint again.
             await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id).ExecuteDeleteAsync();
             await writeContext.UserSigningKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             var grantKey = new UserGrantKey
