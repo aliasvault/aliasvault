@@ -1,3 +1,4 @@
+import { AccountDeletionService } from '@aliasvault/client/auth/AccountDeletionService';
 import { unlockKeyForChallenge } from '@aliasvault/client/auth/DerivationSettings';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
@@ -47,6 +48,8 @@ export default function DeleteAccountScreen(): React.ReactNode {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
   const usernameMatches = !!username && confirmUsername.trim().toLowerCase() === username.toLowerCase();
 
   const styles = StyleSheet.create({
@@ -127,10 +130,17 @@ export default function DeleteAccountScreen(): React.ReactNode {
   });
 
   /**
-   * First step: continue once the typed username matches the account.
+   * First step: continue once the typed username matches the account and the server allows the deletion.
    */
-  const handleUsernameSubmit = (): void => {
-    if (usernameMatches) {
+  const handleUsernameSubmit = async (): Promise<void> => {
+    if (!usernameMatches || isChecking) {
+      return;
+    }
+    setIsChecking(true);
+    const message = await AccountDeletionService.getRefusal(webApi, t, t('settings.securitySettings.deleteAccount.failedToDelete'));
+    setIsChecking(false);
+    setRefusal(message);
+    if (!message) {
       setStep(2);
     }
   };
@@ -223,7 +233,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
       showAlert(t('common.success'), t('settings.securitySettings.deleteAccount.accountDeleted'));
     } catch (error) {
       console.error('Error deleting account:', error);
-      showAlert(t('common.error'), t('settings.securitySettings.deleteAccount.failedToDelete'));
+      showAlert(t('common.error'), AccountDeletionService.errorMessage(error, t, t('settings.securitySettings.deleteAccount.failedToDelete')));
     } finally {
       setIsLoading(false);
       setLoadingStatus(null);
@@ -252,6 +262,20 @@ export default function DeleteAccountScreen(): React.ReactNode {
       <ThemedText style={styles.warningText}>{text}</ThemedText>
     </View>
   );
+
+  // The server refuses to delete the account, so there is nothing to confirm.
+  if (refusal) {
+    return (
+      <ThemedContainer>
+        <ThemedScrollView>
+          <View style={styles.form}>
+            {renderWarning(refusal)}
+            <ThemedButton title={t('common.back')} variant="secondary" onPress={() => setRefusal(null)} />
+          </View>
+        </ThemedScrollView>
+      </ThemedContainer>
+    );
+  }
 
   return (
     <>
@@ -302,7 +326,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
                       <ThemedText style={styles.feedbackDescription}>{t('settings.securitySettings.deleteAccount.feedbackDescription')}</ThemedText>
                     </View>
                   )}
-                  <ThemedButton title={t('common.continue')} onPress={handleUsernameSubmit} disabled={!usernameMatches} />
+                  <ThemedButton title={t('common.continue')} onPress={handleUsernameSubmit} loading={isChecking} disabled={!usernameMatches} />
                 </>
               ) : (
                 <>

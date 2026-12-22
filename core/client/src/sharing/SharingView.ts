@@ -98,6 +98,7 @@ export const sharingText = {
     inviterNotVerified: 'First enter the account fingerprint of the person who invited you.',
     memberNotVerified: 'First invite this person with their account fingerprint under Invite someone new.',
     aliasOwnedByOtherFolder: 'This email alias receives its emails in a shared folder you cannot open, or in the personal vault of someone else. Ask them to move it here.',
+    accountDeletionBlocked: 'You still share folders with other people, who may depend on them. Before you can delete your account, remove the other people from those folders and withdraw any open invitations, or delete the folders.',
   },
 };
 /* eslint-enable jsdoc/require-jsdoc */

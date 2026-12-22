@@ -35,6 +35,7 @@ const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className =
     const baseClasses = 'flex items-start gap-2 p-3 border rounded-md text-sm';
 
     switch (type) {
+      case 'danger':
       case 'error':
         return `${baseClasses} bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-800 dark:text-red-300`;
       case 'success':
