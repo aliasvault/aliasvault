@@ -5,12 +5,13 @@
 use std::collections::HashMap;
 
 use secrecy::{ExposeSecret, SecretString};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
-use super::types::{Db, FailureFields, SharedManifestDto, SharingOperationResult, SharingParams, ALGORITHM_RSA_OAEP_SHA256};
+use super::types::{Db, FailureFields, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256};
 use super::{db, engine, http, keys, migration, pull};
 use crate::crypto;
 use crate::vault_codec;
@@ -235,106 +236,202 @@ enum Refusal {
     VaultUpgradeRequired,
 }
 
-/// What a successful sharing operation reports.
-#[derive(Default)]
-struct Done {
-    manifest_id: Option<String>,
-    username: Option<String>,
-    already_member: bool,
-    overview: Option<Value>,
+/// The input of an operation that takes none.
+#[derive(Deserialize)]
+struct NoInput {}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CreateSharedManifestInput {
+    name: String,
 }
 
-impl Done {
-    fn manifest(manifest_id: String) -> Self {
-        Done { manifest_id: Some(manifest_id), ..Default::default() }
-    }
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateSharedManifestInput {
+    group_id: String,
+    manifest_id: String,
+    #[serde(default)]
+    name: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InviteToSharedManifestInput {
+    group_id: String,
+    manifest_id: String,
+    /// The recipient's username as the app showed it.
+    username: String,
+    /// The recipient, when they were certified before.
+    #[serde(default)]
+    user_id: Option<String>,
+    /// The recipient's account fingerprint as the user typed it, when they are certified now.
+    #[serde(default)]
+    account_fingerprint: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct LookupAccountFingerprintInput {
+    /// The group of the shared folder the account would be invited to, if it is shared already.
+    #[serde(default)]
+    group_id: Option<String>,
+    account_fingerprint: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct AcceptSharedManifestInvitationInput {
+    invitation_id: String,
+    /// The inviter's username as the app showed it.
+    username: String,
+    /// The inviter's account fingerprint as the user typed it, when they are not certified yet.
+    #[serde(default)]
+    account_fingerprint: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TransferEmailClaimInput {
+    address: String,
+    source_manifest_id: String,
+    #[serde(rename = "manifestId")]
+    target_manifest_id: String,
+    /// The claim version the server reported for the alias, which the transfer signs.
+    claim_version: i64,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ApproveMobileLoginInput {
+    request_id: String,
+    /// The Account Key encrypted for the requesting client.
+    encrypted_account_key: String,
+    algorithm: String,
+}
+
+/// The output of an operation that reports nothing but success.
+#[derive(Serialize)]
+struct NoOutput {}
+
+/// The shared manifest an operation created, renamed, joined or moved an alias to.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManifestOutput {
+    manifest_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InviteToSharedManifestOutput {
+    manifest_id: String,
+    /// The account that was invited.
+    username: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct LookupAccountFingerprintOutput {
+    /// The account the fingerprint belongs to.
+    username: String,
+    /// Whether that account is already in the group.
+    already_member: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SharingOverviewOutput {
+    /// `GET v2/groups` with only the key certifications this account signed.
+    overview: Value,
+}
+
+/// The result of a sharing operation as the host reads it: the output's fields on success, else why it did not succeed.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SharingOperationResult<T: Serialize> {
+    success: bool,
+    #[serde(flatten)]
+    output: Option<T>,
+    /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
+    vault_upgrade_required: bool,
+    /// A refusal carries only `api_error_code`.
+    #[serde(flatten)]
+    failure: FailureFields,
 }
 
 /// What a sharing operation came to before its result is built.
-type Outcome = SyncResult<Result<Done, Refusal>>;
+type Outcome<T> = SyncResult<Result<T, Refusal>>;
 
-/// Create a group's shared manifest.
-pub(crate) async fn create_shared_manifest_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = create_shared_manifest(ctx).await;
-    finish(ctx, "create shared manifest", outcome).await
+/// Declare the entry point of a sharing operation: read its input from the request, run it and build the host's result.
+macro_rules! sharing_operation {
+    ($(#[$doc:meta])* $entry:ident, $what:literal, $run:ident) => {
+        $(#[$doc])*
+        pub(crate) async fn $entry(ctx: &mut Ctx) -> Value {
+            let outcome = match read_input(ctx) {
+                Ok(input) => $run(ctx, input).await,
+                Err(error) => Err(error),
+            };
+            finish(ctx, $what, outcome).await
+        }
+    };
 }
 
-/// Invite a group member to a shared manifest.
-pub(crate) async fn invite_to_shared_manifest_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = invite_to_shared_manifest(ctx).await;
-    finish(ctx, "invite to shared manifest", outcome).await
-}
+sharing_operation!(
+    /// Create a group's shared manifest.
+    create_shared_manifest_operation, "create shared manifest", create_shared_manifest
+);
+sharing_operation!(
+    /// Invite somebody to a shared manifest.
+    invite_to_shared_manifest_operation, "invite to shared manifest", invite_to_shared_manifest
+);
+sharing_operation!(
+    /// Change the details of a shared manifest this account administers.
+    update_shared_manifest_operation, "update shared manifest", update_shared_manifest
+);
+sharing_operation!(
+    /// Find the account behind an account fingerprint, before inviting it.
+    lookup_account_fingerprint_operation, "look up account fingerprint", lookup_account_fingerprint
+);
+sharing_operation!(
+    /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
+    sharing_overview_operation, "load the sharing overview", sharing_overview
+);
+sharing_operation!(
+    /// Accept an invitation to a shared manifest.
+    accept_shared_manifest_invitation_operation, "accept shared manifest invitation", accept_shared_manifest_invitation
+);
+sharing_operation!(
+    /// Move an email alias to another manifest this account can open.
+    transfer_email_claim_operation, "move email alias", transfer_email_claim
+);
+sharing_operation!(
+    /// Approve a Login with Mobile request.
+    approve_mobile_login_operation, "approve mobile login", approve_mobile_login
+);
 
-/// Change the details of a shared manifest this account administers.
-pub(crate) async fn update_shared_manifest_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = update_shared_manifest(ctx).await;
-    finish(ctx, "update shared manifest", outcome).await
-}
-
-/// Find the account behind an account fingerprint, before inviting it.
-pub(crate) async fn lookup_account_fingerprint_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = lookup_account_fingerprint(ctx).await;
-    finish(ctx, "look up account fingerprint", outcome).await
-}
-
-/// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
-pub(crate) async fn sharing_overview_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = sharing_overview(ctx).await;
-    finish(ctx, "load the sharing overview", outcome).await
-}
-
-/// Accept an invitation to a shared manifest.
-pub(crate) async fn accept_shared_manifest_invitation_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = accept_shared_manifest_invitation(ctx).await;
-    finish(ctx, "accept shared manifest invitation", outcome).await
-}
-
-/// Move an email alias to another manifest this account can open.
-pub(crate) async fn transfer_email_claim_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = transfer_email_claim(ctx).await;
-    finish(ctx, "move email alias", outcome).await
-}
-
-/// Approve a Login with Mobile request.
-pub(crate) async fn approve_mobile_login_operation(ctx: &mut Ctx) -> SharingOperationResult {
-    let outcome = approve_mobile_login(ctx).await;
-    finish(ctx, "approve mobile login", outcome).await
+/// The operation's input, read from the request's `sharing` object.
+fn read_input<T: DeserializeOwned>(ctx: &Ctx) -> SyncResult<T> {
+    let sharing = ctx.request.sharing.clone().unwrap_or_else(|| Value::Object(Default::default()));
+    serde_json::from_value(sharing).map_err(|error| SyncError::Other(format!("The input of the sharing operation is not valid: {}", error)))
 }
 
 /// Turn an operation's outcome into the result the host acts on.
-async fn finish(ctx: &Ctx, what: &str, outcome: Outcome) -> SharingOperationResult {
-    match outcome {
-        Ok(Ok(done)) => SharingOperationResult { success: true, manifest_id: done.manifest_id, username: done.username, already_member: done.already_member, overview: done.overview, ..Default::default() },
-        Ok(Err(Refusal::Api(code))) => refused(code),
-        Ok(Err(Refusal::VaultUpgradeRequired)) => SharingOperationResult { vault_upgrade_required: true, ..Default::default() },
+async fn finish<T: Serialize>(ctx: &Ctx, what: &str, outcome: Outcome<T>) -> Value {
+    let (output, vault_upgrade_required, failure) = match outcome {
+        Ok(Ok(output)) => (Some(output), false, FailureFields::default()),
+        Ok(Err(Refusal::Api(code))) => (None, false, refused(code)),
+        Ok(Err(Refusal::VaultUpgradeRequired)) => (None, true, FailureFields::default()),
         Err(error) => {
             ctx.warn(format!("[Sharing] Could not {}: {}", what, error)).await;
-            match error.api_error_code() {
-                Some(code) => refused(code),
-                None => SharingOperationResult { failure: FailureFields::from(&error), ..Default::default() },
-            }
+            (None, false, error.api_error_code().map(refused).unwrap_or_else(|| FailureFields::from(&error)))
         }
-    }
+    };
+    serde_json::to_value(SharingOperationResult { success: output.is_some(), output, vault_upgrade_required, failure }).unwrap_or(Value::Null)
 }
 
-/// A result that carries only an API error code.
-fn refused(code: String) -> SharingOperationResult {
-    SharingOperationResult { failure: FailureFields { api_error_code: Some(code), ..Default::default() }, ..Default::default() }
-}
-
-/// The sharing target the host sent along.
-fn params(ctx: &Ctx) -> SyncResult<SharingParams> {
-    ctx.request.sharing.clone().ok_or_else(|| SyncError::Other("The sharing operation carries no target".to_string()))
-}
-
-/// The group a sharing operation names.
-fn group_id(target: &SharingParams) -> SyncResult<String> {
-    target.group_id.clone().ok_or_else(|| SyncError::Other("The sharing operation names no group".to_string()))
-}
-
-/// The invitation a sharing operation names.
-fn invitation_id(target: &SharingParams) -> SyncResult<String> {
-    target.invitation_id.clone().ok_or_else(|| SyncError::Other("The sharing operation names no invitation".to_string()))
+/// A failure that carries only an API error code.
+fn refused(code: String) -> FailureFields {
+    FailureFields { api_error_code: Some(code), ..Default::default() }
 }
 
 /// `GET v2/groups`: the caller's groups, open invitations and own user id.
@@ -384,11 +481,6 @@ struct Subject<'a> {
     user_id: &'a str,
     username: &'a str,
     signing_public_key: &'a str,
-}
-
-/// The username the app showed for the other party of an operation.
-fn shown_username(target: &SharingParams) -> SyncResult<&str> {
-    target.username.as_deref().filter(|username| !username.is_empty()).ok_or_else(|| SyncError::Other("The operation carries no username of the other account".to_string()))
 }
 
 /// Refuse to go on when the server names an account differently than the app showed it to the user.
@@ -462,10 +554,9 @@ impl OwnIdentity {
 /// The key version a new shared manifest starts at.
 const NEW_MANIFEST_KEY_VERSION: i64 = 0;
 
-async fn create_shared_manifest(ctx: &mut Ctx) -> Outcome {
+async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput) -> Outcome<ManifestOutput> {
     let key = ctx.encryption_key()?;
-    let target = params(ctx)?;
-    let name = target.name.as_deref().map(str::trim).filter(|name| !name.is_empty()).ok_or_else(|| SyncError::Other("A shared manifest needs a name".to_string()))?.to_string();
+    let name = Some(input.name.trim()).filter(|name| !name.is_empty()).ok_or_else(|| SyncError::Other("A shared manifest needs a name".to_string()))?.to_string();
     check_name_length(&name)?;
 
     let overview = fetch_overview(ctx).await?;
@@ -522,15 +613,14 @@ async fn create_shared_manifest(ctx: &mut Ctx) -> Outcome {
     ctx.persist_local_vault(true).await?;
 
     ctx.log(format!("[Sharing] Created shared manifest {} with group {}.", manifest_id, response.group_id)).await;
-    Ok(Ok(Done::manifest(manifest_id)))
+    Ok(Ok(ManifestOutput { manifest_id }))
 }
 
 /// Rename a shared manifest.
-async fn update_shared_manifest(ctx: &mut Ctx) -> Outcome {
+async fn update_shared_manifest(ctx: &mut Ctx, input: UpdateSharedManifestInput) -> Outcome<ManifestOutput> {
     let key = ctx.encryption_key()?;
-    let target = params(ctx)?;
-    let manifest_id = target.manifest_id.clone().ok_or_else(|| SyncError::Other("The update names no shared manifest".to_string()))?;
-    let name = target.name.as_deref().map(str::trim).filter(|name| !name.is_empty()).ok_or_else(|| SyncError::Other("The update changes nothing".to_string()))?.to_string();
+    let manifest_id = input.manifest_id;
+    let name = input.name.as_deref().map(str::trim).filter(|name| !name.is_empty()).ok_or_else(|| SyncError::Other("The update changes nothing".to_string()))?.to_string();
     check_name_length(&name)?;
 
     let record = held_record(ctx, &manifest_id).await?.ok_or_else(|| SyncError::Other("This account holds no key for the shared manifest".to_string()))?;
@@ -538,7 +628,7 @@ async fn update_shared_manifest(ctx: &mut Ctx) -> Outcome {
 
     // The server decides who may change a shared manifest; it only ever sees the name encrypted.
     let encrypted_name = pull::encrypt_manifest_name(&name, &record.manifest_id, manifest_vek.expose_secret())?;
-    http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}", group_id(&target)?, record.manifest_id), &UpdateSharedManifestRequest { encrypted_name: Some(&encrypted_name) }).await?;
+    http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}", input.group_id, record.manifest_id), &UpdateSharedManifestRequest { encrypted_name: Some(&encrypted_name) }).await?;
 
     let mut records = keys::shared_manifest_records(ctx).await?;
     if let Some(held) = records.get_mut(&record.manifest_id) {
@@ -553,22 +643,20 @@ async fn update_shared_manifest(ctx: &mut Ctx) -> Outcome {
     }
 
     ctx.log(format!("[Sharing] Updated shared manifest {}.", record.manifest_id)).await;
-    Ok(Ok(Done::manifest(record.manifest_id)))
+    Ok(Ok(ManifestOutput { manifest_id: record.manifest_id }))
 }
 
-async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
+async fn invite_to_shared_manifest(ctx: &mut Ctx, input: InviteToSharedManifestInput) -> Outcome<InviteToSharedManifestOutput> {
     ctx.encryption_key()?;
-    let target = params(ctx)?;
-    let manifest_id = target.manifest_id.clone().ok_or_else(|| SyncError::Other("The invitation names no shared manifest".to_string()))?;
 
     let overview = fetch_overview(ctx).await?;
-    let group = administered_group(&overview, &group_id(&target)?)?;
-    let manifest = group.manifests.iter().find(|candidate| ids_equal(&candidate.manifest_id, &manifest_id)).ok_or_else(|| SyncError::Other("The shared manifest does not belong to the group".to_string()))?;
+    let group = administered_group(&overview, &input.group_id)?;
+    let manifest = group.manifests.iter().find(|candidate| ids_equal(&candidate.manifest_id, &input.manifest_id)).ok_or_else(|| SyncError::Other("The shared manifest does not belong to the group".to_string()))?;
     let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
-    let username = shown_username(&target)?;
+    let username = input.username.as_str();
 
     // The recipient is an account found by a typed account fingerprint, certified with it now, or a member or verified person certified before.
-    let recipient = match target.account_fingerprint.as_deref().map(str::trim).filter(|code| !code.is_empty()) {
+    let recipient = match input.account_fingerprint.as_deref().map(str::trim).filter(|code| !code.is_empty()) {
         Some(code) => {
             if me.is_own_fingerprint(code) {
                 return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
@@ -589,7 +677,7 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
             }
         }
         None => {
-            let user_id = target.user_id.clone().ok_or_else(|| SyncError::Other("The invitation names no recipient".to_string()))?;
+            let user_id = input.user_id.clone().ok_or_else(|| SyncError::Other("The invitation names no recipient".to_string()))?;
             let member = group.members.iter().chain(overview.verified_people.iter()).find(|candidate| candidate.user_id == user_id).ok_or_else(|| SyncError::Other("The recipient is neither in the group nor verified".to_string()))?;
             check_shown_username(username, &member.username, &member.user_id)?;
             if member.signing_public_key.as_deref().is_some_and(|key| !me.certified(Subject { user_id: &member.user_id, username, signing_public_key: key }, member.key_certification.as_deref())) {
@@ -634,17 +722,16 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx) -> Outcome {
     http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}/access", group.group_id, manifest.manifest_id), &request).await?;
 
     ctx.log(format!("[Sharing] Invited {} to shared manifest {} with its key encrypted for them.", recipient.user_id, manifest.manifest_id)).await;
-    Ok(Ok(Done { manifest_id: Some(manifest.manifest_id.clone()), username: Some(recipient.username), ..Default::default() }))
+    Ok(Ok(InviteToSharedManifestOutput { manifest_id: manifest.manifest_id.clone(), username: recipient.username }))
 }
 
 /// Look up the account behind an account fingerprint and check the fingerprint against the served key, without certifying
 /// or inviting it; with a group, the result says whether the account is in it.
-async fn lookup_account_fingerprint(ctx: &mut Ctx) -> Outcome {
-    let target = params(ctx)?;
-    let code = target.account_fingerprint.as_deref().map(str::trim).filter(|code| !code.is_empty()).ok_or_else(|| SyncError::Other("The lookup carries no account fingerprint".to_string()))?;
+async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerprintInput) -> Outcome<LookupAccountFingerprintOutput> {
+    let code = Some(input.account_fingerprint.trim()).filter(|code| !code.is_empty()).ok_or_else(|| SyncError::Other("The lookup carries no account fingerprint".to_string()))?;
 
     let overview = fetch_overview(ctx).await?;
-    let group = target.group_id.as_deref().map(|group_id| administered_group(&overview, group_id)).transpose()?;
+    let group = input.group_id.as_deref().map(|group_id| administered_group(&overview, group_id)).transpose()?;
     if OwnIdentity::open(ctx, &overview.user_id).await?.is_some_and(|me| me.is_own_fingerprint(code)) {
         return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
     }
@@ -654,12 +741,12 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx) -> Outcome {
     }
 
     let already_member = group.is_some_and(|group| group.members.iter().any(|member| member.user_id == account.user_id));
-    Ok(Ok(Done { username: Some(account.username), already_member, ..Default::default() }))
+    Ok(Ok(LookupAccountFingerprintOutput { username: account.username, already_member }))
 }
 
 /// The sharing overview as the apps show it: the server's answer with every key certification this account did not
 /// sign removed. Nothing counts as verified while the signing key is not on this device.
-async fn sharing_overview(ctx: &mut Ctx) -> Outcome {
+async fn sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<SharingOverviewOutput> {
     let mut overview: Value = http::get(&ctx.host, "groups", false).await?;
     let own_user_id = overview["userId"].as_str().unwrap_or_default().to_string();
     let signing_public_key = match keys::signing_private_key(ctx).await? {
@@ -667,7 +754,7 @@ async fn sharing_overview(ctx: &mut Ctx) -> Outcome {
         None => None,
     };
     prune_unverified_certifications(&mut overview, &own_user_id, signing_public_key.as_deref());
-    Ok(Ok(Done { overview: Some(overview), ..Default::default() }))
+    Ok(Ok(SharingOverviewOutput { overview }))
 }
 
 /// Clear every key certification in a served sharing overview that is not `own_user_id`'s signature, under
@@ -703,12 +790,9 @@ pub(super) fn prune_unverified_certifications(overview: &mut Value, own_user_id:
 }
 
 /// Move an email alias to another manifest, signed with this account's own key so a stolen session token alone cannot redirect mail.
-async fn transfer_email_claim(ctx: &mut Ctx) -> Outcome {
-    let target = params(ctx)?;
-    let address = target.address.as_deref().map(|address| address.trim().to_lowercase()).filter(|address| !address.is_empty()).ok_or_else(|| SyncError::Other("The alias transfer names no address".to_string()))?;
-    let source_manifest_id = target.source_manifest_id.clone().ok_or_else(|| SyncError::Other("The alias transfer names no source manifest".to_string()))?;
-    let target_manifest_id = target.manifest_id.clone().ok_or_else(|| SyncError::Other("The alias transfer names no target manifest".to_string()))?;
-    let claim_version = target.claim_version.ok_or_else(|| SyncError::Other("The alias transfer carries no claim version".to_string()))?;
+async fn transfer_email_claim(ctx: &mut Ctx, input: TransferEmailClaimInput) -> Outcome<ManifestOutput> {
+    let address = Some(input.address.trim().to_lowercase()).filter(|address| !address.is_empty()).ok_or_else(|| SyncError::Other("The alias transfer names no address".to_string()))?;
+    let TransferEmailClaimInput { source_manifest_id, target_manifest_id, claim_version, .. } = input;
     let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
 
     let message = crypto::signing::email_claim_transfer_message(&address, &source_manifest_id, &target_manifest_id, claim_version);
@@ -716,16 +800,13 @@ async fn transfer_email_claim(ctx: &mut Ctx) -> Outcome {
     let request = EmailClaimTransferRequest { address: &address, source_manifest_id: &source_manifest_id, target_manifest_id: &target_manifest_id, claim_version, signature: &signature };
     http::post_no_content(&ctx.host, "vault/email-claims/transfer", &request).await?;
     ctx.log(format!("[Sharing] Moved an email alias from manifest {} to manifest {}.", source_manifest_id, target_manifest_id)).await;
-    Ok(Ok(Done { manifest_id: Some(target_manifest_id), ..Default::default() }))
+    Ok(Ok(ManifestOutput { manifest_id: target_manifest_id }))
 }
 
 /// Hand the Account Key, encrypted for the requesting client, to a Login with Mobile request, signed with this account's
 /// own key so a stolen session token alone cannot approve a request.
-async fn approve_mobile_login(ctx: &mut Ctx) -> Outcome {
-    let target = params(ctx)?;
-    let request_id = target.request_id.as_deref().ok_or_else(|| SyncError::Other("The approval names no request".to_string()))?;
-    let encrypted_account_key = target.encrypted_account_key.as_deref().ok_or_else(|| SyncError::Other("The approval carries no Account Key".to_string()))?;
-    let algorithm = target.algorithm.as_deref().ok_or_else(|| SyncError::Other("The approval names no algorithm".to_string()))?;
+async fn approve_mobile_login(ctx: &mut Ctx, input: ApproveMobileLoginInput) -> Outcome<NoOutput> {
+    let (request_id, encrypted_account_key, algorithm) = (input.request_id.as_str(), input.encrypted_account_key.as_str(), input.algorithm.as_str());
     let signature = match keys::signing_private_key(ctx).await? {
         Some(signing_key) => Some(crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?),
         // LEGACY: an account without a signing key yet sends the approval unsigned. TODO: remove once every account has upgraded.
@@ -733,18 +814,16 @@ async fn approve_mobile_login(ctx: &mut Ctx) -> Outcome {
     };
     http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature }).await?;
     ctx.log("[Sharing] Approved a Login with Mobile request.").await;
-    Ok(Ok(Done::default()))
+    Ok(Ok(NoOutput {}))
 }
 
 /// Accept an invitation to a shared manifest: check that the certified inviter signed it and that the key inside opens for
 /// this account, then sign the grant as this account's own.
-async fn accept_shared_manifest_invitation(ctx: &mut Ctx) -> Outcome {
+async fn accept_shared_manifest_invitation(ctx: &mut Ctx, input: AcceptSharedManifestInvitationInput) -> Outcome<ManifestOutput> {
     ctx.encryption_key()?;
-    let target = params(ctx)?;
-    let invitation_id = invitation_id(&target)?;
 
     let overview = fetch_overview(ctx).await?;
-    let invitation = overview.received_invitations.iter().find(|candidate| ids_equal(&candidate.id, &invitation_id)).ok_or_else(|| SyncError::Other("The invitation is not open to this account".to_string()))?;
+    let invitation = overview.received_invitations.iter().find(|candidate| ids_equal(&candidate.id, &input.invitation_id)).ok_or_else(|| SyncError::Other("The invitation is not open to this account".to_string()))?;
     let (Some(encrypted_vek), Some(recipient_public_key), Some(grant_signature), Some(signer_public_key)) = (invitation.encrypted_vek.as_deref(), invitation.recipient_account_public_key.as_deref(), invitation.grant_signature.as_deref(), invitation.signer_public_key.as_deref()) else {
         return Err(SyncError::Other("The invitation carries no complete grant".to_string()));
     };
@@ -754,9 +833,9 @@ async fn accept_shared_manifest_invitation(ctx: &mut Ctx) -> Outcome {
     let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
     let Some(own_public_key) = keys::own_account_public_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
 
-    let inviter = Subject { user_id: &invitation.inviter_user_id, username: shown_username(&target)?, signing_public_key: signer_public_key };
+    let inviter = Subject { user_id: &invitation.inviter_user_id, username: &input.username, signing_public_key: signer_public_key };
     check_shown_username(inviter.username, &invitation.inviter_username, inviter.user_id)?;
-    if let Err(refusal) = me.ensure_certified(ctx, inviter, invitation.inviter_certification.as_deref(), target.account_fingerprint.as_deref(), INVITER_NOT_VERIFIED).await? {
+    if let Err(refusal) = me.ensure_certified(ctx, inviter, invitation.inviter_certification.as_deref(), input.account_fingerprint.as_deref(), INVITER_NOT_VERIFIED).await? {
         return Ok(Err(refusal));
     }
 
@@ -780,7 +859,7 @@ async fn accept_shared_manifest_invitation(ctx: &mut Ctx) -> Outcome {
     let own_grant_signature = me.sign(&crypto::signing::grant_message(&invitation.manifest_id, invitation.key_version, &me.user_id, recipient_public_key, &invitation.algorithm, encrypted_vek))?;
     http::post_no_content(&ctx.host, &format!("groups/invitations/{}/accept", invitation.id), &AcceptInvitationRequest { grant_signature: Some(&own_grant_signature) }).await?;
     ctx.log(format!("[Sharing] Accepted the invitation to shared manifest {} and signed its grant.", invitation.manifest_id)).await;
-    Ok(Ok(Done::manifest(invitation.manifest_id.clone())))
+    Ok(Ok(ManifestOutput { manifest_id: invitation.manifest_id.clone() }))
 }
 
 /// The key record this account holds on a shared manifest.

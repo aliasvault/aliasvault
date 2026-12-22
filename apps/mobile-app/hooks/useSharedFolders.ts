@@ -5,7 +5,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 
 import emitter from '@/utils/EventEmitter';
-import { loadSharingOverview } from '@/utils/SharingErrors';
+import { loadSharingOverview } from '@/utils/SharingOperations';
 
 import { useCapabilities } from '@/context/CapabilityContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';

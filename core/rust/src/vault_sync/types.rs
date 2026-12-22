@@ -63,47 +63,6 @@ pub struct KeyRotationParams {
     pub new_encryption_settings: String,
 }
 
-/// What a sharing operation acts on.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingParams {
-    #[serde(default)]
-    pub group_id: Option<String>,
-    #[serde(default)]
-    pub manifest_id: Option<String>,
-    #[serde(default)]
-    pub user_id: Option<String>,
-    /// The other party's username as the app showed it, for the operations that rely on a key certification.
-    #[serde(default)]
-    pub username: Option<String>,
-    /// The name of the shared manifest (the shared folder) to create or rename.
-    #[serde(default)]
-    pub name: Option<String>,
-    #[serde(default)]
-    pub invitation_id: Option<String>,
-    /// The other party's account fingerprint as the user typed it, for the operations that certify a key.
-    #[serde(default)]
-    pub account_fingerprint: Option<String>,
-    /// The email alias an alias transfer moves.
-    #[serde(default)]
-    pub address: Option<String>,
-    /// The manifest that owns the alias before an alias transfer.
-    #[serde(default)]
-    pub source_manifest_id: Option<String>,
-    /// The claim version the server reported for the alias, which an alias transfer signs.
-    #[serde(default)]
-    pub claim_version: Option<i64>,
-    /// The Login with Mobile request a mobile login approval answers.
-    #[serde(default)]
-    pub request_id: Option<String>,
-    /// The Account Key encrypted for the requesting client, for a mobile login approval.
-    #[serde(default)]
-    pub encrypted_account_key: Option<String>,
-    /// The algorithm of `encrypted_account_key`.
-    #[serde(default)]
-    pub algorithm: Option<String>,
-}
-
 /// What the host starts a session with.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -130,9 +89,9 @@ pub struct SyncRequest {
     pub force_pull: bool,
     #[serde(default)]
     pub min_server_version: Option<String>,
-    /// The target of a sharing operation; absent for every other operation.
+    /// The input of a sharing operation, which the operation reads as its own input type; absent for every other operation.
     #[serde(default)]
-    pub sharing: Option<SharingParams>,
+    pub sharing: Option<serde_json::Value>,
     /// What a key rotation works with; absent for every other operation.
     #[serde(default)]
     pub key_rotation: Option<KeyRotationParams>,
@@ -253,30 +212,6 @@ pub struct ResolveVaultKeyResult {
     pub has_vault_key: bool,
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub encryption_key: Option<SecretString>,
-    #[serde(flatten)]
-    pub failure: FailureFields,
-}
-
-/// Outcome of a sharing operation.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingOperationResult {
-    pub success: bool,
-    /// The manifest the operation created or invited to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub manifest_id: Option<String>,
-    /// The account an account fingerprint belonged to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub username: Option<String>,
-    /// The account was already a member, so only its key was certified.
-    pub already_member: bool,
-    /// The sharing overview (`GET v2/groups`) with only the key certifications this account signed.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub overview: Option<serde_json::Value>,
-    /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
-    pub vault_upgrade_required: bool,
-    /// A refusal carries only `failure.api_error_code`; the engine reports `INVITE_RECIPIENT_NOT_READY` itself when the
-    /// recipient has no key yet.
     #[serde(flatten)]
     pub failure: FailureFields,
 }

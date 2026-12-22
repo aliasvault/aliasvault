@@ -24,6 +24,8 @@ import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
+import type { VaultSyncSharingInputs } from '@aliasvault/client/sync/VaultSyncEngine';
+
 /**
  * A mobile login request whose public key was checked against the scanned QR code.
  */
@@ -189,7 +191,7 @@ export default function MobileUnlockConfirmScreen() : React.ReactNode {
 
       // Encrypt with the public key that was verified against the QR code.
       const encryptedAccountKey = await NativeVaultManager.encryptAccountKeyForMobileLogin(request.details.clientPublicKey);
-      const approval = { requestId: scan.requestId, encryptedAccountKey, algorithm: request.details.algorithm };
+      const approval: VaultSyncSharingInputs['approveMobileLogin'] = { requestId: scan.requestId, encryptedAccountKey, algorithm: request.details.algorithm };
       const result = await NativeVaultManager.runSharingOperation('approveMobileLogin', JSON.stringify(approval));
       if (!result.success) {
         console.error('Mobile login approval failed:', result.apiErrorCode ?? result.error);

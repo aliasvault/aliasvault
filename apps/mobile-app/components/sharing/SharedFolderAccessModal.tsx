@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
-import { runSharingOperation, sharingFailureMessage, SharingOperationError, loadSharingOverview } from '@/utils/SharingErrors';
+import { sharingFailureMessage, SharingOperationError } from '@/utils/SharingErrors';
+import { loadSharingOverview, runSharingOperation } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';

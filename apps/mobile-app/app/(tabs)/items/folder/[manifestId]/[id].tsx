@@ -21,7 +21,8 @@ import emitter from '@/utils/EventEmitter';
 import { folderRoute } from '@/utils/FolderRoute';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { itemRoute } from '@/utils/ItemRoute';
-import { runSharingOperation, sharingFailureMessage } from '@/utils/SharingErrors';
+import { sharingFailureMessage } from '@/utils/SharingErrors';
+import { runSharingOperation } from '@/utils/SharingOperations';
 
 import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
 import { useLayoutChangeCache } from '@/hooks/layout/useLayoutChangeCache';
