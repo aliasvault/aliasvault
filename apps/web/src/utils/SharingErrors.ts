@@ -2,7 +2,7 @@ import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { AppErrorCode, formatErrorWithCode } from '@aliasvault/client/api/errors/AppErrorCodes';
 import { sharingText, sharingErrorMessage } from '@aliasvault/client/sharing/SharingView';
 
-import type { SharingOperationResult } from '@aliasvault/client/sync/VaultSync';
+import type { SharingResultBase } from '@aliasvault/client/sync/VaultSync';
 import type { TFunction } from 'i18next';
 
 /**
@@ -30,7 +30,7 @@ export function sharingFailureMessage(error: unknown, fallback: string): string 
  * @param fallback - the message for a failure without a more specific reason.
  * @param t - the translation function.
  */
-export function unwrapSharingResult(result: SharingOperationResult, fallback: string, t: TFunction): void {
+export function unwrapSharingResult(result: SharingResultBase, fallback: string, t: TFunction): void {
   if (result.success) {
     return;
   }

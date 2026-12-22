@@ -15,7 +15,7 @@ export type TotpCodePreview = {
 };
 
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
-import type { SharingActionResponse } from '@/entrypoints/background/VaultMessageHandler';
+import type { InviteToSharedManifestResponse, LookupAccountFingerprintResponse, SharedManifestResponse } from '@/entrypoints/background/VaultMessageHandler';
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
@@ -114,14 +114,14 @@ export interface IExtensionMessageProtocol {
   CONTENT_GET_LANGUAGE(): string;
   CONTENT_GET_SETTINGS(): ContentSettings;
   CONTEXT_MENU_TOGGLE(data: any): BoolResponse;
-  EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharingActionResponse;
-  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharingActionResponse;
-  GROUP_CREATE_VAULT(data: { name: string }): SharingActionResponse;
+  EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharedManifestResponse;
+  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharedManifestResponse;
+  GROUP_CREATE_VAULT(data: { name: string }): SharedManifestResponse;
   GROUP_GET_OVERVIEW(): GroupOverviewResponse | null;
-  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string; username: string }): SharingActionResponse;
-  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): SharingActionResponse;
-  GROUP_LOOKUP_ACCOUNT_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): SharingActionResponse;
-  GROUP_UPDATE_VAULT(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharingActionResponse;
+  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string; username: string }): InviteToSharedManifestResponse;
+  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): InviteToSharedManifestResponse;
+  GROUP_LOOKUP_ACCOUNT_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResponse;
+  GROUP_UPDATE_VAULT(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResponse;
   LOGIN_CAPTURE_DISMISS(data: { never: boolean }): void;
   LOGIN_CAPTURE_GET_PROMPT(): PendingLoginPromptResponse;
   LOGIN_CAPTURE_HIDE_PROMPT(): void;

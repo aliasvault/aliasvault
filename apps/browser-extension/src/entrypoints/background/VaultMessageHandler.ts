@@ -14,8 +14,8 @@ import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type SharedManifestDetails, type SharingOperationResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type SharedManifestDetails, type SharingResultBase, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
+import { type EmailClaimTransfer, type InviteToSharedManifestOutput, type IVaultSyncEngineHost, type LookupAccountFingerprintOutput, type SharedManifestOutput, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -960,18 +960,27 @@ export async function handleRecordItemUsage(
 }
 
 /**
- * What a sharing action reports back to the page that asked for it.
+ * Whether a sharing action succeeded and, if not, why, as the page that asked for it shows it.
  */
-export type SharingActionResponse = { success: boolean; error?: string; apiErrorCode?: string; manifestId?: string; username?: string; alreadyMember?: boolean };
+export type SharingActionResponse = { success: boolean; error?: string; apiErrorCode?: string };
+
+/** Reply to creating, renaming or joining a shared folder, or moving an alias to one. */
+export type SharedManifestResponse = SharingActionResponse & Partial<SharedManifestOutput>;
+
+/** Reply to inviting somebody to a shared folder. */
+export type InviteToSharedManifestResponse = SharingActionResponse & Partial<InviteToSharedManifestOutput>;
+
+/** Reply to looking up an account fingerprint. */
+export type LookupAccountFingerprintResponse = SharingActionResponse & Partial<LookupAccountFingerprintOutput>;
 
 /**
  * Put the outcome of a sharing engine operation into the words the shared folders page shows.
  * @param result - what the sync engine reported.
  * @param failureMessage - the message for a failure without a more specific reason.
  */
-async function sharingActionResponse(result: SharingOperationResult, failureMessage: string): Promise<SharingActionResponse> {
+async function sharingActionResponse(result: SharingResultBase, failureMessage: string): Promise<SharingActionResponse> {
   if (result.success) {
-    return { success: true, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember };
+    return { success: true };
   }
 
   if (result.apiErrorCode) {
@@ -1001,13 +1010,13 @@ async function sharingActionResponse(result: SharingOperationResult, failureMess
  *
  * @param message - the folder name.
  */
-export async function handleGroupCreateVault(message: { name: string }): Promise<SharingActionResponse> {
+export async function handleGroupCreateVault(message: { name: string }): Promise<SharedManifestResponse> {
   const result = await vaultSync.createSharedManifest(message.name);
   if (result.success) {
     await handleFullVaultSync().catch(error => logFailure('Background sync after creating a shared manifest failed', error));
   }
 
-  return sharingActionResponse(result, sharingText.errors.createVaultFailed);
+  return { ...(await sharingActionResponse(result, sharingText.errors.createVaultFailed)), manifestId: result.manifestId };
 }
 
 /**
@@ -1015,8 +1024,9 @@ export async function handleGroupCreateVault(message: { name: string }): Promise
  *
  * @param message - the group, the manifest, and the details to change.
  */
-export async function handleGroupUpdateVault(message: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.updateSharedManifest(message.groupId, message.manifestId, message.details), await t('common.errors.unknownErrorTryAgain'));
+export async function handleGroupUpdateVault(message: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharedManifestResponse> {
+  const result = await vaultSync.updateSharedManifest(message.groupId, message.manifestId, message.details);
+  return { ...(await sharingActionResponse(result, await t('common.errors.unknownErrorTryAgain'))), manifestId: result.manifestId };
 }
 
 /**
@@ -1024,8 +1034,9 @@ export async function handleGroupUpdateVault(message: { groupId: string; manifes
  *
  * @param message - the group, the manifest, and the person being invited with their username as shown.
  */
-export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string; username: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId, message.username), sharingText.errors.inviteFailed);
+export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string; username: string }): Promise<InviteToSharedManifestResponse> {
+  const result = await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId, message.username);
+  return { ...(await sharingActionResponse(result, sharingText.errors.inviteFailed)), manifestId: result.manifestId, username: result.username };
 }
 
 /**
@@ -1033,8 +1044,9 @@ export async function handleGroupInviteMember(message: { groupId: string; manife
  *
  * @param message - the folder's group (none while the folder is still personal) and the account fingerprint.
  */
-export async function handleGroupLookupAccountFingerprint(message: { groupId?: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.lookupAccountFingerprint(message.groupId, message.accountFingerprint), sharingText.errors.inviteFailed);
+export async function handleGroupLookupAccountFingerprint(message: { groupId?: string; accountFingerprint: string }): Promise<LookupAccountFingerprintResponse> {
+  const result = await vaultSync.lookupAccountFingerprint(message.groupId, message.accountFingerprint);
+  return { ...(await sharingActionResponse(result, sharingText.errors.inviteFailed)), username: result.username, alreadyMember: result.alreadyMember };
 }
 
 /**
@@ -1054,8 +1066,9 @@ export async function handleGroupGetOverview(): Promise<GroupOverviewResponse | 
  *
  * @param message - the group, the manifest, the account fingerprint and the username the lookup showed for it.
  */
-export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint, message.username), sharingText.errors.inviteFailed);
+export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): Promise<InviteToSharedManifestResponse> {
+  const result = await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint, message.username);
+  return { ...(await sharingActionResponse(result, sharingText.errors.inviteFailed)), manifestId: result.manifestId, username: result.username };
 }
 
 /**
@@ -1064,13 +1077,13 @@ export async function handleGroupInviteMemberByFingerprint(message: { groupId: s
  *
  * @param message - the invitation, the inviter's username as shown and their account fingerprint, when they are not verified yet.
  */
-export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): Promise<SharingActionResponse> {
+export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): Promise<SharedManifestResponse> {
   const result = await vaultSync.acceptSharedManifestInvitation(message.invitationId, message.inviterUsername, message.accountFingerprint);
   if (result.success) {
     await handleFullVaultSync();
   }
 
-  return sharingActionResponse(result, sharingText.errors.invitationGone);
+  return { ...(await sharingActionResponse(result, sharingText.errors.invitationGone)), manifestId: result.manifestId };
 }
 
 /**
@@ -1078,7 +1091,8 @@ export async function handleGroupAcceptManifestInvitation(message: { invitationI
  *
  * @param message - the alias, its current and new manifest, and the claim version the mailbox reported.
  */
-export async function handleEmailClaimTransfer(message: EmailClaimTransfer): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.transferEmailClaim(message), await t('common.errors.unknownErrorTryAgain'));
+export async function handleEmailClaimTransfer(message: EmailClaimTransfer): Promise<SharedManifestResponse> {
+  const result = await vaultSync.transferEmailClaim(message);
+  return { ...(await sharingActionResponse(result, await t('common.errors.unknownErrorTryAgain'))), manifestId: result.manifestId };
 }
 

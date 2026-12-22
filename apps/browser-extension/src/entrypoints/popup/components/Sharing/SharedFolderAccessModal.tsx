@@ -121,7 +121,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
     }
 
     // The background syncs the new shared folder to the server before it answers.
-    const result = unwrapSharingResult(await sendMessage('GROUP_CREATE_VAULT', { name: folder.Name }));
+    const result = await sendMessage('GROUP_CREATE_VAULT', { name: folder.Name });
+    unwrapSharingResult(result);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
     // The contents move into the reopened vault, which then holds the new shared folder.
@@ -166,7 +167,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
    */
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
-      const result = unwrapSharingResult(await sendMessage('GROUP_LOOKUP_ACCOUNT_FINGERPRINT', { groupId: current?.group.groupId, accountFingerprint: code }));
+      const result = await sendMessage('GROUP_LOOKUP_ACCOUNT_FINGERPRINT', { groupId: current?.group.groupId, accountFingerprint: code });
+      unwrapSharingResult(result);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
       }
@@ -184,7 +186,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = unwrapSharingResult(await sendMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }));
+      const result = await sendMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
+      unwrapSharingResult(result);
       setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));

@@ -28,11 +28,10 @@ export function sharingFailureMessage(error: unknown, fallback: string): string 
 /**
  * Throw the error a failed background sharing answer stands for; the background already put most failures into words.
  * @param result - what the background script answered.
- * @returns The successful answer.
  */
-export function unwrapSharingResult(result: SharingActionResponse): SharingActionResponse {
+export function unwrapSharingResult(result: SharingActionResponse): void {
   if (result.success) {
-    return result;
+    return;
   }
 
   throw result.apiErrorCode ? new SharingApiError(result.apiErrorCode) : new SharingOperationError(result.error ?? '');
