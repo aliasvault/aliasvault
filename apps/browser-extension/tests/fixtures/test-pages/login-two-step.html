@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Two-Step Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      padding-top: 4rem;
+      background-color: #f0f0f0;
+    }
+    .login-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      width: 320px;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Two-step login modelled on Clerk (e.g. OpenRouter): the first step only asks for the email, then replaces
+    the form with a password step whose field is focused programmatically. Submitting the email with Enter
+    moves to the second step without a mouse press on the Continue button.
+  -->
+  <div class="login-card">
+    <h1>Sign in</h1>
+    <form id="login-form">
+      <div id="email-step">
+        <div class="form-group">
+          <label for="identifier-field">Email address</label>
+          <input type="text" id="identifier-field" name="identifier" autocomplete="email" placeholder="Enter your email address">
+        </div>
+        <button type="submit" id="continue-button">Continue</button>
+      </div>
+      <div id="password-step" hidden>
+        <div class="form-group">
+          <label for="password-field">Password</label>
+          <input type="password" id="password-field" name="password" placeholder="Enter your password">
+        </div>
+        <button type="submit">Continue</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const emailStep = document.getElementById('email-step');
+    const passwordStep = document.getElementById('password-step');
+    const passwordInput = document.getElementById('password-field');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+      if (!passwordStep.hidden) {
+        return;
+      }
+      emailStep.hidden = true;
+      passwordStep.hidden = false;
+      passwordInput.focus();
+    });
+  </script>
+</body>
+</html>
