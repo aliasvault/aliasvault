@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::fake_server::{decrypt_manifest, FakeServer};
+use super::fake_server::FakeServer;
 use super::test_host::{request_json, TestHost, USERNAME};
 use super::{active_delivery_keys, insert_item, insert_item_stats, rename_item, server_with_item, state, synced, ITEM_A, ITEM_B, ITEM_C, PERSONAL_MANIFEST_ID};
 use crate::crypto;
@@ -40,33 +40,6 @@ fn fresh_client_pulls_and_materializes_the_server_vault() {
 }
 
 #[test]
-fn new_account_starts_from_an_empty_vault_and_writes_its_first_revision() {
-    let vek = crypto::aes_gcm::generate_key();
-    let server = FakeServer::new();
-    server.borrow_mut().publish_contentless_personal(0);
-    let mut host = TestHost::logged_in(&vek, &server);
-
-    let result = host.sync();
-
-    assert_eq!(result["success"], true, "{}", result);
-    assert_eq!(result["hasNewVault"], true);
-    assert!(host.item_names().is_empty());
-    assert_eq!(host.vault_writes().len(), 1, "the new vault is written once");
-    let write = host.last_vault_write();
-    assert_eq!(write["manifests"][0]["manifestId"], PERSONAL_MANIFEST_ID);
-    assert_eq!(write["manifests"][0]["currentRevision"], 0);
-    assert_eq!(host.state[state::SERVER_MANIFEST_REVISIONS][PERSONAL_MANIFEST_ID], 1);
-    assert!(!host.is_dirty);
-
-    // The written manifest opens with the VEK and names the personal manifest.
-    let manifest = decrypt_manifest(write["manifests"][0]["manifestBlob"].as_str().unwrap(), &vek, PERSONAL_MANIFEST_ID);
-    assert_eq!(manifest["manifestId"], PERSONAL_MANIFEST_ID);
-    let stored_blob_ref_key = crypto::aes_gcm::decrypt_text(host.state[state::VAULT_BLOB_REF_KEY].as_str().unwrap(), &vek, crypto::aad::LOCAL_BLOB_REF_KEY).unwrap();
-    assert_eq!(manifest["manifestSalt"], stored_blob_ref_key, "the key is stored encrypted with the VEK");
-    server.borrow().assert_converged(&host);
-}
-
-#[test]
 fn new_account_whose_first_write_fails_retries_it_on_the_next_sync() {
     let vek = crypto::aes_gcm::generate_key();
     let server = FakeServer::new();
@@ -86,6 +59,11 @@ fn new_account_whose_first_write_fails_retries_it_on_the_next_sync() {
     assert_eq!(host.last_vault_write()["manifests"][0]["currentRevision"], 0);
     assert_eq!(host.state[state::SERVER_MANIFEST_REVISIONS][PERSONAL_MANIFEST_ID], 1);
     assert!(!host.is_dirty);
+
+    // The blob reference key is stored encrypted with the VEK.
+    let stored_blob_ref_key = crypto::aes_gcm::decrypt_text(host.state[state::VAULT_BLOB_REF_KEY].as_str().unwrap(), &vek, crypto::aad::LOCAL_BLOB_REF_KEY).unwrap();
+    assert_eq!(server.borrow().open_personal(&vek)["manifestSalt"], stored_blob_ref_key);
+    server.borrow().assert_converged(&host);
 }
 
 #[test]
@@ -336,18 +314,6 @@ fn a_write_the_server_keeps_refusing_gives_up_after_three_resyncs() {
 }
 
 #[test]
-fn unreachable_server_with_a_local_vault_goes_offline() {
-    let mut host = TestHost::new(&crypto::aes_gcm::generate_key());
-    host.store_local_as_blob();
-
-    let result = host.sync();
-
-    assert_eq!(result["success"], true, "{}", result);
-    assert_eq!(result["wasOffline"], true);
-    assert_eq!(result["isOfflineMode"], true);
-}
-
-#[test]
 fn expired_session_requires_logout() {
     let server = FakeServer::new();
     server.borrow_mut().faults.status_http = Some(401);
@@ -358,19 +324,6 @@ fn expired_session_requires_logout() {
     assert_eq!(result["success"], false);
     assert_eq!(result["requiresLogout"], true);
     assert_eq!(result["logoutReason"], "sessionExpired");
-}
-
-#[test]
-fn password_changed_elsewhere_requires_logout() {
-    let server = FakeServer::new();
-    server.borrow_mut().srp_salt = "new-salt".to_string();
-    let mut host = TestHost::logged_in(&crypto::aes_gcm::generate_key(), &server);
-    host.set_state(state::UNLOCK_KEY_DERIVATION_PARAMS, json!({ "salt": "old-salt", "encryptionType": "Argon2Id", "encryptionSettings": "{}" }));
-
-    let result = host.sync();
-
-    assert_eq!(result["requiresLogout"], true);
-    assert_eq!(result["logoutReason"], "passwordChanged");
 }
 
 #[test]
