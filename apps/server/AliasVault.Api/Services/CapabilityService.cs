@@ -31,7 +31,7 @@ public class CapabilityService(IAliasServerDbContextFactory dbContextFactory, IM
     /// Resolves the capabilities to hand the caller. Ones that resolve to off are left out.
     /// </summary>
     /// <param name="userId">The calling account.</param>
-    /// <param name="clientHeader">The raw client header the call arrived with, used by client-scoped rules.</param>
+    /// <param name="clientHeader">The raw client header the call arrived with, used by client-scoped rules and minimum client versions.</param>
     /// <returns>The capability keys that resolved to something other than off, with their values.</returns>
     public async Task<Dictionary<string, string>> GetCapabilitiesAsync(string userId, string? clientHeader)
     {
@@ -52,7 +52,7 @@ public class CapabilityService(IAliasServerDbContextFactory dbContextFactory, IM
     /// </summary>
     /// <param name="userId">The calling account.</param>
     /// <param name="capabilityKey">The capability key, from <see cref="CapabilityKeys"/>.</param>
-    /// <param name="clientHeader">The raw client header the call arrived with, used by client-scoped rules.</param>
+    /// <param name="clientHeader">The raw client header the call arrived with, used by client-scoped rules and minimum client versions.</param>
     /// <returns>True when the capability is on for this caller.</returns>
     public async Task<bool> IsEnabledAsync(string userId, string capabilityKey, string? clientHeader)
     {
@@ -75,7 +75,8 @@ public class CapabilityService(IAliasServerDbContextFactory dbContextFactory, IM
     private async Task<CapabilitySubject> BuildSubjectAsync(string userId, string? clientHeader, List<CapabilityRule> rules)
     {
         var groupIds = rules.Exists(r => r.GroupId is not null) ? await GetGroupIdsAsync(userId) : [];
-        return new CapabilitySubject(userId, groupIds, AccountTier.Free, ClientHeaderInfo.Parse(clientHeader).ClientName);
+        var client = ClientHeaderInfo.Parse(clientHeader);
+        return new CapabilitySubject(userId, groupIds, AccountTier.Free, client.ClientName, client.ClientVersion);
     }
 
     /// <summary>

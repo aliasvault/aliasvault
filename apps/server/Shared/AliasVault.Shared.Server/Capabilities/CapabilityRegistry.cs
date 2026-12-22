@@ -21,8 +21,9 @@ public static class CapabilityRegistry
         new(
             CapabilityKeys.VaultSharing,
             CapabilityRuleKind.Entitlement,
-            CapabilityValue.Off,
-            "Shared vaults: creating a shared vault, giving other people access to it and accepting such access. Currently in beta."),
+            CapabilityValue.On,
+            "Shared vaults: creating a shared vault, giving other people access to it and accepting such access. Currently in beta.",
+            new Version(0, 34, 0)),
         new(
             CapabilityKeys.AccountDeletionFeedback,
             CapabilityRuleKind.Entitlement,
