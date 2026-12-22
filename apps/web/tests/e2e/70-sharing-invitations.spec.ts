@@ -1,0 +1,34 @@
+/**
+ * Category 70: Folder sharing, inviting and accepting (requires API)
+ */
+import { test, expect } from '../fixtures';
+import { acceptInvitation, createFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
+
+test.describe('70. Sharing: invitations', () => {
+  test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const folderName = 'Household';
+    const itemName = 'Shared item';
+    const { owner, member, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const ownerFingerprint = await ownAccountFingerprint(owner);
+
+    await test.step('the owner has a personal folder with an item in it', async () => {
+      await createFolder(owner, folderName);
+      await owner.createItem(itemName);
+    });
+
+    await test.step('the owner invites the member with the member\'s fingerprint, which shares the folder', async () => {
+      await inviteWithFingerprint(owner, folderName, memberFingerprint, memberUser.username);
+      await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
+      await expect(owner.page.getByText(itemName, { exact: true })).toBeVisible();
+      await owner.pause();
+    });
+
+    await test.step('the member accepts with the owner\'s fingerprint and sees the folder with its item', async () => {
+      await acceptInvitation(member, ownerFingerprint);
+      await expect(member.page.getByText(itemName, { exact: true })).toBeVisible();
+      await member.pause();
+    });
+  });
+});

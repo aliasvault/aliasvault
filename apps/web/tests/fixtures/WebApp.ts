@@ -167,6 +167,8 @@ export class WebApp {
    */
   public async openFolder(name: string): Promise<void> {
     await this.openVault();
+    // Coming from a folder page, its title (a button with the folder's name) shows until the vault list is rendered.
+    await expect(this.page.getByRole('heading', { level: 1, name: /^Vault/ })).toBeVisible();
     await this.page.getByRole('button', { name }).first().click();
     await expect(this.page).toHaveURL(/\/items\/folder\//);
   }

@@ -277,3 +277,19 @@ export async function restoreLegacyVault(apiBaseUrl: string, username: string, f
     throw new Error(`Restoring the legacy vault via ${url} failed with status ${response.status}: ${await response.text()}`);
   }
 }
+
+/**
+ * Turn a capability on or off for one account via the DEBUG-only test controller.
+ *
+ * @param apiBaseUrl - The base URL of the API
+ * @param username - The account
+ * @param key - The capability key
+ * @param enabled - Whether the account has the capability
+ */
+export async function setCapability(apiBaseUrl: string, username: string, key: string, enabled: boolean): Promise<void> {
+  const url = `${apiBaseUrl}/v2/test/capabilities/by-username/${encodeURIComponent(username)}`;
+  const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, value: String(enabled) }) });
+  if (!response.ok) {
+    throw new Error(`Setting capability "${key}" to ${enabled} via ${url} failed with status ${response.status}: ${await response.text()}`);
+  }
+}
