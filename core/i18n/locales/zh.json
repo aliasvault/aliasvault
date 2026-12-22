@@ -349,7 +349,7 @@
     "showDetails": "显示详情",
     "showList": "显示列表",
     "showPassword": "显示密码",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "第 {{current}} 步，共 {{total}} 步",
     "success": "成功",
     "suggestions": {
       "title": "建议"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "正在删除账户…",
         "errorProcessingRequest": "处理请求时发生错误。",
         "failedToDelete": "删除账户失败，请重试。",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "我们有哪些可以改进的地方？您的回答有助于我们改进 AliasVault。",
+        "feedbackLabel": "您为什么选择离开？（可选）",
         "finalWarning": "最终警告：输入您的密码以永久删除账户。",
         "initiatingDeletion": "开始删除账户",
         "permanentActionWarning": "警告：此操作不可撤销，您的所有数据都将被永久删除。",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "键入 <bold>{{username}}</bold> 以确认",
         "verifyingWithServer": "与服务器验证中",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "您创建的任何电子邮件别名都无法被任何人再次使用，包括您自己的新账户",
         "warningRecovery": "您的帐户在删除后将无法被恢复",
         "warningVaults": "所有加密密码库（包括您所有的凭据）将被永久删除"
       },
