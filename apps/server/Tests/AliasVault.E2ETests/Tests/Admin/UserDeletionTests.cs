@@ -41,7 +41,7 @@ public class UserDeletionTests : AdminPlaywrightTest
         await DbContext.SaveChangesAsync();
 
         var deleteButton = Page.GetByRole(AriaRole.Button, new() { Name = "Yes, I'm sure" });
-        var refusal = Page.GetByText("shares folders with other people");
+        var refusal = Page.GetByText("cannot be deleted because it owns shared folders");
 
         // While the member is in the folder, the page explains why and offers no deletion.
         await NavigateUsingBlazorRouter($"users/{owner.Id}/delete");

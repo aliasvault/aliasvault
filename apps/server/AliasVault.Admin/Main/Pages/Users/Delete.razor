@@ -1,6 +1,9 @@
 @page "/users/{id}/delete"
+@using AliasVault.Auth
+@using AliasVault.Shared.Models.Enums
 @using Microsoft.EntityFrameworkCore
 @inherits MainBase
+@inject AccountDeletionService AccountDeletionService
 @inject ILogger<Delete> Logger
 
 <LayoutPageTitle>Delete user</LayoutPageTitle>
@@ -19,6 +22,10 @@ else
 {
     <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm 2xl:col-span-2 dark:border-gray-700 sm:p-6 dark:bg-gray-800">
         <AlertMessageError HasTopMargin="false" Message="Note: removing this user is permanent and cannot be undone. All encrypted vault data will also be removed." />
+        @if (Refusal is not null)
+        {
+            <AlertMessageError Message="@RefusalMessage(Refusal.Value)" />
+        }
         <h3 class="mb-4 text-xl font-semibold dark:text-white mt-4">User</h3>
         <div class="mb-4">
             <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Id</label>
@@ -30,7 +37,7 @@ else
         </div>
         <div class="flex space-x-3">
             <Button Color="secondary" OnClick="Cancel">No, cancel</Button>
-            <Button Color="danger" OnClick="DeleteConfirm">Yes, I'm sure</Button>
+            <Button Color="danger" OnClick="DeleteConfirm" IsDisabled="@(Refusal is not null)">Yes, I'm sure</Button>
         </div>
     </div>
 }
@@ -44,6 +51,7 @@ else
 
     private bool IsLoading { get; set; } = true;
     private AliasVaultUser? Obj { get; set; }
+    private ApiErrorCode? Refusal { get; set; }
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
@@ -63,6 +71,7 @@ else
             // Load existing Obj.
             await using var dbContext = await DbContextFactory.CreateDbContextAsync();
             Obj = await dbContext.AliasVaultUsers.FindAsync(Id);
+            Refusal = Obj is null ? null : await AccountDeletionService.CheckUserMayDeleteAsync(dbContext, Obj.Id);
 
             // Hide loading spinner
             IsLoading = false;
@@ -82,20 +91,16 @@ else
 
         GlobalLoadingSpinner.Show();
 
-        // Add log entry.
-        Logger.LogInformation("Deleted user {UserName} ({UserId}).", Obj.UserName, Obj.Id);
-
         await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        Refusal = await AccountDeletionService.DeleteAsync(dbContext, Obj.Id);
+        if (Refusal is not null)
+        {
+            GlobalLoadingSpinner.Hide();
+            StateHasChanged();
+            return;
+        }
 
-        // The 2FA tokens have no foreign key to the user, so they are deleted explicitly.
-        dbContext.UserTokens.RemoveRange(await dbContext.UserTokens.Where(t => t.UserId == Obj.Id).ToListAsync());
-
-        // Delete user and its associated personal group.
-        var personalGroup = await dbContext.Groups.FirstAsync(g => g.Id == Obj.PersonalGroupId);
-        dbContext.Groups.Remove(personalGroup);
-        dbContext.AliasVaultUsers.Remove(Obj);
-        await dbContext.SaveChangesAsync();
-
+        Logger.LogInformation("Deleted user {UserName} ({UserId}).", Obj.UserName, Obj.Id);
         GlobalNotificationService.AddSuccessMessage("User successfully deleted.");
         GlobalLoadingSpinner.Hide();
 
@@ -106,4 +111,15 @@ else
     {
         NavigationService.RedirectTo("users/" + Id);
     }
+
+    /// <summary>
+    /// Explains why the user cannot be deleted.
+    /// </summary>
+    /// <param name="refusal">The error code the deletion is refused with.</param>
+    /// <returns>The message.</returns>
+    private static string RefusalMessage(ApiErrorCode refusal) => refusal switch
+    {
+        ApiErrorCode.ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE => "This account cannot be deleted because it owns shared folders that other people are a member of or have an open invitation to.",
+        _ => $"This user cannot be deleted right now ({refusal}).",
+    };
 }
