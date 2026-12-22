@@ -20,6 +20,11 @@ using Microsoft.EntityFrameworkCore;
 public class VaultManifestInvitation
 {
     /// <summary>
+    /// How long an offer of access stays open before it expires unanswered.
+    /// </summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
+
+    /// <summary>
     /// Gets or sets the primary key.
     /// </summary>
     [Key]

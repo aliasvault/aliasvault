@@ -568,10 +568,11 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     /// Initiates the account deletion process.
     /// </summary>
     /// <param name="model">The login initiate request model.</param>
+    /// <param name="accountDeletionService">AccountDeletionService instance.</param>
     /// <returns>IActionResult.</returns>
     [HttpPost("delete-account/initiate")]
     [Authorize]
-    public async Task<IActionResult> InitiateAccountDeletion([FromBody] LoginInitiateRequest model)
+    public async Task<IActionResult> InitiateAccountDeletion([FromBody] LoginInitiateRequest model, [FromServices] AccountDeletionService accountDeletionService)
     {
         var user = await userManager.GetUserAsync(User);
         if (user == null)
@@ -585,8 +586,14 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(ApiErrorCode.USERNAME_MISMATCH, 400));
         }
 
-        // Retrieve latest vault of user which contains the current salt and verifier.
         await using var context = await dbContextFactory.CreateDbContextAsync();
+        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
+        if (refusal is not null)
+        {
+            return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(refusal.Value, 400));
+        }
+
+        // Retrieve latest vault of user which contains the current salt and verifier.
         var latestVaultEncryptionSettings = await AuthHelper.GetUserLatestVaultEncryptionSettingsAsync(context, user);
 
         var srpIdentity = AuthHelper.GetSrpIdentity(user);
@@ -651,10 +658,11 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     /// Confirms the account deletion process.
     /// </summary>
     /// <param name="model">The login initiate request model.</param>
+    /// <param name="accountDeletionService">AccountDeletionService instance.</param>
     /// <returns>IActionResult.</returns>
     [HttpPost("delete-account/confirm")]
     [Authorize]
-    public async Task<IActionResult> ConfirmAccountDeletion([FromBody] DeleteAccountRequest model)
+    public async Task<IActionResult> ConfirmAccountDeletion([FromBody] DeleteAccountRequest model, [FromServices] AccountDeletionService accountDeletionService)
     {
         var user = await userManager.GetUserAsync(User);
         if (user == null)
@@ -677,17 +685,21 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400));
         }
 
+        // Checked before the deletion is logged; the deletion itself checks again under its lock.
+        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
+        if (refusal is not null)
+        {
+            return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(refusal.Value, 400));
+        }
+
         // Log the successful account deletion.
         await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.AccountDeletion);
 
-        // The 2FA tokens have no foreign key to the user, so they are deleted explicitly.
-        context.UserTokens.RemoveRange(await context.UserTokens.Where(t => t.UserId == user.Id).ToListAsync());
-
-        // Delete the user and their personal group.
-        var personalGroup = await context.Groups.FirstAsync(g => g.Id == user.PersonalGroupId);
-        context.AliasVaultUsers.Remove(user);
-        context.Groups.Remove(personalGroup);
-        await context.SaveChangesAsync();
+        refusal = await accountDeletionService.DeleteAsync(context, user.Id);
+        if (refusal is not null)
+        {
+            return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(refusal.Value, 400));
+        }
 
         return Ok(ApiErrorCodeHelper.CreateErrorResponse(ApiErrorCode.ACCOUNT_SUCCESSFULLY_DELETED, 200));
     }

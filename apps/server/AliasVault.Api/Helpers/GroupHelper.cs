@@ -21,11 +21,6 @@ using Microsoft.EntityFrameworkCore;
 public static class GroupHelper
 {
     /// <summary>
-    /// How long an offer of access stays open before it expires unanswered.
-    /// </summary>
-    public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
-
-    /// <summary>
     /// Get the ids of the open offers of access to a shared manifest addressed to a user that they can still accept
     /// (not expired, and made by somebody who is still an admin of the group and holds the manifest's key).
     /// </summary>

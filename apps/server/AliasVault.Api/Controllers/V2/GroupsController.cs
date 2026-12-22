@@ -1442,7 +1442,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <returns>The cutoff in UTC.</returns>
     private DateTime InvitationCutoff()
     {
-        return timeProvider.GetUtcNow().UtcDateTime - GroupHelper.InvitationLifetime;
+        return timeProvider.GetUtcNow().UtcDateTime - VaultManifestInvitation.Lifetime;
     }
 
     /// <summary>

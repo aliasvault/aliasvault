@@ -957,13 +957,34 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     }
 
     /// <summary>
+    /// Check whether the account may be deleted, so the client can tell the user before asking for their password.
+    /// </summary>
+    /// <param name="accountDeletionService">AccountDeletionService instance.</param>
+    /// <returns>Ok, or the error the deletion would be refused with.</returns>
+    [HttpGet("delete-account/check")]
+    [Authorize]
+    public async Task<IActionResult> CheckAccountDeletion([FromServices] AccountDeletionService accountDeletionService)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
+        return refusal is null ? Ok() : ApiError.Result(refusal.Value, 400);
+    }
+
+    /// <summary>
     /// Initiates the account deletion process.
     /// </summary>
     /// <param name="model">The login initiate request model.</param>
+    /// <param name="accountDeletionService">AccountDeletionService instance.</param>
     /// <returns>IActionResult.</returns>
     [HttpPost("delete-account/initiate")]
     [Authorize]
-    public async Task<IActionResult> InitiateAccountDeletion([FromBody] LoginInitiateRequest model)
+    public async Task<IActionResult> InitiateAccountDeletion([FromBody] LoginInitiateRequest model, [FromServices] AccountDeletionService accountDeletionService)
     {
         var user = await userManager.GetUserAsync(User);
         if (user == null)
@@ -977,8 +998,14 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(ApiErrorCode.USERNAME_MISMATCH, 400);
         }
 
-        // Retrieve latest vault of user which contains the current salt and verifier.
         await using var context = await dbContextFactory.CreateDbContextAsync();
+        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
+        if (refusal is not null)
+        {
+            return ApiError.Result(refusal.Value, 400);
+        }
+
+        // Retrieve latest vault of user which contains the current salt and verifier.
         var latestVaultEncryptionSettings = await AuthHelper.GetUserLatestVaultEncryptionSettingsAsync(context, user);
 
         var srpIdentity = AuthHelper.GetSrpIdentity(user);
@@ -1291,10 +1318,11 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     /// Confirms the account deletion process.
     /// </summary>
     /// <param name="model">The login initiate request model.</param>
+    /// <param name="accountDeletionService">AccountDeletionService instance.</param>
     /// <returns>IActionResult.</returns>
     [HttpPost("delete-account/confirm")]
     [Authorize]
-    public async Task<IActionResult> ConfirmAccountDeletion([FromBody] DeleteAccountRequest model)
+    public async Task<IActionResult> ConfirmAccountDeletion([FromBody] DeleteAccountRequest model, [FromServices] AccountDeletionService accountDeletionService)
     {
         var user = await userManager.GetUserAsync(User);
         if (user == null)
@@ -1317,13 +1345,17 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
         }
 
+        // Checked before the deletion is logged; the deletion itself checks again under its lock.
+        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
+        if (refusal is not null)
+        {
+            return ApiError.Result(refusal.Value, 400);
+        }
+
         // Log the successful account deletion.
         await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.AccountDeletion);
 
-        // The 2FA tokens have no foreign key to the user, so they are deleted explicitly.
-        context.UserTokens.RemoveRange(await context.UserTokens.Where(t => t.UserId == user.Id).ToListAsync());
-
-        // Optional feedback.
+        // Optional feedback, saved with the deletion.
         var feedbackReason = string.IsNullOrWhiteSpace(model.FeedbackReason) ? null : model.FeedbackReason.Trim();
         var feedbackComment = string.IsNullOrWhiteSpace(model.FeedbackComment) ? null : model.FeedbackComment.Trim();
         if ((feedbackReason is not null || feedbackComment is not null) && await capabilityService.IsEnabledAsync(user.Id, CapabilityKeys.AccountDeletionFeedback, ClientHeaderInfo.GetRawValue(Request)))
@@ -1331,13 +1363,8 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             context.UserFeedback.Add(new UserFeedback { Id = Guid.NewGuid(), Type = UserFeedback.AccountDeletionType, Reason = feedbackReason, Comment = feedbackComment, CreatedAt = timeProvider.GetUtcNow().UtcDateTime.Date });
         }
 
-        // Delete the personal group and user.
-        var personalGroup = await context.Groups.FirstAsync(g => g.Id == user.PersonalGroupId);
-        context.Groups.Remove(personalGroup);
-        context.AliasVaultUsers.Remove(user);
-        await context.SaveChangesAsync();
-
-        return Ok();
+        refusal = await accountDeletionService.DeleteAsync(context, user.Id);
+        return refusal is null ? Ok() : ApiError.Result(refusal.Value, 400);
     }
 
     /// <summary>

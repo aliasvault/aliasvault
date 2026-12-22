@@ -379,4 +379,9 @@ public enum ApiErrorCode
     /// Username does not start and end with a letter or digit.
     /// </summary>
     USERNAME_INVALID_START_OR_END,
+
+    /// <summary>
+    /// The account owns a shared manifest that others are in or invited to, so it cannot be deleted until they are removed or the manifest is deleted.
+    /// </summary>
+    ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE,
 }
