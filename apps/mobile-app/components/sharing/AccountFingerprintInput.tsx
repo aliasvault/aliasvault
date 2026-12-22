@@ -78,7 +78,7 @@ export const AccountFingerprintInput: React.FC<IAccountFingerprintInputProps> = 
       ...StyleSheet.absoluteFill,
       color: 'transparent',
       fontSize: 1,
-      opacity: 0.01,
+      opacity: 0.02,
     },
     row: {
       flexDirection: 'row',

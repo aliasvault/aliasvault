@@ -13,8 +13,8 @@ type AccountFingerprintProps = {
 /** How long the copy button shows that the code was copied. */
 const COPIED_MS = 2000;
 
-/** One group of four digits, in its own box like the boxes of the fingerprint input. */
-const GROUP_CLASS = 'inline-block rounded-md px-2 py-0.5 bg-white dark:bg-white/10';
+/** The hyphen between two groups: a real character, so text selected by hand reads like the copied fingerprint. */
+const SEPARATOR_CLASS = 'mx-1 sm:mx-1.5 text-primary-400 dark:text-primary-600';
 
 /**
  * The account's own fingerprint; clicking anywhere on it copies it. The fingerprint is not secret, so it is copied without the clipboard
@@ -51,18 +51,12 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
       type="button"
       onClick={() => void copy()}
       title={t('common.copyToClipboard')}
-      className={`inline-flex max-w-full items-center gap-3 rounded-lg pl-3 pr-2 py-2 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 border border-primary-200 dark:border-primary-800 ${className}`}
+      className={`inline-flex max-w-full items-center gap-2 rounded-lg pl-4 pr-3 py-2.5 bg-primary-50 border border-primary-200 hover:bg-primary-100 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors ${className}`}
     >
-      {/* Real spaces between the groups keep the text copyable by hand; on narrow screens it wraps as three groups over two. */}
-      <span id={id} className="min-w-0 tabular-nums text-xl font-semibold [word-spacing:0.15em] text-center text-gray-900 dark:text-white">
-        {[groups.slice(0, 3), groups.slice(3)].map((half, i) => (
-          <React.Fragment key={i}>
-            {i > 0 && ' '}
-            <span className="inline-block my-0.5">{half.map((group, j) => <React.Fragment key={j}>{j > 0 && ' '}<span className={GROUP_CLASS}>{group}</span></React.Fragment>)}</span>
-          </React.Fragment>
-        ))}
+      <span id={id} className="whitespace-nowrap tabular-nums text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
+        {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}
       </span>
-      <span className="shrink-0 p-1 text-primary-900 dark:text-primary-300">
+      <span className={`shrink-0 p-1 ${isCopied ? 'text-green-600 dark:text-green-400' : 'text-primary-700 dark:text-primary-300'}`}>
         <Icon name={isCopied ? 'check' : 'duplicate'} className="w-4 h-4" />
       </span>
     </button>

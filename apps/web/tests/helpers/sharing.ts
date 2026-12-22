@@ -39,7 +39,7 @@ export async function openSharingPair(owner: WebApp, newApp: () => Promise<WebAp
 export async function ownAccountFingerprint(app: WebApp): Promise<string> {
   await app.openSettingsPage('Folder sharing');
   const fingerprint = (await app.page.locator('#own-account-fingerprint').innerText()).trim();
-  expect(fingerprint).toMatch(/^\d{4}( \d{4}){4}$/);
+  expect(fingerprint).toMatch(/^\d{4}(-\d{4}){4}$/);
   return fingerprint;
 }
 
@@ -64,10 +64,8 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   await owner.page.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.page.locator('#invite-wizard-next').click();
   await owner.page.locator('#invite-wizard-confirm').click();
-  // The last step of the wizard keeps Close disabled for a few seconds.
-  await expect(owner.page.locator('#invite-wizard-close')).toBeEnabled({ timeout: 10000 });
-  await owner.page.locator('#invite-wizard-close').click();
-  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText('Invited');
+  // The wizard closes once the invitation is sent, back in the people dialog.
+  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: 10000 });
   await owner.page.getByRole('button', { name: 'Close' }).click();
 }
 

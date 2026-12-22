@@ -43,7 +43,7 @@ export async function ownAccountFingerprint(client: TestClient): Promise<string>
   await client.goToSettings();
   await client.popup.locator('#folder-sharing-settings-button').click();
   const fingerprint = (await client.popup.locator('#own-account-fingerprint').innerText()).trim();
-  expect(fingerprint).toMatch(/^\d{4}( \d{4}){4}$/);
+  expect(fingerprint).toMatch(/^\d{4}(-\d{4}){4}$/);
   return fingerprint;
 }
 
@@ -88,10 +88,8 @@ export async function inviteWithFingerprint(owner: TestClient, folderName: strin
   await owner.popup.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.popup.locator('#invite-wizard-next').click();
   await owner.popup.locator('#invite-wizard-confirm').click();
-  // The last step of the wizard keeps Close disabled for a few seconds.
-  await expect(owner.popup.locator('#invite-wizard-close')).toBeEnabled({ timeout: Timeouts.LONG });
-  await owner.popup.locator('#invite-wizard-close').click();
-  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText('Invited');
+  // The wizard closes once the invitation is sent, back in the people dialog.
+  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: Timeouts.LONG });
   await owner.popup.getByRole('button', { name: 'Close' }).click();
 }
 

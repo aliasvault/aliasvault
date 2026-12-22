@@ -8,7 +8,6 @@ import { useColors } from '@/hooks/useColorScheme';
 
 import { TaskSheet } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
-import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { StepProgress } from '@/components/ui/StepProgress';
 
@@ -25,8 +24,6 @@ export type KnownPerson = {
 
 interface IInviteMemberWizardProps {
   isOpen: boolean;
-  /** The account's own fingerprint, which the invitee needs to accept. */
-  ownFingerprint: string | null;
   /** The folder the invitation is for. */
   folderName: string;
   /** Whether inviting turns a personal folder into a shared one. */
@@ -42,24 +39,24 @@ interface IInviteMemberWizardProps {
   onClose: () => void;
 }
 
-const STEP_COUNT = 3;
-const CLOSE_DELAY_SECONDS = 3;
+const STEP_COUNT = 2;
 
 /**
- * Three step wizard that picks somebody verified before or takes a new person's account fingerprint, confirms who gets invited, and hands
- * out this account's own fingerprint for them to accept with.
+ * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
+ * once the invitation is sent; the folder's access sheet behind it shows the fingerprint the invitee needs.
  */
-export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, ownFingerprint, folderName, sharesFolder = false, onLookup, onInvite, people = [], onInvitePerson, onClose }) => {
+export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, sharesFolder = false, onLookup, onInvite, people = [], onInvitePerson, onClose }) => {
   const { t } = useTranslation();
   const colors = useColors();
   const [step, setStep] = useState(1);
   const [code, setCode] = useState('');
   const [account, setAccount] = useState<AccountLookupResult | null>(null);
-  /** The person verified before who was picked instead of entering a fingerprint. */
+  /** The person verified before who was picked on the tab of people known. */
   const [selected, setSelected] = useState<KnownPerson | null>(null);
+  /** Whether the fingerprint field for someone new is open instead of the list of people known. */
+  const [isNewPerson, setIsNewPerson] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
-  const [closeCountdown, setCloseCountdown] = useState(CLOSE_DELAY_SECONDS);
 
   useEffect(() => {
     if (isOpen) {
@@ -68,26 +65,18 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       setCode('');
       setAccount(null);
       setSelected(null);
+      setIsNewPerson(false);
       setError(null);
-      setCloseCountdown(CLOSE_DELAY_SECONDS);
     }
   }, [isOpen]);
 
-  // The last step holds the close button back for a moment, so the instructions get read.
-  useEffect(() => {
-    if (step !== 3 || closeCountdown <= 0) {
-      return undefined;
-    }
-    const timer = setTimeout(() => setCloseCountdown(previous => previous - 1), 1000);
-    return (): void => clearTimeout(timer);
-  }, [step, closeCountdown]);
-
   const trimmedCode = code.trim();
   const username = account?.username ?? '';
-  const [invitedBefore, invitedName, invitedAfter] = splitAround(sharingText.inviteWizardInvited(username), username);
-  const [shareBefore, shareName, shareAfter] = splitAround(sharingText.inviteWizardShareHint(username), username);
   const [confirmBefore, confirmName, confirmAfter] = splitAround(sharesFolder ? sharingText.inviteWizardConfirmShare(username, folderName) : sharingText.inviteWizardConfirmFolder(username, folderName), username);
-  const canContinue = selected !== null || trimmedCode.length > 0;
+  const showsKnown = !isNewPerson && people.length > 0;
+  /** The person picked, when the list of people known is open. */
+  const person = showsKnown ? selected : null;
+  const canContinue = showsKnown ? selected !== null : trimmedCode.length > 0;
 
   /**
    * Run one step's action, showing its error in the wizard.
@@ -109,30 +98,27 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
    * Ask to confirm the person picked, or look the fingerprint up first and ask to confirm who it belongs to.
    */
   const lookup = (): Promise<void> => runStep(async () => {
-    setAccount(selected ? { username: selected.username } : await onLookup(trimmedCode));
+    setAccount(person ? { username: person.username } : await onLookup(trimmedCode));
     setStep(2);
   });
 
   /**
-   * Invite the person picked or the account behind the account fingerprint, then show this account's own fingerprint.
+   * Invite the person picked or the account behind the account fingerprint, then close.
    */
   const invite = (): Promise<void> => runStep(async () => {
-    if (selected && onInvitePerson) {
-      await onInvitePerson(selected.userId, selected.username);
+    if (person && onInvitePerson) {
+      await onInvitePerson(person.userId, person.username);
     } else {
       await onInvite(trimmedCode, account?.username ?? '');
     }
-    setCloseCountdown(CLOSE_DELAY_SECONDS);
-    setStep(3);
+    onClose();
   });
 
-  const canClose = step !== 3 || closeCountdown <= 0;
-
   /**
-   * Close, unless a step is running or the last step still counts down.
+   * Close, unless a step is running.
    */
   const close = (): void => {
-    if (!isBusy && canClose) {
+    if (!isBusy) {
       onClose();
     }
   };
@@ -163,6 +149,16 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       color: colors.textMuted,
       fontSize: 14,
       marginTop: 8,
+    },
+    newPersonOption: {
+      borderStyle: 'dashed',
+      gap: 10,
+    },
+    newPersonText: {
+      color: colors.primary,
+      flex: 1,
+      fontSize: 15,
+      fontWeight: '600',
     },
     personName: {
       color: colors.text,
@@ -216,6 +212,19 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       fontSize: 16,
       fontWeight: '500',
     },
+    backLink: {
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      gap: 2,
+      marginBottom: 12,
+      paddingVertical: 4,
+    },
+    backLinkText: {
+      color: colors.textMuted,
+      fontSize: 15,
+      fontWeight: '500',
+    },
     busyBox: {
       alignItems: 'center',
       gap: 12,
@@ -226,33 +235,10 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       fontSize: 14,
       textAlign: 'center',
     },
-    codeSection: {
-      marginTop: 20,
-    },
-    nextStepBox: {
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      marginTop: 16,
-      padding: 12,
-    },
-    nextStepTitle: {
-      color: colors.text,
-      fontSize: 15,
-      fontWeight: '600',
-    },
-    shareBlock: {
-      marginTop: 12,
-    },
     stepTitle: {
       color: colors.text,
       fontSize: 17,
       fontWeight: '600',
-    },
-    titleRow: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 8,
     },
   });
 
@@ -266,7 +252,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   );
 
   return (
-    <TaskSheet isOpen={isOpen} onClose={onClose} busy={isBusy || !canClose} title={sharingText.invitePeople} scrollable testID="invite-wizard-sheet">
+    <TaskSheet isOpen={isOpen} onClose={onClose} busy={isBusy} title={sharingText.invitePeople} scrollable testID="invite-wizard-sheet">
       <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
@@ -279,49 +265,51 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
 
       {step === 1 && !isBusy && (
         <View>
-          {/* Somebody verified before needs no fingerprint; picking them and entering one exclude each other. */}
-          {people.length > 0 && (
+          {/* Somebody verified before needs no fingerprint, so they come first; someone new (and anybody on a new account) gets the fingerprint field. */}
+          {showsKnown && (
             <View>
               <Text style={styles.stepTitle}>{sharingText.inviteWizardChooseTitle}</Text>
-              {people.map(person => {
-                const isSelected = selected?.userId === person.userId;
+              {people.map(knownPerson => {
+                const isSelected = selected?.userId === knownPerson.userId;
                 return (
                   <TouchableOpacity
-                    key={person.userId}
-                    style={[styles.personOption, isSelected && styles.personOptionSelected, person.problem !== null && styles.disabled]}
-                    disabled={person.problem !== null}
+                    key={knownPerson.userId}
+                    style={[styles.personOption, isSelected && styles.personOptionSelected, knownPerson.problem !== null && styles.disabled]}
+                    disabled={knownPerson.problem !== null}
                     activeOpacity={0.7}
-                    accessibilityState={{ selected: isSelected, disabled: person.problem !== null }}
-                    onPress={() => {
-                      setSelected(isSelected ? null : person);
-                      setCode('');
-                    }}
+                    accessibilityState={{ selected: isSelected, disabled: knownPerson.problem !== null }}
+                    onPress={() => setSelected(isSelected ? null : knownPerson)}
                   >
                     <SelectCheckbox isSelected={isSelected} />
                     <View style={styles.personText}>
-                      <Text style={styles.personName} numberOfLines={1}>{person.username}</Text>
-                      {person.problem && <Text style={styles.personProblem}>{person.problem}</Text>}
+                      <Text style={styles.personName} numberOfLines={1}>{knownPerson.username}</Text>
+                      {knownPerson.problem && <Text style={styles.personProblem}>{knownPerson.problem}</Text>}
                     </View>
                   </TouchableOpacity>
                 );
               })}
+              {/* The last option opens the fingerprint field instead of being picked, so it looks like a way on rather than a person. */}
+              <TouchableOpacity style={[styles.personOption, styles.newPersonOption]} onPress={() => setIsNewPerson(true)} activeOpacity={0.7} accessibilityRole="button" testID="invite-wizard-new-person">
+                <Ionicons name="add" size={20} color={colors.primary} />
+                <Text style={styles.newPersonText} numberOfLines={1}>{sharingText.inviteWizardNewPerson}</Text>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </TouchableOpacity>
             </View>
           )}
 
-          <View style={people.length > 0 ? styles.codeSection : undefined}>
-            <Text style={styles.stepTitle}>{people.length > 0 ? sharingText.inviteWizardNewFingerprintTitle : sharingText.inviteWizardFingerprintTitle}</Text>
-            <Text style={styles.hintText}>{sharingText.inviteWizardFingerprintHint}</Text>
-            <AccountFingerprintInput
-              value={code}
-              onChange={value => {
-                setCode(value);
-                setSelected(null);
-              }}
-              autoFocus={people.length === 0}
-              returnKeyType="next"
-              onSubmitEditing={() => canContinue && void lookup()}
-            />
-          </View>
+          {!showsKnown && (
+            <View>
+              {people.length > 0 && (
+                <TouchableOpacity style={styles.backLink} onPress={() => setIsNewPerson(false)} activeOpacity={0.7} accessibilityRole="button">
+                  <Ionicons name="chevron-back" size={18} color={colors.textMuted} />
+                  <Text style={styles.backLinkText}>{t('common.back')}</Text>
+                </TouchableOpacity>
+              )}
+              <Text style={styles.stepTitle}>{sharingText.inviteWizardFingerprintTitle}</Text>
+              <Text style={styles.hintText}>{sharingText.inviteWizardFingerprintHint}</Text>
+              <AccountFingerprintInput value={code} onChange={setCode} autoFocus returnKeyType="next" onSubmitEditing={() => canContinue && void lookup()} />
+            </View>
+          )}
           {error && <Text style={styles.errorText}>{error}</Text>}
           <View style={styles.buttonRow}>
             {renderButton(t('common.cancel'), close, false)}
@@ -338,25 +326,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
           <View style={styles.buttonRow}>
             {renderButton(t('common.back'), () => setStep(1), false)}
             {renderButton(sharingText.invite, () => void invite(), true)}
-          </View>
-        </View>
-      )}
-
-      {step === 3 && (
-        <View>
-          <View style={styles.titleRow}>
-            <Ionicons name="checkmark-circle" size={22} color={colors.success} />
-            <Text style={styles.stepTitle}>{invitedBefore}<Text style={styles.emphasis}>{invitedName}</Text>{invitedAfter}</Text>
-          </View>
-          {/* What the inviter still has to do: the invitee types this fingerprint to accept. */}
-          <View style={styles.nextStepBox}>
-            <Text style={styles.nextStepTitle}>{sharingText.inviteWizardNextStep}</Text>
-            <Text style={styles.bodyText}>{shareBefore}<Text style={styles.emphasis}>{shareName}</Text>{shareAfter}</Text>
-            {ownFingerprint && <View style={styles.shareBlock}><AccountFingerprint code={ownFingerprint} /></View>}
-            <Text style={styles.hintText}>{sharingText.inviteWizardShareNotSecret}</Text>
-          </View>
-          <View style={styles.buttonRow}>
-            {renderButton(canClose ? t('common.close') : sharingText.closeCountdown(closeCountdown), close, false, canClose)}
           </View>
         </View>
       )}

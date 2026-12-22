@@ -51,9 +51,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  /** Whether the sheet makes way for a confirmation or the password prompt, which show on top of the screen. */
-  /** The notice of the invite wizard, shown once it closes rather than behind it. */
-  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
 
   // Who is in the folder changes on other devices too, so the sheet shows the server's current view when it opens.
   const { reload } = shared;
@@ -129,7 +126,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     try {
       const target = await ensureShared();
       unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed);
-      setInviteNotice(sharingText.invitationSent(username));
+      setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -162,7 +159,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     try {
       const target = await ensureShared();
       const result = unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }), sharingText.errors.inviteFailed);
-      setInviteNotice(sharingText.invitationSent(result.username ?? ''));
+      setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -177,15 +174,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     setError(null);
     setNotice(null);
     setIsInviteOpen(true);
-  };
-
-  /**
-   * Close the invite wizard, back on this sheet with the wizard's notice.
-   */
-  const closeInviteWizard = (): void => {
-    setIsInviteOpen(false);
-    setNotice(inviteNotice);
-    setInviteNotice(null);
   };
 
   /**
@@ -290,22 +278,30 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       padding: 4,
     },
     banner: {
-      borderRadius: 10,
+      alignItems: 'flex-start',
+      borderRadius: 8,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: 8,
       marginBottom: 12,
       padding: 12,
     },
     bannerError: {
       backgroundColor: colors.errorBackground,
+      borderColor: colors.errorBorder,
     },
     bannerErrorText: {
       color: colors.errorText,
+      flex: 1,
       fontSize: 14,
     },
     bannerSuccess: {
       backgroundColor: colors.successBackground,
+      borderColor: `${colors.success}66`,
     },
     bannerSuccessText: {
-      color: colors.success,
+      color: colors.text,
+      flex: 1,
       fontSize: 14,
     },
     busyBox: {
@@ -443,8 +439,18 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
           </View>
         ) : (
           <View>
-            {error && <View style={[styles.banner, styles.bannerError]}><ThemedText style={styles.bannerErrorText}>{error}</ThemedText></View>}
-            {notice && <View style={[styles.banner, styles.bannerSuccess]}><ThemedText style={styles.bannerSuccessText}>{notice}</ThemedText></View>}
+            {error && (
+              <View style={[styles.banner, styles.bannerError]}>
+                <Ionicons name="alert-circle" size={20} color={colors.errorText} />
+                <ThemedText style={styles.bannerErrorText}>{error}</ThemedText>
+              </View>
+            )}
+            {notice && (
+              <View style={[styles.banner, styles.bannerSuccess]}>
+                <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+                <ThemedText style={styles.bannerSuccessText}>{notice}</ThemedText>
+              </View>
+            )}
 
             {!isShared && <ThemedText style={styles.hintText}>{sharingText.shareFolderHint}</ThemedText>}
 
@@ -455,7 +461,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             {current && canAdministerGroup(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
               <View style={styles.codeTip}>
                 <ThemedText style={styles.tipText}>{sharingText.pendingFingerprintTip}</ThemedText>
-                <AccountFingerprint code={shared.ownFingerprint} variant="small" />
+                <AccountFingerprint code={shared.ownFingerprint} />
               </View>
             )}
 
@@ -473,14 +479,13 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
       <InviteMemberWizard
         isOpen={isInviteOpen}
-        ownFingerprint={shared.ownFingerprint}
         folderName={folder.Name}
         sharesFolder={!isShared}
         onLookup={lookup}
         onInvite={inviteByFingerprint}
         people={invitable.map(person => ({ userId: person.userId, username: person.username, problem: memberKeyProblem(person) }))}
         onInvitePerson={inviteKnown}
-        onClose={closeInviteWizard}
+        onClose={() => setIsInviteOpen(false)}
       />
     </>
   );

@@ -52,8 +52,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  /** The notice of the invite wizard, shown once it closes rather than behind it. */
-  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
 
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
   const { reload } = shared;
@@ -154,7 +152,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       const target = await ensureShared();
       unwrapSharingResult(await sendMessage('GROUP_INVITE_MEMBER', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }));
       await loadStoredDatabase();
-      setInviteNotice(sharingText.invitationSent(username));
+      setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -187,7 +185,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
     try {
       const target = await ensureShared();
       const result = unwrapSharingResult(await sendMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }));
-      setInviteNotice(sharingText.invitationSent(result.username ?? ''));
+      setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -361,7 +359,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           {current && canAdministerGroup(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
               <p className="text-xs text-gray-500 dark:text-gray-400">{sharingText.pendingFingerprintTip}</p>
-              <AccountFingerprint code={shared.ownFingerprint} variant="small" />
+              <AccountFingerprint code={shared.ownFingerprint} />
             </div>
           )}
 
@@ -380,16 +378,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         isOpen={isInviteOpen}
         sharesFolder={!isShared}
         folderName={folder.Name}
-        ownFingerprint={shared.ownFingerprint}
         people={invitable.map(person => ({ userId: person.userId, username: person.username, problem: memberKeyProblem(person) }))}
         onLookup={lookup}
         onInvite={inviteByFingerprint}
         onInvitePerson={inviteKnown}
-        onClose={() => {
-          setIsInviteOpen(false);
-          setNotice(inviteNotice);
-          setInviteNotice(null);
-        }}
+        onClose={() => setIsInviteOpen(false)}
       />
 
       {passwordModal}

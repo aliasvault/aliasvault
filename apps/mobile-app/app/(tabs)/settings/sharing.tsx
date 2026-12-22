@@ -107,7 +107,7 @@ export default function FolderSharingScreen(): React.ReactNode {
         {ownFingerprint && (
           <View style={styles.fingerprint} testID="own-account-fingerprint-card">
             <ThemedText style={styles.fingerprintLabel}>{sharingText.yourFingerprint}</ThemedText>
-            <AccountFingerprint code={ownFingerprint} variant="bar" />
+            <AccountFingerprint code={ownFingerprint} variant="large" />
             <ThemedText style={styles.hint}>{sharingText.yourFingerprintSettingsHint}</ThemedText>
           </View>
         )}

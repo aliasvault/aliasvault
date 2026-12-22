@@ -53,8 +53,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  /** The notice of the invite wizard, shown once it closes rather than behind it. */
-  const [inviteNotice, setInviteNotice] = useState<string | null>(null);
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
   const { reload } = shared;
   useEffect(() => {
@@ -134,7 +132,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
       const target = await ensureShared();
       unwrapSharingResult(await vaultStore.inviteToSharedManifest(target.group.groupId, target.manifest.manifestId, userId, username), sharingText.errors.inviteFailed, t);
       await loadStoredDatabase();
-      setInviteNotice(sharingText.invitationSent(username));
+      setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -170,7 +168,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
       const target = await ensureShared();
       const result = await vaultStore.inviteToSharedManifestByFingerprint(target.group.groupId, target.manifest.manifestId, code, username);
       unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
-      setInviteNotice(sharingText.invitationSent(result.username ?? ''));
+      setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
     } finally {
@@ -364,16 +362,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
         isOpen={isInviteOpen}
         sharesFolder={!isShared}
         folderName={folder.Name}
-        ownFingerprint={shared.ownFingerprint}
         onLookup={lookup}
         onInvite={inviteByFingerprint}
         people={invitable.map(person => ({ userId: person.userId, username: person.username, problem: memberKeyProblem(person) }))}
         onInvitePerson={inviteKnown}
-        onClose={() => {
-          setIsInviteOpen(false);
-          setNotice(inviteNotice);
-          setInviteNotice(null);
-        }}
+        onClose={() => setIsInviteOpen(false)}
       />
 
       {passwordModal}
