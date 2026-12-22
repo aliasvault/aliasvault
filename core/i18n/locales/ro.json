@@ -349,7 +349,7 @@
     "showDetails": "Afișează detalii",
     "showList": "Afișează lista",
     "showPassword": "Afișează parola",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Pasul {{current}} din {{total}}",
     "success": "Succes",
     "suggestions": {
       "title": "Sugestii"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Se șterge contul...",
         "errorProcessingRequest": "A apărut o eroare la procesarea solicitării.",
         "failedToDelete": "Ștergerea contului a eșuat. Încearcă din nou.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Există ceva ce am putea îmbunătăți? Răspunsul tău ne ajută să facem AliasVault mai bun.",
+        "feedbackLabel": "De ce pleci? (opțional)",
         "finalWarning": "Avertisment final: Introdu parola pentru a șterge definitiv contul.",
         "initiatingDeletion": "Se inițiază ștergerea contului",
         "permanentActionWarning": "Avertisment: Această acțiune este permanentă și ireversibilă. Toate datele tale vor fi șterse definitiv.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Introdu <bold>{{username}}</bold> pentru a confirma",
         "verifyingWithServer": "Se verifică cu serverul",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Aliasurile de e-mail pe care le-ai creat nu vor mai putea fi utilizate niciodată de nimeni, nici măcar de tine, inclusiv într-un cont nou",
         "warningRecovery": "Contul nu poate fi recuperat după ștergere",
         "warningVaults": "Toate seifurile criptate, care includ toate datele tale de autentificare, vor fi șterse definitiv"
       },
