@@ -349,7 +349,7 @@
     "showDetails": "Afficher les détails",
     "showList": "Afficher la liste",
     "showPassword": "Afficher le mot de passe",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Étape {{current}} sur {{total}}",
     "success": "Succès",
     "suggestions": {
       "title": "Suggestions"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Suppression du compte...",
         "errorProcessingRequest": "Une erreur est survenue lors du traitement de la requête.",
         "failedToDelete": "Échec de la suppression du compte. Veuillez réessayer.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Y a-t-il quelque chose que nous pourrions améliorer ? Votre réponse nous aide à améliorer AliasVault.",
+        "feedbackLabel": "Pourquoi partez-vous ? (facultatif)",
         "finalWarning": "Dernier avertissement : Entrez votre mot de passe pour supprimer définitivement votre compte.",
         "initiatingDeletion": "Initialisation de la suppression du compte",
         "permanentActionWarning": "Attention : cette action est irréversible. Toutes vos données seront définitivement supprimées.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Tapez <bold>{{username}}</bold> pour confirmer",
         "verifyingWithServer": "Vérification par le serveur",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Tous les alias de courriel que vous avez créés ne peuvent plus jamais être utilisés par quiconque, y compris un nouveau compte à votre propre nom",
         "warningRecovery": "Votre compte ne peut pas être récupéré après suppression",
         "warningVaults": "Tous les coffres-fort cryptés qui incluent tous vos identifiants seront définitivement supprimés"
       },
