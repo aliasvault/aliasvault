@@ -4,14 +4,13 @@ import React, { useEffect, useState } from 'react';
 
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import AccountFingerprintInput from '@/entrypoints/popup/components/Sharing/AccountFingerprintInput';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
-
-const INPUT_CLASS = 'w-full p-2 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
 
 type SharedFolderInvitationModalProps = {
   invitation: ReceivedManifestInvitation | null;
@@ -109,7 +108,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
         {needsFingerprint ? (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</p>
-            <input id="inviter-fingerprint" type="text" className={INPUT_CLASS} value={code} onChange={event => setCode(event.target.value)} placeholder={sharingText.fingerprintPlaceholder} autoFocus />
+            <AccountFingerprintInput id="inviter-fingerprint" value={code} onChange={setCode} autoFocus />
           </>
         ) : (
           <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>

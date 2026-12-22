@@ -39,7 +39,7 @@ export async function openSharingPair(owner: WebApp, newApp: () => Promise<WebAp
 export async function ownAccountFingerprint(app: WebApp): Promise<string> {
   await app.openSettingsPage('Folder sharing');
   const fingerprint = (await app.page.locator('#own-account-fingerprint').innerText()).trim();
-  expect(fingerprint).toMatch(/^\d{4}-\d{4}-\d{4}-\d{4}-\d{4}$/);
+  expect(fingerprint).toMatch(/^\d{4}( \d{4}){4}$/);
   return fingerprint;
 }
 

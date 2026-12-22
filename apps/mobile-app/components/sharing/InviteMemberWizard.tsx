@@ -2,13 +2,14 @@ import { sharingText, splitAround } from '@aliasvault/client/sharing/SharingView
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { TaskSheet } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
+import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { StepProgress } from '@/components/ui/StepProgress';
 
 /** The account an account fingerprint belongs to. */
@@ -163,17 +164,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       fontSize: 14,
       marginTop: 8,
     },
-    input: {
-      backgroundColor: taskSheetRaisedColor(colors),
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      marginTop: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-    },
     personName: {
       color: colors.text,
       flex: 1,
@@ -321,20 +311,12 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
           <View style={people.length > 0 ? styles.codeSection : undefined}>
             <Text style={styles.stepTitle}>{people.length > 0 ? sharingText.inviteWizardNewFingerprintTitle : sharingText.inviteWizardFingerprintTitle}</Text>
             <Text style={styles.hintText}>{sharingText.inviteWizardFingerprintHint}</Text>
-            <TextInput
-              style={styles.input}
+            <AccountFingerprintInput
               value={code}
-              onChangeText={value => {
+              onChange={value => {
                 setCode(value);
                 setSelected(null);
               }}
-              placeholder={sharingText.fingerprintPlaceholder}
-              placeholderTextColor={colors.placeholder}
-              keyboardType="number-pad"
-              autoCorrect={false}
-              autoComplete="off"
-              textContentType="none"
-              importantForAutofill="no"
               autoFocus={people.length === 0}
               returnKeyType="next"
               onSubmitEditing={() => canContinue && void lookup()}

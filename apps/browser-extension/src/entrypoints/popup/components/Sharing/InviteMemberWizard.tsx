@@ -8,6 +8,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
 import { SelectCheckbox } from '@/entrypoints/popup/components/SelectionBar';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
+import AccountFingerprintInput from '@/entrypoints/popup/components/Sharing/AccountFingerprintInput';
 import StepProgress from '@/entrypoints/popup/components/StepProgress';
 
 /**
@@ -56,8 +57,6 @@ const STEP_COUNT = 3;
 
 /** Seconds the close button of the last step stays disabled, so the instructions get read. */
 const CLOSE_DELAY_SECONDS = 3;
-
-const INPUT_CLASS = 'w-full p-2 border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
 
 /**
  * Three step wizard that picks somebody verified before or takes a new person's account fingerprint, confirms who gets invited, and hands
@@ -203,18 +202,14 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
           <div className="space-y-3">
             <h4 className="text-base font-medium text-gray-900 dark:text-white">{people.length > 0 ? sharingText.inviteWizardNewFingerprintTitle : sharingText.inviteWizardFingerprintTitle}</h4>
             <p className="text-sm text-gray-500 dark:text-gray-400">{sharingText.inviteWizardFingerprintHint}</p>
-            <input
+            <AccountFingerprintInput
               id="invite-wizard-fingerprint"
-              type="text"
               value={code}
-              onChange={event => {
-                setCode(event.target.value);
+              onChange={value => {
+                setCode(value);
                 setSelected(null);
               }}
-              placeholder={sharingText.fingerprintPlaceholder}
-              autoComplete="off"
               autoFocus={people.length === 0}
-              className={INPUT_CLASS}
             />
           </div>
         </form>

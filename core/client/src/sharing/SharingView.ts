@@ -24,12 +24,12 @@ export const sharingText = {
   yourFingerprintSettingsHint: "To share a folder, you and the other person need each other's account fingerprint.",
   folderSharingTitle: 'Folder sharing',
   folderSharingDescription: 'Share folders with other people and find your account fingerprint',
-  folderSharingIntro: 'Sharing a folder allows you to share items within a folder (including email aliases) with one or more other people.',
+  folderSharingIntro: 'Sharing a folder allows you to share items within a folder (including email aliases) with other people.',
   shareFolderStepsTitle: 'Share a folder',
   shareFolderSteps: [
     'Create a folder in your vault, or open an existing one.',
     'Press the people icon at the top of the folder and choose Invite someone.',
-    'Enter the account fingerprint of the person you invite. They find it on this page in their own app.',
+    'Enter the account fingerprint of the person you want to invite. They find it on this page in their own app.',
     'Send them your account fingerprint (above), so they can accept your invitation.',
   ],
   joinFolderStepsTitle: 'Join a folder someone shares with you',
@@ -43,8 +43,8 @@ export const sharingText = {
   notSharedYet: 'This folder is not shared with anyone yet. Invite someone to start sharing it.',
   inviteWizardChooseTitle: 'Who do you want to invite?',
   inviteWizardNewFingerprintTitle: 'Or invite someone new with their account fingerprint',
-  inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you invite',
-  inviteWizardFingerprintHint: 'Ask the person to copy their account fingerprint from Settings > Folder sharing and send it to you. It creates a secure link between your accounts. You only need to do this once per person.',
+  inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you want to invite',
+  inviteWizardFingerprintHint: 'Ask the person to share their account fingerprint with you. They can copy it from Settings > Folder sharing.',
   inviteWizardConfirmTitle: 'Confirm the invitation',
   inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. They can see, change and delete everything in it.`,
   inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”.`,
@@ -53,7 +53,6 @@ export const sharingText = {
   inviteWizardShareHint: (username: string): string => `Send your account fingerprint to ${username}. They need to enter it to accept your invitation.`,
   inviteWizardShareNotSecret: 'Your account fingerprint is not secret. It only confirms that the invitation comes from you, so you can send it by email or in a chat app.',
   closeCountdown: (seconds: number): string => `Close (${seconds})`,
-  fingerprintPlaceholder: '1234-5678-9012-3456-7890',
   yourFingerprint: 'Account fingerprint',
   accept: 'Accept',
   decline: 'Decline',
@@ -97,7 +96,7 @@ export const sharingText = {
     alreadyHasAccess: 'That person already has access to this folder.',
     lastMemberWithAccess: 'Somebody has to be able to open the shared folder. Give someone else access to it first.',
     deleteVaultFailed: 'The shared folder could not be deleted. Please try again.',
-    fingerprintNotFound: 'No account has this account fingerprint. Check it and try again.',
+    fingerprintNotFound: 'This account fingerprint is invalid. Check it and try again.',
     fingerprintRateLimited: 'Too many lookups. Please try again later.',
     fingerprintIsOwn: 'This is your own account fingerprint. Enter the one of the other person instead.',
     fingerprintMismatch: 'This account fingerprint is not correct. Ask the other person for their correct one.',
@@ -133,6 +132,48 @@ export function canAdministerGroup(group: Pick<GroupInfo, 'role'>): boolean {
 export function splitAround(text: string, value: string): [before: string, value: string, after: string] {
   const index = value ? text.indexOf(value) : -1;
   return index < 0 ? [text, '', ''] : [text.slice(0, index), value, text.slice(index + value.length)];
+}
+
+/** The digits in an account fingerprint, and in each of the groups it is shown and typed in. */
+const ACCOUNT_FINGERPRINT_DIGITS = 20;
+const ACCOUNT_FINGERPRINT_GROUP_DIGITS = 4;
+
+/**
+ * The five groups of four digits of an account fingerprint, or of what the user typed so far (later groups empty); other characters are dropped.
+ * @param code - the fingerprint with any separators, or what the user typed so far.
+ */
+export function accountFingerprintGroups(code: string): string[] {
+  const digits = code.replace(/\D/g, '');
+  return Array.from({ length: ACCOUNT_FINGERPRINT_DIGITS / ACCOUNT_FINGERPRINT_GROUP_DIGITS }, (_, index) => digits.slice(index * ACCOUNT_FINGERPRINT_GROUP_DIGITS, (index + 1) * ACCOUNT_FINGERPRINT_GROUP_DIGITS));
+}
+
+/**
+ * An account fingerprint as shown: its groups of four digits split by spaces.
+ * @param code - the fingerprint with any separators, or what the user typed so far.
+ */
+export function formatAccountFingerprint(code: string): string {
+  return accountFingerprintGroups(code).filter(group => group.length > 0).join(' ');
+}
+
+/**
+ * The group the next typed digit goes into, or the last group once all are full.
+ * @param groups - the groups from `accountFingerprintGroups`.
+ */
+export function activeAccountFingerprintGroup(groups: string[]): number {
+  const next = groups.findIndex(group => group.length < ACCOUNT_FINGERPRINT_GROUP_DIGITS);
+  return next === -1 ? groups.length - 1 : next;
+}
+
+/**
+ * The account fingerprint input's new value after an edit. The input keeps its caret at the end, so a whole fingerprint
+ * pasted after earlier digits replaces them instead of being cut off.
+ * @param previous - the value before the edit.
+ * @param typed - the input's text after the edit.
+ */
+export function enterAccountFingerprint(previous: string, typed: string): string {
+  const previousDigits = previous.replace(/\D/g, '');
+  const digits = typed.replace(/\D/g, '');
+  return formatAccountFingerprint(digits.length - previousDigits.length >= ACCOUNT_FINGERPRINT_DIGITS ? digits.slice(previousDigits.length) : digits);
 }
 
 /**

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next';
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import AccountFingerprint from '@/components/settings/AccountFingerprint';
+import AccountFingerprintInput from '@/components/settings/AccountFingerprintInput';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import InputTextField from '@/components/shared/InputTextField';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { CheckboxBox } from '@/components/shared/SelectCheckbox';
 import StepProgress from '@/components/shared/StepProgress';
@@ -215,15 +215,13 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, ownFing
           <div className="space-y-3">
             <h4 className="text-base font-medium text-gray-900 dark:text-white">{people.length > 0 ? sharingText.inviteWizardNewFingerprintTitle : sharingText.inviteWizardFingerprintTitle}</h4>
             <p className="text-sm text-gray-500 dark:text-gray-400">{sharingText.inviteWizardFingerprintHint}</p>
-            <InputTextField
+            <AccountFingerprintInput
               id="invite-wizard-fingerprint"
               value={code}
-              onValueChange={value => {
+              onChange={value => {
                 setCode(value);
                 setSelected(null);
               }}
-              placeholder={sharingText.fingerprintPlaceholder}
-              autoComplete="off"
               autoFocus={people.length === 0}
             />
           </div>

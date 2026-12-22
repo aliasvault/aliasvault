@@ -43,7 +43,7 @@ export async function ownAccountFingerprint(client: TestClient): Promise<string>
   await client.goToSettings();
   await client.popup.locator('#folder-sharing-settings-button').click();
   const fingerprint = (await client.popup.locator('#own-account-fingerprint').innerText()).trim();
-  expect(fingerprint).toMatch(/^\d{4}-\d{4}-\d{4}-\d{4}-\d{4}$/);
+  expect(fingerprint).toMatch(/^\d{4}( \d{4}){4}$/);
   return fingerprint;
 }
 

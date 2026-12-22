@@ -91,7 +91,17 @@ public struct VaultSharingResult {
     public let alreadyMember: Bool
     public let overviewJson: String?
 
-    public init(success: Bool, apiErrorCode: String? = nil, vaultUpgradeRequired: Bool = false, error: String? = nil, errorMessage: String? = nil, manifestId: String? = nil, username: String? = nil, alreadyMember: Bool = false, overviewJson: String? = nil) {
+    public init(
+        success: Bool,
+        apiErrorCode: String? = nil,
+        vaultUpgradeRequired: Bool = false,
+        error: String? = nil,
+        errorMessage: String? = nil,
+        manifestId: String? = nil,
+        username: String? = nil,
+        alreadyMember: Bool = false,
+        overviewJson: String? = nil
+    ) {
         self.success = success
         self.apiErrorCode = apiErrorCode
         self.vaultUpgradeRequired = vaultUpgradeRequired
