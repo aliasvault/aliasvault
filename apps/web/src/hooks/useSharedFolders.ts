@@ -1,7 +1,7 @@
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingText, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCapabilities } from '@/context/CapabilityContext';
@@ -51,6 +51,7 @@ export function useSharedFolders(): SharedFolders {
   const notifications = useNotifications();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
+  const isPageOpenRef = useRef(false);
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
@@ -81,6 +82,13 @@ export function useSharedFolders(): SharedFolders {
     return SharingService.watchUnavailableManifests(setUnavailable);
   }, []);
 
+  useEffect(() => {
+    isPageOpenRef.current = true;
+    return (): void => {
+      isPageOpenRef.current = false;
+    };
+  }, []);
+
   /**
    * Run the removal on the server; a refused password ends it.
    * @param request - the API call.
@@ -97,7 +105,7 @@ export function useSharedFolders(): SharedFolders {
 
   /**
    * Sync the removal in. The folder is gone on the server at this point, also when this fails.
-   * @param onRemoved - called once done.
+   * @param onRemoved - called once done, unless the user already went to another page.
    */
   const finishRemoval = async (onRemoved?: () => void): Promise<void> => {
     try {
@@ -109,7 +117,9 @@ export function useSharedFolders(): SharedFolders {
     } finally {
       setIsRemoving(false);
     }
-    onRemoved?.();
+    if (isPageOpenRef.current) {
+      onRemoved?.();
+    }
   };
 
   /**

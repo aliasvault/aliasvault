@@ -125,3 +125,13 @@ export async function createSharedFolder({ owner, member, memberUser }: SharingP
   await inviteWithFingerprint(owner, folderName, memberFingerprint, memberUser.username);
   await acceptInvitation(member, ownerFingerprint);
 }
+
+/**
+ * Answer the confirmation and the master password prompt that leaving or deleting a shared folder asks for.
+ */
+export async function confirmFolderRemoval({ popup }: TestClient, button: string, password: string): Promise<void> {
+  const dialog = popup.locator('[aria-modal="true"]').last();
+  await dialog.getByRole('button', { name: button, exact: true }).click();
+  await popup.locator('[aria-modal="true"] input[type="password"]').fill(password);
+  await popup.locator('[aria-modal="true"] input[type="password"]').press('Enter');
+}

@@ -7,7 +7,6 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isIte
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
@@ -34,15 +33,14 @@ import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import SharedFolderAccessModal from '@/entrypoints/popup/components/Sharing/SharedFolderAccessModal';
 import SharedFolderInvitationModal from '@/entrypoints/popup/components/Sharing/SharedFolderInvitationModal';
+import UnavailableFolders from '@/entrypoints/popup/components/Sharing/UnavailableFolders';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
-import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { useItemMove } from '@/entrypoints/popup/hooks/useItemMove';
 import { useListKeyboardNav } from '@/entrypoints/popup/hooks/useListKeyboardNav';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
 import { useListSelection } from '@/entrypoints/popup/hooks/useListSelection';
-import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
 import { useSharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/entrypoints/popup/hooks/useVaultRefresh';
@@ -164,8 +162,6 @@ const ItemsList: React.FC = () => {
   const [peopleFolder, setPeopleFolder] = useState<{ folder: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>; isShared: boolean } | null>(null);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   const shared = useSharedFolders();
-  const webApi = useWebApi();
-  const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const { setIsInitialLoading } = useLoading();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -501,37 +497,6 @@ const ItemsList: React.FC = () => {
     setFolderRefreshKey(prev => prev + 1);
     await shared.reload();
   }, [currentShared, syncAndReload, shared, t]);
-
-  /**
-   * Delete the current shared folder for everyone, after a confirmation and the master password.
-   */
-  const handleDeleteSharedFolder = (): void => {
-    if (!currentShared) {
-      return;
-    }
-
-    const name = currentFolderName ?? '';
-    askPassword({
-      title: sharingText.deleteVault,
-      confirmMessage: sharingText.deleteVaultConfirm(name),
-      confirmText: t('common.delete'),
-      description: sharingText.deleteVaultPasswordPrompt(name),
-      failureMessage: sharingText.errors.deleteVaultFailed,
-      /**
-       * Run the deletion with the password proof.
-       * @param answerChallenge - answers the SRP challenge.
-       */
-      perform: answerChallenge => SharingService.deleteSharedManifest(webApi, currentShared.group.groupId, currentShared.manifest.manifestId, answerChallenge),
-      /**
-       * Sync the deletion in and go to the vault's top level.
-       */
-      onDone: async () => {
-        await syncAndReload();
-        await shared.reload();
-        navigate('/items');
-      },
-    });
-  };
 
   /**
    * Finish an answered invitation: an accepted one is synced in (the background already synced) and opened.
@@ -1016,19 +981,25 @@ const ItemsList: React.FC = () => {
     }
   }, [activeKind, activeIndex, visibleItems.length, hasMoreItems]);
 
-  /* Invitations to shared folders wait in the folder list at the top level until they are answered. */
-  const invitationPills = !currentFolderId && !searchTerm ? shared.invitations.map(invitation => (
-    <button
-      key={invitation.id}
-      data-invitation={invitation.id}
-      onClick={() => setOpenInvitationId(invitation.id)}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-    >
-      <Icon name="mail" className="w-3.5 h-3.5" />
-      <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
-      <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
-    </button>
-  )) : [];
+  /* Shared folders that cannot be opened, and invitations until they are answered, are in the folder list at the top level. */
+  const hasSharingPills = !currentFolderId && !searchTerm && shared.unavailable.length + shared.invitations.length > 0;
+  const sharingPills = hasSharingPills && (
+    <>
+      <UnavailableFolders shared={shared} />
+      {shared.invitations.map(invitation => (
+        <button
+          key={invitation.id}
+          data-invitation={invitation.id}
+          onClick={() => setOpenInvitationId(invitation.id)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
+        >
+          <Icon name="mail" className="w-3.5 h-3.5" />
+          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
+          <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
+        </button>
+      ))}
+    </>
+  );
 
   const openInvitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
 
@@ -1087,7 +1058,7 @@ const ItemsList: React.FC = () => {
               )}
               {canDeleteCurrent && (
                 <button
-                  onClick={() => (currentFolderIsVirtual ? handleDeleteSharedFolder() : setShowDeleteFolderModal(true))}
+                  onClick={() => (currentShared ? shared.deleteFolder(currentShared, currentFolderName ?? '', () => navigate('/items')) : setShowDeleteFolderModal(true))}
                   title={t('items.folders.deleteFolder')}
                   className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                 >
@@ -1155,7 +1126,7 @@ const ItemsList: React.FC = () => {
 
       {items.length === 0 ? (
         <>
-          {invitationPills.length > 0 && <div className="flex flex-wrap items-center gap-2 mb-4">{invitationPills}</div>}
+          {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Empty vault: import in the web app, or create an item by hand. */}
           {typeEmptyState ?? (
             <div className="mb-10">
@@ -1234,7 +1205,7 @@ const ItemsList: React.FC = () => {
                   isShared={folder.isShared}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1269,7 +1240,7 @@ const ItemsList: React.FC = () => {
                   onDropItems={canDragItems ? (dropped): void => itemMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1463,7 +1434,7 @@ const ItemsList: React.FC = () => {
         onClose={() => setOpenInvitationId(null)}
       />
 
-      {passwordModal}
+      {shared.removalModal}
     </div>
   );
 };

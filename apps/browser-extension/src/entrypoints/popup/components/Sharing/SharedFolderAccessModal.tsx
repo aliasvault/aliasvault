@@ -48,7 +48,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const { loadStoredDatabase, getSqliteClient } = useDb();
   const { executeVaultMutationLocally } = useVaultMutate();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
-  const [busy, setBusy] = useState(false);
+  const [isRunning, setBusy] = useState(false);
+  const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -253,27 +254,24 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   };
 
   /**
-   * Ask for confirmation, then for the master password, before taking a member's access away or handing back one's own.
+   * Ask for confirmation, then for the master password, before taking a member's access away.
    * @param target - the shared folder.
    * @param member - the member losing access.
-   * @param isSelf - whether the member is the current user.
    */
-  const removeAccess = (target: SharedFolder, member: GroupMemberInfo, isSelf: boolean): void => {
+  const revokeAccess = (target: SharedFolder, member: GroupMemberInfo): void => {
     askPassword({
-      title: isSelf ? sharingText.leaveVault : sharingText.revoke,
-      confirmMessage: isSelf ? sharingText.leaveVaultConfirm(folder.Name) : sharingText.revokeAccessConfirm(member.username, folder.Name),
-      confirmText: isSelf ? sharingText.leaveVault : sharingText.revoke,
-      description: isSelf ? sharingText.leaveVaultPasswordPrompt(folder.Name) : sharingText.revokeAccessPasswordPrompt(member.username, folder.Name),
+      title: sharingText.revoke,
+      confirmMessage: sharingText.revokeAccessConfirm(member.username, folder.Name),
+      confirmText: sharingText.revoke,
+      description: sharingText.revokeAccessPasswordPrompt(member.username, folder.Name),
       failureMessage: sharingText.errors.revokeAccessFailed,
       /**
        * Run the action with the password proof.
        * @param answerChallenge - answers the SRP challenge.
        */
-      perform: answerChallenge => withSpinner(() => (isSelf
-        ? SharingService.leaveSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge)
-        : SharingService.revokeAccess(webApi, target.group.groupId, target.manifest.manifestId, member.userId, answerChallenge))),
+      perform: answerChallenge => withSpinner(() => SharingService.revokeAccess(webApi, target.group.groupId, target.manifest.manifestId, member.userId, answerChallenge)),
       /**
-       * Sync the change in and leave the folder, which is gone for this account, when it was its own access.
+       * Sync the change in. Taking the last other person out makes the folder personal again.
        */
       onDone: async () => {
         setError(null);
@@ -281,18 +279,12 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         try {
           await syncVault(sharingText.errors.revokeAccessFailed);
           await loadStoredDatabase();
-          if (!isSelf) {
-            // Taking the last other person out makes the folder personal again.
-            await revertIfEmpty(target.manifest.manifestId);
-          }
+          await revertIfEmpty(target.manifest.manifestId);
           await shared.reload();
         } catch (revertError) {
           setError(sharingFailureMessage(revertError, sharingText.errors.revokeAccessFailed));
         } finally {
           setBusy(false);
-        }
-        if (isSelf) {
-          onLeft();
         }
       },
     });
@@ -344,8 +336,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
                         <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${sharingText.you})`}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">{roleLabel(member)}</p>
                       </div>
-                      {access.canLeave && <button disabled={busy} onClick={() => removeAccess(current, member, true)} className={SMALL_DANGER_CLASS}>{sharingText.leaveVault}</button>}
-                      {access.canRevoke && <button disabled={busy} onClick={() => removeAccess(current, member, false)} className={SMALL_DANGER_CLASS}>{sharingText.revoke}</button>}
+                      {access.canLeave && <button disabled={busy} onClick={() => shared.leaveFolder(current, folder.Name, onLeft)} className={SMALL_DANGER_CLASS}>{sharingText.leaveVault}</button>}
+                      {access.canRevoke && <button disabled={busy} onClick={() => revokeAccess(current, member)} className={SMALL_DANGER_CLASS}>{sharingText.revoke}</button>}
                     </li>
                   );
                 })}
