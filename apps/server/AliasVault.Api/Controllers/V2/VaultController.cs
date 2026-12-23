@@ -7,6 +7,7 @@
 
 namespace AliasVault.Api.Controllers.V2;
 
+using System.Data;
 using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Extensions;
@@ -52,95 +53,20 @@ public class VaultController(
     [HttpGet("")]
     public async Task<IActionResult> Get()
     {
-        await using var context = await dbContextFactory.CreateDbContextAsync();
         var user = await GetCurrentUserAsync();
         if (user == null)
         {
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-
-        // Every manifest the caller can open.
-        var latestManifests = await AccessibleManifests(context, accessScope)
-            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId, OwnerGroupType = x.OwnerGroup.Type })
-            .ToListAsync();
-
-        if (!latestManifests.Any(m => m.OwnerGroupId == user.PersonalGroupId))
+        // One database snapshot for all queries, so a concurrent write cannot pair new content with old keys. A retry needs a fresh context.
+        await using var strategyContext = await dbContextFactory.CreateDbContextAsync();
+        var response = await strategyContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-            // User hasn't migrated to manifest-v1 yet, return the latest legacy SQLite blob.
-            var legacy = await context.VaultManifests
-                .Where(x => x.OwnerGroupId == user.PersonalGroupId)
-                .OrderByDescending(x => x.RevisionNumber)
-                .FirstOrDefaultAsync();
-
-            var legacyResponse = new GetResponse
-            {
-                StorageFormat = StorageFormat.SqliteBlob,
-                LegacyVaultBlob = legacy?.VaultBlob ?? string.Empty,
-                Version = legacy?.Version ?? string.Empty,
-                LegacyRevision = legacy?.RevisionNumber ?? 0,
-                PersonalManifestId = legacy?.ManifestId,
-            };
-            return File(BinaryFrame.Write(legacyResponse), BinaryFrame.ContentType);
-        }
-
-        var manifestIds = latestManifests.Select(m => m.ManifestId).ToList();
-        var buckets = await context.VaultDataBuckets
-            .Where(x => manifestIds.Contains(x.ManifestId))
-            .Select(x => new Bucket
-            {
-                ManifestId = x.ManifestId,
-                Category = x.Category,
-                Data = x.EncryptedData,
-                CiphertextHash = x.CiphertextHash,
-                Revision = x.RevisionNumber,
-            })
-            .ToListAsync();
-
-        var refsByManifest = (await AccessibleManifests(context, accessScope)
-                .Join(context.VaultBlobReferences, m => new { m.ManifestId, m.RevisionNumber }, r => new { r.ManifestId, r.RevisionNumber }, (m, r) => r)
-                .Join(context.VaultBlobObjects, r => new { r.ManifestId, Hash = r.BlobHash }, b => new { b.ManifestId, b.Hash }, (r, b) => new { r.ManifestId, b.Hash, b.Category, b.SizeBytes })
-                .ToListAsync())
-            .GroupBy(x => x.ManifestId)
-            .ToDictionary(g => g.Key, g => g.Select(x => new BlobReference { Hash = x.Hash, Category = x.Category, SizeBytes = x.SizeBytes }).ToList());
-
-        var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
-        var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
-        var administeredGroupIds = await GroupHelper.GetAdministeredGroupIdsAsync(context, user.Id);
-
-        var manifests = latestManifests.Select(m =>
-        {
-            accessKeysByManifest.TryGetValue(m.ManifestId, out var accessKey);
-
-            // An account-key row's ciphertext is not sent: the caller decrypted that VEK from their password chain before this call.
-            var grant = accessKey != null && ManifestKeyTypes.VekTravelsWithManifest(accessKey.Type) ? accessKey : null;
-            return new Manifest
-            {
-                ManifestId = m.ManifestId,
-                Data = m.ManifestBlob ?? [],
-                CiphertextHash = m.ManifestCiphertextHash,
-                Revision = m.RevisionNumber,
-                BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
-                CanAdminister = m.OwnerGroupType == GroupType.Shared && administeredGroupIds.Contains(m.OwnerGroupId) && grant != null,
-                KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
-                EncryptedVek = grant?.EncryptedVek,
-                Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,
-                AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
-                GrantSignature = grant?.GrantSignature,
-                GrantSignerUserId = grant?.GrantSignerUserId,
-                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
-                KeyVersion = accessKey?.KeyVersion ?? 0,
-            };
-        }).ToList();
-
-        var response = new GetResponse
-        {
-            StorageFormat = StorageFormat.Manifest,
-            Manifests = manifests,
-            PersonalManifestId = latestManifests.First(m => m.OwnerGroupId == user.PersonalGroupId).ManifestId,
-            Buckets = buckets,
-        };
+            await using var context = await dbContextFactory.CreateDbContextAsync();
+            await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead);
+            return await ReadSnapshotAsync(context, user);
+        });
         return File(BinaryFrame.Write(response), BinaryFrame.ContentType);
     }
 
@@ -952,6 +878,97 @@ public class VaultController(
                 .ToListAsync())
             .GroupBy(k => k.VaultManifestId)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(k => k.KeyVersion).ThenBy(k => k.Type == ManifestKeyType.AccountKey ? 0 : 1).ThenByDescending(k => k.CreatedAt).ThenBy(k => k.Id).First());
+    }
+
+    /// <summary>
+    /// Reads the latest state of every manifest the user can open, or their legacy SQLite blob before the manifest-v1 migration.
+    /// </summary>
+    /// <param name="context">Database context, in a transaction that reads from one snapshot.</param>
+    /// <param name="user">The calling user.</param>
+    /// <returns>The snapshot response.</returns>
+    private static async Task<GetResponse> ReadSnapshotAsync(AliasServerDbContext context, AliasVaultUser user)
+    {
+        var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
+
+        // Every manifest the caller can open.
+        var latestManifests = await AccessibleManifests(context, accessScope)
+            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId, OwnerGroupType = x.OwnerGroup.Type })
+            .ToListAsync();
+
+        if (!latestManifests.Any(m => m.OwnerGroupId == user.PersonalGroupId))
+        {
+            // User hasn't migrated to manifest-v1 yet, return the latest legacy SQLite blob.
+            var legacy = await context.VaultManifests
+                .Where(x => x.OwnerGroupId == user.PersonalGroupId)
+                .OrderByDescending(x => x.RevisionNumber)
+                .FirstOrDefaultAsync();
+
+            return new GetResponse
+            {
+                StorageFormat = StorageFormat.SqliteBlob,
+                LegacyVaultBlob = legacy?.VaultBlob ?? string.Empty,
+                Version = legacy?.Version ?? string.Empty,
+                LegacyRevision = legacy?.RevisionNumber ?? 0,
+                PersonalManifestId = legacy?.ManifestId,
+            };
+        }
+
+        var manifestIds = latestManifests.Select(m => m.ManifestId).ToList();
+        var buckets = await context.VaultDataBuckets
+            .Where(x => manifestIds.Contains(x.ManifestId))
+            .Select(x => new Bucket
+            {
+                ManifestId = x.ManifestId,
+                Category = x.Category,
+                Data = x.EncryptedData,
+                CiphertextHash = x.CiphertextHash,
+                Revision = x.RevisionNumber,
+            })
+            .ToListAsync();
+
+        var refsByManifest = (await AccessibleManifests(context, accessScope)
+                .Join(context.VaultBlobReferences, m => new { m.ManifestId, m.RevisionNumber }, r => new { r.ManifestId, r.RevisionNumber }, (m, r) => r)
+                .Join(context.VaultBlobObjects, r => new { r.ManifestId, Hash = r.BlobHash }, b => new { b.ManifestId, b.Hash }, (r, b) => new { r.ManifestId, b.Hash, b.Category, b.SizeBytes })
+                .ToListAsync())
+            .GroupBy(x => x.ManifestId)
+            .ToDictionary(g => g.Key, g => g.Select(x => new BlobReference { Hash = x.Hash, Category = x.Category, SizeBytes = x.SizeBytes }).ToList());
+
+        var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
+        var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
+        var administeredGroupIds = await GroupHelper.GetAdministeredGroupIdsAsync(context, user.Id);
+
+        var manifests = latestManifests.Select(m =>
+        {
+            accessKeysByManifest.TryGetValue(m.ManifestId, out var accessKey);
+
+            // An account-key row's ciphertext is not sent: the caller decrypted that VEK from their password chain before this call.
+            var grant = accessKey != null && ManifestKeyTypes.VekTravelsWithManifest(accessKey.Type) ? accessKey : null;
+            return new Manifest
+            {
+                ManifestId = m.ManifestId,
+                Data = m.ManifestBlob ?? [],
+                CiphertextHash = m.ManifestCiphertextHash,
+                Revision = m.RevisionNumber,
+                BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
+                CanAdminister = m.OwnerGroupType == GroupType.Shared && administeredGroupIds.Contains(m.OwnerGroupId) && grant != null,
+                KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
+                EncryptedVek = grant?.EncryptedVek,
+                Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,
+                AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
+                GrantSignature = grant?.GrantSignature,
+                GrantSignerUserId = grant?.GrantSignerUserId,
+                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
+                KeyVersion = accessKey?.KeyVersion ?? 0,
+            };
+        }).ToList();
+
+        return new GetResponse
+        {
+            StorageFormat = StorageFormat.Manifest,
+            Manifests = manifests,
+            PersonalManifestId = latestManifests.First(m => m.OwnerGroupId == user.PersonalGroupId).ManifestId,
+            Buckets = buckets,
+        };
     }
 
     /// <summary>
