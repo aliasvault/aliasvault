@@ -341,9 +341,23 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
-        if (model.ManifestId == Guid.Empty)
+        var newManifest = model.Manifest;
+        if (newManifest.ManifestId == Guid.Empty)
         {
             return ApiError.Result(ApiErrorCode.MANIFEST_ID_INVALID, 400);
+        }
+
+        // A new shared manifest needs content and a mail delivery key. It cannot reference blobs (attachments, logos) yet, as those can only be uploaded once the manifest exists.
+        if (!CiphertextHelper.IsCiphertext(newManifest.Data) || !CiphertextHelper.MatchesHash(newManifest.Data, newManifest.ManifestCiphertextHash)
+            || newManifest.CurrentRevision != 0 || newManifest.BlobReferences.Count > 0
+            || string.IsNullOrEmpty(newManifest.DeliveryPublicKey) || !RsaPublicKeyValidator.IsValid(newManifest.DeliveryPublicKey))
+        {
+            return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
+        }
+
+        if (!VaultKeyAlgorithms.TryParse(newManifest.DeliveryPublicKeyAlgorithm, out var deliveryAlgorithm) || !VaultKeyAlgorithms.IsAsymmetric(deliveryAlgorithm))
+        {
+            return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
         // The public key the user's own grant is encrypted for must be one of theirs.
@@ -357,9 +371,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.RECIPIENT_KEY_NOT_FOUND, 404);
         }
 
-        // The caller signs their own grant like any other, so a reader can tell it was not made up by somebody else.
+        // Both must be signed with the caller's signing key, which a stolen access token does not give: the grant, so the caller's
+        // devices can verify who made it, and the delivery key, so nobody else can have incoming mail encrypted to their own key.
         var signerPublicKey = await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id);
-        if (!Signing.Verify(signerPublicKey, Signing.GrantMessage(model.ManifestId, 0, me.Id, model.SelfAccountPublicKey, model.Algorithm, model.SelfEncryptedVek), model.SelfGrantSignature))
+        if (!Signing.Verify(signerPublicKey, Signing.GrantMessage(newManifest.ManifestId, 0, me.Id, model.SelfAccountPublicKey, model.Algorithm, model.SelfEncryptedVek), model.SelfGrantSignature)
+            || !Signing.Verify(signerPublicKey, Signing.DeliveryKeyMessage(newManifest.ManifestId, newManifest.DeliveryPublicKey, 0), newManifest.DeliveryPublicKeySignature))
         {
             return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
         }
@@ -368,16 +384,21 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         var group = new Group { Id = Guid.NewGuid(), Name = "Shared", Type = GroupType.Shared, CreatedAt = now, UpdatedAt = now };
         var manifest = new VaultManifest
         {
-            ManifestId = model.ManifestId,
+            ManifestId = newManifest.ManifestId,
             OwnerGroupId = group.Id,
             StorageFormat = VaultManifestBase.ManifestStorageFormat,
-            RevisionNumber = 0,
+            ManifestBlob = newManifest.Data,
+            ManifestCiphertextHash = newManifest.ManifestCiphertextHash,
+            RevisionNumber = 1,
             KeyVersion = 0,
-            FileSize = 0,
+            FileSize = FileHelper.BytesToKilobytes(newManifest.Data.Length),
+            CredentialsCount = newManifest.CredentialsCount,
             Client = ClientHeader,
-            CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-            UpdatedAt = timeProvider.GetUtcNow().UtcDateTime,
+            UpdatedByUserId = me.Id,
+            CreatedAt = now,
+            UpdatedAt = now,
         };
+        var deliveryKey = new VaultManifestDeliveryKey { VaultManifestId = newManifest.ManifestId, Algorithm = deliveryAlgorithm, PublicKey = newManifest.DeliveryPublicKey, IsPrimary = true, CreatedAt = now, UpdatedAt = now };
 
         var shareDetails = new VaultManifestShareDetails { ManifestId = manifest.ManifestId, EncryptedName = model.EncryptedName, CreatedAt = timeProvider.GetUtcNow().UtcDateTime, UpdatedAt = timeProvider.GetUtcNow().UtcDateTime };
         var selfGrant = GrantHelper.BuildGrant(manifest.ManifestId, me.Id, selfPublicKeyId.Value, model.SelfEncryptedVek, algorithm, manifest.KeyVersion, model.SelfGrantSignature, me.Id, signerPublicKey!, timeProvider.GetUtcNow().UtcDateTime);
@@ -387,12 +408,13 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
 
-            // Create the group and the empty manifest.
+            // Create the group and the manifest with its first content.
             context.Groups.Add(group);
             context.GroupMembers.Add(GroupHelper.CreateOwnerMembership(group, me.Id, now));
             context.VaultManifests.Add(manifest);
             context.VaultManifestShareDetails.Add(shareDetails);
             context.VaultManifestAccessKeys.Add(selfGrant);
+            context.VaultManifestDeliveryKeys.Add(deliveryKey);
 
             try
             {

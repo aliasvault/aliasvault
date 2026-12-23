@@ -104,7 +104,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
-    // The sync pushes the new shared folder; the contents then move into it with a push of their own.
+    // The shared folder exists on the server at this point; the contents move into it on top of the latest vault.
     await syncVault();
     const client = await loadStoredDatabase();
     if (!client) {

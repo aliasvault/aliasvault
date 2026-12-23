@@ -526,7 +526,7 @@ export const vaultStore = {
   },
 
   /**
-   * Create a shared manifest with a group of its own. Leaves the vault dirty, so the next sync pushes it.
+   * Create a shared manifest with a group of its own, on the server and in the stored vault.
    * @param name - the shared manifest's name
    */
   createSharedManifest(name: string): Promise<SharedManifestResult> {

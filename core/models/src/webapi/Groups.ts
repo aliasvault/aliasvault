@@ -90,19 +90,6 @@ export type GroupOverviewResponse = {
 }
 
 /**
- * Create a shared manifest, with a group of its own that the caller owns (POST /v2/Groups/manifests).
- */
-export type CreateSharedManifestRequest = {
-  manifestId: string;
-  selfEncryptedVek: string;
-  selfAccountPublicKey: string;
-  algorithm: VaultKeyAlgorithmValue;
-  selfGrantSignature: string;
-  /** The name of the manifest, encrypted with the manifest's own key (base64). */
-  encryptedName?: string | null;
-}
-
-/**
  * Change the details of one of a group's shared manifests (POST /v2/Groups/{groupId}/manifests/{manifestId}).
  */
 export type UpdateSharedManifestRequest = {

@@ -11,7 +11,8 @@ use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetRespons
 use super::blob_keys::{self, EncryptedBlob};
 use super::{db, http, keys, legacy};
 use crate::crypto;
-use crate::vault_codec::{self, CanonicalizeInput, CodecTableData, DataBucket, Manifest, ManifestSpec, MaterializeInput, UnpackedPayload};
+use crate::vault_codec::{self, CanonicalizeInput, CodecRecord, CodecTableData, DataBucket, Manifest, ManifestSpec, MaterializeInput, UnpackedPayload};
+use crate::vault_model::names::ENCRYPTION_KEYS_TABLE;
 use crate::vault_model::SYNCABLE_TABLE_NAMES;
 
 const BLOBS_DOWNLOAD_ENDPOINT: &str = "vault/blobs/download";
@@ -33,7 +34,6 @@ pub(crate) struct OpenedManifestSet {
     pub data_buckets: Vec<DataBucket>,
     pub blob_map: HashMap<String, Vec<u8>>,
     pub manifest_names: HashMap<String, String>,
-    pub contentless_manifest_ids: Vec<String>,
     pub personal_needs_first_write: bool,
     pub personal_revision: i64,
     pub manifest_revisions: HashMap<String, i64>,
@@ -151,7 +151,6 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     let mut pulled_fingerprints: HashMap<String, String> = HashMap::new();
     let mut resolved: Vec<ResolvedManifest> = Vec::new();
     let mut shared_records: HashMap<String, SharedManifestDto> = HashMap::new();
-    let mut contentless_revisions: HashMap<String, i64> = HashMap::new();
     let mut manifest_names: HashMap<String, String> = HashMap::new();
     let previous_records = keys::shared_manifest_records(ctx).await?;
     let own_signing_public_key = keys::own_signing_public_key(ctx).await?;
@@ -173,15 +172,7 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
             continue;
         }
         if !dto.has_content() {
-            // A shared manifest created but never written; its grant and revision are still tracked.
-            if dto.revision != 0 {
-                return Err(SyncError::Snapshot(format!("shared manifest {} was served without content at revision {}, nothing to assemble", dto.manifest_id, dto.revision)));
-            }
-            let (encrypted_vek, account_public_key, algorithm) = grant_of(dto).ok_or_else(|| SyncError::Snapshot(format!("shared manifest {} was served without content and without a grant, refusing to assemble", dto.manifest_id)))?;
-            let encrypted_name = served_encrypted_name(ctx, &previous_records, &dto.manifest_id);
-            shared_records.insert(dto.manifest_id.clone(), SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek, account_public_key, algorithm, blob_ref_key: vault_codec::generate_blob_ref_key(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version });
-            contentless_revisions.insert(dto.manifest_id.clone(), dto.revision);
-            continue;
+            return Err(SyncError::Snapshot(format!("shared manifest {} was served without content at revision {}, nothing to assemble", dto.manifest_id, dto.revision)));
         }
 
         let entry = open_logged_manifest(ctx, dto, manifest_key.expose_secret(), false).await?;
@@ -203,8 +194,7 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     let (data_buckets, bucket_fingerprints, bucket_revisions) = open_data_buckets(ctx, snapshot, &resolved).await?;
     pulled_fingerprints.extend(bucket_fingerprints);
 
-    let mut manifest_revisions: HashMap<String, i64> = resolved.iter().map(|m| (m.manifest_id.clone(), m.revision)).collect();
-    manifest_revisions.extend(contentless_revisions.iter().map(|(id, rev)| (id.clone(), *rev)));
+    let manifest_revisions: HashMap<String, i64> = resolved.iter().map(|m| (m.manifest_id.clone(), m.revision)).collect();
 
     let blob_map = download_referenced_blobs(ctx, &resolved).await?;
 
@@ -220,7 +210,6 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
         data_buckets,
         blob_map,
         manifest_names,
-        contentless_manifest_ids: contentless_revisions.keys().cloned().collect(),
         personal_needs_first_write,
         personal_revision,
         manifest_revisions,
@@ -390,14 +379,19 @@ fn open_manifest(dto: &ManifestDto, vek: &str, is_personal: bool) -> SyncResult<
     })
 }
 
-/// The empty personal manifest of a new account, canonicalized from every syncable table with no rows.
+/// The first content of a new manifest: every syncable table, holding no rows but the given mail delivery keys.
+pub(crate) fn new_manifest_content(manifest_id: &str, blob_ref_key: String, delivery_keys: Vec<CodecRecord>) -> SyncResult<Manifest> {
+    let tables = SYNCABLE_TABLE_NAMES.iter().map(|name| CodecTableData { name: name.to_string(), records: if *name == ENCRYPTION_KEYS_TABLE { delivery_keys.clone() } else { Vec::new() } }).collect();
+    let spec = ManifestSpec { manifest_id: manifest_id.to_string(), blob_ref_key };
+    let canonicalized = vault_codec::canonicalize_from_sqlite(CanonicalizeInput { tables, canonicalized_at: crate::common::timestamp::now_iso_utc(), manifests: vec![spec], stamp_unstamped_into: None })?;
+    canonicalized.manifests.into_iter().next().map(|m| m.manifest).ok_or_else(|| SyncError::Other("canonicalize returned no manifest for the new content".to_string()))
+}
+
+/// The empty personal manifest of a new account.
 async fn empty_personal_manifest(ctx: &Ctx, dto: &ManifestDto, vek: &str) -> SyncResult<ResolvedManifest> {
     // A key from an earlier attempt is kept, so blob hashes stay stable until the first write lands. One that does not open is replaced: the vault has no blobs yet.
     let blob_ref_key = keys::personal_blob_ref_key(ctx, vek).await.ok().flatten().unwrap_or_else(vault_codec::generate_blob_ref_key);
-    let tables = SYNCABLE_TABLE_NAMES.iter().map(|name| CodecTableData { name: name.to_string(), records: Vec::new() }).collect();
-    let spec = ManifestSpec { manifest_id: dto.manifest_id.clone(), blob_ref_key };
-    let canonicalized = vault_codec::canonicalize_from_sqlite(CanonicalizeInput { tables, canonicalized_at: crate::common::timestamp::now_iso_utc(), manifests: vec![spec], stamp_unstamped_into: None })?;
-    let manifest = canonicalized.manifests.into_iter().next().map(|m| m.manifest).ok_or_else(|| SyncError::Other("canonicalize returned no manifest for the empty vault".to_string()))?;
+    let manifest = new_manifest_content(&dto.manifest_id, blob_ref_key, Vec::new())?;
     Ok(ResolvedManifest { manifest_id: dto.manifest_id.clone(), is_personal: true, manifest, vek: SecretString::from(vek), revision: dto.revision, blob_references: Vec::new(), content_fingerprint: String::new() })
 }
 

@@ -8,14 +8,16 @@
 namespace AliasVault.Shared.Models.WebApi.V2.Groups;
 
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using AliasVault.Shared.Models.WebApi.V2.Vault;
 
 /// <summary>
-/// Request for POST /v2/Groups/{groupId}/manifests: create another shared manifest for the group.
+/// Request for POST /v2/Groups/manifests: create a shared manifest with its first content, in a group of its own.
 /// </summary>
-public class CreateSharedManifestRequest
+public class CreateSharedManifestRequest : IFrameBody
 {
-    /// <summary>Gets or sets the client-generated id of the new manifest.</summary>
-    public required Guid ManifestId { get; set; }
+    /// <summary>Gets or sets the new manifest under its client-generated id, with its first content and its mail delivery key.</summary>
+    public required ManifestWrite Manifest { get; set; }
 
     /// <summary>Gets or sets the manifest VEK encrypted with the user's own public key (base64), decryptable only by the user.</summary>
     public required string SelfEncryptedVek { get; set; }
@@ -35,4 +37,8 @@ public class CreateSharedManifestRequest
     /// <summary>Gets or sets the name of the manifest, encrypted with the manifest's own key (base64).</summary>
     [StringLength(2000)]
     public string? EncryptedName { get; set; }
+
+    /// <inheritdoc/>
+    [JsonIgnore]
+    public IEnumerable<IFramePart> FrameParts => Manifest is null ? [] : [Manifest];
 }

@@ -268,12 +268,40 @@ pub(crate) async fn undo_active_key_change(host: &Host, change: &DeliveryKeyChan
     exec(host, Db::Local, statements).await
 }
 
+/// A new mail delivery keypair of a manifest, as its `EncryptionKeys` row.
+pub(crate) struct DeliveryKeyRow {
+    id: String,
+    manifest_id: String,
+    pub public_key: String,
+    private_key: String,
+    created_at: String,
+}
+
+impl DeliveryKeyRow {
+    pub fn new(manifest_id: &str, public_key: &str, private_key: &str) -> Self {
+        Self { id: new_id(), manifest_id: manifest_id.to_string(), public_key: public_key.to_string(), private_key: private_key.to_string(), created_at: now_vault_datetime() }
+    }
+
+    /// The row as canonicalize reads it from a vault.
+    pub fn record(&self) -> CodecRecord {
+        CodecRecord::from_iter([
+            ("Id".to_string(), json!(self.id)),
+            ("ManifestId".to_string(), json!(self.manifest_id)),
+            ("PublicKey".to_string(), json!(self.public_key)),
+            ("PrivateKey".to_string(), json!(self.private_key)),
+            ("IsPrimary".to_string(), json!(1)),
+            ("CreatedAt".to_string(), json!(self.created_at)),
+            ("UpdatedAt".to_string(), json!(self.created_at)),
+            ("IsDeleted".to_string(), json!(0)),
+        ])
+    }
+}
+
 /// Make a keypair the manifest's active one, demoting (never deleting) whatever it supersedes.
-pub(crate) async fn set_active_key_for_manifest(host: &Host, manifest_id: &str, public_key: &str, private_key: &str) -> SyncResult<()> {
-    let now = now_vault_datetime();
+pub(crate) async fn set_active_key_for_manifest(host: &Host, key: &DeliveryKeyRow) -> SyncResult<()> {
     let statements = vec![
-        SqlStatement { sql: DEMOTE_KEYS_FOR_MANIFEST.to_string(), params: vec![json!(now), json!(manifest_id)] },
-        SqlStatement { sql: INSERT_KEY_FOR_MANIFEST.to_string(), params: vec![json!(new_id()), json!(manifest_id), json!(public_key), json!(private_key), json!(now), json!(now)] },
+        SqlStatement { sql: DEMOTE_KEYS_FOR_MANIFEST.to_string(), params: vec![json!(key.created_at), json!(key.manifest_id)] },
+        SqlStatement { sql: INSERT_KEY_FOR_MANIFEST.to_string(), params: vec![json!(key.id), json!(key.manifest_id), json!(key.public_key), json!(key.private_key), json!(key.created_at), json!(key.created_at)] },
     ];
     exec(host, Db::Local, statements).await
 }

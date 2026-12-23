@@ -11,8 +11,9 @@ use serde_json::Value;
 
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
-use super::types::{Db, FailureFields, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256};
-use super::{db, engine, http, keys, migration, pull};
+use super::frame::{FrameBody, FramePart};
+use super::types::{Db, FailureFields, ManifestWrite, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256};
+use super::{db, engine, http, keys, migration, pull, push};
 use crate::crypto;
 use crate::vault_codec;
 use crate::vault_model::{id_key, ids_equal};
@@ -184,12 +185,19 @@ struct GroupMemberInfo {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct CreateSharedManifestRequest<'a> {
-    manifest_id: &'a str,
+    /// The new manifest with its first content.
+    manifest: ManifestWrite,
     self_encrypted_vek: &'a str,
     self_account_public_key: &'a str,
     algorithm: &'a str,
     self_grant_signature: &'a str,
     encrypted_name: Option<&'a str>,
+}
+
+impl FrameBody for CreateSharedManifestRequest<'_> {
+    fn parts(&mut self) -> Vec<&mut FramePart> {
+        vec![&mut self.manifest.ciphertext]
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -570,19 +578,27 @@ async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput)
         return Ok(Err(Refusal::VaultUpgradeRequired));
     }
 
-    // The VEK is encrypted for this account's own key only; other members are invited separately.
+    // Create the manifest's keys. The delivery keypair is the one incoming mail to the manifest's aliases is encrypted with.
+    let manifest_id = db::new_id();
     let manifest_vek = crypto::aes_gcm::generate_key();
-    let requested_id = db::new_id();
-    let self_encrypted_vek = keys::encrypt_manifest_vek(&manifest_vek, &requested_id, &self_public_key)?;
-    let self_grant_signature = me.sign(&crypto::signing::grant_message(&requested_id, NEW_MANIFEST_KEY_VERSION, &me.user_id, &self_public_key, ALGORITHM_RSA_OAEP_SHA256, &self_encrypted_vek))?;
-    let encrypted_name = pull::encrypt_manifest_name(&name, &requested_id, &manifest_vek)?;
-    let request = CreateSharedManifestRequest { manifest_id: &requested_id, self_encrypted_vek: &self_encrypted_vek, self_account_public_key: &self_public_key, algorithm: ALGORITHM_RSA_OAEP_SHA256, self_grant_signature: &self_grant_signature, encrypted_name: Some(&encrypted_name) };
-    let response: CreateSharedManifestResponse = http::post(&ctx.host, "groups/manifests", &request, false).await?;
-    let manifest_id = response.manifest_id;
-    if !ids_equal(&manifest_id, &requested_id) {
-        return Err(SyncError::Other(format!("The server created shared manifest {} instead of the requested {}, whose key and name are bound to the requested id", manifest_id, requested_id)));
+    let blob_ref_key = vault_codec::generate_blob_ref_key();
+    let delivery_pair = crypto::generate_rsa_key_pair()?;
+    let delivery_key = db::DeliveryKeyRow::new(&manifest_id, &delivery_pair.public_key, &delivery_pair.private_key);
+
+    // Grant this account access; other members are invited separately.
+    let self_encrypted_vek = keys::encrypt_manifest_vek(&manifest_vek, &manifest_id, &self_public_key)?;
+    let self_grant_signature = me.sign(&crypto::signing::grant_message(&manifest_id, NEW_MANIFEST_KEY_VERSION, &me.user_id, &self_public_key, ALGORITHM_RSA_OAEP_SHA256, &self_encrypted_vek))?;
+
+    // Create it on the server, together with its first content.
+    let encrypted_name = pull::encrypt_manifest_name(&name, &manifest_id, &manifest_vek)?;
+    let manifest = encrypt_first_content(ctx, &me, &manifest_id, &manifest_vek, &blob_ref_key, &delivery_key).await?;
+    let mut request = CreateSharedManifestRequest { manifest, self_encrypted_vek: &self_encrypted_vek, self_account_public_key: &self_public_key, algorithm: ALGORITHM_RSA_OAEP_SHA256, self_grant_signature: &self_grant_signature, encrypted_name: Some(&encrypted_name) };
+    let response: CreateSharedManifestResponse = http::post_frame(&ctx.host, "groups/manifests", &mut request).await?;
+    if !ids_equal(&response.manifest_id, &manifest_id) {
+        return Err(SyncError::Other(format!("The server created shared manifest {} instead of the requested {}, whose key and name are bound to the requested id", response.manifest_id, manifest_id)));
     }
 
+    // Remember its key and revision on this device.
     let mut records = keys::shared_manifest_records(ctx).await?;
     records.insert(
         manifest_id.clone(),
@@ -591,29 +607,41 @@ async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput)
             encrypted_vek: self_encrypted_vek,
             account_public_key: self_public_key,
             algorithm: ALGORITHM_RSA_OAEP_SHA256.to_string(),
-            blob_ref_key: vault_codec::generate_blob_ref_key(),
+            blob_ref_key,
             encrypted_name: Some(encrypted_name),
             can_administer: true,
             key_version: NEW_MANIFEST_KEY_VERSION,
         },
     );
     keys::set_shared_manifest_records(ctx, &records, key.expose_secret()).await?;
-
     let mut revisions: HashMap<String, i64> = state::get(&ctx.host, state::SERVER_MANIFEST_REVISIONS).await?.unwrap_or_default();
     revisions.insert(manifest_id.clone(), response.revision_number);
     state::set(&ctx.host, state::SERVER_MANIFEST_REVISIONS, &revisions).await?;
 
+    // Add the same content to the local vault, which leaves nothing to push.
     db::set_manifest_name(&ctx.host, &manifest_id, Some(&name)).await?;
-
-    // Mail to an alias in this manifest is encrypted with the manifest's own keypair.
-    let delivery_keys = crypto::generate_rsa_key_pair()?;
-    db::set_active_key_for_manifest(&ctx.host, &manifest_id, &delivery_keys.public_key, &delivery_keys.private_key).await?;
-
-    // The dirty flag makes the host's next sync push the name and keypair.
-    ctx.persist_local_vault(true).await?;
+    db::set_active_key_for_manifest(&ctx.host, &delivery_key).await?;
+    ctx.persist_local_vault(false).await?;
 
     ctx.log(format!("[Sharing] Created shared manifest {} with group {}.", manifest_id, response.group_id)).await;
     Ok(Ok(ManifestOutput { manifest_id }))
+}
+
+/// The first content of a new shared manifest, encrypted for upload: no items yet, only its delivery key.
+async fn encrypt_first_content(ctx: &Ctx, me: &OwnIdentity, manifest_id: &str, manifest_vek: &str, blob_ref_key: &str, delivery_key: &db::DeliveryKeyRow) -> SyncResult<ManifestWrite> {
+    let content = pull::new_manifest_content(manifest_id, blob_ref_key.to_string(), vec![delivery_key.record()])?;
+    let encrypted = push::encrypt_payload(ctx, &format!("New shared manifest {}", manifest_id), &serde_json::to_string(&content)?, manifest_vek, &crypto::aad::manifest(manifest_id)).await?;
+    Ok(ManifestWrite {
+        manifest_id: manifest_id.to_string(),
+        ciphertext: encrypted.ciphertext.into(),
+        manifest_ciphertext_hash: encrypted.hash,
+        current_revision: 0,
+        credentials_count: 0,
+        blob_references: Vec::new(),
+        delivery_public_key: Some(delivery_key.public_key.clone()),
+        delivery_public_key_algorithm: Some(ALGORITHM_RSA_OAEP_SHA256.to_string()),
+        delivery_public_key_signature: Some(me.sign(&crypto::signing::delivery_key_message(manifest_id, &delivery_key.public_key, 0))?),
+    })
 }
 
 /// Rename a shared manifest.

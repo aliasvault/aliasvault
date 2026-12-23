@@ -102,7 +102,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     unwrapSharingResult(result, sharingText.errors.createVaultFailed);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
-    // The sync pushes the new shared folder; the contents then move into it with a push of their own.
+    // The shared folder exists on the server at this point; the contents move into it on top of the latest vault.
     await syncVault();
     // The native store commits the move into the vault the sync just reopened, and marks it dirty for the push below.
     await client.folders.moveContentsToManifest({ Id: folder.Id, ManifestId: folder.ManifestId }, manifestId);

@@ -120,7 +120,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       throw new SharingOperationError(sharingText.errors.inviteFailed);
     }
 
-    // The background syncs the new shared folder to the server before it answers.
+    // The background creates the shared folder on the server and syncs before it answers.
     const result = await sendMessage('GROUP_CREATE_VAULT', { name: folder.Name });
     unwrapSharingResult(result);
     const manifestId = (result.manifestId ?? '').toLowerCase();

@@ -86,7 +86,6 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     let merge_output = merge_canonical(CanonicalMergeInput {
         server_manifests: opened.manifests(),
         server_buckets: opened.data_buckets.clone(),
-        contentless_server_manifest_ids: opened.contentless_manifest_ids.clone(),
         local_manifests: local_side.canonicalized.manifests.iter().map(|m| m.manifest.clone()).collect(),
         local_buckets: local_side.canonicalized.data_buckets.clone(),
         schema_columns: schema.columns.clone(),
@@ -97,7 +96,6 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     for bucket in &opened.data_buckets {
         server_buckets_by_id.entry(id_key(&bucket.manifest_id)).or_default().push(bucket.clone());
     }
-    let contentless: HashSet<String> = opened.contentless_manifest_ids.iter().map(|id| id_key(id)).collect();
 
     let mut manifests: Vec<Manifest> = Vec::new();
     let mut data_buckets: Vec<DataBucket> = Vec::new();
@@ -105,16 +103,13 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     let mut stats = MergeStats::default();
     for entry in merge_output.manifests {
         if let Some(failure) = validate_merged_manifest(&entry) {
-            if !contentless.contains(&id_key(&entry.manifest_id)) {
-                ctx.warn(format!("[Merge] Merged manifest {} failed validation ({}); the server's version stands and local changes to it are dropped.", entry.manifest_id, failure)).await;
-                fallbacks += 1;
-                if let Some(server) = server_manifest_by_id.get(&id_key(&entry.manifest_id)) {
-                    manifests.push((*server).clone());
-                    data_buckets.extend(server_buckets_by_id.get(&id_key(&entry.manifest_id)).cloned().unwrap_or_default());
-                }
-                continue;
+            ctx.warn(format!("[Merge] Merged manifest {} failed validation ({}); keeping the server's version and dropping the local changes to it.", entry.manifest_id, failure)).await;
+            fallbacks += 1;
+            if let Some(server) = server_manifest_by_id.get(&id_key(&entry.manifest_id)) {
+                manifests.push((*server).clone());
+                data_buckets.extend(server_buckets_by_id.get(&id_key(&entry.manifest_id)).cloned().unwrap_or_default());
             }
-            ctx.warn(format!("[Merge] Pass-through manifest {} failed validation ({}); keeping its local rows.", entry.manifest_id, failure)).await;
+            continue;
         }
         manifests.push(entry.manifest);
         data_buckets.extend(entry.buckets);

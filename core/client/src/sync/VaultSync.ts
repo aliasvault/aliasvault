@@ -166,7 +166,7 @@ export class VaultSync {
   public constructor(private readonly host: IVaultSyncEngineHost, private readonly openVault: () => Promise<SqliteClient>, private readonly webApi: WebApiService = new WebApiService()) {}
 
   /**
-   * Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide. Never throws.
+   * Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
    * @param options - what the caller asks beyond what the revisions decide
    */
   public async syncVaultWithServer(options: VaultSyncOptions = {}): Promise<FullVaultSyncResult> {
@@ -196,8 +196,7 @@ export class VaultSync {
   }
 
   /**
-   * Create a shared manifest with a group of its own, owned by this account. The vault is left dirty, so the caller's
-   * next sync pushes the new manifest. Never throws.
+   * Create a shared manifest with a group of its own, owned by this account, on the server and in the stored vault.
    * @param name - name of the shared manifest / shared vault
    */
   public async createSharedManifest(name: string): Promise<SharedManifestResult> {
@@ -207,7 +206,7 @@ export class VaultSync {
 
   /**
    * Invite a member of a group to one of its shared manifests, handing them the manifest's key encrypted for their
-   * account keypair. Never throws.
+   * account keypair.
    * @param groupId - the group the shared manifest belongs to
    * @param manifestId - the shared manifest to invite them to
    * @param userId - the member being invited
@@ -220,7 +219,7 @@ export class VaultSync {
 
   /**
    * Invite the account behind an account fingerprint to a shared manifest. The engine checks the key the server returns
-   * against the fingerprint and certifies it; accepting also makes the account a member of the group. Never throws.
+   * against the fingerprint and certifies it; accepting also makes the account a member of the group.
    * @param groupId - the group the shared manifest belongs to
    * @param manifestId - the shared manifest to invite them to
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
@@ -244,7 +243,7 @@ export class VaultSync {
 
   /**
    * Find the account behind an account fingerprint and check the fingerprint against its key, so the user can confirm who they invite,
-   * also before the folder is shared. Certifies and invites nothing. Never throws.
+   * also before the folder is shared. Certifies and invites nothing.
    * @param groupId - the group of the shared folder the person is invited to, if it is shared already
    * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
    */
@@ -267,7 +266,7 @@ export class VaultSync {
 
   /**
    * Accept an invitation to a shared manifest: the engine checks the certified inviter signed it and signs the grant as
-   * this account's own. Never throws.
+   * this account's own.
    * @param invitationId - the invitation
    * @param inviterUsername - the inviter's username as shown to the user
    * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
@@ -278,7 +277,7 @@ export class VaultSync {
   }
 
   /**
-   * Move an email alias to another manifest, signed with this account's own key so the server accepts it. Never throws.
+   * Move an email alias to another manifest, signed with this account's own key so the server accepts it.
    * @param transfer - the alias, its current and new manifest, and the claim version the mailbox reported
    */
   public async transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharedManifestResult> {
@@ -287,7 +286,7 @@ export class VaultSync {
 
   /**
    * Rotate the account's keys: the engine re-encrypts the personal vault and rewraps every grant under new keys, which
-   * the server applies in one transaction. On success the vault and the cached chain are stored under the new keys. Never throws.
+   * the server applies in one transaction. On success the vault and the cached chain are stored under the new keys.
    * @param params - the password proof and the new unlock method and keypair
    */
   public async rotateAccountKeys(params: VaultSyncKeyRotationParams): Promise<KeyRotationOperationResult> {
@@ -334,7 +333,7 @@ export class VaultSync {
   /**
    * Bring the local vault onto the current storage model (a schema rebuild after an app update, or the one-time
    * account-key upgrade of a legacy vault) and push it. Driven by the app's upgrade page only: a sync never runs
-   * it on its own, because the storage format move signs out every other client that predates the format. Never throws.
+   * it on its own, because the storage format move signs out every other client that predates the format.
    */
   public async migrateVaultManifest(): Promise<VaultManifestMigrationResult> {
     try {
