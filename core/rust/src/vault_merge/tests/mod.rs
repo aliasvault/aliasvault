@@ -59,7 +59,7 @@ fn merge(server: Vec<Manifest>, local: Vec<Manifest>) -> CanonicalMergeOutput {
 }
 
 fn merge_with_buckets(server: Vec<Manifest>, server_buckets: Vec<DataBucket>, local: Vec<Manifest>, local_buckets: Vec<DataBucket>) -> CanonicalMergeOutput {
-    merge_canonical(CanonicalMergeInput { server_manifests: server, server_buckets, contentless_server_manifest_ids: vec![], local_manifests: local, local_buckets, schema_columns: schema() }).unwrap()
+    merge_canonical(CanonicalMergeInput { server_manifests: server, server_buckets, local_manifests: local, local_buckets, schema_columns: schema() }).unwrap()
 }
 
 /// Merge one table of the personal manifest, rows out.
@@ -286,7 +286,7 @@ fn an_empty_table_the_server_carried_keeps_its_place() {
 #[test]
 fn manifests_merge_independently_and_a_lost_one_is_reported() {
     // Manifests are the partition: the same row id in two manifests never interacts, a local manifest the server no
-    // longer serves is dropped and named, and one the server serves without content passes the local rows through.
+    // longer serves is dropped and named.
     let output = merge(
         vec![manifest(PERSONAL, &[("Items", vec![item("same-id", "mine", T_OLD)])]), manifest(SHARED, &[("Items", vec![item("same-id", "theirs-old", T_OLD)])])],
         vec![manifest(PERSONAL, &[("Items", vec![item("same-id", "mine", T_OLD)])]), manifest(SHARED, &[("Items", vec![item("same-id", "theirs-new", T_NEW)])]), manifest("m-gone", &[("Items", vec![item("x", "gone", T_OLD)])])],
@@ -296,20 +296,6 @@ fn manifests_merge_independently_and_a_lost_one_is_reported() {
     assert_eq!(column(&by_id[SHARED].manifest.tables["Items"], "Name"), vec!["theirs-new"]);
     assert_eq!(by_id[PERSONAL].stats.incoming_won, 0);
     assert_eq!(output.dropped_local_manifest_ids, vec!["m-gone".to_string()]);
-
-    let output = merge_canonical(CanonicalMergeInput {
-        server_manifests: vec![manifest(PERSONAL, &[("Items", vec![])])],
-        server_buckets: vec![],
-        contentless_server_manifest_ids: vec![SHARED.to_string()],
-        local_manifests: vec![manifest(PERSONAL, &[("Items", vec![])]), manifest(SHARED, &[("Items", vec![item("x", "kept-offline", T_OLD)])])],
-        local_buckets: vec![],
-        schema_columns: schema(),
-    })
-    .unwrap();
-    assert!(output.dropped_local_manifest_ids.is_empty());
-    let shared = output.manifests.iter().find(|m| m.manifest_id == SHARED).unwrap();
-    assert_eq!(column(&shared.manifest.tables["Items"], "Name"), vec!["kept-offline"]);
-    assert_eq!(shared.stats.incoming_only, 1);
 }
 
 /*

@@ -219,6 +219,8 @@ impl FakeServer {
             }),
             ("GET", "vault") => Some((200, self.vault())),
             ("POST", "vault") => self.write_vault(body?),
+            ("GET", "groups") => Some((200, json!({ "userId": "me", "groups": [] }))),
+            ("POST", "groups/manifests") => Some((200, self.create_shared_manifest(body?))),
             ("POST", "vault/blobs") => Some((200, self.upload_blobs(body?))),
             ("POST", "vault/blobs/missing" | "vault/blobs/download") if body?["hashes"].as_array().is_some_and(|h| h.len() > MAX_HASHES_PER_REQUEST) => Some((400, json!({ "code": "INVALID_REQUEST", "statusCode": 400 }))),
             ("POST", "vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
@@ -270,6 +272,16 @@ impl FakeServer {
         let manifests = self.manifests.iter().map(|(id, m)| json!({ "manifestId": id, "revision": m.revision })).collect();
         let buckets = self.buckets.iter().map(|((manifest_id, category), b)| json!({ "manifestId": manifest_id, "category": category, "revision": b.revision })).collect();
         (manifests, buckets)
+    }
+
+    /// Create a shared manifest with its first content, granted to the caller.
+    fn create_shared_manifest(&mut self, body: &Value) -> Value {
+        let write = &body["manifest"];
+        assert_eq!(write["currentRevision"], 0);
+        let id = write["manifestId"].as_str().unwrap().to_string();
+        let access = json!({ "canAdminister": true, "keyType": "grant-key", "algorithm": body["algorithm"], "encryptedVek": body["selfEncryptedVek"], "accountPublicKey": body["selfAccountPublicKey"], "grantSignerUserId": "me", "grantSignature": body["selfGrantSignature"], "keyVersion": 0, "encryptedName": body["encryptedName"] });
+        self.manifests.insert(id.clone(), ServerManifest { blob: Some(write["manifestBlob"].as_str().unwrap().to_string()), ciphertext_hash: Some(write["manifestCiphertextHash"].as_str().unwrap().to_string()), revision: 1, blob_references: Vec::new(), access });
+        json!({ "groupId": "group-1", "manifestId": id, "revisionNumber": 1 })
     }
 
     fn write_vault(&mut self, body: &Value) -> Option<(u16, Value)> {
