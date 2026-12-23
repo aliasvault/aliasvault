@@ -2,6 +2,7 @@
  * Category 50: Settings (requires API; 50.4 also the SMTP service, e.g. `./scripts/dev.sh smtp`)
  */
 import { test, expect, type WebApp } from '../fixtures';
+import { createSharedFolder, openSharingPair } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 import { createTestUser, getKeyState, setCapability } from '../helpers/test-api';
 
@@ -318,5 +319,33 @@ test.describe('50. Settings', () => {
       await other.submitLogin(feedbackUser.username, feedbackUser.password);
       await expect(other.page.getByText('Invalid username or password')).toBeVisible();
     });
+  });
+
+  test('50.6 should keep a shared folder readable for both people after either of them rotates their keys', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const folderName = 'Rotation folder';
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, folderName);
+    await owner.openFolder(folderName);
+    await owner.createItem('Shared before rotation');
+
+    for (const [client, user] of [[owner, ownerUser], [member, memberUser]] as const) {
+      await test.step(`the ${client === owner ? 'owner' : 'member'} rotates their keys`, async () => {
+        const before = await getKeyState(apiUrl, user.username);
+        await prepareKeyRotation(client, user.password, ROTATED_PASSWORD);
+        await rotateButton(client).click();
+        await expect(client.page.getByText(ROTATION_SUCCESS_MESSAGE)).toBeVisible();
+        expect((await getKeyState(apiUrl, user.username)).accountPublicKey).not.toBe(before.accountPublicKey);
+      });
+
+      await test.step('a new login opens the shared folder with the new keys', async () => {
+        const fresh = await newApp();
+        await fresh.login(user.username, ROTATED_PASSWORD);
+        await fresh.openFolder(folderName);
+        await expect(fresh.page.getByText('Shared before rotation', { exact: true })).toBeVisible();
+        await fresh.pause();
+      });
+    }
   });
 });

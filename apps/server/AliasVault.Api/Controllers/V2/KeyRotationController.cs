@@ -226,10 +226,9 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
                 UpdatedAt = now,
             });
 
-            // 3) The account keypairs. Old encryption keypairs are deleted: every grant is rewrapped below and stale invitations are
-            // emptied, so nothing references them. Old signing keys stay as demoted history; nothing signed links them to the new key,
-            // so whoever certified the old key verifies the new one by its fingerprint again.
-            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id).ExecuteDeleteAsync();
+            // 3) The account keypairs. Old encryption keypairs are demoted here and deleted at the end (9), once no grant references
+            // them. Old signing keys stay as demoted history.
+            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             await writeContext.UserSigningKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             var grantKey = new UserGrantKey
             {
@@ -347,6 +346,9 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             await writeContext.AliasVaultUserRefreshTokens.Where(x => x.UserId == user.Id && x.Id != currentRefreshTokenId).ExecuteDeleteAsync();
 
             await writeContext.SaveChangesAsync();
+
+            // 9) The old encryption keypairs. A foreign key refuses this, and with it the rotation, when a grant still needs one.
+            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id && k.Id != grantKey.Id).ExecuteDeleteAsync();
             await tx.CommitAsync();
 
             return Ok(new KeyRotationResponse { Status = KeyRotationStatus.Ok, ManifestKeyVersion = newKeyVersion, ManifestRevision = manifest.RevisionNumber, BucketRevisions = bucketRevisions });
