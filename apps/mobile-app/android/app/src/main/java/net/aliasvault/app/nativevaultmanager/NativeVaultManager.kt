@@ -1500,6 +1500,15 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
         }
     }
 
+    /**
+     * Get the shared manifests the last sync could not open as a JSON array, or null if none was reported since the unlock.
+     * @param promise The promise to resolve.
+     */
+    @ReactMethod
+    override fun getUnavailableManifests(promise: Promise) {
+        promise.resolve(vaultStore.getUnavailableManifests())
+    }
+
     // MARK: - Offline Mode Management
 
     /**

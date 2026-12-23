@@ -9,6 +9,7 @@ extension VaultStore {
         print("Clearing cache - removing Account Key and decrypted database from memory")
         self.accountKey = nil
         self.dbConnection = nil
+        self.unavailableManifests = nil
         clearLastSuccessfulAuth()
     }
 
@@ -68,6 +69,7 @@ extension VaultStore {
         // Clear the cache to remove all in-memory data
         self.accountKey = nil
         self.dbConnection = nil
+        self.unavailableManifests = nil
         self.enabledAuthMethods = []
         self.autoLockTimeout = VaultConstants.defaultAutoLockTimeout
         self.keyDerivationParams = nil

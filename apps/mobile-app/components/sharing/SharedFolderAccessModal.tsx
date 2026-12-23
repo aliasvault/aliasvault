@@ -47,7 +47,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const { syncVault } = useVaultSync();
   const { showDialog } = useDialog();
   const runWithPassword = usePasswordConfirmedAction();
-  const [busy, setBusy] = useState(false);
+  const [isRunning, setBusy] = useState(false);
+  const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -217,15 +218,13 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
-   * Ask for confirmation, then for the master password, before taking a member's access away or handing back one's own.
+   * Ask for confirmation, then for the master password, before taking a member's access away.
    * @param target - the shared folder.
    * @param member - the member losing access.
-   * @param isSelf - whether the member is the current user.
    */
-  const removeAccess = (target: SharedFolder, member: GroupMemberInfo, isSelf: boolean): void => {
-    const title = isSelf ? sharingText.leaveVault : sharingText.revoke;
-    const message = isSelf ? sharingText.leaveVaultConfirm(folder.Name) : sharingText.revokeAccessConfirm(member.username, folder.Name);
-    const passwordPrompt = isSelf ? sharingText.leaveVaultPasswordPrompt(folder.Name) : sharingText.revokeAccessPasswordPrompt(member.username, folder.Name);
+  const revokeAccess = (target: SharedFolder, member: GroupMemberInfo): void => {
+    const title = sharingText.revoke;
+    const passwordPrompt = sharingText.revokeAccessPasswordPrompt(member.username, folder.Name);
 
     /**
      * Confirmed: ask for the password, then show a spinner while the change runs and syncs in.
@@ -234,20 +233,13 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       try {
         const done = await runWithPassword(title, passwordPrompt, title, async answerChallenge => {
           setBusy(true);
-          await (isSelf
-            ? SharingService.leaveSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge)
-            : SharingService.revokeAccess(webApi, target.group.groupId, target.manifest.manifestId, member.userId, answerChallenge));
+          await SharingService.revokeAccess(webApi, target.group.groupId, target.manifest.manifestId, member.userId, answerChallenge);
         });
         if (!done) {
           return;
         }
         await syncVault();
         emitter.emit('itemChanged');
-        if (isSelf) {
-          await shared.reload();
-          onLeft();
-          return;
-        }
         // Taking the last other person out makes the folder personal again.
         await revertIfEmpty(target.manifest.manifestId);
         await shared.reload();
@@ -260,7 +252,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
     setError(null);
     setNotice(null);
-    showDialog(title, message, [
+    showDialog(title, sharingText.revokeAccessConfirm(member.username, folder.Name), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: title, style: 'destructive', onPress: confirmed },
     ]);
@@ -432,8 +424,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
         const access = describeMemberAccess(target.group, target.manifest, member, shared.myUserId);
         return renderRow(member.userId, access.isSelf ? `${member.username} (${sharingText.you})` : member.username, roleLabel(member), (
           <>
-            {access.canLeave && renderAction(sharingText.leaveVault, () => removeAccess(target, member, true), true)}
-            {access.canRevoke && renderAction(sharingText.revoke, () => removeAccess(target, member, false), true)}
+            {access.canLeave && renderAction(sharingText.leaveVault, () => shared.leaveFolder(target, folder.Name, onLeft), true)}
+            {access.canRevoke && renderAction(sharingText.revoke, () => revokeAccess(target, member), true)}
           </>
         ));
       })}

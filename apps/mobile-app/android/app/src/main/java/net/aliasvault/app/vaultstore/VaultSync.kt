@@ -234,7 +234,7 @@ class VaultSync(
 
     /**
      * Persist what the engine reported: server version and capabilities, offline mode, session values it changed,
-     * and the server's email domains.
+     * the shared manifests it could not open and the server's email domains.
      */
     private fun persistSyncResult(result: JSONObject) {
         result.optString("serverVersion").takeIf { it.isNotEmpty() }?.let { vaultStore.metadata.setServerVersion(it) }
@@ -242,6 +242,7 @@ class VaultSync(
         if (result.has("isOfflineMode")) {
             vaultStore.metadata.setOfflineMode(result.optBoolean("isOfflineMode", false))
         }
+        result.optJSONArray("unavailableManifests")?.let { vaultStore.setUnavailableManifests(it.toString()) }
         result.optJSONObject("emailDomains")?.let { domains ->
             val metadata = VaultMetadata(
                 publicEmailDomains = domains.optJSONArray("publicEmailDomainList").toStringList(),

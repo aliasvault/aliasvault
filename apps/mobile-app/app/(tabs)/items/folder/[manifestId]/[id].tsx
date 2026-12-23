@@ -5,8 +5,7 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parse
 import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { canAdministerGroup, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
@@ -21,7 +20,7 @@ import emitter from '@/utils/EventEmitter';
 import { folderRoute } from '@/utils/FolderRoute';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { itemRoute } from '@/utils/ItemRoute';
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
@@ -35,7 +34,6 @@ import { useItemMove } from '@/hooks/useItemMove';
 import { useItemSort, useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
-import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { usePersonalManifestId } from '@/hooks/usePersonalManifestId';
 import { useScreenParams } from '@/hooks/useScreenParams';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
@@ -68,7 +66,6 @@ import { UiIcon } from '@/components/ui/UiIcon';
 import { useApp } from '@/context/AppContext';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
-import { useWebApi } from '@/context/WebApiContext';
 import { LocalPreferencesService } from '@/services/LocalPreferencesService';
 
 import type { FolderWithCount } from '@/components/folders/FolderPill';
@@ -114,11 +111,9 @@ export default function FolderViewScreen(): React.ReactNode {
   /** The folder whose people sheet is open; kept while the folder turns into a shared one or a personal one and the screen moves to it. */
   const [peopleFolder, setPeopleFolder] = useState<{ folder: Folder; isShared: boolean } | null>(null);
   const shared = useSharedFolders();
-  const reloadShared = shared.reload;
-  const webApi = useWebApi();
+  const deleteSharedFolder = shared.deleteFolder;
   const { syncVault } = useVaultSync();
   const { showConfirm, showDialog } = useDialog();
-  const runWithPassword = usePasswordConfirmedAction();
 
   const authContext = useApp();
   const dbContext = useDb();
@@ -293,33 +288,6 @@ export default function FolderViewScreen(): React.ReactNode {
   const canShareFolder = shared.isEnabled && folder !== null && (isVirtualFolder || !folder.ParentFolderId);
 
   /**
-   * Delete the shared folder for everyone, after a confirmation and the master password, then go to the vault root.
-   */
-  const deleteSharedFolder = useCallback((): void => {
-    if (!currentShared) {
-      return;
-    }
-    const name = folder?.Name ?? '';
-    showConfirm(sharingText.deleteVault, sharingText.deleteVaultConfirm(name), t('common.delete'), async () => {
-      try {
-        const done = await runWithPassword(sharingText.deleteVault, sharingText.deleteVaultPasswordPrompt(name), t('common.delete'), answerChallenge => (
-          SharingService.deleteSharedManifest(webApi, currentShared.group.groupId, currentShared.manifest.manifestId, answerChallenge)
-        ));
-        if (!done) {
-          return;
-        }
-        await syncVault();
-        emitter.emit('itemChanged');
-        await reloadShared();
-        toast.success(sharingText.vaultDeleted);
-        router.dismissTo('/(tabs)/items');
-      } catch (deleteError) {
-        toast.error(sharingFailureMessage(deleteError, sharingText.errors.deleteVaultFailed));
-      }
-    }, { confirmStyle: 'destructive' });
-  }, [currentShared, folder?.Name, showConfirm, runWithPassword, webApi, syncVault, reloadShared, router, t]);
-
-  /**
    * Delete the folder (keep items - move them to root).
    */
   const handleDeleteFolderOnly = useCallback(async () => {
@@ -348,7 +316,9 @@ export default function FolderViewScreen(): React.ReactNode {
    */
   const deleteFolder = useCallback((): void => {
     if (isVirtualFolder) {
-      deleteSharedFolder();
+      if (currentShared) {
+        deleteSharedFolder(currentShared, folder?.Name ?? '', () => router.dismissTo('/(tabs)/items'));
+      }
       return;
     }
     if (totalItemCountInFolderTree === 0) {
@@ -360,7 +330,7 @@ export default function FolderViewScreen(): React.ReactNode {
       { text: t('items.folders.deleteFolderKeepItems'), onPress: handleDeleteFolderOnly },
       { text: t('items.folders.deleteFolderAndItems'), style: 'destructive', onPress: handleDeleteFolderAndContents },
     ]);
-  }, [isVirtualFolder, deleteSharedFolder, totalItemCountInFolderTree, showConfirm, showDialog, folder?.Name, handleDeleteFolderOnly, handleDeleteFolderAndContents, t]);
+  }, [isVirtualFolder, currentShared, deleteSharedFolder, router, totalItemCountInFolderTree, showConfirm, showDialog, folder?.Name, handleDeleteFolderOnly, handleDeleteFolderAndContents, t]);
 
   /**
    * Set up the header.

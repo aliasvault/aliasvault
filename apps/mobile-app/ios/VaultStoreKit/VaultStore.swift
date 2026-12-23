@@ -62,6 +62,9 @@ public class VaultStore {
         return try? openStoredKey(accountKey)
     }
 
+    /// The shared manifests the last sync could not open, as a JSON array. In memory only, as it holds decrypted folder names.
+    internal var unavailableManifests: String?
+
     /// Last successful biometric/PIN auth operation.
     private var lastSuccessfulAuthAt: TimeInterval?
 

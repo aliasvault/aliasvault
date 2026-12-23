@@ -139,6 +139,9 @@ export interface Spec extends TurboModule {
   // The capabilities the server resolved for this account as a JSON object, or null when no sync stored any yet.
   getCapabilities(): Promise<string | null>;
 
+  // The shared manifests the last sync could not open as a JSON array, or null when no sync ran since the unlock.
+  getUnavailableManifests(): Promise<string | null>;
+
   // PIN unlock methods
   isPinEnabled(): Promise<boolean>;
   isKeystoreAvailable(): Promise<boolean>;

@@ -859,6 +859,12 @@ public class NativeVaultManager: NSObject {
     }
 
     @objc
+    func getUnavailableManifests(_ resolve: @escaping RCTPromiseResolveBlock,
+                                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+        resolve(vaultStore.getUnavailableManifests())
+    }
+
+    @objc
     func getServerVersion(_ resolve: @escaping RCTPromiseResolveBlock,
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         resolve(vaultStore.getServerVersion())

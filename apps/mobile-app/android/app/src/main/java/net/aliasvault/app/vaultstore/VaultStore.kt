@@ -956,6 +956,20 @@ class VaultStore(
     // region Cache Methods
 
     /**
+     * Keep the shared manifests the last sync could not open (a JSON array), unless the vault was locked in the meantime.
+     */
+    fun setUnavailableManifests(json: String) {
+        cache.unavailableManifests = if (isVaultUnlocked()) json else null
+    }
+
+    /**
+     * Get the shared manifests the last sync could not open, as a JSON array.
+     */
+    fun getUnavailableManifests(): String? {
+        return cache.unavailableManifests
+    }
+
+    /**
      * Clear the memory, removing the encryption key and decrypted database from memory.
      */
     fun clearCache() {

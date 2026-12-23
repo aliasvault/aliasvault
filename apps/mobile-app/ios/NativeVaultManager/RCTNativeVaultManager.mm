@@ -297,6 +297,10 @@
     [vaultManager getCapabilities:resolve rejecter:reject];
 }
 
+- (void)getUnavailableManifests:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getUnavailableManifests:resolve rejecter:reject];
+}
+
 // MARK: - Offline Mode Management
 
 - (void)setOfflineMode:(BOOL)isOffline resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

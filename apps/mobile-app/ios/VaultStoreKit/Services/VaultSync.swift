@@ -190,7 +190,7 @@ internal final class VaultSync {
     }
 
     /// Persist what the engine reported: server version and capabilities, offline mode, session values it changed,
-    /// and the server's email domains.
+    /// the shared manifests it could not open and the server's email domains.
     private func persistSyncResult(_ result: [String: Any]) {
         if let serverVersion = result["serverVersion"] as? String, !serverVersion.isEmpty {
             vaultStore.setServerVersion(serverVersion)
@@ -200,6 +200,9 @@ internal final class VaultSync {
         }
         if let offline = result["isOfflineMode"] as? Bool {
             vaultStore.setOfflineMode(offline)
+        }
+        if let unavailable = Self.jsonString(result["unavailableManifests"]) {
+            vaultStore.setUnavailableManifests(unavailable)
         }
         if let domains = result["emailDomains"] as? [String: Any] {
             let metadata = VaultMetadata(
