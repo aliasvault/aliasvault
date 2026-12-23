@@ -55,6 +55,11 @@ pub fn generate_blob_ref_key() -> String {
 
 /// Wrap a payload JSON string in the integrity envelope `{ schemaVersion, contentHash, payload }` and gzip it.
 pub fn pack_payload(payload_json: &str) -> VaultResult<Vec<u8>> {
+    pack_payload_within(payload_json, MAX_DECOMPRESSED_PAYLOAD_BYTES)
+}
+
+/// [`pack_payload`] with the size limit to hold the payload to.
+pub(super) fn pack_payload_within(payload_json: &str, limit: u64) -> VaultResult<Vec<u8>> {
     let payload: serde_json::Value = serde_json::from_str(payload_json)?;
     let content_hash = hash::content_hash(&payload);
     let envelope = json!({
@@ -63,12 +68,16 @@ pub fn pack_payload(payload_json: &str) -> VaultResult<Vec<u8>> {
         "payload": payload,
     });
     let envelope_json = serde_json::to_string(&envelope)?;
+    // Never write what no client reads back.
+    if envelope_json.len() as u64 > limit {
+        return Err(VaultError::General(format!("payload of {} bytes exceeds the {} byte limit", envelope_json.len(), limit)));
+    }
     gzip(envelope_json.as_bytes())
 }
 
-/// Cap on a decompressed payload, so a gzip bomb in a shared manifest cannot exhaust memory: 5x the server's default
-/// 100 MB upload cap, which leaves room for highly compressible JSON.
-const MAX_DECOMPRESSED_PAYLOAD_BYTES: u64 = 512 * 1024 * 1024;
+/// Cap on a decompressed payload, so a gzip bomb in a (shared) manifest cannot exhaust memory. Payloads hold rows only
+/// (blobs travel on their own), so a real one stays far below it.
+const MAX_DECOMPRESSED_PAYLOAD_BYTES: u64 = 256 * 1024 * 1024;
 
 /// A decompressed payload envelope: its content, or the format version of one this build cannot read.
 pub enum UnpackedPayload {
@@ -78,7 +87,12 @@ pub enum UnpackedPayload {
 
 /// Unpack a payload: gunzip, parse the envelope and verify the embedded content hash.
 pub fn unpack_payload(plain_bytes: &[u8]) -> VaultResult<UnpackedPayload> {
-    let decompressed = gunzip(plain_bytes, MAX_DECOMPRESSED_PAYLOAD_BYTES)?;
+    unpack_payload_within(plain_bytes, MAX_DECOMPRESSED_PAYLOAD_BYTES)
+}
+
+/// [`unpack_payload`] with the size limit to stop inflating at.
+pub(super) fn unpack_payload_within(plain_bytes: &[u8], limit: u64) -> VaultResult<UnpackedPayload> {
+    let decompressed = gunzip(plain_bytes, limit)?;
     let envelope_json = std::str::from_utf8(&decompressed).map_err(|e| VaultError::General(format!("payload is not valid UTF-8: {}", e)))?;
     let envelope: serde_json::Value = serde_json::from_str(envelope_json)?;
 
