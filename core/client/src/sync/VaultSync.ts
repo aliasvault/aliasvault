@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
@@ -107,6 +107,7 @@ type PersistableSyncResult = VaultSyncEngineResultBase & {
   manifestInvitationsRevision?: string;
   isOfflineMode?: boolean;
   emailDomains?: VaultSyncEmailDomains;
+  unavailableManifests?: UnavailableManifest[];
 };
 
 /** The engine's failure fields. */
@@ -390,6 +391,9 @@ export class VaultSync {
     }
     if (result.isOfflineMode !== undefined) {
       await storage.set(StorageKeys.IS_OFFLINE_MODE, result.isOfflineMode);
+    }
+    if (result.unavailableManifests) {
+      await storage.set(StorageKeys.UNAVAILABLE_MANIFESTS, result.unavailableManifests);
     }
     if (result.emailDomains) {
       await storage.setMany([

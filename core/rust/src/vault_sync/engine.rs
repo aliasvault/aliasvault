@@ -85,10 +85,15 @@ async fn map_sync_failure(ctx: &mut Ctx, error: SyncError) -> FullSyncResult {
 }
 
 async fn full_sync_operation(ctx: &mut Ctx) -> FullSyncResult {
-    match full_sync(ctx).await {
+    let mut result = match full_sync(ctx).await {
         Ok(result) => result,
         Err(error) => map_sync_failure(ctx, error).await,
+    };
+    // Read from the stored records, so an offline sync reports them too.
+    if result.success {
+        result.unavailable_manifests = keys::unavailable_manifests(ctx).await.ok();
     }
+    result
 }
 
 /// Full vault sync, re-running itself when a mutation raced a store or the server refused a push as outdated.
@@ -182,7 +187,6 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
             result.capabilities = status.capabilities.clone();
             result.email_domains = status.email_domains.clone();
             result.manifest_invitations_revision = status.invitations_revision();
-            result.unavailable_manifests = Some(keys::unavailable_manifests(ctx).await?);
             ctx.log("[Sync] Sync finished").await;
             Flow::Done(result)
         }

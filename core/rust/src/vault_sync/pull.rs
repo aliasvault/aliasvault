@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use secrecy::{ExposeSecret, SecretString};
 
 use crate::vault_model::{id_key, ids_equal};
-use super::errors::{SyncError, SyncResult};
+use super::errors::{ErrorCode, Failure, SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetResponse, ManifestDto, SharedManifestDto, StoredBlobRef, UnavailableReason};
 use super::blob_keys::{self, EncryptedBlob};
@@ -136,7 +136,10 @@ fn unavailable_reason(error: &SyncError) -> Option<UnavailableReason> {
     match error {
         SyncError::NewerContentFormat { version, .. } => Some(UnavailableReason::NewerFormat(*version)),
         // The personal manifest opened first, so a grant for a key this session does not hold is a wrong grant, not an outdated session.
-        SyncError::KeyOutOfSync | SyncError::Snapshot(_) | SyncError::ServerVaultUnreadable(_) | SyncError::VaultDataRejected(_) | SyncError::Json(_) | SyncError::Core(_) => Some(UnavailableReason::Unreadable),
+        SyncError::KeyOutOfSync | SyncError::Snapshot(_) | SyncError::ServerVaultUnreadable(_) | SyncError::VaultDataRejected(_) | SyncError::Json(_) | SyncError::Core(_) => Some(UnavailableReason::Unreadable(match error.failure() {
+            Failure::Coded(code) => code,
+            Failure::Logout(_) => ErrorCode::KeyOutOfSync,
+        })),
         _ => None,
     }
 }

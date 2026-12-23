@@ -22,17 +22,25 @@ type VaultSnapshot = {
  * Replace the personal manifest with bytes that do not decrypt with the account's vault key.
  */
 export async function writeUndecryptableManifest(apiUrl: string, user: TestUser): Promise<void> {
-  await writePersonalManifest(apiUrl, user, randomBytes(256).toString('base64'));
+  await writeManifest(apiUrl, user, await getManifest(apiUrl, user), randomBytes(256).toString('base64'));
+}
+
+/**
+ * Replace a shared manifest, as one of its members, with bytes that do not decrypt with its key.
+ */
+export async function writeUndecryptableSharedManifest(apiUrl: string, user: TestUser, manifestId: string): Promise<void> {
+  await writeManifest(apiUrl, user, await getManifest(apiUrl, user, manifestId), randomBytes(256).toString('base64'));
 }
 
 /**
  * Replace the personal manifest with a well-formed one that decrypts, holding a row the client cannot load.
  */
 export async function writeManifestWithBrokenRow(apiUrl: string, user: TestUser, table: string, row: Record<string, unknown>): Promise<void> {
-  const { manifestId } = await getPersonalManifest(apiUrl, user);
+  const current = await getManifest(apiUrl, user);
+  const { manifestId } = current;
   const manifest = { schemaVersion: 1, manifestSalt: randomBytes(32).toString('hex'), canonicalizedAt: new Date().toISOString(), manifestId, tables: { [table]: [row] } };
   const packed = packPayload(manifest);
-  await writePersonalManifest(apiUrl, user, await encryptManifest(packed, user.vaultEncryptionKey, manifestId));
+  await writeManifest(apiUrl, user, current, await encryptManifest(packed, user.vaultEncryptionKey, manifestId));
 }
 
 /**
@@ -71,22 +79,22 @@ async function encryptManifest(packed: Uint8Array, base64Key: string, manifestId
 }
 
 /**
- * The account's personal manifest id and current revision.
+ * The id and current revision of one of the account's manifests, the personal one by default.
  */
-async function getPersonalManifest(apiUrl: string, user: TestUser): Promise<{ manifestId: string; revision: number }> {
+async function getManifest(apiUrl: string, user: TestUser, manifestId?: string): Promise<{ manifestId: string; revision: number }> {
   const snapshot = await getVaultSnapshotHeader<VaultSnapshot>(apiUrl, user.token);
-  const current = snapshot.manifests?.find((m) => m.manifestId === snapshot.personalManifestId);
+  const wanted = manifestId ?? snapshot.personalManifestId;
+  const current = snapshot.manifests?.find((m) => m.manifestId === wanted);
   if (!current) {
-    throw new Error('Test account has no personal manifest to overwrite.');
+    throw new Error('Test account has no such manifest to overwrite.');
   }
   return current;
 }
 
 /**
- * Write the given ciphertext as the next revision of the account's personal manifest.
+ * Write the given ciphertext as the next revision of a manifest.
  */
-async function writePersonalManifest(apiUrl: string, user: TestUser, blob: string): Promise<void> {
-  const { manifestId, revision } = await getPersonalManifest(apiUrl, user);
+async function writeManifest(apiUrl: string, user: TestUser, { manifestId, revision }: { manifestId: string; revision: number }, blob: string): Promise<void> {
   // The body is a 4-byte big-endian header length, the JSON header, then the manifest ciphertext.
   const ciphertext = Buffer.from(blob, 'base64');
   const header = Buffer.from(JSON.stringify({

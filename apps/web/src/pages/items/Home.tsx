@@ -7,7 +7,6 @@ import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type I
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { canAdministerGroup, sharingText, holdsManifestKey } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,18 +35,16 @@ import RefreshButton from '@/components/shared/RefreshButton';
 import type { SortDirection } from '@/components/shared/SortableTable';
 import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
 import SharedFolderInvitationModal from '@/components/sharing/SharedFolderInvitationModal';
-import { useConfirmModal } from '@/context/ConfirmModalContext';
+import UnavailableFolders from '@/components/sharing/UnavailableFolders';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
-import { useWebApi } from '@/context/WebApiContext';
 import { useItemDrag } from '@/hooks/useItemDrag';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
@@ -136,10 +133,7 @@ const ItemsHome: React.FC = () => {
   const [peopleFolder, setPeopleFolder] = useState<{ folder: Folder; isShared: boolean } | null>(null);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   const shared = useSharedFolders();
-  const webApi = useWebApi();
   const { syncVault } = useVaultSync();
-  const { showConfirmation } = useConfirmModal();
-  const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [showFolders, setShowFolders] = useState<boolean>(() => getLocalPreferenceJson<boolean>(LocalPreferenceKeys.ITEMS_SHOW_FOLDERS) ?? true);
   const [viewMode, setViewModeState] = useState<ViewMode>(() => (dbContext.sqliteClient ? storedViewMode(dbContext.sqliteClient) : 'grid'));
   const [sortOrder, setSortOrderState] = useState<CredentialSortOrder>(CredentialSortOrder.NewestFirst);
@@ -500,36 +494,6 @@ const ItemsHome: React.FC = () => {
   };
 
   /**
-   * Delete the current shared folder for everyone, after a confirmation and the master password.
-   */
-  const deleteSharedFolder = async (): Promise<void> => {
-    if (!currentShared || !await showConfirmation(sharingText.deleteVault, sharingText.deleteVaultConfirm(currentFolderName), t('common.delete'), t('common.cancel'))) {
-      return;
-    }
-
-    askPassword({
-      title: sharingText.deleteVault,
-      description: sharingText.deleteVaultPasswordPrompt(currentFolderName),
-      failureMessage: sharingText.errors.deleteVaultFailed,
-      /**
-       * Run the deletion with the password proof.
-       * @param answerChallenge - answers the SRP challenge.
-       */
-      perform: answerChallenge => SharingService.deleteSharedManifest(webApi, currentShared.group.groupId, currentShared.manifest.manifestId, answerChallenge),
-      /**
-       * Sync the deletion in and go to the vault's top level.
-       */
-      onDone: async () => {
-        await syncVault();
-        await dbContext.loadStoredDatabase();
-        await shared.reload();
-        notifications.addSuccessMessage(sharingText.vaultDeleted);
-        navigate(buildItemsUrl(null, filterType));
-      },
-    });
-  };
-
-  /**
    * Finish an answered invitation: an accepted one is synced in and opened.
    * @param invitationId - the invitation.
    * @param manifestId - the shared folder it was for.
@@ -628,7 +592,7 @@ const ItemsHome: React.FC = () => {
                   </button>
                 )}
                 {(!currentFolderIsVirtual || canManageShared) && (
-                  <button onClick={() => (currentFolderIsVirtual ? void deleteSharedFolder() : setShowDeleteFolderModal(true))} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                  <button onClick={() => (currentShared ? void shared.deleteFolder(currentShared, currentFolderName, () => navigate(buildItemsUrl(null, filterType))) : setShowDeleteFolderModal(true))} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="trash" className="w-5 h-5" strokeWidth={1} />
                   </button>
                 )}
@@ -684,6 +648,7 @@ const ItemsHome: React.FC = () => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
                 }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
               ))}
+              {!isInFolder && <UnavailableFolders shared={shared} />}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
               {!isInFolder && shared.invitations.map(invitation => (
                 <button
@@ -817,7 +782,7 @@ const ItemsHome: React.FC = () => {
           />
         );
       })()}
-      {passwordModal}
+      {shared.removalModal}
     </>
   );
 };

@@ -321,7 +321,11 @@ pub(crate) async fn unavailable_manifests(ctx: &Ctx) -> SyncResult<Vec<Unavailab
         // A record without a grant is one whose grant was refused, so there is no key to open the name with.
         let vek = if record.encrypted_vek.is_empty() { None } else { open_shared_manifest_vek(ctx, &record).await? };
         let name = vek.zip(record.encrypted_name.as_ref()).and_then(|(vek, name)| open_manifest_name(name, &record.manifest_id, vek.expose_secret()));
-        unavailable.push(UnavailableManifest { manifest_id: record.manifest_id, name, can_administer: record.can_administer, update_required: matches!(reason, UnavailableReason::NewerFormat(_)) });
+        let error_code = match reason {
+            UnavailableReason::Unreadable(code) => Some(code),
+            UnavailableReason::NewerFormat(_) => None,
+        };
+        unavailable.push(UnavailableManifest { manifest_id: record.manifest_id, name, can_administer: record.can_administer, update_required: error_code.is_none(), error_code });
     }
     unavailable.sort_by(|a, b| a.manifest_id.cmp(&b.manifest_id));
     Ok(unavailable)

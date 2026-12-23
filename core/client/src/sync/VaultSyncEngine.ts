@@ -121,6 +121,18 @@ export type VaultSyncEngineResultBase = {
   vaultChanged: boolean;
 };
 
+/** A shared manifest that could not be opened, so its contents are not in the vault (the Rust `UnavailableManifest`). */
+export type UnavailableManifest = {
+  manifestId: string;
+  /** Null when the manifest's key does not open either. */
+  name: string | null;
+  canAdminister: boolean;
+  /** Whether an app update may make it readable. */
+  updateRequired: boolean;
+  /** What went wrong; null when an update is required. */
+  errorCode: string | null;
+};
+
 /** Outcome of a full sync (the Rust `SyncResult`). */
 export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   success: boolean;
@@ -139,6 +151,7 @@ export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   isOfflineMode: boolean;
   pulledRevision?: number;
   emailDomains?: VaultSyncEmailDomains;
+  unavailableManifests?: UnavailableManifest[];
 };
 
 /** Outcome of the migration classification. */

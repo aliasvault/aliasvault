@@ -103,23 +103,23 @@ fn break_rows(content: &mut Value) {
 #[test]
 fn a_shared_manifest_that_does_not_open_leaves_the_rest_of_the_vault_working() {
     type Damage = fn(&Shared);
-    let cases: [(&str, bool, Damage); 7] = [
-        ("content under another key", true, |s| s.tamper(|m| {
+    let cases: [(&str, &str, bool, Damage); 7] = [
+        ("content under another key", "E-503", true, |s| s.tamper(|m| {
             let ciphertext = crypto::aes_gcm::encrypt(b"x", &crypto::aes_gcm::generate_key(), &[]).unwrap();
             m.ciphertext_hash = None;
             m.blob = Some(base64_encode(&ciphertext));
         })),
-        ("a wrong content hash", true, |s| s.tamper(|m| m.ciphertext_hash = Some("wrong".to_string()))),
-        ("no content", true, |s| s.tamper(|m| m.blob = None)),
-        ("rows that do not load", true, |s| s.write_content(SCHEMA_VERSION, break_rows)),
-        ("no grant", false, |s| s.tamper(|m| m.access["encryptedVek"] = Value::Null)),
-        ("a grant for another key", false, |s| s.tamper(|m| m.access["accountPublicKey"] = json!("other"))),
-        ("a grant somebody else signed", false, |s| s.tamper(|m| m.access["grantSignature"] = json!("forged"))),
+        ("a wrong content hash", "E-503", true, |s| s.tamper(|m| m.ciphertext_hash = Some("wrong".to_string()))),
+        ("no content", "E-502", true, |s| s.tamper(|m| m.blob = None)),
+        ("rows that do not load", "E-508", true, |s| s.write_content(SCHEMA_VERSION, break_rows)),
+        ("no grant", "E-502", false, |s| s.tamper(|m| m.access["encryptedVek"] = Value::Null)),
+        ("a grant for another key", "E-503", false, |s| s.tamper(|m| m.access["accountPublicKey"] = json!("other"))),
+        ("a grant somebody else signed", "E-503", false, |s| s.tamper(|m| m.access["grantSignature"] = json!("forged"))),
     ];
-    for (what, name_opens, damage) in cases {
+    for (what, code, name_opens, damage) in cases {
         let mut shared = Shared::new();
         damage(&shared);
-        let expected = json!([{ "manifestId": shared.manifest_id, "name": if name_opens { json!("Family") } else { Value::Null }, "canAdminister": true, "updateRequired": false }]);
+        let expected = json!([{ "manifestId": shared.manifest_id, "name": if name_opens { json!("Family") } else { Value::Null }, "canAdminister": true, "updateRequired": false, "errorCode": code }]);
 
         assert_eq!(json!(shared.sync()), expected, "{}", what);
         assert_eq!(shared.host.item_names(), ["Server item"], "{}: the personal vault stays", what);
@@ -192,7 +192,7 @@ fn a_shared_manifest_in_a_newer_format_asks_for_an_update_and_returns_after_it()
     let mut shared = Shared::new();
     let intact = shared.server.borrow().manifests[&shared.manifest_id].clone();
     shared.write_content(SCHEMA_VERSION + 1, |_| {});
-    assert_eq!(json!(shared.sync()), json!([{ "manifestId": shared.manifest_id, "name": "Family", "canAdminister": true, "updateRequired": true }]));
+    assert_eq!(json!(shared.sync()), json!([{ "manifestId": shared.manifest_id, "name": "Family", "canAdminister": true, "updateRequired": true, "errorCode": null }]));
     assert_eq!(shared.host.item_names(), ["Server item"]);
 
     // The app updates: the format the older build recorded is now one this build reads. The server's revision did not change.
@@ -245,4 +245,19 @@ fn a_manifest_no_longer_served_is_no_longer_reported() {
     shared.server.borrow_mut().manifests.remove(&shared.manifest_id);
     shared.server.borrow_mut().buckets.retain(|(manifest_id, _), _| *manifest_id != shared.manifest_id);
     assert!(shared.sync().is_empty(), "left or deleted");
+}
+
+#[test]
+fn an_unavailable_manifest_is_still_reported_offline() {
+    let mut shared = Shared::new();
+    shared.write_content(SCHEMA_VERSION, break_rows);
+    let reported = shared.sync();
+    assert_eq!(reported.len(), 1);
+
+    shared.host.edit(|db| rename(db, ITEM_A, "Renamed offline"));
+    shared.server.borrow_mut().faults.drop_writes = true;
+    let result = sync(&shared.account, &mut shared.host, false);
+
+    assert_eq!(result["wasOffline"], true, "{}", result);
+    assert_eq!(result["unavailableManifests"], json!(reported));
 }

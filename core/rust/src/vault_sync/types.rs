@@ -158,7 +158,7 @@ pub struct FullSyncResult {
     pub pulled_revision: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email_domains: Option<EmailDomainsDto>,
-    /// The shared manifests left out of the vault because they do not open; absent when the sync did not reach the server.
+    /// The shared manifests left out of the vault because they do not open; absent when the sync failed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unavailable_manifests: Option<Vec<UnavailableManifest>>,
 }
@@ -803,8 +803,8 @@ pub struct SharedManifestDto {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum UnavailableReason {
-    /// Its grant or its content does not open, or its rows do not load.
-    Unreadable,
+    /// Its grant or its content does not open, or its rows do not load; the code of that failure.
+    Unreadable(ErrorCode),
     /// Its content is written at this format version, which this build does not read.
     NewerFormat(u32),
 }
@@ -819,4 +819,6 @@ pub struct UnavailableManifest {
     pub can_administer: bool,
     /// Whether an app update may make it readable.
     pub update_required: bool,
+    /// What went wrong; `None` when an update is required.
+    pub error_code: Option<ErrorCode>,
 }

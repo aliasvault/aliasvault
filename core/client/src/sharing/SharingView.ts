@@ -1,3 +1,6 @@
+import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
+
+import type { UnavailableManifest } from '../sync/VaultSyncEngine';
 import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation, SentManifestInvitation, SharedManifestInfo } from '@aliasvault/models/webapi';
 
 /**
@@ -22,6 +25,8 @@ export const sharingText = {
   peopleTitle: 'People with access',
   shareFolderHint: 'Invite people to share this folder with them. Everyone you invite can see, change and delete its items, read its emails and move its email aliases to their personal vault.',
   invitationPending: 'Invitation',
+  unavailableHint: 'This shared folder could not be opened. Log out and log in again. If that does not help, contact support.',
+  unavailableUpdateHint: 'Update AliasVault to open this shared folder.',
   sharedWithYou: (username: string, folder: string): string => `${username} shared “${folder}” with you`,
   sharedWithYouHint: 'Accept to add this folder to your vault.',
   yourFingerprintSettingsHint: "To share a folder, you and the other person need each other's account fingerprint.",
@@ -108,6 +113,17 @@ export const sharingText = {
   },
 };
 /* eslint-enable jsdoc/require-jsdoc */
+
+/**
+ * Why a shared folder is unavailable, with the error code to report when an update does not solve it.
+ * @param manifest - the shared manifest that could not be opened.
+ */
+export function unavailableFolderMessage(manifest: Pick<UnavailableManifest, 'updateRequired' | 'errorCode'>): string {
+  if (manifest.updateRequired) {
+    return sharingText.unavailableUpdateHint;
+  }
+  return formatErrorWithCode(sharingText.unavailableHint, manifest.errorCode && isErrorCode(manifest.errorCode) ? manifest.errorCode : AppErrorCode.UNKNOWN_ERROR);
+}
 
 /**
  * What the viewer can do about one member of a shared folder.

@@ -7,6 +7,7 @@ import { devWarn } from '../platform/Logger';
 import { rustCore } from '../rust/RustCore';
 
 import type { WebApiService } from '../api/WebApiService';
+import type { UnavailableManifest } from '../sync/VaultSyncEngine';
 
 /**
  * Vault sharing logic. A shared manifest is a non-personal VaultManifest server-side, owned by a group and encrypted with its own VEK.
@@ -39,6 +40,22 @@ export class SharingService {
    */
   public static watchReceivedInvitations(callback: () => void): () => void {
     return getPlatform().storage.watch<string>(StorageKeys.MANIFEST_INVITATIONS_REVISION, () => callback());
+  }
+
+  /**
+   * The shared manifests the last sync could not open.
+   */
+  public static async unavailableManifests(): Promise<UnavailableManifest[]> {
+    return await getPlatform().storage.get<UnavailableManifest[]>(StorageKeys.UNAVAILABLE_MANIFESTS) ?? [];
+  }
+
+  /**
+   * Watch the shared manifests that could not be opened, which every sync updates.
+   * @param callback - called with the current list.
+   * @returns Unwatch function.
+   */
+  public static watchUnavailableManifests(callback: (manifests: UnavailableManifest[]) => void): () => void {
+    return getPlatform().storage.watch<UnavailableManifest[]>(StorageKeys.UNAVAILABLE_MANIFESTS, manifests => callback(manifests ?? []));
   }
 
   /**

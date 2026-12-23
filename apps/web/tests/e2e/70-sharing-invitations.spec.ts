@@ -4,7 +4,7 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, createFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -65,6 +65,32 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('their fingerprint invites them again', async () => {
       await inviteWithFingerprint(owner, 'Travel', memberFingerprint, memberUser.username);
+    });
+  });
+
+  test('70.3 should let a member leave a shared folder and its owner delete it', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, 'Household');
+
+    await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
+      await member.page.locator('#folder-people').click();
+      await member.page.getByRole('button', { name: sharingText.leaveVault }).click();
+      await member.pause();
+      await confirmFolderRemoval(member, memberUser.password);
+      await expect(member.page).toHaveURL(/\/items(\?.*)?$/);
+      await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
+      await member.pause();
+    });
+
+    await test.step('the owner deletes the folder', async () => {
+      await owner.openFolder('Household');
+      await owner.page.getByTitle('Delete folder').click();
+      await confirmFolderRemoval(owner, ownerUser.password);
+      await expect(owner.page.getByText(sharingText.vaultDeleted)).toBeVisible();
+      await expect(owner.page).toHaveURL(/\/items(\?.*)?$/);
+      await expect(owner.page.locator('[data-folder-pill]')).toHaveCount(0);
     });
   });
 });
