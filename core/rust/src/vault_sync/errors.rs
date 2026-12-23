@@ -116,6 +116,9 @@ pub enum SyncError {
     /// The local vault's data version cannot be read by this client.
     #[error("{0}")]
     VaultVersionIncompatible(String),
+    /// A manifest or bucket was written at a newer content format than this build supports.
+    #[error("{label} has format version {version}, this app reads up to {}; update the app", crate::vault_codec::SCHEMA_VERSION)]
+    NewerContentFormat { label: String, version: u32 },
     /// Any other HTTP failure, with the API error code its body names.
     #[error("HTTP {status}: {body}")]
     Http { status: u16, code: Option<String>, body: String },
@@ -199,7 +202,7 @@ impl SyncError {
             SyncError::Auth => Failure::Logout(LogoutReason::SessionExpired),
             SyncError::ClientUpgradeRequired => Failure::Logout(LogoutReason::ClientVersionNotSupported),
             SyncError::PasswordChangedElsewhere => Failure::Logout(LogoutReason::PasswordChanged),
-            SyncError::VaultVersionIncompatible(_) => Failure::Logout(LogoutReason::VaultVersionIncompatible),
+            SyncError::VaultVersionIncompatible(_) | SyncError::NewerContentFormat { .. } => Failure::Logout(LogoutReason::VaultVersionIncompatible),
             SyncError::Network(_) => Failure::Coded(ErrorCode::SyncServerUnreachable),
             SyncError::Timeout(_) => Failure::Coded(ErrorCode::UploadTimeout),
             SyncError::ServerUpdateRequired => Failure::Coded(ErrorCode::ServerUpdateRequired),

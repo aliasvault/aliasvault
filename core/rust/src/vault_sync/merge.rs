@@ -40,24 +40,32 @@ pub(crate) async fn pull_and_merge(ctx: &mut Ctx) -> SyncResult<PullAndMergeOutc
         Snapshot::Manifest(snapshot) => snapshot,
     };
 
-    let opened = pull::open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
-    let local_side = canonicalize_vault(ctx, None).await?;
-    let local_side = match ground_moved_under_canonicalize(&local_side.manifest_records, &opened) {
-        None => local_side,
-        Some(moved) => {
-            ctx.warn(format!("[Merge] This snapshot changed {}; canonicalizing the local vault again so its blob hashes match the server's.", moved)).await;
-            canonicalize_vault(ctx, None).await?
+    let mut opened = pull::open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
+    let local_side = canonicalize_local_side(ctx, &opened).await?;
+    let mut merged = merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await;
+    // A shared manifest that does not load must not cost the local changes to the rest of the vault.
+    if let Err(merge_error) = &merged {
+        if opened.leave_out_unloadable(ctx, merge_error, vek.expose_secret()).await? {
+            let local_side = canonicalize_local_side(ctx, &opened).await?;
+            merged = merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await;
         }
-    };
-
-    match merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await {
+    }
+    match merged {
         Ok(outcome) => Ok(outcome),
         Err(merge_error) => {
             ctx.warn(format!("[Merge] Canonical merge failed, falling back to the server vault: {}", merge_error)).await;
-            let sqlite_bytes = pull::materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await?;
+            let sqlite_bytes = pull::materialize_opened(ctx, &mut opened, vek.expose_secret()).await?;
             Ok(PullAndMergeOutcome::ServerOnly(opened.pulled_vault(state::encrypt_vault_blob(&sqlite_bytes, vek.expose_secret())?)))
         }
     }
+}
+
+/// Canonicalize the local vault for a merge onto the opened manifests.
+async fn canonicalize_local_side(ctx: &Ctx, opened: &OpenedManifestSet) -> SyncResult<CanonicalizedSet> {
+    let local_side = canonicalize_vault(ctx, None).await?;
+    let Some(moved) = ground_moved_under_canonicalize(&local_side.manifest_records, opened) else { return Ok(local_side) };
+    ctx.warn(format!("[Merge] This snapshot changed {}; canonicalizing the local vault again so its blob hashes match the server's.", moved)).await;
+    canonicalize_vault(ctx, None).await
 }
 
 /// What a snapshot changed under a canonicalize that ran against the previous local vault.

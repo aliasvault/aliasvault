@@ -10,11 +10,13 @@ use super::http;
 use super::legacy;
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{ManifestDto, SharedManifestDto, VaultKeyGetResponse, VaultKeyResponse, ALGORITHM_AES256_GCM, ALGORITHM_RSA_OAEP_SHA256};
+use super::pull::open_manifest_name;
+use super::types::{ManifestDto, SharedManifestDto, UnavailableManifest, UnavailableReason, VaultKeyGetResponse, VaultKeyResponse, ALGORITHM_AES256_GCM, ALGORITHM_RSA_OAEP_SHA256};
 use crate::common::encoding::hex_decode;
 use crate::common::error::{VaultError, VaultResult};
 use crate::common::secret::from_zeroizing;
 use crate::crypto;
+use crate::vault_codec;
 
 /// Whether this device has the account's key chain cached.
 pub(crate) async fn has_cached_key_chain(host: &Host) -> SyncResult<bool> {
@@ -295,19 +297,40 @@ pub(crate) async fn open_shared_manifest_vek(ctx: &Ctx, record: &SharedManifestD
     }
 }
 
-/// The VEK of every shared manifest this account holds a grant on, keyed by manifest id; decrypted once per run.
+/// The VEK of every shared manifest in the vault, keyed by manifest id; decrypted once per run. An unavailable one is
+/// left out, which keeps it out of every write.
 pub(crate) async fn open_shared_manifest_veks(ctx: &Ctx) -> SyncResult<HashMap<String, SecretString>> {
     if let Some(cached) = ctx.cached_shared_veks() {
         return Ok(cached);
     }
     let mut veks = HashMap::new();
-    for record in shared_manifest_records(ctx).await?.values() {
+    for record in shared_manifest_records(ctx).await?.values().filter(|record| record.unavailable.is_none()) {
         if let Some(vek) = open_shared_manifest_vek(ctx, record).await? {
             veks.insert(record.manifest_id.clone(), vek);
         }
     }
     ctx.cache_shared_veks(Some(veks.clone()));
     Ok(veks)
+}
+
+/// The shared manifests the last pull left out of the vault, for the host to show.
+pub(crate) async fn unavailable_manifests(ctx: &Ctx) -> SyncResult<Vec<UnavailableManifest>> {
+    let mut unavailable = Vec::new();
+    for record in shared_manifest_records(ctx).await?.into_values() {
+        let Some(reason) = record.unavailable else { continue };
+        // A record without a grant is one whose grant was refused, so there is no key to open the name with.
+        let vek = if record.encrypted_vek.is_empty() { None } else { open_shared_manifest_vek(ctx, &record).await? };
+        let name = vek.zip(record.encrypted_name.as_ref()).and_then(|(vek, name)| open_manifest_name(name, &record.manifest_id, vek.expose_secret()));
+        unavailable.push(UnavailableManifest { manifest_id: record.manifest_id, name, can_administer: record.can_administer, update_required: matches!(reason, UnavailableReason::NewerFormat(_)) });
+    }
+    unavailable.sort_by(|a, b| a.manifest_id.cmp(&b.manifest_id));
+    Ok(unavailable)
+}
+
+/// Whether a shared manifest that was left out for its newer format can be read now that the app is updated. Its revision
+/// on the server did not change, so without this check nothing would pull it again.
+pub(crate) async fn unavailable_manifest_became_readable(ctx: &Ctx) -> SyncResult<bool> {
+    Ok(shared_manifest_records(ctx).await?.values().any(|record| matches!(record.unavailable, Some(UnavailableReason::NewerFormat(version)) if vault_codec::is_readable_schema_version(version))))
 }
 
 /// Whether the grant a manifest was served with is signed by this account itself; a grant signed by anyone else does not open.

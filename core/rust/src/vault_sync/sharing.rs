@@ -611,6 +611,7 @@ async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput)
             encrypted_name: Some(encrypted_name),
             can_administer: true,
             key_version: NEW_MANIFEST_KEY_VERSION,
+            unavailable: None,
         },
     );
     keys::set_shared_manifest_records(ctx, &records, key.expose_secret()).await?;

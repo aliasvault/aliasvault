@@ -6,7 +6,7 @@ use crate::vault_sync::types::SharedManifestDto;
 use crate::vault_sync::write_set::*;
 
 fn held(ids: &[&str]) -> HashMap<String, SharedManifestDto> {
-    ids.iter().map(|id| (id.to_string(), SharedManifestDto { manifest_id: id.to_string(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: format!("key-{}", id), encrypted_name: None, can_administer: true, key_version: 0 })).collect()
+    ids.iter().map(|id| (id.to_string(), SharedManifestDto { manifest_id: id.to_string(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: format!("key-{}", id), encrypted_name: None, can_administer: true, key_version: 0, unavailable: None })).collect()
 }
 
 fn opened(ids: &[&str]) -> HashMap<String, SecretString> {

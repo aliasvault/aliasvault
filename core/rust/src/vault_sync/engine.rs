@@ -182,6 +182,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
             result.capabilities = status.capabilities.clone();
             result.email_domains = status.email_domains.clone();
             result.manifest_invitations_revision = status.invitations_revision();
+            result.unavailable_manifests = Some(keys::unavailable_manifests(ctx).await?);
             ctx.log("[Sync] Sync finished").await;
             Flow::Done(result)
         }
@@ -285,6 +286,10 @@ pub(crate) async fn server_state_needs_pull(ctx: &Ctx, status: &StatusResponse) 
     let manifests_to_pull = requiring_pull(&server_manifests, &local_manifests);
     let buckets_to_pull = requiring_pull(&server_buckets, &local_buckets);
     if manifests_to_pull == 0 && buckets_to_pull == 0 {
+        if keys::unavailable_manifest_became_readable(ctx).await? {
+            ctx.log("[Sync] Pull needed: this app now reads the format of a shared manifest it had to leave out before.").await;
+            return Ok(true);
+        }
         ctx.log("[Sync] No pull needed: every manifest and data bucket matches the local revisions.").await;
         return Ok(false);
     }

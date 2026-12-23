@@ -7,7 +7,7 @@ use secrecy::{ExposeSecret, SecretString};
 use crate::vault_model::{id_key, ids_equal};
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
-use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetResponse, ManifestDto, SharedManifestDto, StoredBlobRef};
+use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetResponse, ManifestDto, SharedManifestDto, StoredBlobRef, UnavailableReason};
 use super::blob_keys::{self, EncryptedBlob};
 use super::{db, http, keys, legacy};
 use crate::crypto;
@@ -43,6 +43,33 @@ pub(crate) struct OpenedManifestSet {
 impl OpenedManifestSet {
     pub fn manifests(&self) -> Vec<Manifest> {
         self.resolved.iter().map(|m| m.manifest.clone()).collect()
+    }
+
+    /// After `failure`, leave out every shared manifest whose rows do not load into a database by themselves; returns whether there were any.
+    pub async fn leave_out_unloadable(&mut self, ctx: &mut Ctx, failure: &SyncError, vek: &str) -> SyncResult<bool> {
+        if unavailable_reason(failure).is_none() {
+            return Ok(false);
+        }
+        let mut unloadable: HashMap<String, UnavailableReason> = HashMap::new();
+        for entry in self.resolved.iter().filter(|m| !m.is_personal) {
+            let buckets: Vec<DataBucket> = self.data_buckets.iter().filter(|b| ids_equal(&b.manifest_id, &entry.manifest_id)).cloned().collect();
+            let Err(error) = materialize_to_sqlite(ctx, std::slice::from_ref(&entry.manifest), &buckets, &self.blob_map, &HashMap::new()).await else { continue };
+            let Some(reason) = unavailable_reason(&error) else { return Err(error) };
+            ctx.warn(format!("[Pull] Shared manifest {} does not load; leaving it out of the vault. {}", entry.manifest_id, error)).await;
+            unloadable.insert(id_key(&entry.manifest_id), reason);
+        }
+        if unloadable.is_empty() {
+            return Ok(false);
+        }
+
+        let mut records = keys::shared_manifest_records(ctx).await?;
+        for record in records.values_mut() {
+            record.unavailable = unloadable.get(&id_key(&record.manifest_id)).copied().or(record.unavailable);
+        }
+        keys::set_shared_manifest_records(ctx, &records, vek).await?;
+        self.resolved.retain(|m| !unloadable.contains_key(&id_key(&m.manifest_id)));
+        self.data_buckets.retain(|b| !unloadable.contains_key(&id_key(&b.manifest_id)));
+        Ok(true)
     }
 
     /// The opened set as a vault ready to become the local one.
@@ -92,7 +119,7 @@ pub(crate) fn verify_decrypt_unpack(ciphertext: &[u8], vek: &str, aad: &[u8], ex
     let plain = crypto::aes_gcm::decrypt(ciphertext, vek, aad).map_err(unreadable)?;
     match vault_codec::unpack_payload(&plain).map_err(unreadable)? {
         UnpackedPayload::Readable(payload_json) => Ok(payload_json),
-        UnpackedPayload::NewerFormat(version) => Err(newer_format(label, version)),
+        UnpackedPayload::NewerFormat(version) => Err(SyncError::NewerContentFormat { label: label.to_string(), version }),
     }
 }
 
@@ -101,12 +128,17 @@ fn ensure_readable(schema_version: u32, label: &str) -> SyncResult<()> {
     if vault_codec::is_readable_schema_version(schema_version) {
         return Ok(());
     }
-    Err(newer_format(label, schema_version))
+    Err(SyncError::NewerContentFormat { label: label.to_string(), version: schema_version })
 }
 
-/// The error for data written by a newer app than this one.
-fn newer_format(label: &str, version: u32) -> SyncError {
-    SyncError::VaultVersionIncompatible(format!("{} has format version {}, this app reads up to {}; update the app", label, version, vault_codec::SCHEMA_VERSION))
+/// Why a shared manifest that failed with `error` is left out of the vault, or `None` when the failure is not about that manifest.
+fn unavailable_reason(error: &SyncError) -> Option<UnavailableReason> {
+    match error {
+        SyncError::NewerContentFormat { version, .. } => Some(UnavailableReason::NewerFormat(*version)),
+        // The personal manifest opened first, so a grant for a key this session does not hold is a wrong grant, not an outdated session.
+        SyncError::KeyOutOfSync | SyncError::Snapshot(_) | SyncError::ServerVaultUnreadable(_) | SyncError::VaultDataRejected(_) | SyncError::Json(_) | SyncError::Core(_) => Some(UnavailableReason::Unreadable),
+        _ => None,
+    }
 }
 
 /// The grant a shared manifest is remembered by, when the snapshot carries a complete one.
@@ -133,13 +165,27 @@ pub(crate) async fn pull(ctx: &mut Ctx) -> SyncResult<PulledVault> {
     };
 
     ctx.log("[Pull] Decrypting the manifests and reassembling the local SQLite...").await;
-    let opened = open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
-    let sqlite_bytes = materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await?;
+    let mut opened = open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
+    let sqlite_bytes = materialize_opened(ctx, &mut opened, vek.expose_secret()).await?;
     ctx.log(format!("[Pull] Materialized SQLite ({} bytes); re-encrypting for local storage...", sqlite_bytes.len())).await;
     Ok(opened.pulled_vault(state::encrypt_vault_blob(&sqlite_bytes, vek.expose_secret())?))
 }
 
-/// Open every manifest a snapshot carries, personal first, and record the snapshot as this device's sync state.
+/// Materialize an opened set, leaving out the shared manifests that keep it from loading.
+pub(crate) async fn materialize_opened(ctx: &mut Ctx, opened: &mut OpenedManifestSet, vek: &str) -> SyncResult<Vec<u8>> {
+    match materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await {
+        Err(error) => {
+            if !opened.leave_out_unloadable(ctx, &error, vek).await? {
+                return Err(error);
+            }
+            materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await
+        }
+        materialized => materialized,
+    }
+}
+
+/// Open every manifest a snapshot carries, personal first, and record the snapshot as this device's sync state. A shared
+/// manifest that does not open is skipped and recorded as unavailable; anything wrong with the personal manifest is a hard error which prevents the app to load.
 pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot: &GetResponse, vek: &str) -> SyncResult<OpenedManifestSet> {
     let personal_dto = select_personal_manifest(snapshot).ok_or_else(|| SyncError::Snapshot("server returned no personal manifest, refusing to assemble".to_string()))?;
     // Registration creates the personal manifest without content at revision 0; any later revision without content is damage.
@@ -147,54 +193,64 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     if personal_needs_first_write && personal_dto.revision != 0 {
         return Err(SyncError::Snapshot(format!("server returned no manifest blob at revision {}, nothing to assemble", personal_dto.revision)));
     }
+    if let Some(stray) = snapshot.buckets.iter().find(|b| !b.ciphertext.bytes.is_empty() && !snapshot.manifests.iter().any(|m| m.manifest_id == b.manifest_id)) {
+        return Err(SyncError::Snapshot(format!("data bucket \"{}\" belongs to manifest {}, which the snapshot does not carry, refusing to assemble", stray.category, stray.manifest_id)));
+    }
 
-    let mut pulled_fingerprints: HashMap<String, String> = HashMap::new();
-    let mut resolved: Vec<ResolvedManifest> = Vec::new();
+    // 1) The personal manifest.
+    let own_signing_public_key = keys::own_signing_public_key(ctx).await?;
+    let personal_key = resolve_manifest_vek(ctx, personal_dto, &personal_dto.manifest_id, vek, true, own_signing_public_key.as_deref()).await?;
+    let personal = if personal_needs_first_write {
+        ctx.log("[Pull] Personal manifest has no content yet (new account); starting from an empty vault.").await;
+        empty_personal_manifest(ctx, personal_dto, personal_key.expose_secret()).await?
+    } else {
+        open_logged_manifest(ctx, personal_dto, personal_key.expose_secret(), true).await?
+    };
+    keys::set_personal_blob_ref_key(ctx, &personal.manifest.blob_ref_key, vek).await?;
+    state::set(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID, &personal.manifest_id).await?;
+    let mut opened_buckets = open_data_buckets(ctx, snapshot, &personal).await?;
+    let personal_revision = personal.revision;
+    let mut resolved = vec![personal];
+
+    // 2) The shared manifests, each on its own.
     let mut shared_records: HashMap<String, SharedManifestDto> = HashMap::new();
     let mut manifest_names: HashMap<String, String> = HashMap::new();
     let previous_records = keys::shared_manifest_records(ctx).await?;
-    let own_signing_public_key = keys::own_signing_public_key(ctx).await?;
-
-    let ordered: Vec<&ManifestDto> = std::iter::once(personal_dto).chain(snapshot.manifests.iter().filter(|m| m.manifest_id != personal_dto.manifest_id)).collect();
-    for dto in ordered {
-        let is_personal = dto.manifest_id == personal_dto.manifest_id;
-        let manifest_key = resolve_manifest_vek(ctx, dto, &personal_dto.manifest_id, vek, is_personal, own_signing_public_key.as_deref()).await?;
-        if is_personal {
-            let entry = if personal_needs_first_write {
-                ctx.log("[Pull] Personal manifest has no content yet (new account); starting from an empty vault.").await;
-                empty_personal_manifest(ctx, dto, manifest_key.expose_secret()).await?
-            } else {
-                open_logged_manifest(ctx, dto, manifest_key.expose_secret(), true).await?
-            };
-            keys::set_personal_blob_ref_key(ctx, &entry.manifest.blob_ref_key, vek).await?;
-            state::set(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID, &entry.manifest_id).await?;
-            resolved.push(entry);
-            continue;
-        }
-        if !dto.has_content() {
-            return Err(SyncError::Snapshot(format!("shared manifest {} was served without content at revision {}, nothing to assemble", dto.manifest_id, dto.revision)));
-        }
-
-        let entry = open_logged_manifest(ctx, dto, manifest_key.expose_secret(), false).await?;
-        let (encrypted_vek, account_public_key, algorithm) = grant_of(dto).ok_or_else(|| SyncError::Snapshot(format!("shared manifest {} carries no grant this account can re-open, refusing to assemble", entry.manifest_id)))?;
-        let encrypted_name = served_encrypted_name(ctx, &previous_records, &entry.manifest_id);
-        if let Some(ciphertext) = &encrypted_name {
-            match open_manifest_name(ciphertext, &entry.manifest_id, manifest_key.expose_secret()) {
-                Some(name) => drop(manifest_names.insert(id_key(&entry.manifest_id), name)),
-                None => ctx.warn(format!("[Pull] The name of shared manifest {} did not open with its key; leaving it unnamed.", entry.manifest_id)).await,
+    for dto in snapshot.manifests.iter().filter(|m| m.manifest_id != personal_dto.manifest_id) {
+        // An unavailable record keeps no grant unless the grant itself was accepted, so a later key rotation never signs a refused one.
+        let encrypted_name = served_encrypted_name(ctx, &previous_records, &dto.manifest_id);
+        let mut record = SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: String::new(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version, unavailable: None };
+        match open_shared_manifest(ctx, snapshot, dto, &personal_dto.manifest_id, vek, own_signing_public_key.as_deref(), &mut record).await {
+            Ok((entry, buckets)) => {
+                if let Some(ciphertext) = &record.encrypted_name {
+                    match open_manifest_name(ciphertext, &entry.manifest_id, entry.vek.expose_secret()) {
+                        Some(name) => drop(manifest_names.insert(id_key(&entry.manifest_id), name)),
+                        None => ctx.warn(format!("[Pull] The name of shared manifest {} did not open with its key; leaving it unnamed.", entry.manifest_id)).await,
+                    }
+                }
+                resolved.push(entry);
+                opened_buckets.extend(buckets);
+            }
+            Err(error) => {
+                let Some(reason) = unavailable_reason(&error) else { return Err(error) };
+                ctx.warn(format!("[Pull] Shared manifest {} does not open; leaving it out of the vault. {}", dto.manifest_id, error)).await;
+                record.unavailable = Some(reason);
             }
         }
-        shared_records.insert(entry.manifest_id.clone(), SharedManifestDto { manifest_id: entry.manifest_id.clone(), encrypted_vek, account_public_key, algorithm, blob_ref_key: entry.manifest.blob_ref_key.clone(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version });
-        resolved.push(entry);
+        shared_records.insert(record.manifest_id.clone(), record);
     }
     keys::set_shared_manifest_records(ctx, &shared_records, vek).await?;
 
-    let personal_revision = resolved[0].revision;
+    // 3) The served revisions, those of an unavailable manifest included: it is pulled again once somebody writes it.
+    let manifest_revisions: HashMap<String, i64> = snapshot.manifests.iter().map(|m| (m.manifest_id.clone(), m.revision)).collect();
+    let bucket_revisions: HashMap<String, i64> = snapshot.buckets.iter().filter(|b| !b.ciphertext.bytes.is_empty()).filter_map(|b| Some((state::bucket_revision_key(&b.manifest_id, &b.category), b.revision?))).collect();
 
-    let (data_buckets, bucket_fingerprints, bucket_revisions) = open_data_buckets(ctx, snapshot, &resolved).await?;
-    pulled_fingerprints.extend(bucket_fingerprints);
-
-    let manifest_revisions: HashMap<String, i64> = resolved.iter().map(|m| (m.manifest_id.clone(), m.revision)).collect();
+    let mut pulled_fingerprints: HashMap<String, String> = HashMap::new();
+    let mut data_buckets: Vec<DataBucket> = Vec::new();
+    for (bucket, fingerprint) in opened_buckets {
+        pulled_fingerprints.insert(state::fingerprint_bucket_key(&bucket.manifest_id, &bucket.category), fingerprint);
+        data_buckets.push(bucket);
+    }
 
     let blob_map = download_referenced_blobs(ctx, &resolved).await?;
 
@@ -215,6 +271,19 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
         manifest_revisions,
         bucket_revisions,
     })
+}
+
+/// Open one shared manifest with its buckets; `record` takes over its grant once that is accepted.
+async fn open_shared_manifest(ctx: &Ctx, snapshot: &GetResponse, dto: &ManifestDto, personal_manifest_id: &str, personal_vek: &str, own_signing_public_key: Option<&str>, record: &mut SharedManifestDto) -> SyncResult<(ResolvedManifest, Vec<(DataBucket, String)>)> {
+    let manifest_key = resolve_manifest_vek(ctx, dto, personal_manifest_id, personal_vek, false, own_signing_public_key).await?;
+    (record.encrypted_vek, record.account_public_key, record.algorithm) = grant_of(dto).ok_or_else(|| SyncError::Snapshot(format!("shared manifest {} carries no grant this account can re-open", dto.manifest_id)))?;
+    if !dto.has_content() {
+        return Err(SyncError::Snapshot(format!("shared manifest {} was served without content at revision {}", dto.manifest_id, dto.revision)));
+    }
+    let entry = open_logged_manifest(ctx, dto, manifest_key.expose_secret(), false).await?;
+    let buckets = open_data_buckets(ctx, snapshot, &entry).await?;
+    record.blob_ref_key = entry.manifest.blob_ref_key.clone();
+    Ok((entry, buckets))
 }
 
 /// Open one manifest with content, logging what it holds.
@@ -252,19 +321,12 @@ pub(crate) async fn commit_revisions(ctx: &Ctx, pulled: &PulledVault) -> SyncRes
     Ok(())
 }
 
-/// Open every data bucket a snapshot carries, with their fingerprints and revisions.
-async fn open_data_buckets(ctx: &Ctx, snapshot: &GetResponse, resolved: &[ResolvedManifest]) -> SyncResult<(Vec<DataBucket>, HashMap<String, String>, HashMap<String, i64>)> {
-    let key_by_manifest: HashMap<&str, &str> = resolved.iter().map(|m| (m.manifest_id.as_str(), m.vek.expose_secret())).collect();
+/// Open the data buckets of one manifest, each with its content fingerprint.
+async fn open_data_buckets(ctx: &Ctx, snapshot: &GetResponse, owner: &ResolvedManifest) -> SyncResult<Vec<(DataBucket, String)>> {
     let mut buckets = Vec::new();
-    let mut fingerprints = HashMap::new();
-    let mut revisions = HashMap::new();
-    for dto in &snapshot.buckets {
-        if dto.ciphertext.bytes.is_empty() {
-            continue;
-        }
-        let key = key_by_manifest.get(dto.manifest_id.as_str()).ok_or_else(|| SyncError::Snapshot(format!("data bucket \"{}\" belongs to manifest {}, which this vault did not open, refusing to assemble", dto.category, dto.manifest_id)))?;
+    for dto in snapshot.buckets.iter().filter(|b| b.manifest_id == owner.manifest_id && !b.ciphertext.bytes.is_empty()) {
         let label = format!("\"{}\" bucket of manifest {}", dto.category, dto.manifest_id);
-        let bucket_json = verify_decrypt_unpack(&dto.ciphertext.bytes, key, &crypto::aad::bucket(&dto.manifest_id, &dto.category), dto.ciphertext_hash.as_deref(), &label)?;
+        let bucket_json = verify_decrypt_unpack(&dto.ciphertext.bytes, owner.vek.expose_secret(), &crypto::aad::bucket(&dto.manifest_id, &dto.category), dto.ciphertext_hash.as_deref(), &label)?;
         let bucket: DataBucket = serde_json::from_str(&bucket_json)?;
         ensure_readable(bucket.schema_version, &label)?;
         if !ids_equal(&bucket.manifest_id, &dto.manifest_id) || bucket.category != dto.category {
@@ -272,13 +334,9 @@ async fn open_data_buckets(ctx: &Ctx, snapshot: &GetResponse, resolved: &[Resolv
         }
         let rows: usize = bucket.tables.values().map(Vec::len).sum();
         ctx.log(format!("[Pull] Data bucket {} opened: {} rows (revision {:?}).", label, rows, dto.revision)).await;
-        fingerprints.insert(state::fingerprint_bucket_key(&dto.manifest_id, &dto.category), vault_codec::compute_content_fingerprint(&bucket_json));
-        if let Some(revision) = dto.revision {
-            revisions.insert(state::bucket_revision_key(&dto.manifest_id, &dto.category), revision);
-        }
-        buckets.push(bucket);
+        buckets.push((bucket, vault_codec::compute_content_fingerprint(&bucket_json)));
     }
-    Ok((buckets, fingerprints, revisions))
+    Ok(buckets)
 }
 
 /// Fetch every referenced blob not cached locally, decrypt it, and prune the cache to the referenced set.

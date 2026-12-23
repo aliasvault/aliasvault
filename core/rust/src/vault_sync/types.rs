@@ -158,6 +158,9 @@ pub struct FullSyncResult {
     pub pulled_revision: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email_domains: Option<EmailDomainsDto>,
+    /// The shared manifests left out of the vault because they do not open; absent when the sync did not reach the server.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unavailable_manifests: Option<Vec<UnavailableManifest>>,
 }
 
 /// The pending local migration, as the upgrade gate classifies it.
@@ -791,4 +794,29 @@ pub struct SharedManifestDto {
     pub can_administer: bool,
     #[serde(default)]
     pub key_version: i64,
+    /// Why the last pull left this manifest out of the vault; `None` when it opened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unavailable: Option<UnavailableReason>,
+}
+
+/// Why a shared manifest is not in the vault although this account has access to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum UnavailableReason {
+    /// Its grant or its content does not open, or its rows do not load.
+    Unreadable,
+    /// Its content is written at this format version, which this build does not read.
+    NewerFormat(u32),
+}
+
+/// A shared manifest the host shows as unavailable.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnavailableManifest {
+    pub manifest_id: String,
+    /// `None` when the manifest's key does not open either.
+    pub name: Option<String>,
+    pub can_administer: bool,
+    /// Whether an app update may make it readable.
+    pub update_required: bool,
 }

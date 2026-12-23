@@ -12,17 +12,17 @@ use crate::vault_sync::state;
 const DEVICE_ID: &str = "dddddddd-0000-4000-8000-000000000001";
 
 /// An account with a key hierarchy, on any number of devices.
-struct Account {
-    keys: crypto::AccountKeyHierarchy,
+pub(super) struct Account {
+    pub keys: crypto::AccountKeyHierarchy,
 }
 
 impl Account {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self { keys: crypto::create_account_key_hierarchy(&crypto::aes_gcm::generate_key()).unwrap() }
     }
 
     /// A device logged in to this account that pulled the vault.
-    fn device(&self, server: &Server) -> TestHost {
+    pub fn device(&self, server: &Server) -> TestHost {
         let mut host = TestHost::logged_in(&self.keys.vault_encryption_key, server);
         let chain = &self.keys.account_keys;
         host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!(chain.encrypted_account_key));
@@ -34,20 +34,20 @@ impl Account {
         host
     }
 
-    fn run(&self, host: &mut TestHost, mut request: Value) -> Value {
+    pub fn run(&self, host: &mut TestHost, mut request: Value) -> Value {
         request["accountKey"] = json!(self.keys.account_key.as_str());
         request["accountPrivateKey"] = json!(self.keys.account_private_key.as_str());
         host.drive(&SyncSession::new(&request.to_string()).unwrap())
     }
 
-    fn sync(&self, host: &mut TestHost, scopes: &[&str]) {
+    pub fn sync(&self, host: &mut TestHost, scopes: &[&str]) {
         let mut request = request_json("fullSync", &self.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
         request["dirtyScopes"] = json!(scopes);
         let result = self.run(host, request);
         assert_eq!(result["success"], true, "{}", result);
     }
 
-    fn create_shared_manifest(&self, host: &mut TestHost, name: &str) -> Value {
+    pub fn create_shared_manifest(&self, host: &mut TestHost, name: &str) -> Value {
         let mut request = request_json("createSharedManifest", &self.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
         request["sharing"] = json!({ "name": name });
         self.run(host, request)
@@ -55,7 +55,7 @@ impl Account {
 }
 
 /// What each shared manifest in a device's vault is called.
-fn shared_manifest_names(host: &TestHost) -> Vec<String> {
+pub(super) fn shared_manifest_names(host: &TestHost) -> Vec<String> {
     let rows = query(&host.local, "SELECT Name FROM Manifests WHERE Id <> ? ORDER BY Name", &[json!(PERSONAL_MANIFEST_ID)]).unwrap();
     rows.iter().map(|row| row["Name"].as_str().unwrap_or_default().to_string()).collect()
 }
@@ -125,20 +125,4 @@ fn a_shared_manifest_whose_create_response_was_lost_arrives_with_the_next_sync()
     account.sync(&mut creator, &[]);
     assert_eq!(shared_manifest_names(&creator), ["Family"]);
     assert_eq!(creator.item_names(), ["Server item"]);
-}
-
-#[test]
-fn a_shared_manifest_served_without_content_is_refused() {
-    let account = Account::new();
-    let server = server_with_item(&account.keys.vault_encryption_key);
-    let mut host = account.device(&server);
-    let result = account.create_shared_manifest(&mut host, "Family");
-    let manifest_id = result["output"]["manifestId"].as_str().unwrap();
-    server.borrow_mut().manifests.get_mut(manifest_id).unwrap().blob = None;
-
-    let mut request = request_json("fullSync", &account.keys.vault_encryption_key, false, host.mutation_sequence);
-    request["forcePull"] = json!(true);
-    let result = account.run(&mut host, request);
-    assert_eq!(result["errorCode"], "E-502", "{}", result);
-    assert_eq!(host.item_names(), ["Server item"], "the local vault stays");
 }
