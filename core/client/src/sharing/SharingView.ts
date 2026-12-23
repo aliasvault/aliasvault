@@ -96,6 +96,8 @@ export const sharingText = {
     removePersonFailed: 'This person could not be removed from the list. Please try again.',
     userNotReady: 'That account has to finish upgrading AliasVault before a folder can be shared with it.',
     alreadyInvited: 'That person has already been invited.',
+    folderLimitReached: 'You have reached the number of folders you can share. Folder sharing is in beta and limited for now.',
+    personLimitReached: 'You have reached the number of people you can share folders with. Folder sharing is in beta and limited for now.',
     invitationGone: 'That invitation is no longer available.',
     invitationKeyOutdated: "This invitation is no longer valid because the shared folder's key has changed. Ask for a new invitation.",
     alreadyHasAccess: 'That person already has access to this folder.',
@@ -311,6 +313,8 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined): st
     case 'INVITE_RECIPIENT_NOT_READY': return sharingText.errors.userNotReady;
     case 'ACCESS_ALREADY_GRANTED': return sharingText.errors.alreadyHasAccess;
     case 'INVITATION_ALREADY_EXISTS': return sharingText.errors.alreadyInvited;
+    case 'SHARED_FOLDER_LIMIT_REACHED': return sharingText.errors.folderLimitReached;
+    case 'SHARED_PERSON_LIMIT_REACHED': return sharingText.errors.personLimitReached;
     case 'INVITATION_NOT_FOUND': return sharingText.errors.invitationGone;
     case 'INVITATION_KEY_OUTDATED': return sharingText.errors.invitationKeyOutdated;
     case 'LAST_MANIFEST_GRANT_HOLDER': return sharingText.errors.lastMemberWithAccess;

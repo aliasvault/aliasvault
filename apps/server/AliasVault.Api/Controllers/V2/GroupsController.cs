@@ -7,6 +7,7 @@
 
 namespace AliasVault.Api.Controllers.V2;
 
+using System.Linq.Expressions;
 using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Extensions;
@@ -16,6 +17,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Filters;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
+using AliasVault.Api.Services;
 using AliasVault.Api.Services.RateLimiting;
 using AliasVault.Auth;
 using AliasVault.Cryptography;
@@ -42,9 +44,20 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="cache">Memory cache holding the server's SRP ephemeral between the delete initiate and confirm calls.</param>
 /// <param name="authLoggingService">Auth logging service, recording shared manifest creation and the master password checks guarding deletion.</param>
 /// <param name="accountLookupRateLimit">Limits how many accounts a caller may look up, shared with the username checks.</param>
+/// <param name="capabilityService">Resolves the caller's capabilities.</param>
 [ApiVersion("2")]
-public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountLookupRateLimitService accountLookupRateLimit) : AuthenticatedRequestController(userManager)
+public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountLookupRateLimitService accountLookupRateLimit, CapabilityService capabilityService) : AuthenticatedRequestController(userManager)
 {
+    /// <summary>
+    /// The most shared manifests one account can own, whatever its capability rules allow.
+    /// </summary>
+    private const int MaxOwnedSharedManifests = 20;
+
+    /// <summary>
+    /// The most people on one shared manifest, the owner and open invitations included, whatever the owner's capability rules allow.
+    /// </summary>
+    private const int MaxPeoplePerSharedManifest = 10;
+
     /// <summary>
     /// Get the overview of the caller's shared groups and the access offers awaiting their answer.
     /// </summary>
@@ -408,6 +421,14 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
 
+            // Counted under a lock, so concurrent creations cannot pass the limit together.
+            await LockSharingLimitsAsync(context, me.Id);
+            var maxFolders = Math.Min(await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxFolders, ClientHeader), MaxOwnedSharedManifests);
+            if (await OwnedSharedGroups(context, me.Id).CountAsync() >= maxFolders)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_FOLDER_LIMIT_REACHED, 400);
+            }
+
             // Create the group and the manifest with its first content.
             context.Groups.Add(group);
             context.GroupMembers.Add(GroupHelper.CreateOwnerMembership(group, me.Id, now));
@@ -536,6 +557,22 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             if (await context.VaultManifestInvitations.AnyAsync(i => i.VaultManifestId == manifestId && i.InviteeUserId == model.UserId && i.State == VaultManifestInvitationState.Pending))
             {
                 return ApiError.Result(ApiErrorCode.INVITATION_ALREADY_EXISTS, 400);
+            }
+
+            var people = await context.VaultManifestAccessKeys.CountAsync(k => k.VaultManifestId == manifestId && k.Type == ManifestKeyType.GrantKey)
+                + await context.VaultManifestInvitations.CountAsync(i => i.VaultManifestId == manifestId && i.State == VaultManifestInvitationState.Pending);
+            if (people >= MaxPeoplePerSharedManifest)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
+            }
+
+            // The people limit counts each other person once across everything the caller owns, open invitations included.
+            await LockSharingLimitsAsync(context, me.Id);
+            var sharedWith = await GetPeopleSharedWithAsync(context, me.Id);
+            var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxPeople, ClientHeader);
+            if (!sharedWith.Contains(model.UserId) && sharedWith.Count >= maxPeople)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
             }
 
             var invitation = new VaultManifestInvitation
@@ -1011,16 +1048,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var invitation = await context.VaultManifestInvitations.FirstOrDefaultAsync(i => i.Id == invitationId && i.InviteeUserId == me.Id && i.State == VaultManifestInvitationState.Pending);
-        if (invitation is null)
-        {
-            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
-        }
-
-        CloseInvitation(invitation, VaultManifestInvitationState.Declined);
-        await context.SaveChangesAsync();
-
-        return Ok();
+        return await CloseOpenInvitationAsync(context, invitationId, VaultManifestInvitationState.Declined, i => i.InviteeUserId == me.Id);
     }
 
     /// <summary>
@@ -1038,16 +1066,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var invitation = await context.VaultManifestInvitations.FirstOrDefaultAsync(i => i.Id == invitationId && i.State == VaultManifestInvitationState.Pending);
-        if (invitation is null || !await GroupHelper.IsSharedGroupOwnerAsync(context, invitation.GroupId, me.Id))
-        {
-            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
-        }
-
-        CloseInvitation(invitation, VaultManifestInvitationState.Revoked);
-        await context.SaveChangesAsync();
-
-        return Ok();
+        return await CloseOpenInvitationAsync(context, invitationId, VaultManifestInvitationState.Revoked, i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == me.Id && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared));
     }
 
     /// <summary>
@@ -1205,6 +1224,27 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     private static async Task LockGroupMembersAsync(AliasServerDbContext context, Guid groupId)
     {
         await context.Database.AdvisoryLockAsync($"group-members:{groupId}");
+    }
+
+    /// <summary>
+    /// Take a transaction-scoped lock on what counts towards a user's sharing limits, so two requests cannot pass a limit together.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="userId">The owning user.</param>
+    private static async Task LockSharingLimitsAsync(AliasServerDbContext context, string userId)
+    {
+        await context.Database.AdvisoryLockAsync($"sharing-limits:{userId}");
+    }
+
+    /// <summary>
+    /// The ids of the shared groups a user owns.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="userId">The owning user.</param>
+    /// <returns>The query.</returns>
+    private static IQueryable<Guid> OwnedSharedGroups(AliasServerDbContext context, string userId)
+    {
+        return context.GroupMembers.Where(m => m.UserId == userId && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared).Select(m => m.GroupId);
     }
 
     /// <summary>
@@ -1472,6 +1512,62 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
                 context.GroupMembers.Remove(membership);
             }
 
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return Ok();
+        });
+    }
+
+    /// <summary>
+    /// The other people who hold access, or an open offer of it, to any shared manifest a user owns.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="userId">The owning user.</param>
+    /// <returns>Their user ids.</returns>
+    private async Task<HashSet<string>> GetPeopleSharedWithAsync(AliasServerDbContext context, string userId)
+    {
+        var owned = OwnedSharedGroups(context, userId);
+        var cutoff = InvitationCutoff();
+        var holders = context.VaultManifestAccessKeys
+            .Where(k => k.Type == ManifestKeyType.GrantKey && k.UserId != userId && context.VaultManifests.Any(m => m.ManifestId == k.VaultManifestId && owned.Contains(m.OwnerGroupId)))
+            .Select(k => k.UserId);
+        var invited = context.VaultManifestInvitations
+            .Where(i => i.State == VaultManifestInvitationState.Pending && i.CreatedAt >= cutoff && owned.Contains(i.GroupId))
+            .Select(i => i.InviteeUserId);
+        return (await holders.Union(invited).ToListAsync()).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Close an open offer the caller may close, under the group's member lock so it never interleaves with accepting it.
+    /// </summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="invitationId">The invitation.</param>
+    /// <param name="state">The state it ends in.</param>
+    /// <param name="mayClose">Whether the offer is the caller's to close.</param>
+    /// <returns>Ok, or not found when there is no such open offer.</returns>
+    private async Task<IActionResult> CloseOpenInvitationAsync(AliasServerDbContext context, Guid invitationId, VaultManifestInvitationState state, Expression<Func<VaultManifestInvitation, bool>> mayClose)
+    {
+        // Read the offer's group only to know which lock to take; the offer itself is read again under the lock.
+        var open = context.VaultManifestInvitations.Where(i => i.Id == invitationId && i.State == VaultManifestInvitationState.Pending).Where(mayClose);
+        var groupId = await open.Select(i => (Guid?)i.GroupId).FirstOrDefaultAsync();
+        if (groupId is null)
+        {
+            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
+        }
+
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<IActionResult>(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            await LockGroupMembersAsync(context, groupId.Value);
+
+            var invitation = await open.FirstOrDefaultAsync();
+            if (invitation is null)
+            {
+                return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
+            }
+
+            CloseInvitation(invitation, state);
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
             return Ok();

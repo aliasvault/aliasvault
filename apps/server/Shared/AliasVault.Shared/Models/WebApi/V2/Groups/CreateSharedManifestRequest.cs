@@ -20,14 +20,17 @@ public class CreateSharedManifestRequest : IFrameBody
     public required ManifestWrite Manifest { get; set; }
 
     /// <summary>Gets or sets the manifest VEK encrypted with the user's own public key (base64), decryptable only by the user.</summary>
+    [StringLength(2000)]
     public required string SelfEncryptedVek { get; set; }
 
     /// <summary>
     /// Gets or sets the user's own account public key (JWK) the <see cref="SelfEncryptedVek"/> was encrypted with.
     /// </summary>
+    [StringLength(4000)]
     public required string SelfAccountPublicKey { get; set; }
 
     /// <summary>Gets or sets the asymmetric algorithm the caller's own grant was encrypted with.</summary>
+    [StringLength(30)]
     public required string Algorithm { get; set; }
 
     /// <summary>Gets or sets the caller's signature over their own grant.</summary>

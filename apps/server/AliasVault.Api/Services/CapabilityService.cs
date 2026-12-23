@@ -62,6 +62,20 @@ public class CapabilityService(IAliasServerDbContextFactory dbContextFactory, IM
     }
 
     /// <summary>
+    /// The limit a numeric capability sets for the caller.
+    /// </summary>
+    /// <param name="userId">The calling account.</param>
+    /// <param name="capabilityKey">The capability key, from <see cref="CapabilityKeys"/>.</param>
+    /// <param name="clientHeader">The raw client header the call arrived with, used by client-scoped rules.</param>
+    /// <returns>The limit, or 0 when the resolved value is not a number.</returns>
+    public async Task<int> GetLimitAsync(string userId, string capabilityKey, string? clientHeader)
+    {
+        var rules = await GetEnabledRulesAsync();
+        var subject = await BuildSubjectAsync(userId, clientHeader, rules);
+        return CapabilityValue.AsLimit(CapabilityResolver.Resolve(rules, subject, capabilityKey, timeProvider.GetUtcNow().UtcDateTime));
+    }
+
+    /// <summary>
     /// Drops the cached rules, so the next call reads them from the database.
     /// </summary>
     public void ClearCache()

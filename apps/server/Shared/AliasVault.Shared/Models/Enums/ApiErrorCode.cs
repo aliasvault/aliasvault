@@ -208,6 +208,16 @@ public enum ApiErrorCode
     INVITATION_ALREADY_EXISTS,
 
     /// <summary>
+    /// The account owns as many shared manifests as it is allowed to.
+    /// </summary>
+    SHARED_FOLDER_LIMIT_REACHED,
+
+    /// <summary>
+    /// The account shares with as many people as it is allowed to, or the shared manifest has as many people as it can hold.
+    /// </summary>
+    SHARED_PERSON_LIMIT_REACHED,
+
+    /// <summary>
     /// The member already holds access to this shared manifest.
     /// </summary>
     ACCESS_ALREADY_GRANTED,

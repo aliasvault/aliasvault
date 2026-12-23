@@ -35,6 +35,26 @@ public class CapabilityResolverTests
     }
 
     /// <summary>
+    /// The sharing limits default to two folders and one other person, and a rule for one user raises them for that user only.
+    /// </summary>
+    [Test]
+    public void SharingLimitsDefaultAndPerUserRuleTest()
+    {
+        static int Limit(IEnumerable<CapabilityRule> rules, string key, string userId) => CapabilityValue.AsLimit(CapabilityResolver.Resolve(rules, Subject(userId), key, Now));
+        var rules = new[] { Rule("5", CapabilityKeys.VaultSharingMaxPeople, userId: UserId) };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxFolders, UserId), Is.EqualTo(2));
+            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(1));
+            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(5));
+            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, OtherUserId), Is.EqualTo(1));
+            Assert.That(CapabilityValue.AsLimit("unlimited"), Is.Zero);
+            Assert.That(CapabilityValue.AsLimit("-1"), Is.Zero);
+        });
+    }
+
+    /// <summary>
     /// The resolved set always covers the whole registry, so a client can tell "off for you" apart from
     /// "this server has never heard of it".
     /// </summary>

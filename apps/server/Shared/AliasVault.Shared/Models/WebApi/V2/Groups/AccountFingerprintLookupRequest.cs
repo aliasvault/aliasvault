@@ -7,11 +7,14 @@
 
 namespace AliasVault.Shared.Models.WebApi.V2.Groups;
 
+using System.ComponentModel.DataAnnotations;
+
 /// <summary>
 /// Look up the account an account fingerprint belongs to (POST /v2/Groups/lookup).
 /// </summary>
 public class AccountFingerprintLookupRequest
 {
     /// <summary>Gets or sets the account fingerprint the other person gave; separators are ignored.</summary>
+    [StringLength(100)]
     public required string Code { get; set; }
 }
