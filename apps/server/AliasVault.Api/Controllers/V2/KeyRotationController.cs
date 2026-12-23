@@ -137,8 +137,8 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             await using var tx = await writeContext.Database.BeginTransactionAsync();
             await GrantHelper.LockUserCertificationsAsync(writeContext, user.Id);
 
-            // Lock each subject's username to avoid a race with a username change.
-            foreach (var subjectUserId in model.Certifications.Select(c => c.SubjectUserId).Order(StringComparer.Ordinal))
+            // Lock each subject's username to avoid a race with a username change, and the own one to avoid a race with somebody certifying the old signing key.
+            foreach (var subjectUserId in model.Certifications.Select(c => c.SubjectUserId).Append(user.Id).Distinct().Order(StringComparer.Ordinal))
             {
                 await UsernameChangeService.LockUsernameAsync(writeContext, subjectUserId);
             }
@@ -326,20 +326,22 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             // client re-adding the same content would find the hash present, skip the upload and reference a key nobody can open.
             await writeContext.VaultBlobObjects.Where(b => b.ManifestId == manifest.ManifestId && !referencedHashes.Contains(b.Hash)).ExecuteDeleteAsync();
 
-            // 7) Invitations addressed to this account are encrypted for the old public key and cannot be opened anymore.
-            var staleInvitations = await writeContext.VaultManifestInvitations.Where(i => i.InviteeUserId == user.Id && i.State == VaultManifestInvitationState.Pending).ToListAsync();
-            foreach (var invitation in staleInvitations)
-            {
-                invitation.State = VaultManifestInvitationState.Stale;
-                invitation.EncryptedVek = null;
-                invitation.EncryptedName = null;
-                invitation.EncryptedNameSignature = null;
-                invitation.UserGrantKeyId = null;
-                invitation.GrantSignature = null;
-                invitation.GrantSignerPublicKey = null;
-                invitation.RespondedAt = now;
-                invitation.UpdatedAt = now;
-            }
+            // 7) Open invitations to this account are encrypted for the old public key, and the ones it sent are signed with the old signing key.
+            await writeContext.VaultManifestInvitations
+                .Where(i => (i.InviteeUserId == user.Id || i.InviterUserId == user.Id) && i.State == VaultManifestInvitationState.Pending)
+                .ExecuteUpdateAsync(i => i
+                    .SetProperty(x => x.State, VaultManifestInvitationState.Stale)
+                    .SetProperty(x => x.EncryptedVek, (string?)null)
+                    .SetProperty(x => x.EncryptedName, (string?)null)
+                    .SetProperty(x => x.EncryptedNameSignature, (string?)null)
+                    .SetProperty(x => x.UserGrantKeyId, (Guid?)null)
+                    .SetProperty(x => x.GrantSignature, (string?)null)
+                    .SetProperty(x => x.GrantSignerPublicKey, (string?)null)
+                    .SetProperty(x => x.RespondedAt, now)
+                    .SetProperty(x => x.UpdatedAt, now));
+
+            // Others certified the old signing key, so they have to verify this account again.
+            await writeContext.UserKeyCertifications.Where(c => c.SubjectUserId == user.Id).ExecuteDeleteAsync();
 
             // 8) Account bookkeeping, and every other session is signed out: their keys no longer open anything.
             await writeContext.AliasVaultUsers.Where(x => x.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.PasswordChangedAt, now));

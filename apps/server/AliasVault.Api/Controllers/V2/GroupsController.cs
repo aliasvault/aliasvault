@@ -237,12 +237,6 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var subjectKey = await GrantHelper.GetPrimarySigningKeyAsync(context, model.SubjectUserId);
-        if (subjectKey is null || !string.Equals(subjectKey, model.SubjectSigningPublicKey, StringComparison.Ordinal))
-        {
-            return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
-        }
-
         // A certification is only of use between accounts that share, or are about to: an admin and anyone, or two members.
         if (!await MayCertifyAsync(context, me.Id, model.SubjectUserId))
         {
@@ -258,8 +252,14 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             // The signature is checked against the signing key under the lock a key rotation takes, so it cannot be replaced in between.
             await GrantHelper.LockUserCertificationsAsync(writeContext, me.Id);
 
-            // Lock the subject's username to avoid a race with a username change.
+            // Lock the subject's username to avoid a race with a username change or key rotation of theirs.
             await UsernameChangeService.LockUsernameAsync(writeContext, model.SubjectUserId);
+            var subjectKey = await GrantHelper.GetPrimarySigningKeyAsync(writeContext, model.SubjectUserId);
+            if (subjectKey is null || !string.Equals(subjectKey, model.SubjectSigningPublicKey, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
+            }
+
             var subjectUsername = await writeContext.AliasVaultUsers.Where(u => u.Id == model.SubjectUserId).Select(u => u.UserName).FirstOrDefaultAsync();
             if (subjectUsername is null || !string.Equals(subjectUsername, model.SubjectUsername, StringComparison.Ordinal))
             {
@@ -522,6 +522,13 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
             await LockGroupMembersAsync(context, groupId);
+
+            // A key rotation closes the invitations signed with the old key, so none may be added after it.
+            await GrantHelper.LockUserCertificationsAsync(context, me.Id);
+            if (!string.Equals(await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id), signerPublicKey, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
+            }
 
             await CloseStaleInvitationsAsync(context, manifestId, manifestKeyVersion.Value);
             await CloseExpiredInvitationsAsync(context, manifestId);
