@@ -612,6 +612,7 @@ async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput)
             can_administer: true,
             key_version: NEW_MANIFEST_KEY_VERSION,
             unavailable: None,
+            pending: false,
         },
     );
     keys::set_shared_manifest_records(ctx, &records, key.expose_secret()).await?;
@@ -883,7 +884,15 @@ async fn accept_shared_manifest_invitation(ctx: &mut Ctx, input: AcceptSharedMan
         return Err(SyncError::Other(format!("Invitation {} is encrypted for a key that is not this account's", invitation.id)));
     }
     let private_key = ctx.account_private_key.clone().ok_or_else(|| SyncError::Other("This session holds no account private key".to_string()))?;
-    keys::decrypt_manifest_vek(encrypted_vek, &invitation.manifest_id, private_key.expose_secret()).map_err(|e| SyncError::Other(format!("The key in invitation {} does not open with this account's private key: {}", invitation.id, e)))?;
+    let offered_vek = keys::decrypt_manifest_vek(encrypted_vek, &invitation.manifest_id, private_key.expose_secret()).map_err(|e| SyncError::Other(format!("The key in invitation {} does not open with this account's private key: {}", invitation.id, e)))?;
+
+    // An invitation only adds a manifest: it never touches the personal one or replaces a key this device holds.
+    if ids_equal(&invitation.manifest_id, &push::resolve_personal_manifest_id(ctx).await?) {
+        return Err(SyncError::Other(format!("Invitation {} names this account's personal manifest", invitation.id)));
+    }
+    if let Some(held) = held_record(ctx, &invitation.manifest_id).await?.filter(SharedManifestDto::pins_key) {
+        keys::ensure_key_unchanged(ctx, &held, invitation.key_version, &offered_vek).await?;
+    }
 
     let own_grant_signature = me.sign(&crypto::signing::grant_message(&invitation.manifest_id, invitation.key_version, &me.user_id, recipient_public_key, &invitation.algorithm, encrypted_vek))?;
     http::post_no_content(&ctx.host, &format!("groups/invitations/{}/accept", invitation.id), &AcceptInvitationRequest { grant_signature: Some(&own_grant_signature) }).await?;

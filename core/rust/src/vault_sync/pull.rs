@@ -113,7 +113,7 @@ pub(crate) async fn fetch_snapshot(ctx: &Ctx) -> SyncResult<Snapshot> {
 pub(crate) fn verify_decrypt_unpack(ciphertext: &[u8], vek: &str, aad: &[u8], expected_ciphertext_hash: Option<&str>, label: &str) -> SyncResult<String> {
     if let Some(expected) = expected_ciphertext_hash.filter(|hash| !hash.is_empty()) {
         if vault_codec::compute_ciphertext_hash(ciphertext) != expected {
-            return Err(SyncError::ServerVaultUnreadable(format!("{} ciphertext hash mismatch, refusing to load (possible storage corruption)", label)));
+            return Err(SyncError::ServerVaultHashMismatch(label.to_string()));
         }
     }
     let unreadable = |e: crate::common::error::VaultError| SyncError::ServerVaultUnreadable(format!("{}: {}", label, e));
@@ -137,7 +137,7 @@ fn unavailable_reason(error: &SyncError) -> Option<UnavailableReason> {
     match error {
         SyncError::NewerContentFormat { version, .. } => Some(UnavailableReason::NewerFormat(*version)),
         // The personal manifest opened first, so a grant for a key this session does not hold is a wrong grant, not an outdated session.
-        SyncError::KeyOutOfSync | SyncError::Snapshot(_) | SyncError::ServerVaultUnreadable(_) | SyncError::VaultDataRejected(_) | SyncError::Json(_) | SyncError::Core(_) => Some(UnavailableReason::Unreadable(match error.failure() {
+        SyncError::KeyOutOfSync | SyncError::Snapshot(_) | SyncError::ServerVaultUnreadable(_) | SyncError::ServerVaultHashMismatch(_) | SyncError::VaultDataRejected(_) | SyncError::Json(_) | SyncError::Core(_) => Some(UnavailableReason::Unreadable(match error.failure() {
             Failure::Coded(code) => code,
             Failure::Logout(_) => ErrorCode::KeyOutOfSync,
         })),
@@ -197,6 +197,11 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     if personal_needs_first_write && personal_dto.revision != 0 {
         return Err(SyncError::Snapshot(format!("server returned no manifest blob at revision {}, nothing to assemble", personal_dto.revision)));
     }
+    // The personal manifest of an account never changes, so another one is not this account's vault.
+    let known_personal_id: Option<String> = state::get(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID).await?;
+    if known_personal_id.is_some_and(|known| !ids_equal(&known, &personal_dto.manifest_id)) {
+        return Err(SyncError::Snapshot(format!("server returned {} as the personal manifest, which is not the one this device knows, refusing to assemble", personal_dto.manifest_id)));
+    }
     if let Some(stray) = snapshot.buckets.iter().find(|b| !b.ciphertext.bytes.is_empty() && !snapshot.manifests.iter().any(|m| m.manifest_id == b.manifest_id)) {
         return Err(SyncError::Snapshot(format!("data bucket \"{}\" belongs to manifest {}, which the snapshot does not carry, refusing to assemble", stray.category, stray.manifest_id)));
     }
@@ -221,9 +226,12 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     let mut manifest_names: HashMap<String, String> = HashMap::new();
     let previous_records = keys::shared_manifest_records(ctx).await?;
     for dto in snapshot.manifests.iter().filter(|m| m.manifest_id != personal_dto.manifest_id) {
-        // An unavailable record keeps no grant unless the grant itself was accepted, so a later key rotation never signs a refused one.
         let encrypted_name = served_encrypted_name(ctx, &previous_records, &dto.manifest_id);
-        let mut record = SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: String::new(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version, unavailable: None };
+        // A key this device holds stays pinned whatever is served. Without one, a refused grant is not recorded, so a later key rotation never signs it.
+        let mut record = match previous_records.values().find(|record| ids_equal(&record.manifest_id, &dto.manifest_id) && record.pins_key()) {
+            Some(held) => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_name, can_administer: dto.can_administer, unavailable: None, ..held.clone() },
+            None => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: String::new(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version, unavailable: None, pending: true },
+        };
         match open_shared_manifest(ctx, snapshot, dto, &personal_dto.manifest_id, vek, own_signing_public_key.as_deref(), &mut record).await {
             Ok((entry, buckets)) => {
                 if let Some(ciphertext) = &record.encrypted_name {
@@ -280,6 +288,9 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
 /// Open one shared manifest with its buckets; `record` takes over its grant once that is accepted.
 async fn open_shared_manifest(ctx: &Ctx, snapshot: &GetResponse, dto: &ManifestDto, personal_manifest_id: &str, personal_vek: &str, own_signing_public_key: Option<&str>, record: &mut SharedManifestDto) -> SyncResult<(ResolvedManifest, Vec<(DataBucket, String)>)> {
     let manifest_key = resolve_manifest_vek(ctx, dto, personal_manifest_id, personal_vek, false, own_signing_public_key).await?;
+    if record.pins_key() {
+        keys::ensure_key_unchanged(ctx, record, dto.key_version, &manifest_key).await?;
+    }
     (record.encrypted_vek, record.account_public_key, record.algorithm) = grant_of(dto).ok_or_else(|| SyncError::Snapshot(format!("shared manifest {} carries no grant this account can re-open", dto.manifest_id)))?;
     if !dto.has_content() {
         return Err(SyncError::Snapshot(format!("shared manifest {} was served without content at revision {}", dto.manifest_id, dto.revision)));
@@ -317,8 +328,9 @@ pub(crate) fn encrypt_manifest_name(name: &str, manifest_id: &str, manifest_key:
     Ok(crypto::aes_gcm::encrypt_text(name, manifest_key, &crypto::aad::manifest_name(manifest_id))?)
 }
 
-/// Commit a pulled vault's manifest and bucket revisions as the local ones.
+/// Commit a pulled vault's keys and its manifest and bucket revisions as the local ones, once that vault is stored.
 pub(crate) async fn commit_revisions(ctx: &Ctx, pulled: &PulledVault) -> SyncResult<()> {
+    keys::pin_pending_keys(ctx).await?;
     state::set(&ctx.host, state::SERVER_MANIFEST_REVISIONS, &pulled.manifest_revisions).await?;
     state::set(&ctx.host, state::VAULT_BUCKET_REVISIONS, &pulled.bucket_revisions).await?;
     ctx.log(format!("[Pull] Stored local manifest revisions from snapshot: {:?}; bucket revisions: {:?}.", pulled.manifest_revisions, pulled.bucket_revisions)).await;
@@ -476,6 +488,9 @@ async fn resolve_manifest_vek(ctx: &Ctx, dto: &ManifestDto, personal_manifest_id
     }
     if key_type != types::KEY_TYPE_GRANT_KEY {
         return Err(SyncError::VaultVersionIncompatible(format!("manifest {} states an unknown key type \"{}\"; update the app", dto.manifest_id, key_type)));
+    }
+    if is_personal {
+        return Err(SyncError::Snapshot(format!("the personal manifest {} is served under a grant instead of the account key, refusing to assemble", dto.manifest_id)));
     }
     resolve_granted_vek(ctx, dto, own_signing_public_key).await
 }

@@ -28,7 +28,7 @@ pub enum ErrorCode {
     /// The server's snapshot cannot be assembled into a vault.
     #[serde(rename = "E-502")]
     SyncVaultFetchFailed,
-    /// A server manifest or bucket fails its hash check or does not decrypt.
+    /// A server manifest or bucket does not decrypt.
     #[serde(rename = "E-503")]
     SyncVaultDecryptFailed,
     /// The server cannot be reached and there is no local vault to fall back on.
@@ -46,6 +46,9 @@ pub enum ErrorCode {
     /// The engine hit a state it has no rule for; the message says which.
     #[serde(rename = "E-509")]
     SyncEngineFailed,
+    /// A server manifest or bucket is not the ciphertext that was uploaded: it fails its hash check.
+    #[serde(rename = "E-510")]
+    SyncVaultHashMismatch,
     /// The host failed a read command.
     #[serde(rename = "E-601")]
     StorageReadFailed,
@@ -140,9 +143,12 @@ pub enum SyncError {
     /// The account public key the server serves is not the public half of the account private key this session holds.
     #[error("The account public key the server serves does not belong to this account's private key")]
     AccountKeyMismatch,
-    /// A server manifest or bucket failed its hash check or did not decrypt.
+    /// A server manifest or bucket did not decrypt.
     #[error("Server vault could not be opened: {0}")]
     ServerVaultUnreadable(String),
+    /// The ciphertext of a server manifest or bucket does not match the hash stored with it; the label says which.
+    #[error("Server vault data is damaged: {0} does not match its ciphertext hash (possible storage corruption)")]
+    ServerVaultHashMismatch(String),
     /// The server's snapshot is inconsistent and cannot be assembled.
     #[error("Server snapshot cannot be assembled: {0}")]
     Snapshot(String),
@@ -217,6 +223,7 @@ impl SyncError {
             SyncError::KeyOutOfSync => Failure::Logout(LogoutReason::PasswordChanged),
             SyncError::AccountKeyMismatch => Failure::Coded(ErrorCode::AccountKeyMismatch),
             SyncError::ServerVaultUnreadable(_) => Failure::Coded(ErrorCode::SyncVaultDecryptFailed),
+            SyncError::ServerVaultHashMismatch(_) => Failure::Coded(ErrorCode::SyncVaultHashMismatch),
             SyncError::Snapshot(_) => Failure::Coded(ErrorCode::SyncVaultFetchFailed),
             SyncError::VaultDataRejected(_) => Failure::Coded(ErrorCode::SyncCodecFailed),
             SyncError::ResyncLimitReached => Failure::Coded(ErrorCode::MergeConflict),

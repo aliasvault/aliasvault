@@ -297,14 +297,33 @@ pub(crate) async fn open_shared_manifest_vek(ctx: &Ctx, record: &SharedManifestD
     }
 }
 
-/// The VEK of every shared manifest in the vault, keyed by manifest id; decrypted once per run. An unavailable one is
-/// left out, which keeps it out of every write.
+/// Refuse a key for a shared manifest that is not the one this device already holds for it, at the same version.
+pub(crate) async fn ensure_key_unchanged(ctx: &Ctx, held: &SharedManifestDto, key_version: i64, vek: &SecretString) -> SyncResult<()> {
+    let held_vek = open_shared_manifest_vek(ctx, held).await?;
+    if held.key_version == key_version && held_vek.is_some_and(|held_vek| held_vek.expose_secret() == vek.expose_secret()) {
+        return Ok(());
+    }
+    Err(SyncError::ServerVaultUnreadable(format!("shared manifest {} comes with another key than the one this device holds, refusing it", held.manifest_id)))
+}
+
+/// Pin the keys the last pull brought in, now that the vault pulled with them is stored.
+pub(crate) async fn pin_pending_keys(ctx: &Ctx) -> SyncResult<()> {
+    let mut records = shared_manifest_records(ctx).await?;
+    if !records.values().any(|record| record.pending) {
+        return Ok(());
+    }
+    records.values_mut().for_each(|record| record.pending = false);
+    set_shared_manifest_records(ctx, &records, ctx.encryption_key()?.expose_secret()).await
+}
+
+/// The VEK of every shared manifest in the vault, keyed by manifest id; decrypted once per run. An unavailable or
+/// pending one is left out, which keeps it out of every write.
 pub(crate) async fn open_shared_manifest_veks(ctx: &Ctx) -> SyncResult<HashMap<String, SecretString>> {
     if let Some(cached) = ctx.cached_shared_veks() {
         return Ok(cached);
     }
     let mut veks = HashMap::new();
-    for record in shared_manifest_records(ctx).await?.values().filter(|record| record.unavailable.is_none()) {
+    for record in shared_manifest_records(ctx).await?.values().filter(|record| record.unavailable.is_none() && !record.pending) {
         if let Some(vek) = open_shared_manifest_vek(ctx, record).await? {
             veks.insert(record.manifest_id.clone(), vek);
         }

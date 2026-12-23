@@ -9,6 +9,7 @@ mod fake_server;
 mod grants;
 mod item_move;
 mod keys;
+mod manifest_key_pin;
 mod merge;
 mod migration;
 mod shared_manifests;

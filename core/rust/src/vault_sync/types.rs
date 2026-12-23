@@ -797,6 +797,16 @@ pub struct SharedManifestDto {
     /// Why the last pull left this manifest out of the vault; `None` when it opened.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unavailable: Option<UnavailableReason>,
+    /// The grant is signed by this account, but the vault pulled with it is not stored yet; until then no local rows are written under this key.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pending: bool,
+}
+
+impl SharedManifestDto {
+    /// Whether this device holds the manifest's key, so no other key is accepted for it.
+    pub fn pins_key(&self) -> bool {
+        !self.pending && !self.encrypted_vek.is_empty()
+    }
 }
 
 /// Why a shared manifest is not in the vault although this account has access to it.
