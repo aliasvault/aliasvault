@@ -62,7 +62,6 @@ export const sharingText = {
   accept: 'Accept',
   decline: 'Decline',
   owner: 'Owner',
-  admin: 'Admin',
   member: 'Member',
   you: 'You',
   wizardStep: (step: number, total: number): string => `Step ${step} of ${total}`,
@@ -135,11 +134,11 @@ export type MemberAccess = {
 };
 
 /**
- * Whether this account administers the group, which is what creating, inviting, revoking and deleting take.
+ * Whether this account owns the group, which is what inviting, revoking, renaming and deleting take.
  * @param group - the group as served by the API.
  */
-export function canAdministerGroup(group: Pick<GroupInfo, 'role'>): boolean {
-  return group.role === 'owner' || group.role === 'admin';
+export function isGroupOwner(group: Pick<GroupInfo, 'role'>): boolean {
+  return group.role === 'owner';
 }
 
 /**
@@ -217,15 +216,15 @@ export function sharingView(overview: GroupOverviewResponse | null): { myUserId:
   };
 }
 
-/** The order roles are listed in: the owner first, then admins, then members. */
-const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, admin: 1, member: 2 };
+/** The order roles are listed in: the owner first, then members. */
+const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, member: 1 };
 
 /**
- * Members sorted by role (owner, admins, members), then alphabetically by username within each role.
+ * Members sorted by role (owner, members), then alphabetically by username within each role.
  * @param members - the members as served by the API.
  */
 function sortMembers<T extends Pick<GroupMemberInfo, 'role' | 'username'>>(members: T[]): T[] {
-  return [...members].sort((a, b) => (ROLE_ORDER[a.role] ?? 3) - (ROLE_ORDER[b.role] ?? 3) || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+  return [...members].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
 }
 
 /**
@@ -238,7 +237,7 @@ export function isInviterVerified(invitation: Pick<ReceivedManifestInvitation, '
 
 /**
  * Whether the viewer holds a grant on the manifest. Inviting encrypts the manifest's key for somebody else, which
- * an administrator without a grant of their own cannot do.
+ * an owner without a grant of their own cannot do.
  * @param manifest - the shared manifest.
  * @param ownUserId - the viewer's user id.
  */
@@ -274,7 +273,7 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
 }
 
 /**
- * What the viewer can do about one member: a member leaves, an administrator takes another member's access away.
+ * What the viewer can do about one member: a member leaves, the owner takes another member's access away.
  * @param group - the group the manifest belongs to.
  * @param manifest - the shared manifest.
  * @param member - the member being described.
@@ -282,13 +281,12 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
  */
 export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: Pick<SharedManifestInfo, 'memberUserIds'>, member: Pick<GroupMemberInfo, 'userId'>, ownUserId: string): MemberAccess {
   const isSelf = member.userId === ownUserId;
-  const isAdmin = canAdministerGroup(group);
   const hasAccess = manifest.memberUserIds.includes(member.userId);
 
   return {
     isSelf,
-    canLeave: hasAccess && isSelf && !isAdmin,
-    canRevoke: hasAccess && !isSelf && isAdmin,
+    canLeave: hasAccess && isSelf && group.role === 'member',
+    canRevoke: hasAccess && !isSelf && isGroupOwner(group),
   };
 }
 
@@ -299,8 +297,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
 export function roleLabel(member: Pick<GroupMemberInfo, 'role'>): string {
   switch (member.role) {
     case 'owner': return sharingText.owner;
-    case 'admin': return sharingText.admin;
-    default: return sharingText.member;
+    case 'member': return sharingText.member;
   }
 }
 

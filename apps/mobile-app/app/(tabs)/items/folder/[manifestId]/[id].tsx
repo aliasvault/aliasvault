@@ -5,7 +5,7 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parse
 import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { canAdministerGroup, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
@@ -282,7 +282,7 @@ export default function FolderViewScreen(): React.ReactNode {
   // A virtual folder (a shared manifest) is renamed and deleted through its shared folder, not as a stored folder.
   const isVirtualFolder = multiManifestRendering.isVirtualFolder(folderRef);
   const currentShared = isVirtualFolder ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folderRef.ManifestId.toLowerCase()) ?? null : null;
-  const canManageShared = currentShared !== null && canAdministerGroup(currentShared.group);
+  const canManageShared = currentShared !== null && isGroupOwner(currentShared.group);
   const canEditFolder = !isVirtualFolder || (canManageShared && holdsManifestKey(currentShared.manifest, shared.myUserId));
   const canDeleteFolder = !isVirtualFolder || canManageShared;
   const canShareFolder = shared.isEnabled && folder !== null && (isVirtualFolder || !folder.ParentFolderId);

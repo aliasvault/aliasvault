@@ -126,7 +126,6 @@ export type UnavailableManifest = {
   manifestId: string;
   /** Null when the manifest's key does not open either. */
   name: string | null;
-  canAdminister: boolean;
   /** Whether an app update may make it readable. */
   updateRequired: boolean;
   /** What went wrong; null when an update is required. */

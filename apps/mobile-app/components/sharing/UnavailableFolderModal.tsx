@@ -1,4 +1,4 @@
-import { canAdministerGroup, sharingText, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, sharingText, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
@@ -44,7 +44,7 @@ export const UnavailableFolderModal: React.FC<IUnavailableFolderModalProps> = ({
     },
   });
 
-  const canDelete = folder !== null && canAdministerGroup(folder.group);
+  const canDelete = folder !== null && isGroupOwner(folder.group);
 
   return (
     <TaskSheet isOpen onClose={onClose} busy={busy} title={manifest.name ?? sharingText.sharedVault} size="fit" testID="unavailable-folder-sheet">

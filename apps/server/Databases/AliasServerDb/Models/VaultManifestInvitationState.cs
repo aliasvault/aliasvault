@@ -28,7 +28,7 @@ public enum VaultManifestInvitationState
     Declined = 2,
 
     /// <summary>
-    /// Withdrawn by the inviter (or another group admin) before it was answered.
+    /// Withdrawn by the inviter before it was answered.
     /// </summary>
     Revoked = 3,
 

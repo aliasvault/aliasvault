@@ -344,7 +344,7 @@ pub(crate) async fn unavailable_manifests(ctx: &Ctx) -> SyncResult<Vec<Unavailab
             UnavailableReason::Unreadable(code) => Some(code),
             UnavailableReason::NewerFormat(_) => None,
         };
-        unavailable.push(UnavailableManifest { manifest_id: record.manifest_id, name, can_administer: record.can_administer, update_required: error_code.is_none(), error_code });
+        unavailable.push(UnavailableManifest { manifest_id: record.manifest_id, name, update_required: error_code.is_none(), error_code });
     }
     unavailable.sort_by(|a, b| a.manifest_id.cmp(&b.manifest_id));
     Ok(unavailable)

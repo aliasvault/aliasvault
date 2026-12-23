@@ -1,5 +1,5 @@
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { canAdministerGroup, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -66,7 +66,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
-  const canInvite = isShared ? current !== null && canAdministerGroup(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
 
   /**
    * Run one action, showing its error in the dialog, then reload what is shown.
@@ -250,7 +250,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
     const latest = sharingView(await vaultStore.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
     const client = getSqliteClient();
-    if (!latest || latest.group.role !== 'owner' || hasOtherPeople(latest, shared.myUserId) || !client) {
+    if (!latest || !isGroupOwner(latest.group) || hasOtherPeople(latest, shared.myUserId) || !client) {
       return;
     }
 
@@ -272,7 +272,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
    * elsewhere) is personal again: turned back once when the dialog shows it, never while the invite wizard runs.
    */
   const revertCheckedRef = useRef<string | null>(null);
-  const emptyOwnedManifestId = isOpen && current && current.group.role === 'owner' && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
+  const emptyOwnedManifestId = isOpen && current && isGroupOwner(current.group) && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
   useEffect(() => {
     if (!emptyOwnedManifestId || revertCheckedRef.current === emptyOwnedManifestId) {
       return;
@@ -324,7 +324,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                     </li>
                   );
                 })}
-                {canAdministerGroup(current.group) && pendingInvitees(current).map(invitation => (
+                {isGroupOwner(current.group) && pendingInvitees(current).map(invitation => (
                   <li key={invitation.id} className="flex items-center justify-between gap-2 py-2" data-person={invitation.inviteeUsername}>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900 dark:text-white truncate">{invitation.inviteeUsername}</p>
@@ -341,7 +341,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
           )}
 
           {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
-          {current && canAdministerGroup(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
+          {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
               <p className="text-xs text-gray-500 dark:text-gray-400">{sharingText.pendingFingerprintTip}</p>
               <AccountFingerprint code={shared.ownFingerprint} className="w-full justify-between" />

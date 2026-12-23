@@ -18,8 +18,8 @@ use crate::crypto;
 use crate::vault_codec;
 use crate::vault_model::{id_key, ids_equal};
 
-/// The role of a group member who may not administer it.
-const ROLE_MEMBER: &str = "member";
+/// The role of the member who owns a group.
+const ROLE_OWNER: &str = "owner";
 
 /// The API error code for a recipient whose account has no keypair yet.
 const INVITE_RECIPIENT_NOT_READY: &str = "INVITE_RECIPIENT_NOT_READY";
@@ -393,7 +393,7 @@ sharing_operation!(
     invite_to_shared_manifest_operation, "invite to shared manifest", invite_to_shared_manifest
 );
 sharing_operation!(
-    /// Change the details of a shared manifest this account administers.
+    /// Change the details of a shared manifest this account owns.
     update_shared_manifest_operation, "update shared manifest", update_shared_manifest
 );
 sharing_operation!(
@@ -451,15 +451,15 @@ async fn fetch_overview(ctx: &Ctx) -> SyncResult<GroupOverview> {
     Ok(overview)
 }
 
-/// The group with the given id, when this account administers it.
-fn administered_group(overview: &GroupOverview, group_id: &str) -> SyncResult<GroupInfo> {
+/// The group with the given id, when this account owns it.
+fn owned_group(overview: &GroupOverview, group_id: &str) -> SyncResult<GroupInfo> {
     overview
         .groups
         .iter()
         .find(|group| ids_equal(&group.group_id, group_id))
-        .filter(|group| group.role != ROLE_MEMBER)
+        .filter(|group| group.role == ROLE_OWNER)
         .cloned()
-        .ok_or_else(|| SyncError::Other(format!("Group {} is not one this account administers", group_id)))
+        .ok_or_else(|| SyncError::Other(format!("Group {} is not one this account owns", group_id)))
 }
 
 /// Refuse a name too long for an invitation to carry.
@@ -474,8 +474,8 @@ fn check_name_length(name: &str) -> SyncResult<()> {
  * Trust between two accounts rests on key certifications: after checking another account's signing key against the
  * account fingerprint that person gave them outside AliasVault, a user signs that the served key belongs to that
  * account under the username it carried then. A certification is only ever checked under the certifier's own signing
- * key, derived from their private key, so the server can hide one but not forge one. An admin certifies a member before
- * inviting them anywhere; a member certifies the admin before accepting anything from them. A grant opens only once
+ * key, derived from their private key, so the server can hide one but not forge one. An owner certifies a member before
+ * inviting them anywhere; a member certifies the owner before accepting anything from them. A grant opens only once
  * signed by its holder.
  *
  * The username is the only thing the user sees of the other account, so it is part of what is signed, and every
@@ -680,7 +680,7 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx, input: InviteToSharedManifestI
     ctx.encryption_key()?;
 
     let overview = fetch_overview(ctx).await?;
-    let group = administered_group(&overview, &input.group_id)?;
+    let group = owned_group(&overview, &input.group_id)?;
     let manifest = group.manifests.iter().find(|candidate| ids_equal(&candidate.manifest_id, &input.manifest_id)).ok_or_else(|| SyncError::Other("The shared manifest does not belong to the group".to_string()))?;
     let Some(me) = OwnIdentity::open(ctx, &overview.user_id).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
     let username = input.username.as_str();
@@ -761,7 +761,7 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerpri
     let code = Some(input.account_fingerprint.trim()).filter(|code| !code.is_empty()).ok_or_else(|| SyncError::Other("The lookup carries no account fingerprint".to_string()))?;
 
     let overview = fetch_overview(ctx).await?;
-    let group = input.group_id.as_deref().map(|group_id| administered_group(&overview, group_id)).transpose()?;
+    let group = input.group_id.as_deref().map(|group_id| owned_group(&overview, group_id)).transpose()?;
     if OwnIdentity::open(ctx, &overview.user_id).await?.is_some_and(|me| me.is_own_fingerprint(code)) {
         return Ok(Err(Refusal::Api(ACCOUNT_FINGERPRINT_IS_OWN.to_string())));
     }

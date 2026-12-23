@@ -1020,7 +1020,7 @@ export async function handleGroupCreateVault(message: { name: string }): Promise
 }
 
 /**
- * Change the details of a shared folder. The server only accepts it from an administrator of its group.
+ * Change the details of a shared folder. The server only accepts it from the owner of its group.
  *
  * @param message - the group, the manifest, and the details to change.
  */

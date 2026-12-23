@@ -1,4 +1,4 @@
-import { canAdministerGroup, sharingText, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, sharingText, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -25,7 +25,7 @@ const UnavailableFolderModal: React.FC<UnavailableFolderModalProps> = ({ manifes
   const footer = (
     <ModalActions>
       <ModalButton variant="secondary" onClick={onClose}>{t('common.close')}</ModalButton>
-      {folder && (canAdministerGroup(folder.group)
+      {folder && (isGroupOwner(folder.group)
         ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteVault}</ModalButton>
         : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveVault}</ModalButton>)}
     </ModalActions>

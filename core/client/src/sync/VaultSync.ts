@@ -57,7 +57,7 @@ export type VaultManifestMigrationResult = SyncErrorDetail & {
 };
 
 /**
- * The details of a shared manifest an administrator of its group can change. One that is left out stays as it is.
+ * The details of a shared manifest the owner of its group can change. One that is left out stays as it is.
  */
 export type SharedManifestDetails = {
   /** What to call the shared manifest. */
@@ -232,7 +232,7 @@ export class VaultSync {
   }
 
   /**
-   * Change the details of a shared manifest (only allowed for administrators of the group).
+   * Change the details of a shared manifest (only allowed for the owner of the group).
    * @param groupId - the group the shared manifest belongs to
    * @param manifestId - the shared manifest to change
    * @param details - the details to change; null values are ignored during update

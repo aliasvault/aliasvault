@@ -131,7 +131,7 @@ public class VaultController(
         // Administer rights are only meaningful on a manifest that is not the caller's own home one.
         if (latest.OwnerGroupId != user.PersonalGroupId)
         {
-            manifest.CanAdminister = await GroupHelper.IsGroupAdminAsync(context, latest.OwnerGroupId, user.Id);
+            manifest.CanAdminister = await GroupHelper.IsSharedGroupOwnerAsync(context, latest.OwnerGroupId, user.Id);
         }
 
         return File(BinaryFrame.Write(manifest), BinaryFrame.ContentType);
@@ -494,9 +494,9 @@ public class VaultController(
             var publishing = resolved.Where(r => !string.IsNullOrEmpty(r.Write.DeliveryPublicKey)).ToList();
             if (publishing.Count > 0)
             {
-                // Only admins are allowed to publish a new shared manifest's key.
+                // Only the owner is allowed to publish a new shared manifest's key.
                 var sharedIds = publishing.Where(r => r.Row.OwnerGroupId != user.PersonalGroupId).Select(r => r.Row.ManifestId);
-                var publishable = await GetAdminAccessSharedManifestIdsAsync(context, user.Id, sharedIds);
+                var publishable = await GetOwnedSharedManifestIdsAsync(context, user.Id, sharedIds);
                 foreach (var (mw, row) in publishing.Where(r => r.Row.OwnerGroupId == user.PersonalGroupId || publishable.Contains(r.Row.ManifestId)))
                 {
                     await VaultRevisionWriter.PublishManifestPublicKeyAsync(context, timeProvider.GetUtcNow().UtcDateTime, row.ManifestId, mw.DeliveryPublicKey!, VaultKeyAlgorithms.Parse(mw.DeliveryPublicKeyAlgorithm));
@@ -751,13 +751,13 @@ public class VaultController(
     }
 
     /// <summary>
-    /// Gets the manifest ids that a user has admin access to.
+    /// Gets the shared manifest ids that a user owns and holds a grant on.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The calling user.</param>
     /// <param name="manifestIds">Candidate manifest ids from the request.</param>
     /// <returns>The subset of <paramref name="manifestIds"/> the user has access to and may claim new aliases for.</returns>
-    private static async Task<HashSet<Guid>> GetAdminAccessSharedManifestIdsAsync(AliasServerDbContext context, string userId, IEnumerable<Guid> manifestIds)
+    private static async Task<HashSet<Guid>> GetOwnedSharedManifestIdsAsync(AliasServerDbContext context, string userId, IEnumerable<Guid> manifestIds)
     {
         var ids = manifestIds.Distinct().ToList();
         if (ids.Count == 0)
@@ -766,14 +766,14 @@ public class VaultController(
         }
 
         var grants = ManifestAccessHelper.Grants(context, userId);
-        var administered = await GroupHelper.SharedManifests(context)
+        var owned = await GroupHelper.SharedManifests(context)
             .Where(m => ids.Contains(m.ManifestId)
-                && context.GroupMembers.Any(gm => gm.GroupId == m.OwnerGroupId && gm.UserId == userId && (gm.Role == GroupRole.Admin || gm.Role == GroupRole.Owner))
+                && context.GroupMembers.Any(gm => gm.GroupId == m.OwnerGroupId && gm.UserId == userId && gm.Role == GroupRole.Owner)
                 && grants.Any(k => k.VaultManifestId == m.ManifestId))
             .Select(m => m.ManifestId)
             .ToListAsync();
 
-        return [.. administered];
+        return [.. owned];
     }
 
     /// <summary>
@@ -935,7 +935,7 @@ public class VaultController(
 
         var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
         var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
-        var administeredGroupIds = await GroupHelper.GetAdministeredGroupIdsAsync(context, user.Id);
+        var ownedGroupIds = await GroupHelper.GetOwnedGroupIdsAsync(context, user.Id);
 
         var manifests = latestManifests.Select(m =>
         {
@@ -950,7 +950,7 @@ public class VaultController(
                 CiphertextHash = m.ManifestCiphertextHash,
                 Revision = m.RevisionNumber,
                 BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
-                CanAdminister = m.OwnerGroupType == GroupType.Shared && administeredGroupIds.Contains(m.OwnerGroupId) && grant != null,
+                CanAdminister = m.OwnerGroupType == GroupType.Shared && ownedGroupIds.Contains(m.OwnerGroupId) && grant != null,
                 KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
                 EncryptedVek = grant?.EncryptedVek,
                 Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,

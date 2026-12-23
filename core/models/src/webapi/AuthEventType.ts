@@ -78,7 +78,7 @@ export enum AuthEventType {
   SharedVaultDeletion = 'shared-vault-deletion',
 
   /**
-   * Represents an admin taking a member's access to a shared manifest away, confirmed with the master password.
+   * Represents an owner taking a member's access to a shared manifest away, confirmed with the master password.
    */
   SharedVaultAccessRevocation = 'shared-vault-access-revocation',
 
@@ -88,7 +88,7 @@ export enum AuthEventType {
   SharedVaultLeave = 'shared-vault-leave',
 
   /**
-   * Represents an admin inviting an account to a shared manifest.
+   * Represents an owner inviting an account to a shared manifest.
    */
   SharedVaultInvitation = 'shared-vault-invitation',
 

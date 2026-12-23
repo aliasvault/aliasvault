@@ -136,7 +136,7 @@ export class SharingService {
 
   /**
    * Hand back one's own access to a shared manifest. The server requires proof of the caller's master password and
-   * refuses this for group admins.
+   * refuses this for the group's owner.
    * @param webApi - API client to reuse.
    * @param groupId - the group the manifest belongs to.
    * @param manifestId - the shared manifest.

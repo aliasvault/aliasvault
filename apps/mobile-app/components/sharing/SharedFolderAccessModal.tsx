@@ -1,4 +1,4 @@
-import { canAdministerGroup, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
@@ -63,7 +63,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
-  const canInvite = isShared ? current !== null && canAdministerGroup(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
 
   /**
    * Run one action, showing its error in the sheet, then reload what is shown.
@@ -202,7 +202,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
     const latest = sharingView(await SharingOperations.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
     const client = dbContext.sqliteClient;
-    if (!latest || latest.group.role !== 'owner' || hasOtherPeople(latest, shared.myUserId) || !client) {
+    if (!latest || !isGroupOwner(latest.group) || hasOtherPeople(latest, shared.myUserId) || !client) {
       return;
     }
 
@@ -263,7 +263,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * elsewhere) is personal again: turned back once when the sheet shows it, never while the invite wizard runs.
    */
   const revertCheckedRef = useRef<string | null>(null);
-  const emptyOwnedManifestId = current && current.group.role === 'owner' && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
+  const emptyOwnedManifestId = current && isGroupOwner(current.group) && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
   useEffect(() => {
     if (!emptyOwnedManifestId || revertCheckedRef.current === emptyOwnedManifestId) {
       return;
@@ -429,7 +429,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
           </>
         ));
       })}
-      {canAdministerGroup(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, sharingText.invited, renderAction(sharingText.withdraw, () => void run(async () => {
+      {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, sharingText.invited, renderAction(sharingText.withdraw, () => void run(async () => {
         await SharingService.withdrawInvitation(webApi, invitation.id);
         await revertIfEmpty(target.manifest.manifestId);
       }, sharingText.errors.invitationGone))))}
@@ -466,7 +466,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             {current && hasOthers && renderPeople(current)}
 
             {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
-            {current && canAdministerGroup(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
+            {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
               <View style={styles.codeTip}>
                 <ThemedText style={styles.tipText}>{sharingText.pendingFingerprintTip}</ThemedText>
                 <AccountFingerprint code={shared.ownFingerprint} />

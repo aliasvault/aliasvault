@@ -213,7 +213,7 @@ public enum ApiErrorCode
     ACCESS_ALREADY_GRANTED,
 
     /// <summary>
-    /// An admin of the group cannot take away their own access to a shared manifest.
+    /// The owner of the group cannot take away their own access to a shared manifest.
     /// </summary>
     CANNOT_REVOKE_OWN_ACCESS,
 

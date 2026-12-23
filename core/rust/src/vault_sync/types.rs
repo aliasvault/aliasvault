@@ -826,7 +826,6 @@ pub struct UnavailableManifest {
     pub manifest_id: String,
     /// `None` when the manifest's key does not open either.
     pub name: Option<String>,
-    pub can_administer: bool,
     /// Whether an app update may make it readable.
     pub update_required: bool,
     /// What went wrong; `None` when an update is required.

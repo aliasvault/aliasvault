@@ -119,7 +119,7 @@ fn a_shared_manifest_that_does_not_open_leaves_the_rest_of_the_vault_working() {
     for (what, code, damage) in cases {
         let mut shared = Shared::new();
         damage(&shared);
-        let expected = json!([{ "manifestId": shared.manifest_id, "name": "Family", "canAdminister": true, "updateRequired": false, "errorCode": code }]);
+        let expected = json!([{ "manifestId": shared.manifest_id, "name": "Family", "updateRequired": false, "errorCode": code }]);
 
         assert_eq!(json!(shared.sync()), expected, "{}", what);
         assert_eq!(shared.host.item_names(), ["Server item"], "{}: the personal vault stays", what);
@@ -192,7 +192,7 @@ fn a_shared_manifest_in_a_newer_format_asks_for_an_update_and_returns_after_it()
     let mut shared = Shared::new();
     let intact = shared.server.borrow().manifests[&shared.manifest_id].clone();
     shared.write_content(SCHEMA_VERSION + 1, |_| {});
-    assert_eq!(json!(shared.sync()), json!([{ "manifestId": shared.manifest_id, "name": "Family", "canAdminister": true, "updateRequired": true, "errorCode": null }]));
+    assert_eq!(json!(shared.sync()), json!([{ "manifestId": shared.manifest_id, "name": "Family", "updateRequired": true, "errorCode": null }]));
     assert_eq!(shared.host.item_names(), ["Server item"]);
 
     // The app updates: the format the older build recorded is now one this build reads. The server's revision did not change.

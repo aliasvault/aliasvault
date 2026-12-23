@@ -590,7 +590,7 @@ export const vaultStore = {
   },
 
   /**
-   * Change the details of a shared manifest (group administrators only).
+   * Change the details of a shared manifest (group owner only).
    * @param groupId - the group
    * @param manifestId - the shared manifest
    * @param details - the details to change

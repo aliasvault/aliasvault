@@ -400,7 +400,7 @@ Access to a shared vault is called a *grant*: a copy of the vault's VEK encrypte
 1. **Creation**
    - A user creates the shared vault on their client; the server creates its group, owned by that user
    - The client generates a new VEK and a Vault Delivery Keypair for the vault
-   - The admin's own grant is created: the VEK encrypted with the admin's account public key (RSA-OAEP), signed with the admin's account signing key. The client first checks that this public key belongs to the private key it holds
+   - The owner's own grant is created: the VEK encrypted with the owner's account public key (RSA-OAEP), signed with the owner's account signing key. The client first checks that this public key belongs to the private key it holds
    - The vault name is encrypted with the VEK, so only members can read it; the server never sees the name of a shared vault
 
 2. **Invitation**
@@ -438,7 +438,7 @@ Each check ends in a *key certification*: the checking account's Ed25519 signatu
 - **Everything else depends on the certified key**: it must have signed the account public key a vault key is encrypted to, and the invitation.
 - **The username is certified too**: the server cannot show one verified person's name on another account, neither in an operation nor in the list of verified people.
 - **When the fingerprint is asked again**: the server deletes the certification when the other person changes their username or rotates their keys, or when the user removes them from the people they verified. Vaults already shared stay shared. Leaving or being removed from a shared vault keeps the certification.
-- **Only the admin and each member certify each other**: members do not, as only the admin hands out vault keys.
+- **Only the owner and each member certify each other**: members do not, as only the owner hands out vault keys.
 
 **What an attack takes.** To pass its own key off as another user's, a malicious server needs a signing key with the same fingerprint: about 10<sup>20</sup> (2<sup>66</sup>) attempts for a given account, or 10<sup>20</sup> / N to match any one of N accounts without a choice of which. The search can run offline, but the match is only of use at the moment another user types that fingerprint; afterwards the client holds the server to the certified key. A successful attack exposes the vaults shared with that account, never the user's personal vault.
 

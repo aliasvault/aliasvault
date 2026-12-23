@@ -88,7 +88,7 @@ public enum AuthEventType
     SharedVaultDeletion = 51,
 
     /// <summary>
-    /// Represents an admin taking a member's access to a shared manifest away, confirmed with the master password.
+    /// Represents an owner taking a member's access to a shared manifest away, confirmed with the master password.
     /// </summary>
     SharedVaultAccessRevocation = 52,
 
@@ -98,7 +98,7 @@ public enum AuthEventType
     SharedVaultLeave = 54,
 
     /// <summary>
-    /// Represents an admin inviting an account to a shared manifest.
+    /// Represents an owner inviting an account to a shared manifest.
     /// </summary>
     SharedVaultInvitation = 56,
 

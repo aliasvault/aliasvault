@@ -7,7 +7,7 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isIte
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { canAdministerGroup, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -209,7 +209,7 @@ const ItemsList: React.FC = () => {
   // A virtual folder (a shared manifest) is renamed and deleted through its shared folder, not as a stored folder.
   const currentFolderIsVirtual = currentFolder !== null && multiManifestRendering.isVirtualFolder(currentFolder);
   const currentShared = currentFolder !== null && currentFolderIsVirtual ? shared.folders.find(folder => folder.manifest.manifestId.toLowerCase() === currentFolder.ManifestId.toLowerCase()) ?? null : null;
-  const canManageShared = currentShared !== null && canAdministerGroup(currentShared.group);
+  const canManageShared = currentShared !== null && isGroupOwner(currentShared.group);
   const canRenameCurrent = !currentFolderIsVirtual || (currentShared !== null && canManageShared && holdsManifestKey(currentShared.manifest, shared.myUserId));
   const canDeleteCurrent = !currentFolderIsVirtual || canManageShared;
   // A top-level personal folder can be shared; a subfolder cannot, as a shared folder is always a top-level one.

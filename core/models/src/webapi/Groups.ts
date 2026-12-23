@@ -7,7 +7,7 @@ import type { VaultKeyAlgorithmValue } from './VaultKeyAlgorithm';
 /**
  * A member's role in a group.
  */
-export type GroupRole = 'owner' | 'admin' | 'member';
+export type GroupRole = 'owner' | 'member';
 
 /**
  * One member of a group.
@@ -20,7 +20,7 @@ export type GroupMemberInfo = {
   accountPublicKey: string | null;
   accountPublicKeySignature: string | null;
   signingPublicKey: string | null;
-  /** The caller's own certification of `signingPublicKey`, for admins; the client verifies it itself. */
+  /** The caller's own certification of `signingPublicKey`, for the owner; the client verifies it itself. */
   keyCertification: string | null;
 }
 
