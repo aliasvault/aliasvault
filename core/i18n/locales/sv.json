@@ -349,7 +349,7 @@
     "showDetails": "Visa detaljer",
     "showList": "Visa lista",
     "showPassword": "Visa lösenord",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Steg {{current}} av {{total}}",
     "success": "Lyckades",
     "suggestions": {
       "title": "Förslag"
@@ -1521,14 +1521,14 @@
         "deletingAccount": "Raderar konto...",
         "errorProcessingRequest": "Ett fel uppstod vid bearbetningen av denna begäran.",
         "failedToDelete": "Det gick inte att ta bort kontot. Försök igen.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Finns det någonting vi skulle kunna förbättra? Ditt svar hjälper oss göra AliasVault bättre.",
+        "feedbackLabel": "Varför vill du lämna tjänsten? (frivilligt)",
         "finalWarning": "Slutgiltig varning: Ange ditt lösenord för att permanent radera ditt konto.",
         "initiatingDeletion": "Initierar borttagning av konto",
         "permanentActionWarning": "Varning: Denna åtgärd är permanent och kan inte ångras. Alla dina data kommer att raderas permanent.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Skriv ditt <bold>{{username}}</bold> för att bekräfta",
         "verifyingWithServer": "Verifierar med servern",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Email-alias som du skapat kan aldrig användas igen av någon, vilket även gäller nya konton du skapar",
         "warningRecovery": "Ditt konto kan inte återställas efter raderingen",
         "warningVaults": "Alla krypterade valv som innehåller alla dina inloggningsuppgifter kommer att raderas permanent"
       },
