@@ -295,6 +295,7 @@ internal final class VaultSync {
         "E-507": { .syncResponseInvalid(message: $0) },
         "E-508": { .syncCodecFailed(message: $0) },
         "E-509": { .syncEngineFailed(message: $0) },
+        "E-510": { .serverVaultHashMismatch(message: $0) },
         "E-601": { .storageReadFailed(message: $0) },
         "E-602": { .storageWriteFailed(message: $0) },
         "E-603": { .databaseInitFailed(message: $0) },

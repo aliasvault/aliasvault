@@ -35,8 +35,10 @@ public enum AppError: Error {
     case keyChainUnreadable(message: String)
     /// The Account Key does not open the key chain the server holds; only a re-login recovers.
     case keyOutOfSync
-    /// A server manifest or bucket fails its hash check or does not decrypt.
+    /// A server manifest or bucket does not decrypt.
     case serverVaultDecryptFailed(message: String)
+    /// A server manifest or bucket fails its hash check.
+    case serverVaultHashMismatch(message: String)
     case base64DecodeFailed
     case databaseTempWriteFailed
     case databaseOpenFailed
@@ -162,6 +164,8 @@ public enum AppError: Error {
             return "E-208"
         case .serverVaultDecryptFailed:
             return "E-503"
+        case .serverVaultHashMismatch:
+            return "E-510"
         case .storageReadFailed:
             return "E-601"
         case .storageWriteFailed:
@@ -242,6 +246,8 @@ public enum AppError: Error {
             return "Vault encryption key out of sync with the server; log in again"
         case .serverVaultDecryptFailed(let message):
             return "Server vault could not be opened: \(message)"
+        case .serverVaultHashMismatch(let message):
+            return message
         case .encryptionKeyNotFound:
             return "Encryption key not available"
         case .base64DecodeFailed:
