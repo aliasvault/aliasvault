@@ -17,15 +17,15 @@ use crate::vault_sync::keys::decrypt_manifest_vek;
 use crate::vault_sync::state;
 
 /// An account with "Server item" in its own vault and "Shared item" in the shared manifest "Family", synced on one device.
-struct Shared {
-    account: Account,
-    server: Server,
-    host: TestHost,
-    manifest_id: String,
+pub(super) struct Shared {
+    pub account: Account,
+    pub server: Server,
+    pub host: TestHost,
+    pub manifest_id: String,
 }
 
 impl Shared {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let account = Account::new();
         let server = server_with_item(&account.keys.vault_encryption_key);
         let mut host = account.device(&server);
@@ -41,14 +41,14 @@ impl Shared {
     }
 
     /// A full sync that has to succeed; returns the unavailable manifests it reports.
-    fn sync(&mut self) -> Vec<Value> {
+    pub fn sync(&mut self) -> Vec<Value> {
         let result = sync(&self.account, &mut self.host, false);
         assert_eq!(result["success"], true, "{}", result);
         result["unavailableManifests"].as_array().unwrap().clone()
     }
 
     /// Change what the server holds for the shared manifest, as a member's next write.
-    fn tamper(&self, change: impl FnOnce(&mut super::fake_server::ServerManifest)) {
+    pub fn tamper(&self, change: impl FnOnce(&mut super::fake_server::ServerManifest)) {
         let mut server = self.server.borrow_mut();
         let manifest = server.manifests.get_mut(&self.manifest_id).unwrap();
         change(manifest);
@@ -56,7 +56,7 @@ impl Shared {
     }
 
     /// Write `change`d content to the shared manifest, encrypted with its real key.
-    fn write_content(&self, format_version: u32, change: impl FnOnce(&mut Value)) {
+    pub fn write_content(&self, format_version: u32, change: impl FnOnce(&mut Value)) {
         let vek = self.vek();
         let aad = crypto::aad::manifest(&self.manifest_id);
         self.tamper(|manifest| {
@@ -71,7 +71,7 @@ impl Shared {
         });
     }
 
-    fn vek(&self) -> String {
+    pub fn vek(&self) -> String {
         let server = self.server.borrow();
         let grant = server.manifests[&self.manifest_id].access["encryptedVek"].as_str().unwrap();
         decrypt_manifest_vek(grant, &self.manifest_id, &self.account.keys.account_private_key).unwrap().expose_secret().to_string()
@@ -91,7 +91,7 @@ fn sync(account: &Account, host: &mut TestHost, force_pull: bool) -> Value {
     account.run(host, request)
 }
 
-fn rename(db: &Connection, item_id: &str, name: &str) {
+pub(super) fn rename(db: &Connection, item_id: &str, name: &str) {
     db.execute("UPDATE Items SET Name = ?, UpdatedAt = ? WHERE Id = ?", [name, &super::now(), item_id]).unwrap();
 }
 
@@ -103,23 +103,23 @@ fn break_rows(content: &mut Value) {
 #[test]
 fn a_shared_manifest_that_does_not_open_leaves_the_rest_of_the_vault_working() {
     type Damage = fn(&Shared);
-    let cases: [(&str, &str, bool, Damage); 7] = [
-        ("content under another key", "E-503", true, |s| s.tamper(|m| {
+    let cases: [(&str, &str, Damage); 7] = [
+        ("content under another key", "E-503", |s| s.tamper(|m| {
             let ciphertext = crypto::aes_gcm::encrypt(b"x", &crypto::aes_gcm::generate_key(), &[]).unwrap();
             m.ciphertext_hash = None;
             m.blob = Some(base64_encode(&ciphertext));
         })),
-        ("a wrong content hash", "E-503", true, |s| s.tamper(|m| m.ciphertext_hash = Some("wrong".to_string()))),
-        ("no content", "E-502", true, |s| s.tamper(|m| m.blob = None)),
-        ("rows that do not load", "E-508", true, |s| s.write_content(SCHEMA_VERSION, break_rows)),
-        ("no grant", "E-502", false, |s| s.tamper(|m| m.access["encryptedVek"] = Value::Null)),
-        ("a grant for another key", "E-503", false, |s| s.tamper(|m| m.access["accountPublicKey"] = json!("other"))),
-        ("a grant somebody else signed", "E-503", false, |s| s.tamper(|m| m.access["grantSignature"] = json!("forged"))),
+        ("a wrong content hash", "E-510", |s| s.tamper(|m| m.ciphertext_hash = Some("wrong".to_string()))),
+        ("no content", "E-502", |s| s.tamper(|m| m.blob = None)),
+        ("rows that do not load", "E-508", |s| s.write_content(SCHEMA_VERSION, break_rows)),
+        ("no grant", "E-502", |s| s.tamper(|m| m.access["encryptedVek"] = Value::Null)),
+        ("a grant for another key", "E-503", |s| s.tamper(|m| m.access["accountPublicKey"] = json!("other"))),
+        ("a grant somebody else signed", "E-503", |s| s.tamper(|m| m.access["grantSignature"] = json!("forged"))),
     ];
-    for (what, code, name_opens, damage) in cases {
+    for (what, code, damage) in cases {
         let mut shared = Shared::new();
         damage(&shared);
-        let expected = json!([{ "manifestId": shared.manifest_id, "name": if name_opens { json!("Family") } else { Value::Null }, "canAdminister": true, "updateRequired": false, "errorCode": code }]);
+        let expected = json!([{ "manifestId": shared.manifest_id, "name": "Family", "canAdminister": true, "updateRequired": false, "errorCode": code }]);
 
         assert_eq!(json!(shared.sync()), expected, "{}", what);
         assert_eq!(shared.host.item_names(), ["Server item"], "{}: the personal vault stays", what);
@@ -230,11 +230,17 @@ fn a_newer_format_of_the_personal_manifest_still_ends_the_session() {
 #[test]
 fn a_refused_grant_is_not_kept_so_a_key_rotation_cannot_sign_it() {
     let mut shared = Shared::new();
-    shared.tamper(|m| m.access["grantSignature"] = json!("forged"));
-    shared.sync();
     let key = shared.account.keys.vault_encryption_key.to_string();
-    let records: Value = serde_json::from_str(&crypto::aes_gcm::decrypt_text(shared.host.state[state::SHARED_MANIFESTS].as_str().unwrap(), &key, &[]).unwrap()).unwrap();
-    assert_eq!(records[&shared.manifest_id]["encryptedVek"], "", "{}", records);
+    let recorded = |host: &TestHost, manifest_id: &str| {
+        let records: Value = serde_json::from_str(&crypto::aes_gcm::decrypt_text(host.state[state::SHARED_MANIFESTS].as_str().unwrap(), &key, &[]).unwrap()).unwrap();
+        records[manifest_id]["encryptedVek"].clone()
+    };
+    let accepted = recorded(&shared.host, &shared.manifest_id);
+    shared.tamper(|m| m.access["encryptedVek"] = json!("refused"));
+
+    shared.sync();
+    assert_eq!(recorded(&shared.host, &shared.manifest_id), accepted, "the device keeps the grant it accepted before");
+    assert_eq!(recorded(&shared.account.device(&shared.server), &shared.manifest_id), "", "a device that never accepted one records none");
 }
 
 #[test]

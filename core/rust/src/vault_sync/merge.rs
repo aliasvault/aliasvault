@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use secrecy::ExposeSecret;
 
 use crate::vault_model::{id_key, ids_equal};
+use super::db::LoadedBlobs;
 use super::errors::SyncResult;
 use super::pull::{self, OpenedManifestSet, PulledVault, Snapshot};
 use super::push::{canonicalize_vault, CanonicalizedSet};
@@ -128,19 +129,15 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     }
 
     // Blob bytes for materialize: the server download plus everything the local canonicalize extracted.
-    let mut blob_map = opened.blob_map.clone();
-    let mut local_blobs: HashMap<String, BlobEntry> = HashMap::new();
+    let mut blobs = opened.blobs.clone();
     for canonicalized in &local_side.canonicalized.manifests {
         for (hash, blob) in &canonicalized.blobs {
-            local_blobs.insert(hash.clone(), blob.clone());
-            if !blob_map.contains_key(hash) {
-                blob_map.insert(hash.clone(), blob.bytes.clone());
-            }
+            blobs.add(&canonicalized.manifest.manifest_id, hash, blob.bytes.clone());
         }
     }
-    let merged_blobs = collect_merged_blobs(&manifests, &blob_map, &local_blobs);
+    let merged_blobs = collect_merged_blobs(&manifests, &blobs);
 
-    let sqlite_bytes = pull::materialize_to_sqlite(ctx, &manifests, &data_buckets, &blob_map, &opened.manifest_names).await?;
+    let sqlite_bytes = pull::materialize_to_sqlite(ctx, &manifests, &data_buckets, &blobs, &opened.manifest_names).await?;
     let encrypted_vault = state::encrypt_vault_blob(&sqlite_bytes, vek)?;
     ctx.log(format!("[Merge] Canonical merge complete: {} local row(s) won, {} local-only row(s) kept, {} validation fallback(s), {} dropped local manifest(s).", stats.incoming_won, stats.incoming_only, fallbacks, merge_output.dropped_local_manifest_ids.len())).await;
 
@@ -180,15 +177,13 @@ fn validate_merged_manifest(entry: &CanonicalManifestMerge) -> Option<String> {
 }
 
 /// The bytes at hand for the blobs the merged manifests reference, per manifest; a blob without bytes keeps its reference.
-fn collect_merged_blobs(manifests: &[Manifest], blob_map: &HashMap<String, Vec<u8>>, local_blobs: &HashMap<String, BlobEntry>) -> HashMap<String, HashMap<String, BlobEntry>> {
+fn collect_merged_blobs(manifests: &[Manifest], blobs: &LoadedBlobs) -> HashMap<String, HashMap<String, BlobEntry>> {
     let mut by_manifest: HashMap<String, HashMap<String, BlobEntry>> = HashMap::new();
     for manifest in manifests {
-        let blobs = by_manifest.entry(id_key(&manifest.manifest_id)).or_default();
+        let entries = by_manifest.entry(id_key(&manifest.manifest_id)).or_default();
         for (hash, kind) in manifest.referenced_blobs() {
-            if let Some(local) = local_blobs.get(&hash) {
-                blobs.insert(hash, local.clone());
-            } else if let Some(bytes) = blob_map.get(&hash) {
-                blobs.insert(hash, BlobEntry { kind, bytes: bytes.clone() });
+            if let Some(bytes) = blobs.get(&manifest.manifest_id, &hash) {
+                entries.insert(hash, BlobEntry { kind, bytes: bytes.clone() });
             }
         }
     }

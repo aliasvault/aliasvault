@@ -11,11 +11,31 @@ use super::types::{Ack, Command, Db, DbRows, LogLevel};
 use crate::common::encoding::uuid_from_bytes;
 use crate::common::timestamp::{now_iso_utc, now_vault_datetime};
 use crate::sqlite_host::{MemoryDatabase, SqlStatement};
-use crate::vault_codec::row::{blob_ref_of, inline_bytes};
-use crate::vault_codec::{is_skip_table, manifest_scoped_tables, CodecRecord, CodecTableData, MaterializedTables};
+use crate::vault_codec::row::{blob_ref_of, inline_bytes, str_col};
+use crate::vault_codec::{blob_spec_for, is_skip_table, manifest_scoped_tables, CodecRecord, CodecTableData, MaterializedTables};
 use crate::vault_model::{id_key, ids_equal, MANIFEST_ID_COL, UNSTAMPED_MANIFEST_ID};
 
 pub(crate) type Row = Map<String, Value>;
+
+/// The blob bytes at hand, per manifest: a row only gets the bytes of a blob its own manifest holds, so a shared
+/// manifest that references a personal blob by its hash gets nothing.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct LoadedBlobs(HashMap<(String, String), Vec<u8>>);
+
+impl LoadedBlobs {
+    /// Add a manifest's blob, keeping the bytes already there.
+    pub fn add(&mut self, manifest_id: &str, hash: &str, bytes: Vec<u8>) {
+        self.0.entry((id_key(manifest_id), hash.to_string())).or_insert(bytes);
+    }
+
+    pub fn get(&self, manifest_id: &str, hash: &str) -> Option<&Vec<u8>> {
+        self.0.get(&(id_key(manifest_id), hash.to_string()))
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+}
 
 /// Rows per `dbExec` batch when bulk-loading a materialized vault.
 const INSERT_BATCH_ROWS: usize = 400;
@@ -171,7 +191,7 @@ pub(crate) async fn manifest_ids_in_vault(host: &Host, db: Db) -> SyncResult<Vec
 }
 
 /// Load materialized tables into the fresh staging database, re-embedding blob bytes, and check its foreign keys.
-pub(crate) async fn insert_materialized(host: &Host, materialized: &MaterializedTables, schema_columns: &HashMap<String, Vec<String>>, blobs: &HashMap<String, Vec<u8>>) -> SyncResult<()> {
+pub(crate) async fn insert_materialized(host: &Host, materialized: &MaterializedTables, schema_columns: &HashMap<String, Vec<String>>, blobs: &LoadedBlobs) -> SyncResult<()> {
     for table in &materialized.tables {
         if table.records.is_empty() {
             continue;
@@ -181,11 +201,13 @@ pub(crate) async fn insert_materialized(host: &Host, materialized: &Materialized
             continue;
         }
 
+        let blob_column = blob_spec_for(&table.name).map(|spec| spec.column);
         let mut batch = Vec::with_capacity(INSERT_BATCH_ROWS);
         for row in &table.records {
             let mut columns: Vec<&String> = row.keys().collect();
             columns.sort();
-            let params: Vec<Value> = columns.iter().map(|column| bind_value(&row[*column], blobs)).collect();
+            let blob_bytes = |column: &str, hash: &str| blobs.get(str_col(row, MANIFEST_ID_COL)?, hash).filter(|_| blob_column == Some(column));
+            let params: Vec<Value> = columns.iter().map(|column| bind_value(&row[*column], |hash| blob_bytes(column, hash))).collect();
             let quoted: Vec<String> = columns.iter().map(|column| format!("\"{}\"", column)).collect();
             let placeholders = vec!["?"; columns.len()].join(", ");
             batch.push(SqlStatement { sql: format!("INSERT INTO \"{}\" ({}) VALUES ({})", table.name, quoted.join(", "), placeholders), params });
@@ -212,12 +234,12 @@ fn rows_rejected(table: &str, error: SyncError) -> SyncError {
     }
 }
 
-/// A materialized cell as a bind parameter: blob markers bind as their bytes (NULL when not loaded), anything else as-is.
-fn bind_value(value: &Value, blobs: &HashMap<String, Vec<u8>>) -> Value {
-    if let Some((reference, _)) = blob_ref_of(value) {
-        return blobs.get(reference).map(|bytes| inline_bytes(bytes)).unwrap_or(Value::Null);
+/// A materialized cell as a bind parameter: blob markers bind as their bytes (NULL when there are none), anything else as-is.
+fn bind_value<'a>(value: &Value, blob_bytes: impl Fn(&str) -> Option<&'a Vec<u8>>) -> Value {
+    match blob_ref_of(value) {
+        Some((hash, _)) => blob_bytes(hash).map(|bytes| inline_bytes(bytes)).unwrap_or(Value::Null),
+        None => value.clone(),
     }
-    value.clone()
 }
 
 /// A random lowercase UUID v4.

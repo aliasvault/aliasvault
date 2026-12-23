@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use secrecy::{ExposeSecret, SecretString};
 
 use crate::vault_model::{id_key, ids_equal};
+use super::db::LoadedBlobs;
 use super::errors::{ErrorCode, Failure, SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::types::{self, BlobDownloadResponse, BlobHashesRequest, Db, GetResponse, ManifestDto, SharedManifestDto, StoredBlobRef, UnavailableReason};
@@ -32,7 +33,7 @@ pub(crate) struct ResolvedManifest {
 pub(crate) struct OpenedManifestSet {
     pub resolved: Vec<ResolvedManifest>,
     pub data_buckets: Vec<DataBucket>,
-    pub blob_map: HashMap<String, Vec<u8>>,
+    pub blobs: LoadedBlobs,
     pub manifest_names: HashMap<String, String>,
     pub personal_needs_first_write: bool,
     pub personal_revision: i64,
@@ -53,7 +54,7 @@ impl OpenedManifestSet {
         let mut unloadable: HashMap<String, UnavailableReason> = HashMap::new();
         for entry in self.resolved.iter().filter(|m| !m.is_personal) {
             let buckets: Vec<DataBucket> = self.data_buckets.iter().filter(|b| ids_equal(&b.manifest_id, &entry.manifest_id)).cloned().collect();
-            let Err(error) = materialize_to_sqlite(ctx, std::slice::from_ref(&entry.manifest), &buckets, &self.blob_map, &HashMap::new()).await else { continue };
+            let Err(error) = materialize_to_sqlite(ctx, std::slice::from_ref(&entry.manifest), &buckets, &self.blobs, &HashMap::new()).await else { continue };
             let Some(reason) = unavailable_reason(&error) else { return Err(error) };
             ctx.warn(format!("[Pull] Shared manifest {} does not load; leaving it out of the vault. {}", entry.manifest_id, error)).await;
             unloadable.insert(id_key(&entry.manifest_id), reason);
@@ -176,12 +177,12 @@ pub(crate) async fn pull(ctx: &mut Ctx) -> SyncResult<PulledVault> {
 
 /// Materialize an opened set, leaving out the shared manifests that keep it from loading.
 pub(crate) async fn materialize_opened(ctx: &mut Ctx, opened: &mut OpenedManifestSet, vek: &str) -> SyncResult<Vec<u8>> {
-    match materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await {
+    match materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blobs, &opened.manifest_names).await {
         Err(error) => {
             if !opened.leave_out_unloadable(ctx, &error, vek).await? {
                 return Err(error);
             }
-            materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await
+            materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blobs, &opened.manifest_names).await
         }
         materialized => materialized,
     }
@@ -255,7 +256,7 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
         data_buckets.push(bucket);
     }
 
-    let blob_map = download_referenced_blobs(ctx, &resolved).await?;
+    let blobs = download_referenced_blobs(ctx, &resolved).await?;
 
     // An empty personal manifest has no server content to compare a push against, so it gets no baseline.
     for entry in resolved.iter().filter(|m| !(m.is_personal && personal_needs_first_write)) {
@@ -267,7 +268,7 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
     Ok(OpenedManifestSet {
         resolved,
         data_buckets,
-        blob_map,
+        blobs,
         manifest_names,
         personal_needs_first_write,
         personal_revision,
@@ -343,7 +344,9 @@ async fn open_data_buckets(ctx: &Ctx, snapshot: &GetResponse, owner: &ResolvedMa
 }
 
 /// Fetch every referenced blob not cached locally, decrypt it, and prune the cache to the referenced set.
-async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> SyncResult<HashMap<String, Vec<u8>>> {
+async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> SyncResult<LoadedBlobs> {
+    // The manifest that lists each hash, as the blob is requested from and decrypted for that manifest. When several list the
+    // same hash the first one gets the blob, the personal manifest before any other.
     let mut owners: HashMap<String, &ResolvedManifest> = HashMap::new();
     let mut refs: Vec<StoredBlobRef> = Vec::new();
     for entry in resolved {
@@ -378,7 +381,7 @@ async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> 
     }
 
     let mut pruned_cache: HashMap<String, EncryptedBlob> = HashMap::new();
-    let mut blob_map = HashMap::new();
+    let mut loaded = LoadedBlobs::default();
     for reference in &refs {
         let Some(encrypted) = cache.get(&reference.hash) else {
             ctx.warn(format!("[Pull] Referenced {} blob {} was not served; its row stays not loaded and keeps the reference.", reference.category, reference.hash)).await;
@@ -387,7 +390,7 @@ async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> 
         let owner = owners[&reference.hash];
         match blob_keys::decrypt_blob(encrypted, owner.vek.expose_secret(), &owner.manifest_id, &SecretString::from(owner.manifest.blob_ref_key.as_str()), &reference.hash) {
             Ok(bytes) => {
-                blob_map.insert(reference.hash.clone(), bytes);
+                loaded.add(&owner.manifest_id, &reference.hash, bytes);
                 pruned_cache.insert(reference.hash.clone(), encrypted.clone());
             }
             Err(_) => ctx.warn(format!("[Pull] Referenced {} blob {} did not decrypt with the manifest key or does not hash to its address; its row stays not loaded and keeps the reference.", reference.category, reference.hash)).await,
@@ -395,12 +398,12 @@ async fn download_referenced_blobs(ctx: &Ctx, resolved: &[ResolvedManifest]) -> 
     }
     state::set(&ctx.host, state::VAULT_BLOB_CIPHER_CACHE, &pruned_cache).await?;
     state::set(&ctx.host, state::VAULT_SERVER_BLOB_HASHES, &refs.iter().map(|r| r.hash.clone()).collect::<Vec<_>>()).await?;
-    Ok(blob_map)
+    Ok(loaded)
 }
 
 /// Materialize manifests and buckets into a fresh database and return its bytes.
-pub(crate) async fn materialize_to_sqlite(ctx: &mut Ctx, manifests: &[Manifest], data_buckets: &[DataBucket], blob_map: &HashMap<String, Vec<u8>>, opened_names: &HashMap<String, String>) -> SyncResult<Vec<u8>> {
-    ctx.log(format!("[Pull] {} blobs decrypted; running codec reassembly into a fresh SQLite ({} manifest(s) combined)...", blob_map.len(), manifests.len())).await;
+pub(crate) async fn materialize_to_sqlite(ctx: &mut Ctx, manifests: &[Manifest], data_buckets: &[DataBucket], blobs: &LoadedBlobs, opened_names: &HashMap<String, String>) -> SyncResult<Vec<u8>> {
+    ctx.log(format!("[Pull] {} blobs decrypted; running codec reassembly into a fresh SQLite ({} manifest(s) combined)...", blobs.len(), manifests.len())).await;
     let schema = ctx.schema().await?;
     let materialized = vault_codec::materialize_as_sqlite(MaterializeInput { manifests: manifests.to_vec(), data_buckets: data_buckets.to_vec(), schema_columns: schema.columns.clone() })?;
 
@@ -410,7 +413,7 @@ pub(crate) async fn materialize_to_sqlite(ctx: &mut Ctx, manifests: &[Manifest],
     }
 
     ctx.host.open_staging()?;
-    db::insert_materialized(&ctx.host, &materialized, &schema.columns, blob_map).await?;
+    db::insert_materialized(&ctx.host, &materialized, &schema.columns, blobs).await?;
 
     // Names are not part of a manifest: the ones the vault already shows are kept, the ones this run opened win.
     let mut names = if ctx.has_local_vault().await? { db::manifest_display_names(&ctx.host).await? } else { HashMap::new() };
