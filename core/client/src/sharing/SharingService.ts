@@ -1,5 +1,3 @@
-import { VaultKeyAlgorithm, type PasswordConfirmationChallenge, type PasswordConfirmationRequest, type ReceivedManifestInvitation } from '@aliasvault/models/webapi';
-
 import { VaultKeyService } from '../auth/VaultKeyService';
 import { StorageKeys } from '../constants/StorageKeys';
 import { getPlatform } from '../platform/ClientPlatform';
@@ -8,6 +6,7 @@ import { rustCore } from '../rust/RustCore';
 
 import type { WebApiService } from '../api/WebApiService';
 import type { UnavailableManifest } from '../sync/VaultSyncEngine';
+import type { PasswordConfirmationChallenge, PasswordConfirmationRequest } from '@aliasvault/models/webapi';
 
 /**
  * Vault sharing logic. A shared manifest is a non-personal VaultManifest server-side, owned by a group and encrypted with its own VEK.
@@ -23,11 +22,6 @@ export type SharingApi = Pick<WebApiService, 'get' | 'post' | 'delete'>;
  * Proves the caller's master password to the server by answering its SRP challenge.
  */
 export type SrpChallengeResponder = (challenge: PasswordConfirmationChallenge) => Promise<PasswordConfirmationRequest>;
-
-/**
- * Decrypts a vault name encrypted into an invitation to the given manifest for the given public key, or returns null when this session holds no key that opens it.
- */
-export type InvitationNameDecryptor = (encryptedName: string, manifestId: string, recipientPublicKey: string) => Promise<string | null>;
 
 /**
  * Service with static helpers implementing the vault sharing flows.
@@ -73,41 +67,6 @@ export class SharingService {
       devWarn('[Sharing] The own signing key did not open, so no account fingerprint can be shown.', error);
       return null;
     }
-  }
-
-  /**
-   * Decrypt the vault names encrypted into the invitations addressed to this account.
-   * @param invitations - the invitations as served by the API.
-   * @param decryptName - decrypts one name; defaults to the session account private key this realm holds. The mobile app
-   * passes a native call instead, as its private key never leaves the native layer.
-   * @returns The name of each invitation's vault, keyed by invitation id; invitations whose name will not open are left out.
-   */
-  public static async openInvitationNames(invitations: ReceivedManifestInvitation[], decryptName: InvitationNameDecryptor = (name, manifestId, key) => this.decryptManifestInvitationNameWithSessionKey(name, manifestId, key)): Promise<Record<string, string>> {
-    const names: Record<string, string> = {};
-
-    for (const invitation of invitations) {
-      if (!invitation.encryptedName || !invitation.recipientAccountPublicKey) {
-        continue;
-      }
-
-      if (invitation.algorithm !== VaultKeyAlgorithm.RsaOaepSha256) {
-        devWarn(`[Sharing] Invitation ${invitation.id} is encrypted with an unsupported algorithm '${invitation.algorithm}'.`);
-        continue;
-      }
-
-      try {
-        const name = await decryptName(invitation.encryptedName, invitation.manifestId, invitation.recipientAccountPublicKey);
-        if (name === null) {
-          devWarn(`[Sharing] This session holds no account private key that decrypts the name encrypted into invitation ${invitation.id}.`);
-          continue;
-        }
-        names[invitation.id] = name;
-      } catch (error) {
-        devWarn(`[Sharing] Failed to decrypt the name encrypted into invitation ${invitation.id}.`, error);
-      }
-    }
-
-    return names;
   }
 
   /**
@@ -186,25 +145,6 @@ export class SharingService {
   public static async declineInvitation(webApi: SharingApi, invitationId: string): Promise<void> {
     await webApi.post<object, void>(`groups/invitations/${invitationId}/decline`, {}, false);
   }
-
-  /**
-   * Decrypt an invitation's vault name encrypted for `publicKey` with the account private key of this session.
-   * @param encryptedName - the base64 RSA-OAEP ciphertext.
-   * @param manifestId - the shared manifest the invitation is for.
-   * @param publicKey - the public half it was encrypted for.
-   * @returns The name, or null when this session holds no private key for `publicKey`.
-   */
-  private static async decryptManifestInvitationNameWithSessionKey(encryptedName: string, manifestId: string, publicKey: string): Promise<string | null> {
-    if (await VaultKeyService.getAccountPublicKey() !== publicKey) {
-      return null;
-    }
-    const privateKey = await VaultKeyService.getSessionAccountPrivateKey();
-    if (!privateKey) {
-      return null;
-    }
-    return rustCore().decryptManifestInvitationName(encryptedName, manifestId, privateKey);
-  }
-
 }
 
 export default SharingService;

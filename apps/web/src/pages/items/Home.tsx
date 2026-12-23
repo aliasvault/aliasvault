@@ -7,6 +7,7 @@ import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type I
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { isGroupOwner, sharingText, holdsManifestKey } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -51,7 +52,6 @@ import { useVaultRefresh } from '@/hooks/useVaultRefresh';
 import { useVaultSync } from '@/hooks/useVaultSync';
 import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
-import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
 import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
 import { vaultStore } from '@/vault/VaultStore';

@@ -5,6 +5,7 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, isItemTypeFilter, parse
 import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { isGroupOwner, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -20,7 +21,6 @@ import emitter from '@/utils/EventEmitter';
 import { folderRoute } from '@/utils/FolderRoute';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { itemRoute } from '@/utils/ItemRoute';
-import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useHeaderInset } from '@/hooks/layout/useHeaderInset';
@@ -491,7 +491,7 @@ export default function FolderViewScreen(): React.ReactNode {
     if (!currentShared) {
       return;
     }
-    unwrapSharingResult(await SharingOperations.updateSharedManifest({ groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, name: newName }), t('common.errors.unknownErrorTryAgain'));
+    unwrapSharingResult(await SharingOperations.updateSharedManifest({ groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, name: newName }), t('common.errors.unknownErrorTryAgain'), t);
     await syncVault();
     await loadItems();
     emitter.emit('itemChanged');

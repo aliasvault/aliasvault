@@ -13,19 +13,8 @@ import { logFailure } from '@/utils/Diagnostics';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { UnavailableManifest } from '@aliasvault/client/sync/VaultSyncEngine';
-import type { GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
+import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 import type { ReactNode } from 'react';
-
-/**
- * The sharing overview from the background.
- */
-export async function loadSharingOverview(): Promise<GroupOverviewResponse> {
-  const overview = await sendMessage('GROUP_GET_OVERVIEW');
-  if (!overview) {
-    throw new Error('The sharing overview could not be loaded');
-  }
-  return overview;
-}
 
 /**
  * What the vault shows of sharing: the shared folders with their people, the ones that cannot be opened, the invitations
@@ -71,9 +60,9 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await loadSharingOverview();
+      const { overview, invitationNames: names } = await sendMessage('SHARING_GET_OVERVIEW');
       setView(sharingView(overview));
-      setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations));
+      setInvitationNames(names);
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.

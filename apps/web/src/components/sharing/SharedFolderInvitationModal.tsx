@@ -1,3 +1,4 @@
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
@@ -8,7 +9,6 @@ import AccountFingerprintInput from '@/components/settings/AccountFingerprintInp
 import FormModal from '@/components/shared/FormModal';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { useWebApi } from '@/context/WebApiContext';
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';

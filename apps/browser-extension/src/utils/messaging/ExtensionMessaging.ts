@@ -14,8 +14,8 @@ export type TotpCodePreview = {
   Period: number;
 };
 
+import type { RevertSharedFolderResult, ShareFolderResult } from '@/entrypoints/background/SharingHandler';
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
-import type { InviteToSharedManifestResponse, LookupAccountFingerprintResponse, SharedManifestResponse } from '@/entrypoints/background/VaultMessageHandler';
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
@@ -34,14 +34,14 @@ import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { FullVaultSyncResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
+import type { EmailClaimTransfer, InviteToSharedManifestInput, SharingOverviewOutput } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
-import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /**
  * How the background stores an encrypted vault blob, sent along with its last chunk (see VaultBlobTransfer).
@@ -114,14 +114,7 @@ export interface IExtensionMessageProtocol {
   CONTENT_GET_LANGUAGE(): string;
   CONTENT_GET_SETTINGS(): ContentSettings;
   CONTEXT_MENU_TOGGLE(data: any): BoolResponse;
-  EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharedManifestResponse;
-  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharedManifestResponse;
-  GROUP_CREATE_VAULT(data: { name: string }): SharedManifestResponse;
-  GROUP_GET_OVERVIEW(): GroupOverviewResponse | null;
-  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string; username: string }): InviteToSharedManifestResponse;
-  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string; username: string }): InviteToSharedManifestResponse;
-  GROUP_LOOKUP_ACCOUNT_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResponse;
-  GROUP_UPDATE_VAULT(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResponse;
+  EMAIL_TRANSFER_CLAIM(data: EmailClaimTransfer): SharedManifestResult;
   LOGIN_CAPTURE_DISMISS(data: { never: boolean }): void;
   LOGIN_CAPTURE_GET_PROMPT(): PendingLoginPromptResponse;
   LOGIN_CAPTURE_HIDE_PROMPT(): void;
@@ -136,6 +129,13 @@ export interface IExtensionMessageProtocol {
   POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; loginIdentifier?: LoginIdentifier; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
+  SHARING_ACCEPT_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharedManifestResult;
+  SHARING_GET_OVERVIEW(): SharingOverviewOutput;
+  SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
+  SHARING_LOOKUP_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResult;
+  SHARING_REVERT_FOLDER(data: { manifestId: string; name: string }): RevertSharedFolderResult;
+  SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
+  SHARING_UPDATE_MANIFEST(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
   VAULT_FULL_SYNC(data: FullVaultSyncRequest): FullVaultSyncResult;
   VAULT_GET_MIGRATION_STATUS(): VaultMigrationKind;

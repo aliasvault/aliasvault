@@ -2,7 +2,7 @@
 //! one, accepting an invitation, loading the verified sharing overview, moving an email alias to another manifest and approving a
 //! Login with Mobile request.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use secrecy::{ExposeSecret, SecretString};
 use serde::de::DeserializeOwned;
@@ -351,6 +351,8 @@ struct LookupAccountFingerprintOutput {
 struct SharingOverviewOutput {
     /// `GET v2/groups` with only the key certifications this account signed.
     overview: Value,
+    /// The folder name of each received invitation that carries one signed by its inviter, by invitation id.
+    invitation_names: BTreeMap<String, String>,
 }
 
 /// The result of a sharing operation as the host reads it: the operation's own output on success, else why it did not succeed.
@@ -784,7 +786,34 @@ async fn sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<SharingOver
         None => None,
     };
     prune_unverified_certifications(&mut overview, &own_user_id, signing_public_key.as_deref());
-    Ok(Ok(SharingOverviewOutput { overview }))
+    let own_public_key = keys::own_account_public_key(ctx).await.ok().flatten();
+    let private_key = ctx.account_private_key.clone();
+    let invitation_names = match (own_public_key, private_key) {
+        (Some(public_key), Some(private_key)) => open_invitation_names(&overview, &public_key, private_key.expose_secret()),
+        _ => BTreeMap::new(),
+    };
+    Ok(Ok(SharingOverviewOutput { overview, invitation_names }))
+}
+
+/// The folder names of the received invitations in a served sharing overview, by invitation id. A name is left out
+/// unless it is made out to `own_public_key`, signed by the key the invitation is served with and opens with `private_key_jwk`.
+pub(super) fn open_invitation_names(overview: &Value, own_public_key: &str, private_key_jwk: &str) -> BTreeMap<String, String> {
+    let mut names = BTreeMap::new();
+    for invitation in overview["receivedInvitations"].as_array().map(Vec::as_slice).unwrap_or_default() {
+        let field = |name: &str| invitation[name].as_str().unwrap_or_default();
+        let (id, manifest_id, encrypted_name) = (field("id"), field("manifestId"), field("encryptedName"));
+        if id.is_empty() || encrypted_name.is_empty() || field("algorithm") != ALGORITHM_RSA_OAEP_SHA256 || field("recipientAccountPublicKey") != own_public_key {
+            continue;
+        }
+        let message = crypto::signing::invitation_name_message(manifest_id, field("inviterUserId"), own_public_key, encrypted_name);
+        if !crypto::signing::verify(field("signerPublicKey"), &message, field("encryptedNameSignature")) {
+            continue;
+        }
+        if let Ok(name) = keys::decrypt_manifest_invitation_name(encrypted_name, manifest_id, private_key_jwk) {
+            names.insert(id.to_string(), name);
+        }
+    }
+    names
 }
 
 /// Clear every key certification in a served sharing overview that is not `own_user_id`'s signature, under

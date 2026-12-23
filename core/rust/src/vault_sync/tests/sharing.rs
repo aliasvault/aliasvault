@@ -1,10 +1,13 @@
 //! The sharing overview only keeps a key certification this account signed for the account, username and key it is
-//! served with.
+//! served with, and only opens an invitation name its inviter signed for this account.
 
 use serde_json::{json, Value};
 
-use crate::crypto::signing::{generate_signing_key_pair, key_certification_message, sign};
-use crate::vault_sync::sharing::prune_unverified_certifications;
+use crate::crypto;
+use crate::crypto::signing::{generate_signing_key_pair, invitation_name_message, key_certification_message, sign};
+use crate::vault_sync::keys::encrypt_manifest_invitation_name;
+use crate::vault_sync::sharing::{open_invitation_names, prune_unverified_certifications};
+use crate::vault_sync::types::ALGORITHM_RSA_OAEP_SHA256;
 
 const OWN_USER_ID: &str = "me";
 
@@ -56,4 +59,36 @@ fn nothing_is_verified_without_the_own_signing_key() {
     let mut overview = json!({ "userId": OWN_USER_ID, "groups": [], "verifiedPeople": [person("user-mom", "mom", "mom-key", &certification)], "receivedInvitations": [] });
     prune_unverified_certifications(&mut overview, OWN_USER_ID, None);
     assert_eq!(overview["verifiedPeople"], json!([]));
+}
+
+#[test]
+fn only_invitation_names_signed_by_the_served_inviter_key_for_this_account_open() {
+    let own = crypto::generate_rsa_key_pair().unwrap();
+    let other = crypto::generate_rsa_key_pair().unwrap();
+    let inviter = generate_signing_key_pair();
+    let stranger = generate_signing_key_pair();
+
+    // An invitation to `manifest_id` naming it `name`, encrypted for `recipient` and signed with `signer`.
+    let invitation = |id: &str, manifest_id: &str, name: &str, recipient: &str, signer: &str, algorithm: &str| {
+        let encrypted_name = encrypt_manifest_invitation_name(name, manifest_id, recipient).unwrap();
+        let signature = sign(signer, &invitation_name_message(manifest_id, "user-mom", recipient, &encrypted_name)).unwrap();
+        json!({ "id": id, "manifestId": manifest_id, "inviterUserId": "user-mom", "signerPublicKey": inviter.public_key, "recipientAccountPublicKey": recipient, "algorithm": algorithm, "encryptedName": encrypted_name, "encryptedNameSignature": signature })
+    };
+    let mut moved = invitation("moved", "manifest-a", "Moved", &own.public_key, &inviter.private_key, ALGORITHM_RSA_OAEP_SHA256);
+    moved["manifestId"] = json!("manifest-b");
+    let mut unsigned = invitation("unsigned", "manifest-a", "Unsigned", &own.public_key, &inviter.private_key, ALGORITHM_RSA_OAEP_SHA256);
+    unsigned["encryptedNameSignature"] = Value::Null;
+
+    let overview = json!({ "receivedInvitations": [
+        invitation("signed", "manifest-a", "Family", &own.public_key, &inviter.private_key, ALGORITHM_RSA_OAEP_SHA256),
+        invitation("forged", "manifest-a", "Forged", &own.public_key, &stranger.private_key, ALGORITHM_RSA_OAEP_SHA256),
+        invitation("not-mine", "manifest-a", "Other", &other.public_key, &inviter.private_key, ALGORITHM_RSA_OAEP_SHA256),
+        invitation("unknown-algorithm", "manifest-a", "Newer", &own.public_key, &inviter.private_key, "ML-KEM"),
+        moved,
+        unsigned,
+        { "id": "nameless", "manifestId": "manifest-a" },
+    ] });
+
+    let names = open_invitation_names(&overview, &own.public_key, &own.private_key);
+    assert_eq!(names.into_iter().collect::<Vec<_>>(), vec![("signed".to_string(), "Family".to_string())]);
 }

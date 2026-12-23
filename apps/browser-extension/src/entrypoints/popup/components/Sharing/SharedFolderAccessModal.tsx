@@ -1,5 +1,6 @@
+import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,9 +13,7 @@ import InviteMemberWizard, { type AccountLookupResult } from '@/entrypoints/popu
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
-import { loadSharingOverview, type SharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
-import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
-import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
+import { type SharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
@@ -45,8 +44,7 @@ type SharedFolderAccessModalProps = {
 const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folder, isShared, shared, onMoved, onLeft, onClose }) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { loadStoredDatabase, getSqliteClient } = useDb();
-  const { executeVaultMutationLocally } = useVaultMutate();
+  const { loadStoredDatabase } = useDb();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
@@ -96,17 +94,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   };
 
   /**
-   * Write one change into the open vault and push it, so the server has it before the next sharing call.
-   * @param operation - the change.
-   * @param failureMessage - the message to show when it could not be pushed.
-   */
-  const writeAndPush = async (operation: () => Promise<void>, failureMessage: string): Promise<void> => {
-    await executeVaultMutationLocally(operation);
-    await syncVault(failureMessage);
-    await loadStoredDatabase();
-  };
-
-  /**
    * The shared folder this folder is, turning a personal folder into one first (the wizard had the user confirm who it is
    * shared with): the shared folder is created with the folder's name, the folder's contents move into it, and the
    * personal folder is deleted.
@@ -121,25 +108,15 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       throw new SharingOperationError(sharingText.errors.inviteFailed);
     }
 
-    // The background creates the shared folder on the server and syncs before it answers.
-    const result = await sendMessage('GROUP_CREATE_VAULT', { name: folder.Name });
-    unwrapSharingResult(result);
-    const manifestId = (result.manifestId ?? '').toLowerCase();
-
-    // The contents move into the reopened vault, which then holds the new shared folder.
+    // The background shares the folder, so it completes when the popup closes mid-flow.
+    const result = await sendMessage('SHARING_SHARE_FOLDER', { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
     await loadStoredDatabase();
-    await writeAndPush(async () => {
-      const client = getSqliteClient();
-      if (!client) {
-        throw new SharingOperationError(sharingText.errors.createVaultFailed);
-      }
-      await client.folders.moveContentsToManifest({ Id: folder.Id, ManifestId: folder.ManifestId }, manifestId);
-    }, sharingText.errors.createVaultFailed);
-
-    const created = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
+    unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
+    const created = result.folder;
     if (!created) {
       throw new SharingOperationError(sharingText.errors.createVaultFailed);
     }
+    const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
     return created;
   };
@@ -152,7 +129,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      unwrapSharingResult(await sendMessage('GROUP_INVITE_MEMBER', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }));
+      unwrapSharingResult(await sendMessage('SHARING_INVITE', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed, t);
       await loadStoredDatabase();
       setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
@@ -181,8 +158,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
    */
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
-      const result = await sendMessage('GROUP_LOOKUP_ACCOUNT_FINGERPRINT', { groupId: current?.group.groupId, accountFingerprint: code });
-      unwrapSharingResult(result);
+      const result = await sendMessage('SHARING_LOOKUP_FINGERPRINT', { groupId: current?.group.groupId, accountFingerprint: code });
+      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
       }
@@ -200,8 +177,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = await sendMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
-      unwrapSharingResult(result);
+      const result = await sendMessage('SHARING_INVITE', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
+      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -217,26 +194,15 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const latest = sharingView(await loadSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
-    if (!latest || !isGroupOwner(latest.group) || hasOtherPeople(latest, shared.myUserId) || !getSqliteClient()) {
+    const result = await sendMessage('SHARING_REVERT_FOLDER', { manifestId, name: folder.Name });
+    await loadStoredDatabase();
+    unwrapSharingResult(result, sharingText.errors.revokeAccessFailed, t);
+    const personal = result.personalFolder;
+    if (!personal) {
       return;
     }
-
-    let personal: FolderRef | null = null;
-    await writeAndPush(async () => {
-      const client = getSqliteClient();
-      if (!client) {
-        throw new SharingOperationError(sharingText.errors.revokeAccessFailed);
-      }
-      personal = await client.folders.moveManifestToNewFolder(manifestId, folder.Name);
-    }, sharingText.errors.revokeAccessFailed);
-    await SharingService.unshareSharedManifest(webApi, latest.group.groupId, manifestId);
-    await syncVault(sharingText.errors.revokeAccessFailed);
-    await loadStoredDatabase();
     await shared.reload();
-    if (personal) {
-      onMoved(personal, false);
-    }
+    onMoved(personal, false);
   };
 
   /**

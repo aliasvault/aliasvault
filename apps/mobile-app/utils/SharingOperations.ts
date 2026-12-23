@@ -1,6 +1,5 @@
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
-import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
 import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UpdateSharedManifestInput, VaultSyncSharingInput, VaultSyncSharingOperation } from '@aliasvault/client/sync/VaultSyncEngine';
 
@@ -76,15 +75,15 @@ export class SharingOperations {
   }
 
   /**
-   * The sharing overview from the native sync engine.
+   * The sharing overview from the native sync engine, with the folder names of the received invitations.
    */
-  public static async getSharingOverview(): Promise<GroupOverviewResponse> {
+  public static async getSharingOverview(): Promise<SharingOverviewOutput> {
     const result = await SharingOperations.run('sharingOverview', {});
-    const { overview } = SharingOperations.output(result) as Partial<SharingOverviewOutput>;
+    const { overview, invitationNames } = SharingOperations.output(result) as Partial<SharingOverviewOutput>;
     if (!result.success || !overview) {
       throw new Error(result.errorCode ?? 'The sharing overview could not be loaded');
     }
-    return overview;
+    return { overview, invitationNames: invitationNames ?? {} };
   }
 
   /**

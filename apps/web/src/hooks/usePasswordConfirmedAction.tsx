@@ -1,11 +1,11 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordService';
+import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import PasswordConfirmationModal from '@/components/shared/PasswordConfirmationModal';
 import { useLoading } from '@/context/LoadingContext';
-import { sharingFailureMessage } from '@/utils/SharingErrors';
 
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
 

@@ -7,6 +7,7 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isIte
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { isGroupOwner, sharingText, holdsManifestKey, MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
@@ -46,7 +47,6 @@ import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/entrypoints/popup/hooks/useVaultRefresh';
 import { openWebApp } from '@/entrypoints/popup/utils/ApiUrlUtility';
 import { PopoutUtility } from '@/entrypoints/popup/utils/PopoutUtility';
-import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
 
 import { devLog } from '@/utils/devLogger/DevLogger';
 import { itemRoute } from '@/utils/ItemRoute';
@@ -488,7 +488,7 @@ const ItemsList: React.FC = () => {
     }
 
     try {
-      unwrapSharingResult(await sendMessage('GROUP_UPDATE_VAULT', { groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, details: { name } }));
+      unwrapSharingResult(await sendMessage('SHARING_UPDATE_MANIFEST', { groupId: currentShared.group.groupId, manifestId: currentShared.manifest.manifestId, details: { name } }), t('common.errors.unknownErrorTryAgain'), t);
     } catch (renameError) {
       throw new Error(sharingFailureMessage(renameError, t('common.errors.unknownErrorTryAgain')));
     }

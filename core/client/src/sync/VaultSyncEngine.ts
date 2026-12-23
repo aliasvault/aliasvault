@@ -20,7 +20,6 @@ import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
-/** The operations the engine runs. */
 /** The sharing operations. */
 export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'transferEmailClaim' | 'approveMobileLogin';
 
@@ -68,9 +67,10 @@ export type InviteToSharedManifestOutput = { manifestId: string; username: strin
 /** Output of `lookupAccountFingerprint`. */
 export type LookupAccountFingerprintOutput = { username: string; alreadyMember: boolean };
 
-/** Output of `sharingOverview`. */
-export type SharingOverviewOutput = { overview: GroupOverviewResponse };
+/** Output of `sharingOverview`: the overview, and the folder name of each received invitation that carries one signed by its inviter, by invitation id. */
+export type SharingOverviewOutput = { overview: GroupOverviewResponse; invitationNames: Record<string, string> };
 
+/** The operations the engine runs. */
 export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
 
 /** What a key rotation works with (the Rust `KeyRotationParams`): the password proof and the new unlock method come from the host. */

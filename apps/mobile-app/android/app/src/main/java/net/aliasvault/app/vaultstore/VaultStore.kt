@@ -26,7 +26,6 @@ import uniffi.aliasvault_core.accountSigningKeyFingerprint
 import java.util.Date
 import java.util.UUID
 import kotlin.coroutines.resume
-import uniffi.aliasvault_core.decryptManifestInvitationName as rustDecryptManifestInvitationName
 
 /**
  * The vault store that manages the encrypted vault and all input/output operations on it.
@@ -296,20 +295,6 @@ class VaultStore(
             accountSigningKeyFingerprint(encryptedSigningPrivateKey, accountKey)
         } catch (e: VaultException) {
             Log.w(TAG, "The signing private key did not open", e)
-            null
-        }
-    }
-
-    /**
-     * Decrypt an invitation's vault name with the session's account private key, or null when the session holds no private
-     * key or it does not open the name.
-     */
-    fun decryptManifestInvitationName(encryptedName: String, manifestId: String): String? {
-        val privateKey = accountPrivateKey ?: return null
-        return try {
-            rustDecryptManifestInvitationName(encryptedName, manifestId, privateKey)
-        } catch (e: VaultException) {
-            Log.w(TAG, "The account private key did not open the invitation name", e)
             null
         }
     }

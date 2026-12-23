@@ -1,5 +1,6 @@
 import { sharingText, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
-import { SharingService, type InvitationNameDecryptor } from '@aliasvault/client/sharing/SharingService';
+import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
+import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
-import { sharingFailureMessage } from '@/utils/SharingErrors';
 import { SharingOperations } from '@/utils/SharingOperations';
 
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
@@ -21,9 +21,6 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
 import type { UnavailableManifest } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/models/webapi';
-
-/** Decrypts an invitation's vault name natively, where the account private key lives. */
-const decryptNameNatively: InvitationNameDecryptor = (encryptedName, manifestId) => NativeVaultManager.decryptManifestInvitationName(encryptedName, manifestId);
 
 /**
  * What the vault shows of sharing: the shared folders with their people, the ones that cannot be opened, the invitations
@@ -79,9 +76,9 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await SharingOperations.getSharingOverview();
+      const { overview, invitationNames: names } = await SharingOperations.getSharingOverview();
       setView(sharingView(overview));
-      setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations, decryptNameNatively));
+      setInvitationNames(names);
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
     } catch {

@@ -63,9 +63,9 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const overview = await vaultStore.getSharingOverview();
+      const { overview, invitationNames: names } = await vaultStore.getSharingOverview();
       setView(sharingView(overview));
-      setInvitationNames(await SharingService.openInvitationNames(overview.receivedInvitations));
+      setInvitationNames(names);
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.

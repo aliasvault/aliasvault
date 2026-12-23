@@ -1,9 +1,10 @@
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -28,6 +29,7 @@ interface ISharedFolderInvitationModalProps {
  * needs their account fingerprint, which is asked for right away.
  */
 export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
+  const { t } = useTranslation();
   const colors = useColors();
   const webApi = useWebApi();
   const [askFingerprint, setAskFingerprint] = useState(false);
@@ -105,7 +107,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }
-      unwrapSharingResult(result, sharingText.errors.invitationGone);
+      unwrapSharingResult(result, sharingText.errors.invitationGone, t);
       await onDone(true);
     } catch (acceptError) {
       setError(sharingFailureMessage(acceptError, sharingText.errors.invitationGone));

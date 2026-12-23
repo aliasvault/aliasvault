@@ -11,7 +11,7 @@ import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultD
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestDetails, type SharedManifestResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { type EmailClaimTransfer, type IVaultSyncEngineHost, type SharingOverviewOutput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { base64ToBytes } from '@aliasvault/client/utilities/Base64';
 
@@ -21,7 +21,6 @@ import { AUTH_STORAGE_KEYS, dirtyScopeStorageKey, SESSION_STORAGE_KEYS, StorageK
 
 import type { ISqliteDatabase, SqliteValue } from '@aliasvault/client/platform';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /** What a running sync is doing, or idle. */
 export type VaultSyncPhase = 'pull' | 'push' | 'idle';
@@ -558,7 +557,7 @@ export const vaultStore = {
   /**
    * The sharing overview from the sync engine.
    */
-  getSharingOverview(): Promise<GroupOverviewResponse> {
+  getSharingOverview(): Promise<SharingOverviewOutput> {
     return vaultSync.getSharingOverview();
   },
 

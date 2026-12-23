@@ -261,9 +261,9 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
     if (!ownerNotice?.transfer) {
       return;
     }
-    const result = await sendMessage('EMAIL_CLAIM_TRANSFER', ownerNotice.transfer);
+    const result = await sendMessage('EMAIL_TRANSFER_CLAIM', ownerNotice.transfer);
     if (!result.success) {
-      setError(aliasOwnerErrorText(result.apiErrorCode) ?? (result.apiErrorCode ? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }) : result.error ?? t('common.errors.unknownErrorTryAgain')));
+      setError(aliasOwnerErrorText(result.apiErrorCode) ?? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       return;
     }
     setOwnerNotice(null);

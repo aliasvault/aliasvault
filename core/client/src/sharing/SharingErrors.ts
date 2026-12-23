@@ -1,9 +1,10 @@
-import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
-import { AppErrorCode, formatErrorWithCode } from '@aliasvault/client/api/errors/AppErrorCodes';
-import { sharingText, sharingErrorMessage } from '@aliasvault/client/sharing/SharingView';
+import { apiErrorCodeOf } from '../api/errors/ApiRequestError';
+import { AppErrorCode, formatErrorWithCode } from '../api/errors/AppErrorCodes';
 
-import type { SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { TFunction } from 'i18next';
+import { sharingErrorMessage, sharingText } from './SharingView';
+
+import type { SharingResultBase } from '../sync/VaultSync';
+import type { TranslationKey } from '@aliasvault/i18n';
 
 /**
  * Error thrown by a failed sharing operation, carrying the message to show.
@@ -25,12 +26,12 @@ export function sharingFailureMessage(error: unknown, fallback: string): string 
 }
 
 /**
- * Throw the error a failed sync engine sharing operation stands for.
+ * Throw the error a failed sharing operation stands for.
  * @param result - what the operation returned.
  * @param fallback - the message for a failure without a more specific reason.
- * @param t - the translation function.
+ * @param translate - the host's translation function.
  */
-export function unwrapSharingResult(result: SharingResultBase, fallback: string, t: TFunction): void {
+export function unwrapSharingResult(result: SharingResultBase, fallback: string, translate: (key: TranslationKey) => string): void {
   if (result.success) {
     return;
   }
@@ -40,9 +41,9 @@ export function unwrapSharingResult(result: SharingResultBase, fallback: string,
   }
 
   if (result.errorCode === AppErrorCode.VAULT_LOCKED) {
-    throw new SharingOperationError(formatErrorWithCode(t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
+    throw new SharingOperationError(formatErrorWithCode(translate('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
   }
 
-  const code = result.apiErrorCode ?? result.error;
+  const code = result.apiErrorCode ?? result.error ?? result.errorCode;
   throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode) ?? (code ? `${fallback} [${code}]` : fallback));
 }

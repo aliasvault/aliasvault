@@ -328,17 +328,6 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Decrypt an invitation's vault name with the session account private key; null when the session holds none that opens it.
-     * @param encryptedName The base64 RSA-OAEP ciphertext of the name
-     * @param manifestId The shared manifest the invitation is for
-     * @param promise The promise to resolve
-     */
-    @ReactMethod
-    override fun decryptManifestInvitationName(encryptedName: String, manifestId: String, promise: Promise) {
-        promise.resolve(vaultStore.decryptManifestInvitationName(encryptedName, manifestId))
-    }
-
-    /**
      * The account fingerprint of the account's own signing key; null while locked or when the account has no signing key yet.
      * @param promise The promise to resolve
      */

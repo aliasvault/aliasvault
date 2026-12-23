@@ -1,4 +1,5 @@
 import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
@@ -6,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
-import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@/utils/SharingErrors';
 import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -87,6 +87,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * The shared folder this folder is, turning a personal folder into one first (the wizard had the user confirm who it is
    * shared with): the shared folder is created with the folder's name, the folder's contents move into it, and the
    * personal folder is deleted.
+   * Other platform implementations: SharedFolderAccessModal.tsx (web), SharingHandler.ts (browser extension).
    * @returns The shared folder.
    */
   const ensureShared = async (): Promise<SharedFolder> => {
@@ -100,7 +101,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     }
 
     const result = await SharingOperations.createSharedManifest({ name: folder.Name });
-    unwrapSharingResult(result, sharingText.errors.createVaultFailed);
+    unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
     // The shared folder exists on the server at this point; the contents move into it on top of the latest vault.
@@ -111,7 +112,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     await syncVault();
     emitter.emit('itemChanged');
 
-    const created = sharingView(await SharingOperations.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
+    const created = sharingView((await SharingOperations.getSharingOverview()).overview).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
     if (!created) {
       throw new SharingOperationError(sharingText.errors.createVaultFailed);
     }
@@ -127,7 +128,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed);
+      unwrapSharingResult(await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed, t);
       setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -156,7 +157,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
       const result = await SharingOperations.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code });
-      unwrapSharingResult(result, sharingText.errors.inviteFailed);
+      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
       }
@@ -175,7 +176,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     try {
       const target = await ensureShared();
       const result = await SharingOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
-      unwrapSharingResult(result, sharingText.errors.inviteFailed);
+      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
@@ -197,10 +198,11 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
    * server sees it now): its contents move into a new personal folder with its name, then the empty shared folder is
    * deleted. Nothing is shared anymore, so this takes no master password.
+   * Other platform implementations: SharedFolderAccessModal.tsx (web), SharingHandler.ts (browser extension).
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const latest = sharingView(await SharingOperations.getSharingOverview()).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
+    const latest = sharingView((await SharingOperations.getSharingOverview()).overview).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
     const client = dbContext.sqliteClient;
     if (!latest || !isGroupOwner(latest.group) || hasOtherPeople(latest, shared.myUserId) || !client) {
       return;

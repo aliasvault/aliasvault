@@ -20,10 +20,9 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
-import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /**
  * What a failed sync reports, in the form the UI translates for display.
@@ -255,14 +254,15 @@ export class VaultSync {
 
   /**
    * The sharing overview as the engine fetched and verified it: the shared folders this account is in (each with its
-   * group of people), the invitations awaiting an answer, and the people verified before. Throws when it cannot be loaded.
+   * group of people), the invitations awaiting an answer with their folder names, and the people verified before.
+   * Throws when it cannot be loaded.
    */
-  public async getSharingOverview(): Promise<GroupOverviewResponse> {
+  public async getSharingOverview(): Promise<SharingOverviewOutput> {
     const result = await this.run<VaultSyncSharingResult>('sharingOverview', {}, { sharing: {} });
     if (!result.success || !result.output?.overview) {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
-    return result.output.overview;
+    return { overview: result.output.overview, invitationNames: result.output.invitationNames ?? {} };
   }
 
   /**
