@@ -305,43 +305,6 @@ public class VaultController(
             return ApiError.Result(ApiErrorCode.VAULT_KEY_NOT_FOUND, 400);
         }
 
-        // All-or-nothing revision gate: every manifest and bucket must be exactly one ahead of the server's current.
-        // On any staleness, reject the whole write with Outdated and hand back the current revisions to pull/merge.
-        var writeManifestIds = model.Buckets.Select(b => b.ManifestId).Distinct().ToList();
-        var writeCategories = model.Buckets.Select(b => b.Category).Distinct().ToList();
-        var bucketRows = await context.VaultDataBuckets
-            .Where(x => writeManifestIds.Contains(x.ManifestId) && writeCategories.Contains(x.Category))
-            .ToDictionaryAsync(x => (x.ManifestId, x.Category));
-        var bucketCurrentRevisions = model.Buckets.ToDictionary(
-            b => (b.ManifestId, b.Category),
-            b => bucketRows.TryGetValue((b.ManifestId, b.Category), out var row) ? row.RevisionNumber : 0);
-
-        var manifestStale = resolved.Any(r => r.Row.RevisionNumber >= r.Write.CurrentRevision + 1);
-        var bucketStale = model.Buckets.Any(b => bucketCurrentRevisions[(b.ManifestId, b.Category)] >= b.CurrentRevision + 1);
-
-        // The routing set is built from the manifests the client read, so it is stale when any of them moved on since.
-        List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
-        var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
-        var routingCurrentRevisions = routingBaseIds.Count == 0
-            ? new Dictionary<Guid, long>()
-            : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
-                .Where(x => routingBaseIds.Contains(x.ManifestId))
-                .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
-        var routingStale = routingBaseRevisions.Where(r => routingCurrentRevisions.TryGetValue(r.ManifestId, out var current) && current > r.Revision).Select(r => r.ManifestId).Distinct().ToList();
-
-        if (manifestStale || bucketStale || routingStale.Count > 0)
-        {
-            var staleRoutingOnly = routingStale.Where(id => resolved.All(r => r.Row.ManifestId != id));
-            return Ok(new VaultWriteResponse
-            {
-                Status = VaultWriteStatus.Outdated,
-                ManifestRevisions = resolved.Select(r => new ManifestWriteResult { ManifestId = r.Write.ManifestId, Revision = r.Row.RevisionNumber })
-                    .Concat(staleRoutingOnly.Select(id => new ManifestWriteResult { ManifestId = id, Revision = routingCurrentRevisions[id] }))
-                    .ToList(),
-                BucketRevisions = model.Buckets.Select(b => new BucketRevision { ManifestId = b.ManifestId, Category = b.Category, Revision = bucketCurrentRevisions[(b.ManifestId, b.Category)] }).ToList(),
-            });
-        }
-
         // The SMTP service encrypts every incoming mail with the primary delivery key, so a malformed one would lose that mail.
         if (resolved.Any(r => !string.IsNullOrEmpty(r.Write.DeliveryPublicKey) && (!VaultKeyAlgorithms.TryParse(r.Write.DeliveryPublicKeyAlgorithm, out var algorithm) || !VaultKeyAlgorithms.IsAsymmetric(algorithm))))
         {
@@ -365,6 +328,59 @@ public class VaultController(
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
             await using var tx = await context.Database.BeginTransactionAsync();
+
+            // Revision gate, all-or-nothing: every manifest and bucket must be written from exactly the revision the server holds.
+            // On any mismatch the whole write is refused as Outdated with the current revisions, for the client to pull and merge.
+            // Concurrent writes to a manifest take turns on its lock, so the second one finds the revision the first one left.
+            List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
+            var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
+            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Distinct().Order())
+            {
+                await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
+            }
+
+            foreach (var (_, row) in resolved)
+            {
+                await context.Entry(row).ReloadAsync();
+                if (context.Entry(row).State == EntityState.Detached)
+                {
+                    return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+                }
+            }
+
+            var writeManifestIds = model.Buckets.Select(b => b.ManifestId).Distinct().ToList();
+            var writeCategories = model.Buckets.Select(b => b.Category).Distinct().ToList();
+            var bucketRows = await context.VaultDataBuckets
+                .Where(x => writeManifestIds.Contains(x.ManifestId) && writeCategories.Contains(x.Category))
+                .ToDictionaryAsync(x => (x.ManifestId, x.Category));
+            var bucketCurrentRevisions = model.Buckets.ToDictionary(
+                b => (b.ManifestId, b.Category),
+                b => bucketRows.TryGetValue((b.ManifestId, b.Category), out var bucketRow) ? bucketRow.RevisionNumber : 0);
+
+            var manifestStale = resolved.Any(r => r.Row.RevisionNumber != r.Write.CurrentRevision);
+            var bucketStale = model.Buckets.Any(b => bucketCurrentRevisions[(b.ManifestId, b.Category)] != b.CurrentRevision);
+
+            // The routing set is built from the manifests the client read, so it is stale when any of them moved on since.
+            var routingCurrentRevisions = routingBaseIds.Count == 0
+                ? new Dictionary<Guid, long>()
+                : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
+                    .Where(x => routingBaseIds.Contains(x.ManifestId))
+                    .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
+            var routingStale = routingBaseRevisions.Where(r => routingCurrentRevisions.TryGetValue(r.ManifestId, out var current) && current > r.Revision).Select(r => r.ManifestId).Distinct().ToList();
+
+            if (manifestStale || bucketStale || routingStale.Count > 0)
+            {
+                await tx.RollbackAsync();
+                var staleRoutingOnly = routingStale.Where(id => resolved.All(r => r.Row.ManifestId != id));
+                return Ok(new VaultWriteResponse
+                {
+                    Status = VaultWriteStatus.Outdated,
+                    ManifestRevisions = resolved.Select(r => new ManifestWriteResult { ManifestId = r.Write.ManifestId, Revision = r.Row.RevisionNumber })
+                        .Concat(staleRoutingOnly.Select(id => new ManifestWriteResult { ManifestId = id, Revision = routingCurrentRevisions[id] }))
+                        .ToList(),
+                    BucketRevisions = model.Buckets.Select(b => new BucketRevision { ManifestId = b.ManifestId, Category = b.Category, Revision = bucketCurrentRevisions[(b.ManifestId, b.Category)] }).ToList(),
+                });
+            }
 
             // 1) Validate every referenced hash exists in the store of the manifest that references it.
             var referencedHashes = resolved.SelectMany(r => r.Write.BlobReferences).Select(br => br.Hash).Distinct().ToList();
@@ -412,7 +428,7 @@ public class VaultController(
 
                 // Manifest revisions carry no data-model version, so we null it instead.
                 row.Version = null;
-                row.RevisionNumber = mw.CurrentRevision + 1;
+                row.RevisionNumber += 1;
                 row.FileSize = FileHelper.BytesToKilobytes(row.ManifestBlob.Length);
                 row.CredentialsCount = mw.CredentialsCount;
                 row.Client = ClientHeader;

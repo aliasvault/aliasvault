@@ -143,6 +143,8 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
                 await UsernameChangeService.LockUsernameAsync(writeContext, subjectUserId);
             }
 
+            // A vault write of another session waits here, and then finds the revision this rotation left.
+            await VaultRevisionWriter.LockManifestRevisionsAsync(writeContext, model.Expected.PersonalManifestId);
             var manifest = await writeContext.VaultManifests.FirstOrDefaultAsync(x => x.ManifestId == model.Expected.PersonalManifestId && x.OwnerGroupId == user.PersonalGroupId);
             if (manifest == null)
             {

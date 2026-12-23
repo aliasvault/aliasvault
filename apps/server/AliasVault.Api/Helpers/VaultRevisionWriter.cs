@@ -8,6 +8,7 @@
 namespace AliasVault.Api.Helpers;
 
 using AliasServerDb;
+using AliasServerDb.Extensions;
 using AliasVault.Api.Vault;
 using AliasVault.Api.Vault.RetentionRules;
 using AliasVault.Shared.Models.Enums;
@@ -45,6 +46,17 @@ public static class VaultRevisionWriter
             new DbVersionRetentionRule { VersionsToKeep = 2 },
         ],
     };
+
+    /// <summary>
+    /// Take a transaction-scoped lock on the revisions of a manifest and its buckets, so a revision check and the write after it never interleave with another write.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="manifestId">The manifest.</param>
+    /// <returns>A task.</returns>
+    public static async Task LockManifestRevisionsAsync(AliasServerDbContext context, Guid manifestId)
+    {
+        await context.Database.AdvisoryLockAsync($"manifest-revisions:{manifestId}");
+    }
 
     /// <summary>
     /// Writes a new revision of a (manifest, bucket kind): the current row is copied to the history table and then updated in place.
