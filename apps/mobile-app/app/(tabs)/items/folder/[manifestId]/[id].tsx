@@ -275,7 +275,7 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [folderRef, router]);
 
-  const { openPeople, edit: editFolder, remove: deleteFolder, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
+  const { openPeople, edit: editFolder, remove: deleteFolder, menuActions, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
 
   /**
    * Set up the header.
@@ -737,6 +737,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 key={scopedKey(subfolder.manifestId, subfolder.id)}
                 folder={subfolder}
                 onPress={() => handleSubfolderClick({ Id: subfolder.id, ManifestId: subfolder.manifestId }, subfolder.name)}
+                menuActions={menuActions({ Id: subfolder.id, ManifestId: subfolder.manifestId })}
               />
             ))}
             {canCreateSubfolder && (
@@ -807,7 +808,7 @@ export default function FolderViewScreen(): React.ReactNode {
         <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} />
       </ThemedView>
     );
-  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, hasRail, showFilterMenu, sortedItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
+  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, menuActions, hasRail, showFilterMenu, sortedItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
 
   /**
    * Render empty state.

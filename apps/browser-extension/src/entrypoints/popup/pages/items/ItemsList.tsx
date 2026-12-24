@@ -1094,6 +1094,7 @@ const ItemsList: React.FC = () => {
                   key={scopedKey(folder.manifestId, folder.id)}
                   folder={folder}
                   onClick={() => handleFolderClick({ Id: folder.id, ManifestId: folder.manifestId })}
+                  menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })}
                   isActive={activeKind === 'folder' && activeIndex === index}
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}
@@ -1128,6 +1129,7 @@ const ItemsList: React.FC = () => {
                   key={scopedKey(folder.manifestId, folder.id)}
                   folder={folder}
                   onClick={() => handleFolderClick({ Id: folder.id, ManifestId: folder.manifestId })}
+                  menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })}
                   isActive={activeKind === 'folder' && activeIndex === index}
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}

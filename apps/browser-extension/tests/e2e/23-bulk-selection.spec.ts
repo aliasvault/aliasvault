@@ -143,5 +143,21 @@ test.describe('23. Bulk Selection', () => {
       await root.click();
       await expect(client.itemCard('Drag move')).toBeVisible();
     });
+
+    await test.step('rename and delete the folder from its menu', async () => {
+      /**
+       * The pill of a folder in the list.
+       */
+      const pill = (name: string): ReturnType<typeof popup.locator> => popup.locator('[role="listbox"] button[role="option"]', { hasText: name });
+      await pill(folderName).click({ button: 'right' });
+      await popup.locator('#folder-menu-edit').click();
+      await popup.locator('#folderName').fill('Renamed folder');
+      await popup.locator('#folderName').press('Enter');
+      await expect(pill('Renamed folder')).toBeVisible({ timeout: Timeouts.MEDIUM });
+      await pill('Renamed folder').click({ button: 'right' });
+      await popup.locator('#folder-menu-delete').click();
+      await popup.getByRole('button', { name: /delete folder/i }).first().click();
+      await expect(pill('Renamed folder')).toHaveCount(0, { timeout: Timeouts.MEDIUM });
+    });
   });
 });

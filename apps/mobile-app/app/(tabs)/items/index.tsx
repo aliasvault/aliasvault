@@ -29,6 +29,7 @@ import { useScrollSelectedIntoFlatList } from '@/hooks/layout/useScrollSelectedI
 import { useSetScreenOptions } from '@/hooks/layout/useTwoPane';
 import { useAppReviewPrompt } from '@/hooks/useAppReviewPrompt';
 import { useColors } from '@/hooks/useColorScheme';
+import { useFolderActions } from '@/hooks/useFolderActions';
 import { useImportFromOtherApp } from '@/hooks/useImportFromOtherApp';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useRecencyGroupStarts } from '@/hooks/useItemSort';
@@ -97,6 +98,7 @@ export function ItemsScreen(): React.ReactNode {
   const [showFolderModal, setShowFolderModal] = useState(false);
   const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
+  const folderActions = useFolderActions({ folders, items: itemsList, shared });
   const { syncVault } = useVaultSync();
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
 
@@ -744,6 +746,7 @@ export function ItemsScreen(): React.ReactNode {
                 key={scopedKey(folder.manifestId, folder.id)}
                 folder={folder}
                 onPress={() => handleFolderClick({ Id: folder.id, ManifestId: folder.manifestId }, folder.name)}
+                menuActions={folderActions.menuActions({ Id: folder.id, ManifestId: folder.manifestId })}
               />
             ))}
             {/* Invitations to shared folders wait in the folder list until they are answered. */}
@@ -1009,6 +1012,8 @@ export function ItemsScreen(): React.ReactNode {
         onSave={handleCreateFolder}
         mode="create"
       />
+
+      {folderActions.folderDialogs}
 
       {((): React.ReactNode => {
         const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;

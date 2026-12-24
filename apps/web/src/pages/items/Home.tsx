@@ -589,7 +589,7 @@ const ItemsHome: React.FC = () => {
               {currentLevelFolders.map(folder => (
                 <FolderPill key={scopedKey(folder.manifestId, folder.id)} folder={folder} onClick={() => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
-                }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
+                }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
               ))}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
               {!isInFolder && shared.invitations.map(invitation => (
