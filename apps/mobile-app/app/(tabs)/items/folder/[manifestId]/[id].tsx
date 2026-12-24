@@ -102,6 +102,7 @@ export default function FolderViewScreen(): React.ReactNode {
   const { sortOrder, setSortOrder, showSortMenu, setShowSortMenu, toggleSortMenu } = useItemSort(cached?.sortOrder);
   const [highlightedItemKey, setHighlightedItemKey] = useState<string | null>(null);
   const [showCreateSubfolderModal, setShowCreateSubfolderModal] = useState(false);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
 
@@ -458,10 +459,13 @@ export default function FolderViewScreen(): React.ReactNode {
    * Create a new subfolder.
    */
   const handleCreateSubfolder = useCallback(async (name: string) => {
+    let createdId: string | null = null;
     await executeVaultMutation(async () => {
-      await dbContext.sqliteClient!.folders.create(name, folderRef);
+      createdId = await dbContext.sqliteClient!.folders.create(name, folderRef);
     });
     await loadItems();
+    setNewFolderId(createdId);
+    setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
     setShowCreateSubfolderModal(false);
   }, [dbContext.sqliteClient, folderRef, executeVaultMutation, loadItems]);
 
@@ -738,6 +742,7 @@ export default function FolderViewScreen(): React.ReactNode {
                 folder={subfolder}
                 onPress={() => handleSubfolderClick({ Id: subfolder.id, ManifestId: subfolder.manifestId }, subfolder.name)}
                 menuActions={menuActions({ Id: subfolder.id, ManifestId: subfolder.manifestId })}
+                isHighlighted={subfolder.id === newFolderId}
               />
             ))}
             {canCreateSubfolder && (
@@ -808,7 +813,7 @@ export default function FolderViewScreen(): React.ReactNode {
         <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} />
       </ThemedView>
     );
-  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, canCreateSubfolder, handleSubfolderClick, menuActions, hasRail, showFilterMenu, sortedItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
+  }, [folderRef, folder?.ParentFolderId, isStackRoute, allFolders, searchQuery, subfolders, newFolderId, canCreateSubfolder, handleSubfolderClick, menuActions, hasRail, showFilterMenu, sortedItems.length, getFilterTitle, toggleSortMenu, styles, colors, t]);
 
   /**
    * Render empty state.

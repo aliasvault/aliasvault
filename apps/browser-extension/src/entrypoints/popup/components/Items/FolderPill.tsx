@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ContextMenu, { MenuItem, type ContextMenuHandle } from '@/entrypoints/popup/components/ContextMenu';
@@ -22,6 +22,7 @@ interface IFolderPillProps {
   isShared?: boolean;
   onDropItems?: (items: SelectedItem[]) => void;
   isDragging?: boolean;
+  isHighlighted?: boolean;
 }
 
 /**
@@ -30,9 +31,10 @@ interface IFolderPillProps {
  * Displays a folder as a compact pill/tag that can be clicked to navigate into, with a right-click menu, and a drop target for items dragged
  * from the list. A folder of a shared manifest gets a small people badge overlaid on the folder icon.
  */
-const FolderPill: React.FC<IFolderPillProps> = ({ folder, onClick, menuItems, isActive = false, optionId, isShared = false, onDropItems, isDragging = false }) => {
+const FolderPill: React.FC<IFolderPillProps> = ({ folder, onClick, menuItems, isActive = false, optionId, isShared = false, onDropItems, isDragging = false, isHighlighted = false }) => {
   const { t } = useTranslation();
   const menuRef = useRef<ContextMenuHandle>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
   const { isDropTarget, dropProps } = useItemDropTarget(onDropItems, isDragging);
 
   // While dragging, a dashed outline marks the pill as a drop target; the pill under the pointer lights up.
@@ -40,7 +42,16 @@ const FolderPill: React.FC<IFolderPillProps> = ({ folder, onClick, menuItems, is
     ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-500 ring-2 ring-primary-500'
     : isDragging && onDropItems
       ? 'bg-white dark:bg-gray-700/50 border-dashed border-primary-500'
-      : `bg-white dark:bg-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-600/50 ${isActive ? 'border-primary-500 dark:border-primary-400 ring-2 ring-primary-500/40' : 'border-gray-200 dark:border-gray-600'}`;
+      : `bg-white dark:bg-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-600/50 ${isActive || isHighlighted ? 'border-primary-500 dark:border-primary-400 ring-2 ring-primary-500/40' : 'border-gray-200 dark:border-gray-600'}`;
+
+  /**
+   * Scroll the pill into view when it gets highlighted.
+   */
+  useEffect(() => {
+    if (isHighlighted) {
+      pillRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [isHighlighted]);
 
   /**
    * Open the folder menu at the cursor.
@@ -51,7 +62,7 @@ const FolderPill: React.FC<IFolderPillProps> = ({ folder, onClick, menuItems, is
   };
 
   return (
-    <div className="inline-flex" role="presentation">
+    <div ref={pillRef} className="inline-flex" role="presentation">
       <button
         id={optionId}
         role="option"

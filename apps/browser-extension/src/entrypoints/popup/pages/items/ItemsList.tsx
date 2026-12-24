@@ -146,6 +146,7 @@ const ItemsList: React.FC = () => {
     return urlFilter ? parseItemFilterType(urlFilter) : getStoredFilter();
   });
   const [showFolderModal, setShowFolderModal] = useState(false);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [deleteItem, setDeleteItem] = useState<ItemRef | null>(null);
   const [highlightedItem, setHighlightedItem] = useState<ItemRef | null>(null);
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
@@ -308,14 +309,17 @@ const ItemsList: React.FC = () => {
       return;
     }
 
+    let createdId: string | null = null;
     await executeVaultMutationAsync(async () => {
       // Create folder in current location (no current folder means root)
-      await dbContext.sqliteClient!.folders.create(folderName, currentFolderRef);
+      createdId = await dbContext.sqliteClient!.folders.create(folderName, currentFolderRef);
     });
 
     // Refresh items to show the new folder
     const results = dbContext.sqliteClient!.items.getAll();
     setItems(results);
+    setNewFolderId(createdId);
+    setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
   }, [dbContext, currentFolderRef, executeVaultMutationAsync]);
 
   /**
@@ -1098,6 +1102,7 @@ const ItemsList: React.FC = () => {
                   isActive={activeKind === 'folder' && activeIndex === index}
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}
+                  isHighlighted={folder.id === newFolderId}
                 />
               ))}
               {invitationPills}
@@ -1133,6 +1138,7 @@ const ItemsList: React.FC = () => {
                   isActive={activeKind === 'folder' && activeIndex === index}
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}
+                  isHighlighted={folder.id === newFolderId}
                   onDropItems={canDragItems ? (dropped): void => itemMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined}
                   isDragging={itemDrag.isDragging}
                 />

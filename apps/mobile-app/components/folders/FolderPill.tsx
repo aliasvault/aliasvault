@@ -32,6 +32,7 @@ interface IFolderPillProps {
   folder: FolderWithCount;
   onPress: () => void;
   menuActions: FolderMenuAction[];
+  isHighlighted?: boolean;
 }
 
 /** Below the system's long-press time, so a long-press that opens the menu never counts as a tap on release. */
@@ -43,7 +44,7 @@ const LONG_PRESS_MS = 300;
  * Displays a folder as a compact pill/tag that can be clicked to navigate into.
  * Designed to be displayed inline with other folder pills. A long-press opens the folder menu.
  */
-export const FolderPill: React.FC<IFolderPillProps> = ({ folder, onPress, menuActions }) => {
+export const FolderPill: React.FC<IFolderPillProps> = ({ folder, onPress, menuActions, isHighlighted = false }) => {
   const { t } = useTranslation();
   const colors = useColors();
 
@@ -51,7 +52,7 @@ export const FolderPill: React.FC<IFolderPillProps> = ({ folder, onPress, menuAc
     container: {
       alignItems: 'center',
       backgroundColor: colors.accentBackground,
-      borderColor: colors.accentBorder,
+      borderColor: isHighlighted ? colors.primary : colors.accentBorder,
       borderRadius: 20,
       borderWidth: 1,
       flexDirection: 'row',

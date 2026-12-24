@@ -96,6 +96,7 @@ export function ItemsScreen(): React.ReactNode {
   const [hasLoadedItems, setHasLoadedItems] = useState(cached !== undefined);
   const { executeVaultMutation } = useVaultMutate();
   const [showFolderModal, setShowFolderModal] = useState(false);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
   const folderActions = useFolderActions({ folders, items: itemsList, shared });
@@ -509,10 +510,13 @@ export function ItemsScreen(): React.ReactNode {
    * Create a new folder.
    */
   const handleCreateFolder = useCallback(async (folderName: string) => {
+    let createdId: string | null = null;
     await executeVaultMutation(async () => {
-      await dbContext.sqliteClient!.folders.create(folderName, null);
+      createdId = await dbContext.sqliteClient!.folders.create(folderName, null);
     });
     await loadItems();
+    setNewFolderId(createdId);
+    setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
   }, [dbContext.sqliteClient, executeVaultMutation, loadItems]);
 
   /**
@@ -747,6 +751,7 @@ export function ItemsScreen(): React.ReactNode {
                 folder={folder}
                 onPress={() => handleFolderClick({ Id: folder.id, ManifestId: folder.manifestId }, folder.name)}
                 menuActions={folderActions.menuActions({ Id: folder.id, ManifestId: folder.manifestId })}
+                isHighlighted={folder.id === newFolderId}
               />
             ))}
             {/* Invitations to shared folders wait in the folder list until they are answered. */}

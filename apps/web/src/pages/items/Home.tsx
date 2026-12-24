@@ -119,6 +119,7 @@ const ItemsHome: React.FC = () => {
   const [allFolders, setAllFolders] = useState<Folder[]>([]);
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
   const [showFolderModal, setShowFolderModal] = useState(false);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   const shared = useSharedFolders();
   const { syncVault } = useVaultSync();
@@ -449,10 +450,13 @@ const ItemsHome: React.FC = () => {
       return;
     }
     try {
+      let createdId: string | null = null;
       await executeVaultMutationAsync(async () => {
-        await client.folders.create(name, folderRef);
+        createdId = await client.folders.create(name, folderRef);
       });
       setAllFolders(client.folders.getAll());
+      setNewFolderId(createdId);
+      setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
     } catch (error) {
       console.error('Failed to create folder:', error);
       // Failed push (e.g. server not reachable).
@@ -589,7 +593,7 @@ const ItemsHome: React.FC = () => {
               {currentLevelFolders.map(folder => (
                 <FolderPill key={scopedKey(folder.manifestId, folder.id)} folder={folder} onClick={() => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
-                }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
+                }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} isHighlighted={folder.id === newFolderId} />
               ))}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
               {!isInFolder && shared.invitations.map(invitation => (
