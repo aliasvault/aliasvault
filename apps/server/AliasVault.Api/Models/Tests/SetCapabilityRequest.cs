@@ -5,12 +5,13 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasVault.Api.Controllers.Tests;
+namespace AliasVault.Api.Models.Tests;
 
 #if DEBUG
 
 /// <summary>
-/// Request to set a capability for one account from the E2E TestController.
+/// Request to set a capability for one account.
+/// Only used by the local E2E test endpoints in TestController, compiled in DEBUG builds only.
 /// </summary>
 public class SetCapabilityRequest
 {

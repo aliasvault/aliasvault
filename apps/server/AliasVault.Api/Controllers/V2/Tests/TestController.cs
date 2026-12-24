@@ -9,7 +9,7 @@
  * Note: this file is used for E2E testing purposes only. It contains test endpoints that are used by
  * E2E tests (browser extension Playwright tests, mobile app UI tests) to manipulate server state.
  *
- * These endpoints are only available in DEBUG builds.
+ * These endpoints are only available in DEBUG builds, to direct requests from a private network.
  */
 
 namespace AliasVault.Api.Controllers.V2.Tests;
@@ -18,8 +18,9 @@ using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Factories;
 using AliasVault.Api.Controllers.Abstracts;
-using AliasVault.Api.Controllers.Tests;
+using AliasVault.Api.Filters;
 using AliasVault.Api.Helpers;
+using AliasVault.Api.Models.Tests;
 using AliasVault.Api.Services;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Server.Services;
@@ -44,6 +45,7 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="capabilityService">CapabilityService instance.</param>
 /// <param name="cache">IMemoryCache instance.</param>
 [ApiVersion("2")]
+[DirectPrivateNetworkOnly]
 public class TestController(
     UserManager<AliasVaultUser> userManager,
     IWebHostEnvironment environment,

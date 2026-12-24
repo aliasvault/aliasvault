@@ -5,13 +5,13 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasVault.Api.Controllers.V2.Tests;
+namespace AliasVault.Api;
 
 #if DEBUG
 
 /// <summary>
-/// Config used in DEBUG builds running in Development, where an E2E test can override values for its own requests via
-/// request headers.
+/// Config that lets a local E2E test override values for its own requests via request headers.
+/// Compiled in DEBUG builds only and used only when running in Development.
 /// </summary>
 /// <param name="httpContextAccessor">IHttpContextAccessor instance.</param>
 public class TestConfig(IHttpContextAccessor httpContextAccessor) : Config
