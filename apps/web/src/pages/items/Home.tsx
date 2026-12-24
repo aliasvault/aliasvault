@@ -350,7 +350,7 @@ const ItemsHome: React.FC = () => {
   /**
    * Breadcrumbs for the folder hierarchy (the last folder is the current page).
    */
-  const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
+  const getBreadcrumbItems = (): BreadcrumbItem[] => {
     if (!folderRef) {
       return [];
     }
@@ -365,10 +365,15 @@ const ItemsHome: React.FC = () => {
       current = parentId ? manifestFolders.find(f => f.Id === parentId) : undefined;
     }
     chain.forEach((folder, index) => {
-      path.push({ displayName: names[index] ?? folder.Name, url: index === chain.length - 1 ? undefined : buildItemsUrl(folder, filterType) });
+      const isCurrent = index === chain.length - 1;
+      path.push({
+        displayName: names[index] ?? folder.Name,
+        url: isCurrent ? undefined : buildItemsUrl(folder, filterType),
+        onDropItems: canDragItems && !isCurrent ? (dropped): void => dropMove.moveTo(dropped, folder) : undefined,
+      });
     });
     return path;
-  }, [folderRef, allFolders, filterType]);
+  };
 
   /**
    * The title for the active filter and folder.
@@ -597,8 +602,10 @@ const ItemsHome: React.FC = () => {
   return (
     <>
       <PageHeader
-        breadcrumbItems={breadcrumbItems}
+        breadcrumbItems={getBreadcrumbItems()}
         homeUrl={buildItemsUrl(null, filterType)}
+        onDropItemsHome={canDragItems && isInFolder ? (dropped): void => dropMove.moveTo(dropped, null) : undefined}
+        isDraggingItems={itemDrag.isDragging}
         title={getFilterTitle()}
         description={t('items.home.pageDescription')}
         titleActions={(

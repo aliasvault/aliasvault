@@ -667,4 +667,56 @@ test.describe('20. Items', () => {
       await expect(bar).toHaveCount(0);
     });
   });
+
+  test('20.14 should move an item to a parent folder and the root by dragging it onto the breadcrumbs', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Travels up');
+
+    const card = page.locator('.credential-card', { hasText: 'Travels up' });
+    const breadcrumb = page.locator('nav').filter({ has: page.locator('a[href^="/items?"]') });
+
+    /**
+     * The pill of a folder in the list.
+     */
+    const pill = (name: string): ReturnType<typeof page.locator> => page.locator('[data-folder-pill]', { hasText: name });
+
+    /**
+     * Create a folder in the folder that is open.
+     */
+    const createFolder = async (name: string): Promise<void> => {
+      await page.locator('#new-folder-button').click();
+      await page.locator('#folder-name').fill(name);
+      await page.locator('#folder-name').press('Enter');
+      await expect(pill(name)).toBeVisible();
+    };
+
+    await test.step('drag the item down into a subfolder', async () => {
+      await app.openVault();
+      await createFolder('Parent');
+      await card.getByText('Travels up', { exact: true }).dragTo(pill('Parent'));
+      await expect(card).toHaveCount(0);
+      await pill('Parent').click();
+      await expect(card).toBeVisible();
+      await createFolder('Child');
+      await card.getByText('Travels up', { exact: true }).dragTo(pill('Child'));
+      await expect(card).toHaveCount(0);
+      await pill('Child').click();
+      await expect(card).toBeVisible();
+    });
+
+    await test.step('drag it onto the parent folder in the breadcrumbs', async () => {
+      await card.getByText('Travels up', { exact: true }).dragTo(breadcrumb.getByRole('link', { name: 'Parent' }));
+      await expect(card).toHaveCount(0);
+      await breadcrumb.getByRole('link', { name: 'Parent' }).click();
+      await expect(card).toBeVisible();
+    });
+
+    await test.step('drag it onto the home breadcrumb, which moves it out of every folder', async () => {
+      await card.getByText('Travels up', { exact: true }).dragTo(breadcrumb.getByRole('link').first());
+      await expect(card).toHaveCount(0);
+      await breadcrumb.getByRole('link').first().click();
+      await expect(pill('Parent')).toBeVisible();
+      await expect(card).toBeVisible();
+    });
+  });
 });

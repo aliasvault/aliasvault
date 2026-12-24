@@ -38,6 +38,7 @@ import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
+import { useItemDrag } from '@/entrypoints/popup/hooks/useItemDrag';
 import { useItemMove } from '@/entrypoints/popup/hooks/useItemMove';
 import { useListKeyboardNav } from '@/entrypoints/popup/hooks/useListKeyboardNav';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
@@ -965,6 +966,7 @@ const ItemsList: React.FC = () => {
 
   // Dragging items onto a folder moves them; desktop only, see ITEM_DRAG_POINTER.
   const canDragItems = useMemo(() => window.matchMedia(ITEM_DRAG_POINTER).matches, []);
+  const itemDrag = useItemDrag();
 
   /**
    * The items a drag of an item moves: the whole selection when the item is part of it, else the item alone.
@@ -1047,7 +1049,7 @@ const ItemsList: React.FC = () => {
   return (
     <div>
       {/* Breadcrumb navigation - only show when inside a folder */}
-      <FolderBreadcrumb folder={currentFolderRef} />
+      <FolderBreadcrumb folder={currentFolderRef} onDropItems={canDragItems ? itemMove.moveTo : undefined} isDraggingItems={itemDrag.isDragging} />
 
       <div className="flex justify-between items-center gap-2 mb-4">
         <div className="min-w-0 flex-1 flex items-center gap-2">
@@ -1268,6 +1270,7 @@ const ItemsList: React.FC = () => {
                   optionId={folderIdFor(index)}
                   isShared={folder.isShared}
                   onDropItems={canDragItems ? (dropped): void => itemMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined}
+                  isDragging={itemDrag.isDragging}
                 />
               ))}
               {invitationPills}
@@ -1322,7 +1325,7 @@ const ItemsList: React.FC = () => {
                       selectionMode={isSelecting}
                       isSelected={isSelecting && selection.isSelected(item)}
                       onSelect={toggleSelected}
-                      getDragItems={canDragItems ? (): SelectedItem[] => getDragItems(item) : undefined}
+                      onDragStart={canDragItems ? (e): void => itemDrag.start(e, getDragItems(item), item.Name || t('items.untitled')) : undefined}
                     />
                   </React.Fragment>
                 );
