@@ -36,7 +36,7 @@ public class MobileLoginSubmitRequest
 
     /// <summary>
     /// Gets or sets the approving user's Ed25519 signature over the approval (see <c>Signing.MobileLoginApprovalMessage</c>).
-    /// Optional while app versions that do not sign are supported.
+    /// An approval without a signature is refused.
     /// </summary>
     public string? Signature { get; set; }
 }

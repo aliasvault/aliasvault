@@ -45,6 +45,11 @@ public static class AppInfo
     public const string MinimumClientVersion = "0.31.0";
 
     /// <summary>
+    /// Gets the minimum supported mobile app version: the first that signs Login with Mobile approvals.
+    /// </summary>
+    public const string MinimumMobileClientVersion = "0.31.2";
+
+    /// <summary>
     /// Gets a dictionary of minimum supported client versions that the WebApi supports.
     /// If client version is lower than the minimum supported version, the client will show a message
     /// to the user to update itself to the minimum supported version.
@@ -64,8 +69,8 @@ public static class AppInfo
         { "browser", MinimumClientVersion },
 
         // Mobile apps.
-        { "ios", MinimumClientVersion },
-        { "android", MinimumClientVersion },
+        { "ios", MinimumMobileClientVersion },
+        { "android", MinimumMobileClientVersion },
     }.AsReadOnly();
 
     /// <summary>

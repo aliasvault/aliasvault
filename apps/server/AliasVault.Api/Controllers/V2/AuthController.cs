@@ -1228,15 +1228,11 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
-        // A signed approval proves the signing key, which a session token alone does not. Unsigned approvals from older app
-        // versions are still accepted; make the signature required once those versions are no longer supported.
-        if (model.Signature is not null)
+        // The signature proves the approver holds the signing key, which a session token alone does not.
+        var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
+        if (signingKey is null || model.Signature is null || !Signing.Verify(signingKey, Signing.MobileLoginApprovalMessage(model.RequestId, model.Algorithm, model.EncryptedAccountKey), model.Signature))
         {
-            var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
-            if (signingKey is null || !Signing.Verify(signingKey, Signing.MobileLoginApprovalMessage(model.RequestId, model.Algorithm, model.EncryptedAccountKey), model.Signature))
-            {
-                return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
-            }
+            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
         }
 
         // Store the answer in one transaction.
