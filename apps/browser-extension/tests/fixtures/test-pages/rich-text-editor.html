@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Rich Text Editor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    iframe {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ddd;
+    }
+  </style>
+</head>
+<body>
+  <h1>Edit page</h1>
+
+  <!-- Classic WYSIWYG editor (TinyMCE, CKEditor): the body of a same-origin iframe is the editable content that gets saved. -->
+  <iframe id="editor" title="Editor"></iframe>
+
+  <script>
+    const editorDocument = document.getElementById('editor').contentDocument;
+    editorDocument.open();
+    editorDocument.write('<!DOCTYPE html><html><head><title>Editor</title></head><body contenteditable="true"><p>First paragraph</p></body></html>');
+    editorDocument.close();
+  </script>
+</body>
+</html>
