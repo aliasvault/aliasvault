@@ -125,8 +125,7 @@ struct MobileLoginSubmitRequest<'a> {
     request_id: &'a str,
     encrypted_account_key: &'a str,
     algorithm: &'a str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    signature: Option<String>,
+    signature: &'a str,
 }
 
 #[derive(Debug, Serialize)]
@@ -635,12 +634,10 @@ async fn approve_mobile_login(ctx: &mut Ctx) -> Outcome {
     let request_id = target.request_id.as_deref().ok_or_else(|| SyncError::Other("The approval names no request".to_string()))?;
     let encrypted_account_key = target.encrypted_account_key.as_deref().ok_or_else(|| SyncError::Other("The approval carries no Account Key".to_string()))?;
     let algorithm = target.algorithm.as_deref().ok_or_else(|| SyncError::Other("The approval names no algorithm".to_string()))?;
-    let signature = match keys::signing_private_key(ctx).await? {
-        Some(signing_key) => Some(crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?),
-        // LEGACY: an account without a signing key yet sends the approval unsigned. TODO: remove once every account has upgraded.
-        None => None,
-    };
-    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature }).await?;
+    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+
+    let signature = crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?;
+    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature: &signature }).await?;
     ctx.log("[Sharing] Approved a Login with Mobile request.").await;
     Ok(Ok(Done::default()))
 }
