@@ -1,0 +1,5 @@
+- Right-click a folder to edit or delete it
+- Move items to a parent folder by dragging them onto the breadcrumbs
+- Offer to add the URL when filling a login that was hidden by a better match
+- Fix autofill overwriting readonly and disabled fields
+- Fix autofill popup ending up in the content of rich text editors
