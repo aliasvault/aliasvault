@@ -202,8 +202,12 @@ jobs:
 
           echo "✅ docker-compose.yml correctly uses :latest tags for all AliasVault images"
 
-      - name: Create .env file with custom SMTP port
-        run: echo "SMTP_PORT=2525" > .env
+      # Some GitHub-hosted runners already listen on port 443: https://github.com/actions/runner-images/issues/15496
+      # HTTPS_PORT can be reverted to the default 443 once that issue has been fixed.
+      - name: Create .env file with custom SMTP and HTTPS ports
+        run: |
+          echo "SMTP_PORT=2525" > .env
+          echo "HTTPS_PORT=8443" >> .env
 
       - name: Set permissions and run install.sh build
         run: |
@@ -218,9 +222,9 @@ jobs:
           command: |
             sleep 15
             declare -A endpoints=(
-              ["Client"]="https://localhost:443"
-              ["WebApi"]="https://localhost:443/api"
-              ["Admin"]="https://localhost:443/admin/user/login"
+              ["Client"]="https://localhost:8443"
+              ["WebApi"]="https://localhost:8443/api"
+              ["Admin"]="https://localhost:8443/admin/user/login"
             )
             failed=false
             for name in "${!endpoints[@]}"; do
@@ -305,7 +309,7 @@ jobs:
           max_attempts: 5
           command: |
             sleep 15
-            http_code=$(curl -k -s -o /dev/null -w "%{http_code}" https://localhost:443/api)
+            http_code=$(curl -k -s -o /dev/null -w "%{http_code}" https://localhost:8443/api)
             if [ "$http_code" -ne 200 ]; then
               echo "❌ API endpoint failed with HTTP $http_code after db-import"
               docker compose logs api
