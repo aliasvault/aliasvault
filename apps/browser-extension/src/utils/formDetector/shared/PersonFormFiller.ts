@@ -40,7 +40,7 @@ export abstract class PersonFormFiller<TFields extends FormFields, TData> extend
     }
 
     const option = choice.options[gender];
-    if (!option) {
+    if (!option || [choice.control, option].some(element => element.matches(':disabled'))) {
       return;
     }
 
