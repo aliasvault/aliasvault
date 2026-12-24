@@ -83,5 +83,8 @@
     "vite": "^8.0.0",
     "vite-plugin-static-copy": "^3.4.0",
     "wxt": "^0.21.3"
+  },
+  "overrides": {
+    "domutils": "^4.1.2"
   }
 }

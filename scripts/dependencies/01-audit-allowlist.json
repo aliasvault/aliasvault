@@ -1,5 +1,36 @@
 {
-    "npm": [],
+    "npm": [
+        {
+            "id": "GHSA-42h4-gpjh-8xhf",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        },
+        {
+            "id": "GHSA-67qx-9g9r-35qr",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        },
+        {
+            "id": "GHSA-qx47-vpjg-465w",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        },
+        {
+            "id": "GHSA-f3vc-4w2g-4762",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        },
+        {
+            "id": "GHSA-5pwf-qwq7-cwxj",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        },
+        {
+            "id": "GHSA-pvqx-4ghw-x6gp",
+            "package": "domutils",
+            "reason": "Docs build only, via cheerio and renderkid (docusaurus) on our own content; not shipped. domutils 4 breaks cheerio-select, which has no compatible release. Recheck on the next cheerio or docusaurus upgrade."
+        }
+    ],
     "nuget": [],
     "cargo": [
         {

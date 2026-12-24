@@ -43,14 +43,15 @@ function stripWasmDefaultUrlPlugin(): Plugin {
   return {
     name: 'aliasvault:strip-wasm-default-url',
     enforce: 'pre',
-    transform(code, id): string | undefined {
+    transform(code, id): { code: string; map: null } | undefined {
       if (!bindingsFile.test(id.split('?')[0])) {
         return undefined;
       }
       if (!defaultUrl.test(code)) {
         throw new Error(`Default WASM URL not found in ${id}, update stripWasmDefaultUrlPlugin in wxt.config.ts.`);
       }
-      return code.replace(defaultUrl, `(() => { throw new Error('The WASM module must be passed to init explicitly.'); })()`);
+      // The replacement stays on one line and no other code moves, so the existing sourcemap remains valid (map: null).
+      return { code: code.replace(defaultUrl, `(() => { throw new Error('The WASM module must be passed to init explicitly.'); })()`), map: null };
     },
   };
 }
