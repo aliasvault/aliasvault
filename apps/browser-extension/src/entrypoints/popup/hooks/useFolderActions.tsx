@@ -1,0 +1,183 @@
+import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
+import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
+import { SharingService } from '@aliasvault/client/sharing/SharingService';
+import { MAX_SHARED_VAULT_NAME_LENGTH, sharingText } from '@aliasvault/client/sharing/SharingView';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import DeleteFolderModal from '@/entrypoints/popup/components/Folders/DeleteFolderModal';
+import FolderModal from '@/entrypoints/popup/components/Folders/FolderModal';
+import SharedFolderAccessModal from '@/entrypoints/popup/components/Sharing/SharedFolderAccessModal';
+import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
+import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
+import type { SharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
+import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
+import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
+
+import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
+
+import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type { Item } from '@aliasvault/models/vault';
+
+/** A folder as the folder repository returns it. */
+type ActionFolder = Omit<Folder, 'Weight'>;
+
+type UseFolderActionsOptions = {
+  items: Item[];
+  shared: SharedFolders;
+  onRenamed: () => void;
+  onMoved: (from: ActionFolder, to: FolderRef | null) => void;
+};
+
+/**
+ * The actions on a folder, with their dialogs.
+ */
+export type FolderActions = {
+  openPeople: (folder: ActionFolder) => void;
+  edit: (folder: ActionFolder) => void;
+  remove: (folder: ActionFolder) => void;
+  dialogs: React.ReactNode;
+};
+
+/**
+ * Share, rename and delete a folder, with their dialogs.
+ */
+export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolderActionsOptions): FolderActions {
+  const { t } = useTranslation();
+  const dbContext = useDb();
+  const webApi = useWebApi();
+  const { askPassword, passwordModal } = usePasswordConfirmedAction();
+  const { executeVaultMutationAsync } = useVaultMutate();
+  const [editing, setEditing] = useState<ActionFolder | null>(null);
+  const [deleting, setDeleting] = useState<ActionFolder | null>(null);
+  /** The folder whose people dialog is open; kept while the folder turns into a shared one. */
+  const [people, setPeople] = useState<{ folder: ActionFolder; isShared: boolean } | null>(null);
+  const editingIsVirtual = editing !== null && folderPermissions(editing, shared).isVirtual;
+
+  /**
+   * Sync, then reopen the stored vault so the folders show what changed on the server.
+   */
+  const syncAndReload = async (): Promise<void> => {
+    await sendMessage('VAULT_FULL_SYNC', {});
+    await dbContext.loadStoredDatabase();
+  };
+
+  /**
+   * Open the people dialog of a folder.
+   */
+  const openPeople = (folder: ActionFolder): void => setPeople({ folder, isShared: folderPermissions(folder, shared).isVirtual });
+
+  /**
+   * Rename a folder; throws so the rename modal shows the error.
+   */
+  const rename = async (folder: ActionFolder, name: string): Promise<void> => {
+    const { isVirtual, shared: sharedFolder } = folderPermissions(folder, shared);
+    if (!isVirtual) {
+      await executeVaultMutationAsync(async () => {
+        await dbContext.sqliteClient!.folders.update(folder, name);
+      });
+      onRenamed();
+      return;
+    }
+    if (!sharedFolder) {
+      return;
+    }
+
+    // A shared folder's name is encrypted with its key and kept on the server for every member.
+    try {
+      unwrapSharingResult(await sendMessage('GROUP_UPDATE_VAULT', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, details: { name } }));
+    } catch (renameError) {
+      throw new Error(sharingFailureMessage(renameError, t('common.errors.unknownErrorTryAgain')));
+    }
+    await syncAndReload();
+    onRenamed();
+    await shared.reload();
+  };
+
+  /**
+   * Delete a personal folder, keeping or trashing its contents.
+   */
+  const deletePersonal = async (folder: ActionFolder, withContents: boolean): Promise<void> => {
+    await executeVaultMutationAsync(async () => {
+      const { folders } = dbContext.sqliteClient!;
+      await (withContents ? folders.deleteWithContents(folder) : folders.delete(folder));
+    });
+    onMoved(folder, null);
+  };
+
+  /**
+   * Start deleting a folder; a shared one is deleted for everyone, after a confirmation and the master password.
+   */
+  const remove = (folder: ActionFolder): void => {
+    const { isVirtual, shared: sharedFolder } = folderPermissions(folder, shared);
+    if (!isVirtual) {
+      setDeleting(folder);
+      return;
+    }
+    if (!sharedFolder) {
+      return;
+    }
+
+    askPassword({
+      title: sharingText.deleteVault,
+      confirmMessage: sharingText.deleteVaultConfirm(folder.Name),
+      confirmText: t('common.delete'),
+      description: sharingText.deleteVaultPasswordPrompt(folder.Name),
+      failureMessage: sharingText.errors.deleteVaultFailed,
+      /**
+       * Run the deletion with the password proof.
+       * @param answerChallenge - answers the SRP challenge.
+       */
+      perform: answerChallenge => SharingService.deleteSharedManifest(webApi, sharedFolder.group.groupId, sharedFolder.manifest.manifestId, answerChallenge),
+      /**
+       * Sync the deletion in.
+       */
+      onDone: async () => {
+        await syncAndReload();
+        await shared.reload();
+        onMoved(folder, null);
+      },
+    });
+  };
+
+  const dialogs = (
+    <>
+      {/* A shared folder is renamed through its shared manifest, whose name an invitation has to fit. */}
+      <FolderModal
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+        onSave={name => (editing ? rename(editing, name) : Promise.resolve())}
+        initialName={editing?.Name}
+        mode="edit"
+        maxLength={editingIsVirtual ? MAX_SHARED_VAULT_NAME_LENGTH : undefined}
+      />
+      <DeleteFolderModal
+        isOpen={deleting !== null}
+        onClose={() => setDeleting(null)}
+        onDeleteFolderOnly={() => (deleting ? deletePersonal(deleting, false) : Promise.resolve())}
+        onDeleteFolderAndContents={() => (deleting ? deletePersonal(deleting, true) : Promise.resolve())}
+        itemCount={deleting ? getRecursiveItemCount(deleting, items, dbContext.sqliteClient?.folders.getAll() ?? []) : 0}
+      />
+      {people && (
+        <SharedFolderAccessModal
+          folder={people.folder}
+          isShared={people.isShared}
+          shared={shared}
+          onMoved={(ref, isShared) => {
+            setPeople(open => (open ? { folder: { ...open.folder, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null }, isShared } : null));
+            onMoved(people.folder, ref);
+          }}
+          onLeft={() => {
+            setPeople(null);
+            onMoved(people.folder, null);
+          }}
+          onClose={() => setPeople(null)}
+        />
+      )}
+      {passwordModal}
+    </>
+  );
+
+  return { openPeople, edit: setEditing, remove, dialogs };
+}
