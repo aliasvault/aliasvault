@@ -1,4 +1,4 @@
-import { useNavigation, type Href } from 'expo-router';
+import { useNavigation, useRoute, type Href } from 'expo-router';
 import { createContext, useCallback, useContext } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
@@ -60,6 +60,25 @@ export function useSetScreenOptions(): (options: ScreenOptions) => void {
       navigation.setOptions(options as Parameters<typeof navigation.setOptions>[0]);
     }
   }, [navigation, isStackRoute]);
+}
+
+type NavigationAction = { type: string; payload?: object };
+
+/**
+ * Dispatches an action on the enclosing tab's stack, from either pane.
+ *
+ * The primary pane sits outside that stack, and an action without a target only travels up to parent navigators, never
+ * down into the stack. A plain `navigation.dispatch` from there is dropped without an error: on iPad and iPhone Duo, Move,
+ * New Folder and every other task sheet opened from the left pane showed nothing (#2758). So the stack is named as the target.
+ */
+export function useStackDispatch(): (action: NavigationAction) => void {
+  const navigation = useNavigation();
+  const routeKey = useRoute().key;
+  const isStackRoute = useIsStackRoute();
+  return useCallback((action: NavigationAction): void => {
+    const target = isStackRoute ? undefined : navigation.getState()?.routes.find(route => route.key === routeKey)?.state?.key;
+    navigation.dispatch(target ? { ...action, target } : action);
+  }, [navigation, routeKey, isStackRoute]);
 }
 
 /** Whether this platform has the two-pane layout; Android does not yet. */
