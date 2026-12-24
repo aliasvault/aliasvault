@@ -1,0 +1,4 @@
+- Long-press a folder to edit or delete it
+- Highlight newly created folders
+- Improve Login with Mobile
+- Fix error E-509 when upgrading vaults last synced by an older app version

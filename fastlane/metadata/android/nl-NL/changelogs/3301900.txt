@@ -1,0 +1,4 @@
+- Houd een map ingedrukt om deze te bewerken of verwijderen
+- Nieuw aangemaakte mappen worden nu gemarkeerd
+- "Login with Mobile" verbeterd
+- Foutmelding E-509 verholpen bij het upgraden van vaults die het laatst met een oudere appversie zijn gesynchroniseerd

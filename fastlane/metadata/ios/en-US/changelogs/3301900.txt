@@ -1,0 +1,4 @@
+- Long-press a folder to edit or delete it
+- Highlight newly created folders
+- Improve Login with Mobile
+- Fix long press "move" dialog not opening in two-column layout on iPhone Duo and iPad
