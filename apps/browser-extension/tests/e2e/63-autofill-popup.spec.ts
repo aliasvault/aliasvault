@@ -11,6 +11,8 @@
  * 3. Popup on field focus turned off: focus only shows the icon, which opens the popup
  * 4. An item hidden from autofill: not suggested, found by search, still hidden after a sync
  * 5. A login created from the popup without a username or password: saving asks first
+ * 6. A rich text editor whose iframe body is the saved content: the extension UI stays out of it
+ * 7. A page that lays out its html element as a grid: the extension UI does not move the page
  */
 import type { Page } from '@playwright/test';
 
@@ -226,6 +228,46 @@ test.describe.serial('63. Autofill Popup', () => {
     await expect(passwordInput).toHaveValue(CREDENTIAL_PASSWORD);
 
     await testPage.screenshot({ path: 'tests/screenshots/63.7-two-step-focused-field.png' });
+    await testPage.close();
+  });
+
+  test('63.8 should keep the extension UI out of the content of a rich text editor', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL, 'rich-text-editor.html');
+    const editorFrame = testPage.frameLocator('iframe#editor');
+    const editorBody = editorFrame.locator('body[contenteditable]');
+
+    // The content script also runs in the editor frame, where everything inside the body is saved as content.
+    await editorFrame.locator('aliasvault-ui').waitFor({ state: 'attached' });
+    await editorBody.press('End');
+    await editorBody.pressSequentially(' edited');
+    expect(await editorBody.innerHTML()).toBe('<p>First paragraph edited</p>');
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.8-rich-text-editor.png' });
+    await testPage.close();
+  });
+
+  test('63.9 should not move a page that lays out its html element as a grid', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL);
+    await testPage.addStyleTag({ content: 'html { display: grid; height: 100%; place-items: center; } body { min-height: 0; }' });
+    const usernameInput = testPage.locator('input#username');
+
+    const positionWithUi = await usernameInput.boundingBox();
+    await testPage.evaluate(() => {
+      const ui = document.querySelector('aliasvault-ui')!;
+      ui.remove();
+      (window as unknown as { removedUi: Element }).removedUi = ui;
+    });
+    expect(positionWithUi).toEqual(await usernameInput.boundingBox());
+
+    // Put the UI back: the popup must open right below the field.
+    await testPage.evaluate(() => document.body.after((window as unknown as { removedUi: Element }).removedUi));
+    await usernameInput.click();
+    await waitForAutofillPopupCredentials(testPage);
+    const popupBox = await testPage.locator('aliasvault-ui #aliasvault-credential-popup').boundingBox();
+    expect(Math.abs(popupBox!.x - positionWithUi!.x)).toBeLessThan(2);
+    expect(Math.abs(popupBox!.y - (positionWithUi!.y + positionWithUi!.height))).toBeLessThan(10);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.9-html-grid.png' });
     await testPage.close();
   });
 });
