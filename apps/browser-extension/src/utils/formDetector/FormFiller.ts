@@ -219,10 +219,10 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
 
   /**
    * Set a select to the option that stands for one of `optionTexts`, or an input to `value`, and let the page know.
-   * A select without such an option is left as it is.
+   * A select without such an option is left as it is, like a field that is kept as-is.
    */
   protected fillSelectOrInput(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): void {
-    if (this.isAlreadySet(element, value, optionTexts)) {
+    if (this.isKeptAsIs(element, value, optionTexts)) {
       return;
     }
     if ('options' in element && element.options) {
@@ -235,6 +235,22 @@ export abstract class FormFiller<TFields extends FormFields, TData> {
       this.setElementValue(element, value);
     }
     this.triggerInputEvents(element);
+  }
+
+  /**
+   * Whether a fill leaves the field alone: it already holds the value, or it shows a value the page does not let the user edit.
+   */
+  protected isKeptAsIs(element: HTMLInputElement | HTMLSelectElement, value: string, optionTexts: string[] = [value]): boolean {
+    return this.isLockedWithValue(element) || this.isAlreadySet(element, value, optionTexts);
+  }
+
+  /**
+   * Whether the field is disabled or readonly and holds a value, such as the email entered in a previous step. An empty one is
+   * still filled: some pages keep a field readonly until it gets focus, to stop the browser's own autofill.
+   */
+  private isLockedWithValue(element: HTMLInputElement | HTMLSelectElement): boolean {
+    const holder = valueHolder(element);
+    return holder.value !== '' && (holder.matches(':disabled') || (holder as HTMLInputElement).readOnly === true);
   }
 
   /**

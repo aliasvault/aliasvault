@@ -163,7 +163,7 @@ export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credentia
    */
   private async fillTextFieldWithTyping(field: HTMLInputElement, text: string): Promise<void> {
     const actualInput = this.findActualInputElement(field, 'input, textarea');
-    if (this.isAlreadySet(actualInput, text)) {
+    if (this.isKeptAsIs(actualInput, text)) {
       return;
     }
     await this.typeTextIntoField(actualInput, text);
@@ -200,7 +200,7 @@ export class LoginFormFiller extends PersonFormFiller<LoginFormFields, Credentia
    */
   private async fillPasswordField(field: HTMLInputElement, password: string): Promise<void> {
     const actualInput = this.findActualInputElement(field, 'input[type="password"], input');
-    if (this.isAlreadySet(actualInput, password)) {
+    if (this.isKeptAsIs(actualInput, password)) {
       return;
     }
     await this.typeTextIntoField(actualInput, password);
