@@ -17,6 +17,7 @@ use super::push::{resolve_personal_manifest_id, WriteKind};
 use super::state::{self, Ctx};
 use super::types::{Db, GetResponse};
 use crate::common::encoding::base64_decode;
+use crate::common::error::VaultResult;
 use crate::crypto;
 use crate::sqlite_host::SqlStatement;
 use crate::vault_codec::row::inline_bytes;
@@ -40,10 +41,18 @@ pub(crate) async fn open_legacy_snapshot(ctx: &Ctx, snapshot: &GetResponse) -> S
     ctx.log("[Pull] Legacy sqlite-blob pass-through (user not yet migrated), returning the blob as-is.").await;
     // A sqlite-blob vault arrives as base64 text in `legacyVaultBlob`; local storage holds its bytes.
     let encrypted_vault = match &snapshot.legacy_vault_blob {
-        Some(blob) => base64_decode(blob.trim()).map_err(|e| SyncError::Other(format!("the legacy vault blob is not base64: {}", e)))?,
+        Some(blob) => decode_legacy_base64(blob).map_err(|e| SyncError::Other(format!("the legacy vault blob is not base64: {}", e)))?,
         None => Vec::new(),
     };
     Ok(PulledVault { encrypted_vault, personal_revision: revision, manifest_revisions, bucket_revisions: HashMap::new(), needs_first_write: false })
+}
+
+/// Decode legacy base64 text, ignoring the line breaks Android 0.26.0 to 0.30.5 wrote into it (`Base64.DEFAULT`).
+fn decode_legacy_base64(text: &str) -> VaultResult<Vec<u8>> {
+    if !text.bytes().any(|b| b.is_ascii_whitespace()) {
+        return base64_decode(text);
+    }
+    base64_decode(&text.split_ascii_whitespace().collect::<String>())
 }
 
 /*
@@ -194,7 +203,7 @@ async fn decode_base64_text_in_blob_columns(ctx: &Ctx) -> SyncResult<()> {
         let statements: Vec<SqlStatement> = rows
             .iter()
             .filter_map(|row| {
-                let bytes = base64_decode(row.get("Text")?.as_str()?).ok()?;
+                let bytes = decode_legacy_base64(row.get("Text")?.as_str()?).ok()?;
                 Some(SqlStatement { sql: format!("UPDATE \"{table}\" SET \"{name}\" = ? WHERE rowid = ?"), params: vec![inline_bytes(&bytes), row.get("RowId")?.clone()] })
             })
             .collect();

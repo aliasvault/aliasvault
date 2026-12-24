@@ -52,11 +52,54 @@ fn manifest_migration_generates_the_key_hierarchy_and_pushes() {
     server.borrow().assert_converged(&host);
 }
 
+/// Base64 the way Android's `Base64.DEFAULT` writes it: lines of 76 characters, each ending in a newline.
+fn android_default_base64(bytes: &[u8]) -> String {
+    let text = crate::common::encoding::base64_encode(bytes);
+    text.as_bytes().chunks(76).map(|line| format!("{}\n", std::str::from_utf8(line).unwrap())).collect()
+}
+
+#[test]
+fn a_legacy_vault_that_android_0_30_5_uploaded_with_line_breaks_opens_and_upgrades() {
+    let unlock_key = crypto::aes_gcm::generate_key();
+    let server = FakeServer::new();
+    let mut server_db = open_schema_db();
+    insert_item(&server_db, ITEM_B, "Server item");
+    server.borrow_mut().publish_legacy(&mut server_db, &unlock_key, 3);
+    server.borrow_mut().publish_contentless_personal(3);
+    {
+        let mut fake = server.borrow_mut();
+        let legacy = fake.legacy.as_mut().unwrap();
+        legacy.blob = android_default_base64(&crate::common::encoding::base64_decode(&legacy.blob).unwrap());
+        assert!(legacy.blob.trim().contains('\n'), "the served blob has line breaks inside it");
+    }
+    let mut host = TestHost::new(&unlock_key);
+    host.serve(&server);
+
+    let synced = host.sync();
+    let upgraded = host.run("migrateManifest");
+
+    assert_eq!(synced["success"], true, "{} {:?}", synced, host.logs);
+    assert_eq!(upgraded["success"], true, "{} {:?}", upgraded, host.logs);
+    assert_eq!(upgraded["pushed"], true);
+    assert_eq!(host.item_names(), vec!["Server item"]);
+}
+
 #[test]
 fn account_upgrade_decodes_base64_text_that_0_30_merges_left_in_blob_columns() {
+    assert_account_upgrade_decodes_blob_column_text(crate::common::encoding::base64_encode);
+}
+
+#[test]
+fn account_upgrade_decodes_the_line_wrapped_base64_text_that_android_0_30_5_merges_left_in_blob_columns() {
+    assert_account_upgrade_decodes_blob_column_text(android_default_base64);
+}
+
+/// Upgrade a vault whose BLOB columns hold the bytes as `encode`d text, as a 0.30.x merge left them, and check the bytes come back.
+fn assert_account_upgrade_decodes_blob_column_text(encode: fn(&[u8]) -> String) {
     let unlock_key = crypto::aes_gcm::generate_key();
-    let bytes = vec![0x00u8, 0xFF, 0xC3, 0x28, 0x10];
-    let text = crate::common::encoding::base64_encode(&bytes);
+    // Not UTF-8, and long enough for more than one 76-character line.
+    let bytes = [0x00u8, 0xFF, 0xC3, 0x28, 0x10].repeat(20);
+    let text = encode(&bytes);
     let server = FakeServer::new();
     server.borrow_mut().publish_contentless_personal(3);
     let mut host = legacy_device(&unlock_key, &server, |db| {

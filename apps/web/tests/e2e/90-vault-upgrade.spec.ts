@@ -25,11 +25,10 @@ async function loginToUpgradeScreen(app: WebApp, username: string, password: str
 }
 
 /**
- * Put a legacy vault on the account, log in and run the upgrade steps it needs, ending on the items page.
+ * Put a legacy vault (the fixture of `version` unless given) on the account, log in and run the upgrade steps it needs, ending on the items page.
  */
-async function upgradeLegacyVault(app: WebApp, apiUrl: string, testUser: TestUser, version = '0.1.0'): Promise<LegacyVaultFixture> {
+async function upgradeLegacyVault(app: WebApp, apiUrl: string, testUser: TestUser, version = '0.1.0', fixture = readLegacyVaultFixture(version)): Promise<LegacyVaultFixture> {
   const { page } = app;
-  const fixture = readLegacyVaultFixture(version);
   await restoreLegacyVault(apiUrl, testUser.username, fixture);
   const startUpgrade = page.getByRole('button', { name: 'Start upgrade process' });
 
@@ -427,6 +426,19 @@ test.describe('90. Vault upgrades', () => {
       for (const name of fixture.expectedItemNames) {
         await expect(app.page.getByText(name, { exact: true })).toBeVisible();
       }
+    });
+  });
+
+  // LEGACY: delete together with the sqlite-blob account upgrade in core/rust/src/vault_sync/legacy.rs.
+  test('90.8 should keep everything a 0.30.7 vault holds when Android 0.30.5 or older uploaded it with line breaks', async ({ app, apiUrl, testUser }) => {
+    test.slow();
+    const fixture = readLegacyVaultFixture('0.30.7');
+    // Android 0.26.0 to 0.30.5 uploaded the vault as base64 in lines of 76 characters (Base64.DEFAULT).
+    const vaultBlob = `${(String(fixture.vault.vaultBlob).match(/.{1,76}/g) ?? []).join('\n')}\n`;
+    await upgradeLegacyVault(app, apiUrl, testUser, '0.30.7', { ...fixture, vault: { ...fixture.vault, vaultBlob } });
+
+    await test.step('the upgraded vault shows what the 0.30.7 clients stored', async () => {
+      await expectLegacyVaultContent(app, fixture);
     });
   });
 });
