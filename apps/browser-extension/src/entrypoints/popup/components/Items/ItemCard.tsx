@@ -214,6 +214,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
           <MenuItem icon="document-duplicate" onClick={() => onDuplicate?.({ Id: item.Id, ManifestId: item.ManifestId })}>{t('common.duplicate')}</MenuItem>
           {onMove && <MenuItem id="item-menu-move" icon="folder" onClick={() => onMove(item)}>{t('items.selection.move')}</MenuItem>}
           <MenuItem id="item-menu-merge" icon="merge" onClick={() => openRoute(itemMergeRoute(item))}>{t('items.merge.action')}</MenuItem>
+          {onSelect && !selectionMode && <MenuItem id="item-menu-select" icon="check-circle" onClick={() => onSelect(item, false)}>{t('common.select')}</MenuItem>}
           <MenuItem danger icon="trash" onClick={() => onDelete?.({ Id: item.Id, ManifestId: item.ManifestId })}>{t('common.delete')}</MenuItem>
         </ContextMenu>
       )}

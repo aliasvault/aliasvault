@@ -646,4 +646,25 @@ test.describe('20. Items', () => {
       await expect(page.locator('#notes')).toBeVisible();
     });
   });
+
+  test('20.13 should start a selection from the item menu', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Select me');
+
+    const card = page.locator('.credential-card', { hasText: 'Select me' });
+    const bar = page.locator('#selection-action-bar');
+
+    await test.step('"Select" in the item menu starts a selection', async () => {
+      await app.openVault();
+      await card.click({ button: 'right' });
+      await page.locator('#item-menu-select').click();
+      await expect(bar).toContainText('1 selected');
+      await card.click({ button: 'right' });
+      await expect(page.locator('#item-menu-delete')).toBeVisible();
+      await expect(page.locator('#item-menu-select')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await card.click();
+      await expect(bar).toHaveCount(0);
+    });
+  });
 });

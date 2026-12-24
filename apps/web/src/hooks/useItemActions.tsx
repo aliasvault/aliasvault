@@ -18,6 +18,8 @@ export type ItemActionCallbacks = {
   onMoved: (moved: ItemRef) => void;
   onMerged: (target: ItemRef) => void;
   onDeleted?: () => void;
+  /** Start selecting items in the list with this one; without it the menu has no "Select". */
+  onSelect?: () => void;
 };
 
 /**
@@ -78,6 +80,7 @@ export function useItemActions(item: SelectedItem, itemName: string | null, call
       <MenuItem icon="document-duplicate" onClick={() => void duplicateItem()}>{t('common.duplicate')}</MenuItem>
       <MenuItem id="item-menu-move" icon="folder" onClick={() => move.pickFolder([item], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null)}>{t('items.selection.move')}</MenuItem>
       <MenuItem id="item-menu-merge" icon="merge" onClick={() => setShowMerge(true)}>{t('items.merge.action')}</MenuItem>
+      {callbacks.onSelect && <MenuItem id="item-menu-select" icon="check-circle" onClick={callbacks.onSelect}>{t('common.select')}</MenuItem>}
       <MenuSeparator />
       <MenuItem id="item-menu-delete" danger icon="trash" onClick={() => setShowDeleteModal(true)}>{t('common.delete')}</MenuItem>
     </>

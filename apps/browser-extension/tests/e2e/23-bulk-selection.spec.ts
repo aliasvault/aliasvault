@@ -121,5 +121,13 @@ test.describe('23. Bulk Selection', () => {
       await expect(client.itemCard('Menu move')).toBeVisible();
       await expect(client.itemCard('Drag move')).toBeVisible();
     });
+
+    await test.step('"Select" in the item menu starts a selection', async () => {
+      await client.itemCard('Menu move').click({ button: 'right' });
+      await popup.locator('#item-menu-select').click();
+      await expect(popup.locator('#selection-action-bar')).toContainText('1 selected');
+      await client.itemCard('Menu move').click();
+      await expect(popup.locator('#selection-action-bar')).toHaveCount(0);
+    });
   });
 });
