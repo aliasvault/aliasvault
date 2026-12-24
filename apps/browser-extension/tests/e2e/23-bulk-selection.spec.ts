@@ -129,5 +129,19 @@ test.describe('23. Bulk Selection', () => {
       await client.itemCard('Menu move').click();
       await expect(popup.locator('#selection-action-bar')).toHaveCount(0);
     });
+
+    await test.step('drag an item onto the root breadcrumb, which moves it out of the folder', async () => {
+      const root = popup.locator('main button', { hasText: /^Items$/ }).first();
+      await client.itemCard('Drag move').hover();
+      await popup.mouse.down();
+      await client.itemCard('Menu move').hover();
+      await expect(root).toHaveClass(/outline-dashed/);
+      await root.hover();
+      await expect(root).toHaveClass(/ring-inset/);
+      await popup.mouse.up();
+      await expect(client.itemCard('Drag move')).toHaveCount(0, { timeout: Timeouts.MEDIUM });
+      await root.click();
+      await expect(client.itemCard('Drag move')).toBeVisible();
+    });
   });
 });

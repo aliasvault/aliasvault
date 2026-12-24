@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import Breadcrumb, { type BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import H1 from '@/components/shared/H1';
 
+import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
+
 type PageHeaderProps = {
   breadcrumbItems?: BreadcrumbItem[];
   homeUrl?: string;
@@ -12,19 +14,21 @@ type PageHeaderProps = {
   titleActions?: React.ReactNode;
   titleSuffix?: React.ReactNode;
   customActions?: React.ReactNode;
+  onDropItemsHome?: (items: SelectedItem[]) => void;
+  isDraggingItems?: boolean;
 };
 
 /**
  * Page header with breadcrumbs, title, description and actions.
  */
-const PageHeader: React.FC<PageHeaderProps> = ({ breadcrumbItems = [], homeUrl = '/', title, description = '', titleActions, titleSuffix, customActions }) => {
+const PageHeader: React.FC<PageHeaderProps> = ({ breadcrumbItems = [], homeUrl = '/', title, description = '', titleActions, titleSuffix, customActions, onDropItemsHome, isDraggingItems }) => {
   const { t } = useTranslation();
-  const items: BreadcrumbItem[] = [{ displayName: t('common.home'), url: homeUrl, showHomeIcon: true }, ...breadcrumbItems];
+  const items: BreadcrumbItem[] = [{ displayName: t('common.home'), url: homeUrl, showHomeIcon: true, onDropItems: onDropItemsHome }, ...breadcrumbItems];
 
   return (
     <div className="grid grid-cols-1 px-4 pt-6 xl:grid-cols-3 xl:gap-4 dark:bg-gray-900">
       <div className="mb-4 col-span-full xl:mb-2">
-        <Breadcrumb items={items} />
+        <Breadcrumb items={items} isDraggingItems={isDraggingItems} />
         <div className="flex flex-row items-center justify-between gap-4">
           {titleActions ?? (titleSuffix ? (
             <div className="flex flex-wrap items-center gap-3">

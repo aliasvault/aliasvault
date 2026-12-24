@@ -5,9 +5,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
+import { useItemDropTarget } from '@/entrypoints/popup/hooks/useItemDropTarget';
 import { useNavigationHistory } from '@/entrypoints/popup/hooks/useNavigationHistory';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 
 type Breadcrumb = {
   name: string;
@@ -30,6 +32,43 @@ type FolderBreadcrumbProps = {
    * Defaults to 'items.title' translation key.
    */
   rootLabel?: string;
+  /**
+   * Take items dragged from the list onto a breadcrumb: the folder, or null for the root.
+   */
+  onDropItems?: (items: SelectedItem[], target: FolderRef | null) => void;
+  isDraggingItems?: boolean;
+};
+
+type CrumbButtonProps = {
+  onClick: () => void;
+  className: string;
+  title?: string;
+  onDropItems?: (items: SelectedItem[]) => void;
+  isDraggingItems: boolean;
+  children: React.ReactNode;
+};
+
+/**
+ * One breadcrumb, which takes dragged items when it has a drop handler.
+ */
+const CrumbButton: React.FC<CrumbButtonProps> = ({ onClick, className, title, onDropItems, isDraggingItems, children }) => {
+  const { isDropTarget, dropProps } = useItemDropTarget(onDropItems, isDraggingItems);
+
+  // Marked like the folder pills while dragging, inside the button because the trail clips what sticks out.
+  const dropClass = isDropTarget
+    ? 'bg-primary-50 dark:bg-primary-900/30 ring-2 ring-inset ring-primary-500'
+    : isDraggingItems && onDropItems ? 'outline-dashed outline-1 -outline-offset-1 outline-primary-500' : 'focus-visible:outline-none';
+
+  return (
+    <button
+      onClick={onClick}
+      title={title}
+      {...dropProps}
+      className={`rounded-md px-1.5 py-0.5 hover:text-gray-900 hover:bg-gray-200 focus-visible:text-gray-900 focus-visible:bg-gray-200 dark:hover:text-white dark:hover:bg-gray-700 dark:focus-visible:text-white dark:focus-visible:bg-gray-700 transition-colors ${dropClass} ${className}`}
+    >
+      {children}
+    </button>
+  );
 };
 
 /**
@@ -41,6 +80,8 @@ const FolderBreadcrumb: React.FC<FolderBreadcrumbProps> = ({
   folder,
   rootPath = '/items',
   rootLabel,
+  onDropItems,
+  isDraggingItems = false,
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -120,13 +161,15 @@ const FolderBreadcrumb: React.FC<FolderBreadcrumbProps> = ({
           {rootLabelText}
         </span>
       ) : (
-        <button
+        <CrumbButton
           onClick={() => handleBreadcrumbClick(rootPath)}
-          className="rounded-md px-1.5 py-0.5 hover:text-gray-900 hover:bg-gray-200 focus-visible:outline-none focus-visible:text-gray-900 focus-visible:bg-gray-200 dark:hover:text-white dark:hover:bg-gray-700 dark:focus-visible:text-white dark:focus-visible:bg-gray-700 transition-colors flex-shrink-0 flex items-center gap-1"
+          onDropItems={onDropItems ? (items): void => onDropItems(items, null) : undefined}
+          isDraggingItems={isDraggingItems}
+          className="flex-shrink-0 flex items-center gap-1"
         >
           <Icon name="home" className="w-4 h-4" />
           {rootLabelText}
-        </button>
+        </CrumbButton>
       )}
       {breadcrumbs.map((crumb) => {
         const crumbPath = `/items/folder/${manifestId}/${crumb.id}`;
@@ -134,13 +177,15 @@ const FolderBreadcrumb: React.FC<FolderBreadcrumbProps> = ({
         return (
           <React.Fragment key={crumb.id}>
             <Icon name="chevron-right" className="w-4 h-4 flex-shrink-0" />
-            <button
+            <CrumbButton
               onClick={() => handleBreadcrumbClick(crumbPath)}
-              className="rounded-md px-1.5 py-0.5 hover:text-gray-900 hover:bg-gray-200 focus-visible:outline-none focus-visible:text-gray-900 focus-visible:bg-gray-200 dark:hover:text-white dark:hover:bg-gray-700 dark:focus-visible:text-white dark:focus-visible:bg-gray-700 transition-colors truncate"
+              onDropItems={onDropItems && manifestId ? (items): void => onDropItems(items, { Id: crumb.id, ManifestId: manifestId }) : undefined}
+              isDraggingItems={isDraggingItems}
+              className="truncate"
               title={crumb.name}
             >
               {crumb.name}
-            </button>
+            </CrumbButton>
           </React.Fragment>
         );
       })}
