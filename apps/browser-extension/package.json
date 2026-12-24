@@ -2,7 +2,7 @@
   "name": "aliasvault-browser-extension",
   "description": "AliasVault Browser Extension",
   "private": true,
-  "version": "0.34.0",
+  "version": "0.33.1",
   "type": "module",
   "scripts": {
     "build:rust": "cd ../../core/rust && bash ./build.sh --browser-extension",

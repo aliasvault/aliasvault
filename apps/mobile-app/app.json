@@ -2,7 +2,7 @@
   "expo": {
     "name": "AliasVault",
     "slug": "AliasVault",
-    "version": "0.34.0-alpha",
+    "version": "0.33.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "aliasvault",
