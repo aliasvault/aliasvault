@@ -99,7 +99,7 @@ test.describe('23. Bulk Selection', () => {
       await client.goToVault();
       await popup.getByRole('button', { name: 'New Folder' }).click();
       await popup.locator('#folderName').fill(folderName);
-      await popup.getByRole('button', { name: 'Create', exact: true }).click();
+      await popup.locator('#folderName').press('Enter');
       await expect(popup.locator('[role="listbox"] button', { hasText: folderName })).toBeVisible({ timeout: Timeouts.MEDIUM });
     });
 
