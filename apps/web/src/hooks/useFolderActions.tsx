@@ -1,3 +1,4 @@
+import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
@@ -7,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import DeleteFolderModal from '@/components/folders/DeleteFolderModal';
 import FolderModal from '@/components/folders/FolderModal';
+import { MenuItem, MenuSeparator } from '@/components/shared/ContextMenu';
 import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
@@ -31,17 +33,18 @@ type UseFolderActionsOptions = {
 };
 
 /**
- * The actions on a folder, with their dialogs.
+ * The actions on a folder, with their menu entries and dialogs.
  */
 export type FolderActions = {
   openPeople: (folder: Folder) => void;
   edit: (folder: Folder) => void;
   remove: (folder: Folder) => void;
+  menuItems: (ref: FolderRef) => React.ReactNode;
   dialogs: React.ReactNode;
 };
 
 /**
- * Share, rename and delete a folder, with their dialogs.
+ * Share, rename and delete a folder, shared by the header of an open folder and the menu of a folder pill.
  */
 export function useFolderActions({ folders, items, shared, onRenamed, onMoved }: UseFolderActionsOptions): FolderActions {
   const { t } = useTranslation();
@@ -149,6 +152,25 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
    */
   const remove = (folder: Folder): void => (folderPermissions(folder, shared).isVirtual ? void deleteShared(folder) : setDeleting(folder));
 
+  /**
+   * The menu entries of a folder.
+   */
+  const menuItems = (ref: FolderRef): React.ReactNode => {
+    const folder = folders.find(candidate => isSameItem(candidate, ref));
+    if (!folder) {
+      return null;
+    }
+    const { canShare, canEdit, canDelete } = folderPermissions(folder, shared);
+    return (
+      <>
+        {canShare && <MenuItem id="folder-menu-share" icon="users" onClick={() => openPeople(folder)}>{t('common.share')}</MenuItem>}
+        {canEdit && <MenuItem id="folder-menu-edit" icon="pencil-alt" onClick={() => setEditing(folder)}>{t('common.edit')}</MenuItem>}
+        {canDelete && <MenuSeparator />}
+        {canDelete && <MenuItem id="folder-menu-delete" danger icon="trash" onClick={() => remove(folder)}>{t('common.delete')}</MenuItem>}
+      </>
+    );
+  };
+
   const dialogs = (
     <>
       <FolderModal isOpen={editing !== null} mode="edit" initialName={editing?.Name} onClose={() => setEditing(null)} onSave={name => (editing ? rename(editing, name) : Promise.resolve())} />
@@ -180,5 +202,5 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
     </>
   );
 
-  return { openPeople, edit: setEditing, remove, dialogs };
+  return { openPeople, edit: setEditing, remove, menuItems, dialogs };
 }

@@ -380,7 +380,8 @@
     },
     "users": {
       "source": "heroicons@1.0.6",
-      "icon": "outline/users"
+      "icon": "outline/users",
+      "androidDrawable": true
     },
     "view-grid-add": {
       "source": "heroicons@1.0.6",
