@@ -103,7 +103,7 @@ type PopupClickOutside = {
 const popupListeners = new WeakMap<HTMLElement, PopupClickOutside>();
 
 /**
- * The input each popup element was opened for, so a callback of one field never closes another field's popup.
+ * The input each popup element was opened for, so cleanup for one field leaves another field's popup open.
  */
 const popupOwners = new WeakMap<HTMLElement, HTMLInputElement>();
 
@@ -1038,7 +1038,7 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
   }
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
@@ -1589,7 +1589,7 @@ export async function createUpgradeRequiredPopup(input: HTMLInputElement, rootCo
   }
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
