@@ -13,6 +13,7 @@
  * 5. A login created from the popup without a username or password: saving asks first
  * 6. A rich text editor whose iframe body is the saved content: the extension UI stays out of it
  * 7. A page that lays out its html element as a grid: the extension UI does not move the page
+ * 8. A login that only shares the root domain, hidden by a login for the exact host: filling it from search offers to add the URL
  */
 import type { Page } from '@playwright/test';
 
@@ -268,6 +269,41 @@ test.describe.serial('63. Autofill Popup', () => {
     expect(Math.abs(popupBox!.y - (positionWithUi!.y + positionWithUi!.height))).toBeLessThan(10);
 
     await testPage.screenshot({ path: 'tests/screenshots/63.9-html-grid.png' });
+    await testPage.close();
+  });
+
+  test('63.10 should offer to add the URL to a searched login that a better match keeps out of the suggestions', async () => {
+    const pageUrl = 'https://mail.nas.example.net/login';
+    const outrankedName = 'Outranked Mail Login';
+    const outrankedUsername = 'outranked@example.net';
+    await client.goToVault().then((c) => c.createCredentialWithUrl(outrankedName, outrankedUsername, CREDENTIAL_PASSWORD, 'https://mail.example.net'));
+    await client.goToVault().then((c) => c.createCredentialWithUrl('Exact Host Login', 'exact@example.net', CREDENTIAL_PASSWORD, pageUrl));
+    await client.goToVault().then((c) => c.waitForVaultReady());
+
+    const testPage = await openTestPage(client.context, pageUrl);
+    const usernameInput = testPage.locator('input#username');
+    await usernameInput.click();
+    const suggestions = await waitForAutofillPopupCredentials(testPage);
+    expect(suggestions).toContain('Exact Host Login');
+    expect(suggestions).not.toContain(outrankedName);
+
+    await testPage.locator('aliasvault-ui #aliasvault-search-input').fill('Outranked');
+    await expect.poll(() => waitForAutofillPopupCredentials(testPage)).toContain(outrankedName);
+    const [safetyCheck] = await Promise.all([client.context.waitForEvent('page'), pickCredential(testPage, outrankedName)]);
+    const linkButton = safetyCheck.getByRole('button', { name: 'Link and fill' });
+    await linkButton.waitFor({ state: 'visible' });
+
+    // The window ignores a click right after it opens.
+    await safetyCheck.waitForTimeout(1000);
+    await safetyCheck.screenshot({ path: 'tests/screenshots/63.10-offer-link.png' });
+    await Promise.all([safetyCheck.waitForEvent('close'), linkButton.click()]);
+    await expect(usernameInput).toHaveValue(outrankedUsername);
+
+    // Without the recent pick, the added URL alone must bring the login back.
+    await client.popup.evaluate(() => chrome.storage.session.remove('aliasvault_recently_selected_item'));
+    await testPage.reload();
+    await usernameInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(outrankedName);
     await testPage.close();
   });
 });
