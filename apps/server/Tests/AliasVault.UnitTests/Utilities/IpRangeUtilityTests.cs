@@ -139,4 +139,24 @@ public class IpRangeUtilityTests
         Assert.That(IpRangeUtility.TryParse("1.2.3.0/24", out var v4Network), Is.True);
         Assert.That(IpRangeUtility.Contains(v4Network, IPAddress.Parse("2001:db8::1")), Is.False);
     }
+
+    /// <summary>
+    /// Tests that only loopback and private network addresses are recognized as private.
+    /// </summary>
+    /// <param name="address">The IP address.</param>
+    /// <param name="expected">Whether the address is private.</param>
+    [TestCase("127.0.0.1", true)]
+    [TestCase("::1", true)]
+    [TestCase("192.168.1.10", true)]
+    [TestCase("172.18.0.5", true)]
+    [TestCase("::ffff:172.18.0.5", true)]
+    [TestCase("fd00::5", true)]
+    [TestCase("172.32.0.1", false)]
+    [TestCase("203.0.113.7", false)]
+    [TestCase("::ffff:203.0.113.7", false)]
+    [TestCase("2001:db8::9", false)]
+    public void IsPrivate_MatchesOnlyPrivateAddresses(string address, bool expected)
+    {
+        Assert.That(IpRangeUtility.IsPrivate(IPAddress.Parse(address)), Is.EqualTo(expected));
+    }
 }
