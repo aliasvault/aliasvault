@@ -78,6 +78,7 @@ builder.Services.AddScoped<AuthenticationStateProvider, RevalidatingAuthenticati
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuthLoggingService>();
 builder.Services.AddScoped<UsernameChangeService>();
+builder.Services.AddScoped<AccountDeletionService>();
 builder.Services.AddScoped<ConfirmModalService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ServerSettingsService>();

@@ -1,13 +1,13 @@
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { accountFingerprintGroups, sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 /**
- * How the fingerprint is shown.
+ * How the fingerprint is shown: `large` on the folder sharing page, `small` with a label above it in the narrower sharing dialogs.
  */
-export type AccountFingerprintVariant = 'pill' | 'small' | 'bar';
+export type AccountFingerprintVariant = 'small' | 'large';
 
 type AccountFingerprintProps = {
   code: string;
@@ -16,13 +16,20 @@ type AccountFingerprintProps = {
   variant?: AccountFingerprintVariant;
 };
 
+/** The hyphen between two groups: a real character, so text selected by hand reads like the copied fingerprint. */
+const SEPARATOR_CLASS = 'mx-0.5 text-primary-400 dark:text-primary-600';
+
+/** The largest text that fits each variant in the 350px popup; `small` has to fit the invite wizard's padded box. */
+const TEXT_SIZE_CLASS: Record<AccountFingerprintVariant, string> = { small: 'text-[15px]', large: 'text-[17px]' };
+
 /**
- * The account's own fingerprint in a pill; clicking anywhere on it copies it.
+ * The account's own fingerprint in a field; clicking anywhere on it copies it.
  */
-const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, className = '', variant = 'pill' }) => {
+const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, className = '', variant = 'small' }) => {
   const isSmall = variant === 'small';
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const groups = accountFingerprintGroups(code);
 
   useEffect(() => {
     if (!copied) {
@@ -33,7 +40,7 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
   }, [copied]);
 
   /**
-   * Copy the fingerprint. It is not secret, so it stays on the clipboard instead of going through the auto-clearing copy.
+   * Copy the code as the core formats it, with dashes between the groups for making it more easy to visually read it in e.g. chat apps.
    */
   const copy = async (): Promise<void> => {
     try {
@@ -44,27 +51,22 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
     }
   };
 
-  if (variant === 'bar') {
-    return (
-      <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`w-full flex items-center gap-2 rounded-lg pl-3 pr-1.5 py-1.5 text-left bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 border border-primary-200 dark:border-primary-800 ${className}`}>
-        <span id={id} className="flex-1 min-w-0 font-mono text-sm font-semibold tracking-wider whitespace-nowrap overflow-x-auto text-gray-900 dark:text-white">{code}</span>
-        <span className="inline-flex shrink-0 items-center gap-1 px-1.5 py-1 text-xs font-medium text-primary-600 dark:text-primary-400">
-          <Icon name={copied ? 'check' : 'duplicate'} className="w-4 h-4" />
-          {copied && t('common.copiedShort')}
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex flex-wrap items-center rounded-full text-left bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 border border-primary-200 dark:border-primary-800 ${isSmall ? 'gap-x-1.5 gap-y-0.5 pl-2.5 pr-1 py-0.5' : 'gap-x-2 gap-y-1 px-3 py-1.5'} ${className}`}>
-      <span className="text-xs text-gray-700 dark:text-gray-300">{sharingText.yourFingerprint}</span>
-      <span id={id} className={`font-mono ${isSmall ? 'text-xs' : 'text-sm'} font-semibold tracking-wider whitespace-nowrap text-gray-900 dark:text-white`}>{code}</span>
-      <span className="inline-flex items-center gap-1 p-1 text-primary-600 dark:text-primary-400">
-        <Icon name={copied ? 'check' : 'duplicate'} className={isSmall ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
-        {copied && <span className="text-xs">{t('common.copiedShort')}</span>}
+  const field = (
+    <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-primary-50 border border-primary-200 hover:bg-primary-100 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors pl-3 pr-2 ${isSmall ? 'py-1.5' : 'py-2'}`}>
+      <span id={id} className={`whitespace-nowrap tabular-nums font-semibold text-gray-900 dark:text-white ${TEXT_SIZE_CLASS[variant]}`}>
+        {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}
+      </span>
+      <span className={`shrink-0 p-0.5 ${copied ? 'text-green-600 dark:text-green-400' : 'text-primary-700 dark:text-primary-300'}`}>
+        <Icon name={copied ? 'check' : 'duplicate'} className="w-4 h-4" />
       </span>
     </button>
+  );
+
+  return (
+    <div className={className}>
+      {isSmall && <p className="mb-1 text-xs text-gray-700 dark:text-gray-300">{sharingText.yourFingerprint}</p>}
+      {field}
+    </div>
   );
 };
 

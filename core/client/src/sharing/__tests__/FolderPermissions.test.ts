@@ -30,12 +30,12 @@ describe('folderPermissions', () => {
     expect(folderPermissions({ ...personalFolder, ParentFolderId: 'f0' }, sharing())).toMatchObject({ canShare: false, canEdit: true, canDelete: true });
   });
 
-  it('lets an administrator who holds the key change a shared folder', () => {
+  it('lets an owner who holds the key change a shared folder', () => {
     expect(folderPermissions(virtualFolder, sharing([sharedFolder('owner', ['me'])]))).toMatchObject({ isVirtual: true, canShare: true, canEdit: true, canDelete: true });
   });
 
-  it('does not let an administrator without the key rename a shared folder', () => {
-    expect(folderPermissions(virtualFolder, sharing([sharedFolder('admin', ['other'])]))).toMatchObject({ canEdit: false, canDelete: true });
+  it('does not let an owner without the key rename a shared folder', () => {
+    expect(folderPermissions(virtualFolder, sharing([sharedFolder('owner', ['other'])]))).toMatchObject({ canEdit: false, canDelete: true });
   });
 
   it('only lets a member open the people of a shared folder', () => {

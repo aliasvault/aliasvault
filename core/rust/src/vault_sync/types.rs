@@ -37,6 +37,8 @@ pub enum SyncOperation {
     LookupAccountFingerprint,
     /// Accept an invitation to a shared manifest, signing the grant with this account's own key.
     AcceptSharedManifestInvitation,
+    /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
+    SharingOverview,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
     /// Move an email alias to another manifest, signed with this account's own key.
@@ -59,43 +61,6 @@ pub struct KeyRotationParams {
     pub new_verifier: String,
     pub new_encryption_type: String,
     pub new_encryption_settings: String,
-}
-
-/// What a sharing operation acts on.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingParams {
-    #[serde(default)]
-    pub group_id: Option<String>,
-    #[serde(default)]
-    pub manifest_id: Option<String>,
-    #[serde(default)]
-    pub user_id: Option<String>,
-    #[serde(default)]
-    pub name: Option<String>,
-    #[serde(default)]
-    pub invitation_id: Option<String>,
-    /// The other party's account fingerprint as the user typed it, for the operations that certify a key.
-    #[serde(default)]
-    pub account_fingerprint: Option<String>,
-    /// The email alias an alias transfer moves.
-    #[serde(default)]
-    pub address: Option<String>,
-    /// The manifest that owns the alias before an alias transfer.
-    #[serde(default)]
-    pub source_manifest_id: Option<String>,
-    /// The claim version the server reported for the alias, which an alias transfer signs.
-    #[serde(default)]
-    pub claim_version: Option<i64>,
-    /// The Login with Mobile request a mobile login approval answers.
-    #[serde(default)]
-    pub request_id: Option<String>,
-    /// The Account Key encrypted for the requesting client, for a mobile login approval.
-    #[serde(default)]
-    pub encrypted_account_key: Option<String>,
-    /// The algorithm of `encrypted_account_key`.
-    #[serde(default)]
-    pub algorithm: Option<String>,
 }
 
 /// What the host starts a session with.
@@ -124,9 +89,9 @@ pub struct SyncRequest {
     pub force_pull: bool,
     #[serde(default)]
     pub min_server_version: Option<String>,
-    /// The target of a sharing operation; absent for every other operation.
+    /// The input of a sharing operation, which the operation reads as its own input type; absent for every other operation.
     #[serde(default)]
-    pub sharing: Option<SharingParams>,
+    pub sharing: Option<serde_json::Value>,
     /// What a key rotation works with; absent for every other operation.
     #[serde(default)]
     pub key_rotation: Option<KeyRotationParams>,
@@ -193,6 +158,9 @@ pub struct FullSyncResult {
     pub pulled_revision: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email_domains: Option<EmailDomainsDto>,
+    /// The shared manifests left out of the vault because they do not open; absent when the sync failed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unavailable_manifests: Option<Vec<UnavailableManifest>>,
 }
 
 /// The pending local migration, as the upgrade gate classifies it.
@@ -247,27 +215,6 @@ pub struct ResolveVaultKeyResult {
     pub has_vault_key: bool,
     #[serde(skip_serializing_if = "Option::is_none", serialize_with = "serialize_option")]
     pub encryption_key: Option<SecretString>,
-    #[serde(flatten)]
-    pub failure: FailureFields,
-}
-
-/// Outcome of a sharing operation.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingOperationResult {
-    pub success: bool,
-    /// The manifest the operation created or invited to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub manifest_id: Option<String>,
-    /// The account an account fingerprint belonged to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub username: Option<String>,
-    /// The account was already a member, so only its key was certified.
-    pub already_member: bool,
-    /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
-    pub vault_upgrade_required: bool,
-    /// A refusal carries only `failure.api_error_code`; the engine reports `INVITE_RECIPIENT_NOT_READY` itself when the
-    /// recipient has no key yet.
     #[serde(flatten)]
     pub failure: FailureFields,
 }
@@ -847,4 +794,40 @@ pub struct SharedManifestDto {
     pub can_administer: bool,
     #[serde(default)]
     pub key_version: i64,
+    /// Why the last pull left this manifest out of the vault; `None` when it opened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unavailable: Option<UnavailableReason>,
+    /// The grant is signed by this account, but the vault pulled with it is not stored yet; until then no local rows are written under this key.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pending: bool,
+}
+
+impl SharedManifestDto {
+    /// Whether this device holds the manifest's key, so no other key is accepted for it.
+    pub fn pins_key(&self) -> bool {
+        !self.pending && !self.encrypted_vek.is_empty()
+    }
+}
+
+/// Why a shared manifest is not in the vault although this account has access to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum UnavailableReason {
+    /// Its grant or its content does not open, or its rows do not load; the code of that failure.
+    Unreadable(ErrorCode),
+    /// Its content is written at this format version, which this build does not read.
+    NewerFormat(u32),
+}
+
+/// A shared manifest the host shows as unavailable.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnavailableManifest {
+    pub manifest_id: String,
+    /// `None` when the manifest's key does not open either.
+    pub name: Option<String>,
+    /// Whether an app update may make it readable.
+    pub update_required: bool,
+    /// What went wrong; `None` when an update is required.
+    pub error_code: Option<ErrorCode>,
 }

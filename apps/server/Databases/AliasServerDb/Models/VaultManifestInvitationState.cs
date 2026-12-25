@@ -28,13 +28,13 @@ public enum VaultManifestInvitationState
     Declined = 2,
 
     /// <summary>
-    /// Withdrawn by the inviter (or another group admin) before it was answered.
+    /// Withdrawn by the inviter before it was answered.
     /// </summary>
     Revoked = 3,
 
     /// <summary>
-    /// The vault's key was rotated after the invitation was made, so the key encrypted into it no longer decrypts the vault and
-    /// accepting it would hand the invitee a grant they cannot use. The inviter has to make a fresh invitation.
+    /// A key the invitation depends on (the vault's, the inviter's or the invitee's) was rotated after it was made, so it can no
+    /// longer be accepted. The inviter has to make a fresh invitation.
     /// </summary>
     Stale = 4,
 

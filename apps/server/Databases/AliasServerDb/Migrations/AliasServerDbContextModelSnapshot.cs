@@ -2173,7 +2173,7 @@ namespace AliasServerDb.Migrations
                     b.HasOne("AliasServerDb.UserGrantKey", "UserGrantKey")
                         .WithMany()
                         .HasForeignKey("UserGrantKeyId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("AliasServerDb.AliasVaultUser", "User")
                         .WithMany("VaultManifestAccessKeys")

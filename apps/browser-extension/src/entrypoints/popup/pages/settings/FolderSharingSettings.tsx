@@ -44,7 +44,7 @@ const FolderSharingSettings: React.FC = () => {
       {ownFingerprint && (
         <section>
           <SettingsSectionTitle>{sharingText.yourFingerprint}</SettingsSectionTitle>
-          <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} variant="bar" />
+          <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} variant="large" />
           <p className="px-1 mt-1.5 text-xs text-gray-500 dark:text-gray-400">{sharingText.yourFingerprintSettingsHint}</p>
         </section>
       )}

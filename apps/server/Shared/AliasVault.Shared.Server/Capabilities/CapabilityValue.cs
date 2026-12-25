@@ -37,4 +37,11 @@ public static class CapabilityValue
     /// <param name="enabled">Whether the capability should be on.</param>
     /// <returns>The value to store.</returns>
     public static string From(bool enabled) => enabled ? On : Off;
+
+    /// <summary>
+    /// A resolved value as a limit. Anything that is not a whole number of zero or more is 0.
+    /// </summary>
+    /// <param name="value">The resolved value.</param>
+    /// <returns>The limit.</returns>
+    public static int AsLimit(string? value) => int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var limit) ? limit : 0;
 }

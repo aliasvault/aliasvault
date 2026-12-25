@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
 import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 import ModalHeader from '@/components/shared/ModalHeader';
@@ -87,8 +86,7 @@ const FormModal: React.FC<FormModalProps> = ({
       <ModalButton variant="secondary" onClick={onClose}>
         {cancelText ?? t('common.cancel')}
       </ModalButton>
-      <ModalButton variant={confirmVariant} onClick={onConfirm} disabled={isLoading || confirmDisabled}>
-        {isLoading && <Icon name="spinner" className="animate-spin -ml-1 h-4 w-4 text-white" />}
+      <ModalButton variant={confirmVariant} onClick={onConfirm} disabled={confirmDisabled} isLoading={isLoading}>
         {confirmText ?? t('common.confirm')}
       </ModalButton>
     </>

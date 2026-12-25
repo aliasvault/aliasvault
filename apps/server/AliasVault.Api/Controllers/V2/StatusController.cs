@@ -76,7 +76,7 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
         var clientInfo = ClientHeaderInfo.Parse(ClientHeader);
         var clientSupported = VersionHelper.IsClientVersionSupported(clientInfo.ClientName, clientInfo.ClientVersion, AppInfo.MinimumClientVersions, AppInfo.MinimumClientVersion, AppInfo.UnsupportedClientVersions);
 
-        var openInvitationIds = await GroupHelper.GetOpenInvitationIdsAsync(context, user.Id, timeProvider.GetUtcNow().UtcDateTime - GroupHelper.InvitationLifetime);
+        var openInvitationIds = await GroupHelper.GetOpenInvitationIdsAsync(context, user.Id, timeProvider.GetUtcNow().UtcDateTime - VaultManifestInvitation.Lifetime);
 
         return Ok(new StatusModels.StatusResponse
         {

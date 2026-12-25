@@ -32,6 +32,13 @@ export default {
       transitionProperty: {
         'width': 'width',
       },
+      keyframes: {
+        blink: { '50%': { opacity: '0' } },
+      },
+      animation: {
+        // The text cursor of inputs that draw their own text, such as the account fingerprint boxes.
+        blink: 'blink 1s step-end infinite',
+      },
     },
   },
   plugins: [],

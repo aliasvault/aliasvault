@@ -37,6 +37,7 @@ class VaultSync(
             "updateSharedManifest",
             "lookupAccountFingerprint",
             "acceptSharedManifestInvitation",
+            "sharingOverview",
             "transferEmailClaim",
             "approveMobileLogin",
         )
@@ -181,12 +182,7 @@ class VaultSync(
             return failedSharing(e)
         }
         if (result.optBoolean("success", false)) {
-            return VaultSharingResult(
-                true,
-                manifestId = result.optString("manifestId").takeIf { it.isNotEmpty() },
-                username = result.optString("username").takeIf { it.isNotEmpty() },
-                alreadyMember = result.optBoolean("alreadyMember", false),
-            )
+            return VaultSharingResult(true, outputJson = result.optJSONObject("output")?.toString())
         }
         val apiErrorCode = result.optString("apiErrorCode").takeIf { it.isNotEmpty() }
         val vaultUpgradeRequired = result.optBoolean("vaultUpgradeRequired", false)
@@ -238,7 +234,7 @@ class VaultSync(
 
     /**
      * Persist what the engine reported: server version and capabilities, offline mode, session values it changed,
-     * and the server's email domains.
+     * the shared manifests it could not open and the server's email domains.
      */
     private fun persistSyncResult(result: JSONObject) {
         result.optString("serverVersion").takeIf { it.isNotEmpty() }?.let { vaultStore.metadata.setServerVersion(it) }
@@ -246,6 +242,7 @@ class VaultSync(
         if (result.has("isOfflineMode")) {
             vaultStore.metadata.setOfflineMode(result.optBoolean("isOfflineMode", false))
         }
+        result.optJSONArray("unavailableManifests")?.let { vaultStore.setUnavailableManifests(it.toString()) }
         result.optJSONObject("emailDomains")?.let { domains ->
             val metadata = VaultMetadata(
                 publicEmailDomains = domains.optJSONArray("publicEmailDomainList").toStringList(),
@@ -285,7 +282,7 @@ class VaultSync(
      */
     private fun failedSharing(error: AppError): VaultSharingResult {
         Log.e(TAG, "Sharing operation failed (${error.code}): ${error.message}", error.cause)
-        return VaultSharingResult(false, error = error.code, errorMessage = error.message)
+        return VaultSharingResult(false, errorCode = error.code)
     }
 
     /**
@@ -323,6 +320,7 @@ class VaultSync(
             "E-207" -> AppError.KeyChainUnreadable(message)
             "E-208" -> AppError.KeyOutOfSync()
             "E-503" -> AppError.ServerVaultDecryptFailed(message)
+            "E-510" -> AppError.ServerVaultHashMismatch(message)
             "E-601" -> AppError.StorageReadFailed(message)
             "E-602" -> AppError.StorageWriteFailed(message)
             "E-603" -> AppError.DatabaseInitFailed(message)

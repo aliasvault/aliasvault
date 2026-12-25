@@ -1,12 +1,12 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordService';
+import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ConfirmPasswordModal from '@/entrypoints/popup/components/Dialogs/ConfirmPasswordModal';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
-import { sharingFailureMessage } from '@/entrypoints/popup/utils/SharingErrors';
 
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
 

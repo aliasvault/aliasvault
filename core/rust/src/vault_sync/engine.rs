@@ -28,14 +28,15 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::RebuildLocalSchema => serde_json::to_value(migration::rebuild_local_schema_operation(&mut ctx).await),
         SyncOperation::StatusCheck => serde_json::to_value(status_check(&mut ctx).await),
         SyncOperation::ResolveVaultKey => serde_json::to_value(resolve_vault_key(&mut ctx).await),
-        SyncOperation::CreateSharedManifest => serde_json::to_value(sharing::create_shared_manifest_operation(&mut ctx).await),
-        SyncOperation::InviteToSharedManifest => serde_json::to_value(sharing::invite_to_shared_manifest_operation(&mut ctx).await),
-        SyncOperation::UpdateSharedManifest => serde_json::to_value(sharing::update_shared_manifest_operation(&mut ctx).await),
-        SyncOperation::LookupAccountFingerprint => serde_json::to_value(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
-        SyncOperation::AcceptSharedManifestInvitation => serde_json::to_value(sharing::accept_shared_manifest_invitation_operation(&mut ctx).await),
+        SyncOperation::CreateSharedManifest => Ok(sharing::create_shared_manifest_operation(&mut ctx).await),
+        SyncOperation::InviteToSharedManifest => Ok(sharing::invite_to_shared_manifest_operation(&mut ctx).await),
+        SyncOperation::UpdateSharedManifest => Ok(sharing::update_shared_manifest_operation(&mut ctx).await),
+        SyncOperation::LookupAccountFingerprint => Ok(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
+        SyncOperation::SharingOverview => Ok(sharing::sharing_overview_operation(&mut ctx).await),
+        SyncOperation::AcceptSharedManifestInvitation => Ok(sharing::accept_shared_manifest_invitation_operation(&mut ctx).await),
         SyncOperation::RotateAccountKeys => serde_json::to_value(rotation::rotate_account_keys_operation(&mut ctx).await),
-        SyncOperation::TransferEmailClaim => serde_json::to_value(sharing::transfer_email_claim_operation(&mut ctx).await),
-        SyncOperation::ApproveMobileLogin => serde_json::to_value(sharing::approve_mobile_login_operation(&mut ctx).await),
+        SyncOperation::TransferEmailClaim => Ok(sharing::transfer_email_claim_operation(&mut ctx).await),
+        SyncOperation::ApproveMobileLogin => Ok(sharing::approve_mobile_login_operation(&mut ctx).await),
     };
     finish(&ctx, result.unwrap_or(Value::Null))
 }
@@ -84,10 +85,15 @@ async fn map_sync_failure(ctx: &mut Ctx, error: SyncError) -> FullSyncResult {
 }
 
 async fn full_sync_operation(ctx: &mut Ctx) -> FullSyncResult {
-    match full_sync(ctx).await {
+    let mut result = match full_sync(ctx).await {
         Ok(result) => result,
         Err(error) => map_sync_failure(ctx, error).await,
+    };
+    // Read from the stored records, so an offline sync reports them too.
+    if result.success {
+        result.unavailable_manifests = keys::unavailable_manifests(ctx).await.ok();
     }
+    result
 }
 
 /// Full vault sync, re-running itself when a mutation raced a store or the server refused a push as outdated.
@@ -284,6 +290,10 @@ pub(crate) async fn server_state_needs_pull(ctx: &Ctx, status: &StatusResponse) 
     let manifests_to_pull = requiring_pull(&server_manifests, &local_manifests);
     let buckets_to_pull = requiring_pull(&server_buckets, &local_buckets);
     if manifests_to_pull == 0 && buckets_to_pull == 0 {
+        if keys::unavailable_manifest_became_readable(ctx).await? {
+            ctx.log("[Sync] Pull needed: this app now reads the format of a shared manifest it had to leave out before.").await;
+            return Ok(true);
+        }
         ctx.log("[Sync] No pull needed: every manifest and data bucket matches the local revisions.").await;
         return Ok(false);
     }

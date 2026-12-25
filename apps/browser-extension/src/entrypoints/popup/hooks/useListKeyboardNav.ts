@@ -141,6 +141,10 @@ export const useListKeyboardNav = (params: IUseListKeyboardNavParams): IUseListK
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
         return;
       }
+      // An open modal owns the keyboard: Enter confirms it and the arrows move its text caret.
+      if (document.querySelector('[aria-modal="true"]')) {
+        return;
+      }
       // Keys typed in another field (e.g. the name in the folder dialog) belong to that field.
       if (e.target instanceof HTMLInputElement && e.target !== searchInputRef.current) {
         return;

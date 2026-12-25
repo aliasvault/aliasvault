@@ -21,13 +21,8 @@ using Microsoft.EntityFrameworkCore;
 public static class GroupHelper
 {
     /// <summary>
-    /// How long an offer of access stays open before it expires unanswered.
-    /// </summary>
-    public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
-
-    /// <summary>
     /// Get the ids of the open offers of access to a shared manifest addressed to a user that they can still accept
-    /// (not expired, and made by somebody who is still an admin of the group and holds the manifest's key).
+    /// (not expired, and made by somebody who still owns the group and holds the manifest's key).
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The invitee.</param>
@@ -37,7 +32,7 @@ public static class GroupHelper
     {
         return await context.VaultManifestInvitations
             .Where(i => i.InviteeUserId == userId && i.State == VaultManifestInvitationState.Pending && i.Group.Type == GroupType.Shared && i.CreatedAt >= createdAfter)
-            .Where(i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == i.InviterUserId && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)))
+            .Where(i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == i.InviterUserId && m.Role == GroupRole.Owner))
             .Where(i => context.VaultManifestAccessKeys.Any(k => k.UserId == i.InviterUserId && k.Type == ManifestKeyType.GrantKey && k.VaultManifestId == i.VaultManifestId))
             .OrderBy(i => i.Id)
             .Select(i => i.Id)
@@ -52,14 +47,14 @@ public static class GroupHelper
     public static string ComputeInvitationsRevision(List<Guid> invitationIds) => Base64Url.EncodeToString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(invitationIds)));
 
     /// <summary>
-    /// Get the ids of every group the user may administer.
+    /// Get the ids of every group the user owns.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The user.</param>
-    /// <returns>The administered group ids.</returns>
-    public static async Task<List<Guid>> GetAdministeredGroupIdsAsync(AliasServerDbContext context, string userId)
+    /// <returns>The owned group ids.</returns>
+    public static async Task<List<Guid>> GetOwnedGroupIdsAsync(AliasServerDbContext context, string userId)
     {
-        return await context.GroupMembers.Where(m => m.UserId == userId && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)).Select(m => m.GroupId).ToListAsync();
+        return await context.GroupMembers.Where(m => m.UserId == userId && m.Role == GroupRole.Owner).Select(m => m.GroupId).ToListAsync();
     }
 
     /// <summary>
@@ -96,17 +91,15 @@ public static class GroupHelper
     }
 
     /// <summary>
-    /// Check whether the caller may administer a <see cref="GroupType.Shared"/> group.
+    /// Check whether a user owns a <see cref="GroupType.Shared"/> group.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="groupId">The shared group ID.</param>
     /// <param name="userId">The user ID.</param>
-    /// <returns>False when the group does not exist, is not a shared group, or the caller may not administer it.</returns>
-    public static async Task<bool> IsSharedGroupAdminAsync(AliasServerDbContext context, Guid groupId, string userId)
+    /// <returns>False when the group does not exist, is not a shared group, or the user does not own it.</returns>
+    public static async Task<bool> IsSharedGroupOwnerAsync(AliasServerDbContext context, Guid groupId, string userId)
     {
-        return await context.Groups.AnyAsync(g => g.Id == groupId
-            && g.Type == GroupType.Shared
-            && g.Members.Any(m => m.UserId == userId && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)));
+        return await context.GroupMembers.AnyAsync(m => m.GroupId == groupId && m.UserId == userId && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared);
     }
 
     /// <summary>
@@ -127,29 +120,6 @@ public static class GroupHelper
             CreatedAt = now,
             UpdatedAt = now,
         };
-    }
-
-    /// <summary>
-    /// Check if the user may administer the group.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="groupId">The group.</param>
-    /// <param name="userId">The user.</param>
-    /// <returns>True when the user is an owner or admin of the group.</returns>
-    public static async Task<bool> IsGroupAdminAsync(AliasServerDbContext context, Guid groupId, string userId)
-    {
-        return await context.GroupMembers.AnyAsync(m => m.GroupId == groupId && m.UserId == userId && (m.Role == GroupRole.Admin || m.Role == GroupRole.Owner));
-    }
-
-    /// <summary>
-    /// The owner of a group.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="groupId">The group.</param>
-    /// <returns>The owner's user id, or null when the group has none.</returns>
-    public static async Task<string?> GetOwnerUserIdAsync(AliasServerDbContext context, Guid groupId)
-    {
-        return await context.GroupMembers.Where(m => m.GroupId == groupId && m.Role == GroupRole.Owner).Select(m => m.UserId).FirstOrDefaultAsync();
     }
 
     /// <summary>

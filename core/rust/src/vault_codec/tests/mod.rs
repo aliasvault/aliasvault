@@ -172,6 +172,18 @@ fn packing_wraps_a_payload_in_a_verified_envelope() {
 }
 
 #[test]
+fn a_payload_over_the_size_limit_is_neither_read_nor_written() {
+    let limit = 1024 * 1024;
+    let oversized = "a".repeat(limit as usize + 1);
+
+    // A small download that inflates past the limit stops there.
+    let bomb = crate::common::gzip::gzip(oversized.as_bytes()).unwrap();
+    assert!(bomb.len() < 16 * 1024);
+    assert!(unpack_payload_within(&bomb, limit).is_err_and(|e| e.to_string().contains("limit")));
+    assert!(pack_payload_within(&json!({ "notes": oversized }).to_string(), limit).is_err_and(|e| e.to_string().contains("limit")));
+}
+
+#[test]
 fn blob_ref_keys_and_fingerprints() {
     let blob_ref_key = generate_blob_ref_key();
     assert_eq!(blob_ref_key.len(), 64);

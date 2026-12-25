@@ -56,6 +56,7 @@ import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
 import { ItemTypePickerSheet } from '@/components/items/ItemTypePickerSheet';
 import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
+import { UnavailableFolders } from '@/components/sharing/UnavailableFolders';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
@@ -754,6 +755,7 @@ export function ItemsScreen(): React.ReactNode {
                 isHighlighted={folder.id === newFolderId}
               />
             ))}
+            <UnavailableFolders shared={shared} />
             {/* Invitations to shared folders wait in the folder list until they are answered. */}
             {shared.invitations.map(invitation => (
               <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>

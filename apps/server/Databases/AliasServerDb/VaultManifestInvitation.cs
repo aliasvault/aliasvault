@@ -14,11 +14,16 @@ using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// An offer of access to a shared manifest, made by an admin of its group to an existing account. Accepting it also makes the invitee a member of the group.
+/// An offer of access to a shared manifest, made by the owner of its group to an existing account. Accepting it also makes the invitee a member of the group.
 /// </summary>
 [Index(nameof(InviteeUserId), nameof(State))]
 public class VaultManifestInvitation
 {
+    /// <summary>
+    /// How long an offer of access stays open before it expires unanswered.
+    /// </summary>
+    public static readonly TimeSpan Lifetime = TimeSpan.FromDays(7);
+
     /// <summary>
     /// Gets or sets the primary key.
     /// </summary>
@@ -37,7 +42,7 @@ public class VaultManifestInvitation
     public virtual Group Group { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the admin who sent the invitation.
+    /// Gets or sets the owner who sent the invitation.
     /// </summary>
     [StringLength(255)]
     public required string InviterUserId { get; set; }

@@ -5,10 +5,11 @@
 use serde_json::{json, Value};
 
 use super::fake_server::FakeServer;
-use super::test_host::{open_schema_db, query, TestHost};
+use super::test_host::{open_schema_db, query, request_json, TestHost};
+use super::unavailable_manifests::{rename, Shared};
 use super::{insert_attachment, insert_delivery_key, insert_item, insert_logo, rename_item, synced, Synced, ITEM_A, ITEM_B, PERSONAL_MANIFEST_ID};
 use crate::crypto;
-use crate::vault_codec;
+use crate::vault_codec::{self, SCHEMA_VERSION};
 use crate::vault_sync::blob_keys;
 
 /// A server vault holding one item with a logo and an attachment.
@@ -185,4 +186,67 @@ fn an_attachment_row_that_references_no_blob_does_not_fail_the_pull() {
     let rows = query(&s.host.local, "SELECT Filename, Blob, BlobHash FROM Attachments WHERE IsDeleted = 0", &[]).unwrap();
     assert_eq!(rows.len(), 1);
     assert_eq!((&rows[0]["Blob"], &rows[0]["BlobHash"]), (&Value::Null, &Value::Null));
+}
+
+/// The bytes of the attachments in one manifest, as this device holds them.
+fn attachment_bytes(shared: &Shared, manifest_id: &str) -> Vec<Value> {
+    query(&shared.host.local, "SELECT hex(Blob) AS Bytes FROM Attachments WHERE ManifestId = ? AND Blob IS NOT NULL", &[json!(manifest_id)]).unwrap().into_iter().map(|row| row["Bytes"].clone()).collect()
+}
+
+/// A member writes a row to the shared manifest that references a personal attachment by its hash, on a server that goes along with it.
+fn reference_personal_attachment_from_shared_manifest(shared: &Shared) {
+    let reference = shared.server.borrow().personal().blob_references[0].clone();
+    let marker = json!({ "__blobRef": reference["hash"], "__blobKind": "attachment" });
+    let manifest_id = json!(shared.manifest_id);
+    shared.write_content(SCHEMA_VERSION, |content| {
+        content["tables"]["Attachments"] = json!([{ "ManifestId": manifest_id, "Id": "cccccccc-0000-4000-8000-000000000009", "ItemId": ITEM_B, "Filename": "f.bin", "Blob": marker, "CreatedAt": super::now(), "UpdatedAt": super::now(), "IsDeleted": 0 }]);
+    });
+    let mut server = shared.server.borrow_mut();
+    server.blobs.entry(shared.manifest_id.clone()).or_default().insert(reference["hash"].as_str().unwrap().to_string(), json!({}));
+    server.manifests.get_mut(&shared.manifest_id).unwrap().blob_references.push(reference);
+}
+
+#[test]
+fn a_shared_manifest_never_gets_the_bytes_of_a_personal_attachment() {
+    for path in ["pull", "merge", "schema rebuild"] {
+        let mut shared = Shared::new();
+        shared.host.edit(|db| insert_attachment(db, ITEM_A, Some(&[9u8; 64])));
+        shared.sync();
+        reference_personal_attachment_from_shared_manifest(&shared);
+
+        if path == "merge" {
+            shared.host.edit(|db| rename(db, ITEM_A, "Edited"));
+        }
+        shared.sync();
+        if path == "schema rebuild" {
+            shared.host.local.execute_batch("DELETE FROM __EFMigrationsHistory; INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250101000000_2.0.0-Stale', '9.0.0');").unwrap();
+            shared.host.store_local_as_blob();
+            let request = request_json("migrateManifest", &shared.host.vault_key, false, shared.host.mutation_sequence);
+            let rebuilt = shared.account.run(&mut shared.host, request);
+            assert_eq!(rebuilt["pushed"], true, "{}", rebuilt);
+        }
+        assert!(attachment_bytes(&shared, &shared.manifest_id).is_empty(), "{}: the shared manifest got the personal bytes", path);
+
+        // The next full push of the shared manifest has nothing to upload.
+        shared.host.edit(|db| rename(db, ITEM_B, "Shared edit"));
+        shared.sync();
+        assert_eq!(shared.server.borrow().blobs[&shared.manifest_id].len(), 1, "{}: the personal attachment was uploaded to the shared manifest", path);
+        assert_eq!(attachment_bytes(&shared, PERSONAL_MANIFEST_ID), [json!("09".repeat(64))], "{}: the attachment itself still opens", path);
+    }
+}
+
+#[test]
+fn a_blob_reference_outside_a_blob_column_gets_no_bytes() {
+    let mut shared = Shared::new();
+    shared.host.edit(|db| {
+        insert_attachment(db, ITEM_B, Some(&[9u8; 64]));
+        db.execute("UPDATE Attachments SET ManifestId = ?", [&shared.manifest_id]).unwrap();
+    });
+    shared.sync();
+    shared.write_content(SCHEMA_VERSION, |content| content["tables"]["Items"][0]["Name"] = content["tables"]["Attachments"][0]["Blob"].clone());
+    shared.sync();
+
+    assert_eq!(attachment_bytes(&shared, &shared.manifest_id), [json!("09".repeat(64))]);
+    let names = query(&shared.host.local, "SELECT Name FROM Items WHERE ManifestId = ?", &[json!(shared.manifest_id)]).unwrap();
+    assert_eq!(names.iter().map(|row| &row["Name"]).collect::<Vec<_>>(), [&Value::Null]);
 }

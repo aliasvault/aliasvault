@@ -209,20 +209,6 @@ export class VaultKeyService {
   }
 
   /**
-   * The account private key of the unlocked session (JWK), or null when the vault is locked or the account has no keypair yet.
-   */
-  public static async getSessionAccountPrivateKey(): Promise<string | null> {
-    return (await VaultKeyService.getSessionKeys())?.accountPrivateKey ?? null;
-  }
-
-  /**
-   * The cached account public key, or null when the account has no keypair yet.
-   */
-  public static async getAccountPublicKey(): Promise<string | null> {
-    return (await getPlatform().storage.get(StorageKeys.ACCOUNT_PUBLIC_KEY)) as string | null;
-  }
-
-  /**
    * The cached account signing private key, encrypted with the Account Key, or null when the account has no signing key yet.
    */
   public static async getEncryptedSigningPrivateKey(): Promise<string | null> {

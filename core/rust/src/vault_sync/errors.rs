@@ -28,7 +28,7 @@ pub enum ErrorCode {
     /// The server's snapshot cannot be assembled into a vault.
     #[serde(rename = "E-502")]
     SyncVaultFetchFailed,
-    /// A server manifest or bucket fails its hash check or does not decrypt.
+    /// A server manifest or bucket does not decrypt.
     #[serde(rename = "E-503")]
     SyncVaultDecryptFailed,
     /// The server cannot be reached and there is no local vault to fall back on.
@@ -46,6 +46,9 @@ pub enum ErrorCode {
     /// The engine hit a state it has no rule for; the message says which.
     #[serde(rename = "E-509")]
     SyncEngineFailed,
+    /// A server manifest or bucket is not the ciphertext that was uploaded: it fails its hash check.
+    #[serde(rename = "E-510")]
+    SyncVaultHashMismatch,
     /// The host failed a read command.
     #[serde(rename = "E-601")]
     StorageReadFailed,
@@ -116,6 +119,9 @@ pub enum SyncError {
     /// The local vault's data version cannot be read by this client.
     #[error("{0}")]
     VaultVersionIncompatible(String),
+    /// A manifest or bucket was written at a newer content format than this build supports.
+    #[error("{label} has format version {version}, this app reads up to {}; update the app", crate::vault_codec::SCHEMA_VERSION)]
+    NewerContentFormat { label: String, version: u32 },
     /// Any other HTTP failure, with the API error code its body names.
     #[error("HTTP {status}: {body}")]
     Http { status: u16, code: Option<String>, body: String },
@@ -137,9 +143,12 @@ pub enum SyncError {
     /// The account public key the server serves is not the public half of the account private key this session holds.
     #[error("The account public key the server serves does not belong to this account's private key")]
     AccountKeyMismatch,
-    /// A server manifest or bucket failed its hash check or did not decrypt.
+    /// A server manifest or bucket did not decrypt.
     #[error("Server vault could not be opened: {0}")]
     ServerVaultUnreadable(String),
+    /// The ciphertext of a server manifest or bucket does not match the hash stored with it; the label says which.
+    #[error("Server vault data is damaged: {0} does not match its ciphertext hash (possible storage corruption)")]
+    ServerVaultHashMismatch(String),
     /// The server's snapshot is inconsistent and cannot be assembled.
     #[error("Server snapshot cannot be assembled: {0}")]
     Snapshot(String),
@@ -199,7 +208,7 @@ impl SyncError {
             SyncError::Auth => Failure::Logout(LogoutReason::SessionExpired),
             SyncError::ClientUpgradeRequired => Failure::Logout(LogoutReason::ClientVersionNotSupported),
             SyncError::PasswordChangedElsewhere => Failure::Logout(LogoutReason::PasswordChanged),
-            SyncError::VaultVersionIncompatible(_) => Failure::Logout(LogoutReason::VaultVersionIncompatible),
+            SyncError::VaultVersionIncompatible(_) | SyncError::NewerContentFormat { .. } => Failure::Logout(LogoutReason::VaultVersionIncompatible),
             SyncError::Network(_) => Failure::Coded(ErrorCode::SyncServerUnreachable),
             SyncError::Timeout(_) => Failure::Coded(ErrorCode::UploadTimeout),
             SyncError::ServerUpdateRequired => Failure::Coded(ErrorCode::ServerUpdateRequired),
@@ -214,6 +223,7 @@ impl SyncError {
             SyncError::KeyOutOfSync => Failure::Logout(LogoutReason::PasswordChanged),
             SyncError::AccountKeyMismatch => Failure::Coded(ErrorCode::AccountKeyMismatch),
             SyncError::ServerVaultUnreadable(_) => Failure::Coded(ErrorCode::SyncVaultDecryptFailed),
+            SyncError::ServerVaultHashMismatch(_) => Failure::Coded(ErrorCode::SyncVaultHashMismatch),
             SyncError::Snapshot(_) => Failure::Coded(ErrorCode::SyncVaultFetchFailed),
             SyncError::VaultDataRejected(_) => Failure::Coded(ErrorCode::SyncCodecFailed),
             SyncError::ResyncLimitReached => Failure::Coded(ErrorCode::MergeConflict),

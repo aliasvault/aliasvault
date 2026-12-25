@@ -1,3 +1,6 @@
+import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
+
+import type { UnavailableManifest } from '../sync/VaultSyncEngine';
 import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation, SentManifestInvitation, SharedManifestInfo } from '@aliasvault/models/webapi';
 
 /**
@@ -10,6 +13,9 @@ import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifes
  */
 export const MAX_SHARED_VAULT_NAME_LENGTH = 60;
 
+/** What every member of a shared folder may do, shown before inviting someone; there are no per-member permissions. */
+const MEMBER_FULL_ACCESS = 'They get full access: they can see, change and delete everything in it, read its emails and move its email aliases to their personal vault. Only invite people you trust.';
+
 /**
  * The shared folders screen's text strings, in English only on purpose (temporary) as the UI is pending changes
  * so we don't let the translation platform see this yet until its finalized. TODO: move these strings to locale files.
@@ -17,19 +23,21 @@ export const MAX_SHARED_VAULT_NAME_LENGTH = 60;
 /* eslint-disable jsdoc/require-jsdoc */
 export const sharingText = {
   peopleTitle: 'People with access',
-  shareFolderHint: 'Invite people to share this folder with them. Everyone you invite can see, change and delete its items.',
+  shareFolderHint: 'Invite people to share this folder with them. Everyone you invite can see, change and delete its items, read its emails and move its email aliases to their personal vault.',
   invitationPending: 'Invitation',
+  unavailableHint: 'This shared folder could not be opened. Log out and log in again. If that does not help, contact support.',
+  unavailableUpdateHint: 'Update AliasVault to open this shared folder.',
   sharedWithYou: (username: string, folder: string): string => `${username} shared “${folder}” with you`,
   sharedWithYouHint: 'Accept to add this folder to your vault.',
   yourFingerprintSettingsHint: "To share a folder, you and the other person need each other's account fingerprint.",
   folderSharingTitle: 'Folder sharing',
   folderSharingDescription: 'Share folders with other people and find your account fingerprint',
-  folderSharingIntro: 'Sharing a folder allows you to share items within a folder (including email aliases) with one or more other people.',
+  folderSharingIntro: 'Sharing a folder allows you to share items within a folder (including email aliases) with other people.',
   shareFolderStepsTitle: 'Share a folder',
   shareFolderSteps: [
     'Create a folder in your vault, or open an existing one.',
     'Press the people icon at the top of the folder and choose Invite someone.',
-    'Enter the account fingerprint of the person you invite. They find it on this page in their own app.',
+    'Enter the account fingerprint of the person you want to invite. They find it on this page in their own app.',
     'Send them your account fingerprint (above), so they can accept your invitation.',
   ],
   joinFolderStepsTitle: 'Join a folder someone shares with you',
@@ -42,23 +50,18 @@ export const sharingText = {
   pendingFingerprintTip: 'Send your account fingerprint to the people you invited, so they can accept:',
   notSharedYet: 'This folder is not shared with anyone yet. Invite someone to start sharing it.',
   inviteWizardChooseTitle: 'Who do you want to invite?',
-  inviteWizardNewFingerprintTitle: 'Or invite someone new with their account fingerprint',
-  inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you invite',
-  inviteWizardFingerprintHint: 'Ask the person to copy their account fingerprint from Settings > Folder sharing and send it to you. It creates a secure link between your accounts. You only need to do this once per person.',
+  inviteWizardNewPerson: 'Another person',
+  removePerson: 'Remove from list',
+  removePersonConfirm: (username: string): string => `Remove ${username} from this list? Folders you already share stay shared. To invite this person to another folder, you will need to re-enter their account fingerprint.`,
+  inviteWizardFingerprintTitle: 'Enter the account fingerprint of the person you want to invite',
+  inviteWizardFingerprintHint: 'Ask the person for their account fingerprint. They can find it in Settings > Folder sharing.',
   inviteWizardConfirmTitle: 'Confirm the invitation',
-  inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. They can see, change and delete everything in it.`,
-  inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”.`,
-  inviteWizardInvited: (username: string): string => `${username} has been invited`,
-  inviteWizardNextStep: 'Next step: share your account fingerprint',
-  inviteWizardShareHint: (username: string): string => `Send your account fingerprint to ${username}. They need to enter it to accept your invitation.`,
-  inviteWizardShareNotSecret: 'Your account fingerprint is not secret. It only confirms that the invitation comes from you, so you can send it by email or in a chat app.',
-  closeCountdown: (seconds: number): string => `Close (${seconds})`,
-  fingerprintPlaceholder: '1234-5678-9012-3456-7890',
+  inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. ${MEMBER_FULL_ACCESS}`,
+  inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”. ${MEMBER_FULL_ACCESS}`,
   yourFingerprint: 'Account fingerprint',
   accept: 'Accept',
   decline: 'Decline',
   owner: 'Owner',
-  admin: 'Admin',
   member: 'Member',
   you: 'You',
   wizardStep: (step: number, total: number): string => `Step ${step} of ${total}`,
@@ -90,23 +93,38 @@ export const sharingText = {
     vaultUpgradeRequired: 'Your vault has to finish upgrading before you can share folders.',
     revokeAccessFailed: 'The access could not be changed. Please try again.',
     inviteFailed: 'The invitation could not be sent. Please try again.',
+    removePersonFailed: 'This person could not be removed from the list. Please try again.',
     userNotReady: 'That account has to finish upgrading AliasVault before a folder can be shared with it.',
     alreadyInvited: 'That person has already been invited.',
+    folderLimitReached: 'You have reached the number of folders you can share. Folder sharing is in beta and limited for now.',
+    personLimitReached: 'You have reached the number of people you can share folders with. Folder sharing is in beta and limited for now.',
     invitationGone: 'That invitation is no longer available.',
     invitationKeyOutdated: "This invitation is no longer valid because the shared folder's key has changed. Ask for a new invitation.",
     alreadyHasAccess: 'That person already has access to this folder.',
     lastMemberWithAccess: 'Somebody has to be able to open the shared folder. Give someone else access to it first.',
     deleteVaultFailed: 'The shared folder could not be deleted. Please try again.',
-    fingerprintNotFound: 'No account has this account fingerprint. Check it and try again.',
+    fingerprintNotFound: 'This account fingerprint is invalid. Check it and try again.',
     fingerprintRateLimited: 'Too many lookups. Please try again later.',
     fingerprintIsOwn: 'This is your own account fingerprint. Enter the one of the other person instead.',
     fingerprintMismatch: 'This account fingerprint is not correct. Ask the other person for their correct one.',
     inviterNotVerified: 'First enter the account fingerprint of the person who invited you.',
     memberNotVerified: 'First invite this person with their account fingerprint under Invite someone new.',
     aliasOwnedByOtherFolder: 'This email alias receives its emails in a shared folder you cannot open, or in the personal vault of someone else. Ask them to move it here.',
+    accountDeletionBlocked: 'You still share folders with other people, who may depend on them. Before you can delete your account, remove the other people from those folders and withdraw any open invitations, or delete the folders.',
   },
 };
 /* eslint-enable jsdoc/require-jsdoc */
+
+/**
+ * Why a shared folder is unavailable, with the error code to report when an update does not solve it.
+ * @param manifest - the shared manifest that could not be opened.
+ */
+export function unavailableFolderMessage(manifest: Pick<UnavailableManifest, 'updateRequired' | 'errorCode'>): string {
+  if (manifest.updateRequired) {
+    return sharingText.unavailableUpdateHint;
+  }
+  return formatErrorWithCode(sharingText.unavailableHint, manifest.errorCode && isErrorCode(manifest.errorCode) ? manifest.errorCode : AppErrorCode.UNKNOWN_ERROR);
+}
 
 /**
  * What the viewer can do about one member of a shared folder.
@@ -118,11 +136,11 @@ export type MemberAccess = {
 };
 
 /**
- * Whether this account administers the group, which is what creating, inviting, revoking and deleting take.
+ * Whether this account owns the group, which is what inviting, revoking, renaming and deleting take.
  * @param group - the group as served by the API.
  */
-export function canAdministerGroup(group: Pick<GroupInfo, 'role'>): boolean {
-  return group.role === 'owner' || group.role === 'admin';
+export function isGroupOwner(group: Pick<GroupInfo, 'role'>): boolean {
+  return group.role === 'owner';
 }
 
 /**
@@ -133,6 +151,48 @@ export function canAdministerGroup(group: Pick<GroupInfo, 'role'>): boolean {
 export function splitAround(text: string, value: string): [before: string, value: string, after: string] {
   const index = value ? text.indexOf(value) : -1;
   return index < 0 ? [text, '', ''] : [text.slice(0, index), value, text.slice(index + value.length)];
+}
+
+/** The digits in an account fingerprint, and in each of the groups it is shown and typed in. */
+const ACCOUNT_FINGERPRINT_DIGITS = 20;
+const ACCOUNT_FINGERPRINT_GROUP_DIGITS = 4;
+
+/**
+ * The five groups of four digits of an account fingerprint, or of what the user typed so far (later groups empty); other characters are dropped.
+ * @param code - the fingerprint with any separators, or what the user typed so far.
+ */
+export function accountFingerprintGroups(code: string): string[] {
+  const digits = code.replace(/\D/g, '');
+  return Array.from({ length: ACCOUNT_FINGERPRINT_DIGITS / ACCOUNT_FINGERPRINT_GROUP_DIGITS }, (_, index) => digits.slice(index * ACCOUNT_FINGERPRINT_GROUP_DIGITS, (index + 1) * ACCOUNT_FINGERPRINT_GROUP_DIGITS));
+}
+
+/**
+ * An account fingerprint as shown: its groups of four digits split by spaces.
+ * @param code - the fingerprint with any separators, or what the user typed so far.
+ */
+export function formatAccountFingerprint(code: string): string {
+  return accountFingerprintGroups(code).filter(group => group.length > 0).join(' ');
+}
+
+/**
+ * The group the next typed digit goes into, or the last group once all are full.
+ * @param groups - the groups from `accountFingerprintGroups`.
+ */
+export function activeAccountFingerprintGroup(groups: string[]): number {
+  const next = groups.findIndex(group => group.length < ACCOUNT_FINGERPRINT_GROUP_DIGITS);
+  return next === -1 ? groups.length - 1 : next;
+}
+
+/**
+ * The account fingerprint input's new value after an edit. The input keeps its caret at the end, so a whole fingerprint
+ * pasted after earlier digits replaces them instead of being cut off.
+ * @param previous - the value before the edit.
+ * @param typed - the input's text after the edit.
+ */
+export function enterAccountFingerprint(previous: string, typed: string): string {
+  const previousDigits = previous.replace(/\D/g, '');
+  const digits = typed.replace(/\D/g, '');
+  return formatAccountFingerprint(digits.length - previousDigits.length >= ACCOUNT_FINGERPRINT_DIGITS ? digits.slice(previousDigits.length) : digits);
 }
 
 /**
@@ -158,15 +218,15 @@ export function sharingView(overview: GroupOverviewResponse | null): { myUserId:
   };
 }
 
-/** The order roles are listed in: the owner first, then admins, then members. */
-const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, admin: 1, member: 2 };
+/** The order roles are listed in: the owner first, then members. */
+const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, member: 1 };
 
 /**
- * Members sorted by role (owner, admins, members), then alphabetically by username within each role.
+ * Members sorted by role (owner, members), then alphabetically by username within each role.
  * @param members - the members as served by the API.
  */
 function sortMembers<T extends Pick<GroupMemberInfo, 'role' | 'username'>>(members: T[]): T[] {
-  return [...members].sort((a, b) => (ROLE_ORDER[a.role] ?? 3) - (ROLE_ORDER[b.role] ?? 3) || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+  return [...members].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
 }
 
 /**
@@ -178,20 +238,8 @@ export function isInviterVerified(invitation: Pick<ReceivedManifestInvitation, '
 }
 
 /**
- * Why a person cannot be handed a manifest key yet, or null when they can: their key is not certified, or their account
- * has no keys yet.
- * @param member - the person as served by the API.
- */
-export function memberKeyProblem(member: Pick<GroupMemberInfo, 'accountPublicKey' | 'signingPublicKey' | 'keyCertification'>): string | null {
-  if (!member.accountPublicKey || !member.signingPublicKey) {
-    return sharingText.errors.userNotReady;
-  }
-  return member.keyCertification ? null : sharingText.errors.memberNotVerified;
-}
-
-/**
  * Whether the viewer holds a grant on the manifest. Inviting encrypts the manifest's key for somebody else, which
- * an administrator without a grant of their own cannot do.
+ * an owner without a grant of their own cannot do.
  * @param manifest - the shared manifest.
  * @param ownUserId - the viewer's user id.
  */
@@ -227,7 +275,7 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
 }
 
 /**
- * What the viewer can do about one member: a member leaves, an administrator takes another member's access away.
+ * What the viewer can do about one member: a member leaves, the owner takes another member's access away.
  * @param group - the group the manifest belongs to.
  * @param manifest - the shared manifest.
  * @param member - the member being described.
@@ -235,13 +283,12 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
  */
 export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: Pick<SharedManifestInfo, 'memberUserIds'>, member: Pick<GroupMemberInfo, 'userId'>, ownUserId: string): MemberAccess {
   const isSelf = member.userId === ownUserId;
-  const isAdmin = canAdministerGroup(group);
   const hasAccess = manifest.memberUserIds.includes(member.userId);
 
   return {
     isSelf,
-    canLeave: hasAccess && isSelf && !isAdmin,
-    canRevoke: hasAccess && !isSelf && isAdmin,
+    canLeave: hasAccess && isSelf && group.role === 'member',
+    canRevoke: hasAccess && !isSelf && isGroupOwner(group),
   };
 }
 
@@ -252,8 +299,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
 export function roleLabel(member: Pick<GroupMemberInfo, 'role'>): string {
   switch (member.role) {
     case 'owner': return sharingText.owner;
-    case 'admin': return sharingText.admin;
-    default: return sharingText.member;
+    case 'member': return sharingText.member;
   }
 }
 
@@ -267,6 +313,8 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined): st
     case 'INVITE_RECIPIENT_NOT_READY': return sharingText.errors.userNotReady;
     case 'ACCESS_ALREADY_GRANTED': return sharingText.errors.alreadyHasAccess;
     case 'INVITATION_ALREADY_EXISTS': return sharingText.errors.alreadyInvited;
+    case 'SHARED_FOLDER_LIMIT_REACHED': return sharingText.errors.folderLimitReached;
+    case 'SHARED_PERSON_LIMIT_REACHED': return sharingText.errors.personLimitReached;
     case 'INVITATION_NOT_FOUND': return sharingText.errors.invitationGone;
     case 'INVITATION_KEY_OUTDATED': return sharingText.errors.invitationKeyOutdated;
     case 'LAST_MANIFEST_GRANT_HOLDER': return sharingText.errors.lastMemberWithAccess;

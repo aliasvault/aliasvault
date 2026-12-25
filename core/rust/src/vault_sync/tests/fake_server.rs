@@ -53,8 +53,6 @@ pub struct LegacyVault {
 /// Ways the server misbehaves on purpose.
 #[derive(Debug, Default)]
 pub struct Faults {
-    /// Every request fails at the transport level.
-    pub unreachable: bool,
     /// `GET Status` answers with this HTTP status and an empty body.
     pub status_http: Option<u16>,
     /// Blob downloads return nothing, as if the blobs were never stored.
@@ -67,7 +65,6 @@ pub struct Faults {
 
 pub struct FakeServer {
     pub version: String,
-    pub srp_salt: String,
     pub personal_manifest_id: String,
     pub manifests: BTreeMap<String, ServerManifest>,
     pub buckets: BTreeMap<(String, String), ServerBucket>,
@@ -85,7 +82,6 @@ impl FakeServer {
     pub fn new() -> Server {
         Rc::new(RefCell::new(Self {
             version: "0.31.0".to_string(),
-            srp_salt: "salt".to_string(),
             personal_manifest_id: PERSONAL_MANIFEST_ID.to_string(),
             manifests: BTreeMap::new(),
             buckets: BTreeMap::new(),
@@ -216,9 +212,6 @@ impl FakeServer {
 
     /// Answer one request, `None` for a transport failure.
     pub fn respond(&mut self, method: &str, path: &str, body: Option<&Value>) -> Option<(u16, Value)> {
-        if self.faults.unreachable {
-            return None;
-        }
         match (method, path) {
             ("GET", "status") => Some(match self.faults.status_http {
                 Some(status) => (status, json!({})),
@@ -226,6 +219,8 @@ impl FakeServer {
             }),
             ("GET", "vault") => Some((200, self.vault())),
             ("POST", "vault") => self.write_vault(body?),
+            ("GET", "groups") => Some((200, json!({ "userId": "me", "groups": [] }))),
+            ("POST", "groups/manifests") => Some((200, self.create_shared_manifest(body?))),
             ("POST", "vault/blobs") => Some((200, self.upload_blobs(body?))),
             ("POST", "vault/blobs/missing" | "vault/blobs/download") if body?["hashes"].as_array().is_some_and(|h| h.len() > MAX_HASHES_PER_REQUEST) => Some((400, json!({ "code": "INVALID_REQUEST", "statusCode": 400 }))),
             ("POST", "vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
@@ -250,7 +245,7 @@ impl FakeServer {
             "manifestRevisions": legacy_revisions.unwrap_or(manifest_revisions),
             "bucketRevisions": bucket_revisions,
             "personalManifestId": self.personal_manifest_id,
-            "srpSalt": self.srp_salt,
+            "srpSalt": "salt",
             "capabilities": self.capabilities,
             "emailDomains": self.email_domains,
         })
@@ -277,6 +272,16 @@ impl FakeServer {
         let manifests = self.manifests.iter().map(|(id, m)| json!({ "manifestId": id, "revision": m.revision })).collect();
         let buckets = self.buckets.iter().map(|((manifest_id, category), b)| json!({ "manifestId": manifest_id, "category": category, "revision": b.revision })).collect();
         (manifests, buckets)
+    }
+
+    /// Create a shared manifest with its first content, granted to the caller.
+    fn create_shared_manifest(&mut self, body: &Value) -> Value {
+        let write = &body["manifest"];
+        assert_eq!(write["currentRevision"], 0);
+        let id = write["manifestId"].as_str().unwrap().to_string();
+        let access = json!({ "canAdminister": true, "keyType": "grant-key", "algorithm": body["algorithm"], "encryptedVek": body["selfEncryptedVek"], "accountPublicKey": body["selfAccountPublicKey"], "grantSignerUserId": "me", "grantSignature": body["selfGrantSignature"], "keyVersion": 0, "encryptedName": body["encryptedName"] });
+        self.manifests.insert(id.clone(), ServerManifest { blob: Some(write["manifestBlob"].as_str().unwrap().to_string()), ciphertext_hash: Some(write["manifestCiphertextHash"].as_str().unwrap().to_string()), revision: 1, blob_references: Vec::new(), access });
+        json!({ "groupId": "group-1", "manifestId": id, "revisionNumber": 1 })
     }
 
     fn write_vault(&mut self, body: &Value) -> Option<(u16, Value)> {

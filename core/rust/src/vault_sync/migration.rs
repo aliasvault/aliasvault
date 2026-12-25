@@ -150,15 +150,15 @@ pub(crate) async fn rebuild_local_schema_operation(ctx: &mut Ctx) -> RebuildLoca
 pub(crate) async fn rebuild_local_schema(ctx: &mut Ctx, stamp_unstamped_into: Option<String>) -> SyncResult<()> {
     ctx.log("[Migration] Migrating local vault onto the current schema (local round-trip, no server involved)...").await;
     let set = push::canonicalize_vault(ctx, stamp_unstamped_into).await?;
-    let mut blob_map = HashMap::new();
+    let mut blobs = db::LoadedBlobs::default();
     for entry in &set.canonicalized.manifests {
         for (hash, blob) in &entry.blobs {
-            blob_map.insert(hash.clone(), blob.bytes.clone());
+            blobs.add(&entry.manifest.manifest_id, hash, blob.bytes.clone());
         }
     }
     let manifests: Vec<_> = set.canonicalized.manifests.iter().map(|m| m.manifest.clone()).collect();
-    let bytes = pull::materialize_to_sqlite(ctx, &manifests, &set.canonicalized.data_buckets, &blob_map, &HashMap::new()).await?;
-    ctx.log(format!("[Migration] Migration complete: {} blobs re-embedded, {} bytes.", blob_map.len(), bytes.len())).await;
+    let bytes = pull::materialize_to_sqlite(ctx, &manifests, &set.canonicalized.data_buckets, &blobs, &HashMap::new()).await?;
+    ctx.log(format!("[Migration] Migration complete: {} blobs re-embedded, {} bytes.", blobs.len(), bytes.len())).await;
 
     let stored = ctx.store_vault(&state::encrypt_vault_blob(&bytes, (ctx.encryption_key()?).expose_secret())?, true, None, None).await?;
     ctx.mutation_sequence = stored.mutation_sequence;

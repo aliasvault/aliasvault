@@ -1,9 +1,8 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
+import { SharingOperationError } from '@aliasvault/client/sharing/SharingErrors';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { SharingOperationError } from '@/utils/SharingErrors';
 
 import { useLogout } from '@/hooks/useLogout';
 

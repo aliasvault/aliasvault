@@ -79,25 +79,20 @@ public struct VaultMigrationResult {
     }
 }
 
-/// Result of a sharing operation of the sync engine (creating a shared manifest, inviting to one, accepting an invitation).
+/// Result of a sharing operation of the sync engine. The JS side reads `outputJson` as the output type of the operation it ran.
 public struct VaultSharingResult {
     public let success: Bool
     public let apiErrorCode: String?
     public let vaultUpgradeRequired: Bool
-    public let error: String?
-    public let errorMessage: String?
-    public let manifestId: String?
-    public let username: String?
-    public let alreadyMember: Bool
+    public let errorCode: String?
+    /// The operation's own output as JSON, on success.
+    public let outputJson: String?
 
-    public init(success: Bool, apiErrorCode: String? = nil, vaultUpgradeRequired: Bool = false, error: String? = nil, errorMessage: String? = nil, manifestId: String? = nil, username: String? = nil, alreadyMember: Bool = false) {
+    public init(success: Bool, apiErrorCode: String? = nil, vaultUpgradeRequired: Bool = false, errorCode: String? = nil, outputJson: String? = nil) {
         self.success = success
         self.apiErrorCode = apiErrorCode
         self.vaultUpgradeRequired = vaultUpgradeRequired
-        self.error = error
-        self.errorMessage = errorMessage
-        self.manifestId = manifestId
-        self.username = username
-        self.alreadyMember = alreadyMember
+        self.errorCode = errorCode
+        self.outputJson = outputJson
     }
 }

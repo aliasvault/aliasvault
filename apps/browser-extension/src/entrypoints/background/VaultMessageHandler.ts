@@ -10,12 +10,11 @@ import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/client/rust/RustCore';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type SharedManifestDetails, type SharingOperationResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
+import { type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -135,7 +134,7 @@ const syncEngineHost: IVaultSyncEngineHost = {
 /**
  * The sync operations on the background's vault.
  */
-const vaultSync = new VaultSync(syncEngineHost, createVaultSqliteClient);
+export const vaultSync = new VaultSync(syncEngineHost, createVaultSqliteClient);
 
 /**
  * Cleanup the cached decrypted vault database and drop the cache.
@@ -367,6 +366,19 @@ export async function handleClearPersistedFormValues(): Promise<void> {
  * @param encryptionKey - the key the local blob is stored under
  */
 async function persistLocalVaultMutation(sqliteClient: SqliteClient, encryptionKey: string) : Promise<void> {
+  await storeLocalVaultMutation(sqliteClient, encryptionKey);
+
+  void handleFullVaultSync().catch(error => {
+    logFailure('Background sync after local vault mutation failed', error);
+  });
+}
+
+/**
+ * Store a mutated vault locally and mark it dirty with the scopes the mutation wrote into.
+ * @param sqliteClient - the mutated vault
+ * @param encryptionKey - the key the local blob is stored under
+ */
+async function storeLocalVaultMutation(sqliteClient: SqliteClient, encryptionKey: string) : Promise<void> {
   const encryptedVault = await encryptVaultBlobBase64(sqliteClient.exportToBytes(), encryptionKey);
   const scopes = sqliteClient.takeMutationScopes();
   try {
@@ -378,10 +390,25 @@ async function persistLocalVaultMutation(sqliteClient: SqliteClient, encryptionK
   }
   cachedSqliteClient = sqliteClient;
   cachedVaultBlob = encryptedVault;
+}
 
-  void handleFullVaultSync().catch(error => {
-    logFailure('Background sync after local vault mutation failed', error);
-  });
+/**
+ * Run one change on the stored vault, store it and wait for its push. Throws when the vault is locked or the push failed.
+ * @param change - the change
+ */
+export async function writeVaultAndPush<T>(change: (sqliteClient: SqliteClient) => Promise<T>): Promise<T> {
+  const encryptionKey = await handleGetEncryptionKey();
+  if (!encryptionKey) {
+    throw new Error(formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
+  }
+
+  const sqliteClient = await createVaultSqliteClient();
+  const result = await change(sqliteClient);
+  await storeLocalVaultMutation(sqliteClient, encryptionKey);
+  if (!(await handleFullVaultSync()).success) {
+    throw new Error('The vault change could not be pushed');
+  }
+  return result;
 }
 
 /**
@@ -957,116 +984,3 @@ export async function handleRecordItemUsage(
     return { success: false };
   }
 }
-
-/**
- * What a sharing action reports back to the page that asked for it.
- */
-export type SharingActionResponse = { success: boolean; error?: string; apiErrorCode?: string; manifestId?: string; username?: string; alreadyMember?: boolean };
-
-/**
- * Put the outcome of a sharing engine operation into the words the shared folders page shows.
- * @param result - what the sync engine reported.
- * @param failureMessage - the message for a failure without a more specific reason.
- */
-async function sharingActionResponse(result: SharingOperationResult, failureMessage: string): Promise<SharingActionResponse> {
-  if (result.success) {
-    return { success: true, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember };
-  }
-
-  if (result.apiErrorCode) {
-    return { success: false, apiErrorCode: result.apiErrorCode };
-  }
-
-  if (result.vaultUpgradeRequired) {
-    return { success: false, error: sharingText.errors.vaultUpgradeRequired };
-  }
-
-  if (result.errorCode === AppErrorCode.VAULT_LOCKED) {
-    return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
-  }
-
-  /*
-   * Everything else this can fail on (a vault that will not open, a key that will not import, a server that refuses
-   * without a code) collapses into the same sentence otherwise, which leaves nothing to act on. The cause is
-   * appended the way the upload path does it.
-   */
-  const detail = result.error && result.error.length > 0 ? ` [${result.error}]` : '';
-  return { success: false, error: `${failureMessage}${detail}` };
-}
-
-/**
- * Create a shared folder with this account as its owner; the server creates its group. The sync that follows pushes it,
- * which inviting to it needs.
- *
- * @param message - the folder name.
- */
-export async function handleGroupCreateVault(message: { name: string }): Promise<SharingActionResponse> {
-  const result = await vaultSync.createSharedManifest(message.name);
-  if (result.success) {
-    await handleFullVaultSync().catch(error => logFailure('Background sync after creating a shared manifest failed', error));
-  }
-
-  return sharingActionResponse(result, sharingText.errors.createVaultFailed);
-}
-
-/**
- * Change the details of a shared folder. The server only accepts it from an administrator of its group.
- *
- * @param message - the group, the manifest, and the details to change.
- */
-export async function handleGroupUpdateVault(message: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.updateSharedManifest(message.groupId, message.manifestId, message.details), await t('common.errors.unknownErrorTryAgain'));
-}
-
-/**
- * Invite somebody verified before to a shared folder, handing them its key encrypted to their account keypair.
- *
- * @param message - the group, the manifest, and the person being invited.
- */
-export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId), sharingText.errors.inviteFailed);
-}
-
-/**
- * Find the account behind an account fingerprint and check the fingerprint against its key, without certifying or inviting it.
- *
- * @param message - the folder's group (none while the folder is still personal) and the account fingerprint.
- */
-export async function handleGroupLookupAccountFingerprint(message: { groupId?: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.lookupAccountFingerprint(message.groupId, message.accountFingerprint), sharingText.errors.inviteFailed);
-}
-
-/**
- * Invite the account behind an account fingerprint to a shared folder. The sync engine checks the key the server returns
- * against the fingerprint and certifies it first; accepting makes the account a member of the folder's group.
- *
- * @param message - the group, the manifest, and the account fingerprint.
- */
-export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint), sharingText.errors.inviteFailed);
-}
-
-/**
- * Accept an invitation to a shared manifest: the sync engine signs the grant as this account's own, and the sync that
- * follows pulls the shared manifest.
- *
- * @param message - the invitation and the inviter's account fingerprint, when they are not verified yet.
- */
-export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; accountFingerprint?: string }): Promise<SharingActionResponse> {
-  const result = await vaultSync.acceptSharedManifestInvitation(message.invitationId, message.accountFingerprint);
-  if (result.success) {
-    await handleFullVaultSync();
-  }
-
-  return sharingActionResponse(result, sharingText.errors.invitationGone);
-}
-
-/**
- * Move an email alias to another manifest, signed with this account's own key.
- *
- * @param message - the alias, its current and new manifest, and the claim version the mailbox reported.
- */
-export async function handleEmailClaimTransfer(message: EmailClaimTransfer): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.transferEmailClaim(message), await t('common.errors.unknownErrorTryAgain'));
-}
-

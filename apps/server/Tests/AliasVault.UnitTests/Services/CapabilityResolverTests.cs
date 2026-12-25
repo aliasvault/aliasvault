@@ -17,7 +17,8 @@ using AliasVault.Shared.Server.Capabilities;
 /// </summary>
 public class CapabilityResolverTests
 {
-    private const string Key = CapabilityKeys.VaultSharing;
+    // The rule tests use a capability that is off by default and has no minimum client version, so only the rules decide.
+    private const string Key = CapabilityKeys.AccountDeletionFeedback;
     private const string OtherUserId = "user-other";
     private const string UserId = "user-1";
     private static readonly Guid GroupId = new("11111111-1111-1111-1111-111111111111");
@@ -31,6 +32,26 @@ public class CapabilityResolverTests
     public void NoRulesResolvesToDefaultTest()
     {
         Assert.That(Resolve([]), Is.EqualTo(CapabilityValue.Off));
+    }
+
+    /// <summary>
+    /// The sharing limits default to two folders and one other person, and a rule for one user raises them for that user only.
+    /// </summary>
+    [Test]
+    public void SharingLimitsDefaultAndPerUserRuleTest()
+    {
+        static int Limit(IEnumerable<CapabilityRule> rules, string key, string userId) => CapabilityValue.AsLimit(CapabilityResolver.Resolve(rules, Subject(userId), key, Now));
+        var rules = new[] { Rule("5", CapabilityKeys.VaultSharingMaxPeople, userId: UserId) };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxFolders, UserId), Is.EqualTo(2));
+            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(1));
+            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(5));
+            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, OtherUserId), Is.EqualTo(1));
+            Assert.That(CapabilityValue.AsLimit("unlimited"), Is.Zero);
+            Assert.That(CapabilityValue.AsLimit("-1"), Is.Zero);
+        });
     }
 
     /// <summary>
@@ -215,6 +236,80 @@ public class CapabilityResolverTests
         });
     }
 
+    /// <summary>
+    /// Vault sharing is on by default for clients from 0.34.0 on.
+    /// </summary>
+    [Test]
+    public void VaultSharingIsOnByDefaultFromMinimumClientVersionTest()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(ResolveSharing([], Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.On));
+            Assert.That(ResolveSharing([], Subject(clientVersion: "0.34.1")), Is.EqualTo(CapabilityValue.On));
+            Assert.That(ResolveSharing([], Subject(clientVersion: "1.0.0")), Is.EqualTo(CapabilityValue.On));
+        });
+    }
+
+    /// <summary>
+    /// A client below the minimum version gets the capability off, whatever the rules say, so it gets neither the screens nor the endpoints.
+    /// </summary>
+    [Test]
+    public void ClientBelowMinimumVersionGetsCapabilityOffWhateverTheRulesSayTest()
+    {
+        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing), Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing, userId: UserId) };
+        var subject = Subject(clientVersion: "0.33.9");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ResolveSharing(rules, subject), Is.EqualTo(CapabilityValue.Off));
+            Assert.That(CapabilityResolver.ResolveAll(rules, subject, Now)[CapabilityKeys.VaultSharing], Is.EqualTo(CapabilityValue.Off));
+            Assert.That(ResolveSharing(rules, Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.On));
+        });
+    }
+
+    /// <summary>
+    /// A caller that sends no usable client version is not known to be new enough, so a capability with a minimum version fails closed.
+    /// </summary>
+    [Test]
+    public void MissingClientVersionFailsClosedTest()
+    {
+        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing, userId: UserId) };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(ResolveSharing(rules, Subject(clientVersion: null)), Is.EqualTo(CapabilityValue.Off));
+            Assert.That(ResolveSharing(rules, Subject(clientVersion: string.Empty)), Is.EqualTo(CapabilityValue.Off));
+            Assert.That(ResolveSharing(rules, Subject(clientVersion: "abc")), Is.EqualTo(CapabilityValue.Off));
+        });
+    }
+
+    /// <summary>
+    /// An operator can still switch a default-on capability off for clients that meet the minimum version.
+    /// </summary>
+    [Test]
+    public void RuleCanSwitchOffDefaultOnCapabilityTest()
+    {
+        Assert.That(ResolveSharing([Rule(CapabilityValue.Off, key: CapabilityKeys.VaultSharing)], Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.Off));
+    }
+
+    /// <summary>
+    /// A capability without a minimum version ignores the client version, also when the caller sends none.
+    /// </summary>
+    [Test]
+    public void CapabilityWithoutMinimumVersionIgnoresClientVersionTest()
+    {
+        var rules = new[] { Rule(CapabilityValue.On) };
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Resolve(rules, Subject(clientVersion: null)), Is.EqualTo(CapabilityValue.On));
+            Assert.That(Resolve(rules, Subject(clientVersion: "0.1.0")), Is.EqualTo(CapabilityValue.On));
+        });
+    }
+
+    private static string ResolveSharing(IEnumerable<CapabilityRule> rules, CapabilitySubject subject)
+        => CapabilityResolver.Resolve(rules, subject, CapabilityKeys.VaultSharing, Now);
+
     private static string Resolve(IEnumerable<CapabilityRule> rules, CapabilitySubject? subject = null)
         => CapabilityResolver.Resolve(rules, subject ?? Subject(), Key, Now);
 
@@ -222,8 +317,9 @@ public class CapabilityResolverTests
         string userId = UserId,
         IReadOnlyCollection<Guid>? groupIds = null,
         AccountTier tier = AccountTier.Free,
-        string? clientName = "chrome")
-        => new(userId, groupIds ?? [GroupId], tier, clientName);
+        string? clientName = "chrome",
+        string? clientVersion = "0.34.0")
+        => new(userId, groupIds ?? [GroupId], tier, clientName, clientVersion);
 
     private static CapabilityRule Rule(
         string value,

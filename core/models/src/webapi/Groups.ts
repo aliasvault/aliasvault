@@ -7,7 +7,7 @@ import type { VaultKeyAlgorithmValue } from './VaultKeyAlgorithm';
 /**
  * A member's role in a group.
  */
-export type GroupRole = 'owner' | 'admin' | 'member';
+export type GroupRole = 'owner' | 'member';
 
 /**
  * One member of a group.
@@ -20,7 +20,7 @@ export type GroupMemberInfo = {
   accountPublicKey: string | null;
   accountPublicKeySignature: string | null;
   signingPublicKey: string | null;
-  /** The caller's own certification of `signingPublicKey`, for admins; the client verifies it itself. */
+  /** The caller's own certification of `signingPublicKey`, for the owner; the client verifies it itself. */
   keyCertification: string | null;
 }
 
@@ -87,19 +87,6 @@ export type GroupOverviewResponse = {
   receivedInvitations: ReceivedManifestInvitation[];
   /** The people whose current signing key this user certified, who can be invited without their account fingerprint. */
   verifiedPeople: GroupMemberInfo[];
-}
-
-/**
- * Create a shared manifest, with a group of its own that the caller owns (POST /v2/Groups/manifests).
- */
-export type CreateSharedManifestRequest = {
-  manifestId: string;
-  selfEncryptedVek: string;
-  selfAccountPublicKey: string;
-  algorithm: VaultKeyAlgorithmValue;
-  selfGrantSignature: string;
-  /** The name of the manifest, encrypted with the manifest's own key (base64). */
-  encryptedName?: string | null;
 }
 
 /**

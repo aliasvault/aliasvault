@@ -7,6 +7,7 @@
 
 namespace AliasVault.Api.Controllers.V2;
 
+using System.Linq.Expressions;
 using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Extensions;
@@ -16,6 +17,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Filters;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
+using AliasVault.Api.Services;
 using AliasVault.Api.Services.RateLimiting;
 using AliasVault.Auth;
 using AliasVault.Cryptography;
@@ -42,9 +44,20 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="cache">Memory cache holding the server's SRP ephemeral between the delete initiate and confirm calls.</param>
 /// <param name="authLoggingService">Auth logging service, recording shared manifest creation and the master password checks guarding deletion.</param>
 /// <param name="accountLookupRateLimit">Limits how many accounts a caller may look up, shared with the username checks.</param>
+/// <param name="capabilityService">Resolves the caller's capabilities.</param>
 [ApiVersion("2")]
-public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountLookupRateLimitService accountLookupRateLimit) : AuthenticatedRequestController(userManager)
+public class GroupsController(IAliasServerDbContextFactory dbContextFactory, UserManager<AliasVaultUser> userManager, TimeProvider timeProvider, IMemoryCache cache, AuthLoggingService authLoggingService, AccountLookupRateLimitService accountLookupRateLimit, CapabilityService capabilityService) : AuthenticatedRequestController(userManager)
 {
+    /// <summary>
+    /// The most shared manifests one account can own, whatever its capability rules allow.
+    /// </summary>
+    private const int MaxOwnedSharedManifests = 20;
+
+    /// <summary>
+    /// The most people on one shared manifest, the owner and open invitations included, whatever the owner's capability rules allow.
+    /// </summary>
+    private const int MaxPeoplePerSharedManifest = 10;
+
     /// <summary>
     /// Get the overview of the caller's shared groups and the access offers awaiting their answer.
     /// </summary>
@@ -77,7 +90,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         }
 
         var groupIds = memberships.ConvertAll(m => m.GroupId);
-        var administeredGroupIds = memberships.Where(m => m.Role is GroupRole.Owner or GroupRole.Admin).Select(m => m.GroupId).ToHashSet();
+        var ownedGroupIds = memberships.Where(m => m.Role == GroupRole.Owner).Select(m => m.GroupId).ToHashSet();
         var allMembers = await context.GroupMembers
             .Where(gm => groupIds.Contains(gm.GroupId))
             .Select(gm => new { gm.GroupId, gm.UserId, gm.Role })
@@ -93,24 +106,24 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             .Where(u => allMemberIds.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => u.UserName ?? string.Empty);
 
-        // Only an admin can hand a manifest key to somebody, so only an admin is served the keys to encrypt one with.
-        var administeredMemberIds = allMembers.Where(m => administeredGroupIds.Contains(m.GroupId)).Select(m => m.UserId);
-        var publicKeys = administeredGroupIds.Count > 0 ? await GrantHelper.GetPrimaryKeysAsync(context, administeredMemberIds) : [];
+        // Only the owner can hand a manifest key to somebody, so only the owner is served the keys to encrypt one with.
+        var ownedGroupMemberIds = allMembers.Where(m => ownedGroupIds.Contains(m.GroupId)).Select(m => m.UserId);
+        var publicKeys = ownedGroupIds.Count > 0 ? await GrantHelper.GetPrimaryKeysAsync(context, ownedGroupMemberIds) : [];
 
         // The caller's own certifications of the members' current signing keys; the caller's client verifies each one itself.
         var currentSigningKeys = publicKeys.Where(k => k.Value.SigningPublicKey != null).Select(k => k.Value.SigningPublicKey).ToList();
-        var certifications = administeredGroupIds.Count > 0
+        var certifications = ownedGroupIds.Count > 0
             ? await context.UserKeyCertifications
                 .Where(c => c.CertifierUserId == me.Id && allMemberIds.Contains(c.SubjectUserId) && currentSigningKeys.Contains(c.SubjectSigningPublicKey))
                 .ToDictionaryAsync(c => c.SubjectUserId, c => c.Signature)
             : [];
 
-        // Open offers are only shown to the admins who may withdraw them.
-        var openInvitations = administeredGroupIds.Count > 0 ? await GetOpenInvitationsByManifestAsync(context, [.. administeredGroupIds], InvitationCutoff()) : [];
+        // Open offers are only shown to the owner, who may withdraw them.
+        var openInvitations = ownedGroupIds.Count > 0 ? await GetOpenInvitationsByManifestAsync(context, [.. ownedGroupIds], InvitationCutoff()) : [];
 
         foreach (var membership in memberships)
         {
-            var canAdminister = administeredGroupIds.Contains(membership.GroupId);
+            var isOwner = ownedGroupIds.Contains(membership.GroupId);
 
             response.Groups.Add(new GroupInfo
             {
@@ -120,14 +133,14 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
                     .. manifests
                         .Where(m => m.OwnerGroupId == membership.GroupId)
                         .Select(m => new { Manifest = m, Holders = grantHolders.GetValueOrDefault(m.ManifestId) ?? [] })
-                        .Where(m => canAdminister || m.Holders.Contains(me.Id))
+                        .Where(m => isOwner || m.Holders.Contains(me.Id))
                         .OrderBy(m => m.Manifest.CreatedAt)
                         .Select(m => new SharedManifestInfo
                         {
                             ManifestId = m.Manifest.ManifestId,
                             KeyVersion = m.Manifest.KeyVersion,
                             MemberUserIds = [.. m.Holders],
-                            PendingInvitations = canAdminister ? openInvitations.GetValueOrDefault(m.Manifest.ManifestId) ?? [] : [],
+                            PendingInvitations = isOwner ? openInvitations.GetValueOrDefault(m.Manifest.ManifestId) ?? [] : [],
                         }),
                 ],
                 Members = [
@@ -136,11 +149,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
                         UserId = m.UserId,
                         Username = usernames.GetValueOrDefault(m.UserId, string.Empty),
                         Role = KebabCaseEnumConverter.ToToken(m.Role),
-                        AccountPublicKeyId = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeyId : null,
-                        AccountPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKey : null,
-                        AccountPublicKeySignature = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeySignature : null,
-                        SigningPublicKey = canAdminister ? publicKeys.GetValueOrDefault(m.UserId)?.SigningPublicKey : null,
-                        KeyCertification = canAdminister ? certifications.GetValueOrDefault(m.UserId) : null,
+                        AccountPublicKeyId = isOwner ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeyId : null,
+                        AccountPublicKey = isOwner ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKey : null,
+                        AccountPublicKeySignature = isOwner ? publicKeys.GetValueOrDefault(m.UserId)?.PublicKeySignature : null,
+                        SigningPublicKey = isOwner ? publicKeys.GetValueOrDefault(m.UserId)?.SigningPublicKey : null,
+                        KeyCertification = isOwner ? certifications.GetValueOrDefault(m.UserId) : null,
                     }),
                 ],
             });
@@ -166,7 +179,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         return Ok(await context.UserKeyCertifications
             .Where(c => c.CertifierUserId == me.Id)
             .OrderBy(c => c.CreatedAt)
-            .Select(c => new KeyCertificationInfo { SubjectUserId = c.SubjectUserId, SubjectSigningPublicKey = c.SubjectSigningPublicKey, Signature = c.Signature })
+            .Select(c => new KeyCertificationInfo { SubjectUserId = c.SubjectUserId, SubjectUsername = c.Subject.UserName ?? string.Empty, SubjectSigningPublicKey = c.SubjectSigningPublicKey, Signature = c.Signature })
             .ToListAsync());
     }
 
@@ -208,7 +221,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
         }
 
-        // The account public key lets the admin's client encrypt a shared manifest's key for an account that is not a member yet.
+        // The account public key lets the owner's client encrypt a shared manifest's key for an account that is not a member yet.
         var accountKey = (await GrantHelper.GetPrimaryKeysAsync(context, [matches[0].UserId])).GetValueOrDefault(matches[0].UserId);
         return Ok(new AccountFingerprintLookupResponse
         {
@@ -237,13 +250,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var subjectKey = await GrantHelper.GetPrimarySigningKeyAsync(context, model.SubjectUserId);
-        if (subjectKey is null || !string.Equals(subjectKey, model.SubjectSigningPublicKey, StringComparison.Ordinal))
-        {
-            return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
-        }
-
-        // A certification is only of use between accounts that share, or are about to: an admin and anyone, or two members.
+        // A certification is only of use between accounts that share, or are about to: an owner and anyone, or two members.
         if (!await MayCertifyAsync(context, me.Id, model.SubjectUserId))
         {
             return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
@@ -257,8 +264,23 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             // The signature is checked against the signing key under the lock a key rotation takes, so it cannot be replaced in between.
             await GrantHelper.LockUserCertificationsAsync(writeContext, me.Id);
+
+            // Lock the subject's username to avoid a race with a username change or key rotation of theirs.
+            await UsernameChangeService.LockUsernameAsync(writeContext, model.SubjectUserId);
+            var subjectKey = await GrantHelper.GetPrimarySigningKeyAsync(writeContext, model.SubjectUserId);
+            if (subjectKey is null || !string.Equals(subjectKey, model.SubjectSigningPublicKey, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
+            }
+
+            var subjectUsername = await writeContext.AliasVaultUsers.Where(u => u.Id == model.SubjectUserId).Select(u => u.UserName).FirstOrDefaultAsync();
+            if (subjectUsername is null || !string.Equals(subjectUsername, model.SubjectUsername, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
+            }
+
             var signerPublicKey = await GrantHelper.GetPrimarySigningKeyAsync(writeContext, me.Id);
-            if (!Signing.Verify(signerPublicKey, Signing.KeyCertificationMessage(me.Id, model.SubjectUserId, model.SubjectSigningPublicKey), model.Signature))
+            if (!Signing.Verify(signerPublicKey, Signing.KeyCertificationMessage(me.Id, model.SubjectUserId, subjectUsername, model.SubjectSigningPublicKey), model.Signature))
             {
                 return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
             }
@@ -275,6 +297,37 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             await tx.CommitAsync();
             await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.KeyCertification);
+            return Ok();
+        });
+    }
+
+    /// <summary>
+    /// Remove an account from the caller's list of verified people, called when the user removes a known person in the folder sharing wizard.
+    /// Folders already shared with that account stay shared.
+    /// </summary>
+    /// <param name="subjectUserId">The user whose key was certified.</param>
+    /// <returns>Ok, also when there was no certification.</returns>
+    [HttpDelete("certifications/{subjectUserId}")]
+    public async Task<IActionResult> DeleteCertification(string subjectUserId)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var me = await GetCurrentUserAsync();
+        if (me == null)
+        {
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
+        }
+
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<IActionResult>(async () =>
+        {
+            await using var writeContext = await dbContextFactory.CreateDbContextAsync();
+            await using var tx = await writeContext.Database.BeginTransactionAsync();
+
+            // A key rotation signs every certification again under this lock, so none may disappear while it runs.
+            await GrantHelper.LockUserCertificationsAsync(writeContext, me.Id);
+            await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == me.Id && c.SubjectUserId == subjectUserId).ExecuteDeleteAsync();
+            await tx.CommitAsync();
+
             return Ok();
         });
     }
@@ -301,9 +354,23 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
-        if (model.ManifestId == Guid.Empty)
+        var newManifest = model.Manifest;
+        if (newManifest.ManifestId == Guid.Empty)
         {
             return ApiError.Result(ApiErrorCode.MANIFEST_ID_INVALID, 400);
+        }
+
+        // A new shared manifest needs content and a mail delivery key. It cannot reference blobs (attachments, logos) yet, as those can only be uploaded once the manifest exists.
+        if (!CiphertextHelper.IsCiphertext(newManifest.Data) || !CiphertextHelper.MatchesHash(newManifest.Data, newManifest.ManifestCiphertextHash)
+            || newManifest.CurrentRevision != 0 || newManifest.BlobReferences.Count > 0
+            || string.IsNullOrEmpty(newManifest.DeliveryPublicKey) || !RsaPublicKeyValidator.IsValid(newManifest.DeliveryPublicKey))
+        {
+            return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
+        }
+
+        if (!VaultKeyAlgorithms.TryParse(newManifest.DeliveryPublicKeyAlgorithm, out var deliveryAlgorithm) || !VaultKeyAlgorithms.IsAsymmetric(deliveryAlgorithm))
+        {
+            return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
         // The public key the user's own grant is encrypted for must be one of theirs.
@@ -317,9 +384,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.RECIPIENT_KEY_NOT_FOUND, 404);
         }
 
-        // The caller signs their own grant like any other, so a reader can tell it was not made up by somebody else.
+        // Both must be signed with the caller's signing key, which a stolen access token does not give: the grant, so the caller's
+        // devices can verify who made it, and the delivery key, so nobody else can have incoming mail encrypted to their own key.
         var signerPublicKey = await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id);
-        if (!Signing.Verify(signerPublicKey, Signing.GrantMessage(model.ManifestId, 0, me.Id, model.SelfAccountPublicKey, model.Algorithm, model.SelfEncryptedVek), model.SelfGrantSignature))
+        if (!Signing.Verify(signerPublicKey, Signing.GrantMessage(newManifest.ManifestId, 0, me.Id, model.SelfAccountPublicKey, model.Algorithm, model.SelfEncryptedVek), model.SelfGrantSignature)
+            || !Signing.Verify(signerPublicKey, Signing.DeliveryKeyMessage(newManifest.ManifestId, newManifest.DeliveryPublicKey, 0), newManifest.DeliveryPublicKeySignature))
         {
             return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
         }
@@ -328,16 +397,21 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         var group = new Group { Id = Guid.NewGuid(), Name = "Shared", Type = GroupType.Shared, CreatedAt = now, UpdatedAt = now };
         var manifest = new VaultManifest
         {
-            ManifestId = model.ManifestId,
+            ManifestId = newManifest.ManifestId,
             OwnerGroupId = group.Id,
             StorageFormat = VaultManifestBase.ManifestStorageFormat,
-            RevisionNumber = 0,
+            ManifestBlob = newManifest.Data,
+            ManifestCiphertextHash = newManifest.ManifestCiphertextHash,
+            RevisionNumber = 1,
             KeyVersion = 0,
-            FileSize = 0,
+            FileSize = FileHelper.BytesToKilobytes(newManifest.Data.Length),
+            CredentialsCount = newManifest.CredentialsCount,
             Client = ClientHeader,
-            CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-            UpdatedAt = timeProvider.GetUtcNow().UtcDateTime,
+            UpdatedByUserId = me.Id,
+            CreatedAt = now,
+            UpdatedAt = now,
         };
+        var deliveryKey = new VaultManifestDeliveryKey { VaultManifestId = newManifest.ManifestId, Algorithm = deliveryAlgorithm, PublicKey = newManifest.DeliveryPublicKey, IsPrimary = true, CreatedAt = now, UpdatedAt = now };
 
         var shareDetails = new VaultManifestShareDetails { ManifestId = manifest.ManifestId, EncryptedName = model.EncryptedName, CreatedAt = timeProvider.GetUtcNow().UtcDateTime, UpdatedAt = timeProvider.GetUtcNow().UtcDateTime };
         var selfGrant = GrantHelper.BuildGrant(manifest.ManifestId, me.Id, selfPublicKeyId.Value, model.SelfEncryptedVek, algorithm, manifest.KeyVersion, model.SelfGrantSignature, me.Id, signerPublicKey!, timeProvider.GetUtcNow().UtcDateTime);
@@ -347,12 +421,21 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
 
-            // Create the group and the empty manifest.
+            // Counted under a lock, so concurrent creations cannot pass the limit together.
+            await LockSharingLimitsAsync(context, me.Id);
+            var maxFolders = Math.Min(await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxFolders, ClientHeader), MaxOwnedSharedManifests);
+            if (await OwnedSharedGroups(context, me.Id).CountAsync() >= maxFolders)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_FOLDER_LIMIT_REACHED, 400);
+            }
+
+            // Create the group and the manifest with its first content.
             context.Groups.Add(group);
             context.GroupMembers.Add(GroupHelper.CreateOwnerMembership(group, me.Id, now));
             context.VaultManifests.Add(manifest);
             context.VaultManifestShareDetails.Add(shareDetails);
             context.VaultManifestAccessKeys.Add(selfGrant);
+            context.VaultManifestDeliveryKeys.Add(deliveryKey);
 
             try
             {
@@ -402,7 +485,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.INVALID_ALGORITHM, 400);
         }
 
-        if (!await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -461,12 +544,35 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             await using var transaction = await context.Database.BeginTransactionAsync();
             await LockGroupMembersAsync(context, groupId);
 
+            // A key rotation closes the invitations signed with the old key, so none may be added after it.
+            await GrantHelper.LockUserCertificationsAsync(context, me.Id);
+            if (!string.Equals(await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id), signerPublicKey, StringComparison.Ordinal))
+            {
+                return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
+            }
+
             await CloseStaleInvitationsAsync(context, manifestId, manifestKeyVersion.Value);
             await CloseExpiredInvitationsAsync(context, manifestId);
 
             if (await context.VaultManifestInvitations.AnyAsync(i => i.VaultManifestId == manifestId && i.InviteeUserId == model.UserId && i.State == VaultManifestInvitationState.Pending))
             {
                 return ApiError.Result(ApiErrorCode.INVITATION_ALREADY_EXISTS, 400);
+            }
+
+            var people = await context.VaultManifestAccessKeys.CountAsync(k => k.VaultManifestId == manifestId && k.Type == ManifestKeyType.GrantKey)
+                + await context.VaultManifestInvitations.CountAsync(i => i.VaultManifestId == manifestId && i.State == VaultManifestInvitationState.Pending);
+            if (people >= MaxPeoplePerSharedManifest)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
+            }
+
+            // The people limit counts each other person once across everything the caller owns, open invitations included.
+            await LockSharingLimitsAsync(context, me.Id);
+            var sharedWith = await GetPeopleSharedWithAsync(context, me.Id);
+            var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxPeople, ClientHeader);
+            if (!sharedWith.Contains(model.UserId) && sharedWith.Count >= maxPeople)
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
             }
 
             var invitation = new VaultManifestInvitation
@@ -533,7 +639,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Hand back the caller's own access to a shared manifest (confirmed with the master password). An admin taking someone
+    /// Hand back the caller's own access to a shared manifest (confirmed with the master password). An owner taking someone
     /// else's access away goes through the revoke endpoints instead.
     /// </summary>
     /// <param name="groupId">The group ID.</param>
@@ -644,7 +750,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        if (!await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -690,7 +796,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        if (!await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -720,7 +826,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        if (!await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -768,7 +874,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        if (await GroupHelper.GetOwnerUserIdAsync(context, groupId) != me.Id)
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -942,16 +1048,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var invitation = await context.VaultManifestInvitations.FirstOrDefaultAsync(i => i.Id == invitationId && i.InviteeUserId == me.Id && i.State == VaultManifestInvitationState.Pending);
-        if (invitation is null)
-        {
-            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
-        }
-
-        CloseInvitation(invitation, VaultManifestInvitationState.Declined);
-        await context.SaveChangesAsync();
-
-        return Ok();
+        return await CloseOpenInvitationAsync(context, invitationId, VaultManifestInvitationState.Declined, i => i.InviteeUserId == me.Id);
     }
 
     /// <summary>
@@ -969,20 +1066,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var invitation = await context.VaultManifestInvitations.FirstOrDefaultAsync(i => i.Id == invitationId && i.State == VaultManifestInvitationState.Pending);
-        if (invitation is null || !await GroupHelper.IsGroupAdminAsync(context, invitation.GroupId, me.Id))
-        {
-            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
-        }
-
-        CloseInvitation(invitation, VaultManifestInvitationState.Revoked);
-        await context.SaveChangesAsync();
-
-        return Ok();
+        return await CloseOpenInvitationAsync(context, invitationId, VaultManifestInvitationState.Revoked, i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == me.Id && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared));
     }
 
     /// <summary>
-    /// The open offers of access to each shared manifest, for the admins who may withdraw them.
+    /// The open offers of access to each shared manifest, for the owner, who may withdraw them.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="groupIds">The groups to list offers of.</param>
@@ -1059,7 +1147,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         // Offers the recipient could no longer accept (expired, or the inviter lost the right to make them) are left out.
         var invitations = await context.VaultManifestInvitations
             .Where(i => i.InviteeUserId == userId && i.State == VaultManifestInvitationState.Pending && i.Group.Type == GroupType.Shared && i.CreatedAt >= createdAfter)
-            .Where(i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == i.InviterUserId && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)))
+            .Where(i => context.GroupMembers.Any(m => m.GroupId == i.GroupId && m.UserId == i.InviterUserId && m.Role == GroupRole.Owner))
             .Where(i => context.VaultManifestAccessKeys.Any(k => k.UserId == i.InviterUserId && k.Type == ManifestKeyType.GrantKey && k.VaultManifestId == i.VaultManifestId))
             .OrderBy(i => i.CreatedAt)
             .Select(i => new
@@ -1118,14 +1206,14 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Whether the inviter is still an admin of the group and still holds a grant on the offered manifest.
+    /// Whether the inviter still owns the group and still holds a grant on the offered manifest.
     /// </summary>
     /// <param name="context">The database context.</param>
     /// <param name="invitation">The invitation.</param>
     /// <returns>True when the inviter may still hand out this manifest's key.</returns>
     private static async Task<bool> InviterMayStillGrantAsync(AliasServerDbContext context, VaultManifestInvitation invitation)
     {
-        return await GroupHelper.IsSharedGroupAdminAsync(context, invitation.GroupId, invitation.InviterUserId) && await ManifestAccessHelper.HoldsGrantAsync(context, invitation.InviterUserId, invitation.VaultManifestId);
+        return await GroupHelper.IsSharedGroupOwnerAsync(context, invitation.GroupId, invitation.InviterUserId) && await ManifestAccessHelper.HoldsGrantAsync(context, invitation.InviterUserId, invitation.VaultManifestId);
     }
 
     /// <summary>
@@ -1136,6 +1224,27 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     private static async Task LockGroupMembersAsync(AliasServerDbContext context, Guid groupId)
     {
         await context.Database.AdvisoryLockAsync($"group-members:{groupId}");
+    }
+
+    /// <summary>
+    /// Take a transaction-scoped lock on what counts towards a user's sharing limits, so two requests cannot pass a limit together.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="userId">The owning user.</param>
+    private static async Task LockSharingLimitsAsync(AliasServerDbContext context, string userId)
+    {
+        await context.Database.AdvisoryLockAsync($"sharing-limits:{userId}");
+    }
+
+    /// <summary>
+    /// The ids of the shared groups a user owns.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="userId">The owning user.</param>
+    /// <returns>The query.</returns>
+    private static IQueryable<Guid> OwnedSharedGroups(AliasServerDbContext context, string userId)
+    {
+        return context.GroupMembers.Where(m => m.UserId == userId && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared).Select(m => m.GroupId);
     }
 
     /// <summary>
@@ -1164,7 +1273,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.CANNOT_REVOKE_OWN_ACCESS, 400);
         }
 
-        if (!await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
         }
@@ -1187,7 +1296,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <returns>The error to answer with, or null.</returns>
     private static async Task<IActionResult?> CheckLeaveSharedManifestAsync(AliasServerDbContext context, AliasVaultUser me, Guid groupId, Guid manifestId)
     {
-        if (await GroupHelper.IsSharedGroupAdminAsync(context, groupId, me.Id))
+        if (await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
         {
             return ApiError.Result(ApiErrorCode.CANNOT_REVOKE_OWN_ACCESS, 400);
         }
@@ -1220,7 +1329,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
     /// <summary>
     /// Whether a certification by <paramref name="certifierUserId"/> of <paramref name="subjectUserId"/> can serve a sharing flow: the certifier
-    /// administers a group (invites by account fingerprint), the subject invited the certifier, or the two share a group.
+    /// owns a group (invites by account fingerprint), the subject invited the certifier, or the two share a group.
     /// </summary>
     /// <param name="context">The database context.</param>
     /// <param name="certifierUserId">The user making the certification.</param>
@@ -1228,7 +1337,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <returns>True when the pair is in, or about to be in, a sharing relationship.</returns>
     private static async Task<bool> MayCertifyAsync(AliasServerDbContext context, string certifierUserId, string subjectUserId)
     {
-        if (await context.GroupMembers.AnyAsync(m => m.UserId == certifierUserId && m.Group.Type == GroupType.Shared && (m.Role == GroupRole.Owner || m.Role == GroupRole.Admin)))
+        if (await context.GroupMembers.AnyAsync(m => m.UserId == certifierUserId && m.Group.Type == GroupType.Shared && m.Role == GroupRole.Owner))
         {
             return true;
         }
@@ -1397,12 +1506,68 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             // The group is the people the shared manifest is shared with, so losing access to it is leaving the group.
             await context.SaveChangesAsync();
-            var membership = await context.GroupMembers.FirstOrDefaultAsync(m => m.GroupId == groupId && m.UserId == userId && m.Role != GroupRole.Owner);
+            var membership = await context.GroupMembers.FirstOrDefaultAsync(m => m.GroupId == groupId && m.UserId == userId && m.Role == GroupRole.Member);
             if (membership is not null && !await context.VaultManifests.AnyAsync(m => m.OwnerGroupId == groupId && context.VaultManifestAccessKeys.Any(k => k.VaultManifestId == m.ManifestId && k.UserId == userId && k.Type == ManifestKeyType.GrantKey)))
             {
                 context.GroupMembers.Remove(membership);
             }
 
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return Ok();
+        });
+    }
+
+    /// <summary>
+    /// The other people who hold access, or an open offer of it, to any shared manifest a user owns.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="userId">The owning user.</param>
+    /// <returns>Their user ids.</returns>
+    private async Task<HashSet<string>> GetPeopleSharedWithAsync(AliasServerDbContext context, string userId)
+    {
+        var owned = OwnedSharedGroups(context, userId);
+        var cutoff = InvitationCutoff();
+        var holders = context.VaultManifestAccessKeys
+            .Where(k => k.Type == ManifestKeyType.GrantKey && k.UserId != userId && context.VaultManifests.Any(m => m.ManifestId == k.VaultManifestId && owned.Contains(m.OwnerGroupId)))
+            .Select(k => k.UserId);
+        var invited = context.VaultManifestInvitations
+            .Where(i => i.State == VaultManifestInvitationState.Pending && i.CreatedAt >= cutoff && owned.Contains(i.GroupId))
+            .Select(i => i.InviteeUserId);
+        return (await holders.Union(invited).ToListAsync()).ToHashSet(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Close an open offer the caller may close, under the group's member lock so it never interleaves with accepting it.
+    /// </summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="invitationId">The invitation.</param>
+    /// <param name="state">The state it ends in.</param>
+    /// <param name="mayClose">Whether the offer is the caller's to close.</param>
+    /// <returns>Ok, or not found when there is no such open offer.</returns>
+    private async Task<IActionResult> CloseOpenInvitationAsync(AliasServerDbContext context, Guid invitationId, VaultManifestInvitationState state, Expression<Func<VaultManifestInvitation, bool>> mayClose)
+    {
+        // Read the offer's group only to know which lock to take; the offer itself is read again under the lock.
+        var open = context.VaultManifestInvitations.Where(i => i.Id == invitationId && i.State == VaultManifestInvitationState.Pending).Where(mayClose);
+        var groupId = await open.Select(i => (Guid?)i.GroupId).FirstOrDefaultAsync();
+        if (groupId is null)
+        {
+            return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
+        }
+
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<IActionResult>(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            await LockGroupMembersAsync(context, groupId.Value);
+
+            var invitation = await open.FirstOrDefaultAsync();
+            if (invitation is null)
+            {
+                return ApiError.Result(ApiErrorCode.INVITATION_NOT_FOUND, 404);
+            }
+
+            CloseInvitation(invitation, state);
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
             return Ok();
@@ -1433,7 +1598,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <returns>The cutoff in UTC.</returns>
     private DateTime InvitationCutoff()
     {
-        return timeProvider.GetUtcNow().UtcDateTime - GroupHelper.InvitationLifetime;
+        return timeProvider.GetUtcNow().UtcDateTime - VaultManifestInvitation.Lifetime;
     }
 
     /// <summary>

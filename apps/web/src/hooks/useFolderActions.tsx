@@ -1,8 +1,7 @@
 import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -10,15 +9,11 @@ import DeleteFolderModal from '@/components/folders/DeleteFolderModal';
 import FolderModal from '@/components/folders/FolderModal';
 import { MenuItem, MenuSeparator } from '@/components/shared/ContextMenu';
 import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
-import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
-import { useWebApi } from '@/context/WebApiContext';
-import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import type { SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { useVaultSync } from '@/hooks/useVaultSync';
-import { unwrapSharingResult } from '@/utils/SharingErrors';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -50,10 +45,7 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
   const { t } = useTranslation();
   const dbContext = useDb();
   const notifications = useNotifications();
-  const webApi = useWebApi();
   const { syncVault } = useVaultSync();
-  const { showConfirmation } = useConfirmModal();
-  const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const { executeVaultMutationAsync } = useVaultMutate();
   const [editing, setEditing] = useState<Folder | null>(null);
   const [deleting, setDeleting] = useState<Folder | null>(null);
@@ -117,40 +109,18 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
   };
 
   /**
-   * Delete a shared folder for everyone, after a confirmation and the master password.
+   * Start deleting a folder; a shared one is deleted for everyone, after a confirmation and the master password.
    */
-  const deleteShared = async (folder: Folder): Promise<void> => {
-    const { shared: sharedFolder } = folderPermissions(folder, shared);
-    if (!sharedFolder || !await showConfirmation(sharingText.deleteVault, sharingText.deleteVaultConfirm(folder.Name), t('common.delete'), t('common.cancel'))) {
+  const remove = (folder: Folder): void => {
+    const { isVirtual, shared: sharedFolder } = folderPermissions(folder, shared);
+    if (!isVirtual) {
+      setDeleting(folder);
       return;
     }
-
-    askPassword({
-      title: sharingText.deleteVault,
-      description: sharingText.deleteVaultPasswordPrompt(folder.Name),
-      failureMessage: sharingText.errors.deleteVaultFailed,
-      /**
-       * Run the deletion with the password proof.
-       * @param answerChallenge - answers the SRP challenge.
-       */
-      perform: answerChallenge => SharingService.deleteSharedManifest(webApi, sharedFolder.group.groupId, sharedFolder.manifest.manifestId, answerChallenge),
-      /**
-       * Sync the deletion in.
-       */
-      onDone: async () => {
-        await syncVault();
-        await dbContext.loadStoredDatabase();
-        await shared.reload();
-        notifications.addSuccessMessage(sharingText.vaultDeleted);
-        onMoved(folder, null);
-      },
-    });
+    if (sharedFolder) {
+      void shared.deleteFolder(sharedFolder, folder.Name, () => onMoved(folder, null));
+    }
   };
-
-  /**
-   * Start deleting a folder.
-   */
-  const remove = (folder: Folder): void => (folderPermissions(folder, shared).isVirtual ? void deleteShared(folder) : setDeleting(folder));
 
   /**
    * The menu entries of a folder.
@@ -198,7 +168,6 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
           onClose={() => setPeople(null)}
         />
       )}
-      {passwordModal}
     </>
   );
 

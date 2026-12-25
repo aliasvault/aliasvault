@@ -2,6 +2,7 @@
  * Category 50: Settings (requires API; 50.4 also the SMTP service, e.g. `./scripts/dev.sh smtp`)
  */
 import { test, expect, type WebApp } from '../fixtures';
+import { acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 import { createTestUser, getKeyState, setCapability } from '../helpers/test-api';
 
@@ -317,6 +318,72 @@ test.describe('50. Settings', () => {
       await other.page.goto('/user/login');
       await other.submitLogin(feedbackUser.username, feedbackUser.password);
       await expect(other.page.getByText('Invalid username or password')).toBeVisible();
+    });
+  });
+
+  test('50.6 should keep a shared folder readable for both people after either of them rotates their keys', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const folderName = 'Rotation folder';
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, folderName);
+    await owner.openFolder(folderName);
+    await owner.createItem('Shared before rotation');
+
+    for (const [client, user] of [[owner, ownerUser], [member, memberUser]] as const) {
+      await test.step(`the ${client === owner ? 'owner' : 'member'} rotates their keys`, async () => {
+        const before = await getKeyState(apiUrl, user.username);
+        await prepareKeyRotation(client, user.password, ROTATED_PASSWORD);
+        await rotateButton(client).click();
+        await expect(client.page.getByText(ROTATION_SUCCESS_MESSAGE)).toBeVisible();
+        expect((await getKeyState(apiUrl, user.username)).accountPublicKey).not.toBe(before.accountPublicKey);
+      });
+
+      await test.step('a new login opens the shared folder with the new keys', async () => {
+        const fresh = await newApp();
+        await fresh.login(user.username, ROTATED_PASSWORD);
+        await fresh.openFolder(folderName);
+        await expect(fresh.page.getByText('Shared before rotation', { exact: true })).toBeVisible();
+        await fresh.pause();
+      });
+    }
+  });
+
+  test('50.7 should close the invitations somebody sent before rotating their keys, who can then invite again', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const folderName = 'Invited before rotation';
+    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const oldFingerprint = await ownAccountFingerprint(owner);
+    const invitation = member.page.locator('[data-invitation]');
+
+    await test.step('the member has an open invitation', async () => {
+      await createFolder(owner, folderName);
+      await inviteWithFingerprint(owner, folderName, memberFingerprint, memberUser.username);
+      await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
+      await member.pause();
+    });
+
+    await test.step('it is gone once the owner rotated their keys', async () => {
+      await prepareKeyRotation(owner, ownerUser.password, ROTATED_PASSWORD);
+      await rotateButton(owner).click();
+      await expect(owner.page.getByText(ROTATION_SUCCESS_MESSAGE)).toBeVisible();
+      await refreshVaultUntil(member, () => expect(invitation).toHaveCount(0, { timeout: 2000 }));
+      await member.pause();
+    });
+
+    await test.step('the owner invites the member again without their fingerprint, who accepts with the owner\'s new one', async () => {
+      const newFingerprint = await ownAccountFingerprint(owner);
+      expect(newFingerprint).not.toBe(oldFingerprint);
+      await owner.openVault();
+      await owner.openFolder(folderName);
+      await owner.page.locator('#folder-people').click();
+      await owner.page.locator('#invite-someone-new').click();
+      await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
+      await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.locator('#invite-wizard-confirm').click();
+      await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText('Invited');
+      await acceptInvitation(member, newFingerprint);
     });
   });
 });

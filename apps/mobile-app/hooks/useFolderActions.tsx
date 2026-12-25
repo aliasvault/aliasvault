@@ -2,16 +2,14 @@ import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { MAX_SHARED_VAULT_NAME_LENGTH, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
-import { runSharingOperation, sharingFailureMessage } from '@/utils/SharingErrors';
+import { SharingOperations } from '@/utils/SharingOperations';
 
-import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import type { SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -21,7 +19,6 @@ import type { FolderMenuAction } from '@/components/folders/FolderPill';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
-import { useWebApi } from '@/context/WebApiContext';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
@@ -44,11 +41,9 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
 } {
   const { t } = useTranslation();
   const dbContext = useDb();
-  const webApi = useWebApi();
   const { syncVault } = useVaultSync();
   const { executeVaultMutation } = useVaultMutate();
   const { showConfirm, showDialog } = useDialog();
-  const runWithPassword = usePasswordConfirmedAction();
   const [editing, setEditing] = useState<Folder | null>(null);
   /** The folder whose people sheet is open; kept while the folder turns into a shared one or a personal one. */
   const [people, setPeople] = useState<{ folder: Folder; isVirtual: boolean } | null>(null);
@@ -68,7 +63,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       });
     } else if (sharedFolder) {
       // A shared folder's name is encrypted with its key and kept on the server for every member.
-      await runSharingOperation('updateSharedManifest', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }, t('common.errors.unknownErrorTryAgain'));
+      unwrapSharingResult(await SharingOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errors.unknownErrorTryAgain'), t);
       await syncVault();
     }
     emitter.emit('itemChanged');
@@ -104,27 +99,10 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       ]);
       return;
     }
-    if (!sharedFolder) {
-      return;
+    if (sharedFolder) {
+      shared.deleteFolder(sharedFolder, folder.Name, () => onMoved?.(folder, null));
     }
-    showConfirm(sharingText.deleteVault, sharingText.deleteVaultConfirm(folder.Name), t('common.delete'), async () => {
-      try {
-        const done = await runWithPassword(sharingText.deleteVault, sharingText.deleteVaultPasswordPrompt(folder.Name), t('common.delete'), answerChallenge => (
-          SharingService.deleteSharedManifest(webApi, sharedFolder.group.groupId, sharedFolder.manifest.manifestId, answerChallenge)
-        ));
-        if (!done) {
-          return;
-        }
-        await syncVault();
-        emitter.emit('itemChanged');
-        await shared.reload();
-        toast.success(sharingText.vaultDeleted);
-        onMoved?.(folder, null);
-      } catch (deleteError) {
-        toast.error(sharingFailureMessage(deleteError, sharingText.errors.deleteVaultFailed));
-      }
-    }, { confirmStyle: 'destructive' });
-  }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, runWithPassword, webApi, syncVault, t]);
+  }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, t]);
 
   /**
    * The menu entries of a folder.

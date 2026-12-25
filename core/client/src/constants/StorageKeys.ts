@@ -108,6 +108,8 @@ export const StorageKeys = {
   ACCOUNT_KEY: 'session:unlockKey',
   /** The sync hold record (reason + when it was taken) while an operation no sync may race runs; see VaultSyncHold. */
   VAULT_SYNC_HOLD: 'session:vaultSyncHold',
+  /** The shared manifests that could not be opened, from the last sync. Session-only: it holds their decrypted names. */
+  UNAVAILABLE_MANIFESTS: 'session:unavailableManifests',
 } as const satisfies Record<string, StorageKey>;
 
 /**
@@ -125,9 +127,10 @@ export const AUTH_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.MANIFEST_INVITATIONS_REVISION,
 ];
 
-/** Keys that must not survive a vault lock: the Account Key. Hosts add anything they derive from decrypted data. */
+/** Keys that must not survive a vault lock: the Account Key and decrypted names. Hosts add anything they derive from decrypted data. */
 export const VAULT_LOCK_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.ACCOUNT_KEY,
+  StorageKeys.UNAVAILABLE_MANIFESTS,
 ];
 
 /**

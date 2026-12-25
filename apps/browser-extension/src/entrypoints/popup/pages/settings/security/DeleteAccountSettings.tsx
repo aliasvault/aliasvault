@@ -1,4 +1,4 @@
-import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
+import { AccountDeletionService } from '@aliasvault/client/auth/AccountDeletionService';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { CapabilityKeys, DELETE_ACCOUNT_FEEDBACK_MAX_LENGTH } from '@aliasvault/models/webapi';
@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
+import Alert from '@/entrypoints/popup/components/Alert';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
@@ -43,6 +44,8 @@ const DeleteAccountSettings: React.FC = () => {
   const [password, setPassword] = useState('');
   const [feedback, setFeedback] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
   const currentUsername = app.username ?? '';
   const usernameMatches = currentUsername.length > 0 && username.trim().toLowerCase() === currentUsername.toLowerCase();
 
@@ -51,12 +54,19 @@ const DeleteAccountSettings: React.FC = () => {
   }, [setIsInitialLoading]);
 
   /**
-   * First step: continue once the typed username matches the account.
+   * First step: continue once the typed username matches the account and the server allows the deletion.
    * @param e - the form submit event
    */
-  const continueToPassword = (e: React.FormEvent): void => {
+  const continueToPassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
-    if (usernameMatches) {
+    if (!usernameMatches) {
+      return;
+    }
+    setIsChecking(true);
+    const message = await AccountDeletionService.getRefusal(webApi, t, t('settings.securitySettings.deleteAccount.errorProcessingRequest'));
+    setIsChecking(false);
+    setRefusal(message);
+    if (!message) {
       setStep(2);
     }
   };
@@ -81,15 +91,30 @@ const DeleteAccountSettings: React.FC = () => {
       await auth.clearAuthUserInitiated();
     } catch (err) {
       logFailure('Account deletion failed', err);
-      setError(apiErrorMessage(err, t, t('settings.securitySettings.deleteAccount.errorProcessingRequest')));
+      setError(AccountDeletionService.errorMessage(err, t, t('settings.securitySettings.deleteAccount.errorProcessingRequest')));
     } finally {
       hideLoading();
     }
   };
 
+  const header = <SettingsPageHeader icon={SETTINGS_ICONS.deleteAccount} title={t('settings.securitySettings.deleteAccount.deleteAccount')} />;
+
+  // The server refuses to delete the account, so there is nothing to confirm.
+  if (refusal) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <AlertMessage type="error" message={refusal} />
+        <ModalActions>
+          <ModalButton variant="secondary" onClick={() => setRefusal(null)}>{t('common.back')}</ModalButton>
+        </ModalActions>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <SettingsPageHeader icon={SETTINGS_ICONS.deleteAccount} title={t('settings.securitySettings.deleteAccount.deleteAccount')} />
+      {header}
 
       {error && <AlertMessage type="error" message={error} />}
       {dbContext.isOffline && <AlertMessage type="warning" message={t('common.errors.serverNotAvailable')} />}
@@ -99,8 +124,8 @@ const DeleteAccountSettings: React.FC = () => {
           <StepProgress step={step} total={STEP_COUNT} label={t('common.stepProgress', { current: step, total: STEP_COUNT })} />
 
           {step === 1 ? (
-            <form onSubmit={continueToPassword} className="space-y-4">
-              <AlertMessage type="warning" message={t('settings.securitySettings.deleteAccount.permanentActionWarning')} />
+            <form onSubmit={(e) => void continueToPassword(e)} className="space-y-4">
+              <Alert variant="danger" icon>{t('settings.securitySettings.deleteAccount.permanentActionWarning')}</Alert>
               <div className="text-sm text-gray-600 dark:text-gray-400">
                 <p className="mb-2">{t('common.beforeYouContinue')}</p>
                 <ul className="list-disc list-inside space-y-1">
@@ -124,12 +149,12 @@ const DeleteAccountSettings: React.FC = () => {
               )}
               <ModalActions>
                 <ModalButton variant="secondary" onClick={() => navigate('/settings/security')}>{t('common.cancel')}</ModalButton>
-                <ModalButton type="submit" variant="danger" disabled={dbContext.isOffline || !usernameMatches}>{t('common.continue')}</ModalButton>
+                <ModalButton type="submit" variant="danger" disabled={dbContext.isOffline || !usernameMatches} isLoading={isChecking}>{t('common.continue')}</ModalButton>
               </ModalActions>
             </form>
           ) : (
             <form onSubmit={deleteAccountConfirmed} className="space-y-4">
-              <AlertMessage type="warning" message={t('settings.securitySettings.deleteAccount.finalWarning')} />
+              <Alert variant="danger" icon>{t('settings.securitySettings.deleteAccount.finalWarning')}</Alert>
               <FormInput id="delete-account-password" type="password" label={t('auth.passwordPlaceholder')} value={password} onChange={setPassword} autoComplete="current-password" />
               <ModalActions>
                 <ModalButton variant="secondary" onClick={() => setStep(1)}>{t('common.back')}</ModalButton>

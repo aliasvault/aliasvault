@@ -37,12 +37,13 @@ fn an_unknown_grant_algorithm_or_key_type_asks_for_an_app_update() {
 }
 
 #[test]
-fn a_shared_manifest_without_key_type_or_algorithm_is_refused_never_guessed() {
+fn a_shared_manifest_without_key_type_or_algorithm_is_left_out() {
     for missing in ["keyType", "algorithm"] {
         let mut shared = grant("rsa-oaep-sha256", "grant-key", "bm90LXJlYWRhYmxl");
         shared.as_object_mut().unwrap().remove(missing);
         let (host, result) = sync_with_shared_manifest(shared);
-        assert_eq!(result["success"], false, "missing {}: {}", missing, result);
-        assert!(host.item_names().is_empty(), "missing {}: nothing is materialized", missing);
+        assert_eq!(result["success"], true, "missing {}: {}", missing, result);
+        assert_eq!(result["unavailableManifests"][0]["manifestId"], SHARED_MANIFEST_ID, "missing {}: {}", missing, result);
+        assert_eq!(host.item_names(), ["Server item"], "missing {}: the personal vault still opens", missing);
     }
 }

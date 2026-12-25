@@ -1,17 +1,17 @@
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import AccountFingerprintInput from '@/entrypoints/popup/components/Sharing/AccountFingerprintInput';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
-import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
-
-const INPUT_CLASS = 'w-full p-2 text-sm border dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-primary-500 focus:border-primary-500';
 
 type SharedFolderInvitationModalProps = {
   invitation: ReceivedManifestInvitation | null;
@@ -26,6 +26,7 @@ type SharedFolderInvitationModalProps = {
  */
 const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
   const webApi = useWebApi();
+  const { t } = useTranslation();
   const [askFingerprint, setAskFingerprint] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -55,11 +56,11 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     setError(null);
     try {
       // The background syncs after accepting, which pulls the shared folder.
-      const result = await sendMessage('GROUP_ACCEPT_MANIFEST_INVITATION', { invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined });
+      const result = await sendMessage('SHARING_ACCEPT_INVITATION', { invitationId: invitation.id, inviterUsername: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }
-      unwrapSharingResult(result);
+      unwrapSharingResult(result, sharingText.errors.invitationGone, t);
       await onDone(true);
     } catch (acceptError) {
       setError(sharingFailureMessage(acceptError, sharingText.errors.invitationGone));
@@ -109,7 +110,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
         {needsFingerprint ? (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</p>
-            <input id="inviter-fingerprint" type="text" className={INPUT_CLASS} value={code} onChange={event => setCode(event.target.value)} placeholder={sharingText.fingerprintPlaceholder} autoFocus />
+            <AccountFingerprintInput id="inviter-fingerprint" value={code} onChange={setCode} autoFocus />
           </>
         ) : (
           <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>

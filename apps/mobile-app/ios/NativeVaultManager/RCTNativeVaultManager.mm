@@ -122,10 +122,6 @@
     [vaultManager getPersonalManifestId:resolve rejecter:reject];
 }
 
-- (void)decryptManifestInvitationName:(NSString *)encryptedName manifestId:(NSString *)manifestId resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager decryptManifestInvitationName:encryptedName manifestId:manifestId resolver:resolve rejecter:reject];
-}
-
 - (void)getSigningKeyFingerprint:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager getSigningKeyFingerprint:resolve rejecter:reject];
 }
@@ -295,6 +291,10 @@
 
 - (void)getCapabilities:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager getCapabilities:resolve rejecter:reject];
+}
+
+- (void)getUnavailableManifests:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getUnavailableManifests:resolve rejecter:reject];
 }
 
 // MARK: - Offline Mode Management

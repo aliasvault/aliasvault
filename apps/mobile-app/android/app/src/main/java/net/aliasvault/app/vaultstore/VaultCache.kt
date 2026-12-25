@@ -16,6 +16,10 @@ class VaultCache(
         private const val TAG = "VaultCache"
     }
 
+    /** The shared manifests the last sync could not open, as a JSON array. In memory only, as it holds decrypted folder names. */
+    @Volatile
+    var unavailableManifests: String? = null
+
     // region Cache Management
 
     /**
@@ -25,6 +29,7 @@ class VaultCache(
         Log.d(TAG, "Clearing cache - removing encryption key and decrypted database from memory")
         database.close()
         crypto.clearKey()
+        unavailableManifests = null
     }
 
     /**

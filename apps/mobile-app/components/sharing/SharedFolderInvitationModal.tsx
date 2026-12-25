@@ -1,15 +1,17 @@
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { SharingOperations } from '@/utils/SharingOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { TaskSheet } from '@/components/common/TaskSheet';
+import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { useWebApi } from '@/context/WebApiContext';
-import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
@@ -27,6 +29,7 @@ interface ISharedFolderInvitationModalProps {
  * needs their account fingerprint, which is asked for right away.
  */
 export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
+  const { t } = useTranslation();
   const colors = useColors();
   const webApi = useWebApi();
   const [askFingerprint, setAskFingerprint] = useState(false);
@@ -50,17 +53,6 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       flexDirection: 'row',
       gap: 12,
       marginTop: 20,
-    },
-    codeInput: {
-      backgroundColor: taskSheetRaisedColor(colors),
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      marginTop: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
     },
     disabled: {
       opacity: 0.5,
@@ -111,11 +103,11 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     setBusy(true);
     setError(null);
     try {
-      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined }));
+      const result = await SharingOperations.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }
-      unwrapSharingResult(result, sharingText.errors.invitationGone);
+      unwrapSharingResult(result, sharingText.errors.invitationGone, t);
       await onDone(true);
     } catch (acceptError) {
       setError(sharingFailureMessage(acceptError, sharingText.errors.invitationGone));
@@ -147,17 +139,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       {needsFingerprint ? (
         <>
           <Text style={styles.bodyText}>{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</Text>
-          <TextInput
-            style={styles.codeInput}
-            value={code}
-            onChangeText={setCode}
-            placeholder={sharingText.fingerprintPlaceholder}
-            placeholderTextColor={colors.placeholder}
-            keyboardType="number-pad"
-            autoCorrect={false}
-            editable={!busy}
-            onSubmitEditing={() => void accept()}
-          />
+          <AccountFingerprintInput value={code} onChange={setCode} editable={!busy} onSubmitEditing={() => void accept()} />
         </>
       ) : (
         <Text style={styles.bodyText}>{sharingText.sharedWithYouHint}</Text>

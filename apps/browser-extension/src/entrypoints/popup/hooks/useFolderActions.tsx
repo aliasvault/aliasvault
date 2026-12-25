@@ -1,8 +1,8 @@
 import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { MAX_SHARED_VAULT_NAME_LENGTH, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,11 +11,8 @@ import DeleteFolderModal from '@/entrypoints/popup/components/Folders/DeleteFold
 import FolderModal from '@/entrypoints/popup/components/Folders/FolderModal';
 import SharedFolderAccessModal from '@/entrypoints/popup/components/Sharing/SharedFolderAccessModal';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
-import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
-import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
 import type { SharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
-import { sharingFailureMessage, unwrapSharingResult } from '@/entrypoints/popup/utils/SharingErrors';
 
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
@@ -49,8 +46,6 @@ export type FolderActions = {
 export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolderActionsOptions): FolderActions {
   const { t } = useTranslation();
   const dbContext = useDb();
-  const webApi = useWebApi();
-  const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const { executeVaultMutationAsync } = useVaultMutate();
   const [editing, setEditing] = useState<ActionFolder | null>(null);
   const [deleting, setDeleting] = useState<ActionFolder | null>(null);
@@ -89,7 +84,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
 
     // A shared folder's name is encrypted with its key and kept on the server for every member.
     try {
-      unwrapSharingResult(await sendMessage('GROUP_UPDATE_VAULT', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, details: { name } }));
+      unwrapSharingResult(await sendMessage('SHARING_UPDATE_MANIFEST', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, details: { name } }), t('common.errors.unknownErrorTryAgain'), t);
     } catch (renameError) {
       throw new Error(sharingFailureMessage(renameError, t('common.errors.unknownErrorTryAgain')));
     }
@@ -118,30 +113,9 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
       setDeleting(folder);
       return;
     }
-    if (!sharedFolder) {
-      return;
+    if (sharedFolder) {
+      shared.deleteFolder(sharedFolder, folder.Name, () => onMoved(folder, null));
     }
-
-    askPassword({
-      title: sharingText.deleteVault,
-      confirmMessage: sharingText.deleteVaultConfirm(folder.Name),
-      confirmText: t('common.delete'),
-      description: sharingText.deleteVaultPasswordPrompt(folder.Name),
-      failureMessage: sharingText.errors.deleteVaultFailed,
-      /**
-       * Run the deletion with the password proof.
-       * @param answerChallenge - answers the SRP challenge.
-       */
-      perform: answerChallenge => SharingService.deleteSharedManifest(webApi, sharedFolder.group.groupId, sharedFolder.manifest.manifestId, answerChallenge),
-      /**
-       * Sync the deletion in.
-       */
-      onDone: async () => {
-        await syncAndReload();
-        await shared.reload();
-        onMoved(folder, null);
-      },
-    });
   };
 
   /**
@@ -197,7 +171,6 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
           onClose={() => setPeople(null)}
         />
       )}
-      {passwordModal}
     </>
   );
 

@@ -44,8 +44,6 @@ impl MergeStats {
 pub struct CanonicalMergeInput {
     pub server_manifests: Vec<Manifest>,
     pub server_buckets: Vec<DataBucket>,
-    #[serde(default)]
-    pub contentless_server_manifest_ids: Vec<String>,
     pub local_manifests: Vec<Manifest>,
     pub local_buckets: Vec<DataBucket>,
     pub schema_columns: HashMap<String, Vec<String>>,
@@ -71,7 +69,7 @@ pub struct CanonicalMergeOutput {
 
 /// Merge the local canonical vault onto the server canonical vault (the base), per manifest.
 pub fn merge_canonical(input: CanonicalMergeInput) -> VaultResult<CanonicalMergeOutput> {
-    let CanonicalMergeInput { server_manifests, server_buckets, contentless_server_manifest_ids, local_manifests, local_buckets, schema_columns } = input;
+    let CanonicalMergeInput { server_manifests, server_buckets, local_manifests, local_buckets, schema_columns } = input;
 
     for manifest in &server_manifests {
         ensure_readable_schema_version(manifest.schema_version, &format!("server manifest {}", manifest.manifest_id))?;
@@ -91,14 +89,6 @@ pub fn merge_canonical(input: CanonicalMergeInput) -> VaultResult<CanonicalMerge
         let local_buckets = local_buckets_by_id.remove(&key).unwrap_or_default();
         let server_buckets = server_buckets_by_id.remove(&key).unwrap_or_default();
         manifests.push(merge_manifest_pair(server_manifest, server_buckets, local, local_buckets, &schema_columns));
-    }
-
-    // A contentless server manifest has no base; the local counterpart passes through whole.
-    for manifest_id in contentless_server_manifest_ids {
-        let key = id_key(&manifest_id);
-        if let Some(local) = local_by_id.remove(&key) {
-            manifests.push(pass_through(local, local_buckets_by_id.remove(&key).unwrap_or_default()));
-        }
     }
 
     let mut dropped_local_manifest_ids: Vec<String> = local_by_id.into_values().map(|m| m.manifest_id).collect();
@@ -202,14 +192,6 @@ fn split_known_buckets(buckets: Vec<DataBucket>) -> (HashMap<String, Vec<CodecRe
         }
     }
     (tables, unknown)
-}
-
-/// A contentless server manifest's local counterpart passes through whole: every row is an incoming-only row.
-fn pass_through(local: Manifest, local_buckets: Vec<DataBucket>) -> CanonicalManifestMerge {
-    let row_count = |tables: &HashMap<String, Vec<CodecRecord>>| tables.values().map(|rows| rows.len() as u32).sum::<u32>();
-    let stats = MergeStats { incoming_only: row_count(&local.tables) + local_buckets.iter().map(|b| row_count(&b.tables)).sum::<u32>(), ..MergeStats::default() };
-
-    CanonicalManifestMerge { manifest_id: local.manifest_id.clone(), manifest: local, buckets: local_buckets, stats }
 }
 
 /// LWW one table, rows out: base rows in order (replaced where the incoming row is strictly newer), then

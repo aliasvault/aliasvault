@@ -41,7 +41,7 @@ public class Manifest : IFramePart, IFrameBody
 
     /// <summary>
     /// Gets or sets a value indicating whether the caller may administer this manifest's sharing: grant and revoke
-    /// access and publish its email delivery key. True when the caller is an owner or admin of the group that owns
+    /// access and publish its email delivery key. True when the caller owns the group that owns
     /// the manifest.
     /// </summary>
     public bool CanAdminister { get; set; }

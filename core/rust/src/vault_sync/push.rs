@@ -247,10 +247,11 @@ async fn write_whole_vault(ctx: &mut Ctx, cached: Option<CanonicalizedSet>, kind
         }
         Err(error) => ctx.warn(format!("[Push] Failed to prune vault, continuing with upload: {}", error)).await,
     }
+    // A new account's vault gets its mail delivery keypair here, just before its first write; so does an older vault that has none.
     if personal_delivery_key_missing(ctx).await? {
         let personal_manifest_id = resolve_personal_manifest_id(ctx).await?;
         let pair = crypto::generate_rsa_key_pair()?;
-        db::set_active_key_for_manifest(&ctx.host, &personal_manifest_id, &pair.public_key, &pair.private_key).await?;
+        db::set_active_key_for_manifest(&ctx.host, &db::DeliveryKeyRow::new(&personal_manifest_id, &pair.public_key, &pair.private_key)).await?;
         ctx.log(format!("[Push] Personal manifest {} had no mail delivery keypair; created one.", personal_manifest_id)).await;
         vault_rewritten = true;
         cached = None;
@@ -536,7 +537,7 @@ async fn encrypt_changed_manifests(ctx: &Ctx, candidates: &[Candidate<'_>], base
         }
         let encrypted = encrypt_payload(ctx, &label, &plaintext, candidate.vek.expose_secret(), &crypto::aad::manifest(&candidate.record.manifest_id)).await?;
 
-        // Publish the public half of this manifest's mail delivery keypair; only admins may publish a shared one.
+        // Publish the public half of this manifest's mail delivery keypair; only the owner may publish a shared one.
         let may_publish = candidate.record.is_personal || candidate.record.can_administer;
         let manifest_key = if may_publish { db::active_public_key_for_manifest(&ctx.host, &candidate.record.manifest_id).await? } else { None };
         if may_publish && manifest_key.is_none() && !candidate.record.is_personal {

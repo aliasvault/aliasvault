@@ -7,6 +7,7 @@ import SecuritySection, { type SectionHandle } from '@/components/settings/secur
 import StatusPill from '@/components/shared/StatusPill';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 
 import type { AuthLogModel } from '@aliasvault/models/webapi';
 
@@ -20,7 +21,7 @@ const RecentAuthLogsSection = forwardRef<SectionHandle>((_, ref) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
   const dates = useDateDisplay();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useMinDurationLoading(true);
   const [logs, setLogs] = useState<AuthLogModel[]>([]);
 
   const loadData = useCallback(async (): Promise<void> => {
@@ -31,7 +32,7 @@ const RecentAuthLogsSection = forwardRef<SectionHandle>((_, ref) => {
     } finally {
       setIsLoading(false);
     }
-  }, [webApi]);
+  }, [webApi, setIsLoading]);
   useImperativeHandle(ref, () => ({ loadData }), [loadData]);
 
   return (

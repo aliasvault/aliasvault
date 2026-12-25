@@ -1,14 +1,14 @@
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
+import AccountFingerprintInput from '@/components/settings/AccountFingerprintInput';
 import FormModal from '@/components/shared/FormModal';
-import InputTextField from '@/components/shared/InputTextField';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { useWebApi } from '@/context/WebApiContext';
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
@@ -56,7 +56,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     setBusy(true);
     setError(null);
     try {
-      const result = await vaultStore.acceptSharedManifestInvitation(invitation.id, needsFingerprint ? code.trim() : undefined);
+      const result = await vaultStore.acceptSharedManifestInvitation(invitation.id, invitation.inviterUsername, needsFingerprint ? code.trim() : undefined);
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }
@@ -105,7 +105,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
         {needsFingerprint ? (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</p>
-            <InputTextField id="inviter-fingerprint" value={code} onValueChange={setCode} placeholder={sharingText.fingerprintPlaceholder} autoFocus />
+            <AccountFingerprintInput id="inviter-fingerprint" value={code} onChange={setCode} autoFocus />
           </>
         ) : (
           <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>

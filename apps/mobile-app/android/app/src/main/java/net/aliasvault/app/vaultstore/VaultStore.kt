@@ -26,7 +26,6 @@ import uniffi.aliasvault_core.accountSigningKeyFingerprint
 import java.util.Date
 import java.util.UUID
 import kotlin.coroutines.resume
-import uniffi.aliasvault_core.decryptManifestInvitationName as rustDecryptManifestInvitationName
 
 /**
  * The vault store that manages the encrypted vault and all input/output operations on it.
@@ -296,20 +295,6 @@ class VaultStore(
             accountSigningKeyFingerprint(encryptedSigningPrivateKey, accountKey)
         } catch (e: VaultException) {
             Log.w(TAG, "The signing private key did not open", e)
-            null
-        }
-    }
-
-    /**
-     * Decrypt an invitation's vault name with the session's account private key, or null when the session holds no private
-     * key or it does not open the name.
-     */
-    fun decryptManifestInvitationName(encryptedName: String, manifestId: String): String? {
-        val privateKey = accountPrivateKey ?: return null
-        return try {
-            rustDecryptManifestInvitationName(encryptedName, manifestId, privateKey)
-        } catch (e: VaultException) {
-            Log.w(TAG, "The account private key did not open the invitation name", e)
             null
         }
     }
@@ -954,6 +939,20 @@ class VaultStore(
     // endregion
 
     // region Cache Methods
+
+    /**
+     * Keep the shared manifests the last sync could not open (a JSON array), unless the vault was locked in the meantime.
+     */
+    fun setUnavailableManifests(json: String) {
+        cache.unavailableManifests = if (isVaultUnlocked()) json else null
+    }
+
+    /**
+     * Get the shared manifests the last sync could not open, as a JSON array.
+     */
+    fun getUnavailableManifests(): String? {
+        return cache.unavailableManifests
+    }
 
     /**
      * Clear the memory, removing the encryption key and decrypted database from memory.

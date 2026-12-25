@@ -31,6 +31,7 @@ import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmp
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
 import SharedFolderInvitationModal from '@/entrypoints/popup/components/Sharing/SharedFolderInvitationModal';
+import UnavailableFolders from '@/entrypoints/popup/components/Sharing/UnavailableFolders';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -480,7 +481,6 @@ const ItemsList: React.FC = () => {
      */
     const refreshItems = async () : Promise<void> => {
       if (dbContext?.sqliteClient) {
-        setIsLoading(true);
         const results = dbContext.sqliteClient?.items.getAll() ?? [];
         setItems(results);
         // Also get recently deleted count
@@ -885,19 +885,25 @@ const ItemsList: React.FC = () => {
     }
   }, [activeKind, activeIndex, visibleItems.length, hasMoreItems]);
 
-  /* Invitations to shared folders wait in the folder list at the top level until they are answered. */
-  const invitationPills = !currentFolderId && !searchTerm ? shared.invitations.map(invitation => (
-    <button
-      key={invitation.id}
-      data-invitation={invitation.id}
-      onClick={() => setOpenInvitationId(invitation.id)}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-    >
-      <Icon name="mail" className="w-3.5 h-3.5" />
-      <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
-      <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
-    </button>
-  )) : [];
+  /* Shared folders that cannot be opened, and invitations until they are answered, are in the folder list at the top level. */
+  const hasSharingPills = !currentFolderId && !searchTerm && shared.unavailable.length + shared.invitations.length > 0;
+  const sharingPills = hasSharingPills && (
+    <>
+      <UnavailableFolders shared={shared} />
+      {shared.invitations.map(invitation => (
+        <button
+          key={invitation.id}
+          data-invitation={invitation.id}
+          onClick={() => setOpenInvitationId(invitation.id)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
+        >
+          <Icon name="mail" className="w-3.5 h-3.5" />
+          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
+          <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
+        </button>
+      ))}
+    </>
+  );
 
   const openInvitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
 
@@ -1024,7 +1030,7 @@ const ItemsList: React.FC = () => {
 
       {items.length === 0 ? (
         <>
-          {invitationPills.length > 0 && <div className="flex flex-wrap items-center gap-2 mb-4">{invitationPills}</div>}
+          {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Empty vault: import in the web app, or create an item by hand. */}
           {typeEmptyState ?? (
             <div className="mb-10">
@@ -1105,7 +1111,7 @@ const ItemsList: React.FC = () => {
                   isHighlighted={folder.id === newFolderId}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1143,7 +1149,7 @@ const ItemsList: React.FC = () => {
                   isDragging={itemDrag.isDragging}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1299,6 +1305,7 @@ const ItemsList: React.FC = () => {
       />
 
       {folderActions.dialogs}
+      {shared.removalModal}
     </div>
   );
 };

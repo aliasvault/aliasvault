@@ -135,7 +135,7 @@ internal final class VaultSync {
             return failedSharing(Self.driverError(error))
         }
         if result["success"] as? Bool == true {
-            return VaultSharingResult(success: true, manifestId: result["manifestId"] as? String, username: result["username"] as? String, alreadyMember: result["alreadyMember"] as? Bool ?? false)
+            return VaultSharingResult(success: true, outputJson: Self.jsonString(result["output"]))
         }
         let apiErrorCode = result["apiErrorCode"] as? String
         let vaultUpgradeRequired = result["vaultUpgradeRequired"] as? Bool ?? false
@@ -190,7 +190,7 @@ internal final class VaultSync {
     }
 
     /// Persist what the engine reported: server version and capabilities, offline mode, session values it changed,
-    /// and the server's email domains.
+    /// the shared manifests it could not open and the server's email domains.
     private func persistSyncResult(_ result: [String: Any]) {
         if let serverVersion = result["serverVersion"] as? String, !serverVersion.isEmpty {
             vaultStore.setServerVersion(serverVersion)
@@ -200,6 +200,9 @@ internal final class VaultSync {
         }
         if let offline = result["isOfflineMode"] as? Bool {
             vaultStore.setOfflineMode(offline)
+        }
+        if let unavailable = Self.jsonString(result["unavailableManifests"]) {
+            vaultStore.setUnavailableManifests(unavailable)
         }
         if let domains = result["emailDomains"] as? [String: Any] {
             let metadata = VaultMetadata(
@@ -229,7 +232,13 @@ internal final class VaultSync {
     /// A failed sharing operation return.
     private func failedSharing(_ error: AppError) -> VaultSharingResult {
         print("[VaultSync] Sharing operation failed (\(error.code)): \(error.message)")
-        return VaultSharingResult(success: false, error: error.code, errorMessage: error.message)
+        return VaultSharingResult(success: false, errorCode: error.code)
+    }
+
+    /// A JSON value of an engine result as text, for the JS side to parse.
+    private static func jsonString(_ value: Any?) -> String? {
+        guard let value, JSONSerialization.isValidJSONObject(value), let data = try? JSONSerialization.data(withJSONObject: value) else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     /// An error the driver itself threw (a request it could not build, a command it could not decode).
@@ -252,7 +261,16 @@ internal final class VaultSync {
     }
 
     /// The engine operations the sharing screen may ask for.
-    private static let sharingOperations: Set<String> = ["createSharedManifest", "inviteToSharedManifest", "updateSharedManifest", "lookupAccountFingerprint", "acceptSharedManifestInvitation", "transferEmailClaim", "approveMobileLogin"]
+    private static let sharingOperations: Set<String> = [
+        "createSharedManifest",
+        "inviteToSharedManifest",
+        "updateSharedManifest",
+        "lookupAccountFingerprint",
+        "acceptSharedManifestInvitation",
+        "sharingOverview",
+        "transferEmailClaim",
+        "approveMobileLogin"
+    ]
 
     /// The forced logouts by the engine's reason.
     private static let logoutErrors: [String: AppError] = [
@@ -277,6 +295,7 @@ internal final class VaultSync {
         "E-507": { .syncResponseInvalid(message: $0) },
         "E-508": { .syncCodecFailed(message: $0) },
         "E-509": { .syncEngineFailed(message: $0) },
+        "E-510": { .serverVaultHashMismatch(message: $0) },
         "E-601": { .storageReadFailed(message: $0) },
         "E-602": { .storageWriteFailed(message: $0) },
         "E-603": { .databaseInitFailed(message: $0) },
