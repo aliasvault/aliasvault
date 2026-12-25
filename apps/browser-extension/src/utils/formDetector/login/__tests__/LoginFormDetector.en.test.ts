@@ -123,6 +123,14 @@ describe('LoginFormDetector English tests', () => {
     });
   });
 
+  describe('English registration form 10 detection (readonly email from a previous step)', () => {
+    const htmlFile = 'en-registration-form10.html';
+
+    testField(FormField.Username, '_uid-2-1000000000', htmlFile);
+    testField(FormField.Email, '_uid-3-1000000000', htmlFile);
+    testField(FormField.Password, '_uid-4-1000000000', htmlFile);
+  });
+
   describe('English login form 10 detection (Steam, "Sign in with account name")', () => {
     const htmlFile = 'en-login-form10.html';
 

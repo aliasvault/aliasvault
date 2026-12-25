@@ -1,4 +1,4 @@
-import { scopedKey } from '@aliasvault/client/database/ItemRef';
+import { isSameItem, scopedKey } from '@aliasvault/client/database/ItemRef';
 import { CredentialSortOrder } from '@aliasvault/client/database/repositories/SettingsRepository';
 import { selectedItemKey, toSelectedItem, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import { canHaveSubfolders, compareFolderNames, getDescendantFolderIds, getFolderPath, getItemsInFolderTree, isItemInFolder, isSharedFolder } from '@aliasvault/client/items/FolderUtils';
@@ -6,15 +6,13 @@ import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { isGroupOwner, sharingText, holdsManifestKey } from '@aliasvault/client/sharing/SharingView';
+import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
-import DeleteFolderModal from '@/components/folders/DeleteFolderModal';
 import FolderModal from '@/components/folders/FolderModal';
 import FolderPill, { type FolderWithCount } from '@/components/items/FolderPill';
 import ItemCard from '@/components/items/ItemCard';
@@ -34,12 +32,12 @@ import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import RefreshButton from '@/components/shared/RefreshButton';
 import type { SortDirection } from '@/components/shared/SortableTable';
-import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
 import SharedFolderInvitationModal from '@/components/sharing/SharedFolderInvitationModal';
 import UnavailableFolders from '@/components/sharing/UnavailableFolders';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
+import { useFolderActions } from '@/hooks/useFolderActions';
 import { useItemDrag } from '@/hooks/useItemDrag';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
@@ -54,7 +52,6 @@ import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
 import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
-import { vaultStore } from '@/vault/VaultStore';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type SqliteClient from '@aliasvault/client/database/SqliteClient';
@@ -113,6 +110,7 @@ const ItemsHome: React.FC = () => {
   const { manifestId: manifestIdParam, folderId: folderIdParam } = useParams<{ manifestId?: string; folderId?: string }>();
   const [searchParams] = useSearchParams();
   const dbContext = useDb();
+  const { sqliteClient, getSqliteClient } = dbContext;
   const notifications = useNotifications();
   const { executeVaultMutationAsync, executeVaultMutationInBackground } = useVaultMutate();
   usePageTitle('Home');
@@ -124,13 +122,11 @@ const ItemsHome: React.FC = () => {
   /** Only the first load shows the skeleton; later reloads are synchronous and swap the list in place. */
   const [isLoading, setIsLoading] = useMinDurationLoading(true, 75);
   const [items, setItems] = useState<ItemListEntry[]>([]);
+  const vaultItems = useMemo((): Item[] => items.map(entry => entry.item), [items]);
   const [allFolders, setAllFolders] = useState<Folder[]>([]);
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
   const [showFolderModal, setShowFolderModal] = useState(false);
-  const [showEditFolderModal, setShowEditFolderModal] = useState(false);
-  const [showDeleteFolderModal, setShowDeleteFolderModal] = useState(false);
-  /** The folder whose people dialog is open; kept while the folder turns into a shared one and the page moves to it. */
-  const [peopleFolder, setPeopleFolder] = useState<{ folder: Folder; isShared: boolean } | null>(null);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   const shared = useSharedFolders();
   const { syncVault } = useVaultSync();
@@ -156,7 +152,8 @@ const ItemsHome: React.FC = () => {
    * Load the items, folders and settings from the vault.
    */
   const loadItems = useCallback((): void => {
-    const client = dbContext.sqliteClient;
+    // The current client, also when a sync reopened the vault after the caller's render.
+    const client = sqliteClient ? getSqliteClient() : null;
     if (!client) {
       return;
     }
@@ -180,7 +177,7 @@ const ItemsHome: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [dbContext.sqliteClient, folderRef, navigate, notifications, setIsLoading, syncTableSortWithSortOrder, t]);
+  }, [sqliteClient, getSqliteClient, folderRef, navigate, notifications, setIsLoading, syncTableSortWithSortOrder, t]);
 
   useEffect(() => {
     loadItems();
@@ -216,13 +213,7 @@ const ItemsHome: React.FC = () => {
 
   const currentFolder = useMemo(() => folderRef ? allFolders.find(f => f.Id === folderRef.Id && f.ManifestId === folderRef.ManifestId) ?? null : null, [allFolders, folderRef]);
   const currentFolderName = currentFolder?.Name ?? '';
-  // A virtual folder (a shared manifest) is renamed and deleted through its shared folder, not as a stored folder.
-  const currentFolderIsVirtual = currentFolder !== null && multiManifestRendering.isVirtualFolder(currentFolder);
-  const currentShared = currentFolderIsVirtual ? shared.folders.find(folder => folder.manifest.manifestId.toLowerCase() === currentFolder.ManifestId.toLowerCase()) ?? null : null;
-  const canManageShared = currentShared !== null && isGroupOwner(currentShared.group);
-  // A top-level personal folder can be shared; a subfolder cannot, as a shared folder is always a top-level one.
-  const canShareCurrent = shared.isEnabled && currentFolder !== null && (currentFolderIsVirtual || (currentFolder.ParentFolderId ?? null) === null);
-
+  const currentPermissions = currentFolder ? folderPermissions(currentFolder, shared) : null;
   /**
    * Items after the folder and type filters.
    */
@@ -276,6 +267,24 @@ const ItemsHome: React.FC = () => {
    */
   const getDragItems = useCallback((entry: ItemListEntry): SelectedItem[] => (selection.isActive && selection.isSelected(entry.item) ? selection.selection : [toSelectedItem(entry.item)]), [selection]);
 
+  const folderActions = useFolderActions({
+    folders: allFolders,
+    items: vaultItems,
+    shared,
+    onRenamed: loadItems,
+    /**
+     * Follow the open folder to where it is now (its parent once it is gone); a folder in the list only takes a refresh.
+     */
+    onMoved: (from, to) => {
+      if (!folderRef || !isSameItem(from, folderRef)) {
+        loadItems();
+        return;
+      }
+      const parent = from.ParentFolderId ? { Id: from.ParentFolderId, ManifestId: from.ManifestId } : null;
+      navigate(buildItemsUrl(to ?? parent, filterType));
+    },
+  });
+
   const totalFilteredItems = allFilteredAndSortedItems.length;
   const hasMoreItems = visibleItemCount < totalFilteredItems;
   const filteredAndSortedItems = allFilteredAndSortedItems.slice(0, visibleItemCount);
@@ -327,17 +336,6 @@ const ItemsHome: React.FC = () => {
   const canCreateSubfolder = !folderRef || (allFolders.length > 0 && canHaveSubfolders(folderRef, allFolders));
 
   /**
-   * Items in the current folder tree, for the delete folder modal.
-   */
-  const currentFolderItemCount = useMemo((): number => {
-    if (!folderRef) {
-      return filteredAndSortedItems.length;
-    }
-    const folderIds = new Set([folderRef.Id, ...getDescendantFolderIds(folderRef, allFolders)]);
-    return items.filter(e => e.manifestId === folderRef.ManifestId && e.folderId !== null && folderIds.has(e.folderId)).length;
-  }, [folderRef, allFolders, items, filteredAndSortedItems.length]);
-
-  /**
    * How many items each filter matches in the current folder tree, or in the whole vault at the root.
    */
   const filterCounts = useMemo(() => {
@@ -348,7 +346,7 @@ const ItemsHome: React.FC = () => {
   /**
    * Breadcrumbs for the folder hierarchy (the last folder is the current page).
    */
-  const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
+  const getBreadcrumbItems = (): BreadcrumbItem[] => {
     if (!folderRef) {
       return [];
     }
@@ -363,10 +361,15 @@ const ItemsHome: React.FC = () => {
       current = parentId ? manifestFolders.find(f => f.Id === parentId) : undefined;
     }
     chain.forEach((folder, index) => {
-      path.push({ displayName: names[index] ?? folder.Name, url: index === chain.length - 1 ? undefined : buildItemsUrl(folder, filterType) });
+      const isCurrent = index === chain.length - 1;
+      path.push({
+        displayName: names[index] ?? folder.Name,
+        url: isCurrent ? undefined : buildItemsUrl(folder, filterType),
+        onDropItems: canDragItems && !isCurrent ? (dropped): void => dropMove.moveTo(dropped, folder) : undefined,
+      });
     });
     return path;
-  }, [folderRef, allFolders, filterType]);
+  };
 
   /**
    * The title for the active filter and folder.
@@ -452,43 +455,18 @@ const ItemsHome: React.FC = () => {
       return;
     }
     try {
+      let createdId: string | null = null;
       await executeVaultMutationAsync(async () => {
-        await client.folders.create(name, folderRef);
+        createdId = await client.folders.create(name, folderRef);
       });
       setAllFolders(client.folders.getAll());
+      setNewFolderId(createdId);
+      setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
     } catch (error) {
       console.error('Failed to create folder:', error);
       // Failed push (e.g. server not reachable).
       if (!(error instanceof VaultPushFailedError)) {
         notifications.addErrorMessage(t('items.home.failedToCreateFolder'), true);
-      }
-    }
-  };
-
-  /**
-   * Rename the current folder.
-   */
-  const editFolder = async (name: string): Promise<void> => {
-    const client = dbContext.sqliteClient;
-    if (!client || !folderRef) {
-      return;
-    }
-    try {
-      if (currentShared) {
-        // A shared folder's name is encrypted with its key and kept on the server for every member.
-        unwrapSharingResult(await vaultStore.updateSharedManifest(currentShared.group.groupId, currentShared.manifest.manifestId, { name }), t('common.errorGeneric'), t);
-        await syncVault();
-        setAllFolders((await dbContext.loadStoredDatabase())?.folders.getAll() ?? client.folders.getAll());
-        return;
-      }
-      await executeVaultMutationAsync(async () => {
-        await client.folders.update(folderRef, name);
-      });
-      setAllFolders(client.folders.getAll());
-    } catch (error) {
-      console.error('Failed to rename folder:', error);
-      if (!(error instanceof VaultPushFailedError)) {
-        notifications.addErrorMessage(t('common.errorGeneric'), true);
       }
     }
   };
@@ -510,32 +488,6 @@ const ItemsHome: React.FC = () => {
       navigate(buildItemsUrl({ Id: manifestId.toLowerCase(), ManifestId: manifestId.toLowerCase() }, filterType));
     }
     await shared.reload();
-  };
-
-  /**
-   * Delete the current folder, keeping or trashing its contents, and go to its parent.
-   */
-  const deleteFolder = async (withContents: boolean): Promise<void> => {
-    const client = dbContext.sqliteClient;
-    if (!client || !folderRef) {
-      return;
-    }
-    const parentFolderId = currentFolder?.ParentFolderId ?? null;
-    try {
-      await executeVaultMutationAsync(async () => {
-        if (withContents) {
-          await client.folders.deleteWithContents(folderRef);
-        } else {
-          await client.folders.delete(folderRef);
-        }
-      });
-      navigate(buildItemsUrl(parentFolderId ? { Id: parentFolderId, ManifestId: folderRef.ManifestId } : null, filterType));
-    } catch (error) {
-      console.error('Failed to delete folder:', error);
-      if (!(error instanceof VaultPushFailedError)) {
-        notifications.addErrorMessage(t('items.home.failedToDeleteFolder'), true);
-      }
-    }
   };
 
   /** The empty vault message: importing first, creating an item by hand as the alternative. */
@@ -565,8 +517,10 @@ const ItemsHome: React.FC = () => {
   return (
     <>
       <PageHeader
-        breadcrumbItems={breadcrumbItems}
+        breadcrumbItems={getBreadcrumbItems()}
         homeUrl={buildItemsUrl(null, filterType)}
+        onDropItemsHome={canDragItems && isInFolder ? (dropped): void => dropMove.moveTo(dropped, null) : undefined}
+        isDraggingItems={itemDrag.isDragging}
         title={getFilterTitle()}
         description={t('items.home.pageDescription')}
         titleActions={(
@@ -579,20 +533,20 @@ const ItemsHome: React.FC = () => {
             recentlyDeletedCount={recentlyDeletedCount}
             onSelectFilter={setFilter}
             onSelectRecentlyDeleted={() => navigate('/items/recently-deleted')}
-            titleActions={isInFolder ? (
+            titleActions={currentFolder && currentPermissions ? (
               <>
-                {canShareCurrent && (
-                  <button id="folder-people" onClick={() => setPeopleFolder({ folder: currentFolder, isShared: currentFolderIsVirtual })} title={sharingText.peopleTitle} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                {currentPermissions.canShare && (
+                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={sharingText.peopleTitle} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="users" className="w-5 h-5" />
                   </button>
                 )}
-                {(!currentFolderIsVirtual || (canManageShared && holdsManifestKey(currentShared.manifest, shared.myUserId))) && (
-                  <button onClick={() => setShowEditFolderModal(true)} title={t('items.folders.editFolder')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                {currentPermissions.canEdit && (
+                  <button onClick={() => folderActions.edit(currentFolder)} title={t('items.folders.editFolder')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="pencil-alt" className="w-5 h-5" />
                   </button>
                 )}
-                {(!currentFolderIsVirtual || canManageShared) && (
-                  <button onClick={() => (currentShared ? void shared.deleteFolder(currentShared, currentFolderName, () => navigate(buildItemsUrl(null, filterType))) : setShowDeleteFolderModal(true))} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                {currentPermissions.canDelete && (
+                  <button onClick={() => folderActions.remove(currentFolder)} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="trash" className="w-5 h-5" strokeWidth={1} />
                   </button>
                 )}
@@ -646,7 +600,7 @@ const ItemsHome: React.FC = () => {
               {currentLevelFolders.map(folder => (
                 <FolderPill key={scopedKey(folder.manifestId, folder.id)} folder={folder} onClick={() => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
-                }} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} />
+                }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} isHighlighted={folder.id === newFolderId} />
               ))}
               {!isInFolder && <UnavailableFolders shared={shared} />}
               {/* Invitations to shared folders wait in the folder list until they are answered. */}
@@ -746,31 +700,6 @@ const ItemsHome: React.FC = () => {
 
       {dropMove.dialogs}
       <FolderModal isOpen={showFolderModal} mode="create" onClose={() => setShowFolderModal(false)} onSave={createFolder} />
-      <FolderModal isOpen={showEditFolderModal} mode="edit" initialName={currentFolderName} onClose={() => setShowEditFolderModal(false)} onSave={editFolder} />
-      <DeleteFolderModal
-        isOpen={showDeleteFolderModal}
-        folderName={currentFolderName}
-        itemCount={currentFolderItemCount}
-        onClose={() => setShowDeleteFolderModal(false)}
-        onDeleteFolderOnly={() => deleteFolder(false)}
-        onDeleteFolderAndContents={() => deleteFolder(true)} />
-      {peopleFolder && (
-        <SharedFolderAccessModal
-          isOpen
-          folder={peopleFolder.folder}
-          isShared={peopleFolder.isShared}
-          shared={shared}
-          onMoved={(ref, isShared) => {
-            setPeopleFolder(open => (open ? { folder: { ...open.folder, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null }, isShared } : null));
-            navigate(buildItemsUrl(ref, filterType));
-          }}
-          onLeft={() => {
-            setPeopleFolder(null);
-            navigate(buildItemsUrl(null, filterType));
-          }}
-          onClose={() => setPeopleFolder(null)}
-        />
-      )}
       {((): React.ReactNode => {
         const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
         return (
@@ -782,6 +711,7 @@ const ItemsHome: React.FC = () => {
           />
         );
       })()}
+      {folderActions.dialogs}
       {shared.removalModal}
     </>
   );

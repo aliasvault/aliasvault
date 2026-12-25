@@ -48,7 +48,7 @@ builder.Configuration.AddJsonFile($"appsettings.{builder.Environment.Environment
 
 #if DEBUG
 // E2E tests override config values for their own requests via headers, see TestConfig.
-var config = builder.Environment.IsDevelopment() ? new AliasVault.Api.Controllers.V2.Tests.TestConfig(new HttpContextAccessor()) : new Config();
+var config = builder.Environment.IsDevelopment() ? new TestConfig(new HttpContextAccessor()) : new Config();
 #else
 var config = new Config();
 #endif

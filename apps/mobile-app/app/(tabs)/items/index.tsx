@@ -29,6 +29,7 @@ import { useScrollSelectedIntoFlatList } from '@/hooks/layout/useScrollSelectedI
 import { useSetScreenOptions } from '@/hooks/layout/useTwoPane';
 import { useAppReviewPrompt } from '@/hooks/useAppReviewPrompt';
 import { useColors } from '@/hooks/useColorScheme';
+import { useFolderActions } from '@/hooks/useFolderActions';
 import { useImportFromOtherApp } from '@/hooks/useImportFromOtherApp';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useRecencyGroupStarts } from '@/hooks/useItemSort';
@@ -96,8 +97,10 @@ export function ItemsScreen(): React.ReactNode {
   const [hasLoadedItems, setHasLoadedItems] = useState(cached !== undefined);
   const { executeVaultMutation } = useVaultMutate();
   const [showFolderModal, setShowFolderModal] = useState(false);
+  const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
+  const folderActions = useFolderActions({ folders, items: itemsList, shared });
   const { syncVault } = useVaultSync();
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
 
@@ -508,10 +511,13 @@ export function ItemsScreen(): React.ReactNode {
    * Create a new folder.
    */
   const handleCreateFolder = useCallback(async (folderName: string) => {
+    let createdId: string | null = null;
     await executeVaultMutation(async () => {
-      await dbContext.sqliteClient!.folders.create(folderName, null);
+      createdId = await dbContext.sqliteClient!.folders.create(folderName, null);
     });
     await loadItems();
+    setNewFolderId(createdId);
+    setTimeout(() => setNewFolderId(current => current === createdId ? null : current), 5000);
   }, [dbContext.sqliteClient, executeVaultMutation, loadItems]);
 
   /**
@@ -745,6 +751,8 @@ export function ItemsScreen(): React.ReactNode {
                 key={scopedKey(folder.manifestId, folder.id)}
                 folder={folder}
                 onPress={() => handleFolderClick({ Id: folder.id, ManifestId: folder.manifestId }, folder.name)}
+                menuActions={folderActions.menuActions({ Id: folder.id, ManifestId: folder.manifestId })}
+                isHighlighted={folder.id === newFolderId}
               />
             ))}
             <UnavailableFolders shared={shared} />
@@ -1011,6 +1019,8 @@ export function ItemsScreen(): React.ReactNode {
         onSave={handleCreateFolder}
         mode="create"
       />
+
+      {folderActions.folderDialogs}
 
       {((): React.ReactNode => {
         const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;

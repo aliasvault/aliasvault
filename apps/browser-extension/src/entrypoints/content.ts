@@ -173,6 +173,9 @@ async function popupTypesWithMatchingItems(popupTypes: PopupType[]): Promise<Pop
   return popupTypes.filter((_, index) => hasItems[index]);
 }
 
+/** Mount inline UIs next to the body, not in it: in a rich text editor frame the body is the content that gets saved. */
+const UI_MOUNT = { anchor: 'body', append: 'after' } as const;
+
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
 
@@ -209,7 +212,7 @@ async function createSavePromptContainer(ctx: Parameters<typeof createShadowRoot
     createShadowRootUi(ctx, {
       name: ExtensionUiHosts.savePrompt,
       position: 'inline',
-      anchor: 'body',
+      ...UI_MOUNT,
       mode: SHADOW_ROOT_MODE,
       css: contentStyles,
       /**
@@ -270,7 +273,7 @@ export default defineContentScript({
     const ui = await createShadowRootUi(ctx, {
       name: ExtensionUiHosts.ui,
       position: 'inline',
-      anchor: 'body',
+      ...UI_MOUNT,
       mode: SHADOW_ROOT_MODE,
       css: contentStyles,
       /**

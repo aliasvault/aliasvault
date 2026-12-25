@@ -1,8 +1,8 @@
 {
-  "_generated": "Built by scripts/dependencies/02-refresh-external-dependencies.sh (task privileged-apps) on 2026-12-21; do not edit by hand.",
+  "_generated": "Built by scripts/dependencies/02-refresh-external-dependencies.sh (task privileged-apps) on 2026-12-24; do not edit by hand.",
   "_sources": [
-    "https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json (sha256 250500b7e0191650)",
-    "https://github.com/bitwarden/android/blob/ee004e17e650d504d6fc01f341dcc3319dcea632/app/src/main/assets/fido2_privileged_community.json",
+    "https://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json (sha256 c5ebbaecfca29c5b)",
+    "https://github.com/bitwarden/android/blob/5065b15ffa0c37449df73ac6adfdb500c322c602/app/src/main/assets/fido2_privileged_community.json",
     "https://github.com/protonpass/android-pass/blob/3d036c26f0134d2ff1e662e77e3708a621a770f1/scripts/ci/browser_cert_extras.json",
     "https://github.com/protonpass/android-pass/blob/3d036c26f0134d2ff1e662e77e3708a621a770f1/scripts/ci/browser_cert_extras_fdroid.json"
   ],
@@ -871,6 +871,94 @@
           {
             "build": "release",
             "cert_fingerprint_sha256": "80:24:77:23:8A:21:58:84:68:43:AF:80:D7:FC:82:3D:36:6C:AA:3D:0F:26:F9:6D:A4:F8:E2:2E:85:F1:D2:F5"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.aloha.browser",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "12:36:88:A4:7F:71:83:91:65:FF:60:44:CD:3B:E2:16:8D:1F:A4:CD:28:3C:80:37:61:2C:0B:0A:20:46:77:01"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.alohamobile.browser",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "12:36:88:A4:7F:71:83:91:65:FF:60:44:CD:3B:E2:16:8D:1F:A4:CD:28:3C:80:37:61:2C:0B:0A:20:46:77:01"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.browser.red",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "76:B4:5A:BA:51:25:47:28:A4:78:5B:30:FB:90:B1:FF:A9:02:F8:D1:AA:A9:DC:67:91:8E:33:D4:21:C0:D5:CF"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.keepbrowser",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "45:EB:E2:61:74:53:F5:56:36:9E:EC:39:BD:38:64:AC:C0:7A:0B:A7:39:5A:21:16:1F:02:1E:A8:A9:13:3D:F1"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.cloudmosa.puffinSecureBrowser",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "AA:FE:32:67:2A:42:C0:65:16:06:40:A0:90:DE:41:A5:98:8E:CC:DD:0D:BE:B2:5C:6D:D0:D3:01:A6:FD:27:F0"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.ddu.browser.oversea",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "C7:47:D6:7E:BA:B1:1A:94:E5:9A:DB:AA:1D:A6:33:D0:5D:79:A9:C4:1E:D7:F4:75:94:59:4D:BB:7F:AC:73:69"
+          }
+        ]
+      }
+    },
+    {
+      "type": "android",
+      "info": {
+        "package_name": "com.aeriumbrowser.android",
+        "signatures": [
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "BD:ED:28:12:DF:1D:31:54:C0:1A:E7:13:89:D4:52:D9:21:00:02:00:D4:66:C1:90:4D:9A:DF:A8:45:68:5D:D4"
+          },
+          {
+            "build": "release",
+            "cert_fingerprint_sha256": "FC:20:0D:57:1C:59:12:E3:8D:02:A2:CB:82:21:F3:2C:F4:79:34:20:2E:61:2D:CA:76:B5:1E:07:3C:FB:27:4B"
           }
         ]
       }

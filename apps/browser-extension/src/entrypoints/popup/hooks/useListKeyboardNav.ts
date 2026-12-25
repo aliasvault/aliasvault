@@ -145,6 +145,10 @@ export const useListKeyboardNav = (params: IUseListKeyboardNavParams): IUseListK
       if (document.querySelector('[aria-modal="true"]')) {
         return;
       }
+      // Keys typed in another field (e.g. the name in the folder dialog) belong to that field.
+      if (e.target instanceof HTMLInputElement && e.target !== searchInputRef.current) {
+        return;
+      }
       if (e.key === 'ArrowDown') {
         e.preventDefault();
         moveDown();

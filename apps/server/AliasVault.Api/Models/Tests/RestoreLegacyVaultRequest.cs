@@ -5,12 +5,13 @@
 // </copyright>
 //-----------------------------------------------------------------------
 
-namespace AliasVault.Api.Controllers.Tests;
+namespace AliasVault.Api.Models.Tests;
 
 #if DEBUG
 
 /// <summary>
-/// Request to put a legacy (sqlite-blob) vault on an account from the E2E TestController.
+/// Request to put a legacy (sqlite-blob) vault on an account.
+/// Only used by the local E2E test endpoints in TestController, compiled in DEBUG builds only.
 /// Used to test the legacy database upgrade and storage format upgrade paths in client E2E tests to ensure
 /// this keeps working in future updates.
 ///

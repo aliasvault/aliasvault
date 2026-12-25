@@ -66,6 +66,7 @@ const EmailCard: React.FC<EmailCardProps> = ({ email, dateLabel, selectionMode, 
       </Link>
       <ContextMenu ref={menuRef}>
         <MenuItem icon="eye" onClick={() => navigate(`/emails/${email.id}`)}>{t('common.open')}</MenuItem>
+        {!selectionMode && <MenuItem icon="check-circle" onClick={() => onSelect(email, false)}>{t('common.select')}</MenuItem>}
         <MenuItem danger icon="trash" onClick={() => onDelete(email.id)}>{t('common.delete')}</MenuItem>
       </ContextMenu>
     </div>

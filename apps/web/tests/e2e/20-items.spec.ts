@@ -646,4 +646,125 @@ test.describe('20. Items', () => {
       await expect(page.locator('#notes')).toBeVisible();
     });
   });
+
+  test('20.13 should start a selection from the item menu', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Select me');
+
+    const card = page.locator('.credential-card', { hasText: 'Select me' });
+    const bar = page.locator('#selection-action-bar');
+
+    await test.step('"Select" in the item menu starts a selection', async () => {
+      await app.openVault();
+      await card.click({ button: 'right' });
+      await page.locator('#item-menu-select').click();
+      await expect(bar).toContainText('1 selected');
+      await card.click({ button: 'right' });
+      await expect(page.locator('#item-menu-delete')).toBeVisible();
+      await expect(page.locator('#item-menu-select')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await card.click();
+      await expect(bar).toHaveCount(0);
+    });
+  });
+
+  test('20.14 should move an item to a parent folder and the root by dragging it onto the breadcrumbs', async ({ app }) => {
+    const { page } = app;
+    await app.createItem('Travels up');
+
+    const card = page.locator('.credential-card', { hasText: 'Travels up' });
+    const breadcrumb = page.locator('nav').filter({ has: page.locator('a[href^="/items?"]') });
+
+    /**
+     * The pill of a folder in the list.
+     */
+    const pill = (name: string): ReturnType<typeof page.locator> => page.locator('[data-folder-pill]', { hasText: name });
+
+    /**
+     * Create a folder in the folder that is open.
+     */
+    const createFolder = async (name: string): Promise<void> => {
+      await page.locator('#new-folder-button').click();
+      await page.locator('#folder-name').fill(name);
+      await page.locator('#folder-name').press('Enter');
+      await expect(pill(name)).toBeVisible();
+    };
+
+    await test.step('drag the item down into a subfolder', async () => {
+      await app.openVault();
+      await createFolder('Parent');
+      await card.getByText('Travels up', { exact: true }).dragTo(pill('Parent'));
+      await expect(card).toHaveCount(0);
+      await pill('Parent').click();
+      await expect(card).toBeVisible();
+      await createFolder('Child');
+      await card.getByText('Travels up', { exact: true }).dragTo(pill('Child'));
+      await expect(card).toHaveCount(0);
+      await pill('Child').click();
+      await expect(card).toBeVisible();
+    });
+
+    await test.step('drag it onto the parent folder in the breadcrumbs', async () => {
+      await card.getByText('Travels up', { exact: true }).dragTo(breadcrumb.getByRole('link', { name: 'Parent' }));
+      await expect(card).toHaveCount(0);
+      await breadcrumb.getByRole('link', { name: 'Parent' }).click();
+      await expect(card).toBeVisible();
+    });
+
+    await test.step('drag it onto the home breadcrumb, which moves it out of every folder', async () => {
+      await card.getByText('Travels up', { exact: true }).dragTo(breadcrumb.getByRole('link').first());
+      await expect(card).toHaveCount(0);
+      await breadcrumb.getByRole('link').first().click();
+      await expect(pill('Parent')).toBeVisible();
+      await expect(card).toBeVisible();
+    });
+  });
+
+  test('20.15 should edit and delete a folder from its menu without opening it', async ({ app }) => {
+    const { page } = app;
+
+    /**
+     * The pill of a folder in the list.
+     */
+    const pill = (name: string): ReturnType<typeof page.locator> => page.locator('[data-folder-pill]', { hasText: name });
+
+    /**
+     * Create a folder in the folder that is open.
+     */
+    const createFolder = async (name: string): Promise<void> => {
+      await page.locator('#new-folder-button').click();
+      await page.locator('#folder-name').fill(name);
+      await page.locator('#folder-name').press('Enter');
+      await expect(pill(name)).toBeVisible();
+    };
+
+    await test.step('create a folder with a subfolder', async () => {
+      await app.openVault();
+      await createFolder('Parent');
+      await pill('Parent').click();
+      await createFolder('Child');
+      await app.openVault();
+    });
+
+    await test.step('rename a folder from its menu without opening it', async () => {
+      await pill('Parent').click({ button: 'right' });
+      await page.locator('#folder-menu-edit').click();
+      await expect(page.locator('#folder-name')).toHaveValue('Parent');
+      await page.locator('#folder-name').fill('Renamed');
+      await page.locator('#folder-name').press('Enter');
+      await expect(pill('Renamed')).toBeVisible();
+      await expect(pill('Parent')).toHaveCount(0);
+    });
+
+    await test.step('delete a subfolder from its menu and stay in the open folder', async () => {
+      await pill('Renamed').click();
+      await expect(pill('Child')).toBeVisible();
+      const url = page.url();
+      await pill('Child').click({ button: 'right' });
+      await page.locator('#folder-menu-delete').click();
+      await page.getByRole('button', { name: 'Items will be moved to the parent folder.' }).click();
+      await expect(pill('Child')).toHaveCount(0);
+      expect(page.url()).toBe(url);
+    });
+  });
 });

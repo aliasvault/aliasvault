@@ -73,7 +73,7 @@ export async function initializeLoginCapture(host: LoginCaptureHost): Promise<vo
     if (response.hide) {
       removeSavePrompt();
     }
-    // The prompt is mounted on the body, which a restored prompt can arrive before.
+    // The prompt is mounted next to the body, which a restored prompt can arrive before.
     if (!response.prompt || !await waitForBody()) {
       return;
     }

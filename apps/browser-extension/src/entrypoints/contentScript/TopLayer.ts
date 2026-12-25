@@ -52,7 +52,7 @@ function findTopLayerAncestor(node: Node): Element | null {
 }
 
 /**
- * Move the extension UI into the modal dialog or popover holding `input`, or back to the document body otherwise.
+ * Move the extension UI into the modal dialog or popover holding `input`, or back next to the document body otherwise.
  */
 export function placeUiForInput(input: Element, container: HTMLElement): void {
   const root = container.getRootNode();
@@ -71,8 +71,8 @@ export function placeUiForInput(input: Element, container: HTMLElement): void {
         host.style.removeProperty(property);
       }
     }
-    if (host.parentNode !== document.body && document.body) {
-      document.body.appendChild(host);
+    if (host.parentNode !== document.documentElement && document.body) {
+      document.body.after(host);
     }
     return;
   }

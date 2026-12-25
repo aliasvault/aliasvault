@@ -74,6 +74,7 @@ const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSel
       )}
       <ContextMenu ref={menuRef}>
         <MenuItem icon="eye" onClick={() => onEmailClick(email.id)}>{t('common.open')}</MenuItem>
+        {!isSelectionMode && <MenuItem icon="check-circle" onClick={() => onCheck(email, false)}>{t('common.select')}</MenuItem>}
         <MenuItem danger icon="trash" onClick={() => onDelete(email.id)}>{t('common.delete')}</MenuItem>
       </ContextMenu>
       <div className="p-4 flex flex-grow min-w-0 justify-start items-start">

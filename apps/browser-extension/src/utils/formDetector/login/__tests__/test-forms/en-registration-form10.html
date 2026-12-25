@@ -1,0 +1,97 @@
+<style>
+  /* The first username field is a trap for bots, hidden from users. */
+  .formRow--limited { display: none; }
+</style>
+<form action="/register" method="post" class="block" data-timer="15">
+  <input type="hidden" name="_token" value="0000000000,00000000000000000000000000000000">
+  <div class="block-container">
+    <div class="block-body">
+      <dl class="formRow formRow--limited formRow--input">
+        <dt>
+          <div class="formRow-labelWrapper">
+            <label class="formRow-label" for="_uid-1-1000000000">Username</label></div>
+        </dt>
+        <dd>
+          <input type="text" class="input" name="username" autocomplete="off" maxlength="50" id="_uid-1-1000000000">
+          <div class="formRow-explain">Please leave this field blank.</div>
+        </dd>
+      </dl>
+
+      <dl class="formRow formRow--input">
+        <dt>
+          <div class="formRow-labelWrapper">
+            <label class="formRow-label" for="_uid-2-1000000000">Username</label>
+            <dfn class="formRow-hint">Required</dfn></div>
+        </dt>
+        <dd>
+          <input type="text" class="input" data-validation-url="/validate-username" name="1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d5e6f1a2b" autocomplete="username" required="required" autofocus="autofocus" maxlength="25" id="_uid-2-1000000000"><div class="inputValidationError js-validationError"></div>
+          <div class="formRow-explain">This is the name that will be shown with your messages. You may use any name you wish.</div>
+        </dd>
+      </dl>
+
+      <dl class="formRow formRow--input">
+        <dt>
+          <div class="formRow-labelWrapper">
+            <label class="formRow-label" for="_uid-3-1000000000">Email</label>
+            <dfn class="formRow-hint">Required</dfn></div>
+        </dt>
+        <dd>
+          <input type="email" class="input" readonly="readonly" name="2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c" value="entered-before@example.com" autocomplete="email" required="required" maxlength="120" id="_uid-3-1000000000">
+        </dd>
+      </dl>
+
+      <dl class="formRow formRow--input">
+        <dt>
+          <div class="formRow-labelWrapper">
+            <label class="formRow-label" for="_uid-4-1000000000">Password</label>
+            <dfn class="formRow-hint">Required</dfn></div>
+        </dt>
+        <dd>
+          <div data-show-text="Show" data-hide-text="Hide">
+            <div class="inputGroup inputGroup--joined">
+              <input type="password" name="3c4d5e6f1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d" value="" class="input js-password input--passwordHideShow" autocomplete="new-password" required="required" checkstrength="true" id="_uid-4-1000000000">
+              <div class="inputGroup-text">
+                <label class="iconic iconic--hideShow js-hideShowContainer"><input type="checkbox" value="1"><i aria-hidden="true"></i><span class="iconic-label">Show</span></label>
+              </div>
+            </div>
+            <meter min="0" max="100" class="meterBar js-strengthMeter" low="40" high="80" optimum="100"></meter>
+            <span class="js-strengthText meterBarLabel">Entering a password is required.</span>
+          </div>
+        </dd>
+      </dl>
+
+      <dl class="formRow formRow--customField" data-field="Interests">
+        <dt>
+          <div class="formRow-labelWrapper">
+            <label class="formRow-label" id="_uid-5-1000000000">What are you interested in? (optional)</label></div>
+        </dt>
+        <dd>
+          <ul class="field_Interests listColumns inputChoices" role="group" aria-labelledby="_uid-5-1000000000">
+            <li class="inputChoices-choice"><label class="iconic"><input type="checkbox" name="custom_fields[Interests][]" value="0"><i aria-hidden="true"></i><span class="iconic-label">Option one</span></label></li>
+            <li class="inputChoices-choice"><label class="iconic"><input type="checkbox" name="custom_fields[Interests][]" value="1"><i aria-hidden="true"></i><span class="iconic-label">Option two</span></label></li>
+          </ul>
+          <div class="formRow-explain">You can select multiple</div>
+        </dd>
+      </dl>
+
+      <dl class="formRow">
+        <dt>
+          <div class="formRow-labelWrapper"></div>
+        </dt>
+        <dd>
+          <label class="iconic"><input type="checkbox" name="accept" value="1" required="required"><i aria-hidden="true"></i><span class="iconic-label">I agree to the <a href="/terms/" target="_blank">terms</a> and <a href="/privacy/" target="_blank">privacy policy</a>.</span></label>
+        </dd>
+      </dl>
+    </div>
+
+    <dl class="formRow formSubmitRow">
+      <dt></dt>
+      <dd>
+        <button type="submit" class="button button--primary" id="js-signUpButton">Register</button>
+      </dd>
+    </dl>
+  </div>
+
+  <input type="hidden" name="reg_key" value="0000000000000000">
+  <input type="hidden" name="4d5e6f1a2b3c4d5e6f1a2b3c4d5e6f1a2b3c4d5e" value="Europe/London">
+</form>

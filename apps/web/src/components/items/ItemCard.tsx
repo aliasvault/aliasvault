@@ -56,7 +56,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
         <SelectCheckbox isSelected={isSelected} onSelect={onSelect} className="absolute left-3 top-1/2 -translate-y-1/2 md:left-2.5 md:top-2.5 md:translate-y-0" />
       )}
       <div className="absolute inset-y-0 right-2 flex items-center md:inset-y-auto md:top-[7px] md:right-1.5">
-        <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />
+        <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} onSelect={isSelectionMode ? undefined : (): void => onSelect(false)} hideTrigger={isSelectionMode} />
       </div>
       <div draggable={onDragStart !== undefined} onDragStart={onDragStart} className="flex flex-row items-center gap-3 pr-8 text-left md:flex-col md:gap-0 md:mt-2 md:px-4 md:py-2 md:text-center text-gray-400 rounded">
         <div className="flex-shrink-0 md:mb-2">

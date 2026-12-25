@@ -17,6 +17,22 @@ using System.Net.Sockets;
 public static class IpRangeUtility
 {
     /// <summary>
+    /// Loopback, private, link-local and carrier-grade NAT ranges, which are not routed on the public internet.
+    /// </summary>
+    private static readonly IPNetwork[] PrivateNetworks =
+    [
+        IPNetwork.Parse("127.0.0.0/8"),
+        IPNetwork.Parse("10.0.0.0/8"),
+        IPNetwork.Parse("172.16.0.0/12"),
+        IPNetwork.Parse("192.168.0.0/16"),
+        IPNetwork.Parse("169.254.0.0/16"),
+        IPNetwork.Parse("100.64.0.0/10"),
+        IPNetwork.Parse("::1/128"),
+        IPNetwork.Parse("fc00::/7"),
+        IPNetwork.Parse("fe80::/10"),
+    ];
+
+    /// <summary>
     /// Attempts to parse a CIDR range (or bare IP address) into a normalized <see cref="IPNetwork"/>.
     /// Host bits beyond the prefix length are masked off, so "1.2.3.4/24" is accepted and normalized to "1.2.3.0/24".
     /// </summary>
@@ -113,6 +129,13 @@ public static class IpRangeUtility
         var normalized = NormalizeAddress(address);
         return network.Contains(normalized);
     }
+
+    /// <summary>
+    /// Determines whether the given IP address is a loopback or private network address.
+    /// </summary>
+    /// <param name="address">The IP address to test.</param>
+    /// <returns>True if the address is loopback or private, false otherwise.</returns>
+    public static bool IsPrivate(IPAddress? address) => PrivateNetworks.Any(network => Contains(network, address));
 
     /// <summary>
     /// Unwraps an IPv4-mapped IPv6 address into its native IPv4 form.

@@ -11,6 +11,9 @@
  * 3. Popup on field focus turned off: focus only shows the icon, which opens the popup
  * 4. An item hidden from autofill: not suggested, found by search, still hidden after a sync
  * 5. A login created from the popup without a username or password: saving asks first
+ * 6. A rich text editor whose iframe body is the saved content: the extension UI stays out of it
+ * 7. A page that lays out its html element as a grid: the extension UI does not move the page
+ * 8. A login that only shares the root domain, hidden by a login for the exact host: filling it from search offers to add the URL
  */
 import type { Page } from '@playwright/test';
 
@@ -18,6 +21,7 @@ import { test, expect, TestClient, openTestPage, isAutofillPopupOpen, waitForAut
 
 const PAGE_URL = 'https://example.com/login';
 const CREDENTIAL_NAME = 'Example Site Login';
+const TWO_STEP_CREDENTIAL_NAME = 'Two-Step Site Login';
 const CREDENTIAL_USERNAME = 'user@example.com';
 const CREDENTIAL_PASSWORD = 'ExamplePass123!';
 const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
@@ -25,10 +29,10 @@ const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
 /**
  * Pick the test credential in the open autofill popup.
  */
-async function pickCredential(page: Page): Promise<void> {
+async function pickCredential(page: Page, credentialName: string = CREDENTIAL_NAME): Promise<void> {
   // The popup only accepts a pick once it has been visible for a while (clickjacking guard); a faster one asks for confirmation.
   await page.waitForTimeout(1000);
-  await page.locator('aliasvault-ui .av-credential-item', { hasText: CREDENTIAL_NAME }).click();
+  await page.locator('aliasvault-ui .av-credential-item', { hasText: credentialName }).click();
 }
 
 test.describe.serial('63. Autofill Popup', () => {
@@ -198,6 +202,108 @@ test.describe.serial('63. Autofill Popup', () => {
     expect(await waitForAutofillPopupCredentials(testPage)).not.toContain(itemName);
 
     await testPage.screenshot({ path: 'tests/screenshots/63.6-no-login-item-not-suggested.png' });
+    await testPage.close();
+  });
+
+  test('63.7 should keep the popup open when clicking the already focused field of a second step', async () => {
+    await client.goToVault().then((c) => c.createCredentialWithUrl(TWO_STEP_CREDENTIAL_NAME, CREDENTIAL_USERNAME, CREDENTIAL_PASSWORD, PAGE_URL));
+    await client.goToVault().then((c) => c.waitForVaultReady());
+
+    const testPage = await openTestPage(client.context, PAGE_URL, 'login-two-step.html');
+    const identifierInput = testPage.locator('input#identifier-field');
+
+    await identifierInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(TWO_STEP_CREDENTIAL_NAME);
+
+    // Enter submits the email step while the first field's popup is open, like a keyboard-driven sign-in flow.
+    await identifierInput.press('Enter');
+    const passwordInput = testPage.locator('input#password-field');
+    await expect(passwordInput).toBeFocused();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(TWO_STEP_CREDENTIAL_NAME);
+
+    // The password field was focused programmatically, so clicking it fires no new focus event; its popup must stay open.
+    await passwordInput.click();
+    expect(await isAutofillPopupOpen(testPage)).toBe(true);
+
+    await pickCredential(testPage, TWO_STEP_CREDENTIAL_NAME);
+    await expect(passwordInput).toHaveValue(CREDENTIAL_PASSWORD);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.7-two-step-focused-field.png' });
+    await testPage.close();
+  });
+
+  test('63.8 should keep the extension UI out of the content of a rich text editor', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL, 'rich-text-editor.html');
+    const editorFrame = testPage.frameLocator('iframe#editor');
+    const editorBody = editorFrame.locator('body[contenteditable]');
+
+    // The content script also runs in the editor frame, where everything inside the body is saved as content.
+    await editorFrame.locator('aliasvault-ui').waitFor({ state: 'attached' });
+    await editorBody.press('End');
+    await editorBody.pressSequentially(' edited');
+    expect(await editorBody.innerHTML()).toBe('<p>First paragraph edited</p>');
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.8-rich-text-editor.png' });
+    await testPage.close();
+  });
+
+  test('63.9 should not move a page that lays out its html element as a grid', async () => {
+    const testPage = await openTestPage(client.context, PAGE_URL);
+    await testPage.addStyleTag({ content: 'html { display: grid; height: 100%; place-items: center; } body { min-height: 0; }' });
+    const usernameInput = testPage.locator('input#username');
+
+    const positionWithUi = await usernameInput.boundingBox();
+    await testPage.evaluate(() => {
+      const ui = document.querySelector('aliasvault-ui')!;
+      ui.remove();
+      (window as unknown as { removedUi: Element }).removedUi = ui;
+    });
+    expect(positionWithUi).toEqual(await usernameInput.boundingBox());
+
+    // Put the UI back: the popup must open right below the field.
+    await testPage.evaluate(() => document.body.after((window as unknown as { removedUi: Element }).removedUi));
+    await usernameInput.click();
+    await waitForAutofillPopupCredentials(testPage);
+    const popupBox = await testPage.locator('aliasvault-ui #aliasvault-credential-popup').boundingBox();
+    expect(Math.abs(popupBox!.x - positionWithUi!.x)).toBeLessThan(2);
+    expect(Math.abs(popupBox!.y - (positionWithUi!.y + positionWithUi!.height))).toBeLessThan(10);
+
+    await testPage.screenshot({ path: 'tests/screenshots/63.9-html-grid.png' });
+    await testPage.close();
+  });
+
+  test('63.10 should offer to add the URL to a searched login that a better match keeps out of the suggestions', async () => {
+    const pageUrl = 'https://mail.nas.example.net/login';
+    const outrankedName = 'Outranked Mail Login';
+    const outrankedUsername = 'outranked@example.net';
+    await client.goToVault().then((c) => c.createCredentialWithUrl(outrankedName, outrankedUsername, CREDENTIAL_PASSWORD, 'https://mail.example.net'));
+    await client.goToVault().then((c) => c.createCredentialWithUrl('Exact Host Login', 'exact@example.net', CREDENTIAL_PASSWORD, pageUrl));
+    await client.goToVault().then((c) => c.waitForVaultReady());
+
+    const testPage = await openTestPage(client.context, pageUrl);
+    const usernameInput = testPage.locator('input#username');
+    await usernameInput.click();
+    const suggestions = await waitForAutofillPopupCredentials(testPage);
+    expect(suggestions).toContain('Exact Host Login');
+    expect(suggestions).not.toContain(outrankedName);
+
+    await testPage.locator('aliasvault-ui #aliasvault-search-input').fill('Outranked');
+    await expect.poll(() => waitForAutofillPopupCredentials(testPage)).toContain(outrankedName);
+    const [safetyCheck] = await Promise.all([client.context.waitForEvent('page'), pickCredential(testPage, outrankedName)]);
+    const linkButton = safetyCheck.getByRole('button', { name: 'Link and fill' });
+    await linkButton.waitFor({ state: 'visible' });
+
+    // The window ignores a click right after it opens.
+    await safetyCheck.waitForTimeout(1000);
+    await safetyCheck.screenshot({ path: 'tests/screenshots/63.10-offer-link.png' });
+    await Promise.all([safetyCheck.waitForEvent('close'), linkButton.click()]);
+    await expect(usernameInput).toHaveValue(outrankedUsername);
+
+    // Without the recent pick, the added URL alone must bring the login back.
+    await client.popup.evaluate(() => chrome.storage.session.remove('aliasvault_recently_selected_item'));
+    await testPage.reload();
+    await usernameInput.click();
+    expect(await waitForAutofillPopupCredentials(testPage)).toContain(outrankedName);
     await testPage.close();
   });
 });

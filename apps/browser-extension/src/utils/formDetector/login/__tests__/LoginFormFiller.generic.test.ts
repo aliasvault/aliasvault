@@ -99,6 +99,65 @@ describe('LoginFormFiller', () => {
     });
   });
 
+  describe('locked fields', () => {
+    it.each(['readonly', 'disabled'])('should keep the value of a %s email field and fill the other fields', async (attribute) => {
+      formFields.emailField!.value = 'entered-before@example.com';
+      formFields.emailField!.setAttribute(attribute, '');
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(formFields.emailField?.value).toBe('entered-before@example.com');
+      expect(wasTriggerCalledFor(mockTriggerInputEvents, formFields.emailField)).toBe(false);
+      expect(formFields.usernameField?.value).toBe('testuser');
+      expect(formFields.passwordField?.value).toBe('testpass');
+    });
+
+    it('should keep the value of a field in a disabled fieldset', async () => {
+      const fieldset = document.createElement('fieldset');
+      fieldset.disabled = true;
+      fieldset.append(formFields.firstNameField!);
+      formFields.firstNameField!.value = 'Jane';
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(formFields.firstNameField?.value).toBe('Jane');
+    });
+
+    it('should keep the value of a readonly input inside a custom element', async () => {
+      const wrapper = document.createElement('x-text-field');
+      const input = document.createElement('input');
+      input.value = 'entered-before@example.com';
+      input.readOnly = true;
+      wrapper.append(input);
+      formFields.emailField = wrapper as HTMLInputElement;
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(input.value).toBe('entered-before@example.com');
+    });
+
+    // Some pages keep a field readonly until it gets focus, to stop the browser's own autofill.
+    it('should fill an empty readonly field', async () => {
+      formFields.passwordField!.readOnly = true;
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(formFields.passwordField?.value).toBe('testpass');
+    });
+
+    it('should leave a disabled gender select alone', async () => {
+      const select = document.createElement('select');
+      select.add(new window.Option('Female', 'f') as unknown as HTMLOptionElement);
+      select.add(new window.Option('Male', 'm') as unknown as HTMLOptionElement);
+      select.disabled = true;
+      formFields.genderField = { kind: 'select', control: select, options: { [Gender.Female]: select.options[0], [Gender.Male]: select.options[1] } };
+
+      await formFiller.fillFields(mockCredential);
+
+      expect(select.value).toBe('f');
+    });
+  });
+
   describe('fillBirthdateFields', () => {
     it('should fill single birthdate field with correct format', async () => {
       await formFiller.fillFields(mockCredential);

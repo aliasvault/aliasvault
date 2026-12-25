@@ -1,6 +1,5 @@
 import { scopedKey, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { truncateFolderPath } from '@aliasvault/client/items/FolderUtils';
-import { startItemDrag } from '@aliasvault/client/items/ItemDrag';
 import { getItemSubtitle } from '@aliasvault/client/items/ItemTypeRegistry';
 import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,11 +11,9 @@ import { SelectCheckbox } from '@/entrypoints/popup/components/SelectionBar';
 
 import { itemMergeRoute, itemRoute } from '@/utils/ItemRoute';
 
-import { showItemDragChip } from './ItemDragChip';
 import ItemIcon from './ItemIcon';
 import ItemUrlLine from './ItemUrlLine';
 
-import type { SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import type { Item } from '@aliasvault/models/vault';
 
 type ItemCardProps = {
@@ -36,8 +33,8 @@ type ItemCardProps = {
   onClick?: (item: Item) => void;
   onOpen?: (item: Item) => void;
   showUrl?: boolean;
-  /** The items a drag of this card moves (it, or the selection it is part of). */
-  getDragItems?: () => SelectedItem[];
+  /** Start dragging this card; without it the card cannot be dragged. */
+  onDragStart?: (e: React.DragEvent<HTMLElement>) => void;
 };
 
 /**
@@ -47,7 +44,7 @@ type ItemCardProps = {
  * It allows the user to navigate to the item details page when clicked.
  *
  */
-const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, currentFolderPath = null, isActive = false, optionId, isHighlighted = false, isMarked = false, onDuplicate, onMove, onDelete, onSelect, onClick, onOpen, showUrl = false, selectionMode = false, isSelected = false, getDragItems }) => {
+const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, currentFolderPath = null, isActive = false, optionId, isHighlighted = false, isMarked = false, onDuplicate, onMove, onDelete, onSelect, onClick, onOpen, showUrl = false, selectionMode = false, isSelected = false, onDragStart }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
@@ -127,19 +124,11 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
     menuRef.current?.open(rect.right - 160, rect.bottom + 4);
   };
 
-  /**
-   * Start dragging the items, with a compact chip of this item under the pointer.
-   */
-  const handleDragStart = (e: React.DragEvent<HTMLButtonElement>, items: SelectedItem[]): void => {
-    startItemDrag(e.dataTransfer, items);
-    showItemDragChip(e, item.Name || t('items.untitled'));
-  };
-
   return (
     <li id={optionId} data-item-key={scopedKey(item.ManifestId, item.Id)} role="option" aria-selected={selectionMode ? isSelected : isActive} aria-current={isMarked || undefined} className="relative group" onContextMenu={handleContextMenu}>
       <button
-        draggable={getDragItems !== undefined}
-        onDragStart={getDragItems ? (e): void => handleDragStart(e, getDragItems()) : undefined}
+        draggable={onDragStart !== undefined}
+        onDragStart={onDragStart}
         onClick={(e) => {
           // Toggle selection status when selection mode is active or a modifier is held.
           if (onSelect && (selectionMode || e.metaKey || e.ctrlKey || e.shiftKey)) {
@@ -214,6 +203,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
           <MenuItem icon="document-duplicate" onClick={() => onDuplicate?.({ Id: item.Id, ManifestId: item.ManifestId })}>{t('common.duplicate')}</MenuItem>
           {onMove && <MenuItem id="item-menu-move" icon="folder" onClick={() => onMove(item)}>{t('items.selection.move')}</MenuItem>}
           <MenuItem id="item-menu-merge" icon="merge" onClick={() => openRoute(itemMergeRoute(item))}>{t('items.merge.action')}</MenuItem>
+          {onSelect && !selectionMode && <MenuItem id="item-menu-select" icon="check-circle" onClick={() => onSelect(item, false)}>{t('common.select')}</MenuItem>}
           <MenuItem danger icon="trash" onClick={() => onDelete?.({ Id: item.Id, ManifestId: item.ManifestId })}>{t('common.delete')}</MenuItem>
         </ContextMenu>
       )}

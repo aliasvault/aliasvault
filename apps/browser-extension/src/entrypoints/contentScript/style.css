@@ -1,4 +1,10 @@
 /* AliasVault Content Script Styles */
+
+/* Out of flow, so the host takes no space when the page lays out its html or body as a grid or flex container. */
+:host {
+  position: absolute !important;
+}
+
 body {
     position: absolute;
     margin: 0;

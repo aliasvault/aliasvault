@@ -88,9 +88,24 @@ function getCreatePopupPosition(e: Event): { left: number; top: number } | null 
 }
 
 /**
- * WeakMap to store event listeners for popup containers
+ * The click-outside listener and pending attach timer of the popup in a container, so removing the popup cleans up both.
  */
-let popupListeners = new WeakMap<HTMLElement, EventListener>();
+type PopupClickOutside = {
+  /** The document mousedown listener that closes the popup on an outside click. */
+  listener: (event: MouseEvent) => void;
+  /** The timer that attaches the listener after a delay, until it fires. */
+  timerId: ReturnType<typeof setTimeout> | null;
+};
+
+/**
+ * WeakMap to store the click-outside listener and timer for each popup container.
+ */
+const popupListeners = new WeakMap<HTMLElement, PopupClickOutside>();
+
+/**
+ * The input each popup element was opened for, so cleanup for one field leaves another field's popup open.
+ */
+const popupOwners = new WeakMap<HTMLElement, HTMLInputElement>();
 
 /**
  * Global ClickValidator instance for content script security
@@ -150,6 +165,71 @@ function isClickInsidePopupUi(event: MouseEvent, popup: Element, input: HTMLInpu
   }
 
   return false;
+}
+
+/**
+ * Attach a click-outside listener for `popup`, immediately or after `delayMs`, and track it so removing the popup
+ * detaches both the listener and any pending timer. A stale or delayed listener never acts on a different popup.
+ */
+function trackPopupClickOutside(rootContainer: HTMLElement, popup: HTMLElement, input: HTMLInputElement, delayMs: number = 0): void {
+  /**
+   * Whether `popup` is still the connected popup in its container.
+   */
+  const isCurrentPopup = (): boolean =>
+    popup.isConnected && rootContainer.querySelector('#aliasvault-credential-popup') === popup;
+
+  /**
+   * Handle clicking outside the popup.
+   */
+  const handleClickOutside = (event: MouseEvent) : void => {
+    // If the popup was removed or replaced, remove the stale listener.
+    if (!isCurrentPopup()) {
+      document.removeEventListener('mousedown', handleClickOutside);
+      return;
+    }
+
+    // Check if the click is outside the popup and outside the input/icon UI.
+    if (!isClickInsidePopupUi(event, popup, input)) {
+      removeExistingPopup(rootContainer);
+    }
+  };
+
+  const record: PopupClickOutside = { listener: handleClickOutside, timerId: null };
+  popupListeners.set(rootContainer, record);
+
+  /**
+   * Attach the listener once the popup is shown.
+   */
+  const attach = (): void => {
+    record.timerId = null;
+    // The popup may have been removed or replaced before a delayed listener attaches.
+    if (!isCurrentPopup() || popupListeners.get(rootContainer) !== record) {
+      return;
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+  };
+
+  if (delayMs > 0) {
+    record.timerId = setTimeout(attach, delayMs);
+  } else {
+    attach();
+  }
+}
+
+/**
+ * Remove the tracked click-outside listener and pending timer for a container's popup.
+ */
+function removePopupClickOutside(container: HTMLElement): void {
+  const record = popupListeners.get(container);
+  if (!record) {
+    return;
+  }
+
+  document.removeEventListener('mousedown', record.listener);
+  if (record.timerId !== null) {
+    clearTimeout(record.timerId);
+  }
+  popupListeners.delete(container);
 }
 
 /**
@@ -277,8 +357,8 @@ export function openListAutofillPopup(input: HTMLInputElement, container: HTMLEl
    */
   const handleEnterKey = (e: KeyboardEvent) : void => {
     if (e.key === 'Enter') {
-      removeExistingPopup(container);
       document.removeEventListener('keydown', handleEnterKey);
+      removePopupForInput(container, input);
     }
   };
 
@@ -287,7 +367,7 @@ export function openListAutofillPopup(input: HTMLInputElement, container: HTMLEl
   (async () : Promise<void> => {
     // The background matches on the sender's own frame URL.
     if (!getCurrentAutofillFrameUrl()) {
-      removeExistingPopup(container);
+      removePopupForInput(container, input);
       document.removeEventListener('keydown', handleEnterKey);
       return;
     }
@@ -301,7 +381,7 @@ export function openListAutofillPopup(input: HTMLInputElement, container: HTMLEl
         // Check if the user has dismissed the vault locked popup (only for auto-show, not manual clicks)
         const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
         if (!forceShow && dismissUntil && Date.now() < dismissUntil) {
-          removeExistingPopup(container);
+          removePopupForInput(container, input);
           return;
         }
         await createVaultLockedPopup(input, container, popupTypes);
@@ -338,8 +418,8 @@ export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLEl
    */
   const handleEnterKey = (e: KeyboardEvent) : void => {
     if (e.key === 'Enter') {
-      removeExistingPopup(container);
       document.removeEventListener('keydown', handleEnterKey);
+      removePopupForInput(container, input);
     }
   };
 
@@ -348,7 +428,7 @@ export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLEl
   (async () : Promise<void> => {
     // The background matches on the sender's own frame URL.
     if (!getCurrentAutofillFrameUrl()) {
-      removeExistingPopup(container);
+      removePopupForInput(container, input);
       document.removeEventListener('keydown', handleEnterKey);
       return;
     }
@@ -368,7 +448,7 @@ export function openTotpAutofillPopup(input: HTMLInputElement, container: HTMLEl
         const { vaultLockedDismissUntil: dismissUntil } = await sendMessage('CONTENT_GET_SETTINGS');
         if (dismissUntil && Date.now() < dismissUntil) {
           // User has dismissed the popup, don't show it again
-          removeExistingPopup(container);
+          removePopupForInput(container, input);
           return;
         }
       }
@@ -389,7 +469,7 @@ async function createTotpAutofillPopup(input: HTMLInputElement, items: AutofillI
   const noTotpItemsText = await t('content.noTotpItemsFound');
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
@@ -454,25 +534,8 @@ async function createTotpAutofillPopup(input: HTMLInputElement, items: AutofillI
   actionContainer.appendChild(closeButton);
   popup.appendChild(actionContainer);
 
-  /**
-   * Handle clicking outside the popup.
-   */
-  const handleClickOutside = (event: MouseEvent) : void => {
-    const popupElement = rootContainer.querySelector('#aliasvault-credential-popup');
-    // If popup doesn't exist, remove the listener
-    if (!popupElement) {
-      document.removeEventListener('mousedown', handleClickOutside);
-      return;
-    }
-
-    // Check if the click is outside the popup and outside the input/icon UI.
-    if (!isClickInsidePopupUi(event, popupElement, input)) {
-      removeExistingPopup(rootContainer);
-    }
-  };
-
   // Add the event listener for clicking outside
-  document.addEventListener('mousedown', handleClickOutside);
+  trackPopupClickOutside(rootContainer, popup, input);
   rootContainer.appendChild(popup);
 }
 
@@ -719,6 +782,7 @@ export function createBasePopup(input: HTMLInputElement, rootContainer: HTMLElem
   const popup = document.createElement('div');
   popup.id = 'aliasvault-credential-popup';
   popup.className = 'av-popup';
+  popupOwners.set(popup, input);
 
   // Get position of the input field relative to the viewport
   const inputRect = input.getBoundingClientRect();
@@ -829,21 +893,32 @@ function createRecentlySelectedIcon(): SVGSVGElement {
 }
 
 /**
+ * Whether the container's current popup was opened for `input`.
+ */
+export function isPopupForInput(container: HTMLElement, input: HTMLInputElement): boolean {
+  const existingPopup = container.querySelector<HTMLElement>('#aliasvault-credential-popup');
+  return existingPopup !== null && popupOwners.get(existingPopup) === input;
+}
+
+/**
+ * Remove the container's current popup only when it was opened for `input`.
+ */
+export function removePopupForInput(container: HTMLElement, input: HTMLInputElement): void {
+  if (isPopupForInput(container, input)) {
+    removeExistingPopup(container);
+  }
+}
+
+/**
  * Remove existing popup (if any exists).
  */
 export function removeExistingPopup(container: HTMLElement) : void {
+  // Remove event listeners and any pending timer before removing the element
+  removePopupClickOutside(container);
+
   const existingInContainer = container.querySelector('#aliasvault-credential-popup');
 
   if (existingInContainer) {
-    // Remove event listeners before removing the element
-    if (popupListeners && popupListeners.has(container)) {
-      const listener = popupListeners.get(container);
-      if (listener) {
-        container.removeEventListener('mousedown', listener);
-        popupListeners.delete(container);
-      }
-    }
-
     // Cleanup TOTP interval
     cleanupTotpInterval();
 
@@ -865,7 +940,7 @@ async function createListAutofillPopup(input: HTMLInputElement, tabs: AutofillTa
   const hidePermanentlyText = await t('content.hidePermanently');
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
@@ -944,23 +1019,8 @@ async function createListAutofillPopup(input: HTMLInputElement, tabs: AutofillTa
 
   applyTab();
 
-  /**
-   * Handle clicking outside the popup.
-   */
-  const handleClickOutside = (event: MouseEvent) : void => {
-    const popupElement = rootContainer.querySelector('#aliasvault-credential-popup');
-    if (!popupElement) {
-      document.removeEventListener('mousedown', handleClickOutside);
-      return;
-    }
-
-    // Check if the click is outside the popup and outside the input/icon UI.
-    if (!isClickInsidePopupUi(event, popupElement, input)) {
-      removeExistingPopup(rootContainer);
-    }
-  };
-
-  document.addEventListener('mousedown', handleClickOutside);
+  // Add the event listener for clicking outside
+  trackPopupClickOutside(rootContainer, popup, input);
 }
 
 /**
@@ -978,7 +1038,7 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
   }
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
@@ -1034,20 +1094,8 @@ export async function createVaultLockedPopup(input: HTMLInputElement, rootContai
 
   popup.appendChild(closeButton);
 
-  /**
-   * Add event listener to document to close popup when clicking outside.
-   */
-  const handleClickOutside = (event: MouseEvent): void => {
-    // Check if the click is outside the popup and outside the input/icon UI.
-    if (!isClickInsidePopupUi(event, popup, input)) {
-      removeExistingPopup(rootContainer);
-      document.removeEventListener('mousedown', handleClickOutside);
-    }
-  };
-
-  setTimeout(() => {
-    document.addEventListener('mousedown', handleClickOutside);
-  }, 100);
+  // Add event listener to document to close popup when clicking outside.
+  trackPopupClickOutside(rootContainer, popup, input, 100);
 
   rootContainer.appendChild(popup);
 }
@@ -1541,7 +1589,7 @@ export async function createUpgradeRequiredPopup(input: HTMLInputElement, rootCo
   }
 
   if (isAnchorGone(input)) {
-    removeExistingPopup(rootContainer);
+    removePopupForInput(rootContainer, input);
     return;
   }
 
@@ -1595,20 +1643,8 @@ export async function createUpgradeRequiredPopup(input: HTMLInputElement, rootCo
 
   popup.appendChild(closeButton);
 
-  /**
-   * Add event listener to document to close popup when clicking outside.
-   */
-  const handleClickOutside = (event: MouseEvent): void => {
-    // Check if the click is outside the popup and outside the input/icon UI.
-    if (!isClickInsidePopupUi(event, popup, input)) {
-      removeExistingPopup(rootContainer);
-      document.removeEventListener('mousedown', handleClickOutside);
-    }
-  };
-
-  setTimeout(() => {
-    document.addEventListener('mousedown', handleClickOutside);
-  }, 100);
+  // Add event listener to document to close popup when clicking outside.
+  trackPopupClickOutside(rootContainer, popup, input, 100);
 
   rootContainer.appendChild(popup);
 }

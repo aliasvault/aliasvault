@@ -132,8 +132,7 @@ struct MobileLoginSubmitRequest<'a> {
     request_id: &'a str,
     encrypted_account_key: &'a str,
     algorithm: &'a str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    signature: Option<String>,
+    signature: &'a str,
 }
 
 #[derive(Debug, Serialize)]
@@ -866,12 +865,10 @@ async fn transfer_email_claim(ctx: &mut Ctx, input: TransferEmailClaimInput) -> 
 /// own key so a stolen session token alone cannot approve a request.
 async fn approve_mobile_login(ctx: &mut Ctx, input: ApproveMobileLoginInput) -> Outcome<NoOutput> {
     let (request_id, encrypted_account_key, algorithm) = (input.request_id.as_str(), input.encrypted_account_key.as_str(), input.algorithm.as_str());
-    let signature = match keys::signing_private_key(ctx).await? {
-        Some(signing_key) => Some(crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?),
-        // LEGACY: an account without a signing key yet sends the approval unsigned. TODO: remove once every account has upgraded.
-        None => None,
-    };
-    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature }).await?;
+    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+
+    let signature = crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?;
+    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature: &signature }).await?;
     ctx.log("[Sharing] Approved a Login with Mobile request.").await;
     Ok(Ok(NoOutput {}))
 }

@@ -1,4 +1,4 @@
-import { openListAutofillPopup, openTotpAutofillPopup, removeExistingPopup } from '@/entrypoints/contentScript/Popup';
+import { isPopupForInput, openListAutofillPopup, openTotpAutofillPopup, removeExistingPopup, removePopupForInput } from '@/entrypoints/contentScript/Popup';
 import { placeUiForInput } from '@/entrypoints/contentScript/TopLayer';
 
 import { type PopupType } from '@/utils/autofill/PopupTypes';
@@ -407,11 +407,9 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, popu
     }
 
     /*
-     * Toggle the popup: if it's already open, close it; otherwise open it.
-     * Check if popup exists in the container.
+     * Toggle the popup: if this field's popup is already open, close it; otherwise open it.
      */
-    const existingPopup = container.querySelector('#aliasvault-credential-popup');
-    if (existingPopup) {
+    if (isPopupForInput(container, actualInput)) {
       // Popup is open, close it
       removeExistingPopup(container);
     } else {
@@ -500,7 +498,7 @@ export function injectIcon(input: HTMLInputElement, container: HTMLElement, popu
     requestAnimationFrame(() => {
       visibilityCheckScheduled = false;
       if (!isFieldVisible()) {
-        removeExistingPopup(container);
+        removePopupForInput(container, actualInput);
         handleBlur();
       }
     });

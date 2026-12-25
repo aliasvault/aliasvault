@@ -96,7 +96,8 @@ test.describe('40. Email', () => {
     });
 
     await test.step('select two emails and delete them from the selection bar', async () => {
-      await row(subjects[1]).click({ modifiers: ['ControlOrMeta'] });
+      await row(subjects[1]).click({ button: 'right' });
+      await page.getByRole('menuitem', { name: 'Select' }).filter({ visible: true }).click();
       await row(subjects[2]).click({ modifiers: ['ControlOrMeta'] });
       await expect(page.locator('#selection-action-bar')).toContainText('2 selected');
       await page.locator('#selection-delete').click();

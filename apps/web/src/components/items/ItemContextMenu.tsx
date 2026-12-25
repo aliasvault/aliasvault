@@ -14,13 +14,14 @@ type ItemContextMenuProps = {
   item: SelectedItem;
   itemName: string | null;
   onMutated: () => void;
+  onSelect?: () => void;
   hideTrigger?: boolean;
 };
 
 /**
- * Context menu of an item (right-click or its ••• button) with edit, duplicate, move, merge and delete.
+ * Context menu of an item (right-click or its ••• button) with edit, duplicate, move, merge, select and delete.
  */
-const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ item, itemName, onMutated, hideTrigger = false }, ref) => {
+const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ item, itemName, onMutated, onSelect, hideTrigger = false }, ref) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const actions = useItemActions(item, itemName, {
@@ -34,6 +35,7 @@ const ItemContextMenu = forwardRef<ContextMenuHandle, ItemContextMenuProps>(({ i
       void navigate(itemRoute(target));
     },
     onDeleted: onMutated,
+    onSelect,
   });
 
   return (

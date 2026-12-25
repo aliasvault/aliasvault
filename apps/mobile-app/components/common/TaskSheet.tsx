@@ -7,6 +7,7 @@ import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, StyleS
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useHidesTabBar } from '@/hooks/layout/useBottomBar';
+import { useStackDispatch } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { defaultHeaderOptions } from '@/components/themed/ThemedHeader';
@@ -97,7 +98,7 @@ const hasPageHeaderFor = (size: TaskSheetSize): boolean => size === 'page' || (P
  * A task sheet, shown while isOpen is true; see the comment at the top of this file.
  */
 export function TaskSheet({ isOpen, onClose, onDismiss, size = 'full', ...content }: TaskSheetProps): null {
-  const navigation = useNavigation();
+  const dispatch = useStackDispatch();
   const idRef = useRef<string | null>(null);
   const contentRef = useRef(content);
   const sizeRef = useRef(size);
@@ -127,12 +128,12 @@ export function TaskSheet({ isOpen, onClose, onDismiss, size = 'full', ...conten
           onDismissRef.current?.();
         },
       });
-      navigation.dispatch(StackActions.push(TASK_SHEET_ROUTE, { id, size: sizeRef.current }));
+      dispatch(StackActions.push(TASK_SHEET_ROUTE, { id, size: sizeRef.current }));
     } else if (!isOpen && idRef.current) {
       closeEntry(idRef.current);
       idRef.current = null;
     }
-  }, [isOpen, navigation]);
+  }, [isOpen, dispatch]);
 
   // Keep the route showing the opener's latest content and callbacks.
   useEffect(() => {

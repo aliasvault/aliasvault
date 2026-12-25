@@ -111,4 +111,22 @@ describe('LoginFormFiller English', () => {
       expect(passwordInput.value).toBe('testpass');
     });
   });
+
+  describe('English registration form 10 (readonly email from a previous step, hidden decoy username)', () => {
+    it.each(['_uid-2-1000000000', '_uid-3-1000000000', '_uid-4-1000000000'])('should keep the readonly email, leave the decoy empty and fill the rest from #%s', async (clickedId) => {
+      const doc = createTestDom('en-registration-form10.html').window.document;
+      const detectedFields = new LoginFormDetector(doc, doc.getElementById(clickedId) as HTMLElement).getForm();
+      expect(detectedFields).not.toBeNull();
+
+      const triggerMock = vi.fn();
+      await new LoginFormFiller(detectedFields!, triggerMock).fillFields(mockCredential);
+
+      const [decoyInput, usernameInput, emailInput, passwordInput] = [1, 2, 3, 4].map(id => doc.getElementById(`_uid-${id}-1000000000`) as HTMLInputElement);
+      expect(decoyInput.value).toBe('');
+      expect(usernameInput.value).toBe('testuser');
+      expect(emailInput.value).toBe('entered-before@example.com');
+      expect(wasTriggerCalledFor(triggerMock, emailInput)).toBe(false);
+      expect(passwordInput.value).toBe('testpass');
+    });
+  });
 });

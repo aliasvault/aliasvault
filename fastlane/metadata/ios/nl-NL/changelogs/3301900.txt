@@ -1,0 +1,4 @@
+- Houd een map ingedrukt om deze te bewerken of verwijderen
+- Nieuw aangemaakte mappen worden nu gemarkeerd
+- "Login with Mobile" verbeterd
+- "Verplaatsen" venster dat niet opende bij lang indrukken op iPhone Duo en iPad verholpen

@@ -74,7 +74,7 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
       <SortableTableColumn padding="horizontal">{dates.date(entry.item.CreatedAt)}</SortableTableColumn>
       <SortableTableColumn padding="none">
         <div className="flex justify-end pr-2">
-          <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} hideTrigger={isSelectionMode} />
+          <ItemContextMenu ref={menuRef} item={{ Id: entry.id, ManifestId: entry.manifestId, FolderId: entry.folderId }} itemName={entry.service} onMutated={onMutated} onSelect={isSelectionMode ? undefined : (): void => onSelect(false)} hideTrigger={isSelectionMode} />
         </div>
       </SortableTableColumn>
     </SortableTableRow>

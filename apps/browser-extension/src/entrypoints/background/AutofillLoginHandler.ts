@@ -4,7 +4,7 @@ import { applySearchFilter } from '@aliasvault/client/items/ItemFilters';
 import { getItemTypeIcon } from '@aliasvault/client/items/ItemTypeRegistry';
 import { generateTotpCode } from '@aliasvault/client/items/TotpUtility';
 import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
-import { filterItems, AutofillMatchingMode, extractRootDomain } from '@aliasvault/client/rust/RustCore';
+import { filterItems, AutofillMatchingMode, extractRootDomain, isUrlAlreadyLinked } from '@aliasvault/client/rust/RustCore';
 import { FieldKey, getFieldValue, getFieldValues, itemToCredential, itemTypeSupportsLoginAutofill, ItemTypes, normalizeTotpPeriod, type Credential, type Item } from '@aliasvault/models/vault';
 
 import { askAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
@@ -63,15 +63,22 @@ async function recordAutofill(item: ItemRef, sender: AutofillSender): Promise<vo
 }
 
 /**
- * Whether the item fills without asking: one of its URLs matches the page under the user's matching mode, or the user approved it on
- * this root domain within the last minute.
+ * Whether the item fills without asking: its URL matches the page and no better match in `listedItems` hides it from the suggestions,
+ * or it was already filled on this root domain within the last minute (multi-step logins).
  */
-async function matchesSenderPage(item: Item, pageUrl: string): Promise<boolean> {
+async function matchesSenderPage(item: Item, pageUrl: string, listedItems: Item[]): Promise<boolean> {
   // An item without a URL only matches by name, which a look-alike domain can trigger; it needs the window, which can also link a URL.
-  const hasUrl = getFieldValues(item, FieldKey.LoginUrl).some((url) => url.trim() !== '');
+  const itemUrls = getFieldValues(item, FieldKey.LoginUrl).filter((url) => url.trim() !== '');
   const matchingMode = await LocalPreferencesService.getAutofillMatchingMode();
-  if (hasUrl && (await filterItems([item], pageUrl, '', matchingMode)).length > 0) {
-    return true;
+  if (itemUrls.length > 0) {
+    // Adding the page URL does not help a hidden item or one that already has this host, so those only need to match by themselves.
+    const canBeOutranked = isSuggested(item) && !await isUrlAlreadyLinked(itemUrls, pageUrl);
+    const otherItems = canBeOutranked ? listedItems.filter((other) => isSuggested(other) && !isSameItem(other, item)) : [];
+
+    // The item goes first, so only a better match can leave it out and never the cap on the number of results.
+    if ((await filterItems([item, ...otherItems], pageUrl, '', matchingMode)).some((match) => isSameItem(match, item))) {
+      return true;
+    }
   }
 
   const recentlySelected = await RecentlySelectedItemService.getRecentlySelected(await extractRootDomainFromUrl(pageUrl));
@@ -80,11 +87,11 @@ async function matchesSenderPage(item: Item, pageUrl: string): Promise<boolean> 
 
 /**
  * How the item may be filled into the page, or null when the user said no. A matching pick goes through as-is ('matched'); an
- * item of another website, or a pick the in-page popup could not verify (`confirm`), first needs the user's yes in the safety
+ * item the page does not suggest, or a pick the in-page popup could not verify (`confirm`), first needs the user's yes in the safety
  * check window ('confirmed'), which can also add the page URL to the item.
  */
-async function getFillApproval(item: Item, pageUrl: string, tabId: number | undefined, confirm: boolean): Promise<'matched' | 'confirmed' | null> {
-  const matchesPage = await matchesSenderPage(item, pageUrl);
+async function getFillApproval(item: Item, pageUrl: string, tabId: number | undefined, confirm: boolean, listedItems: Item[]): Promise<'matched' | 'confirmed' | null> {
+  const matchesPage = await matchesSenderPage(item, pageUrl, listedItems);
   if (matchesPage && !confirm) {
     return 'matched';
   }
@@ -299,7 +306,8 @@ export async function handleGetAutofillCredential(
       return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
     }
 
-    const approval = await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true);
+    const listedItems = sqliteClient.items.getAll().filter(canFillLoginForm);
+    const approval = await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true, listedItems);
     if (approval === null) {
       return { success: false, cancelled: true };
     }
@@ -454,7 +462,8 @@ export async function handleGenerateTotpCode(
         return { success: false, error: formatErrorWithCode(await t('common.errors.unknownError'), AppErrorCode.ITEM_READ_FAILED) };
       }
 
-      if (await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true) === null) {
+      const listedItems = sqliteClient.items.getAll().filter((other) => other.HasTotp === true);
+      if (await getFillApproval(item, sender.pageUrl, sender.tabId, message.confirm === true, listedItems) === null) {
         return { success: false, cancelled: true };
       }
     }
