@@ -1,6 +1,7 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName, type VaultExportFormat } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -8,6 +9,7 @@ import { downloadBytes } from '@aliasvault/client/utilities/FileDownload';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Alert from '@/entrypoints/popup/components/Alert';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import Button from '@/entrypoints/popup/components/Button';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
@@ -46,12 +48,19 @@ const ImportExportSettings: React.FC = () => {
   const dbContext = useDb();
   const { setIsInitialLoading, showLoading, hideLoading } = useLoading();
   const [pendingExport, setPendingExport] = useState<{ format: VaultExportFormat; step: ExportStep } | null>(null);
+  const [leavesOutFolders, setLeavesOutFolders] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setIsInitialLoading(false);
   }, [setIsInitialLoading]);
+
+  useEffect(() => {
+    getExportableManifestIds()
+      .then(ids => setLeavesOutFolders(dbContext.sqliteClient?.importExport.exportLeavesOutSharedFolders(ids) ?? false))
+      .catch(error => logFailure('The shared folders an export leaves out could not be read', error));
+  }, [dbContext.sqliteClient]);
 
   /**
    * The export bytes of a format, read from the vault.
@@ -139,8 +148,9 @@ const ImportExportSettings: React.FC = () => {
       <SettingsGroup title={t('settings.exportSectionTitle')}>
         <SettingsField description={t('importExport.exportSectionDescription')}>
           <div className="space-y-3">
+            {leavesOutFolders && <Alert variant="info" icon>{sharingText.leftOutOfExport}</Alert>}
             {EXPORT_FORMATS.map(option => (
-              <div key={option.format} className={`p-3 rounded-lg border ${option.recommended ? 'border-2 border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10' : 'border-gray-200 dark:border-gray-700'}`}>
+              <div key={option.format} className="p-3 rounded-lg border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-2 mb-1">
                   <p className="text-sm font-semibold text-gray-900 dark:text-white">{t(option.titleKey)}</p>
                   {option.recommended && <span className="px-1.5 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-100 bg-amber-100 dark:bg-amber-500/20 rounded">{t('importExport.recommendedLabel')}</span>}

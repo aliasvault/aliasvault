@@ -120,7 +120,7 @@ async function vaultWithSharedManifest(personalManifestId: string | null): Promi
 }
 
 describe('vault export scoping', () => {
-  it('leaves out a shared manifest this account may not export', async () => {
+  it('leaves out a shared manifest this account may not export, and reports it', async () => {
     const { repository, client } = await vaultWithSharedManifest(PERSONAL);
 
     const data = runSync(repository.getExportData([]), client);
@@ -133,6 +133,7 @@ describe('vault export scoping', () => {
     expect(data.itemTags).toHaveLength(1);
     expect(data.fieldDefinitions.map(definition => definition.Label)).toEqual(['personal field']);
     expect(data.items[0].Logo?.Source).toBe('personal.example');
+    expect(runSync(repository.exportLeavesOutSharedFolders([]), client)).toBe(true);
   });
 
   it('exports a shared manifest this account may export as a folder, also when it reuses the ids of the personal one', async () => {
@@ -147,6 +148,7 @@ describe('vault export scoping', () => {
     expect(credentials.map(credential => credential.AliasVaultItem?.Tags?.map(tag => tag.Name))).toEqual([['personal tag'], ['shared tag']]);
     expect(credentials.map(credential => credential.AliasVaultItem?.Logo?.Source)).toEqual(['personal.example', 'shared.example']);
     expect(new TextDecoder().decode(runSync(repository.exportToCsv([SHARED]), client))).toContain('Family/shared folder');
+    expect(runSync(repository.exportLeavesOutSharedFolders([SHARED]), client)).toBe(false);
   });
 
   it('does not let an import merge a shared folder into a personal folder of the same name', async () => {

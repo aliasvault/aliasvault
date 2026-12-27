@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View, TouchableOpacity } from 'react-native';
 import { isCredentialExchangeAvailable } from '@/utils/CredentialExchange';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useExportNotice } from '@/hooks/useExportNotice';
 import { useImportFromOtherApp } from '@/hooks/useImportFromOtherApp';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -26,6 +27,7 @@ export default function ImportExportScreen(): React.ReactNode {
   const router = useRouter();
   const navigate = useNavigationDebounce();
   const importFromOtherApp = useImportFromOtherApp();
+  const exportNotice = useExportNotice();
 
   const styles = StyleSheet.create({
     section: {
@@ -99,7 +101,7 @@ export default function ImportExportScreen(): React.ReactNode {
               <TouchableOpacity
                 style={styles.optionRow}
                 onPress={() => Platform.OS === 'android'
-                  ? showAlert(t('settings.credentialExchange.exportTitle'), t('settings.credentialExchange.exportInstructionsAndroid'))
+                  ? showAlert(t('settings.credentialExchange.exportTitle'), [t('settings.credentialExchange.exportInstructionsAndroid'), exportNotice].filter(Boolean).join('\n\n'))
                   : navigate(() => router.push('/(tabs)/settings/credential-exchange-export'))}
                 testID="credential-exchange-export-link"
               >

@@ -105,9 +105,9 @@ export class ImportExportRepository extends BaseRepository {
   /**
    * What a vault export reads: the personal manifest and the shared manifests this account may export.
    * @param exportableManifestIds - The manifests this account may export
-   * @returns The manifest ids, and the shared manifests among them
+   * @returns The manifest ids, and the shared manifests among them and whether others are left out
    */
-  private *exportScope(exportableManifestIds: string[]): DbOp<{ manifestIds: string[]; exported: SharedManifest[] }> {
+  private *exportScope(exportableManifestIds: string[]): DbOp<{ manifestIds: string[]; exported: SharedManifest[]; leavesOutShared: boolean }> {
     const personalManifestId = yield* this.personalManifestId();
     if (!personalManifestId) {
       throw new Error('This client has no personal manifest recorded yet; sync once before exporting.');
@@ -115,7 +115,16 @@ export class ImportExportRepository extends BaseRepository {
     const exportableIds = new Set(exportableManifestIds.map(id => id.toLowerCase()));
     const shared = yield* this.query<SharedManifest>(FolderQueries.GET_SHARED_MANIFESTS, [personalManifestId]);
     const exported = shared.filter(manifest => exportableIds.has(manifest.ManifestId.toLowerCase()));
-    return { manifestIds: [personalManifestId, ...exported.map(manifest => manifest.ManifestId)], exported };
+    return { manifestIds: [personalManifestId, ...exported.map(manifest => manifest.ManifestId)], exported, leavesOutShared: exported.length < shared.length };
+  }
+
+  /**
+   * Whether an export leaves out a shared folder.
+   * @param exportableManifestIds - The manifests this account may export
+   * @returns True when at least one is left out
+   */
+  public *exportLeavesOutSharedFolders(exportableManifestIds: string[]): DbOp<boolean> {
+    return (yield* this.exportScope(exportableManifestIds)).leavesOutShared;
   }
 
   /**

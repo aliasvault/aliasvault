@@ -67,6 +67,7 @@ export const sharingText = {
   wizardStep: (step: number, total: number): string => `Step ${step} of ${total}`,
   wizardCreating: 'Creating the shared folder and sending the invitations...',
   sharedVault: 'Shared folder',
+  leftOutOfExport: 'Note: folders that others share with you are not included in your export. Only the owner of a shared folder can export it.',
   invited: 'Invited',
   revoke: 'Remove access',
   withdraw: 'Withdraw',

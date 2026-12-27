@@ -1,6 +1,8 @@
 /**
  * Category 71: Folder sharing, the content of a shared folder (requires API)
  */
+import { readFileSync } from 'node:fs';
+
 import { test, expect } from '../fixtures';
 import { createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
 
@@ -141,6 +143,42 @@ test.describe('71. Sharing: content', () => {
 
     await test.step('the member no longer has the item', async () => {
       await refreshFolderUntil(member, folderName, () => expect(card(member, itemName)).toHaveCount(0, { timeout: 2000 }));
+      await member.pause();
+    });
+  });
+
+  test('71.3 should export a shared folder for its owner only', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const folderName = 'Household';
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, folderName);
+    await owner.openFolder(folderName);
+    await owner.createItem('Shared item');
+    await refreshFolderUntil(member, folderName, () => expect(card(member, 'Shared item')).toBeVisible({ timeout: 2000 }));
+
+    /**
+     * Export the vault to CSV from the settings page.
+     */
+    const exportCsv = async ({ page }: WebApp, password: string): Promise<string> => {
+      await page.getByRole('button', { name: 'Export to CSV' }).click();
+      await page.locator('#confirmButton').click();
+      await page.locator('#password-confirm').fill(password);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#password-confirm').press('Enter')]);
+      return readFileSync(await download.path(), 'utf8');
+    };
+
+    await test.step('the export of the owner holds the shared folder', async () => {
+      await owner.openSettingsPage('Import / Export');
+      await expect(owner.page.getByRole('button', { name: 'Export to CSV' })).toBeVisible();
+      await expect(owner.page.locator('#export-left-out-notice')).toBeHidden();
+      expect(await exportCsv(owner, ownerUser.password)).toContain(`Shared item,${folderName},`);
+    });
+
+    await test.step('the member is told shared folders are left out, and they are', async () => {
+      await member.openSettingsPage('Import / Export');
+      await expect(member.page.locator('#export-left-out-notice')).toBeVisible();
+      expect(await exportCsv(member, memberUser.password)).not.toContain('Shared item');
       await member.pause();
     });
   });
