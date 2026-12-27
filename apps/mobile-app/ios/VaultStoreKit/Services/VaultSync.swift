@@ -8,6 +8,7 @@ import VaultUtils
 /// Other platform implementations: VaultSync.kt (Android), VaultSync.ts (core/client).
 internal final class VaultSync {
     private let vaultStore: VaultStore
+    private lazy var webApiService = WebApiService()
     private var lastRun: Task<Void, Never>?
     private let runLock = NSLock()
 
@@ -16,7 +17,7 @@ internal final class VaultSync {
     }
 
     /// Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide. Never throws.
-    func syncVaultWithServer(using webApiService: WebApiService) async -> VaultSyncResult {
+    func syncVaultWithServer() async -> VaultSyncResult {
         let startedAt = Date()
         vaultStore.setIsSyncing(true)
         defer {
@@ -27,7 +28,7 @@ internal final class VaultSync {
         let wasDirty = vaultStore.getIsDirty()
         let result: [String: Any]
         do {
-            result = try await run("fullSync", using: webApiService)
+            result = try await run("fullSync")
         } catch {
             return failedSync(Self.driverError(error), wasOffline: vaultStore.getOfflineMode())
         }
@@ -58,8 +59,8 @@ internal final class VaultSync {
     }
 
     /// One status call: whether the server holds newer state than this device.
-    func checkVaultVersion(using webApiService: WebApiService) async throws -> VaultVersionCheckResult {
-        let result = try await run("statusCheck", using: webApiService)
+    func checkVaultVersion() async throws -> VaultVersionCheckResult {
+        let result = try await run("statusCheck")
         if result["isOffline"] as? Bool == true {
             vaultStore.setOfflineMode(true)
             throw AppError.serverUnavailable(statusCode: 0)
@@ -74,8 +75,8 @@ internal final class VaultSync {
     /// Resolve the vault key right after login: the account's key chain is opened with the unlock key (the password's
     /// Argon2id output) and cached as-is. The session then opens from that chain like every later unlock, and the session
     /// keeps the Account Key. Throws when the vault key does not open from the new session.
-    func resolveVaultKey(using webApiService: WebApiService, derivedKeyBase64: String) async throws {
-        let result = try await run("resolveVaultKey", using: webApiService, encryptionKey: derivedKeyBase64)
+    func resolveVaultKey(derivedKeyBase64: String) async throws {
+        let result = try await run("resolveVaultKey", encryptionKey: derivedKeyBase64)
         guard result["success"] as? Bool == true else {
             throw Self.syncError(from: result)
         }
@@ -85,18 +86,18 @@ internal final class VaultSync {
 
     /// Classify the pending manifest migration as the engine sees it: `none`, `schemaRebuild` (runs unattended) or
     /// `storageFormatUpgrade` (the app asks first). A vault still on the sqlite-blob chain classifies as `none`.
-    func getVaultMigrationStatus(using webApiService: WebApiService) async throws -> String {
-        let status = try await run("migrationStatus", using: webApiService)
+    func getVaultMigrationStatus() async throws -> String {
+        let status = try await run("migrationStatus")
         return status["kind"] as? String ?? "storageFormatUpgrade"
     }
 
     /// Bring the local vault onto the current storage model (a schema rebuild after an app update, or the one-time
     /// account-key upgrade of a legacy vault) and push it. Driven by the app's upgrade page only: a sync never runs
     /// it on its own, because the storage format move signs out every other client that predates the format. Never throws.
-    func migrateVaultManifest(using webApiService: WebApiService) async -> VaultMigrationResult {
+    func migrateVaultManifest() async -> VaultMigrationResult {
         let result: [String: Any]
         do {
-            result = try await run("migrateManifest", using: webApiService)
+            result = try await run("migrateManifest")
         } catch {
             return failedMigration(Self.driverError(error))
         }
@@ -110,8 +111,8 @@ internal final class VaultSync {
 
     /// Rebuild a vault an older app version stored onto the current schema locally. 
     /// Throws `vaultOutdated` when only the app's upgrade page can bring the vault up to date.
-    func rebuildStaleLocalSchema(using webApiService: WebApiService) async throws {
-        let result = try await run("rebuildLocalSchema", using: webApiService)
+    func rebuildStaleLocalSchema() async throws {
+        let result = try await run("rebuildLocalSchema")
         if result["vaultUpgradeRequired"] as? Bool == true {
             throw AppError.vaultOutdated
         }
@@ -124,13 +125,13 @@ internal final class VaultSync {
     }
 
     /// Run an operation of the engine that reports an output of its own.
-    func runEngineOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> EngineOperationResult {
+    func runEngineOperation(_ operation: String, params: [String: Any]) async -> EngineOperationResult {
         guard Self.outputOperations.contains(operation) else {
             return failedOperation(.syncEngineFailed(message: "Unknown engine operation \(operation)"))
         }
         let result: [String: Any]
         do {
-            result = try await run(operation, using: webApiService, input: params)
+            result = try await run(operation, input: params)
         } catch {
             return failedOperation(Self.driverError(error))
         }
@@ -146,21 +147,21 @@ internal final class VaultSync {
     }
 
     /// Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
-    func mutateVault(using webApiService: WebApiService) async throws {
-        let result = await syncVaultWithServer(using: webApiService)
+    func mutateVault() async throws {
+        let result = await syncVaultWithServer()
         if !result.success && !result.wasOffline {
             throw AppError.vaultUploadFailed(message: result.errorMessage ?? result.error ?? "Vault sync failed")
         }
     }
 
     /// Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
-    private func run(_ operation: String, using webApiService: WebApiService, encryptionKey: String? = nil, input: [String: Any]? = nil) async throws -> [String: Any] {
+    private func run(_ operation: String, encryptionKey: String? = nil, input: [String: Any]? = nil) async throws -> [String: Any] {
         await waitForSyncHoldRelease(operation)
         let run: Task<[String: Any], Error> = runLock.withLock {
             let previous = lastRun
             let run = Task { () async throws -> [String: Any] in
                 await previous?.value
-                return try await self.runNow(operation, using: webApiService, encryptionKey: encryptionKey, input: input)
+                return try await self.runNow(operation, encryptionKey: encryptionKey, input: input)
             }
             lastRun = Task { _ = try? await run.value }
             return run
@@ -168,7 +169,7 @@ internal final class VaultSync {
         return try await run.value
     }
 
-    private func runNow(_ operation: String, using webApiService: WebApiService, encryptionKey: String?, input: [String: Any]?) async throws -> [String: Any] {
+    private func runNow(_ operation: String, encryptionKey: String?, input: [String: Any]?) async throws -> [String: Any] {
         let result: [String: Any]
         do {
             result = try await VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService).run(operation: operation, encryptionKey: encryptionKey, input: input)

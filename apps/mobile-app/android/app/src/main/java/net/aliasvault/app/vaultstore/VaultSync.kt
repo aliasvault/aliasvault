@@ -44,20 +44,22 @@ class VaultSync(
         )
     }
 
+    private val webApiService by lazy { WebApiService(checkNotNull(storageProvider.getAppContext()) { "No app context for the web service" }) }
+
     /** One engine run at a time: two runs against the same vault overwrite each other's stores and dirty flag. */
     private val runMutex = Mutex()
 
     /**
      * Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
      */
-    suspend fun syncVaultWithServer(webApiService: WebApiService): VaultSyncResult {
+    suspend fun syncVaultWithServer(): VaultSyncResult {
         val startNanos = System.nanoTime()
         val metadata = vaultStore.metadata
         metadata.setIsSyncing(true)
         try {
             val wasDirty = metadata.getIsDirty()
             val result = try {
-                run("fullSync", webApiService)
+                run("fullSync")
             } catch (e: AppError) {
                 return failedSync(e, metadata.getOfflineMode())
             }
@@ -99,8 +101,8 @@ class VaultSync(
     /**
      * One status call: whether the server holds newer state than this device.
      */
-    suspend fun checkVaultVersion(webApiService: WebApiService): VaultVersionCheckResult {
-        val result = run("statusCheck", webApiService)
+    suspend fun checkVaultVersion(): VaultVersionCheckResult {
+        val result = run("statusCheck")
         if (result.optBoolean("isOffline", false)) {
             vaultStore.metadata.setOfflineMode(true)
             throw AppError.ServerUnavailable(0)
@@ -117,8 +119,8 @@ class VaultSync(
      * and cached as-is. The session then opens from that chain like every later unlock, and the session keeps the
      * Account Key.
      */
-    suspend fun resolveVaultKey(webApiService: WebApiService, derivedKeyBase64: String) {
-        val result = run("resolveVaultKey", webApiService, encryptionKey = derivedKeyBase64)
+    suspend fun resolveVaultKey(derivedKeyBase64: String) {
+        val result = run("resolveVaultKey", encryptionKey = derivedKeyBase64)
         if (!result.optBoolean("success", false)) {
             throw syncError(result)
         }
@@ -130,8 +132,8 @@ class VaultSync(
      * Classify the pending manifest migration as the engine sees it: `none`, `schemaRebuild` (runs unattended) or
      * `storageFormatUpgrade` (the app asks first). A vault still on the sqlite-blob chain classifies as `none`.
      */
-    suspend fun getVaultMigrationStatus(webApiService: WebApiService): String {
-        val status = run("migrationStatus", webApiService)
+    suspend fun getVaultMigrationStatus(): String {
+        val status = run("migrationStatus")
         return status.optString("kind").takeIf { it.isNotEmpty() } ?: "storageFormatUpgrade"
     }
 
@@ -139,9 +141,9 @@ class VaultSync(
      * Bring the local vault onto the current storage model (a schema rebuild after an app update, or the one-time
      * account-key upgrade of a legacy vault) and push it.
      */
-    suspend fun migrateVaultManifest(webApiService: WebApiService): VaultMigrationResult {
+    suspend fun migrateVaultManifest(): VaultMigrationResult {
         val result = try {
-            run("migrateManifest", webApiService)
+            run("migrateManifest")
         } catch (e: AppError) {
             return failedMigration(e)
         }
@@ -157,8 +159,8 @@ class VaultSync(
      * Rebuild a vault an older app version stored onto the current schema; the next sync pushes it.
      * Throws [AppError.VaultOutdated] when only the app's upgrade page can bring the vault up to date.
      */
-    suspend fun rebuildStaleLocalSchema(webApiService: WebApiService) {
-        val result = run("rebuildLocalSchema", webApiService)
+    suspend fun rebuildStaleLocalSchema() {
+        val result = run("rebuildLocalSchema")
         if (result.optBoolean("vaultUpgradeRequired", false)) {
             throw AppError.VaultOutdated()
         }
@@ -173,12 +175,12 @@ class VaultSync(
     /**
      * Run an operation of the engine that reports an output of its own, one of OUTPUT_OPERATIONS.
      */
-    suspend fun runEngineOperation(operation: String, params: JSONObject, webApiService: WebApiService): EngineOperationResult {
+    suspend fun runEngineOperation(operation: String, params: JSONObject): EngineOperationResult {
         if (operation !in OUTPUT_OPERATIONS) {
             return failedOperation(AppError.SyncEngineFailed("Unknown engine operation $operation"))
         }
         val result = try {
-            run(operation, webApiService, input = params)
+            run(operation, input = params)
         } catch (e: AppError) {
             return failedOperation(e)
         }
@@ -196,8 +198,8 @@ class VaultSync(
     /**
      * Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
      */
-    suspend fun mutateVault(webApiService: WebApiService) {
-        val result = syncVaultWithServer(webApiService)
+    suspend fun mutateVault() {
+        val result = syncVaultWithServer()
         if (!result.success && !result.wasOffline) {
             throw AppError.VaultUploadFailed(result.errorMessage ?: result.error ?: "Vault sync failed")
         }
@@ -220,7 +222,7 @@ class VaultSync(
      * Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
      */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun run(operation: String, webApiService: WebApiService, encryptionKey: String? = null, input: JSONObject? = null): JSONObject {
+    private suspend fun run(operation: String, encryptionKey: String? = null, input: JSONObject? = null): JSONObject {
         waitForSyncHoldRelease(operation)
         return runMutex.withLock {
             val result = try {

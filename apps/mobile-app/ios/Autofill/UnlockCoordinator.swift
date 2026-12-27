@@ -114,7 +114,7 @@ class UnlockCoordinator: ObservableObject {
     /// Rebuild a vault an older app version stored before anything reads it, then report the unlock.
     private func finishUnlock() async {
         do {
-            try await vaultStore.rebuildStaleLocalSchema(using: WebApiService())
+            try await vaultStore.rebuildStaleLocalSchema()
         } catch {
             print("Unlocked vault could not be brought onto the current schema: \(error)")
             onError(error)

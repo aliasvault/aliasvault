@@ -28,7 +28,6 @@ import net.aliasvault.app.utils.TrustedAppPrompt
 import net.aliasvault.app.vaultstore.VaultStore
 import net.aliasvault.app.vaultstore.keystoreprovider.AndroidKeystoreProvider
 import net.aliasvault.app.vaultstore.storageprovider.AndroidStorageProvider
-import net.aliasvault.app.webapi.WebApiService
 import org.json.JSONObject
 
 /**
@@ -49,7 +48,6 @@ class CredentialExportActivity : FragmentActivity() {
     private lateinit var vaultStore: VaultStore
     private lateinit var unlockCoordinator: UnlockCoordinator
     private lateinit var registry: CredentialExchangeRegistry
-    private val webApiService by lazy { WebApiService(applicationContext) }
     private var request: ProviderImportCredentialsRequest? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,7 +99,7 @@ class CredentialExportActivity : FragmentActivity() {
 
         lifecycleScope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { JSONObject(vaultStore.exportCredentialExchange(webApiService)) }
+                val result = withContext(Dispatchers.IO) { JSONObject(vaultStore.exportCredentialExchange()) }
                 bindCount(R.id.itemCount, R.drawable.ic_ui_archive, R.string.credential_exchange_items, result.optInt("itemCount"))
                 bindCount(R.id.passkeyCount, R.drawable.ic_ui_user_key_lucide, R.string.credential_exchange_passkeys, result.optInt("passkeyCount"))
                 bindCount(R.id.totpCount, R.drawable.ic_ui_clock, R.string.credential_exchange_two_factor, result.optInt("totpCount"))
@@ -135,7 +133,7 @@ class CredentialExportActivity : FragmentActivity() {
             try {
                 withContext(Dispatchers.IO) {
                     check(registry.isKnownEntryId(request.credId) && vaultStore.isVaultUnlocked()) { "The vault was locked or logged out" }
-                    val document = JSONObject(vaultStore.exportCredentialExchange(webApiService)).getString("document")
+                    val document = JSONObject(vaultStore.exportCredentialExchange()).getString("document")
                     IntentHandler.setImportCredentialsResponse(applicationContext, request.uri, resultIntent(), ImportCredentialsResponse(document))
                 }
                 setResult(RESULT_OK, resultIntent())

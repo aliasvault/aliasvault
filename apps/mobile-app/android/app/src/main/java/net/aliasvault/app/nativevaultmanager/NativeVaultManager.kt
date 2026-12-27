@@ -346,7 +346,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun resolveVaultKey(base64DerivedKey: String, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                vaultStore.resolveVaultKey(webApiService, base64DerivedKey)
+                vaultStore.resolveVaultKey(base64DerivedKey)
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (e: AppError) {
                 withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }
@@ -1558,7 +1558,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun checkSyncStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val versionCheck = vaultStore.checkVaultVersion(webApiService)
+                val versionCheck = vaultStore.checkVaultVersion()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", true)
                     putBoolean("hasNewerVault", versionCheck.isNewVersionAvailable)
@@ -1624,7 +1624,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun syncVaultWithServer(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.syncVaultWithServer(webApiService)
+                val result = vaultStore.syncVaultWithServer()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putString("action", result.action.value)
@@ -1670,7 +1670,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun getVaultMigrationStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val kind = vaultStore.getVaultMigrationStatus(webApiService)
+                val kind = vaultStore.getVaultMigrationStatus()
                 withContext(Dispatchers.Main) {
                     promise.resolve(kind)
                 }
@@ -1695,7 +1695,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun migrateVaultManifest(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.migrateVaultManifest(webApiService)
+                val result = vaultStore.migrateVaultManifest()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("pushed", result.pushed)
@@ -1732,7 +1732,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun runEngineOperation(operation: String, paramsJson: String, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.runEngineOperation(operation, JSONObject(paramsJson), webApiService)
+                val result = vaultStore.runEngineOperation(operation, JSONObject(paramsJson))
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("vaultUpgradeRequired", result.vaultUpgradeRequired)

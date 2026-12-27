@@ -137,7 +137,7 @@ public class NativeVaultManager: NSObject {
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey)
+                try await vaultStore.resolveVaultKey(derivedKeyBase64: base64DerivedKey)
                 await MainActor.run { resolve(nil) }
             } catch let vaultError as AppError {
                 await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }
@@ -590,7 +590,7 @@ public class NativeVaultManager: NSObject {
                                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange(using: webApiService))
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange())
                 await MainActor.run { resolve(result.counts) }
             } catch {
                 await MainActor.run { Self.rejectCredentialExchange(reject, error) }
@@ -607,7 +607,7 @@ public class NativeVaultManager: NSObject {
         }
         Task {
             do {
-                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange(using: webApiService))
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange())
                 let anchor: ASPresentationAnchor = try await MainActor.run {
                     guard let window = RCTPresentedViewController()?.view.window ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else {
                         throw NSError(domain: "CredentialExchange", code: 2, userInfo: [NSLocalizedDescriptionKey: "No window to present the export from"])
@@ -895,7 +895,7 @@ public class NativeVaultManager: NSObject {
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let versionCheck = try await vaultStore.checkVaultVersion(using: webApiService)
+                let versionCheck = try await vaultStore.checkVaultVersion()
                 await MainActor.run {
                     let response: [String: Any] = [
                         "success": true,
@@ -960,7 +960,7 @@ public class NativeVaultManager: NSObject {
         let receivedAt = Date()
         Task {
             let taskStartedAfterMs = Int(Date().timeIntervalSince(receivedAt) * 1000)
-            let result = await vaultStore.syncVaultWithServer(using: webApiService)
+            let result = await vaultStore.syncVaultWithServer()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
@@ -990,7 +990,7 @@ public class NativeVaultManager: NSObject {
                                  rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let kind = try await vaultStore.getVaultMigrationStatus(using: webApiService)
+                let kind = try await vaultStore.getVaultMigrationStatus()
                 await MainActor.run { resolve(kind) }
             } catch let error as AppError {
                 await MainActor.run { reject(error.code, error.message, error) }
@@ -1005,7 +1005,7 @@ public class NativeVaultManager: NSObject {
     func migrateVaultManifest(_ resolve: @escaping RCTPromiseResolveBlock,
                               rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
-            let result = await vaultStore.migrateVaultManifest(using: webApiService)
+            let result = await vaultStore.migrateVaultManifest()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
@@ -1029,7 +1029,7 @@ public class NativeVaultManager: NSObject {
             return
         }
         Task {
-            let result = await vaultStore.runEngineOperation(operation, params: params, using: webApiService)
+            let result = await vaultStore.runEngineOperation(operation, params: params)
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,

@@ -271,7 +271,7 @@ public class CredentialProviderViewController: ASCredentialProviderViewControlle
     /// Rebuild a vault an older app version stored before anything reads it, then complete the quick return request.
     private func completeQuickReturnRequest(vaultStore: VaultStore) async {
         do {
-            try await vaultStore.rebuildStaleLocalSchema(using: WebApiService())
+            try await vaultStore.rebuildStaleLocalSchema()
         } catch {
             print("Quick return failed: the vault could not be brought onto the current schema: \(error)")
             extensionContext.cancelRequest(withError: NSError(

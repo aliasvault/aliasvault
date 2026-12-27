@@ -11,8 +11,7 @@ extension VaultStore {
     public static let credentialExchangeExporterDisplayName = "AliasVault"
 
     /// The personal manifest of the open vault and the shared manifests this account may export as the core's `ExportResult` JSON (CXF document and counts).
-    /// `webApiService` is only passed on to the sync engine; no request is made.
-    public func exportCredentialExchange(using webApiService: WebApiService) async throws -> String {
+    public func exportCredentialExchange() async throws -> String {
         guard let manifestId = getPersonalManifestId() else {
             throw NSError(domain: "VaultStore", code: 4, userInfo: [NSLocalizedDescriptionKey: "The personal manifest is not known yet"])
         }
@@ -21,15 +20,15 @@ extension VaultStore {
             "exporterRpId": Self.credentialExchangeExporterRpId,
             "exporterDisplayName": Self.credentialExchangeExporterDisplayName,
             "accountUsername": username,
-            "manifestIds": [manifestId] + (try await exportableSharedManifestIds(using: webApiService))
+            "manifestIds": [manifestId] + (try await exportableSharedManifestIds())
         ]
         let optionsJson = String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
         return try requireDatabase().credentialExchangeExport(optionsJson: optionsJson)
     }
 
     /// The shared manifests this account may export, from the sync engine (no server call).
-    private func exportableSharedManifestIds(using webApiService: WebApiService) async throws -> [String] {
-        let result = await runEngineOperation("cachedManifestMetadata", params: [:], using: webApiService)
+    private func exportableSharedManifestIds() async throws -> [String] {
+        let result = await runEngineOperation("cachedManifestMetadata", params: [:])
         guard result.success, let json = result.outputJson,
               let output = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               let manifests = output["manifests"] as? [String: [String: Any]] else {

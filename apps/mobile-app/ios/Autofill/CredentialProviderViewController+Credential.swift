@@ -55,9 +55,8 @@ extension CredentialProviderViewController: CredentialProviderDelegate {
                 /*
                  * Step 2: push the change to the server (skipped if offline, client will retry later).
                  */
-                let webApiService = WebApiService()
                 do {
-                    try await vaultStore.mutateVault(using: webApiService)
+                    try await vaultStore.mutateVault()
                 } catch {
                     print("[Autofill] Vault sync after URL link failed (vault stays dirty for main app to retry): \(error)")
                 }
