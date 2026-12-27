@@ -13,13 +13,13 @@ import { logFailure } from '@/utils/Diagnostics';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer, GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** Result of sharing a personal folder: the shared folder it became. */
 export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
 
-/** Result of reverting a shared folder: the personal folder it became, absent when other people are still in it. */
-export type RevertSharedFolderResult = SharingResultBase & { personalFolder?: FolderRef };
+/** Result of unsharing a shared folder: the personal folder it became, absent when other people are still in it. */
+export type UnshareFolderResult = SharingResultBase & { personalFolder?: FolderRef };
 
 /**
  * The result of a step that threw, keeping the API error code the server refused with.
@@ -85,7 +85,7 @@ export async function handleSharingShareFolder(data: { folder: FolderRef; name: 
  * Other platform implementations: SharedFolderAccessModal.tsx `revertIfEmpty` (web, mobile).
  * @param data - the shared manifest and the folder's name.
  */
-export async function handleSharingRevertFolder(data: { manifestId: string; name: string }): Promise<RevertSharedFolderResult> {
+export async function handleSharingUnshareFolder(data: { manifestId: string; name: string }): Promise<UnshareFolderResult> {
   try {
     const { folder, myUserId } = await findSharedFolder(data.manifestId);
     if (!folder || !isGroupOwner(folder.group) || hasOtherPeople(folder, myUserId)) {
@@ -107,7 +107,7 @@ export async function handleSharingRevertFolder(data: { manifestId: string; name
  * Change the details of a shared manifest this account owns.
  * @param data - the group, the shared manifest and the details to change.
  */
-export function handleSharingUpdateManifest(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharedManifestResult> {
+export function handleSharingUpdateManifestDetails(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharedManifestResult> {
   return vaultSync.updateSharedManifest(data.groupId, data.manifestId, data.details);
 }
 
@@ -141,12 +141,4 @@ export async function handleSharingAcceptInvitation(data: { invitationId: string
     await handleSyncVault().catch(error => logFailure('Sync after accepting a shared manifest invitation failed', error));
   }
   return result;
-}
-
-/**
- * Move an email alias to another manifest.
- * @param data - the alias, its current and new manifest, and the claim version the mailbox reported.
- */
-export function handleEmailTransferClaim(data: EmailClaimTransfer): Promise<SharedManifestResult> {
-  return vaultSync.transferEmailClaim(data);
 }

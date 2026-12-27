@@ -14,7 +14,7 @@ export type TotpCodePreview = {
   Period: number;
 };
 
-import type { RevertSharedFolderResult, ShareFolderResult } from '@/entrypoints/background/SharingHandler';
+import type { ShareFolderResult, UnshareFolderResult } from '@/entrypoints/background/SharingHandler';
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
@@ -114,7 +114,6 @@ export interface IExtensionMessageProtocol {
   CONTENT_GET_LANGUAGE(): string;
   CONTENT_GET_SETTINGS(): ContentSettings;
   CONTEXT_MENU_TOGGLE(data: any): BoolResponse;
-  EMAIL_TRANSFER_CLAIM(data: EmailClaimTransfer): SharedManifestResult;
   LOGIN_CAPTURE_DISMISS(data: { never: boolean }): void;
   LOGIN_CAPTURE_GET_PROMPT(): PendingLoginPromptResponse;
   LOGIN_CAPTURE_HIDE_PROMPT(): void;
@@ -133,9 +132,9 @@ export interface IExtensionMessageProtocol {
   SHARING_GET_OVERVIEW(): GetSharingOverviewOutput;
   SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
   SHARING_LOOKUP_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResult;
-  SHARING_REVERT_FOLDER(data: { manifestId: string; name: string }): RevertSharedFolderResult;
   SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
-  SHARING_UPDATE_MANIFEST(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
+  SHARING_UNSHARE_FOLDER(data: { manifestId: string; name: string }): UnshareFolderResult;
+  SHARING_UPDATE_MANIFEST_DETAILS(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
   VAULT_SYNC(data: SyncVaultRequest): SyncVaultResult;
   VAULT_GET_LOCAL_MANIFEST_METADATA(): GetLocalManifestMetadataOutput;
@@ -148,6 +147,7 @@ export interface IExtensionMessageProtocol {
   VAULT_STORED(data: { sourceId?: string }): void;
   VAULT_STORE_ENCRYPTED(data: { transferId: string; index: number; chunk: string; commit?: VaultBlobStoreOptions }): { success: boolean; mutationSequence: number } | null;
   VAULT_SYNC_PHASE(data: { phase: VaultSyncPhase }): void;
+  VAULT_TRANSFER_EMAIL_CLAIM(data: EmailClaimTransfer): SharedManifestResult;
   VAULT_UNLOCKED(): void;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

@@ -13,8 +13,8 @@ import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/cli
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult } from '@aliasvault/client/sync/VaultSync';
-import { type GetLocalManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult, type SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
+import { type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -591,6 +591,14 @@ export async function handleMigrateManifest(): Promise<MigrateManifestResult> {
     void handleSyncVault().catch(error => logFailure('Background sync after the vault migration failed', error));
   }
   return result;
+}
+
+/**
+ * Move an email alias to another manifest.
+ * @param data - the alias, its current and new manifest, and the claim version the mailbox reported.
+ */
+export function handleTransferEmailClaim(data: EmailClaimTransfer): Promise<SharedManifestResult> {
+  return vaultSync.transferEmailClaim(data);
 }
 
 /**

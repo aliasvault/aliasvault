@@ -194,7 +194,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const result = await sendMessage('SHARING_REVERT_FOLDER', { manifestId, name: folder.Name });
+    const result = await sendMessage('SHARING_UNSHARE_FOLDER', { manifestId, name: folder.Name });
     await loadStoredDatabase();
     unwrapSharingResult(result, sharingText.errors.revokeAccessFailed, t);
     const personal = result.personalFolder;
