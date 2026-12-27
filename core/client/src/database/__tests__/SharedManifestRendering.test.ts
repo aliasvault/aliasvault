@@ -104,11 +104,11 @@ describe('a shared manifest rendered as a folder', () => {
     expect(client.executeQuery('SELECT l.ManifestId, l.Source FROM Items i JOIN Logos l ON l.ManifestId = i.ManifestId AND l.Id = i.LogoId WHERE i.IsDeleted = 0')).toEqual([{ ManifestId: PERSONAL, Source: 'shopping' }]);
   });
 
-  it('is left out of a personal export, which reads one manifest', async () => {
+  it('is left out of an export while the account may not export it', async () => {
     await client.items.create(draftItem('Netflix', SHARED, SHARED));
     await client.items.create(draftItem('Mine', PERSONAL, null));
 
     expect(client.items.getAll().map(item => item.Name).sort()).toEqual(['Mine', 'Netflix']);
-    expect(client.importExport.getExportData().items.map(item => item.Name)).toEqual(['Mine']);
+    expect(client.importExport.getExportData([]).items.map(item => item.Name)).toEqual(['Mine']);
   });
 });

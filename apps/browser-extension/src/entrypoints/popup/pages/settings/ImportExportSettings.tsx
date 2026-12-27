@@ -1,5 +1,6 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
+import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName, type VaultExportFormat } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -18,6 +19,7 @@ import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
 
 import { logFailure } from '@/utils/Diagnostics';
+import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 /**
  * The export options, in the order they are shown.
@@ -30,6 +32,11 @@ const EXPORT_FORMATS: { format: VaultExportFormat; titleKey: string; description
 
 /** The steps of an export: the warning, the master password check, then (for .avex) the export password. */
 type ExportStep = 'warning' | 'masterPassword' | 'exportPassword';
+
+/**
+ * The manifests this account may export.
+ */
+const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await sendMessage('VAULT_GET_CACHED_MANIFEST_METADATA'), 'export');
 
 /**
  * The import/export settings page: the vault exports, and a pointer to the web app for imports.
@@ -55,9 +62,9 @@ const ImportExportSettings: React.FC = () => {
       throw new Error('Vault is not available');
     }
     if (format === 'csv') {
-      return sqliteClient.importExport.exportToCsv();
+      return sqliteClient.importExport.exportToCsv(await getExportableManifestIds());
     }
-    const avuxBytes = AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData());
+    const avuxBytes = AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData(await getExportableManifestIds()));
     return format === 'avux' ? avuxBytes : AvexExportService.encryptToAvex(avuxBytes, exportPassword ?? '');
   };
 

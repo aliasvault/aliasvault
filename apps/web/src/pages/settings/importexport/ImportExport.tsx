@@ -1,4 +1,5 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
+import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -19,6 +20,7 @@ import { useDb } from '@/context/DbContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { vaultStore } from '@/vault/VaultStore';
 
 /**
  * The export formats.
@@ -28,6 +30,11 @@ enum ExportType {
   Avux = 'Avux',
   Avex = 'Avex',
 }
+
+/**
+ * The manifests this account may export.
+ */
+const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await vaultStore.getCachedManifestMetadata(), 'export');
 
 /**
  * The import/export settings page.
@@ -68,12 +75,12 @@ const ImportExport: React.FC = () => {
   /**
    * The current vault as .avux bytes, the base of both the .avux and the .avex export.
    */
-  const generateAvuxBytes = (): Uint8Array => {
+  const generateAvuxBytes = async (): Promise<Uint8Array> => {
     const sqliteClient = dbContext.sqliteClient;
     if (!sqliteClient) {
       throw new Error('Vault is not available');
     }
-    return AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData());
+    return AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData(await getExportableManifestIds()));
   };
 
   /**
@@ -85,7 +92,7 @@ const ImportExport: React.FC = () => {
       if (!sqliteClient) {
         throw new Error('Vault is not available');
       }
-      downloadBytes(vaultExportFileName('csv'), sqliteClient.importExport.exportToCsv(), VAULT_EXPORT_MIME_TYPES.csv);
+      downloadBytes(vaultExportFileName('csv'), sqliteClient.importExport.exportToCsv(await getExportableManifestIds()), VAULT_EXPORT_MIME_TYPES.csv);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {
       console.error('[Export] Error downloading file:', error);
@@ -99,7 +106,7 @@ const ImportExport: React.FC = () => {
   const exportVaultAvux = async (): Promise<void> => {
     showLoading(t('importExport.exportingVaultMessage'));
     try {
-      downloadBytes(vaultExportFileName('avux'), generateAvuxBytes(), VAULT_EXPORT_MIME_TYPES.avux);
+      downloadBytes(vaultExportFileName('avux'), await generateAvuxBytes(), VAULT_EXPORT_MIME_TYPES.avux);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {
       console.error('[Export] Error exporting vault to .avux format:', error);
@@ -115,7 +122,7 @@ const ImportExport: React.FC = () => {
   const exportVaultAvex = async (exportPassword: string): Promise<void> => {
     showLoading(t('importExport.exportingVaultMessage'));
     try {
-      const avexBytes = await AvexExportService.encryptToAvex(generateAvuxBytes(), exportPassword);
+      const avexBytes = await AvexExportService.encryptToAvex(await generateAvuxBytes(), exportPassword);
       downloadBytes(vaultExportFileName('avex'), avexBytes, VAULT_EXPORT_MIME_TYPES.avex);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {

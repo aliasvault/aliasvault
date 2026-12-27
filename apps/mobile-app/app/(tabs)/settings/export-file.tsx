@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 
 import { getExportDirectory } from '@/utils/FileUtility';
+import { SharingOperations } from '@/utils/SharingOperations';
 import { VaultUnlockHelper } from '@/utils/VaultUnlockHelper';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -81,9 +82,9 @@ export default function ExportFileScreen(): React.ReactNode {
       throw new Error('Vault is not available');
     }
     if (format === 'csv') {
-      return sqliteClient.importExport.exportToCsv();
+      return sqliteClient.importExport.exportToCsv(await SharingOperations.getExportableManifestIds());
     }
-    const avuxBytes = AvuxExportService.exportToAvux(await sqliteClient.importExport.getExportData());
+    const avuxBytes = AvuxExportService.exportToAvux(await sqliteClient.importExport.getExportData(await SharingOperations.getExportableManifestIds()));
     return format === 'avux' ? avuxBytes : AvexExportService.encryptToAvex(avuxBytes, exportPassword ?? '');
   };
 

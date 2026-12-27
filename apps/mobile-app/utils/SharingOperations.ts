@@ -1,3 +1,5 @@
+import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
+
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
@@ -96,6 +98,13 @@ export class SharingOperations {
       throw new Error(result.errorCode ?? 'The manifest metadata could not be read');
     }
     return { manifests };
+  }
+
+  /**
+   * The manifests this account may export.
+   */
+  public static async getExportableManifestIds(): Promise<string[]> {
+    return manifestIdsWithPermission(await SharingOperations.getCachedManifestMetadata(), 'export');
   }
 
   /**
