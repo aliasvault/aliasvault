@@ -12,7 +12,7 @@ use serde_json::Value;
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::frame::{FrameBody, FramePart};
-use super::types::{Db, FailureFields, ManifestWrite, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256};
+use super::types::{Db, FailureFields, ManifestWrite, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256, MANIFEST_PERMISSION_ADMINISTER, MANIFEST_PERMISSION_EXPORT};
 use super::{db, engine, http, keys, migration, pull, push};
 use crate::crypto;
 use crate::vault_codec;
@@ -354,6 +354,21 @@ struct SharingOverviewOutput {
     invitation_names: BTreeMap<String, String>,
 }
 
+/// What the apps may know about a manifest; its keys are left out on purpose.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CachedManifestMetadata {
+    is_personal: bool,
+    /// See `MANIFEST_PERMISSION_*`.
+    permissions: Vec<String>,
+}
+
+#[derive(Serialize)]
+struct CachedManifestMetadataOutput {
+    /// By manifest id.
+    manifests: BTreeMap<String, CachedManifestMetadata>,
+}
+
 /// The result of a sharing operation as the host reads it: the operation's own output on success, else why it did not succeed.
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -404,6 +419,10 @@ sharing_operation!(
 sharing_operation!(
     /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
     sharing_overview_operation, "load the sharing overview", sharing_overview
+);
+sharing_operation!(
+    /// Read what this device knows about each manifest of the account, without a server call.
+    cached_manifest_metadata_operation, "read the manifest metadata", cached_manifest_metadata
 );
 sharing_operation!(
     /// Accept an invitation to a shared manifest.
@@ -610,7 +629,7 @@ async fn create_shared_manifest(ctx: &mut Ctx, input: CreateSharedManifestInput)
             algorithm: ALGORITHM_RSA_OAEP_SHA256.to_string(),
             blob_ref_key,
             encrypted_name: Some(encrypted_name),
-            can_administer: true,
+            permissions: vec![MANIFEST_PERMISSION_ADMINISTER.to_string(), MANIFEST_PERMISSION_EXPORT.to_string()],
             key_version: NEW_MANIFEST_KEY_VERSION,
             unavailable: None,
             pending: false,
@@ -773,6 +792,21 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerpri
 
     let already_member = group.is_some_and(|group| group.members.iter().any(|member| member.user_id == account.user_id));
     Ok(Ok(LookupAccountFingerprintOutput { username: account.username, already_member }))
+}
+
+/// The personal and shared manifests of the account, as the last pull stored them.
+async fn cached_manifest_metadata(ctx: &mut Ctx, _input: NoInput) -> Outcome<CachedManifestMetadataOutput> {
+    let mut manifests = BTreeMap::new();
+    if let Some(ciphertext) = state::get::<String>(&ctx.host, state::SHARED_MANIFESTS).await? {
+        // Records that do not open are an error here: an empty answer would make an export leave out folders without a word.
+        let records = keys::decrypt_shared_manifest_records(&ciphertext, &ctx.encryption_key()?)?;
+        manifests.extend(records.into_values().map(|record| (id_key(&record.manifest_id), CachedManifestMetadata { is_personal: false, permissions: record.permissions })));
+    }
+    if let Some(personal_id) = state::get::<String>(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID).await? {
+        // The server sends no permissions for the personal manifest: it cannot be shared, and its owner may always export it.
+        manifests.insert(id_key(&personal_id), CachedManifestMetadata { is_personal: true, permissions: vec![MANIFEST_PERMISSION_EXPORT.to_string()] });
+    }
+    Ok(Ok(CachedManifestMetadataOutput { manifests }))
 }
 
 /// The sharing overview as the apps show it: the server's answer with every key certification this account did not

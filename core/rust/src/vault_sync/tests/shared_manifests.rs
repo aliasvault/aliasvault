@@ -92,6 +92,31 @@ fn a_new_shared_manifest_opens_on_every_device_before_the_creator_syncs() {
 }
 
 #[test]
+fn manifest_metadata_is_read_from_the_last_pull_without_the_server() {
+    let account = Account::new();
+    let server = server_with_item(&account.keys.vault_encryption_key);
+    let mut creator = account.device(&server);
+    let read_metadata = |host: &mut TestHost| {
+        host.requests.clear();
+        let result = account.run(host, request_json("cachedManifestMetadata", &account.keys.vault_encryption_key, false, 0));
+        assert!(host.request_log().is_empty(), "nothing is asked from the server");
+        result
+    };
+    assert_eq!(read_metadata(&mut creator)["output"], json!({ "manifests": { PERSONAL_MANIFEST_ID: { "isPersonal": true, "permissions": ["export"] } } }));
+
+    let manifest_id = account.create_shared_manifest(&mut creator, "Family")["output"]["manifestId"].as_str().unwrap().to_string();
+    assert_eq!(read_metadata(&mut creator)["output"]["manifests"][&manifest_id], json!({ "isPersonal": false, "permissions": ["administer", "export"] }));
+
+    // Another device learns them from its pull, one this build does not know included.
+    server.borrow_mut().manifests.get_mut(&manifest_id).unwrap().access["permissions"] = json!(["export", "future"]);
+    let mut other = account.device(&server);
+    assert_eq!(read_metadata(&mut other)["output"]["manifests"][&manifest_id]["permissions"], json!(["export", "future"]));
+
+    other.set_state(state::SHARED_MANIFESTS, json!("unreadable"));
+    assert_eq!(read_metadata(&mut other)["success"], false, "records that do not open are not reported as no folders");
+}
+
+#[test]
 fn a_sync_right_after_creating_a_shared_manifest_has_nothing_to_do() {
     let account = Account::new();
     let server = server_with_item(&account.keys.vault_encryption_key);

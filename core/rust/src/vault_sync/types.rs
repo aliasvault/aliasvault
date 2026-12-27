@@ -11,7 +11,7 @@ use super::errors::{ErrorCode, Failure, LogoutReason, SyncError};
 use super::frame::{FrameBody, FramePart};
 use crate::sqlite_host::SqlStatement;
 
-/// The operation a session runs.
+/// The operation a session runs. Any of them may use the network, unless its name says it is local or cached. TODO: standardize naming prefixes for all methods to make this more readable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SyncOperation {
@@ -39,6 +39,8 @@ pub enum SyncOperation {
     AcceptSharedManifestInvitation,
     /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
     SharingOverview,
+    /// Read what this device knows about each manifest of the account, as the last pull stored it.
+    CachedManifestMetadata,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
     /// Move an email alias to another manifest, signed with this account's own key.
@@ -524,8 +526,9 @@ pub struct ManifestDto {
     pub revision: i64,
     #[serde(default)]
     pub blob_references: Vec<StoredBlobRef>,
+    /// What this account may do with a shared manifest, see `MANIFEST_PERMISSION_*`.
     #[serde(default)]
-    pub can_administer: bool,
+    pub permissions: Vec<String>,
     #[serde(default)]
     pub key_type: Option<String>,
     #[serde(default)]
@@ -771,6 +774,12 @@ pub struct VaultKeyResponse {
     pub key_version: i64,
 }
 
+/// The permission to manage who has access to a shared manifest and to publish its email delivery key.
+pub const MANIFEST_PERMISSION_ADMINISTER: &str = "administer";
+
+/// The permission to include a shared manifest in a vault export.
+pub const MANIFEST_PERMISSION_EXPORT: &str = "export";
+
 /// A shared manifest as this account holds it: the grant on its key plus what the last pull learned about it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -790,8 +799,9 @@ pub struct SharedManifestDto {
     /// The manifest's name as the server last served it, encrypted with the manifest's own key.
     #[serde(default)]
     pub encrypted_name: Option<String>,
+    /// What this account may do with it, see `MANIFEST_PERMISSION_*`. A permission this build does not know is kept as served.
     #[serde(default)]
-    pub can_administer: bool,
+    pub permissions: Vec<String>,
     #[serde(default)]
     pub key_version: i64,
     /// Why the last pull left this manifest out of the vault; `None` when it opened.
@@ -803,6 +813,11 @@ pub struct SharedManifestDto {
 }
 
 impl SharedManifestDto {
+    /// Whether this account has a permission on the manifest, see `MANIFEST_PERMISSION_*`.
+    pub fn has_permission(&self, permission: &str) -> bool {
+        self.permissions.iter().any(|held| held == permission)
+    }
+
     /// Whether this device holds the manifest's key, so no other key is accepted for it.
     pub fn pins_key(&self) -> bool {
         !self.pending && !self.encrypted_vek.is_empty()

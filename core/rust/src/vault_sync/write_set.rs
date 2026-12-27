@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::types::SharedManifestDto;
+use super::types::{SharedManifestDto, MANIFEST_PERMISSION_ADMINISTER};
 use secrecy::SecretString;
 use crate::vault_model::{id_key, ids_equal};
 
@@ -28,19 +28,32 @@ pub(crate) enum SkipReason {
     KeyDidNotOpen,
 }
 
-/// The manifests the next push writes, personal first, plus the held shared manifests left out and why.
+/// Decide which manifests the next push writes (personal first), and which shared manifests it skips and why.
+///
+/// E.g. a push replaces the whole manifest on the server. Writing a shared manifest this vault has no rows for would empty it
+/// for every member, and one whose key did not open cannot be encrypted, so in this example both of these are skipped.
 pub(crate) fn resolve_write_set(personal_manifest_id: &str, personal_blob_ref_key: &str, stamped: &[String], opened: &HashMap<String, SecretString>, held: &HashMap<String, SharedManifestDto>) -> (Vec<ManifestRecord>, Vec<(String, SkipReason)>) {
     let mut records = vec![ManifestRecord { manifest_id: personal_manifest_id.to_string(), is_personal: true, blob_ref_key: personal_blob_ref_key.to_string(), can_administer: false, vek: None }];
     let mut skipped = Vec::new();
     let mut held: Vec<&SharedManifestDto> = held.values().collect();
     held.sort_by(|a, b| a.manifest_id.cmp(&b.manifest_id));
     for record in held {
-        let vek = opened.iter().find(|(id, _)| ids_equal(id, &record.manifest_id)).map(|(_, vek)| vek.clone());
-        match vek {
-            _ if !stamped.iter().any(|id| ids_equal(id, &record.manifest_id)) => skipped.push((record.manifest_id.clone(), SkipReason::NoRowsInVault)),
-            None => skipped.push((record.manifest_id.clone(), SkipReason::KeyDidNotOpen)),
-            Some(vek) => records.push(ManifestRecord { manifest_id: record.manifest_id.clone(), is_personal: false, blob_ref_key: record.blob_ref_key.clone(), can_administer: record.can_administer, vek: Some(vek) }),
+        let manifest_id = record.manifest_id.clone();
+        if !stamped.iter().any(|id| ids_equal(id, &manifest_id)) {
+            skipped.push((manifest_id, SkipReason::NoRowsInVault));
+            continue;
         }
+        let Some((_, vek)) = opened.iter().find(|(id, _)| ids_equal(id, &manifest_id)) else {
+            skipped.push((manifest_id, SkipReason::KeyDidNotOpen));
+            continue;
+        };
+        records.push(ManifestRecord {
+            manifest_id,
+            is_personal: false,
+            blob_ref_key: record.blob_ref_key.clone(),
+            can_administer: record.has_permission(MANIFEST_PERMISSION_ADMINISTER),
+            vek: Some(vek.clone()),
+        });
     }
     (records, skipped)
 }

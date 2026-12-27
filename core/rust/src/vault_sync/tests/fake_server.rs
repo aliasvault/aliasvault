@@ -123,7 +123,7 @@ impl FakeServer {
             store.insert(blob_hash.clone(), json!({ "hash": blob_hash, "category": blob_entry.kind, "encryptedDataBase64": crate::common::encoding::base64_encode(&encrypted.encrypted_data), "encryptedBlobKey": encrypted.encrypted_blob_key }));
             references.push(json!({ "hash": blob_hash, "category": blob_entry.kind, "sizeBytes": bytes.len() }));
         }
-        let access = self.manifests.get(&personal).map(|m| m.access.clone()).unwrap_or_else(|| json!({ "canAdminister": true, "keyType": "account-key" }));
+        let access = self.manifests.get(&personal).map(|m| m.access.clone()).unwrap_or_else(|| json!({ "keyType": "account-key" }));
         self.manifests.insert(personal.clone(), ServerManifest { blob: Some(blob), ciphertext_hash: Some(hash), revision, blob_references: references, access });
         for bucket in &canonicalized.data_buckets {
             let (blob, hash) = encrypt_payload(&serde_json::to_string(bucket).unwrap(), vek, &crypto::aad::bucket(&bucket.manifest_id, &bucket.category));
@@ -134,7 +134,7 @@ impl FakeServer {
     /// A personal manifest the server created without content (registration), at `revision`.
     pub fn publish_contentless_personal(&mut self, revision: i64) {
         let personal = self.personal_manifest_id.clone();
-        self.manifests.insert(personal, ServerManifest { revision, access: json!({ "canAdminister": false, "keyType": "account-key" }), ..Default::default() });
+        self.manifests.insert(personal, ServerManifest { revision, access: json!({ "keyType": "account-key" }), ..Default::default() });
     }
 
     /// LEGACY: hold the account as a sqlite blob under `unlock_key`.
@@ -279,7 +279,7 @@ impl FakeServer {
         let write = &body["manifest"];
         assert_eq!(write["currentRevision"], 0);
         let id = write["manifestId"].as_str().unwrap().to_string();
-        let access = json!({ "canAdminister": true, "keyType": "grant-key", "algorithm": body["algorithm"], "encryptedVek": body["selfEncryptedVek"], "accountPublicKey": body["selfAccountPublicKey"], "grantSignerUserId": "me", "grantSignature": body["selfGrantSignature"], "keyVersion": 0, "encryptedName": body["encryptedName"] });
+        let access = json!({ "permissions": ["administer", "export"], "keyType": "grant-key", "algorithm": body["algorithm"], "encryptedVek": body["selfEncryptedVek"], "accountPublicKey": body["selfAccountPublicKey"], "grantSignerUserId": "me", "grantSignature": body["selfGrantSignature"], "keyVersion": 0, "encryptedName": body["encryptedName"] });
         self.manifests.insert(id.clone(), ServerManifest { blob: Some(write["manifestBlob"].as_str().unwrap().to_string()), ciphertext_hash: Some(write["manifestCiphertextHash"].as_str().unwrap().to_string()), revision: 1, blob_references: Vec::new(), access });
         json!({ "groupId": "group-1", "manifestId": id, "revisionNumber": 1 })
     }

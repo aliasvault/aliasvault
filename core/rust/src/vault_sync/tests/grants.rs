@@ -18,7 +18,7 @@ fn sync_with_shared_manifest(shared: Value) -> (TestHost, Value) {
 }
 
 fn grant(algorithm: &str, key_type: &str, blob: &str) -> Value {
-    json!({ "manifestId": SHARED_MANIFEST_ID, "blob": blob, "revision": 3, "blobReferences": [], "canAdminister": false, "keyType": key_type, "algorithm": algorithm, "encryptedVek": "future-grant", "accountPublicKey": "future-key" })
+    json!({ "manifestId": SHARED_MANIFEST_ID, "blob": blob, "revision": 3, "blobReferences": [], "keyType": key_type, "algorithm": algorithm, "encryptedVek": "future-grant", "accountPublicKey": "future-key" })
 }
 
 #[test]

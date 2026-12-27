@@ -229,8 +229,8 @@ pub(crate) async fn open_manifests_and_record_sync_state(ctx: &mut Ctx, snapshot
         let encrypted_name = served_encrypted_name(ctx, &previous_records, &dto.manifest_id);
         // A key this device holds stays pinned whatever is served. Without one, a refused grant is not recorded, so a later key rotation never signs it.
         let mut record = match previous_records.values().find(|record| ids_equal(&record.manifest_id, &dto.manifest_id) && record.pins_key()) {
-            Some(held) => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_name, can_administer: dto.can_administer, unavailable: None, ..held.clone() },
-            None => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: String::new(), encrypted_name, can_administer: dto.can_administer, key_version: dto.key_version, unavailable: None, pending: true },
+            Some(held) => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_name, permissions: dto.permissions.clone(), unavailable: None, ..held.clone() },
+            None => SharedManifestDto { manifest_id: dto.manifest_id.clone(), encrypted_vek: String::new(), account_public_key: String::new(), algorithm: String::new(), blob_ref_key: String::new(), encrypted_name, permissions: dto.permissions.clone(), key_version: dto.key_version, unavailable: None, pending: true },
         };
         match open_shared_manifest(ctx, snapshot, dto, &personal_dto.manifest_id, vek, own_signing_public_key.as_deref(), &mut record).await {
             Ok((entry, buckets)) => {

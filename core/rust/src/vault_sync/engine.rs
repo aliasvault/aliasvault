@@ -33,6 +33,7 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::UpdateSharedManifest => Ok(sharing::update_shared_manifest_operation(&mut ctx).await),
         SyncOperation::LookupAccountFingerprint => Ok(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
         SyncOperation::SharingOverview => Ok(sharing::sharing_overview_operation(&mut ctx).await),
+        SyncOperation::CachedManifestMetadata => Ok(sharing::cached_manifest_metadata_operation(&mut ctx).await),
         SyncOperation::AcceptSharedManifestInvitation => Ok(sharing::accept_shared_manifest_invitation_operation(&mut ctx).await),
         SyncOperation::RotateAccountKeys => serde_json::to_value(rotation::rotate_account_keys_operation(&mut ctx).await),
         SyncOperation::TransferEmailClaim => Ok(sharing::transfer_email_claim_operation(&mut ctx).await),

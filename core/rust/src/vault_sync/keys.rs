@@ -218,11 +218,16 @@ pub(crate) async fn re_encrypt_personal_blob_ref_key(ctx: &Ctx, new_key: &str) -
  * Shared manifests: the grants this account holds.
  */
 
+/// Open the stored shared-manifest key records.
+pub(crate) fn decrypt_shared_manifest_records(ciphertext: &str, key: &SecretString) -> VaultResult<HashMap<String, SharedManifestDto>> {
+    Ok(serde_json::from_str(&crypto::aes_gcm::decrypt_text(ciphertext, key.expose_secret(), &[])?)?)
+}
+
 /// The shared-manifest key records, keyed by manifest id.
 pub(crate) async fn shared_manifest_records(ctx: &Ctx) -> SyncResult<HashMap<String, SharedManifestDto>> {
     let Some(ciphertext) = state::get::<String>(&ctx.host, state::SHARED_MANIFESTS).await? else { return Ok(HashMap::new()) };
     let Some(key) = &ctx.encryption_key else { return Ok(HashMap::new()) };
-    match crypto::aes_gcm::decrypt_text(&ciphertext, key.expose_secret(), &[]).and_then(|json| serde_json::from_str(&json).map_err(Into::into)) {
+    match decrypt_shared_manifest_records(&ciphertext, key) {
         Ok(records) => Ok(records),
         Err(error) => {
             ctx.warn(format!("[Sharing] The stored shared-manifest key records did not decrypt (re-keyed vault?); treating them as absent. {}", error)).await;
