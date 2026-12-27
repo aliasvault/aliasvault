@@ -15,7 +15,7 @@ using System.Text.Json.Serialization;
 /// Which is which follows from <see cref="GetResponse.PersonalManifestId"/>, not from a flag on each entry. Each
 /// manifest is independently encrypted and revisioned, and carries its own blob references.
 /// </summary>
-public class Manifest : IFramePart, IFrameBody
+public class Manifest : IFramePart
 {
     /// <summary>Gets or sets the stable identifier of the logical manifest (constant across its revisions).</summary>
     public required Guid ManifestId { get; set; }
@@ -71,8 +71,4 @@ public class Manifest : IFramePart, IFrameBody
 
     /// <summary>Gets or sets the version of the VEK in <see cref="EncryptedVek"/>, which the grant is signed for.</summary>
     public int KeyVersion { get; set; }
-
-    /// <summary>Gets this manifest as its own frame part, for GET /v2/Vault/manifest/{id}.</summary>
-    [JsonIgnore]
-    public IEnumerable<IFramePart> FrameParts => [this];
 }
