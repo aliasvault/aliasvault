@@ -13,6 +13,7 @@ using System.Text.Json;
 using AliasServerDb;
 using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
+using AliasVault.Shared.Models.WebApi.V2.Vault;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
@@ -47,15 +48,26 @@ public static class GroupHelper
     public static string ComputeInvitationsRevision(List<Guid> invitationIds) => Base64Url.EncodeToString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(invitationIds)));
 
     /// <summary>
-    /// Get the ids of every group the user owns.
+    /// Get the user's role in every <see cref="GroupType.Shared"/> group they are in.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The user.</param>
-    /// <returns>The owned group ids.</returns>
-    public static async Task<List<Guid>> GetOwnedGroupIdsAsync(AliasServerDbContext context, string userId)
+    /// <returns>The roles by group id.</returns>
+    public static async Task<Dictionary<Guid, GroupRole>> GetSharedGroupRolesAsync(AliasServerDbContext context, string userId)
     {
-        return await context.GroupMembers.Where(m => m.UserId == userId && m.Role == GroupRole.Owner).Select(m => m.GroupId).ToListAsync();
+        return await context.GroupMembers.Where(m => m.UserId == userId && m.Group.Type == GroupType.Shared).ToDictionaryAsync(m => m.GroupId, m => m.Role);
     }
+
+    /// <summary>
+    /// Get what a role allows on the shared manifests of its group.
+    /// </summary>
+    /// <param name="role">The role.</param>
+    /// <returns>The permissions.</returns>
+    public static IReadOnlyList<ManifestPermission> GetManifestPermissions(GroupRole role) => role switch
+    {
+        GroupRole.Owner => [ManifestPermission.Administer, ManifestPermission.Export],
+        _ => [],
+    };
 
     /// <summary>
     /// Create a new user's personal group in memory.

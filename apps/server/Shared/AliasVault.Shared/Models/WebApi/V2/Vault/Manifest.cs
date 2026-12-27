@@ -39,12 +39,8 @@ public class Manifest : IFramePart, IFrameBody
     /// <summary>Gets or sets the blob references this manifest revision needs (so the client can detect cache misses).</summary>
     public List<BlobReference> BlobReferences { get; set; } = [];
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the caller may administer this manifest's sharing: grant and revoke
-    /// access and publish its email delivery key. True when the caller owns the group that owns
-    /// the manifest.
-    /// </summary>
-    public bool CanAdminister { get; set; }
+    /// <summary>Gets or sets what the caller's role in the owning group allows on this shared manifest. Empty for a personal manifest.</summary>
+    public IReadOnlyList<ManifestPermission> Permissions { get; set; } = [];
 
     /// <summary>
     /// Gets or sets how the caller's access to this manifest's VEK is encrypted, as a ManifestKeyType token.

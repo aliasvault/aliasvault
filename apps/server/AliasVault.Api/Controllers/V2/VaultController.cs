@@ -128,10 +128,9 @@ public class VaultController(
             }
         }
 
-        // Administer rights are only meaningful on a manifest that is not the caller's own home one.
-        if (latest.OwnerGroupId != user.PersonalGroupId)
+        if ((await GroupHelper.GetSharedGroupRolesAsync(context, user.Id)).TryGetValue(latest.OwnerGroupId, out var role))
         {
-            manifest.CanAdminister = await GroupHelper.IsSharedGroupOwnerAsync(context, latest.OwnerGroupId, user.Id);
+            manifest.Permissions = GroupHelper.GetManifestPermissions(role);
         }
 
         return File(BinaryFrame.Write(manifest), BinaryFrame.ContentType);
@@ -908,7 +907,7 @@ public class VaultController(
 
         // Every manifest the caller can open.
         var latestManifests = await AccessibleManifests(context, accessScope)
-            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId, OwnerGroupType = x.OwnerGroup.Type })
+            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId })
             .ToListAsync();
 
         if (!latestManifests.Any(m => m.OwnerGroupId == user.PersonalGroupId))
@@ -951,7 +950,7 @@ public class VaultController(
 
         var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
         var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
-        var ownedGroupIds = await GroupHelper.GetOwnedGroupIdsAsync(context, user.Id);
+        var sharedGroupRoles = await GroupHelper.GetSharedGroupRolesAsync(context, user.Id);
 
         var manifests = latestManifests.Select(m =>
         {
@@ -966,7 +965,7 @@ public class VaultController(
                 CiphertextHash = m.ManifestCiphertextHash,
                 Revision = m.RevisionNumber,
                 BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
-                CanAdminister = m.OwnerGroupType == GroupType.Shared && ownedGroupIds.Contains(m.OwnerGroupId) && grant != null,
+                Permissions = grant != null && sharedGroupRoles.TryGetValue(m.OwnerGroupId, out var role) ? GroupHelper.GetManifestPermissions(role) : [],
                 KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
                 EncryptedVek = grant?.EncryptedVek,
                 Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,
