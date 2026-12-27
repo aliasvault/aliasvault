@@ -39,7 +39,7 @@ import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFi
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import type { FullVaultSyncResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer, InviteToSharedManifestInput, SharingOverviewOutput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { CachedManifestMetadataOutput, EmailClaimTransfer, InviteToSharedManifestInput, SharingOverviewOutput } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
 
@@ -138,6 +138,7 @@ export interface IExtensionMessageProtocol {
   SHARING_UPDATE_MANIFEST(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
   VAULT_FULL_SYNC(data: FullVaultSyncRequest): FullVaultSyncResult;
+  VAULT_GET_CACHED_MANIFEST_METADATA(): CachedManifestMetadataOutput;
   VAULT_GET_MIGRATION_STATUS(): VaultMigrationKind;
   VAULT_GET_SYNC_STATE(): VaultSyncState;
   VAULT_LOCK(): BoolResponse;

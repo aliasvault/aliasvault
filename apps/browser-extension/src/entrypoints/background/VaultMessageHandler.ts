@@ -14,7 +14,7 @@ import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultD
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
 import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { type CachedManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -565,6 +565,13 @@ export async function handleStoreEncryptedVault(request: {
   sendMessage('VAULT_STORED', { sourceId: request.sourceId }).catch(() => {});
 
   return { success: true, mutationSequence };
+}
+
+/**
+ * What this device knows about each manifest of the account, from the sync engine; works offline.
+ */
+export function handleGetCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
+  return vaultSync.getCachedManifestMetadata();
 }
 
 /**

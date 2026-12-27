@@ -11,7 +11,7 @@ import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultD
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestDetails, type SharedManifestResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type IVaultSyncEngineHost, type SharingOverviewOutput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { type CachedManifestMetadataOutput, type EmailClaimTransfer, type IVaultSyncEngineHost, type SharingOverviewOutput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { base64ToBytes } from '@aliasvault/client/utilities/Base64';
 
@@ -552,6 +552,13 @@ export const vaultStore = {
    */
   inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<InviteToSharedManifestResult> {
     return vaultSync.inviteToSharedManifestByFingerprint(groupId, manifestId, accountFingerprint, username);
+  },
+
+  /**
+   * What this device knows about each manifest of the account, from the sync engine; works offline.
+   */
+  getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
+    return vaultSync.getCachedManifestMetadata();
   },
 
   /**

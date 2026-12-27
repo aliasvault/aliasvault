@@ -21,12 +21,12 @@ import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /** The sharing operations. */
-export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'transferEmailClaim' | 'approveMobileLogin';
+export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'cachedManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
 
 /*
  * The input of each sharing operation: exactly what the engine reads for it (the Rust `...Input` types in
- * `vault_sync/sharing.rs`). `sharingOverview` takes none. A `username` is the other party's username as the app showed
- * it; the engine refuses when the server names them differently.
+ * `vault_sync/sharing.rs`). `sharingOverview` and `cachedManifestMetadata` take none. A `username` is the other
+ * party's username as the app showed it; the engine refuses when the server names them differently.
  */
 
 /** Input of `createSharedManifest`. */
@@ -69,6 +69,12 @@ export type LookupAccountFingerprintOutput = { username: string; alreadyMember: 
 
 /** Output of `sharingOverview`: the overview, and the folder name of each received invitation that carries one signed by its inviter, by invitation id. */
 export type SharingOverviewOutput = { overview: GroupOverviewResponse; invitationNames: Record<string, string> };
+
+/** What this device knows about a manifest; its permissions can include one this build does not know. */
+export type CachedManifestMetadata = { isPersonal: boolean; permissions: string[] };
+
+/** Output of `cachedManifestMetadata`: the personal and shared manifests of the account, by manifest id. */
+export type CachedManifestMetadataOutput = { manifests: Record<string, CachedManifestMetadata> };
 
 /** The operations the engine runs. */
 export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
@@ -188,7 +194,7 @@ export type VaultSyncKeyRotationResult = VaultSyncEngineResultBase & {
 /** Outcome of a sharing operation (the Rust `SharingOperationResult`): the operation's own output on success, else why it did not succeed. */
 export type VaultSyncSharingResult = VaultSyncEngineResultBase & {
   success: boolean;
-  output?: Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & SharingOverviewOutput>;
+  output?: Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & SharingOverviewOutput & CachedManifestMetadataOutput>;
   apiErrorCode?: string;
   vaultUpgradeRequired: boolean;
   error?: string;

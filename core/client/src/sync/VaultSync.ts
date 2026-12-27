@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 
@@ -263,6 +263,17 @@ export class VaultSync {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
     return { overview: result.output.overview, invitationNames: result.output.invitationNames ?? {} };
+  }
+
+  /**
+   * What this device knows about each manifest of the account, as the last pull stored it. Works offline; throws when it cannot be read.
+   */
+  public async getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
+    const result = await this.run<VaultSyncSharingResult>('cachedManifestMetadata', {}, { sharing: {} });
+    if (!result.success || !result.output?.manifests) {
+      throw new Error(result.error ?? 'The manifest metadata could not be read');
+    }
+    return { manifests: result.output.manifests };
   }
 
   /**

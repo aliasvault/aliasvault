@@ -20,7 +20,7 @@ import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, 
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleEmailTransferClaim, handleSharingAcceptInvitation, handleSharingGetOverview, handleSharingInvite, handleSharingLookupFingerprint, handleSharingRevertFolder, handleSharingShareFolder, handleSharingUpdateManifest } from '@/entrypoints/background/SharingHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
-import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
+import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetCachedManifestMetadata, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
 import { getCurrentAutofillFrameUrl } from '@/entrypoints/contentScript/AutofillFrameUrl';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -340,6 +340,7 @@ export default defineBackground({
       void handleFullVaultSync().catch(error => logFailure('Background vault sync failed', error));
       return { success: true };
     });
+    onExtensionPageMessage('VAULT_GET_CACHED_MANIFEST_METADATA', () => handleGetCachedManifestMetadata());
     onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetVaultMigrationStatus());
     onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateVaultManifest());
     onExtensionPageMessage('VAULT_LOCK', () => handleLockVault());

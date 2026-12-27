@@ -1,14 +1,14 @@
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UpdateSharedManifestInput, VaultSyncSharingInput, VaultSyncSharingOperation } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UpdateSharedManifestInput, VaultSyncSharingInput, VaultSyncSharingOperation } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** What the native sync engine answers for any sharing operation; its own output is still JSON. */
 type NativeSharingResult = Awaited<ReturnType<typeof NativeVaultManager.runSharingOperation>>;
 
 /**
  * The sharing operations of the native sync engine, which holds the keys the JS side never sees. Each takes the input
- * of its own operation and never throws (but for the overview): a failure is in the result, which `unwrapSharingResult`
+ * of its own operation and never throws (but for the two reads): a failure is in the result, which `unwrapSharingResult`
  * turns into an error.
  */
 export class SharingOperations {
@@ -84,6 +84,18 @@ export class SharingOperations {
       throw new Error(result.errorCode ?? 'The sharing overview could not be loaded');
     }
     return { overview, invitationNames: invitationNames ?? {} };
+  }
+
+  /**
+   * What this device knows about each manifest of the account, from the native sync engine; works offline.
+   */
+  public static async getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
+    const result = await SharingOperations.run('cachedManifestMetadata', {});
+    const { manifests } = SharingOperations.output(result) as Partial<CachedManifestMetadataOutput>;
+    if (!result.success || !manifests) {
+      throw new Error(result.errorCode ?? 'The manifest metadata could not be read');
+    }
+    return { manifests };
   }
 
   /**
