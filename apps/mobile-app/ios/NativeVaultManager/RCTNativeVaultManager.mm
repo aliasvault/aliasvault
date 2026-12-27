@@ -329,8 +329,8 @@
     [vaultManager migrateVaultManifest:resolve rejecter:reject];
 }
 
-- (void)runSharingOperation:(NSString *)operation paramsJson:(NSString *)paramsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager runSharingOperation:operation paramsJson:paramsJson resolver:resolve rejecter:reject];
+- (void)runEngineOperation:(NSString *)operation paramsJson:(NSString *)paramsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager runEngineOperation:operation paramsJson:paramsJson resolver:resolve rejecter:reject];
 }
 
 - (void)getVaultSyncLogs:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

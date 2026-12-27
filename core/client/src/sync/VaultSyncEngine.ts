@@ -20,12 +20,12 @@ import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
-/** The sharing operations. */
-export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'cachedManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
+/** The operations that report an output of their own. */
+export type VaultSyncOutputOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'sharingOverview' | 'cachedManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
 
 /*
- * The input of each sharing operation: exactly what the engine reads for it (the Rust `...Input` types in
- * `vault_sync/sharing.rs`). `sharingOverview` and `cachedManifestMetadata` take none. A `username` is the other
+ * The input of each of these operations: exactly what the engine reads for it (the Rust `...Input` types in
+ * `vault_sync`). `sharingOverview` and `cachedManifestMetadata` take none. A `username` is the other
  * party's username as the app showed it; the engine refuses when the server names them differently.
  */
 
@@ -50,11 +50,11 @@ export type EmailClaimTransfer = { address: string; sourceManifestId: string; ma
 /** Input of `approveMobileLogin`. */
 export type ApproveMobileLoginInput = { requestId: string; encryptedAccountKey: string; algorithm: string };
 
-/** The input of any sharing operation. */
-export type VaultSyncSharingInput = CreateSharedManifestInput | InviteToSharedManifestInput | UpdateSharedManifestInput | LookupAccountFingerprintInput | AcceptSharedManifestInvitationInput | EmailClaimTransfer | ApproveMobileLoginInput | Record<string, never>;
+/** The input of any of these operations. */
+export type VaultSyncOperationInput = CreateSharedManifestInput | InviteToSharedManifestInput | UpdateSharedManifestInput | LookupAccountFingerprintInput | AcceptSharedManifestInvitationInput | EmailClaimTransfer | ApproveMobileLoginInput | Record<string, never>;
 
 /*
- * What a sharing operation reports on success (the Rust `...Output` types in `vault_sync/sharing.rs`).
+ * What each of these operations reports on success (the Rust `...Output` types in `vault_sync`).
  * `approveMobileLogin` reports nothing.
  */
 
@@ -77,7 +77,7 @@ export type CachedManifestMetadata = { isPersonal: boolean; permissions: string[
 export type CachedManifestMetadataOutput = { manifests: Record<string, CachedManifestMetadata> };
 
 /** The operations the engine runs. */
-export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
+export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncOutputOperation | 'rotateAccountKeys';
 
 /** What a key rotation works with (the Rust `KeyRotationParams`): the password proof and the new unlock method come from the host. */
 export type VaultSyncKeyRotationParams = {
@@ -108,7 +108,7 @@ export type VaultSyncEngineRequest = {
   forcePull: boolean;
   minServerVersion: string;
   isOfflineMode: boolean;
-  sharing?: VaultSyncSharingInput;
+  input?: VaultSyncOperationInput;
   keyRotation?: VaultSyncKeyRotationParams;
 };
 
@@ -191,8 +191,8 @@ export type VaultSyncKeyRotationResult = VaultSyncEngineResultBase & {
   requiresLogout: boolean;
 };
 
-/** Outcome of a sharing operation (the Rust `SharingOperationResult`): the operation's own output on success, else why it did not succeed. */
-export type VaultSyncSharingResult = VaultSyncEngineResultBase & {
+/** Outcome of an operation with its own output (the Rust `EngineOperationResult`): the operation's own output on success, else why it did not succeed. */
+export type VaultSyncOperationResult = VaultSyncEngineResultBase & {
   success: boolean;
   output?: Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & SharingOverviewOutput & CachedManifestMetadataOutput>;
   apiErrorCode?: string;

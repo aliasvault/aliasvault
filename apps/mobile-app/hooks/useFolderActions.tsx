@@ -8,7 +8,7 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import emitter from '@/utils/EventEmitter';
-import { SharingOperations } from '@/utils/SharingOperations';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import type { SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
@@ -63,7 +63,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       });
     } else if (sharedFolder) {
       // A shared folder's name is encrypted with its key and kept on the server for every member.
-      unwrapSharingResult(await SharingOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errors.unknownErrorTryAgain'), t);
+      unwrapSharingResult(await EngineOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errors.unknownErrorTryAgain'), t);
       await syncVault();
     }
     emitter.emit('itemChanged');

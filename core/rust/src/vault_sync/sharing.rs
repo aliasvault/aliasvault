@@ -1,18 +1,17 @@
 //! The sharing operations that take vault keys or sign something: creating and updating a shared manifest, inviting to
-//! one, accepting an invitation, loading the verified sharing overview, moving an email alias to another manifest and approving a
-//! Login with Mobile request.
+//! one, accepting an invitation and loading the verified sharing overview.
 
 use std::collections::{BTreeMap, HashMap};
 
 use secrecy::{ExposeSecret, SecretString};
-use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::frame::{FrameBody, FramePart};
-use super::types::{Db, FailureFields, ManifestWrite, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256, MANIFEST_PERMISSION_ADMINISTER, MANIFEST_PERMISSION_EXPORT};
+use super::operation::{engine_operation, ManifestOutput, NoInput, Outcome, Refusal};
+use super::types::{Db, ManifestWrite, SharedManifestDto, ALGORITHM_RSA_OAEP_SHA256, MANIFEST_PERMISSION_ADMINISTER, MANIFEST_PERMISSION_EXPORT};
 use super::{db, engine, http, keys, migration, pull, push};
 use crate::crypto;
 use crate::vault_codec;
@@ -118,25 +117,6 @@ struct CertifyKeyRequest<'a> {
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
-struct EmailClaimTransferRequest<'a> {
-    address: &'a str,
-    source_manifest_id: &'a str,
-    target_manifest_id: &'a str,
-    claim_version: i64,
-    signature: &'a str,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct MobileLoginSubmitRequest<'a> {
-    request_id: &'a str,
-    encrypted_account_key: &'a str,
-    algorithm: &'a str,
-    signature: &'a str,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
 struct AcceptInvitationRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     grant_signature: Option<&'a str>,
@@ -235,18 +215,6 @@ struct GrantManifestAccessRequest<'a> {
     algorithm: &'a str,
 }
 
-/// How a sharing operation ends when it does not succeed.
-enum Refusal {
-    /// The server (or the engine, seeing the same thing first) refused with an API error code.
-    Api(String),
-    /// The vault or the account's key hierarchy has to finish upgrading first.
-    VaultUpgradeRequired,
-}
-
-/// The input of an operation that takes none.
-#[derive(Deserialize)]
-struct NoInput {}
-
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CreateSharedManifestInput {
@@ -297,37 +265,6 @@ struct AcceptSharedManifestInvitationInput {
     account_fingerprint: Option<String>,
 }
 
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct TransferEmailClaimInput {
-    address: String,
-    source_manifest_id: String,
-    #[serde(rename = "manifestId")]
-    target_manifest_id: String,
-    /// The claim version the server reported for the alias, which the transfer signs.
-    claim_version: i64,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct ApproveMobileLoginInput {
-    request_id: String,
-    /// The Account Key encrypted for the requesting client.
-    encrypted_account_key: String,
-    algorithm: String,
-}
-
-/// The output of an operation that reports nothing but success.
-#[derive(Serialize)]
-struct NoOutput {}
-
-/// The shared manifest an operation created, renamed, joined or moved an alias to.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct ManifestOutput {
-    manifest_id: String,
-}
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct InviteToSharedManifestOutput {
@@ -354,114 +291,30 @@ struct SharingOverviewOutput {
     invitation_names: BTreeMap<String, String>,
 }
 
-/// What the apps may know about a manifest; its keys are left out on purpose.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct CachedManifestMetadata {
-    is_personal: bool,
-    /// See `MANIFEST_PERMISSION_*`.
-    permissions: Vec<String>,
-}
-
-#[derive(Serialize)]
-struct CachedManifestMetadataOutput {
-    /// By manifest id.
-    manifests: BTreeMap<String, CachedManifestMetadata>,
-}
-
-/// The result of a sharing operation as the host reads it: the operation's own output on success, else why it did not succeed.
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct SharingOperationResult<T: Serialize> {
-    success: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    output: Option<T>,
-    /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
-    vault_upgrade_required: bool,
-    /// A refusal carries only `api_error_code`.
-    #[serde(flatten)]
-    failure: FailureFields,
-}
-
-/// What a sharing operation came to before its result is built.
-type Outcome<T> = SyncResult<Result<T, Refusal>>;
-
-/// Declare the entry point of a sharing operation: read its input from the request, run it and build the host's result.
-macro_rules! sharing_operation {
-    ($(#[$doc:meta])* $entry:ident, $what:literal, $run:ident) => {
-        $(#[$doc])*
-        pub(crate) async fn $entry(ctx: &mut Ctx) -> Value {
-            let outcome = match read_input(ctx) {
-                Ok(input) => $run(ctx, input).await,
-                Err(error) => Err(error),
-            };
-            finish(ctx, $what, outcome).await
-        }
-    };
-}
-
-sharing_operation!(
+engine_operation!(
     /// Create a group's shared manifest.
     create_shared_manifest_operation, "create shared manifest", create_shared_manifest
 );
-sharing_operation!(
+engine_operation!(
     /// Invite somebody to a shared manifest.
     invite_to_shared_manifest_operation, "invite to shared manifest", invite_to_shared_manifest
 );
-sharing_operation!(
+engine_operation!(
     /// Change the details of a shared manifest this account owns.
     update_shared_manifest_operation, "update shared manifest", update_shared_manifest
 );
-sharing_operation!(
+engine_operation!(
     /// Find the account behind an account fingerprint, before inviting it.
     lookup_account_fingerprint_operation, "look up account fingerprint", lookup_account_fingerprint
 );
-sharing_operation!(
+engine_operation!(
     /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
     sharing_overview_operation, "load the sharing overview", sharing_overview
 );
-sharing_operation!(
-    /// Read what this device knows about each manifest of the account, without a server call.
-    cached_manifest_metadata_operation, "read the manifest metadata", cached_manifest_metadata
-);
-sharing_operation!(
+engine_operation!(
     /// Accept an invitation to a shared manifest.
     accept_shared_manifest_invitation_operation, "accept shared manifest invitation", accept_shared_manifest_invitation
 );
-sharing_operation!(
-    /// Move an email alias to another manifest this account can open.
-    transfer_email_claim_operation, "move email alias", transfer_email_claim
-);
-sharing_operation!(
-    /// Approve a Login with Mobile request.
-    approve_mobile_login_operation, "approve mobile login", approve_mobile_login
-);
-
-/// The operation's input, read from the request's `sharing` object.
-fn read_input<T: DeserializeOwned>(ctx: &Ctx) -> SyncResult<T> {
-    let sharing = ctx.request.sharing.clone().unwrap_or_else(|| Value::Object(Default::default()));
-    serde_json::from_value(sharing).map_err(|error| SyncError::Other(format!("The input of the sharing operation is not valid: {}", error)))
-}
-
-/// Turn an operation's outcome into the result the host acts on.
-async fn finish<T: Serialize>(ctx: &Ctx, what: &str, outcome: Outcome<T>) -> Value {
-    let (output, vault_upgrade_required, failure) = match outcome {
-        Ok(Ok(output)) => (Some(output), false, FailureFields::default()),
-        Ok(Err(Refusal::Api(code))) => (None, false, refused(code)),
-        Ok(Err(Refusal::VaultUpgradeRequired)) => (None, true, FailureFields::default()),
-        Err(error) => {
-            ctx.warn(format!("[Sharing] Could not {}: {}", what, error)).await;
-            (None, false, error.api_error_code().map(refused).unwrap_or_else(|| FailureFields::from(&error)))
-        }
-    };
-    serde_json::to_value(SharingOperationResult { success: output.is_some(), output, vault_upgrade_required, failure }).unwrap_or(Value::Null)
-}
-
-/// A failure that carries only an API error code.
-fn refused(code: String) -> FailureFields {
-    FailureFields { api_error_code: Some(code), ..Default::default() }
-}
-
 /// `GET v2/groups`: the caller's groups, open invitations and own user id.
 async fn fetch_overview(ctx: &Ctx) -> SyncResult<GroupOverview> {
     let overview: GroupOverview = http::get(&ctx.host, "groups", false).await?;
@@ -794,21 +647,6 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerpri
     Ok(Ok(LookupAccountFingerprintOutput { username: account.username, already_member }))
 }
 
-/// The personal and shared manifests of the account, as the last pull stored them.
-async fn cached_manifest_metadata(ctx: &mut Ctx, _input: NoInput) -> Outcome<CachedManifestMetadataOutput> {
-    let mut manifests = BTreeMap::new();
-    if let Some(ciphertext) = state::get::<String>(&ctx.host, state::SHARED_MANIFESTS).await? {
-        // Records that do not open are an error here: an empty answer would make an export leave out folders without a word.
-        let records = keys::decrypt_shared_manifest_records(&ciphertext, &ctx.encryption_key()?)?;
-        manifests.extend(records.into_values().map(|record| (id_key(&record.manifest_id), CachedManifestMetadata { is_personal: false, permissions: record.permissions })));
-    }
-    if let Some(personal_id) = state::get::<String>(&ctx.host, state::VAULT_PERSONAL_MANIFEST_ID).await? {
-        // The server sends no permissions for the personal manifest: it cannot be shared, and its owner may always export it.
-        manifests.insert(id_key(&personal_id), CachedManifestMetadata { is_personal: true, permissions: vec![MANIFEST_PERMISSION_EXPORT.to_string()] });
-    }
-    Ok(Ok(CachedManifestMetadataOutput { manifests }))
-}
-
 /// The sharing overview as the apps show it: the server's answer with every key certification this account did not
 /// sign removed. Nothing counts as verified while the signing key is not on this device.
 async fn sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<SharingOverviewOutput> {
@@ -879,32 +717,6 @@ pub(super) fn prune_unverified_certifications(overview: &mut Value, own_user_id:
     let mut invitations = entries(&mut overview["receivedInvitations"]);
     invitations.iter_mut().for_each(|invitation| prune(invitation, "inviterUserId", "inviterUsername", "signerPublicKey", "inviterCertification"));
     overview["receivedInvitations"] = Value::Array(invitations);
-}
-
-/// Move an email alias to another manifest, signed with this account's own key so a stolen session token alone cannot redirect mail.
-async fn transfer_email_claim(ctx: &mut Ctx, input: TransferEmailClaimInput) -> Outcome<ManifestOutput> {
-    let address = Some(input.address.trim().to_lowercase()).filter(|address| !address.is_empty()).ok_or_else(|| SyncError::Other("The alias transfer names no address".to_string()))?;
-    let TransferEmailClaimInput { source_manifest_id, target_manifest_id, claim_version, .. } = input;
-    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
-
-    let message = crypto::signing::email_claim_transfer_message(&address, &source_manifest_id, &target_manifest_id, claim_version);
-    let signature = crypto::signing::sign(signing_key.expose_secret(), &message)?;
-    let request = EmailClaimTransferRequest { address: &address, source_manifest_id: &source_manifest_id, target_manifest_id: &target_manifest_id, claim_version, signature: &signature };
-    http::post_no_content(&ctx.host, "vault/email-claims/transfer", &request).await?;
-    ctx.log(format!("[Sharing] Moved an email alias from manifest {} to manifest {}.", source_manifest_id, target_manifest_id)).await;
-    Ok(Ok(ManifestOutput { manifest_id: target_manifest_id }))
-}
-
-/// Hand the Account Key, encrypted for the requesting client, to a Login with Mobile request, signed with this account's
-/// own key so a stolen session token alone cannot approve a request.
-async fn approve_mobile_login(ctx: &mut Ctx, input: ApproveMobileLoginInput) -> Outcome<NoOutput> {
-    let (request_id, encrypted_account_key, algorithm) = (input.request_id.as_str(), input.encrypted_account_key.as_str(), input.algorithm.as_str());
-    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
-
-    let signature = crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::mobile_login_approval_message(request_id, algorithm, encrypted_account_key))?;
-    http::post_no_content(&ctx.host, "auth/mobile-login/submit", &MobileLoginSubmitRequest { request_id, encrypted_account_key, algorithm, signature: &signature }).await?;
-    ctx.log("[Sharing] Approved a Login with Mobile request.").await;
-    Ok(Ok(NoOutput {}))
 }
 
 /// Accept an invitation to a shared manifest: check that the certified inviter signed it and that the key inside opens for

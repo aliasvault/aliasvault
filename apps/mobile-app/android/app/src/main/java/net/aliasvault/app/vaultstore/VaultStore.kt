@@ -490,7 +490,7 @@ class VaultStore(
      * The shared manifests this account may export, from the sync engine (no server call).
      */
     private suspend fun exportableSharedManifestIds(webApiService: net.aliasvault.app.webapi.WebApiService): List<String> {
-        val result = runSharingOperation("cachedManifestMetadata", JSONObject(), webApiService)
+        val result = runEngineOperation("cachedManifestMetadata", JSONObject(), webApiService)
         val output = checkNotNull(result.outputJson) { "The manifest metadata could not be read: ${result.errorCode}" }
         val manifests = JSONObject(output).getJSONObject("manifests")
         return manifests.keys().asSequence().filter { manifestId ->
@@ -864,14 +864,14 @@ class VaultStore(
     }
 
     /**
-     * Run a sharing operation of the sync engine (see VaultSync.runSharingOperation).
+     * Run an operation of the sync engine that reports an output of its own (see VaultSync.runEngineOperation).
      */
-    suspend fun runSharingOperation(
+    suspend fun runEngineOperation(
         operation: String,
         params: org.json.JSONObject,
         webApiService: net.aliasvault.app.webapi.WebApiService,
-    ): VaultSharingResult {
-        return sync.runSharingOperation(operation, params, webApiService)
+    ): EngineOperationResult {
+        return sync.runEngineOperation(operation, params, webApiService)
     }
 
     // endregion

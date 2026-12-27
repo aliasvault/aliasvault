@@ -30,8 +30,8 @@ class VaultSync(
         /** How often a run waiting for a sync hold checks whether it was released. */
         private const val SYNC_HOLD_POLL_MS = 100L
 
-        /** The engine operations the sharing screen may ask for. */
-        private val SHARING_OPERATIONS = setOf(
+        /** The engine operations that report an output of their own, which the app may ask for. */
+        private val OUTPUT_OPERATIONS = setOf(
             "createSharedManifest",
             "inviteToSharedManifest",
             "updateSharedManifest",
@@ -171,26 +171,26 @@ class VaultSync(
     }
 
     /**
-     * Run a sharing operation of the engine, one of SHARING_OPERATIONS.
+     * Run an operation of the engine that reports an output of its own, one of OUTPUT_OPERATIONS.
      */
-    suspend fun runSharingOperation(operation: String, params: JSONObject, webApiService: WebApiService): VaultSharingResult {
-        if (operation !in SHARING_OPERATIONS) {
-            return failedSharing(AppError.SyncEngineFailed("Unknown sharing operation $operation"))
+    suspend fun runEngineOperation(operation: String, params: JSONObject, webApiService: WebApiService): EngineOperationResult {
+        if (operation !in OUTPUT_OPERATIONS) {
+            return failedOperation(AppError.SyncEngineFailed("Unknown engine operation $operation"))
         }
         val result = try {
-            run(operation, webApiService, sharing = params)
+            run(operation, webApiService, input = params)
         } catch (e: AppError) {
-            return failedSharing(e)
+            return failedOperation(e)
         }
         if (result.optBoolean("success", false)) {
-            return VaultSharingResult(true, outputJson = result.optJSONObject("output")?.toString())
+            return EngineOperationResult(true, outputJson = result.optJSONObject("output")?.toString())
         }
         val apiErrorCode = result.optString("apiErrorCode").takeIf { it.isNotEmpty() }
         val vaultUpgradeRequired = result.optBoolean("vaultUpgradeRequired", false)
         if (apiErrorCode != null || vaultUpgradeRequired) {
-            return VaultSharingResult(false, apiErrorCode, vaultUpgradeRequired)
+            return EngineOperationResult(false, apiErrorCode, vaultUpgradeRequired)
         }
-        return failedSharing(syncError(result))
+        return failedOperation(syncError(result))
     }
 
     /**
@@ -220,11 +220,11 @@ class VaultSync(
      * Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
      */
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun run(operation: String, webApiService: WebApiService, encryptionKey: String? = null, sharing: JSONObject? = null): JSONObject {
+    private suspend fun run(operation: String, webApiService: WebApiService, encryptionKey: String? = null, input: JSONObject? = null): JSONObject {
         waitForSyncHoldRelease(operation)
         return runMutex.withLock {
             val result = try {
-                VaultSyncEngine(vaultStore, storageProvider, webApiService).run(operation, encryptionKey = encryptionKey, sharing = sharing)
+                VaultSyncEngine(vaultStore, storageProvider, webApiService).run(operation, encryptionKey = encryptionKey, input = input)
             } catch (e: Exception) {
                 throw driverError(e)
             }
@@ -279,11 +279,11 @@ class VaultSync(
     }
 
     /**
-     * A failed sharing operation return.
+     * A failed engine operation return.
      */
-    private fun failedSharing(error: AppError): VaultSharingResult {
-        Log.e(TAG, "Sharing operation failed (${error.code}): ${error.message}", error.cause)
-        return VaultSharingResult(false, errorCode = error.code)
+    private fun failedOperation(error: AppError): EngineOperationResult {
+        Log.e(TAG, "Engine operation failed (${error.code}): ${error.message}", error.cause)
+        return EngineOperationResult(false, errorCode = error.code)
     }
 
     /**

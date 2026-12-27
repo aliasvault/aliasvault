@@ -12,7 +12,7 @@ use super::push::{self, CanonicalizedSet, PushStatus, WriteKind};
 use super::session::Host;
 use super::state::{self, Ctx};
 use super::types::{FailureFields, FullSyncResult, LogLevel, ResolveVaultKeyResult, StatusCheckResult, StatusResponse, SyncOperation, SyncRequest};
-use super::{db, http, keys, migration, rotation, sharing};
+use super::{db, email_routing, http, keys, manifest_metadata, migration, mobile_login, rotation, sharing};
 use crate::vault_model::id_key;
 
 /// How many times a sync may pull, merge and push again after an outdated push before giving up.
@@ -33,11 +33,11 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::UpdateSharedManifest => Ok(sharing::update_shared_manifest_operation(&mut ctx).await),
         SyncOperation::LookupAccountFingerprint => Ok(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
         SyncOperation::SharingOverview => Ok(sharing::sharing_overview_operation(&mut ctx).await),
-        SyncOperation::CachedManifestMetadata => Ok(sharing::cached_manifest_metadata_operation(&mut ctx).await),
+        SyncOperation::CachedManifestMetadata => Ok(manifest_metadata::cached_manifest_metadata_operation(&mut ctx).await),
         SyncOperation::AcceptSharedManifestInvitation => Ok(sharing::accept_shared_manifest_invitation_operation(&mut ctx).await),
         SyncOperation::RotateAccountKeys => serde_json::to_value(rotation::rotate_account_keys_operation(&mut ctx).await),
-        SyncOperation::TransferEmailClaim => Ok(sharing::transfer_email_claim_operation(&mut ctx).await),
-        SyncOperation::ApproveMobileLogin => Ok(sharing::approve_mobile_login_operation(&mut ctx).await),
+        SyncOperation::TransferEmailClaim => Ok(email_routing::transfer_email_claim_operation(&mut ctx).await),
+        SyncOperation::ApproveMobileLogin => Ok(mobile_login::approve_mobile_login_operation(&mut ctx).await),
     };
     finish(&ctx, result.unwrap_or(Value::Null))
 }

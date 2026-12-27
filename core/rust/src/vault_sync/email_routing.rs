@@ -1,11 +1,18 @@
-//! The email routing set a push sends.
+//! Which manifest an email alias belongs to: the routing set a push sends, and moving an alias to another manifest.
 
 use std::collections::{HashMap, HashSet};
 
+use secrecy::ExposeSecret;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::db::value_string;
+use super::errors::SyncError;
+use super::operation::{engine_operation, ManifestOutput, Outcome, Refusal};
+use super::state::Ctx;
 use super::types::{ClaimedEmailAddress, EmailRoutingPush, ManifestRevision};
+use super::{http, keys};
+use crate::crypto;
 use crate::vault_codec::row::{is_deleted, rows_of, str_col, truthy};
 use crate::vault_codec::Manifest;
 use crate::vault_model::names::{DELETED_AT_COL, FIELD_KEY_COL, FIELD_VALUES_TABLE, ID_COL, ITEMS_TABLE, ITEM_ID_COL};
@@ -64,4 +71,44 @@ pub(crate) fn build_email_routing(manifests: &[Manifest], private_email_domains:
             .map(|manifest| ManifestRevision { manifest_id: manifest.manifest_id.clone(), revision: manifest_revisions.get(&manifest.manifest_id).copied().unwrap_or(0), encrypted_name: None, key_version: 0 })
             .collect(),
     }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EmailClaimTransferRequest<'a> {
+    address: &'a str,
+    source_manifest_id: &'a str,
+    target_manifest_id: &'a str,
+    claim_version: i64,
+    signature: &'a str,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TransferEmailClaimInput {
+    address: String,
+    source_manifest_id: String,
+    #[serde(rename = "manifestId")]
+    target_manifest_id: String,
+    /// The claim version the server reported for the alias, which the transfer signs.
+    claim_version: i64,
+}
+
+engine_operation!(
+    /// Move an email alias to another manifest this account can open.
+    transfer_email_claim_operation, "move email alias", transfer_email_claim
+);
+
+/// Move an email alias to another manifest, signed with this account's own key so a stolen session token alone cannot redirect mail.
+async fn transfer_email_claim(ctx: &mut Ctx, input: TransferEmailClaimInput) -> Outcome<ManifestOutput> {
+    let address = Some(input.address.trim().to_lowercase()).filter(|address| !address.is_empty()).ok_or_else(|| SyncError::Other("The alias transfer names no address".to_string()))?;
+    let TransferEmailClaimInput { source_manifest_id, target_manifest_id, claim_version, .. } = input;
+    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
+
+    let message = crypto::signing::email_claim_transfer_message(&address, &source_manifest_id, &target_manifest_id, claim_version);
+    let signature = crypto::signing::sign(signing_key.expose_secret(), &message)?;
+    let request = EmailClaimTransferRequest { address: &address, source_manifest_id: &source_manifest_id, target_manifest_id: &target_manifest_id, claim_version, signature: &signature };
+    http::post_no_content(&ctx.host, "vault/email-claims/transfer", &request).await?;
+    ctx.log(format!("[Email] Moved an email alias from manifest {} to manifest {}.", source_manifest_id, target_manifest_id)).await;
+    Ok(Ok(ManifestOutput { manifest_id: target_manifest_id }))
 }

@@ -79,8 +79,8 @@ public struct VaultMigrationResult {
     }
 }
 
-/// Result of a sharing operation of the sync engine. The JS side reads `outputJson` as the output type of the operation it ran.
-public struct VaultSharingResult {
+/// Result of a sync engine operation that reports an output of its own. The JS side reads `outputJson` as the output type of the operation it ran.
+public struct EngineOperationResult {
     public let success: Bool
     public let apiErrorCode: String?
     public let vaultUpgradeRequired: Bool

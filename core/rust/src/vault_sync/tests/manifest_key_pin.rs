@@ -90,7 +90,7 @@ impl Shared {
         self.host.requests.clear();
 
         let mut request = request_json("acceptSharedManifestInvitation", &self.host.vault_key, self.host.is_dirty, self.host.mutation_sequence);
-        request["sharing"] = json!({ "invitationId": "invitation-1", "username": INVITER });
+        request["input"] = json!({ "invitationId": "invitation-1", "username": INVITER });
         let result = self.account.run(&mut self.host, request);
         let accepted = result["success"] == true;
         assert_eq!(self.host.requests_to("groups/invitations/invitation-1/accept").len(), usize::from(accepted), "{}", result);

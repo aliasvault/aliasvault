@@ -1018,18 +1018,18 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// Run a sharing operation of the sync engine (see VaultStore.runSharingOperation). Failures resolve with the error code.
+    /// Run an operation of the sync engine that reports an output of its own (see VaultStore.runEngineOperation). Failures resolve with the error code.
     @objc
-    func runSharingOperation(_ operation: String,
-                             paramsJson: String,
-                             resolver resolve: @escaping RCTPromiseResolveBlock,
-                             rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func runEngineOperation(_ operation: String,
+                            paramsJson: String,
+                            resolver resolve: @escaping RCTPromiseResolveBlock,
+                            rejecter reject: @escaping RCTPromiseRejectBlock) {
         guard let data = paramsJson.data(using: .utf8), let params = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            reject("VAULT_SHARING_ERROR", "The sharing operation parameters are not a JSON object", nil)
+            reject("VAULT_ENGINE_OPERATION_ERROR", "The engine operation parameters are not a JSON object", nil)
             return
         }
         Task {
-            let result = await vaultStore.runSharingOperation(operation, params: params, using: webApiService)
+            let result = await vaultStore.runEngineOperation(operation, params: params, using: webApiService)
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,

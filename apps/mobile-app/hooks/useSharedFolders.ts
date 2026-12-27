@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
-import { SharingOperations } from '@/utils/SharingOperations';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -76,7 +76,7 @@ export function useSharedFolders(): SharedFolders {
       return;
     }
     try {
-      const { overview, invitationNames: names } = await SharingOperations.getSharingOverview();
+      const { overview, invitationNames: names } = await EngineOperations.getSharingOverview();
       setView(sharingView(overview));
       setInvitationNames(names);
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.

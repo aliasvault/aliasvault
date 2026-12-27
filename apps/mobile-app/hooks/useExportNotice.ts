@@ -1,7 +1,7 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { useEffect, useState } from 'react';
 
-import { SharingOperations } from '@/utils/SharingOperations';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useDb } from '@/context/DbContext';
 
@@ -18,7 +18,7 @@ export function useExportNotice(): string | null {
     }
 
     let cancelled = false;
-    SharingOperations.getExportableManifestIds().then(ids => sqliteClient.importExport.exportLeavesOutSharedFolders(ids)).then(leavesOut => {
+    EngineOperations.getExportableManifestIds().then(ids => sqliteClient.importExport.exportLeavesOutSharedFolders(ids)).then(leavesOut => {
       if (!cancelled) {
         setNotice(leavesOut ? sharingText.leftOutOfExport : null);
       }

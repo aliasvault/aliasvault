@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { SharingOperations } from '@/utils/SharingOperations';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -103,7 +103,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     setBusy(true);
     setError(null);
     try {
-      const result = await SharingOperations.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
+      const result = await EngineOperations.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }

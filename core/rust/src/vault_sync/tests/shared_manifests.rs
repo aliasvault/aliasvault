@@ -49,7 +49,7 @@ impl Account {
 
     pub fn create_shared_manifest(&self, host: &mut TestHost, name: &str) -> Value {
         let mut request = request_json("createSharedManifest", &self.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
-        request["sharing"] = json!({ "name": name });
+        request["input"] = json!({ "name": name });
         self.run(host, request)
     }
 }

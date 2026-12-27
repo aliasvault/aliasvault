@@ -29,7 +29,7 @@ extension VaultStore {
 
     /// The shared manifests this account may export, from the sync engine (no server call).
     private func exportableSharedManifestIds(using webApiService: WebApiService) async throws -> [String] {
-        let result = await runSharingOperation("cachedManifestMetadata", params: [:], using: webApiService)
+        let result = await runEngineOperation("cachedManifestMetadata", params: [:], using: webApiService)
         guard result.success, let json = result.outputJson,
               let output = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               let manifests = output["manifests"] as? [String: [String: Any]] else {

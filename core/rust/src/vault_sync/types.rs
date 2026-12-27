@@ -91,9 +91,9 @@ pub struct SyncRequest {
     pub force_pull: bool,
     #[serde(default)]
     pub min_server_version: Option<String>,
-    /// The input of a sharing operation, which the operation reads as its own input type; absent for every other operation.
+    /// The operation's own input, which it reads as its own type; absent for an operation that takes none.
     #[serde(default)]
-    pub sharing: Option<serde_json::Value>,
+    pub input: Option<serde_json::Value>,
     /// What a key rotation works with; absent for every other operation.
     #[serde(default)]
     pub key_rotation: Option<KeyRotationParams>,

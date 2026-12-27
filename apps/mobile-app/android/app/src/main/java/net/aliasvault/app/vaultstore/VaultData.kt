@@ -63,15 +63,15 @@ data class VaultMigrationResult(
 )
 
 /**
- * Result of a sharing operation of the sync engine. The JS side reads [outputJson] as the output type of the operation it ran.
+ * Result of a sync engine operation that reports an output of its own. The JS side reads [outputJson] as the output type of the operation it ran.
  *
  * @property success Whether the operation completed.
  * @property apiErrorCode The API error code the server refused with, which the sharing screen has words for.
- * @property vaultUpgradeRequired Whether the vault has to finish upgrading before it can be shared.
+ * @property vaultUpgradeRequired Whether the vault has to finish upgrading before the operation can run.
  * @property errorCode The error code, if any.
  * @property outputJson The operation's own output as JSON, on success.
  */
-data class VaultSharingResult(
+data class EngineOperationResult(
     val success: Boolean,
     val apiErrorCode: String? = null,
     val vaultUpgradeRequired: Boolean = false,

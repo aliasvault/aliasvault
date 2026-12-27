@@ -14,7 +14,7 @@ import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine
 import type { ApiErrorResponse, Mailbox, MailboxEmail } from '@aliasvault/models/webapi';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 
-import { SharingOperations } from '@/utils/SharingOperations';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -390,7 +390,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    */
   const confirmMoveHere = (transfer: EmailClaimTransfer, moveConfirm: string): void => {
     showConfirm(sharingText.aliasOwner.moveHere, moveConfirm, t('common.confirm'), async () => {
-      const result = await SharingOperations.transferEmailClaim(transfer);
+      const result = await EngineOperations.transferEmailClaim(transfer);
       if (!result.success) {
         setError(aliasOwnerErrorText(result.apiErrorCode) ?? t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
         return;

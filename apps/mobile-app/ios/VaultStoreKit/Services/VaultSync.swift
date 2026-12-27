@@ -123,26 +123,26 @@ internal final class VaultSync {
         }
     }
 
-    /// Run a sharing operation of the engine.
-    func runSharingOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> VaultSharingResult {
-        guard Self.sharingOperations.contains(operation) else {
-            return failedSharing(.syncEngineFailed(message: "Unknown sharing operation \(operation)"))
+    /// Run an operation of the engine that reports an output of its own.
+    func runEngineOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> EngineOperationResult {
+        guard Self.outputOperations.contains(operation) else {
+            return failedOperation(.syncEngineFailed(message: "Unknown engine operation \(operation)"))
         }
         let result: [String: Any]
         do {
-            result = try await run(operation, using: webApiService, sharing: params)
+            result = try await run(operation, using: webApiService, input: params)
         } catch {
-            return failedSharing(Self.driverError(error))
+            return failedOperation(Self.driverError(error))
         }
         if result["success"] as? Bool == true {
-            return VaultSharingResult(success: true, outputJson: Self.jsonString(result["output"]))
+            return EngineOperationResult(success: true, outputJson: Self.jsonString(result["output"]))
         }
         let apiErrorCode = result["apiErrorCode"] as? String
         let vaultUpgradeRequired = result["vaultUpgradeRequired"] as? Bool ?? false
         if apiErrorCode != nil || vaultUpgradeRequired {
-            return VaultSharingResult(success: false, apiErrorCode: apiErrorCode, vaultUpgradeRequired: vaultUpgradeRequired)
+            return EngineOperationResult(success: false, apiErrorCode: apiErrorCode, vaultUpgradeRequired: vaultUpgradeRequired)
         }
-        return failedSharing(Self.syncError(from: result))
+        return failedOperation(Self.syncError(from: result))
     }
 
     /// Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
@@ -154,13 +154,13 @@ internal final class VaultSync {
     }
 
     /// Run one engine operation and persist what it reported. A driver failure surfaces as the native error.
-    private func run(_ operation: String, using webApiService: WebApiService, encryptionKey: String? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    private func run(_ operation: String, using webApiService: WebApiService, encryptionKey: String? = nil, input: [String: Any]? = nil) async throws -> [String: Any] {
         await waitForSyncHoldRelease(operation)
         let run: Task<[String: Any], Error> = runLock.withLock {
             let previous = lastRun
             let run = Task { () async throws -> [String: Any] in
                 await previous?.value
-                return try await self.runNow(operation, using: webApiService, encryptionKey: encryptionKey, sharing: sharing)
+                return try await self.runNow(operation, using: webApiService, encryptionKey: encryptionKey, input: input)
             }
             lastRun = Task { _ = try? await run.value }
             return run
@@ -168,10 +168,10 @@ internal final class VaultSync {
         return try await run.value
     }
 
-    private func runNow(_ operation: String, using webApiService: WebApiService, encryptionKey: String?, sharing: [String: Any]?) async throws -> [String: Any] {
+    private func runNow(_ operation: String, using webApiService: WebApiService, encryptionKey: String?, input: [String: Any]?) async throws -> [String: Any] {
         let result: [String: Any]
         do {
-            result = try await VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService).run(operation: operation, encryptionKey: encryptionKey, sharing: sharing)
+            result = try await VaultSyncEngine(vaultStore: vaultStore, webApiService: webApiService).run(operation: operation, encryptionKey: encryptionKey, input: input)
         } catch {
             throw Self.driverError(error)
         }
@@ -229,10 +229,10 @@ internal final class VaultSync {
         return VaultMigrationResult(success: false, pushed: false, error: error.code, errorMessage: error.message)
     }
 
-    /// A failed sharing operation return.
-    private func failedSharing(_ error: AppError) -> VaultSharingResult {
-        print("[VaultSync] Sharing operation failed (\(error.code)): \(error.message)")
-        return VaultSharingResult(success: false, errorCode: error.code)
+    /// A failed engine operation return.
+    private func failedOperation(_ error: AppError) -> EngineOperationResult {
+        print("[VaultSync] Engine operation failed (\(error.code)): \(error.message)")
+        return EngineOperationResult(success: false, errorCode: error.code)
     }
 
     /// A JSON value of an engine result as text, for the JS side to parse.
@@ -260,8 +260,8 @@ internal final class VaultSync {
         return (codedErrors[code] ?? { .unknownError(message: $0) })(message)
     }
 
-    /// The engine operations the sharing screen may ask for.
-    private static let sharingOperations: Set<String> = [
+    /// The engine operations that report an output of their own, which the app may ask for.
+    private static let outputOperations: Set<String> = [
         "createSharedManifest",
         "inviteToSharedManifest",
         "updateSharedManifest",

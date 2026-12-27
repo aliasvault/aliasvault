@@ -1723,16 +1723,16 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Run a sharing operation of the sync engine (see VaultStore.runSharingOperation). Failures resolve with the error code.
-     * @param operation The operation, one of VaultSync.SHARING_OPERATIONS.
+     * Run an operation of the sync engine that reports an output of its own (see VaultStore.runEngineOperation). Failures resolve with the error code.
+     * @param operation The operation, one of VaultSync.OUTPUT_OPERATIONS.
      * @param paramsJson What the operation acts on, as a JSON object.
      * @param promise The promise to resolve with the operation result.
      */
     @ReactMethod
-    override fun runSharingOperation(operation: String, paramsJson: String, promise: Promise) {
+    override fun runEngineOperation(operation: String, paramsJson: String, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.runSharingOperation(operation, JSONObject(paramsJson), webApiService)
+                val result = vaultStore.runEngineOperation(operation, JSONObject(paramsJson), webApiService)
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("vaultUpgradeRequired", result.vaultUpgradeRequired)
@@ -1745,8 +1745,8 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Log.e(TAG, "Error running the sharing operation", e)
-                    promise.reject("VAULT_SHARING_ERROR", "Failed to run the sharing operation: ${e.message}", e)
+                    Log.e(TAG, "Error running the engine operation", e)
+                    promise.reject("VAULT_ENGINE_OPERATION_ERROR", "Failed to run the engine operation: ${e.message}", e)
                 }
             }
         }

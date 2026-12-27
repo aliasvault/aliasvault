@@ -6,8 +6,8 @@ import { router, Stack } from 'expo-router';
 import { useState, useEffect, useRef } from 'react';
 import { Platform, View, StyleSheet } from 'react-native';
 
+import { EngineOperations } from '@/utils/EngineOperations';
 import { MobileLoginScanHandoff, type PendingMobileLoginRequest } from '@/utils/MobileLoginScanHandoff';
-import { SharingOperations } from '@/utils/SharingOperations';
 import { VaultUnlockHelper } from '@/utils/VaultUnlockHelper';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -190,7 +190,7 @@ export default function MobileUnlockConfirmScreen() : React.ReactNode {
 
       // Encrypt with the public key that was verified against the QR code.
       const encryptedAccountKey = await NativeVaultManager.encryptAccountKeyForMobileLogin(request.details.clientPublicKey);
-      const result = await SharingOperations.approveMobileLogin({ requestId: scan.requestId, encryptedAccountKey, algorithm: request.details.algorithm });
+      const result = await EngineOperations.approveMobileLogin({ requestId: scan.requestId, encryptedAccountKey, algorithm: request.details.algorithm });
       if (!result.success) {
         console.error('Mobile login approval failed:', result.apiErrorCode ?? result.errorCode);
         showResult(false);

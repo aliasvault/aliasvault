@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncSharingInput, VaultSyncSharingOperation, VaultSyncSharingResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncOperationInput, VaultSyncOutputOperation, VaultSyncOperationResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 
@@ -258,7 +258,7 @@ export class VaultSync {
    * Throws when it cannot be loaded.
    */
   public async getSharingOverview(): Promise<SharingOverviewOutput> {
-    const result = await this.run<VaultSyncSharingResult>('sharingOverview', {}, { sharing: {} });
+    const result = await this.run<VaultSyncOperationResult>('sharingOverview', {}, { input: {} });
     if (!result.success || !result.output?.overview) {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
@@ -269,7 +269,7 @@ export class VaultSync {
    * What this device knows about each manifest of the account, as the last pull stored it. Works offline; throws when it cannot be read.
    */
   public async getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
-    const result = await this.run<VaultSyncSharingResult>('cachedManifestMetadata', {}, { sharing: {} });
+    const result = await this.run<VaultSyncOperationResult>('cachedManifestMetadata', {}, { input: {} });
     if (!result.success || !result.output?.manifests) {
       throw new Error(result.error ?? 'The manifest metadata could not be read');
     }
@@ -317,9 +317,9 @@ export class VaultSync {
    * @param operation - the operation
    * @param input - the operation's input
    */
-  private async runSharingOperation(operation: VaultSyncSharingOperation, input: VaultSyncSharingInput): Promise<SharingOperationResult> {
+  private async runSharingOperation(operation: VaultSyncOutputOperation, input: VaultSyncOperationInput): Promise<SharingOperationResult> {
     try {
-      const result = await this.run<VaultSyncSharingResult>(operation, {}, { sharing: input });
+      const result = await this.run<VaultSyncOperationResult>(operation, {}, { input });
       return { success: result.success, manifestId: result.output?.manifestId, username: result.output?.username, alreadyMember: result.output?.alreadyMember, apiErrorCode: result.apiErrorCode, vaultUpgradeRequired: result.vaultUpgradeRequired, ...VaultSync.syncError(result) };
     } catch (error) {
       const detail = VaultSync.driverError(error);
@@ -371,9 +371,9 @@ export class VaultSync {
    * Run one engine operation and persist what it reported.
    * @param operation - the operation
    * @param options - what the caller asks beyond what the engine decides
-   * @param overrides - what one operation sets on the request itself: the unlock key resolveVaultKey runs on, or the target of a sharing operation
+   * @param overrides - what one operation sets on the request itself: the unlock key resolveVaultKey runs on, or the input of an operation that has its own
    */
-  private run<T extends VaultSyncEngineResultBase>(operation: VaultSyncOperation, options: VaultSyncOptions = {}, overrides: Partial<Pick<VaultSyncEngineRequest, 'encryptionKey' | 'sharing' | 'keyRotation'>> = {}): Promise<T> {
+  private run<T extends VaultSyncEngineResultBase>(operation: VaultSyncOperation, options: VaultSyncOptions = {}, overrides: Partial<Pick<VaultSyncEngineRequest, 'encryptionKey' | 'input' | 'keyRotation'>> = {}): Promise<T> {
     const run = this.queue.then(async () => {
       const request = { ...await buildVaultSyncRequest(operation, options), ...overrides };
       const result = await runVaultSyncEngine<T>(this.host, request, this.webApi);

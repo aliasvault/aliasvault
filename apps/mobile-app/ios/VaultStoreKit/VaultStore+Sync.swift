@@ -57,9 +57,9 @@ extension VaultStore {
         try await sync.rebuildStaleLocalSchema(using: webApiService)
     }
 
-    /// Run a sharing operation of the sync engine (see VaultSync.runSharingOperation).
-    public func runSharingOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> VaultSharingResult {
-        return await sync.runSharingOperation(operation, params: params, using: webApiService)
+    /// Run an operation of the sync engine that reports an output of its own (see VaultSync.runEngineOperation).
+    public func runEngineOperation(_ operation: String, params: [String: Any], using webApiService: WebApiService) async -> EngineOperationResult {
+        return await sync.runEngineOperation(operation, params: params, using: webApiService)
     }
 
     /// Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
