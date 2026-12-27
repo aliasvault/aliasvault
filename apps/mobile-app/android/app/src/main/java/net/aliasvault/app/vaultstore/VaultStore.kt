@@ -470,18 +470,34 @@ class VaultStore(
     }
 
     /**
-     * The personal manifest of the open vault as the Rust core's `ExportResult` JSON (CXF document and counts).
+     * The personal manifest of the open vault and the shared manifests this account may export as the Rust core's `ExportResult` JSON
+     * (CXF document and counts).
+     * [webApiService] is only passed on to the sync engine; no request is made.
      * Other platform implementations: VaultStore+CredentialExchange.swift (iOS).
      */
-    fun exportCredentialExchange(): String {
+    suspend fun exportCredentialExchange(webApiService: net.aliasvault.app.webapi.WebApiService): String {
         val manifestId = checkNotNull(database.getPersonalManifestId()) { "The personal manifest is not known yet" }
         val username = getUsername()?.takeIf { it.isNotBlank() } ?: CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME
         val options = JSONObject()
             .put("exporterRpId", CREDENTIAL_EXCHANGE_EXPORTER_RP_ID)
             .put("exporterDisplayName", CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME)
             .put("accountUsername", username)
-            .put("manifestIds", JSONArray().put(manifestId))
+            .put("manifestIds", JSONArray(listOf(manifestId) + exportableSharedManifestIds(webApiService)))
         return database.connection().credentialExchangeExport(options.toString())
+    }
+
+    /**
+     * The shared manifests this account may export, from the sync engine (no server call).
+     */
+    private suspend fun exportableSharedManifestIds(webApiService: net.aliasvault.app.webapi.WebApiService): List<String> {
+        val result = runSharingOperation("cachedManifestMetadata", JSONObject(), webApiService)
+        val output = checkNotNull(result.outputJson) { "The manifest metadata could not be read: ${result.errorCode}" }
+        val manifests = JSONObject(output).getJSONObject("manifests")
+        return manifests.keys().asSequence().filter { manifestId ->
+            val manifest = manifests.getJSONObject(manifestId)
+            val permissions = manifest.getJSONArray("permissions")
+            !manifest.getBoolean("isPersonal") && (0 until permissions.length()).any { permissions.getString(it) == "export" }
+        }.toList()
     }
 
     /**

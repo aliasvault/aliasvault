@@ -465,7 +465,7 @@ Locking the vault removes the decrypted vault and the Account Key from memory; t
 On Android, the app is excluded from system backups (`allowBackup="false"`), so the encrypted vault and the encrypted keys are not copied to cloud backups. On iOS the Keychain items are marked as this-device-only.
 
 ## 12. Vault exports
-The recommended export format is an encrypted `.avex` file, which can be imported into AliasVault again. It contains all vault data, including attachments and logos, encrypted with AES-256-GCM under a key derived with Argon2id (256 MiB, 3 iterations, parallelism 1, random 32-byte salt) from an export password you choose. The salt and Argon2id settings are stored in the file's header, so the password alone is enough to open it again.
+The recommended export format is an encrypted `.avex` file, which can be imported into AliasVault again. It contains the personal vault and the shared folders the user owns, including attachments and logos, encrypted with AES-256-GCM under a key derived with Argon2id (256 MiB, 3 iterations, parallelism 1, random 32-byte salt) from an export password you choose. The salt and Argon2id settings are stored in the file's header, so the password alone is enough to open it again.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/12-vault-exports.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage

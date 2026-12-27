@@ -420,8 +420,9 @@ fn every_listed_manifest_is_exported_into_the_one_account_with_unique_ids() {
     with_vault(|conn| {
         seed_vault(conn);
         // A second manifest may reuse an id of the first, here the id of the "Example" login.
-        conn.execute("INSERT INTO Folders (Id, ManifestId, Name, ParentFolderId, Weight, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, 'Shared folder', NULL, 0, ?3, ?3, 0)", params![SHARED, SHARED, T0]).unwrap();
-        insert_item(conn, SHARED, LOGIN, "Shared twin", "Login", Some(SHARED));
+        conn.execute("INSERT INTO Manifests (Id, Name) VALUES (?1, 'Family')", params![SHARED]).unwrap();
+        conn.execute("INSERT INTO Folders (Id, ManifestId, Name, ParentFolderId, Weight, CreatedAt, UpdatedAt, IsDeleted) VALUES (?1, ?2, 'Bills', NULL, 0, ?3, ?3, 0)", params![FOLDER, SHARED, T0]).unwrap();
+        insert_item(conn, SHARED, LOGIN, "Shared twin", "Login", None);
         let (result, document) = export(conn, &ExportOptions { manifest_ids: vec![PERSONAL.to_string(), SHARED.to_string()], ..options(PERSONAL) });
 
         assert_eq!(document["accounts"].as_array().unwrap().len(), 1);
@@ -433,8 +434,10 @@ fn every_listed_manifest_is_exported_into_the_one_account_with_unique_ids() {
         assert_eq!(ids.len(), items.len());
         // The first listed manifest keeps the GUID; the folder of the second links its item by the new id.
         assert_eq!(base64url_decode(item(&document, "Example")["id"].as_str().unwrap()).unwrap(), crate::passkey::guid_to_bytes(LOGIN).unwrap());
-        let shared_folder = document["accounts"][0]["collections"].as_array().unwrap().iter().find(|collection| collection["title"] == "Shared folder").unwrap();
-        assert_eq!(shared_folder["items"][0]["item"], item(&document, "Shared twin")["id"]);
+        let shared_folder = document["accounts"][0]["collections"].as_array().unwrap().iter().find(|collection| collection["title"] == "Family").unwrap();
+        assert_eq!(shared_folder["subCollections"][0]["title"], "Bills", "the top-level folders of the shared manifest are inside it");
+        let linked: Vec<&Value> = shared_folder["items"].as_array().unwrap().iter().map(|link| &link["item"]).collect();
+        assert!(linked.contains(&&item(&document, "Shared twin")["id"]) && linked.contains(&&item(&document, "Shared")["id"]));
     });
 }
 

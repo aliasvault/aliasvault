@@ -588,11 +588,13 @@ public class NativeVaultManager: NSObject {
     @objc
     func credentialExchangeExportSummary(_ resolve: @escaping RCTPromiseResolveBlock,
                                          rejecter reject: @escaping RCTPromiseRejectBlock) {
-        do {
-            let result = try Self.parseExportResult(try vaultStore.exportCredentialExchange())
-            resolve(result.counts)
-        } catch {
-            Self.rejectCredentialExchange(reject, error)
+        Task {
+            do {
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange(using: webApiService))
+                await MainActor.run { resolve(result.counts) }
+            } catch {
+                await MainActor.run { Self.rejectCredentialExchange(reject, error) }
+            }
         }
     }
 
@@ -605,7 +607,7 @@ public class NativeVaultManager: NSObject {
         }
         Task {
             do {
-                let result = try Self.parseExportResult(try vaultStore.exportCredentialExchange())
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange(using: webApiService))
                 let anchor: ASPresentationAnchor = try await MainActor.run {
                     guard let window = RCTPresentedViewController()?.view.window ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else {
                         throw NSError(domain: "CredentialExchange", code: 2, userInfo: [NSLocalizedDescriptionKey: "No window to present the export from"])
