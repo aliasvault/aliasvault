@@ -37,8 +37,8 @@ class VaultSync(
             "updateSharedManifest",
             "lookupAccountFingerprint",
             "acceptSharedManifestInvitation",
-            "sharingOverview",
-            "cachedManifestMetadata",
+            "getSharingOverview",
+            "getLocalManifestMetadata",
             "transferEmailClaim",
             "approveMobileLogin",
         )
@@ -50,16 +50,16 @@ class VaultSync(
     private val runMutex = Mutex()
 
     /**
-     * Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
+     * Vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
      */
-    suspend fun syncVaultWithServer(): VaultSyncResult {
+    suspend fun syncVault(): SyncVaultResult {
         val startNanos = System.nanoTime()
         val metadata = vaultStore.metadata
         metadata.setIsSyncing(true)
         try {
             val wasDirty = metadata.getIsDirty()
             val result = try {
-                run("fullSync")
+                run("syncVault")
             } catch (e: AppError) {
                 return failedSync(e, metadata.getOfflineMode())
             }
@@ -70,12 +70,12 @@ class VaultSync(
             }
             if (wasOffline) {
                 val code = AppError.NetworkError(IllegalStateException("offline")).code
-                return VaultSyncResult(false, SyncAction.ERROR, metadata.getVaultRevisionNumber(), true, code)
+                return SyncVaultResult(false, SyncAction.ERROR, metadata.getVaultRevisionNumber(), true, code)
             }
 
             /*
              * A vault that still has to be upgraded is reported, never migrated here: the app routes it to the upgrade
-             * page, which asks first when the migration signs out every other pre-format client (see migrateVaultManifest).
+             * page, which asks first when the migration signs out every other pre-format client (see migrateManifest).
              */
             val hasNewVault = result.optBoolean("hasNewVault", false)
             val action = when {
@@ -84,7 +84,7 @@ class VaultSync(
                 wasDirty -> SyncAction.UPLOADED
                 else -> SyncAction.ALREADY_IN_SYNC
             }
-            return VaultSyncResult(
+            return SyncVaultResult(
                 success = true,
                 action = action,
                 newRevision = metadata.getVaultRevisionNumber(),
@@ -101,8 +101,8 @@ class VaultSync(
     /**
      * One status call: whether the server holds newer state than this device.
      */
-    suspend fun checkVaultVersion(): VaultVersionCheckResult {
-        val result = run("statusCheck")
+    suspend fun checkServerStatus(): CheckServerStatusResult {
+        val result = run("checkServerStatus")
         if (result.optBoolean("isOffline", false)) {
             vaultStore.metadata.setOfflineMode(true)
             throw AppError.ServerUnavailable(0)
@@ -111,7 +111,7 @@ class VaultSync(
             throw syncError(result)
         }
         vaultStore.metadata.setOfflineMode(false)
-        return VaultVersionCheckResult(result.optBoolean("hasNewerVault", false), vaultStore.getSyncState())
+        return CheckServerStatusResult(result.optBoolean("hasNewerVault", false), vaultStore.getSyncState())
     }
 
     /**
@@ -132,8 +132,8 @@ class VaultSync(
      * Classify the pending manifest migration as the engine sees it: `none`, `schemaRebuild` (runs unattended) or
      * `storageFormatUpgrade` (the app asks first). A vault still on the sqlite-blob chain classifies as `none`.
      */
-    suspend fun getVaultMigrationStatus(): String {
-        val status = run("migrationStatus")
+    suspend fun getMigrationStatus(): String {
+        val status = run("getMigrationStatus")
         return status.optString("kind").takeIf { it.isNotEmpty() } ?: "storageFormatUpgrade"
     }
 
@@ -141,7 +141,7 @@ class VaultSync(
      * Bring the local vault onto the current storage model (a schema rebuild after an app update, or the one-time
      * account-key upgrade of a legacy vault) and push it.
      */
-    suspend fun migrateVaultManifest(): VaultMigrationResult {
+    suspend fun migrateManifest(): MigrateManifestResult {
         val result = try {
             run("migrateManifest")
         } catch (e: AppError) {
@@ -152,14 +152,14 @@ class VaultSync(
         }
         val pushed = result.optBoolean("pushed", false)
         Log.i(TAG, "Manifest migration complete: pushed=$pushed")
-        return VaultMigrationResult(true, pushed)
+        return MigrateManifestResult(true, pushed)
     }
 
     /**
      * Rebuild a vault an older app version stored onto the current schema; the next sync pushes it.
      * Throws [AppError.VaultOutdated] when only the app's upgrade page can bring the vault up to date.
      */
-    suspend fun rebuildStaleLocalSchema() {
+    suspend fun rebuildLocalSchema() {
         val result = run("rebuildLocalSchema")
         if (result.optBoolean("vaultUpgradeRequired", false)) {
             throw AppError.VaultOutdated()
@@ -199,7 +199,7 @@ class VaultSync(
      * Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
      */
     suspend fun mutateVault() {
-        val result = syncVaultWithServer()
+        val result = syncVault()
         if (!result.success && !result.wasOffline) {
             throw AppError.VaultUploadFailed(result.errorMessage ?: result.error ?: "Vault sync failed")
         }
@@ -267,17 +267,17 @@ class VaultSync(
     /**
      * A failed sync return.
      */
-    private fun failedSync(error: AppError, wasOffline: Boolean): VaultSyncResult {
+    private fun failedSync(error: AppError, wasOffline: Boolean): SyncVaultResult {
         Log.e(TAG, "Sync failed (${error.code}): ${error.message}", error.cause)
-        return VaultSyncResult(false, SyncAction.ERROR, vaultStore.metadata.getVaultRevisionNumber(), wasOffline, error.code, error.message)
+        return SyncVaultResult(false, SyncAction.ERROR, vaultStore.metadata.getVaultRevisionNumber(), wasOffline, error.code, error.message)
     }
 
     /**
      * A failed migration return.
      */
-    private fun failedMigration(error: AppError): VaultMigrationResult {
+    private fun failedMigration(error: AppError): MigrateManifestResult {
         Log.e(TAG, "Manifest migration failed (${error.code}): ${error.message}", error.cause)
-        return VaultMigrationResult(false, false, error.code, error.message)
+        return MigrateManifestResult(false, false, error.code, error.message)
     }
 
     /**

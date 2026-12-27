@@ -61,7 +61,7 @@ impl Shared {
         self.host.respond_once("POST", "vault/blobs/download", json!({ "blobs": "not a list" }));
         let items = self.host.item_names();
 
-        let request = request_json("fullSync", &self.host.vault_key, self.host.is_dirty, self.host.mutation_sequence);
+        let request = request_json("syncVault", &self.host.vault_key, self.host.is_dirty, self.host.mutation_sequence);
         let result = self.account.run(&mut self.host, request);
         assert_eq!(result["success"], false, "{}", result);
         assert_eq!(self.host.item_names(), items, "the failed sync leaves the local vault as it was");
@@ -219,7 +219,7 @@ fn the_personal_manifest_never_opens_under_a_grant_or_another_id() {
         attack(&shared);
         shared.host.edit(|db| rename(db, ITEM_A, "Personal edit"));
 
-        let mut request = request_json("fullSync", &shared.host.vault_key, true, shared.host.mutation_sequence);
+        let mut request = request_json("syncVault", &shared.host.vault_key, true, shared.host.mutation_sequence);
         request["forcePull"] = json!(true);
         let result = shared.account.run(&mut shared.host, request);
         assert_eq!((&result["success"], &result["errorCode"]), (&json!(false), &json!("E-502")), "{}: {}", what, result);

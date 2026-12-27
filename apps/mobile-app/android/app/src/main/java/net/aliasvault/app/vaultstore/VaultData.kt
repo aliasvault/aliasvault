@@ -6,7 +6,7 @@ package net.aliasvault.app.vaultstore
  * @property isNewVersionAvailable Whether the server holds newer state.
  * @property syncState The current sync state of the vault.
  */
-data class VaultVersionCheckResult(
+data class CheckServerStatusResult(
     val isNewVersionAvailable: Boolean,
     val syncState: net.aliasvault.app.vaultstore.models.SyncState,
 )
@@ -25,7 +25,7 @@ enum class SyncAction(val value: String) {
 }
 
 /**
- * Result of a full vault sync.
+ * Result of a vault sync.
  *
  * @property success Whether the sync was successful.
  * @property action The action taken during sync.
@@ -36,7 +36,7 @@ enum class SyncAction(val value: String) {
  * @property sqliteBlobUpgradeRequired The local vault still has to walk the frozen sqlite-blob upgrade chain (pre-2.0.0); nothing was synced.
  * @property manifestMigrationRequired The local vault still has to run the manifest migration (stale schema or no account key hierarchy); nothing was synced.
  */
-data class VaultSyncResult(
+data class SyncVaultResult(
     val success: Boolean,
     val action: SyncAction,
     val newRevision: Int,
@@ -55,7 +55,7 @@ data class VaultSyncResult(
  * @property error The error code, if any.
  * @property errorMessage The error message, if any.
  */
-data class VaultMigrationResult(
+data class MigrateManifestResult(
     val success: Boolean,
     val pushed: Boolean,
     val error: String? = null,

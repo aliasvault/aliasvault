@@ -6,7 +6,7 @@ internal final class VaultSyncRunLog {
     private static let slowCommandMs = 50.0
     private static let keptSyncs = 5
     private static let maxEntries = 20
-    private static let auxiliaryOperations: Set<String> = ["statusCheck", "migrationStatus", "resolveVaultKey"]
+    private static let auxiliaryOperations: Set<String> = ["checkServerStatus", "getMigrationStatus", "resolveVaultKey"]
     private static let persistLock = NSLock()
 
     /// Milliseconds since `date`.

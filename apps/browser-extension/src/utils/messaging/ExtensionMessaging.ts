@@ -24,10 +24,10 @@ import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAut
 import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { CardFillPrompt, CardFillResponse } from '@/utils/types/messaging/CardFill';
 import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
-import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { IdentityFillResponse } from '@/utils/types/messaging/IdentityFill';
 import type { ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
+import type { SyncVaultRequest } from '@/utils/types/messaging/SyncVaultRequest';
 import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
 import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 
@@ -38,8 +38,8 @@ import type { FolderRef } from '@aliasvault/client/database/repositories/FolderR
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import type { FullVaultSyncResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import type { CachedManifestMetadataOutput, EmailClaimTransfer, InviteToSharedManifestInput, SharingOverviewOutput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestDetails, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
+import type { EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
 
@@ -130,19 +130,19 @@ export interface IExtensionMessageProtocol {
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
   SHARING_ACCEPT_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharedManifestResult;
-  SHARING_GET_OVERVIEW(): SharingOverviewOutput;
+  SHARING_GET_OVERVIEW(): GetSharingOverviewOutput;
   SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
   SHARING_LOOKUP_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResult;
   SHARING_REVERT_FOLDER(data: { manifestId: string; name: string }): RevertSharedFolderResult;
   SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
   SHARING_UPDATE_MANIFEST(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
-  VAULT_FULL_SYNC(data: FullVaultSyncRequest): FullVaultSyncResult;
-  VAULT_GET_CACHED_MANIFEST_METADATA(): CachedManifestMetadataOutput;
+  VAULT_SYNC(data: SyncVaultRequest): SyncVaultResult;
+  VAULT_GET_LOCAL_MANIFEST_METADATA(): GetLocalManifestMetadataOutput;
   VAULT_GET_MIGRATION_STATUS(): VaultMigrationKind;
   VAULT_GET_SYNC_STATE(): VaultSyncState;
   VAULT_LOCK(): BoolResponse;
-  VAULT_MIGRATE_MANIFEST(): VaultManifestMigrationResult;
+  VAULT_MIGRATE_MANIFEST(): MigrateManifestResult;
   VAULT_RECORD_ITEM_USAGE(data: { itemId: string; manifestId: string; action: ItemUsageAction }): { success: boolean };
   VAULT_START_SYNC(): BoolResponse;
   VAULT_STORED(data: { sourceId?: string }): void;

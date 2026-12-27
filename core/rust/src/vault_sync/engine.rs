@@ -11,7 +11,7 @@ use super::pull::{self, PulledVault};
 use super::push::{self, CanonicalizedSet, PushStatus, WriteKind};
 use super::session::Host;
 use super::state::{self, Ctx};
-use super::types::{FailureFields, FullSyncResult, LogLevel, ResolveVaultKeyResult, StatusCheckResult, StatusResponse, SyncOperation, SyncRequest};
+use super::types::{CheckServerStatusResult, FailureFields, LogLevel, ResolveVaultKeyResult, StatusResponse, SyncOperation, SyncRequest, SyncVaultResult};
 use super::{db, email_routing, http, keys, manifest_metadata, migration, mobile_login, rotation, sharing};
 use crate::vault_model::id_key;
 
@@ -22,18 +22,18 @@ const MAX_OUTDATED_RESYNCS: u32 = 3;
 pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
     let mut ctx = Ctx::new(host, request);
     let result = match ctx.request.operation {
-        SyncOperation::FullSync => serde_json::to_value(full_sync_operation(&mut ctx).await),
-        SyncOperation::MigrationStatus => serde_json::to_value(migration::migration_status(&mut ctx).await),
+        SyncOperation::SyncVault => serde_json::to_value(sync_vault_operation(&mut ctx).await),
+        SyncOperation::GetMigrationStatus => serde_json::to_value(migration::get_migration_status(&mut ctx).await),
         SyncOperation::MigrateManifest => serde_json::to_value(migration::migrate_manifest(&mut ctx).await),
         SyncOperation::RebuildLocalSchema => serde_json::to_value(migration::rebuild_local_schema_operation(&mut ctx).await),
-        SyncOperation::StatusCheck => serde_json::to_value(status_check(&mut ctx).await),
+        SyncOperation::CheckServerStatus => serde_json::to_value(check_server_status(&mut ctx).await),
         SyncOperation::ResolveVaultKey => serde_json::to_value(resolve_vault_key(&mut ctx).await),
         SyncOperation::CreateSharedManifest => Ok(sharing::create_shared_manifest_operation(&mut ctx).await),
         SyncOperation::InviteToSharedManifest => Ok(sharing::invite_to_shared_manifest_operation(&mut ctx).await),
         SyncOperation::UpdateSharedManifest => Ok(sharing::update_shared_manifest_operation(&mut ctx).await),
         SyncOperation::LookupAccountFingerprint => Ok(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
-        SyncOperation::SharingOverview => Ok(sharing::sharing_overview_operation(&mut ctx).await),
-        SyncOperation::CachedManifestMetadata => Ok(manifest_metadata::cached_manifest_metadata_operation(&mut ctx).await),
+        SyncOperation::GetSharingOverview => Ok(sharing::get_sharing_overview_operation(&mut ctx).await),
+        SyncOperation::GetLocalManifestMetadata => Ok(manifest_metadata::get_local_manifest_metadata_operation(&mut ctx).await),
         SyncOperation::AcceptSharedManifestInvitation => Ok(sharing::accept_shared_manifest_invitation_operation(&mut ctx).await),
         SyncOperation::RotateAccountKeys => serde_json::to_value(rotation::rotate_account_keys_operation(&mut ctx).await),
         SyncOperation::TransferEmailClaim => Ok(email_routing::transfer_email_claim_operation(&mut ctx).await),
@@ -53,31 +53,31 @@ fn finish(ctx: &Ctx, mut result: Value) -> Value {
 /// What one pass of the sync decided: a final outcome, or that the whole sync has to re-run.
 #[allow(clippy::large_enum_variant)]
 enum Flow {
-    Done(FullSyncResult),
+    Done(SyncVaultResult),
     /// Re-run the sync; `outdated` counts against the resync limit.
     Resync { outdated: bool },
 }
 
-fn success() -> FullSyncResult {
-    FullSyncResult { success: true, ..Default::default() }
+fn success() -> SyncVaultResult {
+    SyncVaultResult { success: true, ..Default::default() }
 }
 
 /// The outcome of a failed sync: a forced logout, or a coded error.
-pub(super) fn failure(error: &SyncError) -> FullSyncResult {
-    FullSyncResult { failure: error.into(), ..Default::default() }
+pub(super) fn failure(error: &SyncError) -> SyncVaultResult {
+    SyncVaultResult { failure: error.into(), ..Default::default() }
 }
 
 /// The outcome of a sync that fell back on the local vault because the server could not be reached.
-fn offline() -> FullSyncResult {
-    FullSyncResult { success: true, was_offline: true, is_offline_mode: true, ..Default::default() }
+fn offline() -> SyncVaultResult {
+    SyncVaultResult { success: true, was_offline: true, is_offline_mode: true, ..Default::default() }
 }
 
-fn logout(reason: LogoutReason) -> FullSyncResult {
-    FullSyncResult { failure: FailureFields::logout(reason), ..Default::default() }
+fn logout(reason: LogoutReason) -> SyncVaultResult {
+    SyncVaultResult { failure: FailureFields::logout(reason), ..Default::default() }
 }
 
 /// The outcome of an error thrown during a sync: offline mode when the server is unreachable and a local vault exists.
-async fn map_sync_failure(ctx: &mut Ctx, error: SyncError) -> FullSyncResult {
+async fn map_sync_failure(ctx: &mut Ctx, error: SyncError) -> SyncVaultResult {
     ctx.warn(format!("[Sync] Sync failed: {}", error)).await;
     if matches!(error, SyncError::Network(_)) && ctx.has_local_vault().await.is_ok_and(|has_vault| has_vault) {
         return offline();
@@ -85,8 +85,8 @@ async fn map_sync_failure(ctx: &mut Ctx, error: SyncError) -> FullSyncResult {
     failure(&error)
 }
 
-async fn full_sync_operation(ctx: &mut Ctx) -> FullSyncResult {
-    let mut result = match full_sync(ctx).await {
+async fn sync_vault_operation(ctx: &mut Ctx) -> SyncVaultResult {
+    let mut result = match sync_vault(ctx).await {
         Ok(result) => result,
         Err(error) => map_sync_failure(ctx, error).await,
     };
@@ -97,12 +97,12 @@ async fn full_sync_operation(ctx: &mut Ctx) -> FullSyncResult {
     result
 }
 
-/// Full vault sync, re-running itself when a mutation raced a store or the server refused a push as outdated.
-pub(crate) async fn full_sync(ctx: &mut Ctx) -> SyncResult<FullSyncResult> {
+/// Vault sync, re-running itself when a mutation raced a store or the server refused a push as outdated.
+pub(crate) async fn sync_vault(ctx: &mut Ctx) -> SyncResult<SyncVaultResult> {
     let mut outdated_resyncs = 0u32;
     let mut dropped_local_vault = false;
     loop {
-        let flow = match full_sync_once(ctx).await {
+        let flow = match sync_vault_once(ctx).await {
             Ok(flow) => flow,
             Err(error) => {
                 let error = ctx.diagnose_local_vault_failure(error).await;
@@ -141,7 +141,7 @@ async fn drop_local_vault_for_pull(ctx: &mut Ctx, error: &SyncError) -> SyncResu
     Ok(())
 }
 
-async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
+async fn sync_vault_once(ctx: &mut Ctx) -> SyncResult<Flow> {
     ctx.log("[Sync] Sync started").await;
     let status = match check_session(ctx).await? {
         Ok(status) => status,
@@ -175,7 +175,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
         pull_and_materialize_server_vault(ctx, server_directed_changes).await?
     } else if ctx.is_dirty && !migration::vault_predates_current_schema(ctx).await? {
         match push_local_changes(ctx, canonicalize_cache, WriteKind::Changes { buckets_only: true }).await? {
-            Some(vault_changed) => Flow::Done(FullSyncResult { success: true, has_new_vault: vault_changed || server_directed_changes, ..Default::default() }),
+            Some(vault_changed) => Flow::Done(SyncVaultResult { success: true, has_new_vault: vault_changed || server_directed_changes, ..Default::default() }),
             None => Flow::Resync { outdated: true },
         }
     } else {
@@ -196,7 +196,7 @@ async fn full_sync_once(ctx: &mut Ctx) -> SyncResult<Flow> {
 }
 
 /// The checks before the sync touches the vault; `Err` carries the outcome of a sync that stops here.
-async fn check_session(ctx: &mut Ctx) -> SyncResult<Result<StatusResponse, FullSyncResult>> {
+async fn check_session(ctx: &mut Ctx) -> SyncResult<Result<StatusResponse, SyncVaultResult>> {
     if ctx.request.username.is_empty() {
         return Ok(Err(failure(&SyncError::Other("no username in the sync request".to_string()))));
     }
@@ -320,10 +320,10 @@ pub(crate) async fn assert_salt_unchanged(ctx: &Ctx, server_salt: Option<&str>) 
 }
 
 /// Fall back to offline mode when the server cannot be reached; without a local vault that is a failure.
-async fn enter_offline_mode(ctx: &mut Ctx) -> SyncResult<FullSyncResult> {
+async fn enter_offline_mode(ctx: &mut Ctx) -> SyncResult<SyncVaultResult> {
     if !ctx.has_local_vault().await? {
         let unreachable = SyncError::Network("server unreachable and no local vault to fall back on".to_string());
-        return Ok(FullSyncResult { was_offline: true, is_offline_mode: true, ..failure(&unreachable) });
+        return Ok(SyncVaultResult { was_offline: true, is_offline_mode: true, ..failure(&unreachable) });
     }
     Ok(offline())
 }
@@ -359,11 +359,11 @@ async fn refresh_manifest_names(ctx: &mut Ctx, status: &StatusResponse, needs_pu
 }
 
 /// Outcome for a sync that stored a freshly pulled vault.
-async fn materialized_vault_result(ctx: &mut Ctx, pulled: &PulledVault) -> SyncResult<FullSyncResult> {
+async fn materialized_vault_result(ctx: &mut Ctx, pulled: &PulledVault) -> SyncResult<SyncVaultResult> {
     let migration_required = migration::vault_requires_manifest_migration(ctx).await?;
     // LEGACY: a pulled sqlite-blob vault can still be on the frozen upgrade chain.
     let legacy_chain = migration::schema_state(ctx).await? == db::SchemaState::LegacyChain;
-    Ok(FullSyncResult { success: true, has_new_vault: true, sqlite_blob_upgrade_required: legacy_chain, manifest_migration_required: migration_required, pulled_revision: Some(pulled.personal_revision), ..Default::default() })
+    Ok(SyncVaultResult { success: true, has_new_vault: true, sqlite_blob_upgrade_required: legacy_chain, manifest_migration_required: migration_required, pulled_revision: Some(pulled.personal_revision), ..Default::default() })
 }
 
 /// Store a pulled vault and commit its revisions; a store refused by a raced mutation returns a resync.
@@ -417,7 +417,7 @@ async fn pull_and_materialize_server_vault(ctx: &mut Ctx, server_directed_change
             if push_local_changes(ctx, None, WriteKind::Everything).await?.is_none() {
                 return Ok(Flow::Resync { outdated: true });
             }
-            Ok(Flow::Done(FullSyncResult { success: true, has_new_vault: server_directed_changes, ..Default::default() }))
+            Ok(Flow::Done(SyncVaultResult { success: true, has_new_vault: server_directed_changes, ..Default::default() }))
         }
         PullAndMergeOutcome::ServerOnly(pulled) => store_server_vault(ctx, &pulled).await,
         PullAndMergeOutcome::Merged { pulled, push_canonical } => {
@@ -458,26 +458,26 @@ async fn resolve_vault_key(ctx: &mut Ctx) -> ResolveVaultKeyResult {
 }
 
 /// A lightweight status check: does the server hold newer state, and does the session still stand.
-async fn status_check(ctx: &mut Ctx) -> StatusCheckResult {
-    let checked: SyncResult<StatusCheckResult> = async {
+async fn check_server_status(ctx: &mut Ctx) -> CheckServerStatusResult {
+    let checked: SyncResult<CheckServerStatusResult> = async {
         let status = http::get_status(&ctx.host).await?;
         if status.server_version == http::SERVER_UNREACHABLE_VERSION {
-            return Ok(StatusCheckResult { success: true, has_dirty_changes: ctx.is_dirty, is_offline: true, ..Default::default() });
+            return Ok(CheckServerStatusResult { success: true, has_dirty_changes: ctx.is_dirty, is_offline: true, ..Default::default() });
         }
         if let Some(reason) = version_logout_reason(ctx, &status) {
-            return Ok(StatusCheckResult { failure: FailureFields::logout(reason), server_version: Some(status.server_version), ..Default::default() });
+            return Ok(CheckServerStatusResult { failure: FailureFields::logout(reason), server_version: Some(status.server_version), ..Default::default() });
         }
         assert_salt_unchanged(ctx, status.srp_salt.as_deref()).await?;
         let has_newer_vault = server_state_needs_pull(ctx, &status).await?;
         let manifest_invitations_revision = status.invitations_revision();
-        Ok(StatusCheckResult { success: true, has_newer_vault, has_dirty_changes: ctx.is_dirty, server_version: Some(status.server_version), capabilities: status.capabilities, email_domains: status.email_domains, manifest_invitations_revision, ..Default::default() })
+        Ok(CheckServerStatusResult { success: true, has_newer_vault, has_dirty_changes: ctx.is_dirty, server_version: Some(status.server_version), capabilities: status.capabilities, email_domains: status.email_domains, manifest_invitations_revision, ..Default::default() })
     }
     .await;
     match checked {
         Ok(result) => result,
         Err(error) => {
             let outcome = map_sync_failure(ctx, error).await;
-            StatusCheckResult { success: outcome.success, has_dirty_changes: ctx.is_dirty, is_offline: outcome.was_offline, failure: outcome.failure, ..Default::default() }
+            CheckServerStatusResult { success: outcome.success, has_dirty_changes: ctx.is_dirty, is_offline: outcome.was_offline, failure: outcome.failure, ..Default::default() }
         }
     }
 }

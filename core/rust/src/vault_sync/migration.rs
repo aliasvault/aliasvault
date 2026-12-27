@@ -9,7 +9,7 @@ use super::db::{self, SchemaState};
 use super::errors::{Failure, SyncError, SyncResult};
 use super::push::{self, PushStatus, WriteKind};
 use super::state::{self, Ctx};
-use super::types::{FullSyncResult, MigrateManifestResult, MigrationKind, MigrationStatusResult, RebuildLocalSchemaResult};
+use super::types::{GetMigrationStatusResult, MigrateManifestResult, MigrationKind, RebuildLocalSchemaResult, SyncVaultResult};
 use super::{http, keys, legacy, pull};
 
 /// Where the local vault's schema stands against the current one.
@@ -29,12 +29,12 @@ pub(crate) async fn vault_requires_manifest_migration(ctx: &mut Ctx) -> SyncResu
 }
 
 /// The sync outcome for a vault that still has a migration pending, `None` when it has none.
-pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option<FullSyncResult>> {
-    let checked: SyncResult<Option<FullSyncResult>> = async {
+pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option<SyncVaultResult>> {
+    let checked: SyncResult<Option<SyncVaultResult>> = async {
         Ok(match schema_state(ctx).await? {
-            SchemaState::LegacyChain => Some(FullSyncResult { success: true, sqlite_blob_upgrade_required: true, ..Default::default() }),
-            SchemaState::Stale => Some(FullSyncResult { success: true, manifest_migration_required: true, ..Default::default() }),
-            SchemaState::Current if !keys::has_cached_key_chain(&ctx.host).await? => Some(FullSyncResult { success: true, manifest_migration_required: true, ..Default::default() }),
+            SchemaState::LegacyChain => Some(SyncVaultResult { success: true, sqlite_blob_upgrade_required: true, ..Default::default() }),
+            SchemaState::Stale => Some(SyncVaultResult { success: true, manifest_migration_required: true, ..Default::default() }),
+            SchemaState::Current if !keys::has_cached_key_chain(&ctx.host).await? => Some(SyncVaultResult { success: true, manifest_migration_required: true, ..Default::default() }),
             SchemaState::Current => None,
         })
     }
@@ -52,7 +52,7 @@ pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option
 }
 
 /// Classify the pending migration so the upgrade gate knows whether it may run on its own.
-pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
+pub(crate) async fn get_migration_status(ctx: &mut Ctx) -> GetMigrationStatusResult {
     let classified: SyncResult<MigrationKind> = async {
         if schema_state(ctx).await? == SchemaState::LegacyChain {
             return Ok(MigrationKind::None);
@@ -72,7 +72,7 @@ pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
             MigrationKind::StorageFormatUpgrade
         }
     };
-    MigrationStatusResult { kind }
+    GetMigrationStatusResult { kind }
 }
 
 /// Bring the local vault onto the current storage model and push it: a schema rebuild, or the one-time account upgrade

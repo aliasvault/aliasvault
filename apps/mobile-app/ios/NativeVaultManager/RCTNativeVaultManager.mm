@@ -313,20 +313,20 @@
 
 // MARK: - Vault Sync
 
-- (void)checkSyncStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager checkSyncStatus:resolve rejecter:reject];
+- (void)checkServerStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager checkServerStatus:resolve rejecter:reject];
 }
 
-- (void)syncVaultWithServer:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager syncVaultWithServer:resolve rejecter:reject];
+- (void)syncVault:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager syncVault:resolve rejecter:reject];
 }
 
-- (void)getVaultMigrationStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager getVaultMigrationStatus:resolve rejecter:reject];
+- (void)getMigrationStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getMigrationStatus:resolve rejecter:reject];
 }
 
-- (void)migrateVaultManifest:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager migrateVaultManifest:resolve rejecter:reject];
+- (void)migrateManifest:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager migrateManifest:resolve rejecter:reject];
 }
 
 - (void)runEngineOperation:(NSString *)operation paramsJson:(NSString *)paramsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

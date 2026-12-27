@@ -261,7 +261,7 @@ class PasskeyFormFragment : Fragment() {
             // Best-effort sync: try immediately so the passkey is persisted to the local vault,
             // but do not block the passkey creation flow itself if server is not available.
             val syncResult = withTimeoutOrNull(BEST_EFFORT_SYNC_TIMEOUT_MS) {
-                vaultStore.syncVaultWithServer()
+                vaultStore.syncVault()
             }
             // Only surface a fast, definitive failure (e.g. session expired or password changed).
             // A timeout (null) or an offline result is treated as best-effort: continue locally.
@@ -469,7 +469,7 @@ class PasskeyFormFragment : Fragment() {
             // Best-effort sync: try immediately so the passkey is persisted to the local vault,
             // but do not block the passkey creation flow itself if server is not available.
             val syncResult = withTimeoutOrNull(BEST_EFFORT_SYNC_TIMEOUT_MS) {
-                vaultStore.syncVaultWithServer()
+                vaultStore.syncVault()
             }
             // Only surface a fast, definitive failure (e.g. session expired or password changed).
             // A timeout (null) or an offline result is treated as best-effort: continue locally.
@@ -679,7 +679,7 @@ class PasskeyFormFragment : Fragment() {
             // finish within the timeout we proceed offline (the passkey is stored locally and the
             // vault stays dirty, so it syncs on the next opportunity).
             val syncResult = withTimeoutOrNull(BEST_EFFORT_SYNC_TIMEOUT_MS) {
-                vaultStore.syncVaultWithServer()
+                vaultStore.syncVault()
             }
             // Only surface a fast, definitive failure (e.g. session expired or password changed).
             // A timeout (null) or an offline result is treated as best-effort: continue locally.

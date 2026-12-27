@@ -95,14 +95,14 @@ const Sync: React.FC = () => {
       }
 
       if (await vaultStore.requiresManifestMigration()) {
-        const kind = await vaultStore.getVaultMigrationStatus();
+        const kind = await vaultStore.getMigrationStatus();
         if (kind === VaultMigrationKind.StorageFormatUpgrade) {
           setUpgradeKind('storage-format');
           setStatus('pending-migrations');
           return;
         }
         // A local schema rebuild is invisible to the user and runs unattended.
-        const result = await vaultStore.migrateVaultManifest();
+        const result = await vaultStore.migrateManifest();
         if (!result.success) {
           setErrorDetails(syncErrorReport(result, t) ?? null);
           setStatus('decryption-failed');
@@ -158,7 +158,7 @@ const Sync: React.FC = () => {
       }
 
       if (!authStatus.hasStoredVault) {
-        const result = await vaultStore.fullVaultSync({ forcePull: true, reportErrorToPopup: false });
+        const result = await vaultStore.syncVault({ forcePull: true, reportErrorToPopup: false });
         if (result.requiresLogout || result.logoutReason) {
           await auth.logout({ errorMessage: syncErrorMessage(result, t) });
           navigate('/user/login', { replace: true });
@@ -202,7 +202,7 @@ const Sync: React.FC = () => {
           }
         });
       } else {
-        const result = await vaultStore.migrateVaultManifest();
+        const result = await vaultStore.migrateManifest();
         if (!result.success) {
           throw new Error(syncErrorMessage(result, t) ?? t('upgrade.upgradeFailedError'));
         }

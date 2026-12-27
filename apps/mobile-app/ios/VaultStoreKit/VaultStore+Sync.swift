@@ -4,9 +4,9 @@ import VaultUtils
 
 /// The sync operations of the store, forwarded to VaultSync (the wrapper around the Rust sync engine).
 extension VaultStore {
-    /// Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
-    public func syncVaultWithServer() async -> VaultSyncResult {
-        return await sync.syncVaultWithServer()
+    /// Vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
+    public func syncVault() async -> SyncVaultResult {
+        return await sync.syncVault()
     }
 
     /// How long a sync hold stays valid without being released, so a crashed holder is forgotten.
@@ -33,8 +33,8 @@ extension VaultStore {
     }
 
     /// One status call: whether the server holds newer state than this device.
-    public func checkVaultVersion() async throws -> VaultVersionCheckResult {
-        return try await sync.checkVaultVersion()
+    public func checkServerStatus() async throws -> CheckServerStatusResult {
+        return try await sync.checkServerStatus()
     }
 
     /// Resolve and store the vault key right after login from the password-derived key (see VaultSync.resolveVaultKey).
@@ -42,19 +42,19 @@ extension VaultStore {
         try await sync.resolveVaultKey(derivedKeyBase64: derivedKeyBase64)
     }
 
-    /// Classify the pending manifest migration (see VaultSync.getVaultMigrationStatus).
-    public func getVaultMigrationStatus() async throws -> String {
-        return try await sync.getVaultMigrationStatus()
+    /// Classify the pending manifest migration (see VaultSync.getMigrationStatus).
+    public func getMigrationStatus() async throws -> String {
+        return try await sync.getMigrationStatus()
     }
 
-    /// Run the pending manifest migration and push it (see VaultSync.migrateVaultManifest).
-    public func migrateVaultManifest() async -> VaultMigrationResult {
-        return await sync.migrateVaultManifest()
+    /// Run the pending manifest migration and push it (see VaultSync.migrateManifest).
+    public func migrateManifest() async -> MigrateManifestResult {
+        return await sync.migrateManifest()
     }
 
-    /// Rebuild a stale local schema without the server (see VaultSync.rebuildStaleLocalSchema).
-    public func rebuildStaleLocalSchema() async throws {
-        try await sync.rebuildStaleLocalSchema()
+    /// Rebuild a stale local schema without the server (see VaultSync.rebuildLocalSchema).
+    public func rebuildLocalSchema() async throws {
+        try await sync.rebuildLocalSchema()
     }
 
     /// Run an operation of the sync engine that reports an output of its own (see VaultSync.runEngineOperation).

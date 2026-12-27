@@ -430,7 +430,7 @@ extension CredentialProviderViewController: PasskeyProviderDelegate {
                 viewModel.setLoading(true, message: NSLocalizedString("vault_syncing", comment: "Checking connection..."))
 
                 let syncResult = await self.withBestEffortTimeout(seconds: Self.bestEffortSyncTimeoutSeconds) {
-                    await vaultStore.syncVaultWithServer()
+                    await vaultStore.syncVault()
                 }
 
                 // Only surface an error for a fast, definitive failure (e.g. session expired or

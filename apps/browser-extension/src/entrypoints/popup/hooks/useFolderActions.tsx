@@ -57,7 +57,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
    * Sync, then reopen the stored vault so the folders show what changed on the server.
    */
   const syncAndReload = async (): Promise<void> => {
-    await sendMessage('VAULT_FULL_SYNC', {});
+    await sendMessage('VAULT_SYNC', {});
     await dbContext.loadStoredDatabase();
   };
 

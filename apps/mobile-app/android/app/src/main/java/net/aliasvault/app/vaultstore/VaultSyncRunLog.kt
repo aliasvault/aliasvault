@@ -17,7 +17,7 @@ class VaultSyncRunLog(private val operation: String) {
         private const val SLOW_COMMAND_MS = 50L
         private const val KEPT_SYNCS = 5
         private const val MAX_ENTRIES = 20
-        private val AUXILIARY_OPERATIONS = setOf("statusCheck", "migrationStatus", "resolveVaultKey")
+        private val AUXILIARY_OPERATIONS = setOf("checkServerStatus", "getMigrationStatus", "resolveVaultKey")
         private const val NANOS_PER_MS = 1_000_000L
         private const val BYTES_PER_KB = 1024.0
         private val persistLock = Any()

@@ -36,7 +36,7 @@ enum ExportType {
 /**
  * The manifests this account may export.
  */
-const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await vaultStore.getCachedManifestMetadata(), 'export');
+const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await vaultStore.getLocalManifestMetadata(), 'export');
 
 /**
  * The import/export settings page.

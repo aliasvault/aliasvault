@@ -16,8 +16,8 @@ internal final class VaultSync {
         self.vaultStore = vaultStore
     }
 
-    /// Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide. Never throws.
-    func syncVaultWithServer() async -> VaultSyncResult {
+    /// Vault sync: status check, then pull (and merge) or push as the server and local revisions decide. Never throws.
+    func syncVault() async -> SyncVaultResult {
         let startedAt = Date()
         vaultStore.setIsSyncing(true)
         defer {
@@ -28,7 +28,7 @@ internal final class VaultSync {
         let wasDirty = vaultStore.getIsDirty()
         let result: [String: Any]
         do {
-            result = try await run("fullSync")
+            result = try await run("syncVault")
         } catch {
             return failedSync(Self.driverError(error), wasOffline: vaultStore.getOfflineMode())
         }
@@ -39,16 +39,16 @@ internal final class VaultSync {
         }
         if wasOffline {
             let offlineCode = AppError.networkError(underlyingError: NSError(domain: "VaultSync", code: 0)).code
-            return VaultSyncResult(success: false, action: .error, newRevision: vaultStore.getCurrentVaultRevisionNumber(), wasOffline: true, error: offlineCode)
+            return SyncVaultResult(success: false, action: .error, newRevision: vaultStore.getCurrentVaultRevisionNumber(), wasOffline: true, error: offlineCode)
         }
 
         /*
          * A vault that still has to be upgraded is reported, never migrated here: the app routes it to the upgrade
-         * page, which asks first when the migration signs out every other pre-format client (see migrateVaultManifest).
+         * page, which asks first when the migration signs out every other pre-format client (see migrateManifest).
          */
         let hasNewVault = result["hasNewVault"] as? Bool ?? false
         let action: SyncAction = hasNewVault ? (wasDirty ? .merged : .downloaded) : (wasDirty ? .uploaded : .alreadyInSync)
-        return VaultSyncResult(
+        return SyncVaultResult(
             success: true,
             action: action,
             newRevision: vaultStore.getCurrentVaultRevisionNumber(),
@@ -59,8 +59,8 @@ internal final class VaultSync {
     }
 
     /// One status call: whether the server holds newer state than this device.
-    func checkVaultVersion() async throws -> VaultVersionCheckResult {
-        let result = try await run("statusCheck")
+    func checkServerStatus() async throws -> CheckServerStatusResult {
+        let result = try await run("checkServerStatus")
         if result["isOffline"] as? Bool == true {
             vaultStore.setOfflineMode(true)
             throw AppError.serverUnavailable(statusCode: 0)
@@ -69,7 +69,7 @@ internal final class VaultSync {
             throw Self.syncError(from: result)
         }
         vaultStore.setOfflineMode(false)
-        return VaultVersionCheckResult(isNewVersionAvailable: result["hasNewerVault"] as? Bool ?? false, syncState: vaultStore.getSyncState())
+        return CheckServerStatusResult(isNewVersionAvailable: result["hasNewerVault"] as? Bool ?? false, syncState: vaultStore.getSyncState())
     }
 
     /// Resolve the vault key right after login: the account's key chain is opened with the unlock key (the password's
@@ -86,15 +86,15 @@ internal final class VaultSync {
 
     /// Classify the pending manifest migration as the engine sees it: `none`, `schemaRebuild` (runs unattended) or
     /// `storageFormatUpgrade` (the app asks first). A vault still on the sqlite-blob chain classifies as `none`.
-    func getVaultMigrationStatus() async throws -> String {
-        let status = try await run("migrationStatus")
+    func getMigrationStatus() async throws -> String {
+        let status = try await run("getMigrationStatus")
         return status["kind"] as? String ?? "storageFormatUpgrade"
     }
 
     /// Bring the local vault onto the current storage model (a schema rebuild after an app update, or the one-time
     /// account-key upgrade of a legacy vault) and push it. Driven by the app's upgrade page only: a sync never runs
     /// it on its own, because the storage format move signs out every other client that predates the format. Never throws.
-    func migrateVaultManifest() async -> VaultMigrationResult {
+    func migrateManifest() async -> MigrateManifestResult {
         let result: [String: Any]
         do {
             result = try await run("migrateManifest")
@@ -106,12 +106,12 @@ internal final class VaultSync {
         }
         let pushed = result["pushed"] as? Bool ?? false
         print("[VaultSync] Manifest migration complete: pushed=\(pushed)")
-        return VaultMigrationResult(success: true, pushed: pushed)
+        return MigrateManifestResult(success: true, pushed: pushed)
     }
 
     /// Rebuild a vault an older app version stored onto the current schema locally. 
     /// Throws `vaultOutdated` when only the app's upgrade page can bring the vault up to date.
-    func rebuildStaleLocalSchema() async throws {
+    func rebuildLocalSchema() async throws {
         let result = try await run("rebuildLocalSchema")
         if result["vaultUpgradeRequired"] as? Bool == true {
             throw AppError.vaultOutdated
@@ -148,7 +148,7 @@ internal final class VaultSync {
 
     /// Push the pending local changes (after a native mutation such as an autofill link or a passkey creation).
     func mutateVault() async throws {
-        let result = await syncVaultWithServer()
+        let result = await syncVault()
         if !result.success && !result.wasOffline {
             throw AppError.vaultUploadFailed(message: result.errorMessage ?? result.error ?? "Vault sync failed")
         }
@@ -219,15 +219,15 @@ internal final class VaultSync {
     }
 
     /// A failed sync return.
-    private func failedSync(_ error: AppError, wasOffline: Bool) -> VaultSyncResult {
+    private func failedSync(_ error: AppError, wasOffline: Bool) -> SyncVaultResult {
         print("[VaultSync] Sync failed (\(error.code)): \(error.message)")
-        return VaultSyncResult(success: false, action: .error, newRevision: vaultStore.getCurrentVaultRevisionNumber(), wasOffline: wasOffline, error: error.code, errorMessage: error.message)
+        return SyncVaultResult(success: false, action: .error, newRevision: vaultStore.getCurrentVaultRevisionNumber(), wasOffline: wasOffline, error: error.code, errorMessage: error.message)
     }
 
     /// A failed migration return.
-    private func failedMigration(_ error: AppError) -> VaultMigrationResult {
+    private func failedMigration(_ error: AppError) -> MigrateManifestResult {
         print("[VaultSync] Manifest migration failed (\(error.code)): \(error.message)")
-        return VaultMigrationResult(success: false, pushed: false, error: error.code, errorMessage: error.message)
+        return MigrateManifestResult(success: false, pushed: false, error: error.code, errorMessage: error.message)
     }
 
     /// A failed engine operation return.
@@ -268,8 +268,8 @@ internal final class VaultSync {
         "updateSharedManifest",
         "lookupAccountFingerprint",
         "acceptSharedManifestInvitation",
-        "sharingOverview",
-        "cachedManifestMetadata",
+        "getSharingOverview",
+        "getLocalManifestMetadata",
         "transferEmailClaim",
         "approveMobileLogin"
     ]

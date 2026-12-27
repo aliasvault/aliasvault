@@ -158,31 +158,31 @@ impl TestHost {
         self.is_dirty = true;
     }
 
-    /// A full sync with the dirty state this host is in, under its own vault key.
+    /// A vault sync with the dirty state this host is in, under its own vault key.
     pub fn sync(&mut self) -> Value {
         let key = self.vault_key.clone();
         self.sync_as(&key)
     }
 
-    /// A full sync under another session key than the vault is stored with.
+    /// A vault sync under another session key than the vault is stored with.
     pub fn sync_as(&mut self, key: &str) -> Value {
         let scopes: Vec<&str> = if self.is_dirty { vec!["Main"] } else { vec![] };
         self.sync_scoped_as(key, &scopes)
     }
 
-    /// A full sync that names the dirty scopes the app recorded.
+    /// A vault sync that names the dirty scopes the app recorded.
     pub fn sync_scoped(&mut self, scopes: &[&str]) -> Value {
         let key = self.vault_key.clone();
         self.sync_scoped_as(&key, scopes)
     }
 
     fn sync_scoped_as(&mut self, key: &str, scopes: &[&str]) -> Value {
-        let mut request = request_json("fullSync", key, self.is_dirty, self.mutation_sequence);
+        let mut request = request_json("syncVault", key, self.is_dirty, self.mutation_sequence);
         request["dirtyScopes"] = json!(scopes);
         self.drive(&SyncSession::new(&request.to_string()).unwrap())
     }
 
-    /// Any other operation (`migrationStatus`, `migrateManifest`, `statusCheck`, `resolveVaultKey`) under the vault key.
+    /// Any other operation (`getMigrationStatus`, `migrateManifest`, `checkServerStatus`, `resolveVaultKey`) under the vault key.
     pub fn run(&mut self, operation: &str) -> Value {
         let key = self.vault_key.clone();
         self.run_as(operation, &key)

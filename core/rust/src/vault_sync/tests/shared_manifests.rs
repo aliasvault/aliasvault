@@ -41,7 +41,7 @@ impl Account {
     }
 
     pub fn sync(&self, host: &mut TestHost, scopes: &[&str]) {
-        let mut request = request_json("fullSync", &self.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
+        let mut request = request_json("syncVault", &self.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
         request["dirtyScopes"] = json!(scopes);
         let result = self.run(host, request);
         assert_eq!(result["success"], true, "{}", result);
@@ -98,7 +98,7 @@ fn manifest_metadata_is_read_from_the_last_pull_without_the_server() {
     let mut creator = account.device(&server);
     let read_metadata = |host: &mut TestHost| {
         host.requests.clear();
-        let result = account.run(host, request_json("cachedManifestMetadata", &account.keys.vault_encryption_key, false, 0));
+        let result = account.run(host, request_json("getLocalManifestMetadata", &account.keys.vault_encryption_key, false, 0));
         assert!(host.request_log().is_empty(), "nothing is asked from the server");
         result
     };

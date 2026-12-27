@@ -11,20 +11,20 @@ use super::errors::{ErrorCode, Failure, LogoutReason, SyncError};
 use super::frame::{FrameBody, FramePart};
 use crate::sqlite_host::SqlStatement;
 
-/// The operation a session runs. Any of them may use the network, unless its name says it is local or cached. TODO: standardize naming prefixes for all methods to make this more readable.
+/// The operation a session runs, named as a verb and what it acts on. One with `Local` after the verb never uses the network, any other may.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SyncOperation {
     /// Pull (and merge) or push, as the revisions decide.
-    FullSync,
+    SyncVault,
     /// Classify the pending local migration.
-    MigrationStatus,
+    GetMigrationStatus,
     /// Run the local storage-model migration and push it.
     MigrateManifest,
     /// Rebuild a stale local schema onto the current one locally (no sync to server).
     RebuildLocalSchema,
     /// Run a status check.
-    StatusCheck,
+    CheckServerStatus,
     /// Open the account's key chain with the password-derived key right after login.
     ResolveVaultKey,
     /// Create a shared manifest, with a group of its own that this account owns.
@@ -38,9 +38,9 @@ pub enum SyncOperation {
     /// Accept an invitation to a shared manifest, signing the grant with this account's own key.
     AcceptSharedManifestInvitation,
     /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
-    SharingOverview,
+    GetSharingOverview,
     /// Read what this device knows about each manifest of the account, as the last pull stored it.
-    CachedManifestMetadata,
+    GetLocalManifestMetadata,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
     /// Move an email alias to another manifest, signed with this account's own key.
@@ -136,10 +136,10 @@ impl From<&SyncError> for FailureFields {
  * to every result when the run is over.
  */
 
-/// Outcome of a full sync.
+/// Outcome of a vault sync.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct FullSyncResult {
+pub struct SyncVaultResult {
     pub success: bool,
     pub has_new_vault: bool,
     pub was_offline: bool,
@@ -180,7 +180,7 @@ pub enum MigrationKind {
 /// Outcome of the migration classification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MigrationStatusResult {
+pub struct GetMigrationStatusResult {
     pub kind: MigrationKind,
 }
 
@@ -253,7 +253,7 @@ pub struct KeyRotationResult {
 /// Outcome of the lightweight status check.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct StatusCheckResult {
+pub struct CheckServerStatusResult {
     pub success: bool,
     pub has_newer_vault: bool,
     pub has_dirty_changes: bool,

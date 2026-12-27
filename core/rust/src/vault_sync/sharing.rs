@@ -284,7 +284,7 @@ struct LookupAccountFingerprintOutput {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct SharingOverviewOutput {
+struct GetSharingOverviewOutput {
     /// `GET v2/groups` with only the key certifications this account signed.
     overview: Value,
     /// The folder name of each received invitation that carries one signed by its inviter, by invitation id.
@@ -309,7 +309,7 @@ engine_operation!(
 );
 engine_operation!(
     /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
-    sharing_overview_operation, "load the sharing overview", sharing_overview
+    get_sharing_overview_operation, "load the sharing overview", get_sharing_overview
 );
 engine_operation!(
     /// Accept an invitation to a shared manifest.
@@ -602,7 +602,7 @@ async fn invite_to_shared_manifest(ctx: &mut Ctx, input: InviteToSharedManifestI
     if record.is_none() {
         ctx.warn(format!("[Sharing] No key record stored for shared manifest {}; pulling to re-record it before inviting.", manifest.manifest_id)).await;
         ctx.request.force_pull = true;
-        engine::full_sync(ctx).await?;
+        engine::sync_vault(ctx).await?;
         record = held_record(ctx, &manifest.manifest_id).await?;
     }
     let record = record.ok_or_else(|| SyncError::Other("This account holds no key for the shared manifest".to_string()))?;
@@ -649,7 +649,7 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerpri
 
 /// The sharing overview as the apps show it: the server's answer with every key certification this account did not
 /// sign removed. Nothing counts as verified while the signing key is not on this device.
-async fn sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<SharingOverviewOutput> {
+async fn get_sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<GetSharingOverviewOutput> {
     let mut overview: Value = http::get(&ctx.host, "groups", false).await?;
     let own_user_id = overview["userId"].as_str().unwrap_or_default().to_string();
     let signing_public_key = match keys::signing_private_key(ctx).await? {
@@ -663,7 +663,7 @@ async fn sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<SharingOver
         (Some(public_key), Some(private_key)) => open_invitation_names(&overview, &public_key, private_key.expose_secret()),
         _ => BTreeMap::new(),
     };
-    Ok(Ok(SharingOverviewOutput { overview, invitation_names }))
+    Ok(Ok(GetSharingOverviewOutput { overview, invitation_names }))
 }
 
 /// The folder names of the received invitations in a served sharing overview, by invitation id. A name is left out

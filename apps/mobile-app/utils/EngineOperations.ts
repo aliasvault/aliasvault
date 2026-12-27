@@ -3,7 +3,7 @@ import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPe
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UpdateSharedManifestInput, VaultSyncOperationInput, VaultSyncOutputOperation } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UpdateSharedManifestInput, VaultSyncOperationInput, VaultSyncOutputOperation } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** What the native sync engine answers for any operation. */
 type NativeOperationResult = Awaited<ReturnType<typeof NativeVaultManager.runEngineOperation>>;
@@ -69,9 +69,9 @@ export class EngineOperations {
   /**
    * The sharing overview from the native sync engine, with the folder names of the received invitations.
    */
-  public static async getSharingOverview(): Promise<SharingOverviewOutput> {
-    const result = await EngineOperations.run('sharingOverview', {});
-    const { overview, invitationNames } = EngineOperations.output(result) as Partial<SharingOverviewOutput>;
+  public static async getSharingOverview(): Promise<GetSharingOverviewOutput> {
+    const result = await EngineOperations.run('getSharingOverview', {});
+    const { overview, invitationNames } = EngineOperations.output(result) as Partial<GetSharingOverviewOutput>;
     if (!result.success || !overview) {
       throw new Error(result.errorCode ?? 'The sharing overview could not be loaded');
     }
@@ -89,9 +89,9 @@ export class EngineOperations {
   /**
    * What this device knows about each manifest of the account, from the native sync engine; works offline.
    */
-  public static async getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
-    const result = await EngineOperations.run('cachedManifestMetadata', {});
-    const { manifests } = EngineOperations.output(result) as Partial<CachedManifestMetadataOutput>;
+  public static async getLocalManifestMetadata(): Promise<GetLocalManifestMetadataOutput> {
+    const result = await EngineOperations.run('getLocalManifestMetadata', {});
+    const { manifests } = EngineOperations.output(result) as Partial<GetLocalManifestMetadataOutput>;
     if (!result.success || !manifests) {
       throw new Error(result.errorCode ?? 'The manifest metadata could not be read');
     }
@@ -102,7 +102,7 @@ export class EngineOperations {
    * The manifests this account may export.
    */
   public static async getExportableManifestIds(): Promise<string[]> {
-    return manifestIdsWithPermission(await EngineOperations.getCachedManifestMetadata(), 'export');
+    return manifestIdsWithPermission(await EngineOperations.getLocalManifestMetadata(), 'export');
   }
 
   /**

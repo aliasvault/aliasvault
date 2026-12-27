@@ -106,7 +106,7 @@ export function useSharedFolders(): SharedFolders {
    */
   const finishRemoval = async (onRemoved?: () => void): Promise<void> => {
     try {
-      await sendMessage('VAULT_FULL_SYNC', {});
+      await sendMessage('VAULT_SYNC', {});
       await loadStoredDatabase();
       await reload();
     } catch (error) {

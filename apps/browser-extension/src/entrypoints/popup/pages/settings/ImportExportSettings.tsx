@@ -38,7 +38,7 @@ type ExportStep = 'warning' | 'masterPassword' | 'exportPassword';
 /**
  * The manifests this account may export.
  */
-const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await sendMessage('VAULT_GET_CACHED_MANIFEST_METADATA'), 'export');
+const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await sendMessage('VAULT_GET_LOCAL_MANIFEST_METADATA'), 'export');
 
 /**
  * The import/export settings page: the vault exports, and a pointer to the web app for imports.

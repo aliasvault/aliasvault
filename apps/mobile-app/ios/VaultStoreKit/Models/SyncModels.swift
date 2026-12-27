@@ -18,7 +18,7 @@ public struct SyncStateResult {
 }
 
 /// Outcome of a status check: whether the server holds newer state than this device.
-public struct VaultVersionCheckResult {
+public struct CheckServerStatusResult {
     public let isNewVersionAvailable: Bool
     public let syncState: SyncStateResult
 }
@@ -32,8 +32,8 @@ public enum SyncAction: String {
     case error = "error"
 }
 
-/// Result of a full vault sync, the shape the React Native app and the autofill extension act on.
-public struct VaultSyncResult {
+/// Result of a vault sync, the shape the React Native app and the autofill extension act on.
+public struct SyncVaultResult {
     public let success: Bool
     public let action: SyncAction
     public let newRevision: Int
@@ -65,7 +65,7 @@ public struct VaultSyncResult {
 }
 
 /// Result of the manifest migration the app's upgrade page drives.
-public struct VaultMigrationResult {
+public struct MigrateManifestResult {
     public let success: Bool
     public let pushed: Bool
     public let error: String?

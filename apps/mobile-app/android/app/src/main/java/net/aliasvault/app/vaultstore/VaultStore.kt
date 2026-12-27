@@ -489,7 +489,7 @@ class VaultStore(
      * The shared manifests this account may export, from the sync engine (no server call).
      */
     private suspend fun exportableSharedManifestIds(): List<String> {
-        val result = runEngineOperation("cachedManifestMetadata", JSONObject())
+        val result = runEngineOperation("getLocalManifestMetadata", JSONObject())
         val output = checkNotNull(result.outputJson) { "The manifest metadata could not be read: ${result.errorCode}" }
         val manifests = JSONObject(output).getJSONObject("manifests")
         return manifests.keys().asSequence().filter { manifestId ->
@@ -816,8 +816,8 @@ class VaultStore(
     /**
      * One status call: whether the server holds newer state than this device.
      */
-    suspend fun checkVaultVersion(): VaultVersionCheckResult {
-        return sync.checkVaultVersion()
+    suspend fun checkServerStatus(): CheckServerStatusResult {
+        return sync.checkServerStatus()
     }
 
     /**
@@ -828,10 +828,10 @@ class VaultStore(
     }
 
     /**
-     * Full vault sync through the Rust sync engine.
+     * Vault sync through the Rust sync engine.
      */
-    suspend fun syncVaultWithServer(): VaultSyncResult {
-        return sync.syncVaultWithServer()
+    suspend fun syncVault(): SyncVaultResult {
+        return sync.syncVault()
     }
 
     /**
@@ -842,24 +842,24 @@ class VaultStore(
     }
 
     /**
-     * Classify the pending manifest migration (see VaultSync.getVaultMigrationStatus).
+     * Classify the pending manifest migration (see VaultSync.getMigrationStatus).
      */
-    suspend fun getVaultMigrationStatus(): String {
-        return sync.getVaultMigrationStatus()
+    suspend fun getMigrationStatus(): String {
+        return sync.getMigrationStatus()
     }
 
     /**
-     * Run the pending manifest migration and push it (see VaultSync.migrateVaultManifest).
+     * Run the pending manifest migration and push it (see VaultSync.migrateManifest).
      */
-    suspend fun migrateVaultManifest(): VaultMigrationResult {
-        return sync.migrateVaultManifest()
+    suspend fun migrateManifest(): MigrateManifestResult {
+        return sync.migrateManifest()
     }
 
     /**
-     * Rebuild a stale local schema without the server (see VaultSync.rebuildStaleLocalSchema).
+     * Rebuild a stale local schema without the server (see VaultSync.rebuildLocalSchema).
      */
-    suspend fun rebuildStaleLocalSchema() {
-        sync.rebuildStaleLocalSchema()
+    suspend fun rebuildLocalSchema() {
+        sync.rebuildLocalSchema()
     }
 
     /**

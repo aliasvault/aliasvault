@@ -13,8 +13,8 @@ import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/cli
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type CachedManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult } from '@aliasvault/client/sync/VaultSync';
+import { type GetLocalManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -30,9 +30,9 @@ import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage, type VaultBlobStoreOptions } from '@/utils/messaging/ExtensionMessaging';
 import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
 import type { BoolResponse as messageBoolResponse } from '@/utils/types/messaging/BoolResponse';
-import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { PasswordSettingsResponse as messagePasswordSettingsResponse } from '@/utils/types/messaging/PasswordSettingsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
+import type { SyncVaultRequest } from '@/utils/types/messaging/SyncVaultRequest';
 import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
 import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 import { decryptVaultBlobBase64, encryptVaultBlobBase64, vaultBlobFromBase64, vaultBlobToBase64 } from '@/utils/VaultBlobBase64Wrapper';
@@ -368,7 +368,7 @@ export async function handleClearPersistedFormValues(): Promise<void> {
 async function persistLocalVaultMutation(sqliteClient: SqliteClient, encryptionKey: string) : Promise<void> {
   await storeLocalVaultMutation(sqliteClient, encryptionKey);
 
-  void handleFullVaultSync().catch(error => {
+  void handleSyncVault().catch(error => {
     logFailure('Background sync after local vault mutation failed', error);
   });
 }
@@ -405,7 +405,7 @@ export async function writeVaultAndPush<T>(change: (sqliteClient: SqliteClient) 
   const sqliteClient = await createVaultSqliteClient();
   const result = await change(sqliteClient);
   await storeLocalVaultMutation(sqliteClient, encryptionKey);
-  if (!(await handleFullVaultSync()).success) {
+  if (!(await handleSyncVault()).success) {
     throw new Error('The vault change could not be pushed');
   }
   return result;
@@ -570,25 +570,25 @@ export async function handleStoreEncryptedVault(request: {
 /**
  * What this device knows about each manifest of the account, from the sync engine; works offline.
  */
-export function handleGetCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
-  return vaultSync.getCachedManifestMetadata();
+export function handleGetLocalManifestMetadata(): Promise<GetLocalManifestMetadataOutput> {
+  return vaultSync.getLocalManifestMetadata();
 }
 
 /**
  * Classify the pending migration status.
  */
-export function handleGetVaultMigrationStatus(): Promise<VaultMigrationKind> {
-  return vaultSync.getVaultMigrationStatus();
+export function handleGetMigrationStatus(): Promise<VaultMigrationKind> {
+  return vaultSync.getMigrationStatus();
 }
 
 /**
  * Upgrade local manifest-v1 storage model to the current schema (if needed) and push it.
  */
-export async function handleMigrateVaultManifest(): Promise<VaultManifestMigrationResult> {
-  const result = await vaultSync.migrateVaultManifest();
+export async function handleMigrateManifest(): Promise<MigrateManifestResult> {
+  const result = await vaultSync.migrateManifest();
   if (result.success && !result.pushed) {
     // The migrated vault stays dirty; sync it now instead of at the next unrelated trigger.
-    void handleFullVaultSync().catch(error => logFailure('Background sync after the vault migration failed', error));
+    void handleSyncVault().catch(error => logFailure('Background sync after the vault migration failed', error));
   }
   return result;
 }
@@ -646,7 +646,7 @@ function broadcastSyncPhase(phase: VaultSyncPhase): void {
  * syncs after pending mutations). Any other result clears the stored message, so a stale
  * error cannot keep re-opening the dialog after it stopped applying.
  */
-async function persistSyncErrorState(result: FullVaultSyncResult): Promise<void> {
+async function persistSyncErrorState(result: SyncVaultResult): Promise<void> {
   // requiresLogout and wasOffline have dedicated UX: the forced re-login flow and the offline indicator.
   const dedicatedError = result.requiresLogout || result.wasOffline;
 
@@ -658,13 +658,13 @@ async function persistSyncErrorState(result: FullVaultSyncResult): Promise<void>
 }
 
 /**
- * Full vault sync orchestration that runs entirely in background context.
+ * Vault sync orchestration that runs entirely in background context.
  * Wraps the internal implementation with sync-error persistence so the popup
  * can show a targeted alert for failures even if it wasn't open at the time.
  * @param options - what the caller asks of the sync beyond what the revisions decide
  */
-export async function handleFullVaultSync(options?: FullVaultSyncRequest): Promise<FullVaultSyncResult> {
-  const result = await handleFullVaultSyncInternal(options);
+export async function handleSyncVault(options?: SyncVaultRequest): Promise<SyncVaultResult> {
+  const result = await handleSyncVaultInternal(options);
   if (options?.reportErrorToPopup !== false) {
     await persistSyncErrorState(result);
   }
@@ -672,10 +672,10 @@ export async function handleFullVaultSync(options?: FullVaultSyncRequest): Promi
 }
 
 /**
- * Full vault sync which does both push and pull based on revision counters.
+ * Vault sync which does both push and pull based on revision counters.
  * @param options - what the caller asks of the sync beyond what the revisions decide
  */
-async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<FullVaultSyncResult> {
+async function handleSyncVaultInternal(options?: VaultSyncOptions): Promise<SyncVaultResult> {
   if (await syncIsOnHold()) {
     return syncResult({ success: false });
   }
@@ -693,7 +693,7 @@ async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<
   hasPendingSync = false;
 
   try {
-    return await vaultSync.syncVaultWithServer(options);
+    return await vaultSync.syncVault(options);
   } finally {
     // Reset sync in progress flag
     isSyncInProgress = false;
@@ -706,7 +706,7 @@ async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<
       devLog('[VaultSync] Pending mutations detected, triggering follow-up sync');
       hasPendingSync = false;
 
-      handleFullVaultSync().catch(err => {
+      handleSyncVault().catch(err => {
         logFailure('[VaultSync] Follow-up sync failed', err);
       });
     }

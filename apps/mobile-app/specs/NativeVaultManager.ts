@@ -31,16 +31,16 @@ export interface Spec extends TurboModule {
   rustCall(name: string, argsJson: string): Promise<string>;
 
   // Vault sync.
-  syncVaultWithServer(): Promise<{ success: boolean; action: 'uploaded' | 'downloaded' | 'merged' | 'already_in_sync' | 'error'; newRevision: number; wasOffline: boolean; error: string | null; errorMessage: string | null; sqliteBlobUpgradeRequired: boolean; manifestMigrationRequired: boolean }>;
+  syncVault(): Promise<{ success: boolean; action: 'uploaded' | 'downloaded' | 'merged' | 'already_in_sync' | 'error'; newRevision: number; wasOffline: boolean; error: string | null; errorMessage: string | null; sqliteBlobUpgradeRequired: boolean; manifestMigrationRequired: boolean }>;
   
-  getVaultMigrationStatus(): Promise<string>;
-  migrateVaultManifest(): Promise<{ success: boolean; pushed: boolean; error: string | null; errorMessage: string | null }>;
+  getMigrationStatus(): Promise<string>;
+  migrateManifest(): Promise<{ success: boolean; pushed: boolean; error: string | null; errorMessage: string | null }>;
 
   // An operation of the sync engine that reports an output of its own.
   runEngineOperation(operation: string, paramsJson: string): Promise<{ success: boolean; apiErrorCode: string | null; vaultUpgradeRequired: boolean; errorCode: string | null; outputJson: string | null }>;
 
   // Quick check if sync is needed
-  checkSyncStatus(): Promise<{ success: boolean; hasNewerVault: boolean; hasDirtyChanges: boolean; isOffline: boolean; requiresLogout: boolean; errorCode: string | null }>;
+  checkServerStatus(): Promise<{ success: boolean; hasNewerVault: boolean; hasDirtyChanges: boolean; isOffline: boolean; requiresLogout: boolean; errorCode: string | null }>;
 
   // Logs of the recent sync engine runs, for the developer tools.
   getVaultSyncLogs(): Promise<string>;

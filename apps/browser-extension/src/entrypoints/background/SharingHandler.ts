@@ -7,13 +7,13 @@ import { WebApiService } from '@aliasvault/client/api/WebApiService';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { hasOtherPeople, isGroupOwner, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 
-import { handleFullVaultSync, vaultSync, writeVaultAndPush } from '@/entrypoints/background/VaultMessageHandler';
+import { handleSyncVault, vaultSync, writeVaultAndPush } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer, InviteToSharedManifestInput, SharingOverviewOutput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { EmailClaimTransfer, GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** Result of sharing a personal folder: the shared folder it became. */
 export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
@@ -33,7 +33,7 @@ function failed(error: unknown): SharingResultBase {
  * Sync with the server, throwing when the sync failed.
  */
 async function syncVault(): Promise<void> {
-  if (!(await handleFullVaultSync()).success) {
+  if (!(await handleSyncVault()).success) {
     throw new Error('The vault could not be synced');
   }
 }
@@ -50,7 +50,7 @@ async function findSharedFolder(manifestId: string): Promise<{ folder: SharedFol
 /**
  * The sharing overview from the sync engine. Throws when it cannot be loaded.
  */
-export function handleSharingGetOverview(): Promise<SharingOverviewOutput> {
+export function handleSharingGetOverview(): Promise<GetSharingOverviewOutput> {
   return vaultSync.getSharingOverview();
 }
 
@@ -138,7 +138,7 @@ export async function handleSharingAcceptInvitation(data: { invitationId: string
   const result = await vaultSync.acceptSharedManifestInvitation(data.invitationId, data.inviterUsername, data.accountFingerprint);
   if (result.success) {
     // The invitation is accepted at this point; a failed pull is made up for by the next sync.
-    await handleFullVaultSync().catch(error => logFailure('Sync after accepting a shared manifest invitation failed', error));
+    await handleSyncVault().catch(error => logFailure('Sync after accepting a shared manifest invitation failed', error));
   }
   return result;
 }

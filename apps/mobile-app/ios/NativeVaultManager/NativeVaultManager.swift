@@ -891,11 +891,11 @@ public class NativeVaultManager: NSObject {
     // MARK: - Vault Sync
 
     @objc
-    func checkSyncStatus(_ resolve: @escaping RCTPromiseResolveBlock,
-                         rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func checkServerStatus(_ resolve: @escaping RCTPromiseResolveBlock,
+                           rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let versionCheck = try await vaultStore.checkVaultVersion()
+                let versionCheck = try await vaultStore.checkServerStatus()
                 await MainActor.run {
                     let response: [String: Any] = [
                         "success": true,
@@ -955,12 +955,12 @@ public class NativeVaultManager: NSObject {
     }
 
     @objc
-    func syncVaultWithServer(_ resolve: @escaping RCTPromiseResolveBlock,
-                            rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func syncVault(_ resolve: @escaping RCTPromiseResolveBlock,
+                   rejecter reject: @escaping RCTPromiseRejectBlock) {
         let receivedAt = Date()
         Task {
             let taskStartedAfterMs = Int(Date().timeIntervalSince(receivedAt) * 1000)
-            let result = await vaultStore.syncVaultWithServer()
+            let result = await vaultStore.syncVault()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
@@ -984,13 +984,13 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.getVaultSyncLogs())
     }
 
-    /// Classify the pending manifest migration (see VaultStore.getVaultMigrationStatus). Rejects with the native error code.
+    /// Classify the pending manifest migration (see VaultStore.getMigrationStatus). Rejects with the native error code.
     @objc
-    func getVaultMigrationStatus(_ resolve: @escaping RCTPromiseResolveBlock,
-                                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func getMigrationStatus(_ resolve: @escaping RCTPromiseResolveBlock,
+                            rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let kind = try await vaultStore.getVaultMigrationStatus()
+                let kind = try await vaultStore.getMigrationStatus()
                 await MainActor.run { resolve(kind) }
             } catch let error as AppError {
                 await MainActor.run { reject(error.code, error.message, error) }
@@ -1000,12 +1000,12 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// Run the pending manifest migration and push it (see VaultStore.migrateVaultManifest). Failures resolve with the error code.
+    /// Run the pending manifest migration and push it (see VaultStore.migrateManifest). Failures resolve with the error code.
     @objc
-    func migrateVaultManifest(_ resolve: @escaping RCTPromiseResolveBlock,
-                              rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func migrateManifest(_ resolve: @escaping RCTPromiseResolveBlock,
+                         rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
-            let result = await vaultStore.migrateVaultManifest()
+            let result = await vaultStore.migrateManifest()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,

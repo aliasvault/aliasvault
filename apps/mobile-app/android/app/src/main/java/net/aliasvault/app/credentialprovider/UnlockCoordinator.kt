@@ -214,7 +214,7 @@ class UnlockCoordinator(
     private fun finishUnlock() {
         activity.lifecycleScope.launch {
             try {
-                withContext(Dispatchers.IO) { vaultStore.rebuildStaleLocalSchema() }
+                withContext(Dispatchers.IO) { vaultStore.rebuildLocalSchema() }
             } catch (e: AppError) {
                 Log.e(TAG, "Unlocked vault could not be brought onto the current schema", e)
                 onError(activity.getString(R.string.autofill_failed_to_retrieve))

@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, CachedManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, SharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncOperationInput, VaultSyncOutputOperation, VaultSyncOperationResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, GetLocalManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, GetSharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncOperationInput, VaultSyncOutputOperation, VaultSyncOperationResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 
@@ -36,9 +36,9 @@ export type SyncErrorDetail = {
 };
 
 /**
- * Result of a full vault sync as the UI reads it.
+ * Result of a vault sync as the UI reads it.
  */
-export type FullVaultSyncResult = SyncErrorDetail & {
+export type SyncVaultResult = SyncErrorDetail & {
   success: boolean;
   hasNewVault: boolean;
   wasOffline: boolean;
@@ -50,7 +50,7 @@ export type FullVaultSyncResult = SyncErrorDetail & {
 /**
  * Result of the manifest migration as the UI reads it.
  */
-export type VaultManifestMigrationResult = SyncErrorDetail & {
+export type MigrateManifestResult = SyncErrorDetail & {
   success: boolean;
   pushed: boolean;
 };
@@ -143,7 +143,7 @@ export function hasSyncError(detail: SyncErrorDetail): boolean {
  * Build a sync result.
  * @param overrides - the fields that differ from an uneventful, successful sync
  */
-export function syncResult(overrides: Partial<FullVaultSyncResult> = {}): FullVaultSyncResult {
+export function syncResult(overrides: Partial<SyncVaultResult> = {}): SyncVaultResult {
   return { success: true, hasNewVault: false, wasOffline: false, sqliteBlobUpgradeRequired: false, requiresLogout: false, ...overrides };
 }
 
@@ -166,10 +166,10 @@ export class VaultSync {
   public constructor(private readonly host: IVaultSyncEngineHost, private readonly openVault: () => Promise<SqliteClient>, private readonly webApi: WebApiService = new WebApiService()) {}
 
   /**
-   * Full vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
+   * Vault sync: status check, then pull (and merge) or push as the server and local revisions decide.
    * @param options - what the caller asks beyond what the revisions decide
    */
-  public async syncVaultWithServer(options: VaultSyncOptions = {}): Promise<FullVaultSyncResult> {
+  public async syncVault(options: VaultSyncOptions = {}): Promise<SyncVaultResult> {
     try {
       const storage = getPlatform().storage;
       const [username, accessToken, accountKey] = await Promise.all([storage.get<string>(StorageKeys.USERNAME), storage.get<string>(StorageKeys.ACCESS_TOKEN), VaultKeyService.getSessionAccountKey()]);
@@ -180,7 +180,7 @@ export class VaultSync {
         return syncResult({ success: false, errorCode: AppErrorCode.VAULT_LOCKED });
       }
 
-      const result = await this.run<VaultSyncEngineResult>('fullSync', options);
+      const result = await this.run<VaultSyncEngineResult>('syncVault', options);
       return {
         success: result.success,
         hasNewVault: result.hasNewVault,
@@ -257,8 +257,8 @@ export class VaultSync {
    * group of people), the invitations awaiting an answer with their folder names, and the people verified before.
    * Throws when it cannot be loaded.
    */
-  public async getSharingOverview(): Promise<SharingOverviewOutput> {
-    const result = await this.run<VaultSyncOperationResult>('sharingOverview', {}, { input: {} });
+  public async getSharingOverview(): Promise<GetSharingOverviewOutput> {
+    const result = await this.run<VaultSyncOperationResult>('getSharingOverview', {}, { input: {} });
     if (!result.success || !result.output?.overview) {
       throw new Error(result.error ?? 'The sharing overview could not be loaded');
     }
@@ -268,8 +268,8 @@ export class VaultSync {
   /**
    * What this device knows about each manifest of the account, as the last pull stored it. Works offline; throws when it cannot be read.
    */
-  public async getCachedManifestMetadata(): Promise<CachedManifestMetadataOutput> {
-    const result = await this.run<VaultSyncOperationResult>('cachedManifestMetadata', {}, { input: {} });
+  public async getLocalManifestMetadata(): Promise<GetLocalManifestMetadataOutput> {
+    const result = await this.run<VaultSyncOperationResult>('getLocalManifestMetadata', {}, { input: {} });
     if (!result.success || !result.output?.manifests) {
       throw new Error(result.error ?? 'The manifest metadata could not be read');
     }
@@ -332,9 +332,9 @@ export class VaultSync {
    * Classify the pending manifest migration as the engine sees it. A vault still on the sqlite-blob chain classifies
    * as none; a classification that fails assumes the migration crosses the storage format (the app asks first).
    */
-  public async getVaultMigrationStatus(): Promise<VaultMigrationKind> {
+  public async getMigrationStatus(): Promise<VaultMigrationKind> {
     try {
-      const status = await this.run<VaultSyncMigrationStatusResult>('migrationStatus');
+      const status = await this.run<VaultSyncMigrationStatusResult>('getMigrationStatus');
       return status.kind as VaultMigrationKind;
     } catch (error) {
       devWarn('[ManifestMigration] Could not classify the pending migration, assuming it crosses the storage format:', error);
@@ -347,7 +347,7 @@ export class VaultSync {
    * account-key upgrade of a legacy vault) and push it. Driven by the app's upgrade page only: a sync never runs
    * it on its own, because the storage format move signs out every other client that predates the format.
    */
-  public async migrateVaultManifest(): Promise<VaultManifestMigrationResult> {
+  public async migrateManifest(): Promise<MigrateManifestResult> {
     try {
       if (!await VaultKeyService.getSessionAccountKey()) {
         return { success: false, pushed: false, errorCode: AppErrorCode.VAULT_LOCKED };
@@ -419,7 +419,7 @@ export class VaultSync {
    * A failed sync return.
    * @param detail - the failure
    */
-  private failedSync(detail: SyncErrorDetail): FullVaultSyncResult {
+  private failedSync(detail: SyncErrorDetail): SyncVaultResult {
     devError(`[VaultSync] Sync failed (${detail.errorCode ?? 'no code'}): ${detail.error ?? 'no detail'}`);
     return syncResult({ success: false, ...detail });
   }
@@ -428,7 +428,7 @@ export class VaultSync {
    * A failed migration return.
    * @param detail - the failure
    */
-  private failedMigration(detail: SyncErrorDetail): VaultManifestMigrationResult {
+  private failedMigration(detail: SyncErrorDetail): MigrateManifestResult {
     devError(`[ManifestMigration] Manifest migration failed (${detail.errorCode ?? 'no code'}): ${detail.error ?? 'no detail'}`);
     return { success: false, pushed: false, ...detail };
   }

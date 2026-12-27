@@ -20,7 +20,7 @@ import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, 
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
 import { handleEmailTransferClaim, handleSharingAcceptInvitation, handleSharingGetOverview, handleSharingInvite, handleSharingLookupFingerprint, handleSharingRevertFolder, handleSharingShareFolder, handleSharingUpdateManifest } from '@/entrypoints/background/SharingHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
-import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetCachedManifestMetadata, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
+import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetLocalManifestMetadata, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateManifest, handleSyncVault, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
 import { getCurrentAutofillFrameUrl } from '@/entrypoints/contentScript/AutofillFrameUrl';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -335,14 +335,14 @@ export default defineBackground({
     onExtensionPageMessage('VAULT_STORE_ENCRYPTED', ({ data }) => handleStoreEncryptedVaultChunk(data));
     onExtensionPageMessage('VAULT_GET_SYNC_STATE', () => handleGetSyncState());
 
-    onExtensionPageMessage('VAULT_FULL_SYNC', ({ data }) => handleFullVaultSync(data));
+    onExtensionPageMessage('VAULT_SYNC', ({ data }) => handleSyncVault(data));
     onExtensionPageMessage('VAULT_START_SYNC', () => {
-      void handleFullVaultSync().catch(error => logFailure('Background vault sync failed', error));
+      void handleSyncVault().catch(error => logFailure('Background vault sync failed', error));
       return { success: true };
     });
-    onExtensionPageMessage('VAULT_GET_CACHED_MANIFEST_METADATA', () => handleGetCachedManifestMetadata());
-    onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetVaultMigrationStatus());
-    onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateVaultManifest());
+    onExtensionPageMessage('VAULT_GET_LOCAL_MANIFEST_METADATA', () => handleGetLocalManifestMetadata());
+    onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetMigrationStatus());
+    onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateManifest());
     onExtensionPageMessage('VAULT_LOCK', () => handleLockVault());
     onExtensionPageMessage('AUTH_CLEAR_SESSION', () => handleClearSession());
     onExtensionPageMessage('VAULT_CLEAR_DATA', () => handleClearVaultData());

@@ -161,12 +161,12 @@ export function useVaultMutate(): {
 
     /*
      * Fire-and-forget: send message to background without awaiting.
-     * The background script will handle the full sync orchestration
+     * The background script will handle the sync orchestration
      * and will re-sync if mutations happened during the sync.
      *
      * After sending message, we start polling to detect completion.
      */
-    void sendMessage('VAULT_FULL_SYNC', {}).then(async (syncResult) => {
+    void sendMessage('VAULT_SYNC', {}).then(async (syncResult) => {
       if (!silent && !syncResult.success && hasSyncError(syncResult)) {
         /*
          * Permanent failure (e.g. HTTP 413 vault too large). Stop polling and clear the upload

@@ -40,7 +40,7 @@ impl Shared {
         Self { account, server, host, manifest_id }
     }
 
-    /// A full sync that has to succeed; returns the unavailable manifests it reports.
+    /// A vault sync that has to succeed; returns the unavailable manifests it reports.
     pub fn sync(&mut self) -> Vec<Value> {
         let result = sync(&self.account, &mut self.host, false);
         assert_eq!(result["success"], true, "{}", result);
@@ -86,7 +86,7 @@ impl Shared {
 }
 
 fn sync(account: &Account, host: &mut TestHost, force_pull: bool) -> Value {
-    let mut request = request_json("fullSync", &account.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
+    let mut request = request_json("syncVault", &account.keys.vault_encryption_key, host.is_dirty, host.mutation_sequence);
     request["forcePull"] = json!(force_pull);
     account.run(host, request)
 }

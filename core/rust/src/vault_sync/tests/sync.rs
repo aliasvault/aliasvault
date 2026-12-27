@@ -160,11 +160,11 @@ fn push_routes_with_the_domains_from_status() {
 }
 
 #[test]
-fn status_check_reports_the_email_domains() {
+fn check_server_status_reports_the_email_domains() {
     let mut s = synced(|db| insert_item(db, ITEM_A, "Server item"));
     s.server.borrow_mut().email_domains = json!({ "privateEmailDomainList": ["private.io"], "hiddenPrivateEmailDomainList": [], "publicEmailDomainList": ["spamok.com"] });
 
-    let result = s.host.run("statusCheck");
+    let result = s.host.run("checkServerStatus");
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["emailDomains"]["publicEmailDomainList"], json!(["spamok.com"]));
@@ -339,12 +339,12 @@ fn a_write_the_server_refuses_for_a_missing_key_chain_requires_logout() {
 }
 
 #[test]
-fn status_check_reports_newer_server_state_without_touching_the_vault() {
+fn check_server_status_reports_newer_server_state_without_touching_the_vault() {
     let mut s = synced(|db| insert_item(db, ITEM_A, "Server item"));
     s.publish(8);
     s.host.is_dirty = true;
 
-    let result = s.host.run("statusCheck");
+    let result = s.host.run("checkServerStatus");
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["hasNewerVault"], true);
@@ -356,7 +356,7 @@ fn status_check_reports_newer_server_state_without_touching_the_vault() {
 
 #[test]
 fn session_reports_when_a_response_is_missing() {
-    let session = SyncSession::new(&request_json("fullSync", "key", false, 0).to_string()).unwrap();
+    let session = SyncSession::new(&request_json("syncVault", "key", false, 0).to_string()).unwrap();
     let first: Value = serde_json::from_str(&session.next_command().unwrap()).unwrap();
     assert_eq!(first["kind"], "log", "the engine announces the sync before touching the host");
     assert!(session.next_command().is_err(), "the session refuses to advance without a response");

@@ -1555,10 +1555,10 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
      * @param promise The promise to resolve with sync status.
      */
     @ReactMethod
-    override fun checkSyncStatus(promise: Promise) {
+    override fun checkServerStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val versionCheck = vaultStore.checkVaultVersion()
+                val versionCheck = vaultStore.checkServerStatus()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", true)
                     putBoolean("hasNewerVault", versionCheck.isNewVersionAvailable)
@@ -1618,13 +1618,13 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
 
     /**
      * Unified vault sync method that handles all sync scenarios.
-     * @param promise The promise to resolve with VaultSyncResult.
+     * @param promise The promise to resolve with SyncVaultResult.
      */
     @ReactMethod
-    override fun syncVaultWithServer(promise: Promise) {
+    override fun syncVault(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.syncVaultWithServer()
+                val result = vaultStore.syncVault()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putString("action", result.action.value)
@@ -1663,14 +1663,14 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Classify the pending manifest migration (see VaultStore.getVaultMigrationStatus). Rejects with the native error code.
+     * Classify the pending manifest migration (see VaultStore.getMigrationStatus). Rejects with the native error code.
      * @param promise The promise to resolve with the migration kind.
      */
     @ReactMethod
-    override fun getVaultMigrationStatus(promise: Promise) {
+    override fun getMigrationStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val kind = vaultStore.getVaultMigrationStatus()
+                val kind = vaultStore.getMigrationStatus()
                 withContext(Dispatchers.Main) {
                     promise.resolve(kind)
                 }
@@ -1688,14 +1688,14 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Run the pending manifest migration and push it (see VaultStore.migrateVaultManifest). Failures resolve with the error code.
+     * Run the pending manifest migration and push it (see VaultStore.migrateManifest). Failures resolve with the error code.
      * @param promise The promise to resolve with the migration result.
      */
     @ReactMethod
-    override fun migrateVaultManifest(promise: Promise) {
+    override fun migrateManifest(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.migrateVaultManifest()
+                val result = vaultStore.migrateManifest()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("pushed", result.pushed)

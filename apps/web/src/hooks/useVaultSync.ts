@@ -37,7 +37,7 @@ export const useVaultSync = (): { syncVault: (options?: VaultSyncOptions) => Pro
         return false;
       }
 
-      const result = await vaultStore.fullVaultSync({});
+      const result = await vaultStore.syncVault({});
 
       if (result.requiresLogout) {
         await auth.logout({ errorMessage: syncErrorMessage(result, t) });
