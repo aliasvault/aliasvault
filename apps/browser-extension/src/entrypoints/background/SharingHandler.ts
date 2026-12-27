@@ -12,8 +12,8 @@ import { handleSyncVault, vaultSync, writeVaultAndPush } from '@/entrypoints/bac
 import { logFailure } from '@/utils/Diagnostics';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestDetails, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
+import type { AcceptSharedManifestInvitationInput, GetSharingOverviewOutput, InviteToSharedManifestInput, LookupAccountFingerprintInput, UpdateSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** Result of sharing a personal folder: the shared folder it became. */
 export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
@@ -61,7 +61,7 @@ export function handleSharingGetOverview(): Promise<GetSharingOverviewOutput> {
  * @param data - the personal folder and its name.
  */
 export async function handleSharingShareFolder(data: { folder: FolderRef; name: string }): Promise<ShareFolderResult> {
-  const created = await vaultSync.createSharedManifest(data.name);
+  const created = await vaultSync.createSharedManifest({ name: data.name });
   if (!created.success || !created.manifestId) {
     return { ...created, success: false };
   }
@@ -105,37 +105,34 @@ export async function handleSharingUnshareFolder(data: { manifestId: string; nam
 
 /**
  * Change the details of a shared manifest this account owns.
- * @param data - the group, the shared manifest and the details to change.
+ * @param data - the shared manifest and the details to change.
  */
-export function handleSharingUpdateManifestDetails(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharedManifestResult> {
-  return vaultSync.updateSharedManifest(data.groupId, data.manifestId, data.details);
+export function handleSharingUpdateManifestDetails(data: UpdateSharedManifestInput): Promise<SharedManifestResult> {
+  return vaultSync.updateSharedManifest(data);
 }
 
 /**
  * Invite somebody to a shared manifest: by user id when verified before, else by the account fingerprint the user entered.
  * @param data - the shared manifest and the recipient with their username as shown.
  */
-export async function handleSharingInvite(data: InviteToSharedManifestInput): Promise<InviteToSharedManifestResult> {
-  if (data.userId) {
-    return vaultSync.inviteToSharedManifest(data.groupId, data.manifestId, data.userId, data.username);
-  }
-  return vaultSync.inviteToSharedManifestByFingerprint(data.groupId, data.manifestId, data.accountFingerprint ?? '', data.username);
+export function handleSharingInvite(data: InviteToSharedManifestInput): Promise<InviteToSharedManifestResult> {
+  return vaultSync.inviteToSharedManifest(data);
 }
 
 /**
  * Find the account behind an account fingerprint, without certifying or inviting it.
  * @param data - the folder's group (none while the folder is still personal) and the account fingerprint.
  */
-export function handleSharingLookupFingerprint(data: { groupId?: string; accountFingerprint: string }): Promise<LookupAccountFingerprintResult> {
-  return vaultSync.lookupAccountFingerprint(data.groupId, data.accountFingerprint);
+export function handleSharingLookupFingerprint(data: LookupAccountFingerprintInput): Promise<LookupAccountFingerprintResult> {
+  return vaultSync.lookupAccountFingerprint(data);
 }
 
 /**
  * Accept an invitation to a shared manifest and pull it in.
  * @param data - the invitation, the inviter's username as shown and their account fingerprint when they are not verified yet.
  */
-export async function handleSharingAcceptInvitation(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): Promise<SharedManifestResult> {
-  const result = await vaultSync.acceptSharedManifestInvitation(data.invitationId, data.inviterUsername, data.accountFingerprint);
+export async function handleSharingAcceptInvitation(data: AcceptSharedManifestInvitationInput): Promise<SharedManifestResult> {
+  const result = await vaultSync.acceptSharedManifestInvitation(data);
   if (result.success) {
     // The invitation is accepted at this point; a failed pull is made up for by the next sync.
     await handleSyncVault().catch(error => logFailure('Sync after accepting a shared manifest invitation failed', error));

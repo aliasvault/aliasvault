@@ -56,7 +56,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     setBusy(true);
     setError(null);
     try {
-      const result = await vaultStore.acceptSharedManifestInvitation(invitation.id, invitation.inviterUsername, needsFingerprint ? code.trim() : undefined);
+      const result = await vaultStore.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
       if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
         setAskFingerprint(true);
       }

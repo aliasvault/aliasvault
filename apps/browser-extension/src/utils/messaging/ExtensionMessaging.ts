@@ -38,8 +38,8 @@ import type { FolderRef } from '@aliasvault/client/database/repositories/FolderR
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestDetails, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
+import type { AcceptSharedManifestInvitationInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, LookupAccountFingerprintInput, UpdateSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
 
@@ -128,13 +128,13 @@ export interface IExtensionMessageProtocol {
   POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; loginIdentifier?: LoginIdentifier; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
-  SHARING_ACCEPT_INVITATION(data: { invitationId: string; inviterUsername: string; accountFingerprint?: string }): SharedManifestResult;
+  SHARING_ACCEPT_INVITATION(data: AcceptSharedManifestInvitationInput): SharedManifestResult;
   SHARING_GET_OVERVIEW(): GetSharingOverviewOutput;
   SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
-  SHARING_LOOKUP_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): LookupAccountFingerprintResult;
+  SHARING_LOOKUP_FINGERPRINT(data: LookupAccountFingerprintInput): LookupAccountFingerprintResult;
   SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
   SHARING_UNSHARE_FOLDER(data: { manifestId: string; name: string }): UnshareFolderResult;
-  SHARING_UPDATE_MANIFEST_DETAILS(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharedManifestResult;
+  SHARING_UPDATE_MANIFEST_DETAILS(data: UpdateSharedManifestInput): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
   VAULT_SYNC(data: SyncVaultRequest): SyncVaultResult;
   VAULT_GET_LOCAL_MANIFEST_METADATA(): GetLocalManifestMetadataOutput;

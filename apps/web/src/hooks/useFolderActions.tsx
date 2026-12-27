@@ -69,7 +69,7 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
     try {
       if (sharedFolder) {
         // A shared folder's name is encrypted with its key and kept on the server for every member.
-        unwrapSharingResult(await vaultStore.updateSharedManifest(sharedFolder.group.groupId, sharedFolder.manifest.manifestId, { name }), t('common.errorGeneric'), t);
+        unwrapSharingResult(await vaultStore.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errorGeneric'), t);
         await syncVault();
         await dbContext.loadStoredDatabase();
       } else {

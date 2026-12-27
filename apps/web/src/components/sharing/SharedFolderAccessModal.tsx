@@ -102,7 +102,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
       throw new SharingOperationError(sharingText.errors.inviteFailed);
     }
 
-    const result = await vaultStore.createSharedManifest(folder.Name);
+    const result = await vaultStore.createSharedManifest({ name: folder.Name });
     unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
     const manifestId = (result.manifestId ?? '').toLowerCase();
 
@@ -132,7 +132,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      unwrapSharingResult(await vaultStore.inviteToSharedManifest(target.group.groupId, target.manifest.manifestId, userId, username), sharingText.errors.inviteFailed, t);
+      unwrapSharingResult(await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed, t);
       await loadStoredDatabase();
       setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
@@ -161,7 +161,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
    */
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
-      const result = await vaultStore.lookupAccountFingerprint(current?.group.groupId, code);
+      const result = await vaultStore.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code });
       unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       if (result.alreadyMember) {
         throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
@@ -181,7 +181,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = await vaultStore.inviteToSharedManifestByFingerprint(target.group.groupId, target.manifest.manifestId, code, username);
+      const result = await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
       unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
       setNotice(sharingText.invitationSent(result.username ?? ''));
     } catch (inviteError) {

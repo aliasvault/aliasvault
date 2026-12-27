@@ -56,14 +56,6 @@ export type MigrateManifestResult = SyncErrorDetail & {
 };
 
 /**
- * The details of a shared manifest the owner of its group can change. One that is left out stays as it is.
- */
-export type SharedManifestDetails = {
-  /** What to call the shared manifest. */
-  name?: string;
-};
-
-/**
  * Result of a key rotation as the UI reads it.
  */
 export type KeyRotationOperationResult = SyncErrorDetail & {
@@ -196,59 +188,35 @@ export class VaultSync {
   }
 
   /**
-   * Create a shared manifest with a group of its own, owned by this account, on the server and in the stored vault.
-   * @param name - name of the shared manifest / shared vault
+   * Create a shared manifest with a group of its own that this account owns.
+   * @param input - the name of the shared manifest
    */
-  public async createSharedManifest(name: string): Promise<SharedManifestResult> {
-    const input: CreateSharedManifestInput = { name };
+  public async createSharedManifest(input: CreateSharedManifestInput): Promise<SharedManifestResult> {
     return this.runSharingOperation('createSharedManifest', input);
   }
 
   /**
-   * Invite a member of a group to one of its shared manifests, handing them the manifest's key encrypted for their
-   * account keypair.
-   * @param groupId - the group the shared manifest belongs to
-   * @param manifestId - the shared manifest to invite them to
-   * @param userId - the member being invited
-   * @param username - their username as shown to the user
+   * Invite somebody to a shared manifest, handing them its key encrypted for their account keypair. An account
+   * fingerprint is checked against the key the server returns, which is then certified.
+   * @param input - the shared manifest and the recipient
    */
-  public async inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<InviteToSharedManifestResult> {
-    const input: InviteToSharedManifestInput = { groupId, manifestId, userId, username };
-    return this.runSharingOperation('inviteToSharedManifest', input);
-  }
-
-  /**
-   * Invite the account behind an account fingerprint to a shared manifest. The engine checks the key the server returns
-   * against the fingerprint and certifies it; accepting also makes the account a member of the group.
-   * @param groupId - the group the shared manifest belongs to
-   * @param manifestId - the shared manifest to invite them to
-   * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
-   * @param username - the username the lookup showed for that fingerprint
-   */
-  public async inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<InviteToSharedManifestResult> {
-    const input: InviteToSharedManifestInput = { groupId, manifestId, accountFingerprint, username };
+  public async inviteToSharedManifest(input: InviteToSharedManifestInput): Promise<InviteToSharedManifestResult> {
     return this.runSharingOperation('inviteToSharedManifest', input);
   }
 
   /**
    * Change the details of a shared manifest (only allowed for the owner of the group).
-   * @param groupId - the group the shared manifest belongs to
-   * @param manifestId - the shared manifest to change
-   * @param details - the details to change; null values are ignored during update
+   * @param input - the shared manifest and the details to change; absent details are kept
    */
-  public async updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharedManifestResult> {
-    const input: UpdateSharedManifestInput = { groupId, manifestId, ...details };
+  public async updateSharedManifest(input: UpdateSharedManifestInput): Promise<SharedManifestResult> {
     return this.runSharingOperation('updateSharedManifest', input);
   }
 
   /**
-   * Find the account behind an account fingerprint and check the fingerprint against its key, so the user can confirm who they invite,
-   * also before the folder is shared. Certifies and invites nothing.
-   * @param groupId - the group of the shared folder the person is invited to, if it is shared already
-   * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
+   * Find the account behind an account fingerprint and check the fingerprint against its key. Certifies and invites nothing.
+   * @param input - the account fingerprint, and the group of the folder when it is shared already
    */
-  public async lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<LookupAccountFingerprintResult> {
-    const input: LookupAccountFingerprintInput = { groupId, accountFingerprint };
+  public async lookupAccountFingerprint(input: LookupAccountFingerprintInput): Promise<LookupAccountFingerprintResult> {
     return this.runSharingOperation('lookupAccountFingerprint', input);
   }
 
@@ -279,12 +247,9 @@ export class VaultSync {
   /**
    * Accept an invitation to a shared manifest: the engine checks the certified inviter signed it and signs the grant as
    * this account's own.
-   * @param invitationId - the invitation
-   * @param inviterUsername - the inviter's username as shown to the user
-   * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
+   * @param input - the invitation, the inviter's username as shown and their account fingerprint when not certified yet
    */
-  public async acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharedManifestResult> {
-    const input: AcceptSharedManifestInvitationInput = { invitationId, username: inviterUsername, accountFingerprint };
+  public async acceptSharedManifestInvitation(input: AcceptSharedManifestInvitationInput): Promise<SharedManifestResult> {
     return this.runSharingOperation('acceptSharedManifestInvitation', input);
   }
 

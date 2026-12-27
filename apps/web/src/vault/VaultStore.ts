@@ -10,8 +10,8 @@ import { getPlatform } from '@aliasvault/client/platform';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestDetails, type SharedManifestResult, type MigrateManifestResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type GetSharingOverviewOutput, type IVaultSyncEngineHost, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestResult, type MigrateManifestResult } from '@aliasvault/client/sync/VaultSync';
+import { type AcceptSharedManifestInvitationInput, type CreateSharedManifestInput, type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type GetSharingOverviewOutput, type InviteToSharedManifestInput, type IVaultSyncEngineHost, type LookupAccountFingerprintInput, type UpdateSharedManifestInput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { base64ToBytes } from '@aliasvault/client/utilities/Base64';
 
@@ -526,32 +526,18 @@ export const vaultStore = {
 
   /**
    * Create a shared manifest with a group of its own, on the server and in the stored vault.
-   * @param name - the shared manifest's name
+   * @param input - the name of the shared manifest
    */
-  createSharedManifest(name: string): Promise<SharedManifestResult> {
-    return vaultSync.createSharedManifest(name);
+  createSharedManifest(input: CreateSharedManifestInput): Promise<SharedManifestResult> {
+    return vaultSync.createSharedManifest(input);
   },
 
   /**
-   * Invite a group member to one of its shared manifests.
-   * @param groupId - the group
-   * @param manifestId - the shared manifest
-   * @param userId - the member being invited
-   * @param username - their username as shown to the user
+   * Invite somebody to a shared manifest.
+   * @param input - the shared manifest and the recipient
    */
-  inviteToSharedManifest(groupId: string, manifestId: string, userId: string, username: string): Promise<InviteToSharedManifestResult> {
-    return vaultSync.inviteToSharedManifest(groupId, manifestId, userId, username);
-  },
-
-  /**
-   * Invite the account behind an account fingerprint to a shared manifest, certifying its key first.
-   * @param groupId - the group
-   * @param manifestId - the shared manifest
-   * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
-   * @param username - the username the lookup showed for that fingerprint
-   */
-  inviteToSharedManifestByFingerprint(groupId: string, manifestId: string, accountFingerprint: string, username: string): Promise<InviteToSharedManifestResult> {
-    return vaultSync.inviteToSharedManifestByFingerprint(groupId, manifestId, accountFingerprint, username);
+  inviteToSharedManifest(input: InviteToSharedManifestInput): Promise<InviteToSharedManifestResult> {
+    return vaultSync.inviteToSharedManifest(input);
   },
 
   /**
@@ -569,12 +555,11 @@ export const vaultStore = {
   },
 
   /**
-   * Find the account behind an account fingerprint and check the fingerprint against its key, without inviting it.
-   * @param groupId - the group of the shared folder the person is invited to, if it is shared already
-   * @param accountFingerprint - the account fingerprint the other person gave outside AliasVault
+   * Find the account behind an account fingerprint, without certifying or inviting it.
+   * @param input - the account fingerprint, and the group of the folder when it is shared already
    */
-  lookupAccountFingerprint(groupId: string | undefined, accountFingerprint: string): Promise<LookupAccountFingerprintResult> {
-    return vaultSync.lookupAccountFingerprint(groupId, accountFingerprint);
+  lookupAccountFingerprint(input: LookupAccountFingerprintInput): Promise<LookupAccountFingerprintResult> {
+    return vaultSync.lookupAccountFingerprint(input);
   },
 
   /**
@@ -587,22 +572,18 @@ export const vaultStore = {
 
   /**
    * Accept an invitation to a shared manifest, signing its grant as this account's own.
-   * @param invitationId - the invitation
-   * @param inviterUsername - the inviter's username as shown to the user
-   * @param accountFingerprint - the inviter's account fingerprint, when they are not certified yet
+   * @param input - the invitation, the inviter's username as shown and their account fingerprint when not certified yet
    */
-  acceptSharedManifestInvitation(invitationId: string, inviterUsername: string, accountFingerprint?: string): Promise<SharedManifestResult> {
-    return vaultSync.acceptSharedManifestInvitation(invitationId, inviterUsername, accountFingerprint);
+  acceptSharedManifestInvitation(input: AcceptSharedManifestInvitationInput): Promise<SharedManifestResult> {
+    return vaultSync.acceptSharedManifestInvitation(input);
   },
 
   /**
    * Change the details of a shared manifest (group owner only).
-   * @param groupId - the group
-   * @param manifestId - the shared manifest
-   * @param details - the details to change
+   * @param input - the shared manifest and the details to change
    */
-  updateSharedManifest(groupId: string, manifestId: string, details: SharedManifestDetails): Promise<SharedManifestResult> {
-    return vaultSync.updateSharedManifest(groupId, manifestId, details);
+  updateSharedManifest(input: UpdateSharedManifestInput): Promise<SharedManifestResult> {
+    return vaultSync.updateSharedManifest(input);
   },
 
   /**
