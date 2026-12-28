@@ -26,13 +26,13 @@ const UnavailableFolderModal: React.FC<UnavailableFolderModalProps> = ({ manifes
     <ModalActions>
       <ModalButton variant="secondary" onClick={onClose}>{t('common.close')}</ModalButton>
       {folder && (isGroupOwner(folder.group)
-        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteVault}</ModalButton>
-        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveVault}</ModalButton>)}
+        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteSharedFolder}</ModalButton>
+        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveSharedFolder}</ModalButton>)}
     </ModalActions>
   );
 
   return (
-    <ModalWrapper isOpen onClose={onClose} title={manifest.name ?? sharingText.sharedVault} showCloseButton={false} footer={footer}>
+    <ModalWrapper isOpen onClose={onClose} title={manifest.name ?? sharingText.sharedFolder} showCloseButton={false} footer={footer}>
       <p className="text-sm text-gray-600 dark:text-gray-300">{unavailableFolderMessage(manifest)}</p>
     </ModalWrapper>
   );

@@ -898,7 +898,7 @@ const ItemsList: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
         >
           <Icon name="mail" className="w-3.5 h-3.5" />
-          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
+          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedFolder}</span>
           <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
         </button>
       ))}
@@ -1299,7 +1299,7 @@ const ItemsList: React.FC = () => {
 
       <SharedFolderInvitationModal
         invitation={openInvitation}
-        folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? sharingText.sharedVault : ''}
+        folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? sharingText.sharedFolder : ''}
         onDone={accepted => (openInvitation ? finishInvitation(openInvitation.manifestId, accepted) : Promise.resolve())}
         onClose={() => setOpenInvitationId(null)}
       />

@@ -28,7 +28,7 @@ const FolderIcon: React.FC<FolderIconProps> = ({
       )}
       {isShared && (
         <span
-          title={sharingText.sharedVault}
+          title={sharingText.sharedFolder}
           className={`absolute -bottom-1 -right-1 flex items-center justify-center w-2.5 h-2.5 rounded-full ring-1 ${badgeClassName}`}
         >
           <Icon name="users" className="w-2 h-2 text-primary-500 dark:text-primary-400" />

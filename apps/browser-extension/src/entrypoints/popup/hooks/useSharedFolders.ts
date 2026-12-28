@@ -126,10 +126,10 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const leaveFolder = (target: SharedFolder, name: string, onRemoved?: () => void): void => askPassword({
-    title: sharingText.leaveVault,
-    confirmMessage: sharingText.leaveVaultConfirm(name),
-    confirmText: sharingText.leaveVault,
-    description: sharingText.leaveVaultPasswordPrompt(name),
+    title: sharingText.leaveSharedFolder,
+    confirmMessage: sharingText.leaveSharedFolderConfirm(name),
+    confirmText: sharingText.leaveSharedFolder,
+    description: sharingText.leaveSharedFolderPasswordPrompt(name),
     failureMessage: sharingText.errors.revokeAccessFailed,
     /**
      * Leave with the password proof.
@@ -149,11 +149,11 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = (target: SharedFolder, name: string, onRemoved?: () => void): void => askPassword({
-    title: sharingText.deleteVault,
-    confirmMessage: sharingText.deleteVaultConfirm(name),
+    title: sharingText.deleteSharedFolder,
+    confirmMessage: sharingText.deleteSharedFolderConfirm(name),
     confirmText: t('common.delete'),
-    description: sharingText.deleteVaultPasswordPrompt(name),
-    failureMessage: sharingText.errors.deleteVaultFailed,
+    description: sharingText.deleteSharedFolderPasswordPrompt(name),
+    failureMessage: sharingText.errors.deleteSharedFolderFailed,
     /**
      * Delete with the password proof.
      * @param answerChallenge - answers the SRP challenge.

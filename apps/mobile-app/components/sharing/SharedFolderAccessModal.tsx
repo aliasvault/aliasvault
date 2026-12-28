@@ -127,10 +127,10 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
     const result = await shareFolder(sharedFolderHost, { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
     emitter.emit('itemChanged');
-    unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
+    unwrapSharingResult(result, sharingText.errors.createSharedFolderFailed, t);
     const created = result.folder;
     if (!created) {
-      throw new SharingOperationError(sharingText.errors.createVaultFailed);
+      throw new SharingOperationError(sharingText.errors.createSharedFolderFailed);
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
@@ -435,7 +435,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
         const access = describeMemberAccess(target.group, target.manifest, member, shared.myUserId);
         return renderRow(member.userId, access.isSelf ? `${member.username} (${sharingText.you})` : member.username, roleLabel(member), (
           <>
-            {access.canLeave && renderAction(sharingText.leaveVault, () => shared.leaveFolder(target, folder.Name, onLeft), true)}
+            {access.canLeave && renderAction(sharingText.leaveSharedFolder, () => shared.leaveFolder(target, folder.Name, onLeft), true)}
             {access.canRevoke && renderAction(sharingText.revoke, () => revokeAccess(target, member), true)}
           </>
         ));

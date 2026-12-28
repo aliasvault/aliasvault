@@ -128,10 +128,10 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     }
 
     const result = await shareFolder(sharedFolderHost, { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
-    unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
+    unwrapSharingResult(result, sharingText.errors.createSharedFolderFailed, t);
     const created = result.folder;
     if (!created) {
-      throw new SharingOperationError(sharingText.errors.createVaultFailed);
+      throw new SharingOperationError(sharingText.errors.createSharedFolderFailed);
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
@@ -325,7 +325,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                         <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${sharingText.you})`}</p>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{roleLabel(member)}</p>
                       </div>
-                      {access.canLeave && <SmallButton color="danger" isDisabled={busy} onClick={() => void shared.leaveFolder(current, folder.Name, onLeft)}>{sharingText.leaveVault}</SmallButton>}
+                      {access.canLeave && <SmallButton color="danger" isDisabled={busy} onClick={() => void shared.leaveFolder(current, folder.Name, onLeft)}>{sharingText.leaveSharedFolder}</SmallButton>}
                       {access.canRevoke && <SmallButton color="danger" isDisabled={busy} onClick={() => void revokeAccess(current, member)}>{sharingText.revoke}</SmallButton>}
                     </li>
                   );

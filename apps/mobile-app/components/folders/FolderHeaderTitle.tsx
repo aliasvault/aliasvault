@@ -36,7 +36,7 @@ export const FolderHeaderTitle: React.FC<FolderHeaderTitleProps> = ({ name, isSh
   });
 
   return (
-    <View style={styles.container} accessible accessibilityRole="header" accessibilityLabel={isShared ? `${name}, ${sharingText.sharedVault}` : name}>
+    <View style={styles.container} accessible accessibilityRole="header" accessibilityLabel={isShared ? `${name}, ${sharingText.sharedFolder}` : name}>
       <FolderIcon isShared={isShared} size={20} color={colors.tint} />
       <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">{name}</Text>
     </View>

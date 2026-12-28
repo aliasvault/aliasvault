@@ -47,11 +47,11 @@ export const UnavailableFolderModal: React.FC<IUnavailableFolderModalProps> = ({
   const canDelete = folder !== null && isGroupOwner(folder.group);
 
   return (
-    <TaskSheet isOpen onClose={onClose} busy={busy} title={manifest.name ?? sharingText.sharedVault} size="fit" testID="unavailable-folder-sheet">
+    <TaskSheet isOpen onClose={onClose} busy={busy} title={manifest.name ?? sharingText.sharedFolder} size="fit" testID="unavailable-folder-sheet">
       <Text style={styles.bodyText}>{unavailableFolderMessage(manifest)}</Text>
       {folder && (
         <TouchableOpacity style={styles.button} disabled={busy} onPress={() => (canDelete ? onDelete(folder) : onLeave(folder))} testID={canDelete ? 'delete-unavailable-folder' : 'leave-unavailable-folder'}>
-          {busy ? <ActivityIndicator color={colors.white} size="small" /> : <Text style={styles.buttonText}>{canDelete ? sharingText.deleteVault : sharingText.leaveVault}</Text>}
+          {busy ? <ActivityIndicator color={colors.white} size="small" /> : <Text style={styles.buttonText}>{canDelete ? sharingText.deleteSharedFolder : sharingText.leaveSharedFolder}</Text>}
         </TouchableOpacity>
       )}
     </TaskSheet>

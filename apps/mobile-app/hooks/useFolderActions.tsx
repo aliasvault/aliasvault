@@ -3,7 +3,7 @@ import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { MAX_SHARED_FOLDER_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -133,7 +133,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
         }}
         initialName={editing?.Name}
         mode="edit"
-        maxLength={editingIsVirtual ? MAX_SHARED_VAULT_NAME_LENGTH : undefined}
+        maxLength={editingIsVirtual ? MAX_SHARED_FOLDER_NAME_LENGTH : undefined}
         isShared={editingIsVirtual}
       />
       {people && (

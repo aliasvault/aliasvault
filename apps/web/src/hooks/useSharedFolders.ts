@@ -129,13 +129,13 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const leaveFolder = async (target: SharedFolder, name: string, onRemoved?: () => void): Promise<void> => {
-    if (!await showConfirmation(sharingText.leaveVault, sharingText.leaveVaultConfirm(name), sharingText.leaveVault, t('common.cancel'))) {
+    if (!await showConfirmation(sharingText.leaveSharedFolder, sharingText.leaveSharedFolderConfirm(name), sharingText.leaveSharedFolder, t('common.cancel'))) {
       return;
     }
 
     askPassword({
-      title: sharingText.leaveVault,
-      description: sharingText.leaveVaultPasswordPrompt(name),
+      title: sharingText.leaveSharedFolder,
+      description: sharingText.leaveSharedFolderPasswordPrompt(name),
       failureMessage: sharingText.errors.revokeAccessFailed,
       /**
        * Leave with the password proof.
@@ -156,14 +156,14 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = async (target: SharedFolder, name: string, onRemoved?: () => void): Promise<void> => {
-    if (!await showConfirmation(sharingText.deleteVault, sharingText.deleteVaultConfirm(name), t('common.delete'), t('common.cancel'))) {
+    if (!await showConfirmation(sharingText.deleteSharedFolder, sharingText.deleteSharedFolderConfirm(name), t('common.delete'), t('common.cancel'))) {
       return;
     }
 
     askPassword({
-      title: sharingText.deleteVault,
-      description: sharingText.deleteVaultPasswordPrompt(name),
-      failureMessage: sharingText.errors.deleteVaultFailed,
+      title: sharingText.deleteSharedFolder,
+      description: sharingText.deleteSharedFolderPasswordPrompt(name),
+      failureMessage: sharingText.errors.deleteSharedFolderFailed,
       /**
        * Delete with the password proof.
        * @param answerChallenge - answers the SRP challenge.
@@ -174,7 +174,7 @@ export function useSharedFolders(): SharedFolders {
        */
       onDone: async () => {
         await finishRemoval(onRemoved);
-        notifications.addSuccessMessage(sharingText.vaultDeleted);
+        notifications.addSuccessMessage(sharingText.sharedFolderDeleted);
       },
     });
   };

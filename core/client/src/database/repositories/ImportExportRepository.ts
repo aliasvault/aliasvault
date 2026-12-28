@@ -69,7 +69,7 @@ class ExportIdMap {
 function withUniqueNames(manifests: SharedManifest[], takenNames: string[]): SharedManifest[] {
   const taken = new Set(takenNames.map(name => name.trim().toLowerCase()));
   return manifests.map(manifest => {
-    const baseName = manifest.Name || sharingText.sharedVault;
+    const baseName = manifest.Name || sharingText.sharedFolder;
     let name = baseName;
     for (let number = 2; taken.has(name.trim().toLowerCase()); number++) {
       name = `${baseName} (${number})`;

@@ -49,8 +49,8 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.popup.locator('#folder-people').click();
-      await member.popup.getByRole('button', { name: sharingText.leaveVault }).click();
-      await confirmFolderRemoval(member, sharingText.leaveVault, memberUser.password);
+      await member.popup.getByRole('button', { name: sharingText.leaveSharedFolder }).click();
+      await confirmFolderRemoval(member, sharingText.leaveSharedFolder, memberUser.password);
       await expect(member.popup).toHaveURL(/\/items$/, { timeout: 20000 });
       await expect(member.popup.getByText('Household')).toHaveCount(0);
       await member.pause();

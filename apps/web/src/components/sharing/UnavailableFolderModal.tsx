@@ -27,15 +27,15 @@ const UnavailableFolderModal: React.FC<UnavailableFolderModalProps> = ({ manifes
     <>
       <ModalButton variant="secondary" onClick={onClose}>{t('common.close')}</ModalButton>
       {folder && (isGroupOwner(folder.group)
-        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteVault}</ModalButton>
-        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveVault}</ModalButton>)}
+        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteSharedFolder}</ModalButton>
+        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveSharedFolder}</ModalButton>)}
     </>
   );
 
   return (
     <FormModal
       isOpen
-      title={manifest.name ?? sharingText.sharedVault}
+      title={manifest.name ?? sharingText.sharedFolder}
       icon={<Icon name="exclamation" className="h-6 w-6 text-amber-600 dark:text-amber-500" />}
       iconBackgroundClass="bg-amber-100 dark:bg-amber-900/30"
       footerContent={footer}

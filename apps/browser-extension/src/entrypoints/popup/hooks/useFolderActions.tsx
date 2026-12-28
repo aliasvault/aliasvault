@@ -2,7 +2,7 @@ import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { MAX_SHARED_VAULT_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { MAX_SHARED_FOLDER_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -146,7 +146,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
         onSave={name => (editing ? rename(editing, name) : Promise.resolve())}
         initialName={editing?.Name}
         mode="edit"
-        maxLength={editingIsVirtual ? MAX_SHARED_VAULT_NAME_LENGTH : undefined}
+        maxLength={editingIsVirtual ? MAX_SHARED_FOLDER_NAME_LENGTH : undefined}
       />
       <DeleteFolderModal
         isOpen={deleting !== null}

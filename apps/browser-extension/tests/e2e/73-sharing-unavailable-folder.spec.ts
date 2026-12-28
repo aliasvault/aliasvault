@@ -52,7 +52,7 @@ test.describe('73. Sharing: unavailable folder', () => {
       await expect(member.popup.locator('#leave-unavailable-folder')).toBeVisible();
       await member.pause();
       await member.popup.locator('#leave-unavailable-folder').click();
-      await confirmFolderRemoval(member, sharingText.leaveVault, memberUser.password);
+      await confirmFolderRemoval(member, sharingText.leaveSharedFolder, memberUser.password);
       await expect(unavailable).toHaveCount(0, { timeout: 20000 });
       await expect(member.itemCard('Own item')).toBeVisible();
     });

@@ -76,7 +76,7 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.page.locator('#folder-people').click();
-      await member.page.getByRole('button', { name: sharingText.leaveVault }).click();
+      await member.page.getByRole('button', { name: sharingText.leaveSharedFolder }).click();
       await member.pause();
       await confirmFolderRemoval(member, memberUser.password);
       await expect(member.page).toHaveURL(/\/items(\?.*)?$/);
@@ -88,7 +88,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.openFolder('Household');
       await owner.page.getByTitle('Delete folder').click();
       await confirmFolderRemoval(owner, ownerUser.password);
-      await expect(owner.page.getByText(sharingText.vaultDeleted)).toBeVisible();
+      await expect(owner.page.getByText(sharingText.sharedFolderDeleted)).toBeVisible();
       await expect(owner.page).toHaveURL(/\/items(\?.*)?$/);
       await expect(owner.page.locator('[data-folder-pill]')).toHaveCount(0);
     });

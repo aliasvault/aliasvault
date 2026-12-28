@@ -146,10 +146,10 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const leaveFolder = useCallback((target: SharedFolder, name: string, onRemoved?: () => void): void => confirmRemoval({
-    title: sharingText.leaveVault,
-    confirmMessage: sharingText.leaveVaultConfirm(name),
-    confirmText: sharingText.leaveVault,
-    passwordPrompt: sharingText.leaveVaultPasswordPrompt(name),
+    title: sharingText.leaveSharedFolder,
+    confirmMessage: sharingText.leaveSharedFolderConfirm(name),
+    confirmText: sharingText.leaveSharedFolder,
+    passwordPrompt: sharingText.leaveSharedFolderPasswordPrompt(name),
     failureMessage: sharingText.errors.revokeAccessFailed,
     perform: answerChallenge => SharingService.leaveSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge),
     onRemoved,
@@ -162,12 +162,12 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = useCallback((target: SharedFolder, name: string, onRemoved?: () => void): void => confirmRemoval({
-    title: sharingText.deleteVault,
-    confirmMessage: sharingText.deleteVaultConfirm(name),
+    title: sharingText.deleteSharedFolder,
+    confirmMessage: sharingText.deleteSharedFolderConfirm(name),
     confirmText: t('common.delete'),
-    passwordPrompt: sharingText.deleteVaultPasswordPrompt(name),
-    failureMessage: sharingText.errors.deleteVaultFailed,
-    successMessage: sharingText.vaultDeleted,
+    passwordPrompt: sharingText.deleteSharedFolderPasswordPrompt(name),
+    failureMessage: sharingText.errors.deleteSharedFolderFailed,
+    successMessage: sharingText.sharedFolderDeleted,
     perform: answerChallenge => SharingService.deleteSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge),
     onRemoved,
   }), [confirmRemoval, webApi, t]);

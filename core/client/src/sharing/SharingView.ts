@@ -11,7 +11,7 @@ import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifes
  * Maximum length of a shared manifest name in UTF-16 code units. Invitations carry the name RSA-OAEP encrypted, which fits at
  * most 190 UTF-8 bytes; one code unit takes at most 3 bytes, so 60 fits in any script.
  */
-export const MAX_SHARED_VAULT_NAME_LENGTH = 60;
+export const MAX_SHARED_FOLDER_NAME_LENGTH = 60;
 
 /** What every member of a shared folder may do, shown before inviting someone; there are no per-member permissions. */
 const MEMBER_FULL_ACCESS = 'They get full access: they can see, change and delete everything in it, read its emails and move its email aliases to their personal vault. Only invite people you trust.';
@@ -66,22 +66,22 @@ export const sharingText = {
   you: 'You',
   wizardStep: (step: number, total: number): string => `Step ${step} of ${total}`,
   wizardCreating: 'Creating the shared folder and sending the invitations...',
-  sharedVault: 'Shared folder',
+  sharedFolder: 'Shared folder',
   leftOutOfExport: 'Note: folders that others share with you are not included in your export. Only the owner of a shared folder can export it.',
   invited: 'Invited',
   revoke: 'Remove access',
   withdraw: 'Withdraw',
   invite: 'Invite',
-  leaveVault: 'Leave folder',
-  leaveVaultConfirm: (vault: string): string => `Leave “${vault}”? You lose access to everything in it.`,
+  leaveSharedFolder: 'Leave folder',
+  leaveSharedFolderConfirm: (folder: string): string => `Leave “${folder}”? You lose access to everything in it.`,
   invitationSent: (username: string): string => `Invitation sent to ${username}.`,
-  revokeAccessConfirm: (username: string, vault: string): string => `Take ${username} out of “${vault}”? They lose access to everything in it.`,
-  deleteVault: 'Delete folder',
-  deleteVaultConfirm: (vault: string): string => `Permanently delete “${vault}”? Everyone loses access to everything in it, and its email aliases stop receiving emails. This cannot be undone.`,
-  revokeAccessPasswordPrompt: (username: string, vault: string): string => `Enter your master password to confirm taking ${username} out of “${vault}”.`,
-  leaveVaultPasswordPrompt: (vault: string): string => `Enter your master password to confirm leaving “${vault}”.`,
-  deleteVaultPasswordPrompt: (vault: string): string => `Enter your master password to confirm deleting “${vault}” for everyone.`,
-  vaultDeleted: 'The shared folder has been deleted.',
+  revokeAccessConfirm: (username: string, folder: string): string => `Take ${username} out of “${folder}”? They lose access to everything in it.`,
+  deleteSharedFolder: 'Delete folder',
+  deleteSharedFolderConfirm: (folder: string): string => `Permanently delete “${folder}”? Everyone loses access to everything in it, and its email aliases stop receiving emails. This cannot be undone.`,
+  revokeAccessPasswordPrompt: (username: string, folder: string): string => `Enter your master password to confirm taking ${username} out of “${folder}”.`,
+  leaveSharedFolderPasswordPrompt: (folder: string): string => `Enter your master password to confirm leaving “${folder}”.`,
+  deleteSharedFolderPasswordPrompt: (folder: string): string => `Enter your master password to confirm deleting “${folder}” for everyone.`,
+  sharedFolderDeleted: 'The shared folder has been deleted.',
   aliasOwner: {
     inPersonalVault: 'This email alias belongs to your personal vault, which means other people in this folder cannot access it.',
     inSharedFolder: (folder: string): string => `This email alias belongs to the shared folder “${folder}”.`,
@@ -90,7 +90,7 @@ export const sharingText = {
     moveToPersonalVaultConfirm: (email: string): string => `From now on, new emails for ${email} go to your personal vault, where only you can read them. Other people in the shared folder can no longer read any emails of this alias.`,
   },
   errors: {
-    createVaultFailed: 'The shared folder could not be created. Please try again.',
+    createSharedFolderFailed: 'The shared folder could not be created. Please try again.',
     vaultUpgradeRequired: 'Your vault has to finish upgrading before you can share folders.',
     revokeAccessFailed: 'The access could not be changed. Please try again.',
     inviteFailed: 'The invitation could not be sent. Please try again.',
@@ -103,7 +103,7 @@ export const sharingText = {
     invitationKeyOutdated: "This invitation is no longer valid because the shared folder's key has changed. Ask for a new invitation.",
     alreadyHasAccess: 'That person already has access to this folder.',
     lastMemberWithAccess: 'Somebody has to be able to open the shared folder. Give someone else access to it first.',
-    deleteVaultFailed: 'The shared folder could not be deleted. Please try again.',
+    deleteSharedFolderFailed: 'The shared folder could not be deleted. Please try again.',
     fingerprintNotFound: 'This account fingerprint is invalid. Check it and try again.',
     fingerprintRateLimited: 'Too many lookups. Please try again later.',
     fingerprintIsOwn: 'This is your own account fingerprint. Enter the one of the other person instead.',

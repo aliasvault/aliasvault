@@ -111,10 +111,10 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
     // The background shares the folder, so it completes when the popup closes mid-flow.
     const result = await sendMessage('SHARING_SHARE_FOLDER', { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
     await loadStoredDatabase();
-    unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
+    unwrapSharingResult(result, sharingText.errors.createSharedFolderFailed, t);
     const created = result.folder;
     if (!created) {
-      throw new SharingOperationError(sharingText.errors.createVaultFailed);
+      throw new SharingOperationError(sharingText.errors.createSharedFolderFailed);
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
@@ -302,7 +302,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
                         <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${sharingText.you})`}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">{roleLabel(member)}</p>
                       </div>
-                      {access.canLeave && <button disabled={busy} onClick={() => shared.leaveFolder(current, folder.Name, onLeft)} className={SMALL_DANGER_CLASS}>{sharingText.leaveVault}</button>}
+                      {access.canLeave && <button disabled={busy} onClick={() => shared.leaveFolder(current, folder.Name, onLeft)} className={SMALL_DANGER_CLASS}>{sharingText.leaveSharedFolder}</button>}
                       {access.canRevoke && <button disabled={busy} onClick={() => revokeAccess(current, member)} className={SMALL_DANGER_CLASS}>{sharingText.revoke}</button>}
                     </li>
                   );

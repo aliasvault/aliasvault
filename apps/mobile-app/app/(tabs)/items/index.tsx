@@ -760,7 +760,7 @@ export function ItemsScreen(): React.ReactNode {
             {shared.invitations.map(invitation => (
               <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>
                 <MaterialIcons name="mail-outline" size={16} color={colors.text} />
-                <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</Text>
+                <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? sharingText.sharedFolder}</Text>
                 <Text style={styles.invitationPillLabel}>{sharingText.invitationPending}</Text>
               </TouchableOpacity>
             ))}
@@ -1027,7 +1027,7 @@ export function ItemsScreen(): React.ReactNode {
         return (
           <SharedFolderInvitationModal
             invitation={invitation}
-            folderName={invitation ? shared.invitationNames[invitation.id] ?? sharingText.sharedVault : ''}
+            folderName={invitation ? shared.invitationNames[invitation.id] ?? sharingText.sharedFolder : ''}
             onDone={accepted => (invitation ? finishInvitation(invitation.manifestId, accepted) : Promise.resolve())}
             onClose={() => setOpenInvitationId(null)}
           />
