@@ -1,7 +1,11 @@
+import { FieldKey } from '@aliasvault/models/vault';
+
 import { multiManifestRendering } from '../../sharing/MultiManifestRendering';
 import { BaseRepository, type IDatabaseClient } from '../BaseRepository';
 import { FolderQueries } from '../queries/FolderQueries';
+import { ItemQueries } from '../queries/ItemQueries';
 
+import type { LeavingEmail } from '../../sync/VaultSyncEngine';
 import type { DbOp } from '../DbOp';
 import type { LogoRepository } from './LogoRepository';
 
@@ -206,6 +210,28 @@ export class FolderRepository extends BaseRepository {
   }
 
   /**
+   * All login email values of the items in a folder and its subfolders, or of everything in a manifest. The Rust sync engine
+   * filters these down to the known private email domains.
+   * @param manifestId - The manifest
+   * @param folderId - The folder, or null for the whole manifest
+   */
+  public async getLoginEmails(manifestId: string, folderId: string | null): Promise<LeavingEmail[]> {
+    const folderIds = folderId === null ? null : new Set([folderId, ...await this.run(this.getAllChildFolderIds(folderId, manifestId))]);
+    const rows = await this.run(this.query<{ Address: string; FolderId: string | null; ManifestId: string }>(ItemQueries.GET_LOGIN_EMAILS, [FieldKey.LoginEmail]));
+    return rows
+      .filter(row => row.ManifestId.toLowerCase() === manifestId.toLowerCase() && (folderIds === null || (row.FolderId !== null && folderIds.has(row.FolderId))))
+      .map(row => ({ address: row.Address, sourceManifestId: row.ManifestId }));
+  }
+
+  /**
+   * Whether a manifest holds any folder or item.
+   * @param manifestId - The manifest
+   */
+  public async hasContents(manifestId: string): Promise<boolean> {
+    return (await this.run(this.query(FolderQueries.HAS_CONTENTS, [manifestId, manifestId]))).length > 0;
+  }
+
+  /**
    * Move a folder's contents into a shared manifest, whose top level its own items and subfolders land in. A folder row
    * cannot change manifest, so the subfolders are created there anew; items move with their own rows. The folder and its
    * subfolders are then deleted here.
@@ -220,7 +246,8 @@ export class FolderRepository extends BaseRepository {
 
   /**
    * Move everything a shared manifest holds into a new top-level personal folder with the given name, so the shared
-   * manifest is left empty. Its folders are created there anew; items move with their own rows.
+   * manifest is left empty. Its folders are created there anew; items move with their own rows. Its mail keys are copied
+   * along, so mail received while it was shared stays readable.
    * @param sourceManifestId - The shared manifest whose contents move
    * @param name - The name of the personal folder they move into
    * @returns The new personal folder
@@ -232,6 +259,7 @@ export class FolderRepository extends BaseRepository {
       const now = this.now();
       await this.run(this.execute(FolderQueries.INSERT, [folderId, name, null, manifestId, now, now]));
       await this.moveTree({ manifestId: sourceManifestId, folderId: null }, { manifestId, folderId });
+      await this.run(this.execute(FolderQueries.COPY_MAIL_KEYS, [manifestId, now, sourceManifestId]));
       return { Id: folderId, ManifestId: manifestId };
     });
   }
@@ -270,9 +298,7 @@ export class FolderRepository extends BaseRepository {
         ? await this.run(this.query<{ Id: string; LogoId: string | null }>(FolderQueries.GET_TOP_LEVEL_ITEMS, [source.manifestId]))
         : await this.run(this.query<{ Id: string; LogoId: string | null }>(FolderQueries.GET_ITEMS_IN_FOLDER, [folderId, source.manifestId]));
       for (const item of items) {
-        // Logo ids are derived per manifest, so the item needs the target manifest's copy of its logo.
-        const logoId = await this.logoRepository.idInManifest(item.LogoId, source.manifestId, target.manifestId, now);
-        itemsMoved += await this.run(this.execute(FolderQueries.MOVE_ITEM_TO_MANIFEST, [newFolderId, target.manifestId, logoId, now, item.Id, source.manifestId]));
+        itemsMoved += await this.logoRepository.moveItemWithLogo({ ...item, ManifestId: source.manifestId }, { manifestId: target.manifestId, folderId: newFolderId }, now);
       }
     }
 

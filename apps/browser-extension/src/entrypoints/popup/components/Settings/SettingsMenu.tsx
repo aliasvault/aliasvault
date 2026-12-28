@@ -117,7 +117,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ id, label, icon, onCli
       <Icon name={icon} className={`w-5 h-5 mr-3 ${danger ? 'text-red-600 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}`} />
       <span className={`text-left ${danger ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'}`}>{label}</span>
       {badge && (
-        <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 uppercase tracking-wide">
+        <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-primary-500/20 dark:bg-primary-900/50 text-primary-900 dark:text-primary-300 uppercase tracking-wide">
           {badge}
         </span>
       )}

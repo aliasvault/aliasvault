@@ -41,7 +41,7 @@ const BreadcrumbLink: React.FC<{ url: string; onDropItems?: (items: SelectedItem
 
   // Marked like the folder pills while dragging; an outline takes no space, so the trail does not shift.
   const dropClass = isDropTarget
-    ? 'bg-primary-50 ring-2 ring-primary-500 dark:bg-primary-900/30'
+    ? 'bg-primary-500/15 ring-2 ring-primary-500 dark:bg-primary-900/30'
     : isDraggingItems && onDropItems ? 'outline-dashed outline-1 outline-primary-500' : 'focus-visible:outline-none';
 
   return (

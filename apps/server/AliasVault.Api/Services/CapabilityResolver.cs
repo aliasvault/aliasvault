@@ -29,6 +29,12 @@ public static class CapabilityResolver
         var resolved = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var definition in CapabilityRegistry.All)
         {
+            if (!MeetsMinimumClientVersion(definition, subject))
+            {
+                resolved[definition.Key] = CapabilityValue.Off;
+                continue;
+            }
+
             var winner = byKey.TryGetValue(definition.Key, out var candidates) ? PickWinner(candidates, subject) : null;
             resolved[definition.Key] = winner?.Value ?? definition.DefaultValue;
         }
@@ -43,9 +49,15 @@ public static class CapabilityResolver
     /// <param name="subject">The caller to resolve for.</param>
     /// <param name="capabilityKey">The capability key to resolve.</param>
     /// <param name="now">The current UTC time, used to evaluate effective-from/until windows.</param>
-    /// <returns>The resolved value, or the registry default when no rule targets the caller.</returns>
+    /// <returns>The resolved value, the registry default when no rule targets the caller, or off for a client below the minimum version.</returns>
     public static string Resolve(IEnumerable<CapabilityRule> rules, CapabilitySubject subject, string capabilityKey, DateTime now)
     {
+        var definition = CapabilityRegistry.Find(capabilityKey);
+        if (definition is not null && !MeetsMinimumClientVersion(definition, subject))
+        {
+            return CapabilityValue.Off;
+        }
+
         var candidates = rules.Where(r => string.Equals(r.CapabilityKey, capabilityKey, StringComparison.OrdinalIgnoreCase) && Applies(r, subject, now)).ToList();
         var winner = PickWinner(candidates, subject);
         if (winner is not null)
@@ -53,7 +65,15 @@ public static class CapabilityResolver
             return winner.Value;
         }
 
-        return CapabilityRegistry.Find(capabilityKey)?.DefaultValue ?? string.Empty;
+        return definition?.DefaultValue ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Whether the caller's client is new enough for the capability. A missing or unparseable version is not.
+    /// </summary>
+    private static bool MeetsMinimumClientVersion(CapabilityDefinition definition, CapabilitySubject subject)
+    {
+        return definition.MinimumClientVersion is null || (Version.TryParse(subject.ClientVersion, out var version) && version >= definition.MinimumClientVersion);
     }
 
     /// <summary>

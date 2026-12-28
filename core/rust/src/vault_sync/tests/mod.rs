@@ -9,10 +9,14 @@ mod fake_server;
 mod grants;
 mod item_move;
 mod keys;
+mod manifest_key_pin;
 mod merge;
 mod migration;
+mod shared_manifests;
+mod sharing;
 mod sync;
 mod test_host;
+mod unavailable_manifests;
 
 mod blob_keys;
 mod db;

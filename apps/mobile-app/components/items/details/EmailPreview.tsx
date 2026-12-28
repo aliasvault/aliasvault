@@ -4,15 +4,16 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet, TouchableOpacity, Linking, AppState } from 'react-native';
 
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
 import { logExpected } from '@aliasvault/client/utilities/Diagnostics';
 import { mailboxPollDelayMs } from '@aliasvault/client/utilities/PollBackoff';
 import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { ApiErrorResponse, Mailbox, MailboxEmail } from '@aliasvault/models/webapi';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
+
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -23,7 +24,6 @@ import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useWebApi } from '@/context/WebApiContext';
-import NativeVaultManager from '@/specs/NativeVaultManager';
 
 /** Client for the SpamOK mailboxes of the public email domains. */
 const spamOk = new SpamOkClient('av-mobile', AppInfo.VERSION);
@@ -199,7 +199,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
-              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, await dbContext.sqliteClient.getPersonalManifestId(), await dbContext.sqliteClient.folders.getAll()));
+              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, await dbContext.sqliteClient.getPersonalManifestId(), await dbContext.sqliteClient.folders.getAll(), t));
 
               // Store all emails, sorted by date
               const allMails = data.mails
@@ -236,7 +236,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
               }
 
               markPollFailed(`The server rejected the mailbox request: ${apiErrorResponse?.code ?? 'unknown'}`);
-              setError(aliasOwnerErrorText(apiErrorResponse?.code) ?? t(`apiErrors.${apiErrorResponse?.code}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+              setError(t(`apiErrors.${apiErrorResponse?.code}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
               return;
             }
           } catch (err) {
@@ -334,6 +334,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
       borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,
+      marginBottom: 12,
       marginTop: 8,
       padding: 12,
     },
@@ -388,10 +389,10 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    * Move the alias to this item's vault after confirmation, then reload.
    */
   const confirmMoveHere = (transfer: EmailClaimTransfer, moveConfirm: string): void => {
-    showConfirm(sharingText.aliasOwner.moveHere, moveConfirm, t('common.confirm'), async () => {
-      const result = await NativeVaultManager.runSharingOperation('transferEmailClaim', JSON.stringify(transfer));
+    showConfirm(t('sharing.aliasOwner.moveHere'), moveConfirm, t('common.confirm'), async () => {
+      const result = await EngineOperations.transferEmailClaim(transfer);
       if (!result.success) {
-        setError(aliasOwnerErrorText(result.apiErrorCode) ?? t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+        setError(t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
         return;
       }
       setOwnerNotice(null);
@@ -402,11 +403,9 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   const ownerNoticeBlock = ownerNotice && (
     <View style={styles.ownerNotice}>
       <ThemedText style={styles.ownerNoticeText}>{ownerNotice.notice}</ThemedText>
-      {ownerNotice.transfer && (
-        <TouchableOpacity style={styles.moveButton} onPress={() => confirmMoveHere(ownerNotice.transfer!, ownerNotice.moveConfirm)} testID="move-alias-here">
-          <ThemedText style={styles.moveButtonText}>{sharingText.aliasOwner.moveHere}</ThemedText>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity style={styles.moveButton} onPress={() => confirmMoveHere(ownerNotice.transfer, ownerNotice.moveConfirm)} testID="move-alias-here">
+        <ThemedText style={styles.moveButtonText}>{t('sharing.aliasOwner.moveHere')}</ThemedText>
+      </TouchableOpacity>
     </View>
   );
 
@@ -422,7 +421,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
         <View style={styles.titleContainer}>
           <ThemedText type="title" style={styles.title}>{t('common.recentEmails')}</ThemedText>
         </View>
-        <ThemedText style={styles.placeholderText}>{t('emails.offlineMessage')}</ThemedText>
+        <ThemedText style={styles.placeholderText}>{t('common.offlineMessage')}</ThemedText>
       </ThemedView>
     );
   }

@@ -31,7 +31,7 @@ const ItemCard: React.FC<ItemCardProps> = ({ entry, onMutated, isSelectionMode, 
   const serviceName = entry.service && entry.service.length > 0 ? entry.service : t('items.untitled');
   const subtitle = getItemSubtitle(entry.item);
   const colorClass = isSelected
-    ? 'bg-primary-50 border-primary-500 hover:bg-primary-100 dark:bg-primary-900/20 dark:border-primary-500 dark:hover:bg-primary-900/30'
+    ? 'bg-primary-500/15 border-primary-500 hover:bg-primary-500/25 dark:bg-primary-900/20 dark:border-primary-500 dark:hover:bg-primary-900/30'
     : 'bg-white border-gray-200 hover:bg-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-700';
 
   /**

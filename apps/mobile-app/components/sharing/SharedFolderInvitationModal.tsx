@@ -1,15 +1,18 @@
-import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Trans, useTranslation } from 'react-i18next';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { sharingFailureMessage, unwrapSharingResult } from '@/utils/SharingErrors';
+import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
-import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { InlineValue } from '@/components/common/InlineValue';
+import { TaskSheet } from '@/components/common/TaskSheet';
+import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { useWebApi } from '@/context/WebApiContext';
-import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ReceivedManifestInvitation } from '@aliasvault/models/webapi';
 
@@ -27,6 +30,7 @@ interface ISharedFolderInvitationModalProps {
  * needs their account fingerprint, which is asked for right away.
  */
 export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalProps> = ({ invitation, folderName, onDone, onClose }) => {
+  const { t } = useTranslation();
   const colors = useColors();
   const webApi = useWebApi();
   const [askFingerprint, setAskFingerprint] = useState(false);
@@ -50,17 +54,6 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       flexDirection: 'row',
       gap: 12,
       marginTop: 20,
-    },
-    codeInput: {
-      backgroundColor: taskSheetRaisedColor(colors),
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
-      color: colors.text,
-      fontSize: 16,
-      marginTop: 12,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
     },
     disabled: {
       opacity: 0.5,
@@ -104,21 +97,22 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && code.trim().length === 0) {
+    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
       return;
     }
 
     setBusy(true);
     setError(null);
     try {
-      const result = await NativeVaultManager.runSharingOperation('acceptSharedManifestInvitation', JSON.stringify({ invitationId: invitation.id, accountFingerprint: needsFingerprint ? code.trim() : undefined }));
-      if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
+      const result = await EngineOperations.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
+      if (result.apiErrorCode === 'INVITER_NOT_VERIFIED' && !needsFingerprint) {
         setAskFingerprint(true);
+        return;
       }
-      unwrapSharingResult(result, sharingText.errors.invitationGone);
+      unwrapSharingResult(result, t);
       await onDone(true);
     } catch (acceptError) {
-      setError(sharingFailureMessage(acceptError, sharingText.errors.invitationGone));
+      setError(sharingFailureMessage(acceptError, t));
     } finally {
       setBusy(false);
     }
@@ -134,41 +128,29 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       await SharingService.declineInvitation(webApi, invitation.id);
       await onDone(false);
     } catch (declineError) {
-      setError(sharingFailureMessage(declineError, sharingText.errors.invitationGone));
+      setError(sharingFailureMessage(declineError, t));
     } finally {
       setBusy(false);
     }
   };
 
-  const canAccept = !busy && !(needsFingerprint && code.trim().length === 0);
+  const canAccept = !busy && !(needsFingerprint && !isCompleteAccountFingerprint(code));
 
   return (
-    <TaskSheet isOpen onClose={onClose} busy={busy} title={sharingText.sharedWithYou(invitation.inviterUsername, folderName)} scrollable testID="folder-invitation-sheet">
-      {needsFingerprint ? (
+    <TaskSheet isOpen onClose={onClose} busy={busy} title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })} scrollable testID="folder-invitation-sheet">
+      {needsFingerprint && (
         <>
-          <Text style={styles.bodyText}>{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</Text>
-          <TextInput
-            style={styles.codeInput}
-            value={code}
-            onChangeText={setCode}
-            placeholder={sharingText.fingerprintPlaceholder}
-            placeholderTextColor={colors.placeholder}
-            keyboardType="number-pad"
-            autoCorrect={false}
-            editable={!busy}
-            onSubmitEditing={() => void accept()}
-          />
+          <Text style={styles.bodyText}><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></Text>
+          <AccountFingerprintInput value={code} onChange={setCode} editable={!busy} onSubmitEditing={() => void accept()} />
         </>
-      ) : (
-        <Text style={styles.bodyText}>{sharingText.sharedWithYouHint}</Text>
       )}
       {error && <Text style={styles.errorText}>{error}</Text>}
       <View style={styles.buttonRow}>
         <TouchableOpacity style={[styles.modalButton, styles.modalButtonDestructive, busy && styles.disabled]} disabled={busy} onPress={() => void decline()}>
-          <Text style={styles.modalButtonPrimaryText}>{sharingText.decline}</Text>
+          <Text style={styles.modalButtonPrimaryText}>{t('common.decline')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={[styles.modalButton, styles.modalButtonPrimary, !canAccept && styles.disabled]} disabled={!canAccept} onPress={() => void accept()}>
-          {busy ? <ActivityIndicator color={colors.white} size="small" /> : <Text style={styles.modalButtonPrimaryText}>{sharingText.accept}</Text>}
+          {busy ? <ActivityIndicator color={colors.white} size="small" /> : <Text style={styles.modalButtonPrimaryText}>{t('common.accept')}</Text>}
         </TouchableOpacity>
       </View>
     </TaskSheet>

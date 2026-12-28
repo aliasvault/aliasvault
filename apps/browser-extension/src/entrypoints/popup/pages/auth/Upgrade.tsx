@@ -417,8 +417,8 @@ const Upgrade: React.FC = () => {
         {/* User display section like settings page */}
         <div className="flex items-center space-x-3 mb-4">
           <div className="flex-shrink-0">
-            <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
-              <span className="text-primary-600 dark:text-primary-400 text-lg font-medium">
+            <div className="w-10 h-10 rounded-full bg-primary-500/20 dark:bg-primary-900/50 flex items-center justify-center">
+              <span className="text-primary-900 dark:text-primary-300 text-lg font-medium">
                 {username?.[0]?.toUpperCase() || '?'}
               </span>
             </div>

@@ -75,7 +75,7 @@ export const DbProvider: React.FC<{ children: React.ReactNode }> = ({ children }
   }, []);
 
   /**
-   * Reflect the sync error every sync persists (see VaultStore.fullVaultSync), whoever started it.
+   * Reflect the sync error every sync persists (see VaultStore.syncVault), whoever started it.
    */
   useEffect(() => {
     return getPlatform().storage.watch(StorageKeys.LAST_SYNC_ERROR, (newValue) => {

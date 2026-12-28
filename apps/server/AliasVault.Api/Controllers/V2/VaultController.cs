@@ -7,6 +7,7 @@
 
 namespace AliasVault.Api.Controllers.V2;
 
+using System.Data;
 using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Extensions;
@@ -52,163 +53,21 @@ public class VaultController(
     [HttpGet("")]
     public async Task<IActionResult> Get()
     {
-        await using var context = await dbContextFactory.CreateDbContextAsync();
         var user = await GetCurrentUserAsync();
         if (user == null)
         {
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-
-        // Every manifest the caller can open.
-        var latestManifests = await AccessibleManifests(context, accessScope)
-            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId, OwnerGroupType = x.OwnerGroup.Type })
-            .ToListAsync();
-
-        if (!latestManifests.Any(m => m.OwnerGroupId == user.PersonalGroupId))
+        // One database snapshot for all queries, so a concurrent write cannot pair new content with old keys. A retry needs a fresh context.
+        await using var strategyContext = await dbContextFactory.CreateDbContextAsync();
+        var response = await strategyContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-            // User hasn't migrated to manifest-v1 yet, return the latest legacy SQLite blob.
-            var legacy = await context.VaultManifests
-                .Where(x => x.OwnerGroupId == user.PersonalGroupId)
-                .OrderByDescending(x => x.RevisionNumber)
-                .FirstOrDefaultAsync();
-
-            var legacyResponse = new GetResponse
-            {
-                StorageFormat = StorageFormat.SqliteBlob,
-                LegacyVaultBlob = legacy?.VaultBlob ?? string.Empty,
-                Version = legacy?.Version ?? string.Empty,
-                LegacyRevision = legacy?.RevisionNumber ?? 0,
-                PersonalManifestId = legacy?.ManifestId,
-            };
-            return File(BinaryFrame.Write(legacyResponse), BinaryFrame.ContentType);
-        }
-
-        var manifestIds = latestManifests.Select(m => m.ManifestId).ToList();
-        var buckets = await context.VaultDataBuckets
-            .Where(x => manifestIds.Contains(x.ManifestId))
-            .Select(x => new Bucket
-            {
-                ManifestId = x.ManifestId,
-                Category = x.Category,
-                Data = x.EncryptedData,
-                CiphertextHash = x.CiphertextHash,
-                Revision = x.RevisionNumber,
-            })
-            .ToListAsync();
-
-        var refsByManifest = (await AccessibleManifests(context, accessScope)
-                .Join(context.VaultBlobReferences, m => new { m.ManifestId, m.RevisionNumber }, r => new { r.ManifestId, r.RevisionNumber }, (m, r) => r)
-                .Join(context.VaultBlobObjects, r => new { r.ManifestId, Hash = r.BlobHash }, b => new { b.ManifestId, b.Hash }, (r, b) => new { r.ManifestId, b.Hash, b.Category, b.SizeBytes })
-                .ToListAsync())
-            .GroupBy(x => x.ManifestId)
-            .ToDictionary(g => g.Key, g => g.Select(x => new BlobReference { Hash = x.Hash, Category = x.Category, SizeBytes = x.SizeBytes }).ToList());
-
-        var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
-        var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
-        var administeredGroupIds = await GroupHelper.GetAdministeredGroupIdsAsync(context, user.Id);
-
-        var manifests = latestManifests.Select(m =>
-        {
-            accessKeysByManifest.TryGetValue(m.ManifestId, out var accessKey);
-
-            // An account-key row's ciphertext is not sent: the caller decrypted that VEK from their password chain before this call.
-            var grant = accessKey != null && ManifestKeyTypes.VekTravelsWithManifest(accessKey.Type) ? accessKey : null;
-            return new Manifest
-            {
-                ManifestId = m.ManifestId,
-                Data = m.ManifestBlob ?? [],
-                CiphertextHash = m.ManifestCiphertextHash,
-                Revision = m.RevisionNumber,
-                BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
-                CanAdminister = m.OwnerGroupType == GroupType.Shared && administeredGroupIds.Contains(m.OwnerGroupId) && grant != null,
-                KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
-                EncryptedVek = grant?.EncryptedVek,
-                Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,
-                AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
-                GrantSignature = grant?.GrantSignature,
-                GrantSignerUserId = grant?.GrantSignerUserId,
-                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
-                KeyVersion = accessKey?.KeyVersion ?? 0,
-            };
-        }).ToList();
-
-        var response = new GetResponse
-        {
-            StorageFormat = StorageFormat.Manifest,
-            Manifests = manifests,
-            PersonalManifestId = latestManifests.First(m => m.OwnerGroupId == user.PersonalGroupId).ManifestId,
-            Buckets = buckets,
-        };
+            await using var context = await dbContextFactory.CreateDbContextAsync();
+            await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead);
+            return await ReadSnapshotAsync(context, user);
+        });
         return File(BinaryFrame.Write(response), BinaryFrame.ContentType);
-    }
-
-    /// <summary>
-    /// Single-manifest fetch. Returns the latest revision of one logical manifest (by ManifestId)
-    /// plus its blob references, without the rest of the snapshot.
-    /// </summary>
-    /// <param name="manifestId">The stable identifier of the logical manifest to fetch.</param>
-    /// <returns>The manifest as a <see cref="BinaryFrame"/>, or 404 when the user has no such manifest-v1 manifest.</returns>
-    [HttpGet("manifest/{manifestId:guid}")]
-    public async Task<IActionResult> GetManifest(Guid manifestId)
-    {
-        await using var context = await dbContextFactory.CreateDbContextAsync();
-        var user = await GetCurrentUserAsync();
-        if (user == null)
-        {
-            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
-        }
-
-        // The caller can fetch a manifest owned by a group they own, or one granted to them (a shared manifest).
-        var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-        var latest = await AccessibleManifests(context, accessScope).FirstOrDefaultAsync(x => x.ManifestId == manifestId);
-
-        if (latest == null)
-        {
-            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
-        }
-
-        var blobRefs = (await context.VaultBlobReferences
-                .Where(r => r.ManifestId == latest.ManifestId && r.RevisionNumber == latest.RevisionNumber)
-                .Join(context.VaultBlobObjects, r => new { r.ManifestId, Hash = r.BlobHash }, b => new { b.ManifestId, b.Hash }, (r, b) => new { b.Hash, b.Category, b.SizeBytes })
-                .ToListAsync())
-            .Select(x => new BlobReference { Hash = x.Hash, Category = x.Category, SizeBytes = x.SizeBytes })
-            .ToList();
-
-        var manifest = new Manifest
-        {
-            ManifestId = latest.ManifestId,
-            Data = latest.ManifestBlob ?? [],
-            CiphertextHash = latest.ManifestCiphertextHash,
-            Revision = latest.RevisionNumber,
-            BlobReferences = blobRefs,
-        };
-
-        // How this manifest's VEK reaches the caller.
-        var accessKey = (await GetAccessKeysAsync(context, user.Id, [latest.ManifestId])).GetValueOrDefault(latest.ManifestId);
-        manifest.KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null;
-        manifest.KeyVersion = accessKey?.KeyVersion ?? 0;
-        if (accessKey != null && ManifestKeyTypes.VekTravelsWithManifest(accessKey.Type))
-        {
-            manifest.EncryptedVek = accessKey.EncryptedVek;
-            manifest.Algorithm = VaultKeyAlgorithms.ToToken(accessKey.Algorithm);
-            manifest.GrantSignature = accessKey.GrantSignature;
-            manifest.GrantSignerUserId = accessKey.GrantSignerUserId;
-            manifest.GrantSignerPublicKey = accessKey.GrantSignerPublicKey;
-            if (accessKey.UserGrantKeyId != null)
-            {
-                manifest.AccountPublicKey = await context.UserGrantKeys.Where(k => k.Id == accessKey.UserGrantKeyId).Select(k => k.PublicKey).FirstOrDefaultAsync();
-            }
-        }
-
-        // Administer rights are only meaningful on a manifest that is not the caller's own home one.
-        if (latest.OwnerGroupId != user.PersonalGroupId)
-        {
-            manifest.CanAdminister = await GroupHelper.IsGroupAdminAsync(context, latest.OwnerGroupId, user.Id);
-        }
-
-        return File(BinaryFrame.Write(manifest), BinaryFrame.ContentType);
     }
 
     /// <summary>
@@ -379,43 +238,6 @@ public class VaultController(
             return ApiError.Result(ApiErrorCode.VAULT_KEY_NOT_FOUND, 400);
         }
 
-        // All-or-nothing revision gate: every manifest and bucket must be exactly one ahead of the server's current.
-        // On any staleness, reject the whole write with Outdated and hand back the current revisions to pull/merge.
-        var writeManifestIds = model.Buckets.Select(b => b.ManifestId).Distinct().ToList();
-        var writeCategories = model.Buckets.Select(b => b.Category).Distinct().ToList();
-        var bucketRows = await context.VaultDataBuckets
-            .Where(x => writeManifestIds.Contains(x.ManifestId) && writeCategories.Contains(x.Category))
-            .ToDictionaryAsync(x => (x.ManifestId, x.Category));
-        var bucketCurrentRevisions = model.Buckets.ToDictionary(
-            b => (b.ManifestId, b.Category),
-            b => bucketRows.TryGetValue((b.ManifestId, b.Category), out var row) ? row.RevisionNumber : 0);
-
-        var manifestStale = resolved.Any(r => r.Row.RevisionNumber >= r.Write.CurrentRevision + 1);
-        var bucketStale = model.Buckets.Any(b => bucketCurrentRevisions[(b.ManifestId, b.Category)] >= b.CurrentRevision + 1);
-
-        // The routing set is built from the manifests the client read, so it is stale when any of them moved on since.
-        List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
-        var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
-        var routingCurrentRevisions = routingBaseIds.Count == 0
-            ? new Dictionary<Guid, long>()
-            : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
-                .Where(x => routingBaseIds.Contains(x.ManifestId))
-                .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
-        var routingStale = routingBaseRevisions.Where(r => routingCurrentRevisions.TryGetValue(r.ManifestId, out var current) && current > r.Revision).Select(r => r.ManifestId).Distinct().ToList();
-
-        if (manifestStale || bucketStale || routingStale.Count > 0)
-        {
-            var staleRoutingOnly = routingStale.Where(id => resolved.All(r => r.Row.ManifestId != id));
-            return Ok(new VaultWriteResponse
-            {
-                Status = VaultWriteStatus.Outdated,
-                ManifestRevisions = resolved.Select(r => new ManifestWriteResult { ManifestId = r.Write.ManifestId, Revision = r.Row.RevisionNumber })
-                    .Concat(staleRoutingOnly.Select(id => new ManifestWriteResult { ManifestId = id, Revision = routingCurrentRevisions[id] }))
-                    .ToList(),
-                BucketRevisions = model.Buckets.Select(b => new BucketRevision { ManifestId = b.ManifestId, Category = b.Category, Revision = bucketCurrentRevisions[(b.ManifestId, b.Category)] }).ToList(),
-            });
-        }
-
         // The SMTP service encrypts every incoming mail with the primary delivery key, so a malformed one would lose that mail.
         if (resolved.Any(r => !string.IsNullOrEmpty(r.Write.DeliveryPublicKey) && (!VaultKeyAlgorithms.TryParse(r.Write.DeliveryPublicKeyAlgorithm, out var algorithm) || !VaultKeyAlgorithms.IsAsymmetric(algorithm))))
         {
@@ -439,6 +261,60 @@ public class VaultController(
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
             await using var tx = await context.Database.BeginTransactionAsync();
+
+            // Revision gate, all-or-nothing: every manifest and bucket must be written from exactly the revision the server holds.
+            // On any mismatch the whole write is refused as Outdated with the current revisions, for the client to pull and merge.
+            // Concurrent writes to a manifest take turns on its lock, so the second one finds the revision the first one left.
+            List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
+            var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
+            List<EmailClaimTransferRequest> transfers = model.EmailRouting?.Transfers ?? [];
+            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().Order())
+            {
+                await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
+            }
+
+            foreach (var (_, row) in resolved)
+            {
+                await context.Entry(row).ReloadAsync();
+                if (context.Entry(row).State == EntityState.Detached)
+                {
+                    return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+                }
+            }
+
+            var writeManifestIds = model.Buckets.Select(b => b.ManifestId).Distinct().ToList();
+            var writeCategories = model.Buckets.Select(b => b.Category).Distinct().ToList();
+            var bucketRows = await context.VaultDataBuckets
+                .Where(x => writeManifestIds.Contains(x.ManifestId) && writeCategories.Contains(x.Category))
+                .ToDictionaryAsync(x => (x.ManifestId, x.Category));
+            var bucketCurrentRevisions = model.Buckets.ToDictionary(
+                b => (b.ManifestId, b.Category),
+                b => bucketRows.TryGetValue((b.ManifestId, b.Category), out var bucketRow) ? bucketRow.RevisionNumber : 0);
+
+            var manifestStale = resolved.Any(r => r.Row.RevisionNumber != r.Write.CurrentRevision);
+            var bucketStale = model.Buckets.Any(b => bucketCurrentRevisions[(b.ManifestId, b.Category)] != b.CurrentRevision);
+
+            // The routing set is built from the manifests the client read, so it is stale when any of them moved on since.
+            var routingCurrentRevisions = routingBaseIds.Count == 0
+                ? new Dictionary<Guid, long>()
+                : await ManifestAccessHelper.AccessibleManifests(context, accessScope)
+                    .Where(x => routingBaseIds.Contains(x.ManifestId))
+                    .ToDictionaryAsync(x => x.ManifestId, x => x.RevisionNumber);
+            var routingStale = routingBaseRevisions.Where(r => routingCurrentRevisions.TryGetValue(r.ManifestId, out var current) && current > r.Revision).Select(r => r.ManifestId).Distinct().ToList();
+
+            if (manifestStale || bucketStale || routingStale.Count > 0)
+            {
+                await tx.RollbackAsync();
+                var staleRoutingOnly = routingStale.Where(id => resolved.All(r => r.Row.ManifestId != id));
+                return Ok(new VaultWriteResponse
+                {
+                    Status = VaultWriteStatus.Outdated,
+                    ManifestRevisions = resolved.Select(r => new ManifestWriteResult { ManifestId = r.Write.ManifestId, Revision = r.Row.RevisionNumber })
+                        .Concat(staleRoutingOnly.Select(id => new ManifestWriteResult { ManifestId = id, Revision = routingCurrentRevisions[id] }))
+                        .ToList(),
+                    BucketRevisions = model.Buckets.Select(b => new BucketRevision { ManifestId = b.ManifestId, Category = b.Category, Revision = bucketCurrentRevisions[(b.ManifestId, b.Category)] }).ToList(),
+                });
+            }
 
             // 1) Validate every referenced hash exists in the store of the manifest that references it.
             var referencedHashes = resolved.SelectMany(r => r.Write.BlobReferences).Select(br => br.Hash).Distinct().ToList();
@@ -486,7 +362,7 @@ public class VaultController(
 
                 // Manifest revisions carry no data-model version, so we null it instead.
                 row.Version = null;
-                row.RevisionNumber = mw.CurrentRevision + 1;
+                row.RevisionNumber += 1;
                 row.FileSize = FileHelper.BytesToKilobytes(row.ManifestBlob.Length);
                 row.CredentialsCount = mw.CredentialsCount;
                 row.Client = ClientHeader;
@@ -568,9 +444,9 @@ public class VaultController(
             var publishing = resolved.Where(r => !string.IsNullOrEmpty(r.Write.DeliveryPublicKey)).ToList();
             if (publishing.Count > 0)
             {
-                // Only admins are allowed to publish a new shared manifest's key.
+                // Only the owner is allowed to publish a new shared manifest's key.
                 var sharedIds = publishing.Where(r => r.Row.OwnerGroupId != user.PersonalGroupId).Select(r => r.Row.ManifestId);
-                var publishable = await GetAdminAccessSharedManifestIdsAsync(context, user.Id, sharedIds);
+                var publishable = await GetOwnedSharedManifestIdsAsync(context, user.Id, sharedIds);
                 foreach (var (mw, row) in publishing.Where(r => r.Row.OwnerGroupId == user.PersonalGroupId || publishable.Contains(r.Row.ManifestId)))
                 {
                     await VaultRevisionWriter.PublishManifestPublicKeyAsync(context, timeProvider.GetUtcNow().UtcDateTime, row.ManifestId, mw.DeliveryPublicKey!, VaultKeyAlgorithms.Parse(mw.DeliveryPublicKeyAlgorithm));
@@ -584,6 +460,12 @@ public class VaultController(
             {
                 // Only update email claims when the client sends a non-empty routing object. If null has been sent by client, we
                 // do not update the email claims (so to not delete any claims if they have been forgotten by the client).
+                // Aliases whose items moved in this write move first, so the update finds them at their new owner.
+                if (await ApplyEmailClaimTransfersAsync(context, user, accessScope, transfers) is { } transferRefusal)
+                {
+                    return transferRefusal;
+                }
+
                 await UpdateEmailClaimsAsync(context, user, accessScope, model.EmailRouting);
             }
 
@@ -747,13 +629,13 @@ public class VaultController(
     }
 
     /// <summary>
-    /// Moves an email alias to another manifest, which becomes its only owner. The caller must be able to open both the
-    /// current owning manifest and the target, and sign the move with their signing key, so a session token alone cannot redirect mail.
+    /// Gets which manifest owns each given email alias. Only covers manifests the current user can open: any other alias is
+    /// left out, just like an address that does not exist.
     /// </summary>
-    /// <param name="model">The alias and the target manifest.</param>
-    /// <returns>Ok when the alias is owned by the target manifest.</returns>
-    [HttpPost("email-claims/transfer")]
-    public async Task<IActionResult> TransferEmailClaim([FromBody] EmailClaimTransferRequest model)
+    /// <param name="model">The aliases.</param>
+    /// <returns>The aliases found, each with its owning manifest and claim version.</returns>
+    [HttpPost("email-claims/lookup")]
+    public async Task<IActionResult> LookupEmailClaims([FromBody] EmailClaimLookupRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
         var user = await GetCurrentUserAsync();
@@ -763,75 +645,96 @@ public class VaultController(
         }
 
         var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-        var accessible = (await AccessibleManifests(context, accessScope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
+        var accessible = AccessibleManifests(context, accessScope);
+        var addresses = model.Addresses.Select(EmailHelper.SanitizeEmail).ToList();
+        var claims = await context.EmailClaims.AsNoTracking().Where(c => addresses.Contains(c.Address) && accessible.Any(m => m.ManifestId == c.VaultManifestId)).ToListAsync();
 
-        var address = EmailHelper.SanitizeEmail(model.Address);
-        var claim = await context.EmailClaims.FirstOrDefaultAsync(c => c.Address == address);
-        if (claim?.VaultManifestId is not Guid sourceManifestId || !accessible.Contains(sourceManifestId))
+        return Ok(claims.ConvertAll(c => new EmailClaimInfo { Address = c.Address, OwnerManifestId = c.VaultManifestId!.Value, ClaimVersion = c.Version }));
+    }
+
+    /// <summary>
+    /// Moves email aliases to another manifest in one atomic request. The caller must be able to open both the current owning
+    /// manifests and the target.
+    /// </summary>
+    /// <param name="model">The aliases and the target manifest.</param>
+    /// <returns>Ok when every alias is owned by the target manifest.</returns>
+    [HttpPost("email-claims/transfer")]
+    public async Task<IActionResult> TransferEmailClaims([FromBody] EmailClaimTransferRequest model)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var user = await GetCurrentUserAsync();
+        if (user == null)
         {
-            return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_NOT_FOUND, 404);
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
-
-        if (!accessible.Contains(model.TargetManifestId))
-        {
-            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
-        }
-
-        if (sourceManifestId == model.TargetManifestId)
-        {
-            return Ok();
-        }
-
-        var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
-        if (signingKey is null || !Signing.Verify(signingKey, Signing.EmailClaimTransferMessage(address, model.SourceManifestId, model.TargetManifestId, model.ClaimVersion), model.Signature))
-        {
-            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
-        }
-
-        var targetGroupId = (await GroupHelper.GetOwnerGroupsAsync(context, [model.TargetManifestId]))[model.TargetManifestId];
 
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
+            context.ChangeTracker.Clear();
             await using var tx = await context.Database.BeginTransactionAsync();
 
-            await LockAliasQuotaGroupsAsync(context, [targetGroupId]);
-            await context.Entry(claim).ReloadAsync();
-            if (claim.VaultManifestId != model.SourceManifestId || claim.Version != model.ClaimVersion)
+            // Vault writes take the same manifest locks, so a transfer never overlaps a write or another transfer of these aliases.
+            foreach (var manifestId in TransferManifestIds(model).Distinct().Order())
             {
-                return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_MOVED, 409);
+                await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
             }
 
-            var remaining = await GetRemainingAliasAllowancesAsync(context, user, [targetGroupId]);
-            if (remaining.TryGetValue(targetGroupId, out var left) && left <= 0)
+            var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
+            if (await ApplyEmailClaimTransfersAsync(context, user, accessScope, [model]) is { } refusal)
             {
-                return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
+                return refusal;
             }
 
-            // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
-            claim.VaultManifestId = model.TargetManifestId;
-            if (claim.State == EmailClaimState.Removed)
+            // A check only reports whether the move would be refused; the vault write that moves the items carries it.
+            if (!model.CheckOnly)
             {
-                claim.State = EmailClaimState.Active;
+                await tx.CommitAsync();
             }
 
-            claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
-            await context.SaveChangesAsync();
-            await tx.CommitAsync();
-
-            logger.LogInformation("{User} transferred alias {Email} from manifest {Source} to manifest {Target}.", user.UserName, address, sourceManifestId, model.TargetManifestId);
             return Ok();
         });
     }
 
     /// <summary>
-    /// Gets the manifest ids that a user has admin access to.
+    /// Gets every manifest a transfer touches.
+    /// </summary>
+    /// <param name="transfer">The transfer.</param>
+    /// <returns>The manifest ids.</returns>
+    private static IEnumerable<Guid> TransferManifestIds(EmailClaimTransferRequest transfer) => transfer.Claims.Select(c => c.SourceManifestId).Append(transfer.TargetManifestId);
+
+    /// <summary>
+    /// Checks that a caller may move an email claim: they can open its owner, and signed the move of the claim as it is now.
+    /// </summary>
+    /// <param name="claim">The claim as stored, or null when the address is not claimed.</param>
+    /// <param name="transfer">The requested move.</param>
+    /// <param name="targetManifestId">The manifest the alias moves to.</param>
+    /// <param name="accessible">The manifests the caller can open.</param>
+    /// <param name="signingKey">The caller's public signing key.</param>
+    /// <returns>The refusal, or null when the claim may move.</returns>
+    private static IActionResult? CheckEmailClaimTransfer(EmailClaim? claim, EmailClaimTransfer transfer, Guid targetManifestId, HashSet<Guid> accessible, string? signingKey)
+    {
+        if (claim?.VaultManifestId is not Guid owner || !accessible.Contains(owner))
+        {
+            return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_NOT_FOUND, 404);
+        }
+
+        if (signingKey is null || !Signing.Verify(signingKey, Signing.EmailClaimTransferMessage(claim.Address, transfer.SourceManifestId, targetManifestId, transfer.ClaimVersion), transfer.Signature))
+        {
+            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
+        }
+
+        return owner != transfer.SourceManifestId || claim.Version != transfer.ClaimVersion ? ApiError.Result(ApiErrorCode.EMAIL_CLAIM_MOVED, 409) : null;
+    }
+
+    /// <summary>
+    /// Gets the shared manifest ids that a user owns and holds a grant on.
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="userId">The calling user.</param>
     /// <param name="manifestIds">Candidate manifest ids from the request.</param>
     /// <returns>The subset of <paramref name="manifestIds"/> the user has access to and may claim new aliases for.</returns>
-    private static async Task<HashSet<Guid>> GetAdminAccessSharedManifestIdsAsync(AliasServerDbContext context, string userId, IEnumerable<Guid> manifestIds)
+    private static async Task<HashSet<Guid>> GetOwnedSharedManifestIdsAsync(AliasServerDbContext context, string userId, IEnumerable<Guid> manifestIds)
     {
         var ids = manifestIds.Distinct().ToList();
         if (ids.Count == 0)
@@ -840,14 +743,14 @@ public class VaultController(
         }
 
         var grants = ManifestAccessHelper.Grants(context, userId);
-        var administered = await GroupHelper.SharedManifests(context)
+        var owned = await GroupHelper.SharedManifests(context)
             .Where(m => ids.Contains(m.ManifestId)
-                && context.GroupMembers.Any(gm => gm.GroupId == m.OwnerGroupId && gm.UserId == userId && (gm.Role == GroupRole.Admin || gm.Role == GroupRole.Owner))
+                && context.GroupMembers.Any(gm => gm.GroupId == m.OwnerGroupId && gm.UserId == userId && gm.Role == GroupRole.Owner)
                 && grants.Any(k => k.VaultManifestId == m.ManifestId))
             .Select(m => m.ManifestId)
             .ToListAsync();
 
-        return [.. administered];
+        return [.. owned];
     }
 
     /// <summary>
@@ -955,6 +858,97 @@ public class VaultController(
     }
 
     /// <summary>
+    /// Reads the latest state of every manifest the user can open, or their legacy SQLite blob before the manifest-v1 migration.
+    /// </summary>
+    /// <param name="context">Database context, in a transaction that reads from one snapshot.</param>
+    /// <param name="user">The calling user.</param>
+    /// <returns>The snapshot response.</returns>
+    private static async Task<GetResponse> ReadSnapshotAsync(AliasServerDbContext context, AliasVaultUser user)
+    {
+        var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
+
+        // Every manifest the caller can open.
+        var latestManifests = await AccessibleManifests(context, accessScope)
+            .Select(x => new { x.ManifestId, x.ManifestBlob, x.ManifestCiphertextHash, x.RevisionNumber, x.OwnerGroupId })
+            .ToListAsync();
+
+        if (!latestManifests.Any(m => m.OwnerGroupId == user.PersonalGroupId))
+        {
+            // User hasn't migrated to manifest-v1 yet, return the latest legacy SQLite blob.
+            var legacy = await context.VaultManifests
+                .Where(x => x.OwnerGroupId == user.PersonalGroupId)
+                .OrderByDescending(x => x.RevisionNumber)
+                .FirstOrDefaultAsync();
+
+            return new GetResponse
+            {
+                StorageFormat = StorageFormat.SqliteBlob,
+                LegacyVaultBlob = legacy?.VaultBlob ?? string.Empty,
+                Version = legacy?.Version ?? string.Empty,
+                LegacyRevision = legacy?.RevisionNumber ?? 0,
+                PersonalManifestId = legacy?.ManifestId,
+            };
+        }
+
+        var manifestIds = latestManifests.Select(m => m.ManifestId).ToList();
+        var buckets = await context.VaultDataBuckets
+            .Where(x => manifestIds.Contains(x.ManifestId))
+            .Select(x => new Bucket
+            {
+                ManifestId = x.ManifestId,
+                Category = x.Category,
+                Data = x.EncryptedData,
+                CiphertextHash = x.CiphertextHash,
+                Revision = x.RevisionNumber,
+            })
+            .ToListAsync();
+
+        var refsByManifest = (await AccessibleManifests(context, accessScope)
+                .Join(context.VaultBlobReferences, m => new { m.ManifestId, m.RevisionNumber }, r => new { r.ManifestId, r.RevisionNumber }, (m, r) => r)
+                .Join(context.VaultBlobObjects, r => new { r.ManifestId, Hash = r.BlobHash }, b => new { b.ManifestId, b.Hash }, (r, b) => new { r.ManifestId, b.Hash, b.Category, b.SizeBytes })
+                .ToListAsync())
+            .GroupBy(x => x.ManifestId)
+            .ToDictionary(g => g.Key, g => g.Select(x => new BlobReference { Hash = x.Hash, Category = x.Category, SizeBytes = x.SizeBytes }).ToList());
+
+        var accessKeysByManifest = await GetAccessKeysAsync(context, user.Id, manifestIds);
+        var accountPublicKeys = await GetAccountPublicKeysAsync(context, accessKeysByManifest.Values.Where(g => g.UserGrantKeyId != null).Select(g => g.UserGrantKeyId!.Value));
+        var sharedGroupRoles = await GroupHelper.GetSharedGroupRolesAsync(context, user.Id);
+
+        var manifests = latestManifests.Select(m =>
+        {
+            accessKeysByManifest.TryGetValue(m.ManifestId, out var accessKey);
+
+            // An account-key row's ciphertext is not sent: the caller decrypted that VEK from their password chain before this call.
+            var grant = accessKey != null && ManifestKeyTypes.VekTravelsWithManifest(accessKey.Type) ? accessKey : null;
+            return new Manifest
+            {
+                ManifestId = m.ManifestId,
+                Data = m.ManifestBlob ?? [],
+                CiphertextHash = m.ManifestCiphertextHash,
+                Revision = m.RevisionNumber,
+                BlobReferences = refsByManifest.TryGetValue(m.ManifestId, out var refs) ? refs : [],
+                Permissions = grant != null && sharedGroupRoles.TryGetValue(m.OwnerGroupId, out var role) ? GroupHelper.GetManifestPermissions(role) : [],
+                KeyType = accessKey != null ? ManifestKeyTypes.ToToken(accessKey.Type) : null,
+                EncryptedVek = grant?.EncryptedVek,
+                Algorithm = grant != null ? VaultKeyAlgorithms.ToToken(grant.Algorithm) : null,
+                AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
+                GrantSignature = grant?.GrantSignature,
+                GrantSignerUserId = grant?.GrantSignerUserId,
+                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
+                KeyVersion = accessKey?.KeyVersion ?? 0,
+            };
+        }).ToList();
+
+        return new GetResponse
+        {
+            StorageFormat = StorageFormat.Manifest,
+            Manifests = manifests,
+            PersonalManifestId = latestManifests.First(m => m.OwnerGroupId == user.PersonalGroupId).ManifestId,
+            Buckets = buckets,
+        };
+    }
+
+    /// <summary>
     /// Upserts a batch of encrypted blob objects for a manifest in one round-trip. Existing blobs (same hash) are left
     /// as they are, unless <paramref name="overwrite"/> is set (KEK/VEK migration) in which case their ciphertext is
     /// replaced with the re-encrypted bytes. The caller of this method should call SaveChanges after calling this method.
@@ -1010,9 +1004,82 @@ public class VaultController(
     }
 
     /// <summary>
+    /// Moves email claims to other manifests, all or none: on a refusal the caller must not commit. Runs inside the caller's
+    /// transaction, with every manifest involved locked.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="user">The calling user.</param>
+    /// <param name="scope">The caller's manifest access scope.</param>
+    /// <param name="transfers">The signed transfers.</param>
+    /// <returns>The refusal, or null when every claim moved.</returns>
+    private async Task<IActionResult?> ApplyEmailClaimTransfersAsync(AliasServerDbContext context, AliasVaultUser user, ManifestAccessScope scope, List<EmailClaimTransferRequest> transfers)
+    {
+        if (transfers.Count == 0)
+        {
+            return null;
+        }
+
+        var targetIds = transfers.Select(t => t.TargetManifestId).ToHashSet();
+        var accessible = (await AccessibleManifests(context, scope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
+        if (!targetIds.IsSubsetOf(accessible))
+        {
+            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+        }
+
+        // Every group whose quota this write may charge is locked in one go, so two writes never wait for each other.
+        var ownerGroups = await GroupHelper.GetOwnerGroupsAsync(context, accessible);
+        await LockAliasQuotaGroupsAsync(context, ownerGroups.Values.Append(user.PersonalGroupId));
+        var allowances = await GetRemainingAliasAllowancesAsync(context, user, targetIds.Select(id => ownerGroups[id]));
+
+        var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
+        var addresses = transfers.SelectMany(t => t.Claims).Select(c => EmailHelper.SanitizeEmail(c.Address)).Distinct().ToList();
+        var claims = await context.EmailClaims.Where(c => addresses.Contains(c.Address)).ToDictionaryAsync(c => c.Address);
+        foreach (var transfer in transfers)
+        {
+            var targetGroupId = ownerGroups[transfer.TargetManifestId];
+            foreach (var requested in transfer.Claims)
+            {
+                var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(requested.Address));
+                if (claim?.VaultManifestId == transfer.TargetManifestId)
+                {
+                    continue;
+                }
+
+                if (CheckEmailClaimTransfer(claim, requested, transfer.TargetManifestId, accessible, signingKey) is { } refusal)
+                {
+                    return refusal;
+                }
+
+                if (allowances.TryGetValue(targetGroupId, out var remaining))
+                {
+                    if (remaining <= 0)
+                    {
+                        return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
+                    }
+
+                    allowances[targetGroupId] = remaining - 1;
+                }
+
+                // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
+                claim!.VaultManifestId = transfer.TargetManifestId;
+                claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
+                claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            }
+
+            if (!transfer.CheckOnly)
+            {
+                logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, transfer.Claims.Count, transfer.TargetManifestId);
+            }
+        }
+
+        await context.SaveChangesAsync();
+        return null;
+    }
+
+    /// <summary>
     /// Updates the email claims based on the routing data pushed by the client. Every claim has one owning manifest: a push
     /// creates claims for new addresses and updates the claims owned by the manifests it speaks for. A pair that names any
-    /// other manifest for an existing address is ignored; moving an alias is an explicit transfer (see <see cref="TransferEmailClaim"/>).
+    /// other manifest for an existing address is ignored; moving an alias is an explicit transfer (see <see cref="TransferEmailClaims"/>).
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="user">The calling user.</param>

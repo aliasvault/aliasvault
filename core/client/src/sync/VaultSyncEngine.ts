@@ -18,12 +18,72 @@ import { getDirtyScopes } from './VaultDirtyState';
 
 import type { StorageKey } from '../platform/KeyValueStore';
 import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
+import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
+
+/** The operations that report an output of their own. */
+export type VaultSyncOutputOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'getSharingOverview' | 'getLocalManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
+
+/*
+ * The input of each of these operations: exactly what the engine reads for it (the Rust `...Input` types in
+ * `vault_sync`). `getSharingOverview` and `getLocalManifestMetadata` take none. A `username` is the other
+ * party's username as the app showed it; the engine refuses when the server names them differently.
+ */
+
+/** Input of `createSharedManifest`. */
+export type CreateSharedManifestInput = { name: string };
+
+/** Input of `inviteToSharedManifest`: the recipient is named by `userId` when verified before, else by the `accountFingerprint` the user typed. */
+export type InviteToSharedManifestInput = { groupId: string; manifestId: string; username: string; userId?: string; accountFingerprint?: string };
+
+/** Input of `updateSharedManifest`. */
+export type UpdateSharedManifestInput = { groupId: string; manifestId: string; name?: string };
+
+/** Input of `lookupAccountFingerprint`. */
+export type LookupAccountFingerprintInput = { groupId?: string; accountFingerprint: string };
+
+/** Input of `acceptSharedManifestInvitation`. */
+export type AcceptSharedManifestInvitationInput = { invitationId: string; username: string; accountFingerprint?: string };
+
+/** An email address and the manifest its item leaves. */
+export type LeavingEmail = { address: string; sourceManifestId: string };
+
+/**
+ * Input of `transferEmailClaim`: `manifestId` is the manifest the aliases among the addresses move to. With `withItems` they
+ * move in the vault write that moves their items, and this only checks that the server allows it.
+ */
+export type EmailClaimTransfer = { manifestId: string; aliases: LeavingEmail[]; withItems?: boolean };
+
+/** Input of `approveMobileLogin`. */
+export type ApproveMobileLoginInput = { requestId: string; encryptedAccountKey: string; algorithm: string };
+
+/** The input of any of these operations. */
+export type VaultSyncOperationInput = CreateSharedManifestInput | InviteToSharedManifestInput | UpdateSharedManifestInput | LookupAccountFingerprintInput | AcceptSharedManifestInvitationInput | EmailClaimTransfer | ApproveMobileLoginInput | Record<string, never>;
+
+/*
+ * What each of these operations reports on success (the Rust `...Output` types in `vault_sync`).
+ * `approveMobileLogin` reports nothing.
+ */
+
+/** Output of `createSharedManifest`, `updateSharedManifest`, `acceptSharedManifestInvitation` and `transferEmailClaim`. */
+export type SharedManifestOutput = { manifestId: string };
+
+/** Output of `inviteToSharedManifest`. */
+export type InviteToSharedManifestOutput = { manifestId: string; username: string };
+
+/** Output of `lookupAccountFingerprint`. */
+export type LookupAccountFingerprintOutput = { username: string; alreadyMember: boolean };
+
+/** Output of `getSharingOverview`: the overview, and the folder name of each received invitation that carries one signed by its inviter, by invitation id. */
+export type GetSharingOverviewOutput = { overview: GroupOverviewResponse; invitationNames: Record<string, string> };
+
+/** What this device knows about a manifest; its permissions can include one this build does not know. */
+export type ManifestMetadata = { isPersonal: boolean; permissions: string[] };
+
+/** Output of `getLocalManifestMetadata`: the personal and shared manifests of the account, by manifest id. */
+export type GetLocalManifestMetadataOutput = { manifests: Record<string, ManifestMetadata> };
 
 /** The operations the engine runs. */
-/** The sharing operations, which take `VaultSyncSharingParams`. */
-export type VaultSyncSharingOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'transferEmailClaim' | 'approveMobileLogin';
-
-export type VaultSyncOperation = 'fullSync' | 'migrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'statusCheck' | 'resolveVaultKey' | VaultSyncSharingOperation | 'rotateAccountKeys';
+export type VaultSyncOperation = 'syncVault' | 'getMigrationStatus' | 'migrateManifest' | 'rebuildLocalSchema' | 'checkServerStatus' | 'resolveVaultKey' | VaultSyncOutputOperation | 'rotateAccountKeys';
 
 /** What a key rotation works with (the Rust `KeyRotationParams`): the password proof and the new unlock method come from the host. */
 export type VaultSyncKeyRotationParams = {
@@ -38,25 +98,6 @@ export type VaultSyncKeyRotationParams = {
   newEncryptionType: string;
   newEncryptionSettings: string;
 };
-
-/** What a sharing operation acts on (the Rust `SharingParams`). */
-export type VaultSyncSharingParams = {
-  groupId?: string;
-  manifestId?: string;
-  userId?: string;
-  name?: string;
-  invitationId?: string;
-  accountFingerprint?: string;
-  address?: string;
-  sourceManifestId?: string;
-  claimVersion?: number;
-  requestId?: string;
-  encryptedAccountKey?: string;
-  algorithm?: string;
-};
-
-/** Moving an email alias from `sourceManifestId` to `manifestId`, signed over the claim version the server reported. */
-export type EmailClaimTransfer = Required<Pick<VaultSyncSharingParams, 'address' | 'sourceManifestId' | 'manifestId' | 'claimVersion'>>;
 
 /** What the host hands the engine at session start (the Rust `SyncRequest`). */
 export type VaultSyncEngineRequest = {
@@ -73,7 +114,7 @@ export type VaultSyncEngineRequest = {
   forcePull: boolean;
   minServerVersion: string;
   isOfflineMode: boolean;
-  sharing?: VaultSyncSharingParams;
+  input?: VaultSyncOperationInput;
   keyRotation?: VaultSyncKeyRotationParams;
 };
 
@@ -92,7 +133,18 @@ export type VaultSyncEngineResultBase = {
   vaultChanged: boolean;
 };
 
-/** Outcome of a full sync (the Rust `SyncResult`). */
+/** A shared manifest that could not be opened, so its contents are not in the vault (the Rust `UnavailableManifest`). */
+export type UnavailableManifest = {
+  manifestId: string;
+  /** Null when the manifest's key does not open either. */
+  name: string | null;
+  /** Whether an app update may make it readable. */
+  updateRequired: boolean;
+  /** What went wrong; null when an update is required. */
+  errorCode: string | null;
+};
+
+/** Outcome of a vault sync (the Rust `SyncVaultResult`). */
 export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   success: boolean;
   hasNewVault: boolean;
@@ -110,6 +162,7 @@ export type VaultSyncEngineResult = VaultSyncEngineResultBase & {
   isOfflineMode: boolean;
   pulledRevision?: number;
   emailDomains?: VaultSyncEmailDomains;
+  unavailableManifests?: UnavailableManifest[];
 };
 
 /** Outcome of the migration classification. */
@@ -144,12 +197,10 @@ export type VaultSyncKeyRotationResult = VaultSyncEngineResultBase & {
   requiresLogout: boolean;
 };
 
-/** Outcome of a sharing operation (the Rust `SharingOperationResult`). */
-export type VaultSyncSharingResult = VaultSyncEngineResultBase & {
+/** Outcome of an operation with its own output (the Rust `EngineOperationResult`): the operation's own output on success, else why it did not succeed. */
+export type VaultSyncOperationResult = VaultSyncEngineResultBase & {
   success: boolean;
-  manifestId?: string;
-  username?: string;
-  alreadyMember: boolean;
+  output?: Partial<SharedManifestOutput & InviteToSharedManifestOutput & LookupAccountFingerprintOutput & GetSharingOverviewOutput & GetLocalManifestMetadataOutput>;
   apiErrorCode?: string;
   vaultUpgradeRequired: boolean;
   error?: string;
@@ -507,7 +558,7 @@ export async function runVaultSyncEngine<T extends VaultSyncEngineResultBase>(ho
   }
 }
 
-/** What a caller may ask of a full sync beyond what the revisions decide. */
+/** What a caller may ask of a vault sync beyond what the revisions decide. */
 export type VaultSyncOptions = {
   forcePull?: boolean;
 };

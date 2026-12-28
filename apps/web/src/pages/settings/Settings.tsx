@@ -1,5 +1,4 @@
 import { SETTINGS_ICONS, type SettingsIconName } from '@aliasvault/client/settings/SettingsIcons';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -106,7 +105,7 @@ const Settings: React.FC = () => {
   const vault: SettingsGroup = {
     title: t('navigation.vault'),
     rows: [
-      ...(hasCapability(CapabilityKeys.VaultSharing) ? [{ to: '/settings/sharing', label: sharingText.folderSharingTitle, description: sharingText.folderSharingDescription, icon: 'sharing' as const }] : []),
+      ...(hasCapability(CapabilityKeys.VaultSharing) ? [{ to: '/settings/sharing', label: t('sharing.folderSharingTitle'), description: t('sharing.folderSharingIntro'), icon: 'sharing' as const }] : []),
       { to: '/settings/import-export', label: t('settings.importExport'), description: t('importExport.pageDescription'), icon: 'importExport' },
       { to: '/settings/storage-insights', label: t('settings.storageInsights.title'), description: t('settings.storageInsights.pageDescription'), icon: 'storage' },
     ],
@@ -129,8 +128,8 @@ const Settings: React.FC = () => {
         <div className="px-4 space-y-4">
           <section className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
-                <span className="text-primary-600 dark:text-primary-400 text-lg font-medium">{username?.[0]?.toUpperCase() ?? '?'}</span>
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-500/20 dark:bg-primary-900/50 flex items-center justify-center">
+                <span className="text-primary-900 dark:text-primary-300 text-lg font-medium">{username?.[0]?.toUpperCase() ?? '?'}</span>
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-gray-900 dark:text-white truncate">{username}</p>

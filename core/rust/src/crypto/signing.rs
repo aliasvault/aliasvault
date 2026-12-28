@@ -109,9 +109,10 @@ pub fn mobile_login_approval_message(request_id: &str, algorithm: &str, encrypte
     signed_message(MOBILE_LOGIN_APPROVAL_LABEL, &[request_id.as_bytes(), algorithm.as_bytes(), encrypted_account_key.as_bytes()])
 }
 
-/// The signed message of a key certification: `certifier_user_id` vouches that `subject_signing_public_key` belongs to `subject_user_id`.
-pub fn key_certification_message(certifier_user_id: &str, subject_user_id: &str, subject_signing_public_key: &str) -> Vec<u8> {
-    signed_message(KEY_CERTIFICATION_LABEL, &[certifier_user_id.as_bytes(), subject_user_id.as_bytes(), subject_signing_public_key.as_bytes()])
+/// The signed message of a key certification: `certifier_user_id` vouches that `subject_signing_public_key` belongs to
+/// `subject_user_id`, known to them as `subject_username`.
+pub fn key_certification_message(certifier_user_id: &str, subject_user_id: &str, subject_username: &str, subject_signing_public_key: &str) -> Vec<u8> {
+    signed_message(KEY_CERTIFICATION_LABEL, &[certifier_user_id.as_bytes(), subject_user_id.as_bytes(), subject_username.as_bytes(), subject_signing_public_key.as_bytes()])
 }
 
 /// Sign a message with a base64 private seed. Returns the base64 signature.

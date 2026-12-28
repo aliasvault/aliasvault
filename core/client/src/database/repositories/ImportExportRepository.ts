@@ -1,15 +1,18 @@
 import { getSystemField, LogoKinds, type ItemType, type LogoKind } from '@aliasvault/models/vault';
 
+import { multiManifestRendering, UNNAMED_SHARED_FOLDER, type SharedManifest } from '../../sharing/MultiManifestRendering';
 import { AliasVaultCsvExportService } from '../../transfer/export/AliasVaultCsvExportService';
 import { fromStandardFormat, toStandardFormat } from '../../utilities/DateHelpers';
 import { BaseRepository } from '../BaseRepository';
 import { scopedKey, type ItemRef } from '../ItemRef';
+import { FolderQueries } from '../queries/FolderQueries';
 import { AttachmentQueries, FieldDefinitionQueries, FieldHistoryQueries, FieldValueQueries, TotpCodeQueries } from '../queries/ItemQueries';
 
 import type { ExistingFieldValue, ExistingItemData, ItemEnrichment } from '../../transfer/import/writers/ItemEnrichment';
 import type { AttachmentEntity, FieldDefinitionEntity, FieldHistoryEntity, FieldValueEntity, FolderEntity, ItemEntity, ItemTagEntity, LogoEntity, PasskeyEntity, TagEntity, TotpCodeEntity, VaultExportData } from '../../transfer/shared/VaultEntities';
 import type { IDatabaseClient } from '../BaseRepository';
 import type { DbOp } from '../DbOp';
+import type { Folder } from './FolderRepository';
 import type { LogoRepository } from './LogoRepository';
 
 /**
@@ -28,6 +31,51 @@ export type ImportWriteSession = {
  */
 export function createImportWriteSession(): ImportWriteSession {
   return { writtenDefinitionIds: new Set(), tagIds: new Map() };
+}
+
+/**
+ * The ids of one export file, where a row is known by its id alone: every manifest and row id pair gets a new id, as two
+ * manifests may hold the same row id.
+ * Never use it for a passkey: one without a stored credential id is known to its website by its own id.
+ */
+class ExportIdMap {
+  private readonly ids = new Map<string, string>();
+
+  /**
+   * The id of a row in the file, the same one every time it is asked for.
+   * @param manifestId - The manifest the row belongs to
+   * @param id - The row's id in the vault, or null for a reference to nothing
+   * @returns The id in the file, or null
+   */
+  public idFor<T extends string | null>(manifestId: string, id: T): T | string {
+    if (id === null) {
+      return id;
+    }
+    const key = scopedKey(manifestId, id);
+    const exportId = this.ids.get(key) ?? crypto.randomUUID();
+    this.ids.set(key, exportId);
+    return exportId;
+  }
+}
+
+/**
+ * Number the shared manifests whose name another top-level folder has. An import merges folders by name, which would
+ * put unrelated items in a folder its owner is about to share again.
+ * @param manifests - The shared manifests
+ * @param takenNames - The names of the personal top-level folders
+ * @returns The manifests under their name in the export
+ */
+function withUniqueNames(manifests: SharedManifest[], takenNames: string[]): SharedManifest[] {
+  const taken = new Set(takenNames.map(name => name.trim().toLowerCase()));
+  return manifests.map(manifest => {
+    const baseName = manifest.Name || UNNAMED_SHARED_FOLDER;
+    let name = baseName;
+    for (let number = 2; taken.has(name.trim().toLowerCase()); number++) {
+      name = `${baseName} (${number})`;
+    }
+    taken.add(name.trim().toLowerCase());
+    return { ...manifest, Name: name };
+  });
 }
 
 /** A row of a manifest-scoped child table, with the key of the item it belongs to. */
@@ -54,48 +102,63 @@ export class ImportExportRepository extends BaseRepository {
   }
 
   /**
-   * The manifest every vault export reads: always the personal manifest.
-   *
-   * Note: shared manifests are not part of a regular vault export.
-   * @returns The personal manifest id
+   * What a vault export reads: the personal manifest and the shared manifests this account may export.
+   * @param exportableManifestIds - The manifests this account may export
+   * @returns The manifest ids, and the shared manifests among them and whether others are left out
    */
-  private *exportManifestId(): DbOp<string> {
-    const manifestId = yield* this.personalManifestId();
-    if (!manifestId) {
+  private *exportScope(exportableManifestIds: string[]): DbOp<{ manifestIds: string[]; exported: SharedManifest[]; leavesOutShared: boolean }> {
+    const personalManifestId = yield* this.personalManifestId();
+    if (!personalManifestId) {
       throw new Error('This client has no personal manifest recorded yet; sync once before exporting.');
     }
-    return manifestId;
+    const exportableIds = new Set(exportableManifestIds.map(id => id.toLowerCase()));
+    const shared = yield* this.query<SharedManifest>(FolderQueries.GET_SHARED_MANIFESTS, [personalManifestId]);
+    const exported = shared.filter(manifest => exportableIds.has(manifest.ManifestId.toLowerCase()));
+    return { manifestIds: [personalManifestId, ...exported.map(manifest => manifest.ManifestId)], exported, leavesOutShared: exported.length < shared.length };
   }
 
   /**
-   * Export the personal manifest's live items, archived ones included, as an AliasVault CSV file (built from {@link getExportData}).
+   * Whether an export leaves out a shared folder.
+   * @param exportableManifestIds - The manifests this account may export
+   * @returns True when at least one is left out
+   */
+  public *exportLeavesOutSharedFolders(exportableManifestIds: string[]): DbOp<boolean> {
+    return (yield* this.exportScope(exportableManifestIds)).leavesOutShared;
+  }
+
+  /**
+   * Export the live items of the exported manifests, archived ones included, as an AliasVault CSV file (built from {@link getExportData}).
+   * @param exportableManifestIds - The manifests this account may export
    * @returns The CSV file as UTF-8 bytes
    */
-  public *exportToCsv(): DbOp<Uint8Array> {
-    const data = yield* this.getExportData();
+  public *exportToCsv(exportableManifestIds: string[]): DbOp<Uint8Array> {
+    const data = yield* this.getExportData(exportableManifestIds);
     return AliasVaultCsvExportService.exportItemsToCsv(data.items, data.folders);
   }
 
   /**
-   * Read every live item of the personal manifest with its child rows, plus the folders, tags, custom field definitions
-   * and logos the items use. Archived items are included, deleted items (in trash) are not.
+   * Read every live item of the exported manifests with its child rows, plus the folders, tags, custom field definitions
+   * and logos the items use. Archived items are included, deleted items (in trash) are not. A shared manifest is
+   * exported as the folder it is presented as.
+   * @param exportableManifestIds - The manifests this account may export
    * @returns The vault data
    */
-  public *getExportData(): DbOp<VaultExportData> {
-    const manifestId = yield* this.exportManifestId();
+  public *getExportData(exportableManifestIds: string[]): DbOp<VaultExportData> {
+    const { manifestIds, exported } = yield* this.exportScope(exportableManifestIds);
+    const inScope = `IN (${manifestIds.map(() => '?').join(', ')})`;
+    const exportIds = new ExportIdMap();
 
     const itemRows = yield* this.query<{ Id: string; ManifestId: string; Name: string | null; ItemType: string; FolderId: string | null; LogoId: string | null; ArchivedAt: string | null; IsHiddenFromAutofill: number; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT Id, ManifestId, Name, ItemType, FolderId, LogoId, ArchivedAt, IsHiddenFromAutofill, CreatedAt, UpdatedAt FROM Items WHERE IsDeleted = 0 AND DeletedAt IS NULL AND ManifestId = ? ORDER BY CreatedAt',
-      [manifestId]
+      `SELECT Id, ManifestId, Name, ItemType, FolderId, LogoId, ArchivedAt, IsHiddenFromAutofill, CreatedAt, UpdatedAt FROM Items WHERE IsDeleted = 0 AND DeletedAt IS NULL AND ManifestId ${inScope} ORDER BY CreatedAt`,
+      manifestIds
     );
 
     const fieldDefinitionRows = yield* this.query<{ Id: string; ManifestId: string; FieldType: string; Label: string; IsMultiValue: number; IsHidden: number; EnableHistory: number; Weight: number; ApplicableToTypes: string | null; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT Id, ManifestId, FieldType, Label, IsMultiValue, IsHidden, EnableHistory, Weight, ApplicableToTypes, CreatedAt, UpdatedAt FROM FieldDefinitions WHERE IsDeleted = 0 AND ManifestId = ?',
-      [manifestId]
+      `SELECT Id, ManifestId, FieldType, Label, IsMultiValue, IsHidden, EnableHistory, Weight, ApplicableToTypes, CreatedAt, UpdatedAt FROM FieldDefinitions WHERE IsDeleted = 0 AND ManifestId ${inScope}`,
+      manifestIds
     );
-    const fieldDefinitions = fieldDefinitionRows.map((row): FieldDefinitionEntity & { ManifestId: string } => ({
-      Id: row.Id,
-      ManifestId: row.ManifestId,
+    const fieldDefinitions = fieldDefinitionRows.map((row): FieldDefinitionEntity => ({
+      Id: exportIds.idFor(row.ManifestId, row.Id),
       FieldType: row.FieldType,
       Label: row.Label,
       IsMultiValue: row.IsMultiValue === 1,
@@ -107,17 +170,17 @@ export class ImportExportRepository extends BaseRepository {
       UpdatedAt: fromStandardFormat(row.UpdatedAt),
       IsDeleted: false,
     }));
-    const definitionsByKey = new Map(fieldDefinitions.map(definition => [scopedKey(definition.ManifestId, definition.Id), definition]));
+    const definitionsByKey = new Map(fieldDefinitionRows.map((row, index) => [scopedKey(row.ManifestId, row.Id), fieldDefinitions[index]]));
 
     const fieldValueRows = yield* this.query<ChildRow & { Id: string; FieldKey: string | null; FieldDefinitionId: string | null; Value: string | null; Weight: number; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT fv.Id, fv.ItemId, fv.ManifestId, fv.FieldKey, fv.FieldDefinitionId, fv.Value, fv.Weight, fv.CreatedAt, fv.UpdatedAt FROM FieldValues fv INNER JOIN Items i ON i.Id = fv.ItemId AND i.ManifestId = fv.ManifestId WHERE fv.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId = ? ORDER BY fv.Weight, fv.ValueIndex',
-      [manifestId]
+      `SELECT fv.Id, fv.ItemId, fv.ManifestId, fv.FieldKey, fv.FieldDefinitionId, fv.Value, fv.Weight, fv.CreatedAt, fv.UpdatedAt FROM FieldValues fv INNER JOIN Items i ON i.Id = fv.ItemId AND i.ManifestId = fv.ManifestId WHERE fv.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId ${inScope} ORDER BY fv.Weight, fv.ValueIndex`,
+      manifestIds
     );
     const fieldValuesByItem = ImportExportRepository.groupByItem(fieldValueRows, (row): FieldValueEntity => ({
       Id: row.Id,
-      ItemId: row.ItemId,
+      ItemId: exportIds.idFor(row.ManifestId, row.ItemId),
       FieldKey: row.FieldKey,
-      FieldDefinitionId: row.FieldDefinitionId,
+      FieldDefinitionId: exportIds.idFor(row.ManifestId, row.FieldDefinitionId),
       FieldDefinition: row.FieldDefinitionId ? definitionsByKey.get(scopedKey(row.ManifestId, row.FieldDefinitionId)) ?? null : null,
       Value: row.Value,
       Weight: row.Weight,
@@ -127,14 +190,14 @@ export class ImportExportRepository extends BaseRepository {
     }));
 
     const fieldHistoryRows = yield* this.query<ChildRow & { Id: string; FieldKey: string | null; FieldDefinitionId: string | null; ValueSnapshot: string; ChangedAt: string; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT fh.Id, fh.ItemId, fh.ManifestId, fh.FieldKey, fh.FieldDefinitionId, fh.ValueSnapshot, fh.ChangedAt, fh.CreatedAt, fh.UpdatedAt FROM FieldHistories fh INNER JOIN Items i ON i.Id = fh.ItemId AND i.ManifestId = fh.ManifestId WHERE fh.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId = ? ORDER BY fh.ChangedAt',
-      [manifestId]
+      `SELECT fh.Id, fh.ItemId, fh.ManifestId, fh.FieldKey, fh.FieldDefinitionId, fh.ValueSnapshot, fh.ChangedAt, fh.CreatedAt, fh.UpdatedAt FROM FieldHistories fh INNER JOIN Items i ON i.Id = fh.ItemId AND i.ManifestId = fh.ManifestId WHERE fh.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId ${inScope} ORDER BY fh.ChangedAt`,
+      manifestIds
     );
     const fieldHistoriesByItem = ImportExportRepository.groupByItem(fieldHistoryRows, (row): FieldHistoryEntity => ({
       Id: row.Id,
-      ItemId: row.ItemId,
+      ItemId: exportIds.idFor(row.ManifestId, row.ItemId),
       FieldKey: row.FieldKey,
-      FieldDefinitionId: row.FieldDefinitionId,
+      FieldDefinitionId: exportIds.idFor(row.ManifestId, row.FieldDefinitionId),
       ValueSnapshot: row.ValueSnapshot,
       ChangedAt: fromStandardFormat(row.ChangedAt),
       CreatedAt: fromStandardFormat(row.CreatedAt),
@@ -143,12 +206,12 @@ export class ImportExportRepository extends BaseRepository {
     }));
 
     const attachmentRows = yield* this.query<ChildRow & { Id: string; Filename: string; Blob: Uint8Array | null; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT a.Id, a.ItemId, a.ManifestId, a.Filename, a.Blob, a.CreatedAt, a.UpdatedAt FROM Attachments a INNER JOIN Items i ON i.Id = a.ItemId AND i.ManifestId = a.ManifestId WHERE a.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId = ?',
-      [manifestId]
+      `SELECT a.Id, a.ItemId, a.ManifestId, a.Filename, a.Blob, a.CreatedAt, a.UpdatedAt FROM Attachments a INNER JOIN Items i ON i.Id = a.ItemId AND i.ManifestId = a.ManifestId WHERE a.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId ${inScope}`,
+      manifestIds
     );
     const attachmentsByItem = ImportExportRepository.groupByItem(attachmentRows, (row): AttachmentEntity => ({
       Id: row.Id,
-      ItemId: row.ItemId,
+      ItemId: exportIds.idFor(row.ManifestId, row.ItemId),
       Filename: row.Filename,
       Blob: row.Blob ? new Uint8Array(row.Blob) : new Uint8Array(0),
       CreatedAt: fromStandardFormat(row.CreatedAt),
@@ -157,12 +220,12 @@ export class ImportExportRepository extends BaseRepository {
     }));
 
     const totpRows = yield* this.query<ChildRow & { Id: string; Name: string; SecretKey: string; Algorithm: string | null; Digits: number | null; Period: number | null; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT t.Id, t.ItemId, t.ManifestId, t.Name, t.SecretKey, t.Algorithm, t.Digits, t.Period, t.CreatedAt, t.UpdatedAt FROM TotpCodes t INNER JOIN Items i ON i.Id = t.ItemId AND i.ManifestId = t.ManifestId WHERE t.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId = ?',
-      [manifestId]
+      `SELECT t.Id, t.ItemId, t.ManifestId, t.Name, t.SecretKey, t.Algorithm, t.Digits, t.Period, t.CreatedAt, t.UpdatedAt FROM TotpCodes t INNER JOIN Items i ON i.Id = t.ItemId AND i.ManifestId = t.ManifestId WHERE t.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId ${inScope}`,
+      manifestIds
     );
     const totpCodesByItem = ImportExportRepository.groupByItem(totpRows, (row): TotpCodeEntity => ({
       Id: row.Id,
-      ItemId: row.ItemId,
+      ItemId: exportIds.idFor(row.ManifestId, row.ItemId),
       Name: row.Name ?? '',
       SecretKey: row.SecretKey,
       Algorithm: row.Algorithm ?? 'SHA1',
@@ -174,13 +237,13 @@ export class ImportExportRepository extends BaseRepository {
     }));
 
     const passkeyRows = yield* this.query<ChildRow & { Id: string; CredentialId: Uint8Array | null; RpId: string; UserHandle: Uint8Array | null; PublicKey: string; PrivateKey: string; PrfKey: Uint8Array | null; DisplayName: string; AdditionalData: Uint8Array | null; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT p.Id, p.CredentialId, p.ItemId, p.ManifestId, p.RpId, p.UserHandle, p.PublicKey, p.PrivateKey, p.PrfKey, p.DisplayName, p.AdditionalData, p.CreatedAt, p.UpdatedAt FROM Passkeys p INNER JOIN Items i ON i.Id = p.ItemId AND i.ManifestId = p.ManifestId WHERE p.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId = ?',
-      [manifestId]
+      `SELECT p.Id, p.CredentialId, p.ItemId, p.ManifestId, p.RpId, p.UserHandle, p.PublicKey, p.PrivateKey, p.PrfKey, p.DisplayName, p.AdditionalData, p.CreatedAt, p.UpdatedAt FROM Passkeys p INNER JOIN Items i ON i.Id = p.ItemId AND i.ManifestId = p.ManifestId WHERE p.IsDeleted = 0 AND i.IsDeleted = 0 AND i.DeletedAt IS NULL AND i.ManifestId ${inScope}`,
+      manifestIds
     );
     const passkeysByItem = ImportExportRepository.groupByItem(passkeyRows, (row): PasskeyEntity => ({
       Id: row.Id,
       CredentialId: row.CredentialId ? new Uint8Array(row.CredentialId) : null,
-      ItemId: row.ItemId,
+      ItemId: exportIds.idFor(row.ManifestId, row.ItemId),
       RpId: row.RpId,
       UserHandle: row.UserHandle ? new Uint8Array(row.UserHandle) : null,
       PublicKey: row.PublicKey,
@@ -194,13 +257,13 @@ export class ImportExportRepository extends BaseRepository {
     }));
 
     // Only the logos the exported items point at.
-    const logoIds = new Set(itemRows.map(row => row.LogoId).filter((id): id is string => id !== null));
-    const logoRows = yield* this.query<{ Id: string; Kind: LogoKind; Source: string; Name: string | null; FileData: Uint8Array | null; MimeType: string | null; UpdatedAt: string }>(
-      'SELECT Id, Kind, Source, Name, FileData, MimeType, UpdatedAt FROM Logos WHERE IsDeleted = 0 AND ManifestId = ?',
-      [manifestId]
+    const logoIds = new Set(itemRows.flatMap(row => row.LogoId ? [scopedKey(row.ManifestId, row.LogoId)] : []));
+    const logoRows = yield* this.query<{ Id: string; ManifestId: string; Kind: LogoKind; Source: string; Name: string | null; FileData: Uint8Array | null; MimeType: string | null; UpdatedAt: string }>(
+      `SELECT Id, ManifestId, Kind, Source, Name, FileData, MimeType, UpdatedAt FROM Logos WHERE IsDeleted = 0 AND ManifestId ${inScope}`,
+      manifestIds
     );
-    const logosById = new Map(logoRows.filter(row => logoIds.has(row.Id)).map((row): [string, LogoEntity] => [row.Id, {
-      Id: row.Id,
+    const logosByKey = new Map(logoRows.filter(row => logoIds.has(scopedKey(row.ManifestId, row.Id))).map((row): [string, LogoEntity] => [scopedKey(row.ManifestId, row.Id), {
+      Id: exportIds.idFor(row.ManifestId, row.Id),
       Kind: row.Kind,
       Source: row.Source,
       Name: row.Name,
@@ -210,14 +273,14 @@ export class ImportExportRepository extends BaseRepository {
       IsDeleted: false,
     }]));
 
-    const items = itemRows.map((row): ItemEntity => {
+    const items = (yield* this.renderFolderIds(itemRows)).map((row): ItemEntity => {
       const key = scopedKey(row.ManifestId, row.Id);
       return {
-        Id: row.Id,
+        Id: exportIds.idFor(row.ManifestId, row.Id),
         Name: row.Name,
         ItemType: row.ItemType as ItemType,
-        FolderId: row.FolderId,
-        Logo: row.LogoId ? logosById.get(row.LogoId) ?? null : null,
+        FolderId: exportIds.idFor(row.ManifestId, row.FolderId),
+        Logo: row.LogoId ? logosByKey.get(scopedKey(row.ManifestId, row.LogoId)) ?? null : null,
         ArchivedAt: row.ArchivedAt ? fromStandardFormat(row.ArchivedAt) : null,
         IsHiddenFromAutofill: row.IsHiddenFromAutofill === 1,
         CreatedAt: fromStandardFormat(row.CreatedAt),
@@ -231,26 +294,32 @@ export class ImportExportRepository extends BaseRepository {
       };
     });
 
-    const folderRows = yield* this.query<{ Id: string; Name: string; ParentFolderId: string | null; Weight: number; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT Id, Name, ParentFolderId, Weight, CreatedAt, UpdatedAt FROM Folders WHERE IsDeleted = 0 AND ManifestId = ?',
-      [manifestId]
+    const folderRows = yield* this.query<Folder & { CreatedAt: string; UpdatedAt: string }>(
+      `SELECT Id, ManifestId, Name, ParentFolderId, Weight, CreatedAt, UpdatedAt FROM Folders WHERE IsDeleted = 0 AND ManifestId ${inScope}`,
+      manifestIds
     );
-    const folders = folderRows.map((row): FolderEntity => ({
-      Id: row.Id,
-      Name: row.Name,
-      ParentFolderId: row.ParentFolderId,
-      Weight: row.Weight,
-      CreatedAt: fromStandardFormat(row.CreatedAt),
-      UpdatedAt: fromStandardFormat(row.UpdatedAt),
-      IsDeleted: false,
-    }));
+    const folderRowsByKey = new Map(folderRows.map(row => [scopedKey(row.ManifestId, row.Id), row]));
+    const personalFolderNames = folderRows.filter(row => row.ManifestId === manifestIds[0] && !row.ParentFolderId).map(row => row.Name);
+    const folders = multiManifestRendering.folders(folderRows, withUniqueNames(exported, personalFolderNames)).map((folder): FolderEntity => {
+      // The folder a shared manifest is presented as has no row, so no dates of its own.
+      const row = folderRowsByKey.get(scopedKey(folder.ManifestId, folder.Id));
+      return {
+        Id: exportIds.idFor(folder.ManifestId, folder.Id),
+        Name: folder.Name,
+        ParentFolderId: exportIds.idFor(folder.ManifestId, folder.ParentFolderId),
+        Weight: folder.Weight,
+        CreatedAt: row ? fromStandardFormat(row.CreatedAt) : new Date(),
+        UpdatedAt: row ? fromStandardFormat(row.UpdatedAt) : new Date(),
+        IsDeleted: false,
+      };
+    });
 
-    const tagRows = yield* this.query<{ Id: string; Name: string; Color: string | null; DisplayOrder: number; CreatedAt: string; UpdatedAt: string }>(
-      'SELECT Id, Name, Color, DisplayOrder, CreatedAt, UpdatedAt FROM Tags WHERE IsDeleted = 0 AND ManifestId = ?',
-      [manifestId]
+    const tagRows = yield* this.query<{ Id: string; ManifestId: string; Name: string; Color: string | null; DisplayOrder: number; CreatedAt: string; UpdatedAt: string }>(
+      `SELECT Id, ManifestId, Name, Color, DisplayOrder, CreatedAt, UpdatedAt FROM Tags WHERE IsDeleted = 0 AND ManifestId ${inScope}`,
+      manifestIds
     );
     const tags = tagRows.map((row): TagEntity => ({
-      Id: row.Id,
+      Id: exportIds.idFor(row.ManifestId, row.Id),
       Name: row.Name,
       Color: row.Color,
       DisplayOrder: row.DisplayOrder,
@@ -259,8 +328,8 @@ export class ImportExportRepository extends BaseRepository {
       IsDeleted: false,
     }));
 
-    const itemTagRows = yield* this.query<{ ItemId: string; TagId: string }>('SELECT ItemId, TagId FROM ItemTags WHERE IsDeleted = 0 AND ManifestId = ?', [manifestId]);
-    const itemTags = itemTagRows.map((row): ItemTagEntity => ({ ItemId: row.ItemId, TagId: row.TagId, IsDeleted: false }));
+    const itemTagRows = yield* this.query<{ ManifestId: string; ItemId: string; TagId: string }>(`SELECT ManifestId, ItemId, TagId FROM ItemTags WHERE IsDeleted = 0 AND ManifestId ${inScope}`, manifestIds);
+    const itemTags = itemTagRows.map((row): ItemTagEntity => ({ ItemId: exportIds.idFor(row.ManifestId, row.ItemId), TagId: exportIds.idFor(row.ManifestId, row.TagId), IsDeleted: false }));
 
     return { items, folders, tags, itemTags, fieldDefinitions };
   }

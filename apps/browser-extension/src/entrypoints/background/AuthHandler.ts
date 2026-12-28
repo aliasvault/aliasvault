@@ -10,7 +10,7 @@ import { MissingDerivationParamsError, UnlockService } from '@aliasvault/client/
 import { logoutReasonKey } from '@aliasvault/client/sync/VaultSync';
 
 import { handleClearTwoFactorState, handleGetTwoFactorState, handleStoreTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
-import { handleClearSession, handleFullVaultSync, handleStoreAccountKey } from '@/entrypoints/background/VaultMessageHandler';
+import { handleClearSession, handleStoreAccountKey, handleSyncVault } from '@/entrypoints/background/VaultMessageHandler';
 
 import { StorageKeys } from '@/utils/constants/storageKeys';
 import { logExpected, logFailure } from '@/utils/Diagnostics';
@@ -320,7 +320,7 @@ async function completeLogin(username: string, token: string, refreshToken: stri
   // Content scripts are told once the vault is pulled: before that there is nothing to autofill from.
   await markUnlocked(false, false);
 
-  const sync = await handleFullVaultSync({ forcePull: true, reportErrorToPopup: false });
+  const sync = await handleSyncVault({ forcePull: true, reportErrorToPopup: false });
   if (sync.logoutReason === 'clientVersionNotSupported') {
     throw new ClientUpgradeRequiredError();
   }

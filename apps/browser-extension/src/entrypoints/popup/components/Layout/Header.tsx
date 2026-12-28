@@ -107,6 +107,10 @@ const Header: React.FC<HeaderProps> = ({
       if (e.key !== 'ArrowLeft' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
         return;
       }
+      // An open modal owns the keyboard: going back would close it with the page.
+      if (document.querySelector('[aria-modal="true"]')) {
+        return;
+      }
       const target = e.target;
       if (target instanceof HTMLElement) {
         if (target.isContentEditable) {

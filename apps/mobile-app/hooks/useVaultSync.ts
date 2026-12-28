@@ -40,7 +40,7 @@ type VaultSyncOptions = {
 /**
  * Hook to sync the vault with the server.
  *
- * This hook delegates all sync logic to native code via syncVaultWithServer().
+ * This hook delegates all sync logic to native code via syncVault().
  * The native layer handles:
  * 1. Check isDirty before overwriting local vault
  * 2. Upload pending changes
@@ -96,7 +96,7 @@ export const useVaultSync = (): {
        * Quick check if sync is needed - this tells us if server has newer vault
        * or if we have local changes to upload, so we can show the appropriate indicator.
        */
-      const statusCheck = await NativeVaultManager.checkSyncStatus();
+      const statusCheck = await NativeVaultManager.checkServerStatus();
 
       // Handle logout requirement from status check
       if (statusCheck.requiresLogout) {
@@ -108,11 +108,11 @@ export const useVaultSync = (): {
 
       /*
        * If the lightweight status check already determined the server is unreachable, skip the
-       * full sync to avoid additional network calls that can delay the UI.
+       * vault sync to avoid additional network calls that can delay the UI.
        */
       if (statusCheck.isOffline) {
         await dbContext.setIsOffline(true);
-        console.log('[useVaultSync] Status check reported offline, skipping full sync');
+        console.log('[useVaultSync] Status check reported offline, skipping vault sync');
         onOffline?.();
         return true;
       }
@@ -126,7 +126,7 @@ export const useVaultSync = (): {
       }
 
       // Call the unified native sync method
-      const result = await NativeVaultManager.syncVaultWithServer();
+      const result = await NativeVaultManager.syncVault();
 
       if (abortSignal?.aborted) {
         console.debug('VaultSync: Operation aborted after sync');

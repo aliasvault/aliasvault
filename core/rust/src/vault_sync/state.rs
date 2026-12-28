@@ -175,6 +175,7 @@ pub(crate) const VAULT_PERSONAL_MANIFEST_ID: &str = "vaultPersonalManifestId";
 pub(crate) const VAULT_CONTENT_FINGERPRINTS: &str = "vaultContentFingerprints";
 pub(crate) const VAULT_BLOB_CIPHER_CACHE: &str = "vaultBlobCipherCache";
 pub(crate) const VAULT_SERVER_BLOB_HASHES: &str = "vaultServerBlobHashes";
+pub(crate) const PENDING_ALIAS_MOVES: &str = "pendingAliasMoves";
 pub(crate) const SHARED_MANIFESTS: &str = "sharedManifests";
 pub(crate) const ENCRYPTED_VEK: &str = "encryptedVek";
 pub(crate) const ENCRYPTED_ACCOUNT_KEY: &str = "encryptedAccountKey";

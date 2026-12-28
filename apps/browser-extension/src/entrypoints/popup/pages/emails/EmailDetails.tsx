@@ -87,7 +87,7 @@ const EmailDetails: React.FC = (): React.ReactElement => {
 
         // Check if we are in offline mode
         if (dbContext.isOffline) {
-          setError(t('emails.offlineMessage'));
+          setError(t('common.offlineMessage'));
           setIsLoading(false);
           setIsInitialLoading(false);
           return;
@@ -110,7 +110,7 @@ const EmailDetails: React.FC = (): React.ReactElement => {
       } catch (err) {
         if (isServerUnreachable(err)) {
           await dbContext.setIsOffline(true);
-          setError(t('emails.offlineMessage'));
+          setError(t('common.offlineMessage'));
           return;
         }
         setError(err instanceof Error ? err.message : t('common.errors.unknownError'));

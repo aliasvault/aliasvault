@@ -64,11 +64,6 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
         var emailClaim = await context.EmailClaims.FirstOrDefaultAsync(x => x.Address == sanitizedEmail);
         if (emailClaim is null || !await EmailAccessHelper.CanAccessOwnerAsync(context, emailClaim, user.Id))
         {
-            if (emailClaim is not null && await EmailAccessHelper.IsOwnedWithinSharedGroupAsync(context, emailClaim, user.Id))
-            {
-                return ApiError.Result(ApiErrorCode.CLAIM_OWNED_BY_OTHER_VAULT, 400);
-            }
-
             // Over the lookup limit a taken address falls back to the generic error, which slows down enumeration.
             if (emailClaim is not null && takenAliasLookupRateLimit.TryRecord(user.Id, RegistrationCheckRateLimit.GetClientKey(HttpContext), sanitizedEmail))
             {
@@ -141,10 +136,6 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
             PublicKeys = keyTable.PublicKeys,
             Mails = emails,
             OwnerManifestId = emailClaim.VaultManifestId,
-
-            // For now anyone who can open the owning manifest may move the alias, matching VaultController.TransferEmailClaim.
-            CanTransfer = true,
-            ClaimVersion = emailClaim.Version,
         };
 
         return Ok(returnValue);

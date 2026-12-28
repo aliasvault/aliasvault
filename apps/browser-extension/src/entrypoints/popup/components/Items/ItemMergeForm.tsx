@@ -10,6 +10,7 @@ import Alert from '@/entrypoints/popup/components/Alert';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import ItemIcon from '@/entrypoints/popup/components/Items/ItemIcon';
 import ItemUrlLine from '@/entrypoints/popup/components/Items/ItemUrlLine';
+import RadioInput from '@/entrypoints/popup/components/RadioInput';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
@@ -132,7 +133,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
         type="button"
         onClick={() => setPicks({ ...picks, [conflict.key]: pick })}
         aria-pressed={isChosen}
-        className={`flex-1 min-w-0 text-left px-2 py-1.5 rounded-md border text-sm ${isChosen ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10 text-gray-900 dark:text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
+        className={`flex-1 min-w-0 text-left px-2 py-1.5 rounded-md border text-sm ${isChosen ? 'border-primary-500 bg-primary-500/15 dark:bg-primary-500/10 text-gray-900 dark:text-white' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'}`}
       >
         {label && <span className="block text-xs text-gray-500 dark:text-gray-400 truncate">{label}</span>}
         <span className="block truncate">{masked ? '••••••••' : shownValue(conflict.key, value)}</span>
@@ -146,7 +147,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
         {t('common.cancel')}
       </button>
       {!plan.blocker && (
-        <button id="merge-confirm" type="button" onClick={() => void merge()} disabled={isMerging} className="px-4 py-2 text-sm text-white rounded bg-primary-500 hover:bg-primary-600 disabled:opacity-50">
+        <button id="merge-confirm" type="button" onClick={() => void merge()} disabled={isMerging} className="px-4 py-2 text-sm text-white rounded bg-primary-600 hover:bg-primary-700 disabled:opacity-50">
           {t('items.merge.action')}
         </button>
       )}
@@ -165,8 +166,8 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
           {[first, second].map(side => {
             const isKept = keyOf(side) === targetKey;
             return (
-              <label key={keyOf(side)} className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer ${isKept ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
-                <input type="radio" name="merge-keep" checked={isKept} onChange={() => setTargetKey(keyOf(side))} className="accent-primary-500" />
+              <label key={keyOf(side)} className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer ${isKept ? 'border-primary-500 bg-primary-500/15 dark:bg-primary-500/10' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
+                <RadioInput name="merge-keep" isSelected={isKept} onSelect={() => setTargetKey(keyOf(side))} />
                 <ItemIcon item={side.item} className="w-6 h-6 flex-shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-gray-900 dark:text-white">{side.item.Name || t('items.untitled')}</span>

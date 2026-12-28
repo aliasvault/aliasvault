@@ -93,6 +93,8 @@ export const StorageKeys = {
   VAULT_BLOB_CIPHER_CACHE: 'local:vaultBlobCipherCache',
   /** Blob hashes the server has stored (refreshed on every pull/push). */
   VAULT_SERVER_BLOB_HASHES: 'local:vaultServerBlobHashes',
+  /** The confirmed alias moves the next vault write carries, encrypted with the session key. */
+  PENDING_ALIAS_MOVES: 'local:pendingAliasMoves',
   /** Shared-manifest key records (wrapped VEK grants). */
   SHARED_MANIFESTS: 'local:sharedManifests',
 
@@ -108,6 +110,8 @@ export const StorageKeys = {
   ACCOUNT_KEY: 'session:unlockKey',
   /** The sync hold record (reason + when it was taken) while an operation no sync may race runs; see VaultSyncHold. */
   VAULT_SYNC_HOLD: 'session:vaultSyncHold',
+  /** The shared manifests that could not be opened, from the last sync. Session-only: it holds their decrypted names. */
+  UNAVAILABLE_MANIFESTS: 'session:unavailableManifests',
 } as const satisfies Record<string, StorageKey>;
 
 /**
@@ -125,9 +129,10 @@ export const AUTH_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.MANIFEST_INVITATIONS_REVISION,
 ];
 
-/** Keys that must not survive a vault lock: the Account Key. Hosts add anything they derive from decrypted data. */
+/** Keys that must not survive a vault lock: the Account Key and decrypted names. Hosts add anything they derive from decrypted data. */
 export const VAULT_LOCK_STORAGE_KEYS: readonly StorageKey[] = [
   StorageKeys.ACCOUNT_KEY,
+  StorageKeys.UNAVAILABLE_MANIFESTS,
 ];
 
 /**
@@ -144,6 +149,7 @@ export const vaultDataStorageKeys = (): StorageKey[] => [
   StorageKeys.VAULT_BLOB_REF_KEY,
   StorageKeys.VAULT_PERSONAL_MANIFEST_ID,
   StorageKeys.SHARED_MANIFESTS,
+  StorageKeys.PENDING_ALIAS_MOVES,
   StorageKeys.VAULT_CONTENT_FINGERPRINTS,
   StorageKeys.VAULT_BLOB_CIPHER_CACHE,
   StorageKeys.VAULT_SERVER_BLOB_HASHES,

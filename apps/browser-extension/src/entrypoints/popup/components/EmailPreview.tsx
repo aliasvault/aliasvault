@@ -1,8 +1,7 @@
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { mailboxPollDelayMs } from '@aliasvault/client/utilities/PollBackoff';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -165,7 +164,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
-              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, dbContext.sqliteClient!.getPersonalManifestId(), dbContext.sqliteClient!.folders.getAll()));
+              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, dbContext.sqliteClient!.getPersonalManifestId(), dbContext.sqliteClient!.folders.getAll(), t));
 
               // Store all emails, sorted by date
               const allMails = data.mails
@@ -211,7 +210,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
               }
 
               markPollFailed(`The server rejected the mailbox request: ${apiErrorResponse?.code ?? 'unknown'}`);
-              setError(aliasOwnerErrorText(apiErrorResponse?.code) ?? t('apiErrors.' + apiErrorResponse?.code, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+              setError(t('apiErrors.' + apiErrorResponse?.code, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
               return;
             }
           } catch (err) {
@@ -258,12 +257,12 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    */
   const moveHere = async (): Promise<void> => {
     setShowMoveConfirm(false);
-    if (!ownerNotice?.transfer) {
+    if (!ownerNotice) {
       return;
     }
-    const result = await sendMessage('EMAIL_CLAIM_TRANSFER', ownerNotice.transfer);
+    const result = await sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', ownerNotice.transfer);
     if (!result.success) {
-      setError(aliasOwnerErrorText(result.apiErrorCode) ?? (result.apiErrorCode ? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }) : result.error ?? t('common.errors.unknownErrorTryAgain')));
+      setError(t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       return;
     }
     setOwnerNotice(null);
@@ -271,22 +270,20 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   };
 
   const ownerNoticeBlock = ownerNotice && (
-    <div className="mb-2 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 rounded">
+    <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 rounded">
       <p className="text-sm text-amber-900 dark:text-amber-100">{ownerNotice.notice}</p>
-      {ownerNotice.transfer && (
-        <button
-          id="move-alias-here"
-          onClick={() => setShowMoveConfirm(true)}
-          className="mt-2 py-1 px-3 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-sm"
-        >
-          {sharingText.aliasOwner.moveHere}
-        </button>
-      )}
+      <button
+        id="move-alias-here"
+        onClick={() => setShowMoveConfirm(true)}
+        className="mt-2 py-1 px-3 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-sm"
+      >
+        {t('sharing.aliasOwner.moveHere')}
+      </button>
       <Modal
         isOpen={showMoveConfirm}
         onClose={() => setShowMoveConfirm(false)}
         onConfirm={() => void moveHere()}
-        title={sharingText.aliasOwner.moveHere}
+        title={t('sharing.aliasOwner.moveHere')}
         message={ownerNotice.moveConfirm}
         confirmText={t('common.confirm')}
         cancelText={t('common.cancel')}
@@ -306,7 +303,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
         <div className="flex items-center gap-2 mb-2">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('common.recentEmails')}</h2>
         </div>
-        <p className="text-sm">{t('emails.offlineMessage')}</p>
+        <p className="text-sm">{t('common.offlineMessage')}</p>
       </div>
     );
   }

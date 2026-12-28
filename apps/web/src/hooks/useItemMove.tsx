@@ -1,21 +1,22 @@
-import { describeBulkMove, type BulkMoveSummary, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
+import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
+import { describeBulkMove, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 import FolderPickerModal from '@/components/items/FolderPickerModal';
-import FormModal from '@/components/shared/FormModal';
-import Icon from '@/components/shared/Icon';
+import MoveItemsDialog from '@/components/items/MoveItemsDialog';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { folderRoute } from '@/utils/ItemRoute';
+import { vaultStore } from '@/vault/VaultStore';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
-/** A move waiting for the user to confirm it. */
-type PendingMove = { summary: BulkMoveSummary; target: FolderRef | null };
+/** A move and the folder it goes to. */
+type PendingMove = PendingItemMove & { target: FolderRef | null };
 
 /**
  * The move flow of the item list, shared by the selection bar, the item menu and dropping items on a folder.
@@ -43,10 +44,11 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
   const { executeVaultMutationAsync } = useVaultMutate();
   const [picker, setPicker] = useState<{ items: SelectedItem[]; selected: FolderRef | null } | null>(null);
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  const [aliasError, setAliasError] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
 
   /**
-   * Move items into the target folder and report it, with a link to that folder.
+   * Move items with their aliases into the target folder and report it, with a link to that folder.
    */
   const performMove = async (move: PendingMove): Promise<void> => {
     const client = dbContext.sqliteClient;
@@ -55,6 +57,11 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
     }
     setIsWorking(true);
     try {
+      const refused = await moveAliases(vaultStore.transferEmailClaim, move, t);
+      setAliasError(refused);
+      if (refused) {
+        return;
+      }
       let moved: ItemRef[] = [];
       await executeVaultMutationAsync(async () => {
         moved = await client.items.moveMany(move.summary.toMove, move.target);
@@ -76,6 +83,8 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
       setPendingMove(null);
       onMoved(moved);
     } catch (error) {
+      // The error shows on the page, which the dialog would cover.
+      setPendingMove(null);
       // Failed push (e.g. server not reachable).
       if (!(error instanceof VaultPushFailedError)) {
         console.error('Moving items failed:', error);
@@ -89,17 +98,24 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
   /**
    * Move the items, confirming first when the move changes ownership/access (e.g. from personal to shared).
    */
-  const moveTo = (items: SelectedItem[], target: FolderRef | null): void => {
+  const confirmMove = async (items: SelectedItem[], target: FolderRef | null): Promise<void> => {
     const summary = describeBulkMove(items, target, dbContext.sqliteClient?.getPersonalManifestId() ?? null);
     if (summary.toMove.length === 0) {
       return;
     }
     if (summary.toShared || summary.fromShared) {
-      setPendingMove({ summary, target });
+      const emails = dbContext.sqliteClient?.items.getLoginEmails(summary.crossing) ?? [];
+      setAliasError(null);
+      setPendingMove({ ...pendingItemMove(summary, emails, (await vaultStore.getVaultMetadata())?.privateEmailDomains ?? []), target });
       return;
     }
-    void performMove({ summary, target });
+    await performMove({ summary, target, aliases: [] });
   };
+
+  /**
+   * Start the move without waiting for it.
+   */
+  const moveTo = (items: SelectedItem[], target: FolderRef | null): void => void confirmMove(items, target);
 
   const dialogs = (
     <>
@@ -107,27 +123,7 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
         <FolderPickerModal selected={picker.selected} onSelect={target => moveTo(picker.items, target)} onClose={() => setPicker(null)} />
       )}
 
-      <FormModal
-        isOpen={pendingMove !== null}
-        title={t('items.selection.moveTitle', { count: pendingMove?.summary.toMove.length ?? 0 })}
-        confirmText={t('items.selection.move')}
-        cancelText={t('common.cancel')}
-        isLoading={isWorking}
-        onConfirm={() => pendingMove && void performMove(pendingMove)}
-        onClose={() => !isWorking && setPendingMove(null)}
-        iconBackgroundClass="bg-amber-100 dark:bg-amber-900/30"
-        icon={(
-          <Icon name="exclamation" className="h-6 w-6 text-amber-600 dark:text-amber-400" />
-        )}>
-        <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-          {pendingMove?.summary.toShared && (
-            <p>{t('items.selection.moveIntoShared')}</p>
-          )}
-          {pendingMove?.summary.fromShared && (
-            <p>{t('items.selection.moveOutOfShared')}</p>
-          )}
-        </div>
-      </FormModal>
+      {pendingMove && <MoveItemsDialog move={pendingMove} folders={dbContext.sqliteClient?.folders.getAll() ?? []} isWorking={isWorking} error={aliasError} onConfirm={() => void performMove(pendingMove)} onClose={() => setPendingMove(null)} />}
     </>
   );
 

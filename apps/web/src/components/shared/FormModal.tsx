@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
 import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 import ModalHeader from '@/components/shared/ModalHeader';
@@ -51,7 +50,7 @@ const getMaxWidthClass = (maxWidth: FormModalProps['maxWidth']): string => {
  * Generic modal for forms and content.
  */
 const FormModal: React.FC<FormModalProps> = ({
-  isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
+  isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-500/20 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
   confirmText, cancelText, confirmDisabled = false, confirmVariant = 'primary', isLoading = false, maxWidth = 'lg',
   closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, scrollable = false, onClose, onConfirm,
 }) => {
@@ -70,12 +69,10 @@ const FormModal: React.FC<FormModalProps> = ({
   }
 
   /**
-   * Escape closes, Enter confirms.
+   * Enter confirms.
    */
   const handleKeyDown = (e: React.KeyboardEvent): void => {
-    if (e.key === 'Escape' && closeOnEscape) {
-      onClose();
-    } else if (e.key === 'Enter' && submitOnEnter && !confirmDisabled && !isLoading && onConfirm) {
+    if (e.key === 'Enter' && submitOnEnter && !confirmDisabled && !isLoading && onConfirm) {
       onConfirm();
     }
   };
@@ -87,15 +84,14 @@ const FormModal: React.FC<FormModalProps> = ({
       <ModalButton variant="secondary" onClick={onClose}>
         {cancelText ?? t('common.cancel')}
       </ModalButton>
-      <ModalButton variant={confirmVariant} onClick={onConfirm} disabled={isLoading || confirmDisabled}>
-        {isLoading && <Icon name="spinner" className="animate-spin -ml-1 h-4 w-4 text-white" />}
+      <ModalButton variant={confirmVariant} onClick={onConfirm} disabled={confirmDisabled} isLoading={isLoading}>
         {confirmText ?? t('common.confirm')}
       </ModalButton>
     </>
   ));
 
   return (
-    <Modal id={id} panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
+    <Modal id={id} panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} onEscape={closeOnEscape ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
       {scrollable ? (
         <div className={`flex flex-col max-h-[90vh] ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
           {header && <div className="px-4 pt-5 sm:px-6 sm:pt-6">{header}</div>}

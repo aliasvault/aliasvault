@@ -9,6 +9,14 @@ export const CapabilityKeys = {
    * behind the sharing screens, and behind anything else built on a vault more than one account holds.
    */
   VaultSharing: 'vault-sharing',
+  /**
+   * The most shared manifests an account can own, as a number.
+   */
+  VaultSharingMaxFolders: 'vault-sharing-max-folders',
+  /**
+   * The most other people an account can share with, counted once across all the shared manifests it owns, as a number.
+   */
+  VaultSharingMaxPeople: 'vault-sharing-max-people',
 
   /**
    * The optional feedback question on the delete account screen.

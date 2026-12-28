@@ -21,6 +21,7 @@ import {
 } from '../queries/ItemQueries';
 import { PasskeyQueries } from '../queries/PasskeyQueries';
 
+import type { LeavingEmail } from '../../sync/VaultSyncEngine';
 import type { DbOp } from '../DbOp';
 import type { Folder, FolderRef } from './FolderRepository';
 import type { LogoRepository } from './LogoRepository';
@@ -719,6 +720,21 @@ export class ItemRepository extends BaseRepository {
   }
 
   /**
+   * The login emails several items take along when they leave their manifest.
+   * @param refs - The items, each named by its manifest and id
+   */
+  public *getLoginEmails(refs: ItemRef[]): DbOp<LeavingEmail[]> {
+    const leaving = new Set(refs.map(ref => scopedKey(ref.ManifestId, ref.Id)));
+    const rows = yield* this.query<{ Address: string; ItemId: string; ManifestId: string }>(ItemQueries.GET_LOGIN_EMAILS, [FieldKey.LoginEmail]);
+    const emails = new Map<string, LeavingEmail>();
+    for (const row of rows.filter(row => leaving.has(scopedKey(row.ManifestId, row.ItemId)))) {
+      const address = row.Address.trim().toLowerCase();
+      emails.set(scopedKey(row.ManifestId, address), { address, sourceManifestId: row.ManifestId });
+    }
+    return [...emails.values()];
+  }
+
+  /**
    * Move several items into one folder in one transaction. A target in another manifest moves the item there.
    * @param refs - The items, each named by its manifest and id
    * @param target - The folder to move them into, or null for the top level of the personal manifest
@@ -739,8 +755,7 @@ export class ItemRepository extends BaseRepository {
           continue;
         }
 
-        const logoId = await this.logoRepository.idInManifest(existing.LogoId, ref.ManifestId, manifestId, currentDateTime);
-        await this.run(this.execute(ItemQueries.MOVE_ITEM, [folderId, manifestId, logoId, currentDateTime, ref.Id, ref.ManifestId]));
+        await this.logoRepository.moveItemWithLogo({ ...ref, LogoId: existing.LogoId }, { manifestId, folderId }, currentDateTime);
         moved.push({ Id: ref.Id, ManifestId: manifestId });
       }
       return moved;

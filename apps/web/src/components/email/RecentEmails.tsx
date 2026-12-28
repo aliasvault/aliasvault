@@ -1,7 +1,6 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -71,7 +70,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         }
       } else if (isAliasVault && dbContext.sqliteClient) {
         const mailbox = await webApi.get<Mailbox>(`emailbox/${emailAddress}`);
-        setOwnerNotice(aliasOwnerNotice(emailAddress, mailbox, manifestId, dbContext.sqliteClient.getPersonalManifestId(), dbContext.sqliteClient.folders.getAll()));
+        setOwnerNotice(aliasOwnerNotice(emailAddress, mailbox, manifestId, dbContext.sqliteClient.getPersonalManifestId(), dbContext.sqliteClient.folders.getAll(), t));
         const decrypted = await decryptEmailList(mailbox.mails, mailbox.publicKeys, dbContext.sqliteClient.encryptionKeys.getAll());
         setMailboxEmails(decrypted);
         setError('');
@@ -88,7 +87,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         }
         setError(t('apiErrors.CLAIM_DOES_NOT_EXIST'));
       } else if (apiErrorCodeOf(err)) {
-        setError(aliasOwnerErrorText(apiErrorCodeOf(err)) ?? t('apiErrors.' + apiErrorCodeOf(err), { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+        setError(t('apiErrors.' + apiErrorCodeOf(err), { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       } else {
         setError(err instanceof Error ? err.message : String(err));
       }
@@ -190,12 +189,12 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
    * Move the alias to this item's vault after confirmation, then reload.
    */
   const moveHere = async (): Promise<void> => {
-    if (!ownerNotice?.transfer || !await showConfirmation(sharingText.aliasOwner.moveHere, ownerNotice.moveConfirm, t('common.confirm'), t('common.cancel'))) {
+    if (!ownerNotice || !await showConfirmation(t('sharing.aliasOwner.moveHere'), ownerNotice.moveConfirm, t('common.confirm'), t('common.cancel'))) {
       return;
     }
     const result = await vaultStore.transferEmailClaim(ownerNotice.transfer);
     if (!result.success) {
-      setError(aliasOwnerErrorText(result.apiErrorCode) ?? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+      setError(t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       return;
     }
     await manualRefresh();
@@ -224,7 +223,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
             <SectionTitle>{t('common.email')}</SectionTitle>
           </div>
           <div className="flex justify-end items-center space-x-2">
-            <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
+            <div className="w-3 h-3 mr-2 rounded-full bg-primary-500 border-2 border-primary-500/30 bg-clip-padding animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
             <button id="recent-email-refresh" onClick={() => void manualRefresh()} type="button" className="text-gray-500 border border-gray-300 hover:bg-gray-100 hover:text-gray-700 focus:ring-4 focus:outline-none focus:ring-gray-200 font-medium rounded-full text-sm p-2 text-center inline-flex items-center dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200 dark:focus:ring-gray-700">
               <Icon name="refresh" className="w-4 h-4" strokeWidth={2.5} />
             </button>
@@ -232,7 +231,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         </div>
 
         {!isLoading && error.length === 0 && ownerNotice && (
-          <WarningBox className="mt-4" actions={ownerNotice.transfer && <Button id="move-alias-here" onClick={() => void moveHere()}>{sharingText.aliasOwner.moveHere}</Button>}>
+          <WarningBox className="my-4" actions={<Button id="move-alias-here" onClick={() => void moveHere()}>{t('sharing.aliasOwner.moveHere')}</Button>}>
             <p>{ownerNotice.notice}</p>
           </WarningBox>
         )}

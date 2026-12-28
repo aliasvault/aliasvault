@@ -39,6 +39,8 @@ struct BlobKeyEntry {
 #[serde(rename_all = "camelCase")]
 struct CertificationEntry {
     subject_user_id: String,
+    #[serde(default)]
+    subject_username: String,
     subject_signing_public_key: String,
     #[serde(default)]
     signature: String,
@@ -120,6 +122,7 @@ struct GrantWrite {
 #[serde(rename_all = "camelCase")]
 struct CertificationWrite {
     subject_user_id: String,
+    subject_username: String,
     subject_signing_public_key: String,
     signature: String,
 }
@@ -304,12 +307,12 @@ async fn build_and_post(ctx: &mut Ctx, params: &KeyRotationParams, personal_mani
     let certifications = server_certifications
         .iter()
         .map(|entry| {
-            let message = crypto::signing::key_certification_message(&params.user_id, &entry.subject_user_id, &entry.subject_signing_public_key);
+            let message = crypto::signing::key_certification_message(&params.user_id, &entry.subject_user_id, &entry.subject_username, &entry.subject_signing_public_key);
             if !crypto::signing::verify(&current_signing_public_key, &message, &entry.signature) {
                 return Err(SyncError::Other(format!("The rotation was not sent: the server lists a certification of {} this account did not sign.", entry.subject_user_id)));
             }
             let signature = crypto::signing::sign(&rotated.signing_private_key, &message)?;
-            Ok(CertificationWrite { subject_user_id: entry.subject_user_id.clone(), subject_signing_public_key: entry.subject_signing_public_key.clone(), signature })
+            Ok(CertificationWrite { subject_user_id: entry.subject_user_id.clone(), subject_username: entry.subject_username.clone(), subject_signing_public_key: entry.subject_signing_public_key.clone(), signature })
         })
         .collect::<SyncResult<Vec<_>>>()?;
 

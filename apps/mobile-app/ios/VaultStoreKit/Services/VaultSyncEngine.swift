@@ -38,15 +38,14 @@ public final class VaultSyncEngine {
         self.webApiService = webApiService
     }
 
-    /// Run one engine operation (`fullSync`, `statusCheck`, `migrationStatus`, `migrateManifest`, `resolveVaultKey`, or a
-    /// sharing operation) and return its result.
-    public func run(operation: String, forcePull: Bool = false, encryptionKey: String? = nil, sharing: [String: Any]? = nil) async throws -> [String: Any] {
+    /// Run one engine operation and return its result. `input` is what an operation with its own input reads.
+    public func run(operation: String, forcePull: Bool = false, encryptionKey: String? = nil, input: [String: Any]? = nil) async throws -> [String: Any] {
         let log = VaultSyncRunLog(operation: operation)
         runLog = log
         // The engine reads and pushes from the live database, so it must hold what the other process last stored.
         try vaultStore.reloadIfStoredVaultChanged()
         var finalResult: [String: Any]?
-        let session = try VaultSyncSession(requestJson: try buildRequest(operation: operation, forcePull: forcePull, encryptionKey: encryptionKey, sharing: sharing))
+        let session = try VaultSyncSession(requestJson: try buildRequest(operation: operation, forcePull: forcePull, encryptionKey: encryptionKey, input: input))
         defer {
             discardLocalDatabaseIfNeeded()
             log.finish(result: finalResult, userDefaults: vaultStore.userDefaults)
@@ -75,7 +74,7 @@ public final class VaultSyncEngine {
 
     // MARK: - Request
 
-    private func buildRequest(operation: String, forcePull: Bool, encryptionKey: String?, sharing: [String: Any]?) throws -> String {
+    private func buildRequest(operation: String, forcePull: Bool, encryptionKey: String?, input: [String: Any]?) throws -> String {
         let metadata = vaultStore.getVaultMetadataObject()
         let syncState = vaultStore.getSyncState()
         var request: [String: Any] = [
@@ -101,8 +100,8 @@ public final class VaultSyncEngine {
         if let accountKey = vaultStore.accountKeyBase64 {
             request["accountKey"] = accountKey
         }
-        if let sharing = sharing {
-            request["sharing"] = sharing
+        if let input = input {
+            request["input"] = input
         }
         return try Self.serializeJson(request)
     }

@@ -1,5 +1,7 @@
 import React from 'react';
 
+import Icon from '@/components/shared/Icon';
+
 /** Look of a modal action button: one primary (or danger) per modal, secondary for Cancel, Back and the like. */
 export type ModalButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -23,14 +25,17 @@ type ModalButtonProps = {
   type?: 'button' | 'submit';
   form?: string;
   disabled?: boolean;
+  /** Shows a spinner and disables the button while a request runs. */
+  isLoading?: boolean;
   onClick?: () => void;
 };
 
 /**
  * Action button in the footer of a modal.
  */
-export const ModalButton: React.FC<ModalButtonProps> = ({ children, variant = 'primary', id, type = 'button', form, disabled = false, onClick }) => (
-  <button id={id} type={type} form={form} disabled={disabled} onClick={onClick} className={getModalButtonClasses(variant)}>
+export const ModalButton: React.FC<ModalButtonProps> = ({ children, variant = 'primary', id, type = 'button', form, disabled = false, isLoading = false, onClick }) => (
+  <button id={id} type={type} form={form} disabled={disabled || isLoading} onClick={onClick} className={`${getModalButtonClasses(variant)} ${isLoading ? 'disabled:opacity-100 disabled:cursor-wait' : ''}`}>
+    {isLoading && <Icon name="spinner" className="animate-spin -ml-1 h-4 w-4" />}
     {children}
   </button>
 );

@@ -5,7 +5,7 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
  */
 export async function isServerUnreachable(): Promise<boolean> {
   try {
-    return (await NativeVaultManager.checkSyncStatus()).isOffline;
+    return (await NativeVaultManager.checkServerStatus()).isOffline;
   } catch {
     return false;
   }

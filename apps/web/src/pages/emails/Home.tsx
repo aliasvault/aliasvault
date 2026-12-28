@@ -462,7 +462,7 @@ const EmailsHome: React.FC = () => {
         customActions={(
           <>
             {currentPage === 1 && (
-              <div className="w-3 h-3 mr-2 rounded-full bg-primary-300 border-2 border-primary-100 animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
+              <div className="w-3 h-3 mr-2 rounded-full bg-primary-500 border-2 border-primary-500/30 bg-clip-padding animate-pulse" title={t('emails.home.autoRefreshEnabledTooltip')}></div>
             )}
             <RefreshButton onClick={onRefreshClick} buttonText={t('common.refresh')} />
           </>
@@ -494,7 +494,7 @@ const EmailsHome: React.FC = () => {
         ) : dbContext.isOffline ? (
           <div className="p-4 mx-4 mt-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div className="px-4 py-2 text-gray-400 rounded">
-              <Text variant="muted">{t('emails.offlineMessage')}</Text>
+              <Text variant="muted">{t('common.offlineMessage')}</Text>
             </div>
           </div>
         ) : noEmailClaims ? (
@@ -537,7 +537,7 @@ const EmailsHome: React.FC = () => {
                             <button
                               onClick={loadMoreEmails}
                               disabled={isLoadingMore}
-                              className="w-full px-4 py-2 text-sm font-medium text-primary-900 bg-primary-50 border border-primary-200 rounded-md hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed dark:text-primary-400 dark:bg-primary-900/20 dark:border-primary-800 dark:hover:bg-primary-900/30">
+                              className="w-full px-4 py-2 text-sm font-medium text-primary-900 bg-primary-500/15 border border-primary-500/60 rounded-md hover:bg-primary-500/25 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed dark:text-primary-400 dark:bg-primary-900/20 dark:border-primary-800 dark:hover:bg-primary-900/30">
                               {isLoadingMore ? (
                                 <span className="flex items-center justify-center">
                                   <Icon name="spinner" className="animate-spin -ml-1 mr-2 h-4 w-4" />

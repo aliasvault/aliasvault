@@ -123,15 +123,6 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.getPersonalManifestId())
     }
 
-    /// Decrypt an invitation's vault name with the session account private key; nil when the session holds none that opens it.
-    @objc
-    func decryptManifestInvitationName(_ encryptedName: String,
-                               manifestId: String,
-                               resolver resolve: @escaping RCTPromiseResolveBlock,
-                               rejecter reject: @escaping RCTPromiseRejectBlock) {
-        resolve(vaultStore.decryptManifestInvitationName(encryptedName, manifestId: manifestId))
-    }
-
     /// The account fingerprint of the account's own signing key; nil while locked or when the account has no signing key yet.
     @objc
     func getSigningKeyFingerprint(_ resolve: @escaping RCTPromiseResolveBlock,
@@ -146,7 +137,7 @@ public class NativeVaultManager: NSObject {
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                try await vaultStore.resolveVaultKey(using: webApiService, derivedKeyBase64: base64DerivedKey)
+                try await vaultStore.resolveVaultKey(derivedKeyBase64: base64DerivedKey)
                 await MainActor.run { resolve(nil) }
             } catch let vaultError as AppError {
                 await MainActor.run { reject(vaultError.code, vaultError.message, vaultError) }
@@ -597,11 +588,13 @@ public class NativeVaultManager: NSObject {
     @objc
     func credentialExchangeExportSummary(_ resolve: @escaping RCTPromiseResolveBlock,
                                          rejecter reject: @escaping RCTPromiseRejectBlock) {
-        do {
-            let result = try Self.parseExportResult(try vaultStore.exportCredentialExchange())
-            resolve(result.counts)
-        } catch {
-            Self.rejectCredentialExchange(reject, error)
+        Task {
+            do {
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange())
+                await MainActor.run { resolve(result.counts) }
+            } catch {
+                await MainActor.run { Self.rejectCredentialExchange(reject, error) }
+            }
         }
     }
 
@@ -614,7 +607,7 @@ public class NativeVaultManager: NSObject {
         }
         Task {
             do {
-                let result = try Self.parseExportResult(try vaultStore.exportCredentialExchange())
+                let result = try Self.parseExportResult(try await vaultStore.exportCredentialExchange())
                 let anchor: ASPresentationAnchor = try await MainActor.run {
                     guard let window = RCTPresentedViewController()?.view.window ?? UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else {
                         throw NSError(domain: "CredentialExchange", code: 2, userInfo: [NSLocalizedDescriptionKey: "No window to present the export from"])
@@ -859,6 +852,12 @@ public class NativeVaultManager: NSObject {
     }
 
     @objc
+    func getUnavailableManifests(_ resolve: @escaping RCTPromiseResolveBlock,
+                                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+        resolve(vaultStore.getUnavailableManifests())
+    }
+
+    @objc
     func getServerVersion(_ resolve: @escaping RCTPromiseResolveBlock,
                          rejecter reject: @escaping RCTPromiseRejectBlock) {
         resolve(vaultStore.getServerVersion())
@@ -892,11 +891,11 @@ public class NativeVaultManager: NSObject {
     // MARK: - Vault Sync
 
     @objc
-    func checkSyncStatus(_ resolve: @escaping RCTPromiseResolveBlock,
-                         rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func checkServerStatus(_ resolve: @escaping RCTPromiseResolveBlock,
+                           rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let versionCheck = try await vaultStore.checkVaultVersion(using: webApiService)
+                let versionCheck = try await vaultStore.checkServerStatus()
                 await MainActor.run {
                     let response: [String: Any] = [
                         "success": true,
@@ -956,12 +955,12 @@ public class NativeVaultManager: NSObject {
     }
 
     @objc
-    func syncVaultWithServer(_ resolve: @escaping RCTPromiseResolveBlock,
-                            rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func syncVault(_ resolve: @escaping RCTPromiseResolveBlock,
+                   rejecter reject: @escaping RCTPromiseRejectBlock) {
         let receivedAt = Date()
         Task {
             let taskStartedAfterMs = Int(Date().timeIntervalSince(receivedAt) * 1000)
-            let result = await vaultStore.syncVaultWithServer(using: webApiService)
+            let result = await vaultStore.syncVault()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
@@ -985,13 +984,13 @@ public class NativeVaultManager: NSObject {
         resolve(vaultStore.getVaultSyncLogs())
     }
 
-    /// Classify the pending manifest migration (see VaultStore.getVaultMigrationStatus). Rejects with the native error code.
+    /// Classify the pending manifest migration (see VaultStore.getMigrationStatus). Rejects with the native error code.
     @objc
-    func getVaultMigrationStatus(_ resolve: @escaping RCTPromiseResolveBlock,
-                                 rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func getMigrationStatus(_ resolve: @escaping RCTPromiseResolveBlock,
+                            rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
             do {
-                let kind = try await vaultStore.getVaultMigrationStatus(using: webApiService)
+                let kind = try await vaultStore.getMigrationStatus()
                 await MainActor.run { resolve(kind) }
             } catch let error as AppError {
                 await MainActor.run { reject(error.code, error.message, error) }
@@ -1001,12 +1000,12 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// Run the pending manifest migration and push it (see VaultStore.migrateVaultManifest). Failures resolve with the error code.
+    /// Run the pending manifest migration and push it (see VaultStore.migrateManifest). Failures resolve with the error code.
     @objc
-    func migrateVaultManifest(_ resolve: @escaping RCTPromiseResolveBlock,
-                              rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func migrateManifest(_ resolve: @escaping RCTPromiseResolveBlock,
+                         rejecter reject: @escaping RCTPromiseRejectBlock) {
         Task {
-            let result = await vaultStore.migrateVaultManifest(using: webApiService)
+            let result = await vaultStore.migrateManifest()
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
@@ -1019,28 +1018,25 @@ public class NativeVaultManager: NSObject {
         }
     }
 
-    /// Run a sharing operation of the sync engine (see VaultStore.runSharingOperation). Failures resolve with the error code.
+    /// Run an operation of the sync engine that reports an output of its own (see VaultStore.runEngineOperation). Failures resolve with the error code.
     @objc
-    func runSharingOperation(_ operation: String,
-                             paramsJson: String,
-                             resolver resolve: @escaping RCTPromiseResolveBlock,
-                             rejecter reject: @escaping RCTPromiseRejectBlock) {
+    func runEngineOperation(_ operation: String,
+                            paramsJson: String,
+                            resolver resolve: @escaping RCTPromiseResolveBlock,
+                            rejecter reject: @escaping RCTPromiseRejectBlock) {
         guard let data = paramsJson.data(using: .utf8), let params = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            reject("VAULT_SHARING_ERROR", "The sharing operation parameters are not a JSON object", nil)
+            reject("VAULT_ENGINE_OPERATION_ERROR", "The engine operation parameters are not a JSON object", nil)
             return
         }
         Task {
-            let result = await vaultStore.runSharingOperation(operation, params: params, using: webApiService)
+            let result = await vaultStore.runEngineOperation(operation, params: params)
             await MainActor.run {
                 let response: [String: Any] = [
                     "success": result.success,
                     "vaultUpgradeRequired": result.vaultUpgradeRequired,
                     "apiErrorCode": result.apiErrorCode as Any,
-                    "error": result.error as Any,
-                    "errorMessage": result.errorMessage as Any,
-                    "manifestId": result.manifestId as Any,
-                    "username": result.username as Any,
-                    "alreadyMember": result.alreadyMember
+                    "errorCode": result.errorCode as Any,
+                    "outputJson": result.outputJson as Any
                 ]
                 resolve(response)
             }

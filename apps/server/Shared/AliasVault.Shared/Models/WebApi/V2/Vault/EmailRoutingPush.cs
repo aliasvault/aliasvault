@@ -36,4 +36,10 @@ public class EmailRoutingPush
     /// </summary>
     [MaxLength(VaultWriteLimits.MaxManifestsPerWrite)]
     public required List<ManifestRevision> BaseRevisions { get; set; }
+
+    /// <summary>
+    /// Gets or sets the aliases that move along with items this write moves to another manifest, one entry per target.
+    /// </summary>
+    [MaxLength(VaultWriteLimits.MaxManifestsPerWrite)]
+    public List<EmailClaimTransferRequest> Transfers { get; set; } = [];
 }

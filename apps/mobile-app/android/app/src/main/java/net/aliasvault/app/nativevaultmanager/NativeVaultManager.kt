@@ -328,17 +328,6 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Decrypt an invitation's vault name with the session account private key; null when the session holds none that opens it.
-     * @param encryptedName The base64 RSA-OAEP ciphertext of the name
-     * @param manifestId The shared manifest the invitation is for
-     * @param promise The promise to resolve
-     */
-    @ReactMethod
-    override fun decryptManifestInvitationName(encryptedName: String, manifestId: String, promise: Promise) {
-        promise.resolve(vaultStore.decryptManifestInvitationName(encryptedName, manifestId))
-    }
-
-    /**
      * The account fingerprint of the account's own signing key; null while locked or when the account has no signing key yet.
      * @param promise The promise to resolve
      */
@@ -357,7 +346,7 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     override fun resolveVaultKey(base64DerivedKey: String, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                vaultStore.resolveVaultKey(webApiService, base64DerivedKey)
+                vaultStore.resolveVaultKey(base64DerivedKey)
                 withContext(Dispatchers.Main) { promise.resolve(null) }
             } catch (e: AppError) {
                 withContext(Dispatchers.Main) { promise.reject(e.code, e.message, e) }
@@ -1500,6 +1489,15 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
         }
     }
 
+    /**
+     * Get the shared manifests the last sync could not open as a JSON array, or null if none was reported since the unlock.
+     * @param promise The promise to resolve.
+     */
+    @ReactMethod
+    override fun getUnavailableManifests(promise: Promise) {
+        promise.resolve(vaultStore.getUnavailableManifests())
+    }
+
     // MARK: - Offline Mode Management
 
     /**
@@ -1557,10 +1555,10 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
      * @param promise The promise to resolve with sync status.
      */
     @ReactMethod
-    override fun checkSyncStatus(promise: Promise) {
+    override fun checkServerStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val versionCheck = vaultStore.checkVaultVersion(webApiService)
+                val versionCheck = vaultStore.checkServerStatus()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", true)
                     putBoolean("hasNewerVault", versionCheck.isNewVersionAvailable)
@@ -1620,13 +1618,13 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
 
     /**
      * Unified vault sync method that handles all sync scenarios.
-     * @param promise The promise to resolve with VaultSyncResult.
+     * @param promise The promise to resolve with SyncVaultResult.
      */
     @ReactMethod
-    override fun syncVaultWithServer(promise: Promise) {
+    override fun syncVault(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.syncVaultWithServer(webApiService)
+                val result = vaultStore.syncVault()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putString("action", result.action.value)
@@ -1665,14 +1663,14 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Classify the pending manifest migration (see VaultStore.getVaultMigrationStatus). Rejects with the native error code.
+     * Classify the pending manifest migration (see VaultStore.getMigrationStatus). Rejects with the native error code.
      * @param promise The promise to resolve with the migration kind.
      */
     @ReactMethod
-    override fun getVaultMigrationStatus(promise: Promise) {
+    override fun getMigrationStatus(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val kind = vaultStore.getVaultMigrationStatus(webApiService)
+                val kind = vaultStore.getMigrationStatus()
                 withContext(Dispatchers.Main) {
                     promise.resolve(kind)
                 }
@@ -1690,14 +1688,14 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Run the pending manifest migration and push it (see VaultStore.migrateVaultManifest). Failures resolve with the error code.
+     * Run the pending manifest migration and push it (see VaultStore.migrateManifest). Failures resolve with the error code.
      * @param promise The promise to resolve with the migration result.
      */
     @ReactMethod
-    override fun migrateVaultManifest(promise: Promise) {
+    override fun migrateManifest(promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.migrateVaultManifest(webApiService)
+                val result = vaultStore.migrateManifest()
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("pushed", result.pushed)
@@ -1725,33 +1723,30 @@ class NativeVaultManager(reactContext: ReactApplicationContext) :
     }
 
     /**
-     * Run a sharing operation of the sync engine (see VaultStore.runSharingOperation). Failures resolve with the error code.
-     * @param operation The operation, one of VaultSync.SHARING_OPERATIONS.
+     * Run an operation of the sync engine that reports an output of its own (see VaultStore.runEngineOperation). Failures resolve with the error code.
+     * @param operation The operation, one of VaultSync.OUTPUT_OPERATIONS.
      * @param paramsJson What the operation acts on, as a JSON object.
      * @param promise The promise to resolve with the operation result.
      */
     @ReactMethod
-    override fun runSharingOperation(operation: String, paramsJson: String, promise: Promise) {
+    override fun runEngineOperation(operation: String, paramsJson: String, promise: Promise) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val result = vaultStore.runSharingOperation(operation, JSONObject(paramsJson), webApiService)
+                val result = vaultStore.runEngineOperation(operation, JSONObject(paramsJson))
                 val resultMap = Arguments.createMap().apply {
                     putBoolean("success", result.success)
                     putBoolean("vaultUpgradeRequired", result.vaultUpgradeRequired)
                     putString("apiErrorCode", result.apiErrorCode)
-                    putString("error", result.error)
-                    putString("errorMessage", result.errorMessage)
-                    putString("manifestId", result.manifestId)
-                    putString("username", result.username)
-                    putBoolean("alreadyMember", result.alreadyMember)
+                    putString("errorCode", result.errorCode)
+                    putString("outputJson", result.outputJson)
                 }
                 withContext(Dispatchers.Main) {
                     promise.resolve(resultMap)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Log.e(TAG, "Error running the sharing operation", e)
-                    promise.reject("VAULT_SHARING_ERROR", "Failed to run the sharing operation: ${e.message}", e)
+                    Log.e(TAG, "Error running the engine operation", e)
+                    promise.reject("VAULT_ENGINE_OPERATION_ERROR", "Failed to run the engine operation: ${e.message}", e)
                 }
             }
         }

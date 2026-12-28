@@ -164,15 +164,6 @@ extension VaultStore {
         }
     }
 
-    /// Decrypt an invitation's vault name with the session's account private key, or nil when the session holds no private key
-    /// or it does not open the name.
-    public func decryptManifestInvitationName(_ encryptedName: String, manifestId: String) -> String? {
-        guard let privateKey = accountPrivateKey else {
-            return nil
-        }
-        return try? RustCoreFramework.decryptManifestInvitationName(encryptedName: encryptedName, manifestId: manifestId, privateKeyJwk: privateKey)
-    }
-
     /// The account fingerprint of the account's own signing key, derived from the private key the sync engine cached, or nil
     /// while the vault is locked or the account has no signing key yet.
     /// Other platform implementations: SharingService.ownAccountFingerprint (core/client), VaultStore.signingKeyFingerprint (Android).

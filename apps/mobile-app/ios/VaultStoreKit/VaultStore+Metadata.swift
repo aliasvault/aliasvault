@@ -124,6 +124,18 @@ extension VaultStore {
         return userDefaults.string(forKey: VaultConstants.capabilitiesKey)
     }
 
+    // MARK: - Unavailable Manifests
+
+    /// Keep the shared manifests the last sync could not open, unless the vault was locked in the meantime
+    public func setUnavailableManifests(_ json: String) {
+        unavailableManifests = isVaultUnlocked ? json : nil
+    }
+
+    /// Get the shared manifests the last sync could not open, as a JSON array
+    public func getUnavailableManifests() -> String? {
+        return unavailableManifests
+    }
+
     // MARK: - Sync State Storage (isDirty, mutationSequence, isSyncing)
 
     /// Set the dirty flag indicating local changes need to be synced. Clearing it forgets the pending scopes

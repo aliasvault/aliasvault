@@ -6,13 +6,13 @@ import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, parseItemFilterType, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/entrypoints/popup/components/ContextMenu';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import EllipsisMenu from '@/entrypoints/popup/components/EllipsisMenu';
@@ -30,7 +30,6 @@ import ItemSelectionBar from '@/entrypoints/popup/components/Items/ItemSelection
 import ItemTypeEmptyState from '@/entrypoints/popup/components/Items/ItemTypeEmptyState';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import ReloadButton from '@/entrypoints/popup/components/ReloadButton';
-import SharedFolderInvitationModal from '@/entrypoints/popup/components/Sharing/SharedFolderInvitationModal';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useHeaderButtons } from '@/entrypoints/popup/context/HeaderButtonsContext';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
@@ -40,6 +39,7 @@ import { useItemMove } from '@/entrypoints/popup/hooks/useItemMove';
 import { useListKeyboardNav } from '@/entrypoints/popup/hooks/useListKeyboardNav';
 import { useListScrollRestore } from '@/entrypoints/popup/hooks/useListScrollRestore';
 import { useListSelection } from '@/entrypoints/popup/hooks/useListSelection';
+import { useSharedFolderPills } from '@/entrypoints/popup/hooks/useSharedFolderPills';
 import { useSharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/entrypoints/popup/hooks/useVaultRefresh';
@@ -154,8 +154,8 @@ const ItemsList: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<CredentialSortOrder>(CredentialSortOrder.NewestFirst);
   const [showFolders, setShowFolders] = useState(true);
   const [visibleItemCount, setVisibleItemCount] = useState(ITEM_BATCH_SIZE);
-  const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
-  const shared = useSharedFolders();
+  /** The shared folder joined last, confirmed at the top of it until the user leaves it. */
+  const [joinedFolder, setJoinedFolder] = useState<{ id: string; name: string } | null>(null);
   const { setIsInitialLoading } = useLoading();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -176,6 +176,11 @@ const ItemsList: React.FC = () => {
   const currentFolderId = folderIdParam && manifestIdParam ? folderIdParam : null;
   const currentManifestId = currentFolderId ? manifestIdParam ?? null : null;
   const currentFolderRef = useMemo((): FolderRef | null => (currentFolderId && currentManifestId ? { Id: currentFolderId, ManifestId: currentManifestId } : null), [currentFolderId, currentManifestId]);
+  const shared = useSharedFolders(currentFolderRef && multiManifestRendering.isVirtualFolder(currentFolderRef) ? currentFolderRef.ManifestId : null);
+
+  useEffect(() => {
+    setJoinedFolder(joined => (joined?.id === currentFolderId ? joined : null));
+  }, [currentFolderId]);
 
   // Get current folder name from database
   const currentFolderName = useMemo(() => {
@@ -199,8 +204,6 @@ const ItemsList: React.FC = () => {
 
     return dbContext.sqliteClient.folders.getById(currentFolderRef);
   }, [currentFolderRef, dbContext?.sqliteClient, folderRefreshKey]);
-
-  const currentPermissions = currentFolder ? folderPermissions(currentFolder, shared) : null;
 
   // Get current folder's full path (for relative path computation in search results)
   const currentFolderPath = useMemo(() => {
@@ -384,21 +387,6 @@ const ItemsList: React.FC = () => {
   }, [dbContext, deleteItem, executeVaultMutationAsync]);
 
   /**
-   * Finish an answered invitation: an accepted one is synced in (the background already synced) and opened.
-   * @param manifestId - the shared folder the invitation was for.
-   * @param accepted - whether it was accepted.
-   */
-  const finishInvitation = async (manifestId: string, accepted: boolean): Promise<void> => {
-    setOpenInvitationId(null);
-    if (accepted) {
-      await dbContext.loadStoredDatabase();
-      const id = manifestId.toLowerCase();
-      navigate(`/items/folder/${id}/${id}?filter=${encodeURIComponent(filterType)}`);
-    }
-    await shared.reload();
-  };
-
-  /**
    * Re-read the items and folders from the current vault, also when a sync reopened it after the caller's render.
    */
   const refreshList = (): void => {
@@ -425,6 +413,17 @@ const ItemsList: React.FC = () => {
       } else {
         navigate(from.ParentFolderId ? `/items/folder/${from.ManifestId}/${from.ParentFolderId}` : '/items');
       }
+    },
+  });
+
+  const sharedPills = useSharedFolderPills({
+    shared,
+    /**
+     * Open the folder that was joined.
+     */
+    onJoined: (folder, name) => {
+      setJoinedFolder({ id: folder.Id, name });
+      navigate(`/items/folder/${folder.ManifestId}/${folder.Id}?filter=${encodeURIComponent(filterType)}`);
     },
   });
 
@@ -480,7 +479,6 @@ const ItemsList: React.FC = () => {
      */
     const refreshItems = async () : Promise<void> => {
       if (dbContext?.sqliteClient) {
-        setIsLoading(true);
         const results = dbContext.sqliteClient?.items.getAll() ?? [];
         setItems(results);
         // Also get recently deleted count
@@ -748,6 +746,7 @@ const ItemsList: React.FC = () => {
    * This is used to show a helpful message when the user has imported credentials that were all in folders.
    */
   const hasItemsInFoldersOnly = items.length > 0 && items.every((item: Item) => item.FolderId !== null);
+  const isEmptyVault = items.length === 0 && !currentFolderId && !(showFolders && folders.length > 0);
 
   /**
    * Open an item's details, keeping the search to return to.
@@ -885,21 +884,8 @@ const ItemsList: React.FC = () => {
     }
   }, [activeKind, activeIndex, visibleItems.length, hasMoreItems]);
 
-  /* Invitations to shared folders wait in the folder list at the top level until they are answered. */
-  const invitationPills = !currentFolderId && !searchTerm ? shared.invitations.map(invitation => (
-    <button
-      key={invitation.id}
-      data-invitation={invitation.id}
-      onClick={() => setOpenInvitationId(invitation.id)}
-      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-    >
-      <Icon name="mail" className="w-3.5 h-3.5" />
-      <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
-      <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
-    </button>
-  )) : [];
-
-  const openInvitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
+  /** Only at the top level, also when the folders are hidden. */
+  const sharingPills = currentFolderId || searchTerm ? null : sharedPills.pills;
 
   if (isLoading) {
     return (
@@ -932,39 +918,7 @@ const ItemsList: React.FC = () => {
             }}
             onSelectRecentlyDeleted={() => navigate('/items/deleted')}
           />
-          {/* People, edit and delete buttons; a shared folder is managed through its shared manifest */}
-          {currentFolder && currentPermissions && (currentPermissions.canShare || currentPermissions.canEdit || currentPermissions.canDelete) && (
-            <div className="flex items-center gap-1 shrink-0">
-              {currentPermissions.canShare && (
-                <button
-                  id="folder-people"
-                  onClick={() => folderActions.openPeople(currentFolder)}
-                  title={sharingText.peopleTitle}
-                  className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                >
-                  <Icon name="users" className="w-4 h-4" />
-                </button>
-              )}
-              {currentPermissions.canEdit && (
-                <button
-                  onClick={() => folderActions.edit(currentFolder)}
-                  title={t('items.folders.editFolder')}
-                  className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                >
-                  <Icon name="pencil-alt" className="w-4 h-4" />
-                </button>
-              )}
-              {currentPermissions.canDelete && (
-                <button
-                  onClick={() => folderActions.remove(currentFolder)}
-                  title={t('items.folders.deleteFolder')}
-                  className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                >
-                  <Icon name="trash" className="w-4 h-4" strokeWidth={1} />
-                </button>
-              )}
-            </div>
-          )}
+          {folderActions.headerButtons(currentFolder)}
         </div>
         <div className="flex items-center gap-2">
           <EllipsisMenu id="items-list-menu" label={t('common.moreOptions')}>
@@ -986,10 +940,12 @@ const ItemsList: React.FC = () => {
         </div>
       </div>
 
+      {joinedFolder?.id === currentFolderId && <AlertMessage type="success" message={t('sharing.invitationAccepted', { folder: joinedFolder.name })} className="mb-4" />}
+
       {filterType !== ItemFilter.All && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
-          <button onClick={clearFilter} title={t('items.clearFilter')} className="inline-flex items-center gap-1 px-2.5 py-1 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors">
+          <button onClick={clearFilter} title={t('items.clearFilter')} className="inline-flex items-center gap-1 px-2.5 py-1 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors">
             <span>{getFilterTitle()}</span>
             <Icon name="x" className="w-4 h-4" />
           </button>
@@ -1022,9 +978,9 @@ const ItemsList: React.FC = () => {
         <CurrentSiteSuggestion items={items} onSearch={setSearchTerm} />
       )}
 
-      {items.length === 0 ? (
+      {isEmptyVault ? (
         <>
-          {invitationPills.length > 0 && <div className="flex flex-wrap items-center gap-2 mb-4">{invitationPills}</div>}
+          {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Empty vault: import in the web app, or create an item by hand. */}
           {typeEmptyState ?? (
             <div className="mb-10">
@@ -1046,6 +1002,7 @@ const ItemsList: React.FC = () => {
         </>
       ) : sortedItems.length === 0 && folders.length === 0 && !hasItemsInFoldersOnly && !currentFolderId ? (
         <div className="text-gray-500 dark:text-gray-400 space-y-3 mb-10">
+          {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Show filter/search-specific messages only when actively filtering or searching */}
           {(filterType !== ItemFilter.All || searchTerm) && (
             <>
@@ -1077,7 +1034,7 @@ const ItemsList: React.FC = () => {
                 {filterType !== ItemFilter.All && (
                   <button
                     onClick={clearFilter}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}
@@ -1105,7 +1062,7 @@ const ItemsList: React.FC = () => {
                   isHighlighted={folder.id === newFolderId}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1123,6 +1080,7 @@ const ItemsList: React.FC = () => {
         </>
       ) : (
         <>
+          {!showFolders && sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Folders as inline pills - show when not searching */}
           {/* At root: show only if showFolders is enabled */}
           {/* Inside folder: always show subfolders and create button */}
@@ -1143,7 +1101,7 @@ const ItemsList: React.FC = () => {
                   isDragging={itemDrag.isDragging}
                 />
               ))}
-              {invitationPills}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button
                   onClick={handleAddFolder}
@@ -1168,6 +1126,11 @@ const ItemsList: React.FC = () => {
           )}
 
           {typeEmptyState}
+
+          {/* Folders but no items yet: offer to create the first one */}
+          {items.length === 0 && !currentFolderId && filterType === ItemFilter.All && (
+            <ItemTypeEmptyState itemType={ItemTypes.Login} onCreate={() => handleAddItem(ItemTypes.Login)} />
+          )}
 
           {/* Items */}
           {visibleItems.length > 0 && (
@@ -1235,7 +1198,7 @@ const ItemsList: React.FC = () => {
                 {filterType !== ItemFilter.All && (
                   <button
                     onClick={clearFilter}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}
@@ -1291,14 +1254,8 @@ const ItemsList: React.FC = () => {
         mode="create"
       />
 
-      <SharedFolderInvitationModal
-        invitation={openInvitation}
-        folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? sharingText.sharedVault : ''}
-        onDone={accepted => (openInvitation ? finishInvitation(openInvitation.manifestId, accepted) : Promise.resolve())}
-        onClose={() => setOpenInvitationId(null)}
-      />
-
       {folderActions.dialogs}
+      {sharedPills.dialogs}
     </div>
   );
 };

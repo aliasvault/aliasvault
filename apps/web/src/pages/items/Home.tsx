@@ -6,8 +6,7 @@ import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,9 +18,9 @@ import ItemCard from '@/components/items/ItemCard';
 import ItemFilterDropdown from '@/components/items/ItemFilterDropdown';
 import { type ItemListEntry, toItemListEntry } from '@/components/items/ItemListEntry';
 import ItemSelectionBar from '@/components/items/ItemSelectionBar';
+import ItemsSkeleton from '@/components/items/ItemsSkeleton';
 import ItemsTable from '@/components/items/ItemsTable';
 import ItemTypeEmptyState from '@/components/items/ItemTypeEmptyState';
-import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
 import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/components/shared/ContextMenu';
@@ -32,7 +31,6 @@ import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import RefreshButton from '@/components/shared/RefreshButton';
 import type { SortDirection } from '@/components/shared/SortableTable';
-import SharedFolderInvitationModal from '@/components/sharing/SharedFolderInvitationModal';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
@@ -41,23 +39,28 @@ import { useItemDrag } from '@/hooks/useItemDrag';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useListSelection } from '@/hooks/useListSelection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSharedFolderPills } from '@/hooks/useSharedFolderPills';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
-import { useVaultSync } from '@/hooks/useVaultSync';
 import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
 import { needsWelcomeTutorial } from '@/utils/WelcomeTutorial';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type SqliteClient from '@aliasvault/client/database/SqliteClient';
 
 /** How many items render per infinite scroll batch (180 makes up for 30 equal rows in full width desktop view) */
 const BATCH_SIZE = 180;
 
 /** Grid or table. */
 type ViewMode = 'grid' | 'table';
+
+/** The view mode stored in the vault settings. */
+const storedViewMode = (client: SqliteClient): ViewMode => (client.settings.getSetting('CredentialsViewMode', 'grid') === 'table' ? 'table' : 'grid');
 
 /** View modes in the list menu. */
 const VIEW_MODE_OPTIONS: { value: ViewMode; labelKey: string }[] = [
@@ -113,18 +116,17 @@ const ItemsHome: React.FC = () => {
   const isInFolder = folderRef !== null;
   const filterType = parseItemFilterType(searchParams.get('filter'));
 
-  const [isLoading, setIsLoading] = useState(true);
+  /** Only the first load shows the skeleton; later reloads are synchronous and swap the list in place. */
+  const [isLoading, setIsLoading] = useMinDurationLoading(true, 75);
   const [items, setItems] = useState<ItemListEntry[]>([]);
   const vaultItems = useMemo((): Item[] => items.map(entry => entry.item), [items]);
   const [allFolders, setAllFolders] = useState<Folder[]>([]);
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
   const [showFolderModal, setShowFolderModal] = useState(false);
   const [newFolderId, setNewFolderId] = useState<string | null>(null);
-  const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
-  const shared = useSharedFolders();
-  const { syncVault } = useVaultSync();
+  const shared = useSharedFolders(folderRef && multiManifestRendering.isVirtualFolder(folderRef) ? folderRef.ManifestId : null);
   const [showFolders, setShowFolders] = useState<boolean>(() => getLocalPreferenceJson<boolean>(LocalPreferenceKeys.ITEMS_SHOW_FOLDERS) ?? true);
-  const [viewMode, setViewModeState] = useState<ViewMode>('grid');
+  const [viewMode, setViewModeState] = useState<ViewMode>(() => (dbContext.sqliteClient ? storedViewMode(dbContext.sqliteClient) : 'grid'));
   const [sortOrder, setSortOrderState] = useState<CredentialSortOrder>(CredentialSortOrder.NewestFirst);
   const [tableSortColumn, setTableSortColumn] = useState('CreatedAt');
   const [tableSortDirection, setTableSortDirection] = useState<SortDirection>('desc');
@@ -150,7 +152,6 @@ const ItemsHome: React.FC = () => {
     if (!client) {
       return;
     }
-    setIsLoading(true);
     setVisibleItemCount(BATCH_SIZE);
     try {
       const vaultItems: Item[] = client.items.getAll();
@@ -161,8 +162,7 @@ const ItemsHome: React.FC = () => {
       setItems(vaultItems.map(toItemListEntry));
       setAllFolders(client.folders.getAll());
       setRecentlyDeletedCount(client.items.getRecentlyDeletedCount());
-      const mode = client.settings.getSetting('CredentialsViewMode', 'grid');
-      setViewModeState(mode === 'table' ? 'table' : 'grid');
+      setViewModeState(storedViewMode(client));
       const order = client.settings.getCredentialsSortOrder();
       setSortOrderState(order);
       syncTableSortWithSortOrder(order);
@@ -172,7 +172,7 @@ const ItemsHome: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [sqliteClient, getSqliteClient, folderRef, navigate, notifications, syncTableSortWithSortOrder, t]);
+  }, [sqliteClient, getSqliteClient, folderRef, navigate, notifications, setIsLoading, syncTableSortWithSortOrder, t]);
 
   useEffect(() => {
     loadItems();
@@ -208,7 +208,6 @@ const ItemsHome: React.FC = () => {
 
   const currentFolder = useMemo(() => folderRef ? allFolders.find(f => f.Id === folderRef.Id && f.ManifestId === folderRef.ManifestId) ?? null : null, [allFolders, folderRef]);
   const currentFolderName = currentFolder?.Name ?? '';
-  const currentPermissions = currentFolder ? folderPermissions(currentFolder, shared) : null;
   /**
    * Items after the folder and type filters.
    */
@@ -280,11 +279,24 @@ const ItemsHome: React.FC = () => {
     },
   });
 
+  const sharedPills = useSharedFolderPills({
+    shared,
+    /**
+     * Open the folder that was joined.
+     */
+    onJoined: folder => {
+      loadItems();
+      navigate(buildItemsUrl(folder, filterType));
+    },
+  });
+  /** Only at the root, also when the folders are hidden. */
+  const sharingPills = isInFolder ? null : sharedPills.pills;
+
   const totalFilteredItems = allFilteredAndSortedItems.length;
   const hasMoreItems = visibleItemCount < totalFilteredItems;
   const filteredAndSortedItems = allFilteredAndSortedItems.slice(0, visibleItemCount);
   const hasItemsInFoldersOnly = items.length > 0 && items.every(x => x.folderId !== null);
-  const isEmptyVault = items.length === 0 && !isInFolder;
+  const isEmptyVault = items.length === 0 && !isInFolder && !(showFolders && allFolders.length > 0);
 
   /**
    * Create an item of the active type filter: in the quick create dialog for the types it lists, else on the create page.
@@ -466,25 +478,6 @@ const ItemsHome: React.FC = () => {
     }
   };
 
-  /**
-   * Finish an answered invitation: an accepted one is synced in and opened.
-   * @param invitationId - the invitation.
-   * @param manifestId - the shared folder it was for.
-   * @param accepted - whether it was accepted.
-   */
-  const finishInvitation = async (invitationId: string, manifestId: string, accepted: boolean): Promise<void> => {
-    setOpenInvitationId(null);
-    if (accepted) {
-      await syncVault();
-      const client = await dbContext.loadStoredDatabase();
-      if (client) {
-        setAllFolders(client.folders.getAll());
-      }
-      navigate(buildItemsUrl({ Id: manifestId.toLowerCase(), ManifestId: manifestId.toLowerCase() }, filterType));
-    }
-    await shared.reload();
-  };
-
   /** The empty vault message: importing first, creating an item by hand as the alternative. */
   const welcomeCard = (
     <div className="credential-card col-span-full p-4 space-y-2 bg-amber-50 border border-primary-500 rounded-lg shadow-sm dark:border-primary-700 dark:bg-gray-800">
@@ -528,25 +521,7 @@ const ItemsHome: React.FC = () => {
             recentlyDeletedCount={recentlyDeletedCount}
             onSelectFilter={setFilter}
             onSelectRecentlyDeleted={() => navigate('/items/recently-deleted')}
-            titleActions={currentFolder && currentPermissions ? (
-              <>
-                {currentPermissions.canShare && (
-                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={sharingText.peopleTitle} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="users" className="w-5 h-5" />
-                  </button>
-                )}
-                {currentPermissions.canEdit && (
-                  <button onClick={() => folderActions.edit(currentFolder)} title={t('items.folders.editFolder')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="pencil-alt" className="w-5 h-5" />
-                  </button>
-                )}
-                {currentPermissions.canDelete && (
-                  <button onClick={() => folderActions.remove(currentFolder)} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="trash" className="w-5 h-5" strokeWidth={1} />
-                  </button>
-                )}
-              </>
-            ) : undefined} />
+            titleActions={folderActions.headerButtons(currentFolder)} />
         )}
         customActions={(
           <>
@@ -575,19 +550,22 @@ const ItemsHome: React.FC = () => {
         )} />
 
       {isLoading ? (
-        <LoadingIndicator />
+        <PageContent className="px-4 mb-4">
+          <ItemsSkeleton viewMode={viewMode} />
+        </PageContent>
       ) : (
         <PageContent className="px-4 mb-4">
           {filterType !== ItemFilter.All && (
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
-              <button onClick={() => setFilter(ItemFilter.All)} className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors">
+              <button onClick={() => setFilter(ItemFilter.All)} className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors">
                 <span>{getFilterTitle()}</span>
                 <Icon name="x" className="w-4 h-4" />
               </button>
             </div>
           )}
 
+          {!showFolders && sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {showFolders && (
             <div className="flex flex-wrap items-center gap-2 mb-4">
               {currentLevelFolders.map(folder => (
@@ -595,19 +573,7 @@ const ItemsHome: React.FC = () => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
                 }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} isHighlighted={folder.id === newFolderId} />
               ))}
-              {/* Invitations to shared folders wait in the folder list until they are answered. */}
-              {!isInFolder && shared.invitations.map(invitation => (
-                <button
-                  key={invitation.id}
-                  data-invitation={invitation.id}
-                  onClick={() => setOpenInvitationId(invitation.id)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-                >
-                  <Icon name="mail" className="w-4 h-4" />
-                  <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</span>
-                  <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
-                </button>
-              ))}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button id="new-folder-button" onClick={() => setShowFolderModal(true)} className={getAddFolderButtonClass()}>
                   <Icon name="folder" className="w-4 h-4" />
@@ -642,6 +608,8 @@ const ItemsHome: React.FC = () => {
                       <p>{t('items.home.emptyFolderMessage')}</p>
                     ) : hasItemsInFoldersOnly ? (
                       <p>{t('items.allItemsInFoldersClick')}</p>
+                    ) : items.length === 0 ? (
+                      <p>{t('items.home.noItemsTitle')}</p>
                     ) : (
                       <p>{t('items.noMatchingItems')}</p>
                     )}
@@ -692,18 +660,8 @@ const ItemsHome: React.FC = () => {
 
       {dropMove.dialogs}
       <FolderModal isOpen={showFolderModal} mode="create" onClose={() => setShowFolderModal(false)} onSave={createFolder} />
-      {((): React.ReactNode => {
-        const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
-        return (
-          <SharedFolderInvitationModal
-            invitation={invitation}
-            folderName={invitation ? shared.invitationNames[invitation.id] ?? sharingText.sharedVault : ''}
-            onDone={accepted => (invitation ? finishInvitation(invitation.id, invitation.manifestId, accepted) : Promise.resolve())}
-            onClose={() => setOpenInvitationId(null)}
-          />
-        );
-      })()}
       {folderActions.dialogs}
+      {sharedPills.dialogs}
     </>
   );
 };

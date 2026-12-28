@@ -136,7 +136,7 @@ const ServerSettings: React.FC = () => {
           >
             {t('app.loginSettings.advancedSettings')}
             {advancedCount > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300">{advancedCount}</span>
+              <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-primary-500/20 dark:bg-primary-900/50 text-primary-900 dark:text-primary-300">{advancedCount}</span>
             )}
             <Icon name="chevron-right" className="w-4 h-4" />
           </button>

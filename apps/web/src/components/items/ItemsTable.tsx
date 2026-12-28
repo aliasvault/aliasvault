@@ -47,7 +47,7 @@ const ItemsTableRow: React.FC<ItemsTableRowProps> = ({ entry, onMutated, isSelec
   const navigate = useNavigate();
   const menuRef = useRef<ContextMenuHandle>(null);
   const dates = useDateDisplay();
-  const selectedClass = isSelected ? '!bg-primary-50 hover:!bg-primary-100 dark:!bg-primary-900/20 dark:hover:!bg-primary-900/30' : '';
+  const selectedClass = isSelected ? '!bg-primary-500/15 hover:!bg-primary-500/25 dark:!bg-primary-900/20 dark:hover:!bg-primary-900/30' : '';
 
   /**
    * Open the item, or toggle selection status when selection mode is active.

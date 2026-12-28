@@ -3,9 +3,11 @@ import { FieldKey, LogoKinds } from '@aliasvault/models/vault';
 import { vaultCodecLogoContentHash, vaultCodecLogoIdFor } from '../../rust/RustCore';
 import { logExpected } from '../../utilities/Diagnostics';
 import { BaseRepository } from '../BaseRepository';
+import { ItemQueries } from '../queries/ItemQueries';
 import { LogoQueries } from '../queries/LogoQueries';
 
 import type { DbOp } from '../DbOp';
+import type { ItemRef } from '../ItemRef';
 import type { ItemLogo, LogoKind } from '@aliasvault/models/vault';
 
 /**
@@ -86,19 +88,20 @@ export class LogoRepository extends BaseRepository {
   }
 
   /**
-   * The id an item's logo has in the manifest the item moves into, copying the logo there when needed.
-   * @param logoId The item's current logo, or null for none
-   * @param fromManifestId The manifest the item and its logo are in now
-   * @param toManifestId The manifest the item moves into
+   * Move one item into a folder, giving it the logo's copy in the target manifest when that differs from its own.
+   * @param item The item and its current logo
+   * @param target The manifest and the stored folder id (null for its top level) the item moves into
    * @param currentDateTime The current date/time string for timestamps
-   * @returns The logo id inside `toManifestId`, or null when the item has no logo
+   * @returns The number of items moved
    */
-  public async idInManifest(logoId: string | null, fromManifestId: string, toManifestId: string, currentDateTime: string): Promise<string | null> {
-    if (!logoId || fromManifestId === toManifestId) {
-      return logoId;
+  public async moveItemWithLogo(item: ItemRef & { LogoId: string | null }, target: { manifestId: string; folderId: string | null }, currentDateTime: string): Promise<number> {
+    let logoId = item.LogoId;
+    if (logoId && item.ManifestId !== target.manifestId) {
+      // Logo ids are derived per manifest.
+      const logo = await this.run(this.getById(logoId, item.ManifestId));
+      logoId = logo ? await this.ensureInScope(target.manifestId, logo.Kind, logo.Source, currentDateTime) : null;
     }
-    const logo = await this.run(this.getById(logoId, fromManifestId));
-    return logo ? this.ensureInScope(toManifestId, logo.Kind, logo.Source, currentDateTime) : null;
+    return this.run(this.execute(ItemQueries.MOVE_ITEM, [target.folderId, target.manifestId, logoId, currentDateTime, item.Id, item.ManifestId]));
   }
 
   /**

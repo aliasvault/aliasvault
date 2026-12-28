@@ -26,7 +26,6 @@ import uniffi.aliasvault_core.accountSigningKeyFingerprint
 import java.util.Date
 import java.util.UUID
 import kotlin.coroutines.resume
-import uniffi.aliasvault_core.decryptManifestInvitationName as rustDecryptManifestInvitationName
 
 /**
  * The vault store that manages the encrypted vault and all input/output operations on it.
@@ -301,20 +300,6 @@ class VaultStore(
     }
 
     /**
-     * Decrypt an invitation's vault name with the session's account private key, or null when the session holds no private
-     * key or it does not open the name.
-     */
-    fun decryptManifestInvitationName(encryptedName: String, manifestId: String): String? {
-        val privateKey = accountPrivateKey ?: return null
-        return try {
-            rustDecryptManifestInvitationName(encryptedName, manifestId, privateKey)
-        } catch (e: VaultException) {
-            Log.w(TAG, "The account private key did not open the invitation name", e)
-            null
-        }
-    }
-
-    /**
      * Derive a key from a password using Argon2Id.
      */
     fun deriveKeyFromPassword(
@@ -485,18 +470,33 @@ class VaultStore(
     }
 
     /**
-     * The personal manifest of the open vault as the Rust core's `ExportResult` JSON (CXF document and counts).
+     * The personal manifest of the open vault and the shared manifests this account may export as the Rust core's `ExportResult` JSON
+     * (CXF document and counts).
      * Other platform implementations: VaultStore+CredentialExchange.swift (iOS).
      */
-    fun exportCredentialExchange(): String {
+    suspend fun exportCredentialExchange(): String {
         val manifestId = checkNotNull(database.getPersonalManifestId()) { "The personal manifest is not known yet" }
         val username = getUsername()?.takeIf { it.isNotBlank() } ?: CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME
         val options = JSONObject()
             .put("exporterRpId", CREDENTIAL_EXCHANGE_EXPORTER_RP_ID)
             .put("exporterDisplayName", CREDENTIAL_EXCHANGE_EXPORTER_DISPLAY_NAME)
             .put("accountUsername", username)
-            .put("manifestIds", JSONArray().put(manifestId))
+            .put("manifestIds", JSONArray(listOf(manifestId) + exportableSharedManifestIds()))
         return database.connection().credentialExchangeExport(options.toString())
+    }
+
+    /**
+     * The shared manifests this account may export, from the sync engine (no server call).
+     */
+    private suspend fun exportableSharedManifestIds(): List<String> {
+        val result = runEngineOperation("getLocalManifestMetadata", JSONObject())
+        val output = checkNotNull(result.outputJson) { "The manifest metadata could not be read: ${result.errorCode}" }
+        val manifests = JSONObject(output).getJSONObject("manifests")
+        return manifests.keys().asSequence().filter { manifestId ->
+            val manifest = manifests.getJSONObject(manifestId)
+            val permissions = manifest.getJSONArray("permissions")
+            !manifest.getBoolean("isPersonal") && (0 until permissions.length()).any { permissions.getString(it) == "export" }
+        }.toList()
     }
 
     /**
@@ -816,22 +816,22 @@ class VaultStore(
     /**
      * One status call: whether the server holds newer state than this device.
      */
-    suspend fun checkVaultVersion(webApiService: net.aliasvault.app.webapi.WebApiService): VaultVersionCheckResult {
-        return sync.checkVaultVersion(webApiService)
+    suspend fun checkServerStatus(): CheckServerStatusResult {
+        return sync.checkServerStatus()
     }
 
     /**
      * Resolve and store the vault key right after login from the unlock key (see VaultSync.resolveVaultKey).
      */
-    suspend fun resolveVaultKey(webApiService: net.aliasvault.app.webapi.WebApiService, derivedKeyBase64: String) {
-        sync.resolveVaultKey(webApiService, derivedKeyBase64)
+    suspend fun resolveVaultKey(derivedKeyBase64: String) {
+        sync.resolveVaultKey(derivedKeyBase64)
     }
 
     /**
-     * Full vault sync through the Rust sync engine.
+     * Vault sync through the Rust sync engine.
      */
-    suspend fun syncVaultWithServer(webApiService: net.aliasvault.app.webapi.WebApiService): VaultSyncResult {
-        return sync.syncVaultWithServer(webApiService)
+    suspend fun syncVault(): SyncVaultResult {
+        return sync.syncVault()
     }
 
     /**
@@ -842,35 +842,31 @@ class VaultStore(
     }
 
     /**
-     * Classify the pending manifest migration (see VaultSync.getVaultMigrationStatus).
+     * Classify the pending manifest migration (see VaultSync.getMigrationStatus).
      */
-    suspend fun getVaultMigrationStatus(webApiService: net.aliasvault.app.webapi.WebApiService): String {
-        return sync.getVaultMigrationStatus(webApiService)
+    suspend fun getMigrationStatus(): String {
+        return sync.getMigrationStatus()
     }
 
     /**
-     * Run the pending manifest migration and push it (see VaultSync.migrateVaultManifest).
+     * Run the pending manifest migration and push it (see VaultSync.migrateManifest).
      */
-    suspend fun migrateVaultManifest(webApiService: net.aliasvault.app.webapi.WebApiService): VaultMigrationResult {
-        return sync.migrateVaultManifest(webApiService)
+    suspend fun migrateManifest(): MigrateManifestResult {
+        return sync.migrateManifest()
     }
 
     /**
-     * Rebuild a stale local schema without the server (see VaultSync.rebuildStaleLocalSchema).
+     * Rebuild a stale local schema without the server (see VaultSync.rebuildLocalSchema).
      */
-    suspend fun rebuildStaleLocalSchema(webApiService: net.aliasvault.app.webapi.WebApiService) {
-        sync.rebuildStaleLocalSchema(webApiService)
+    suspend fun rebuildLocalSchema() {
+        sync.rebuildLocalSchema()
     }
 
     /**
-     * Run a sharing operation of the sync engine (see VaultSync.runSharingOperation).
+     * Run an operation of the sync engine that reports an output of its own (see VaultSync.runEngineOperation).
      */
-    suspend fun runSharingOperation(
-        operation: String,
-        params: org.json.JSONObject,
-        webApiService: net.aliasvault.app.webapi.WebApiService,
-    ): VaultSharingResult {
-        return sync.runSharingOperation(operation, params, webApiService)
+    suspend fun runEngineOperation(operation: String, params: org.json.JSONObject): EngineOperationResult {
+        return sync.runEngineOperation(operation, params)
     }
 
     // endregion
@@ -880,8 +876,8 @@ class VaultStore(
     /**
      * Push the pending local changes (after a native mutation).
      */
-    suspend fun mutateVault(webApiService: net.aliasvault.app.webapi.WebApiService) {
-        sync.mutateVault(webApiService)
+    suspend fun mutateVault() {
+        sync.mutateVault()
     }
 
     // endregion
@@ -954,6 +950,20 @@ class VaultStore(
     // endregion
 
     // region Cache Methods
+
+    /**
+     * Keep the shared manifests the last sync could not open (a JSON array), unless the vault was locked in the meantime.
+     */
+    fun setUnavailableManifests(json: String) {
+        cache.unavailableManifests = if (isVaultUnlocked()) json else null
+    }
+
+    /**
+     * Get the shared manifests the last sync could not open, as a JSON array.
+     */
+    fun getUnavailableManifests(): String? {
+        return cache.unavailableManifests
+    }
 
     /**
      * Clear the memory, removing the encryption key and decrypted database from memory.

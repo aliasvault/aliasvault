@@ -11,20 +11,20 @@ use super::errors::{ErrorCode, Failure, LogoutReason, SyncError};
 use super::frame::{FrameBody, FramePart};
 use crate::sqlite_host::SqlStatement;
 
-/// The operation a session runs.
+/// The operation a session runs, named as a verb and what it acts on. One with `Local` after the verb never uses the network, any other may.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SyncOperation {
     /// Pull (and merge) or push, as the revisions decide.
-    FullSync,
+    SyncVault,
     /// Classify the pending local migration.
-    MigrationStatus,
+    GetMigrationStatus,
     /// Run the local storage-model migration and push it.
     MigrateManifest,
     /// Rebuild a stale local schema onto the current one locally (no sync to server).
     RebuildLocalSchema,
     /// Run a status check.
-    StatusCheck,
+    CheckServerStatus,
     /// Open the account's key chain with the password-derived key right after login.
     ResolveVaultKey,
     /// Create a shared manifest, with a group of its own that this account owns.
@@ -37,9 +37,13 @@ pub enum SyncOperation {
     LookupAccountFingerprint,
     /// Accept an invitation to a shared manifest, signing the grant with this account's own key.
     AcceptSharedManifestInvitation,
+    /// Fetch the sharing overview and validate every key certification the server returned; an invalid one is cleared locally, so that account is not shown as verified.
+    GetSharingOverview,
+    /// Read what this device knows about each manifest of the account, as the last pull stored it.
+    GetLocalManifestMetadata,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
-    /// Move an email alias to another manifest, signed with this account's own key.
+    /// Move email aliases to another manifest.
     TransferEmailClaim,
     /// Approve a Login with Mobile request with the Account Key encrypted for the requesting client, signed with this account's own key.
     ApproveMobileLogin,
@@ -59,43 +63,6 @@ pub struct KeyRotationParams {
     pub new_verifier: String,
     pub new_encryption_type: String,
     pub new_encryption_settings: String,
-}
-
-/// What a sharing operation acts on.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingParams {
-    #[serde(default)]
-    pub group_id: Option<String>,
-    #[serde(default)]
-    pub manifest_id: Option<String>,
-    #[serde(default)]
-    pub user_id: Option<String>,
-    #[serde(default)]
-    pub name: Option<String>,
-    #[serde(default)]
-    pub invitation_id: Option<String>,
-    /// The other party's account fingerprint as the user typed it, for the operations that certify a key.
-    #[serde(default)]
-    pub account_fingerprint: Option<String>,
-    /// The email alias an alias transfer moves.
-    #[serde(default)]
-    pub address: Option<String>,
-    /// The manifest that owns the alias before an alias transfer.
-    #[serde(default)]
-    pub source_manifest_id: Option<String>,
-    /// The claim version the server reported for the alias, which an alias transfer signs.
-    #[serde(default)]
-    pub claim_version: Option<i64>,
-    /// The Login with Mobile request a mobile login approval answers.
-    #[serde(default)]
-    pub request_id: Option<String>,
-    /// The Account Key encrypted for the requesting client, for a mobile login approval.
-    #[serde(default)]
-    pub encrypted_account_key: Option<String>,
-    /// The algorithm of `encrypted_account_key`.
-    #[serde(default)]
-    pub algorithm: Option<String>,
 }
 
 /// What the host starts a session with.
@@ -124,9 +91,9 @@ pub struct SyncRequest {
     pub force_pull: bool,
     #[serde(default)]
     pub min_server_version: Option<String>,
-    /// The target of a sharing operation; absent for every other operation.
+    /// The operation's own input, which it reads as its own type; absent for an operation that takes none.
     #[serde(default)]
-    pub sharing: Option<SharingParams>,
+    pub input: Option<serde_json::Value>,
     /// What a key rotation works with; absent for every other operation.
     #[serde(default)]
     pub key_rotation: Option<KeyRotationParams>,
@@ -169,10 +136,10 @@ impl From<&SyncError> for FailureFields {
  * to every result when the run is over.
  */
 
-/// Outcome of a full sync.
+/// Outcome of a vault sync.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct FullSyncResult {
+pub struct SyncVaultResult {
     pub success: bool,
     pub has_new_vault: bool,
     pub was_offline: bool,
@@ -193,6 +160,9 @@ pub struct FullSyncResult {
     pub pulled_revision: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email_domains: Option<EmailDomainsDto>,
+    /// The shared manifests left out of the vault because they do not open; absent when the sync failed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unavailable_manifests: Option<Vec<UnavailableManifest>>,
 }
 
 /// The pending local migration, as the upgrade gate classifies it.
@@ -210,7 +180,7 @@ pub enum MigrationKind {
 /// Outcome of the migration classification.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct MigrationStatusResult {
+pub struct GetMigrationStatusResult {
     pub kind: MigrationKind,
 }
 
@@ -251,27 +221,6 @@ pub struct ResolveVaultKeyResult {
     pub failure: FailureFields,
 }
 
-/// Outcome of a sharing operation.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SharingOperationResult {
-    pub success: bool,
-    /// The manifest the operation created or invited to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub manifest_id: Option<String>,
-    /// The account an account fingerprint belonged to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub username: Option<String>,
-    /// The account was already a member, so only its key was certified.
-    pub already_member: bool,
-    /// The vault (or the account's key hierarchy) has to finish upgrading before it can be shared.
-    pub vault_upgrade_required: bool,
-    /// A refusal carries only `failure.api_error_code`; the engine reports `INVITE_RECIPIENT_NOT_READY` itself when the
-    /// recipient has no key yet.
-    #[serde(flatten)]
-    pub failure: FailureFields,
-}
-
 /// Why a key rotation did not run, as the host has words for each.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -304,7 +253,7 @@ pub struct KeyRotationResult {
 /// Outcome of the lightweight status check.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct StatusCheckResult {
+pub struct CheckServerStatusResult {
     pub success: bool,
     pub has_newer_vault: bool,
     pub has_dirty_changes: bool,
@@ -577,8 +526,9 @@ pub struct ManifestDto {
     pub revision: i64,
     #[serde(default)]
     pub blob_references: Vec<StoredBlobRef>,
+    /// What this account may do with a shared manifest, see `MANIFEST_PERMISSION_*`.
     #[serde(default)]
-    pub can_administer: bool,
+    pub permissions: Vec<String>,
     #[serde(default)]
     pub key_type: Option<String>,
     #[serde(default)]
@@ -700,6 +650,28 @@ pub struct EmailRoutingPush {
     pub email_address_list: Vec<ClaimedEmailAddress>,
     pub covered_manifest_ids: Vec<String>,
     pub base_revisions: Vec<ManifestRevision>,
+    /// The aliases that move along with items this write moves to another manifest.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub transfers: Vec<EmailClaimTransferRequest>,
+}
+
+/// The move of email aliases to another manifest.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmailClaimTransferRequest {
+    pub target_manifest_id: String,
+    pub claims: Vec<SignedEmailClaimTransfer>,
+    /// Only ask whether the server would allow the move.
+    pub check_only: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SignedEmailClaimTransfer {
+    pub address: String,
+    pub source_manifest_id: String,
+    pub claim_version: i64,
+    pub signature: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -824,6 +796,12 @@ pub struct VaultKeyResponse {
     pub key_version: i64,
 }
 
+/// The permission to manage who has access to a shared manifest and to publish its email delivery key.
+pub const MANIFEST_PERMISSION_ADMINISTER: &str = "administer";
+
+/// The permission to include a shared manifest in a vault export.
+pub const MANIFEST_PERMISSION_EXPORT: &str = "export";
+
 /// A shared manifest as this account holds it: the grant on its key plus what the last pull learned about it.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -843,8 +821,50 @@ pub struct SharedManifestDto {
     /// The manifest's name as the server last served it, encrypted with the manifest's own key.
     #[serde(default)]
     pub encrypted_name: Option<String>,
+    /// What this account may do with it, see `MANIFEST_PERMISSION_*`. A permission this build does not know is kept as served.
     #[serde(default)]
-    pub can_administer: bool,
+    pub permissions: Vec<String>,
     #[serde(default)]
     pub key_version: i64,
+    /// Why the last pull left this manifest out of the vault; `None` when it opened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unavailable: Option<UnavailableReason>,
+    /// The grant is signed by this account, but the vault pulled with it is not stored yet; until then no local rows are written under this key.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pending: bool,
+}
+
+impl SharedManifestDto {
+    /// Whether this account has a permission on the manifest, see `MANIFEST_PERMISSION_*`.
+    pub fn has_permission(&self, permission: &str) -> bool {
+        self.permissions.iter().any(|held| held == permission)
+    }
+
+    /// Whether this device holds the manifest's key, so no other key is accepted for it.
+    pub fn pins_key(&self) -> bool {
+        !self.pending && !self.encrypted_vek.is_empty()
+    }
+}
+
+/// Why a shared manifest is not in the vault although this account has access to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum UnavailableReason {
+    /// Its grant or its content does not open, or its rows do not load; the code of that failure.
+    Unreadable(ErrorCode),
+    /// Its content is written at this format version, which this build does not read.
+    NewerFormat(u32),
+}
+
+/// A shared manifest the host shows as unavailable.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnavailableManifest {
+    pub manifest_id: String,
+    /// `None` when the manifest's key does not open either.
+    pub name: Option<String>,
+    /// Whether an app update may make it readable.
+    pub update_required: bool,
+    /// What went wrong; `None` when an update is required.
+    pub error_code: Option<ErrorCode>,
 }

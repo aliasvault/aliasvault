@@ -57,7 +57,7 @@ enum UpgradeKind {
   StorageFormat = 'storage-format',
 }
 
-/** The migration kind the native engine reports for the storage format move (see NativeVaultManager.getVaultMigrationStatus). */
+/** The migration kind the native engine reports for the storage format move (see NativeVaultManager.getMigrationStatus). */
 const MIGRATION_STATUS_STORAGE_FORMAT_UPGRADE = 'storageFormatUpgrade';
 
 /** Engine failures that end the session instead of a retry on this page. */
@@ -147,7 +147,7 @@ export default function UpgradeScreen() : React.ReactNode {
     setStage('upgrading');
     setUpgradeStatus(t('upgrade.upgrading'));
 
-    const result = await NativeVaultManager.migrateVaultManifest();
+    const result = await NativeVaultManager.migrateManifest();
 
     if (!result.success) {
       console.error('[Upgrade] Vault manifest migration failed:', result);
@@ -186,7 +186,7 @@ export default function UpgradeScreen() : React.ReactNode {
    * Ask the native engine what the manifest migration would do, and either prompt the user or run it.
    */
   const startManifestUpgrade = useCallback(async (): Promise<void> => {
-    const pending = await NativeVaultManager.getVaultMigrationStatus();
+    const pending = await NativeVaultManager.getMigrationStatus();
 
     if (pending === MIGRATION_STATUS_STORAGE_FORMAT_UPGRADE) {
       setKind(UpgradeKind.StorageFormat);

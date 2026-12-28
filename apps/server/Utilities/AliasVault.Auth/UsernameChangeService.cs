@@ -25,6 +25,14 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
     public static readonly TimeSpan LimitWindow = TimeSpan.FromDays(7);
 
     /// <summary>
+    /// Take a transaction-scoped lock on a user's username, so nothing that relies on it interleaves with a change of it.
+    /// </summary>
+    /// <param name="context">The database context holding the transaction.</param>
+    /// <param name="userId">The user id.</param>
+    /// <returns>Task.</returns>
+    public static Task LockUsernameAsync(AliasServerDbContext context, string userId) => context.Database.AdvisoryLockAsync($"username-change:{userId}");
+
+    /// <summary>
     /// Checks whether the user is allowed to change their username right now.
     /// </summary>
     /// <param name="userId">The user id.</param>
@@ -112,7 +120,7 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
                 await using var transaction = await writeContext.Database.BeginTransactionAsync();
 
                 // Lock per user, so two concurrent requests cannot both pass the weekly limit.
-                await writeContext.Database.AdvisoryLockAsync($"username-change:{userId}");
+                await LockUsernameAsync(writeContext, userId);
 
                 var user = await writeContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.Id == userId);
                 if (user is null)
@@ -175,6 +183,9 @@ public class UsernameChangeService(IAliasServerDbContextFactory dbContextFactory
                 });
 
                 await writeContext.SaveChangesAsync();
+
+                // Vault sharing: others certified this account's key under the old username, so they have to verify the account again.
+                await writeContext.UserKeyCertifications.Where(c => c.SubjectUserId == userId).ExecuteDeleteAsync();
 
                 // End all other sessions, so other devices have to log in with the new username.
                 var revoked = await writeContext.AliasVaultUserRefreshTokens.Where(t => t.UserId == userId && t.Id != keepRefreshTokenId).ExecuteDeleteAsync();

@@ -8,22 +8,17 @@
 namespace AliasServerDb.Models;
 
 /// <summary>
-/// Group roles. Lower values mean more privileges: the highest role is 0.
+/// Group roles.
 /// </summary>
 public enum GroupRole
 {
     /// <summary>
-    /// The group's owner: everything an admin can do, plus managing the group's plan and deleting the group itself.
+    /// Can do everything a member can, plus inviting and removing people and renaming and deleting the group's shared manifests.
     /// </summary>
     Owner = 0,
 
     /// <summary>
-    /// Can invite and remove members and administer the group's shared manifests.
+    /// Can read and change everything in the shared manifests they hold a grant on.
     /// </summary>
-    Admin = 1,
-
-    /// <summary>
-    /// Can use shared manifests they hold a grant on.
-    /// </summary>
-    Member = 2,
+    Member = 1,
 }

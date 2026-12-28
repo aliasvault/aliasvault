@@ -39,7 +39,7 @@ export const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isHidd
       onPressAction={() => onHiddenFromAutofillChange(!isHiddenFromAutofill)}
     >
       <View accessible accessibilityRole="button" accessibilityLabel={t('settings.advancedOptions')} testID="item-advanced-options">
-        <UiIcon name="cog" size={18} color={colors.primary} />
+        <UiIcon name="cog" size={18} color={colors.textMuted} />
       </View>
     </MenuView>
   );

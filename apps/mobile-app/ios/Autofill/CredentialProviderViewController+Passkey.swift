@@ -418,7 +418,7 @@ extension CredentialProviderViewController: PasskeyProviderDelegate {
         // Create a Task to handle async operations
         Task {
             do {
-                // Initialize WebApiService for vault sync/mutate and favicon extraction
+                // Initialize WebApiService for favicon extraction
                 let webApiService = WebApiService()
 
                 // Step 1: Best-effort vault sync before creating the passkey.
@@ -430,7 +430,7 @@ extension CredentialProviderViewController: PasskeyProviderDelegate {
                 viewModel.setLoading(true, message: NSLocalizedString("vault_syncing", comment: "Checking connection..."))
 
                 let syncResult = await self.withBestEffortTimeout(seconds: Self.bestEffortSyncTimeoutSeconds) {
-                    await vaultStore.syncVaultWithServer(using: webApiService)
+                    await vaultStore.syncVault()
                 }
 
                 // Only surface an error for a fast, definitive failure (e.g. session expired or
@@ -526,7 +526,7 @@ extension CredentialProviderViewController: PasskeyProviderDelegate {
                 viewModel.setLoading(true, message: NSLocalizedString("creating_passkey", comment: "Uploading vault..."))
                 _ = await self.withBestEffortTimeout(seconds: Self.bestEffortSyncTimeoutSeconds) { () -> Bool in
                     do {
-                        try await vaultStore.mutateVault(using: webApiService)
+                        try await vaultStore.mutateVault()
                         return true
                     } catch {
                         // Continue even if upload fails: the passkey is saved locally

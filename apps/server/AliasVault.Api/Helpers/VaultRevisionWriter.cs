@@ -8,6 +8,7 @@
 namespace AliasVault.Api.Helpers;
 
 using AliasServerDb;
+using AliasServerDb.Extensions;
 using AliasVault.Api.Vault;
 using AliasVault.Api.Vault.RetentionRules;
 using AliasVault.Shared.Models.Enums;
@@ -45,6 +46,17 @@ public static class VaultRevisionWriter
             new DbVersionRetentionRule { VersionsToKeep = 2 },
         ],
     };
+
+    /// <summary>
+    /// Take a transaction-scoped lock on the revisions of a manifest and its buckets, so a revision check and the write after it never interleave with another write.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="manifestId">The manifest.</param>
+    /// <returns>A task.</returns>
+    public static async Task LockManifestRevisionsAsync(AliasServerDbContext context, Guid manifestId)
+    {
+        await context.Database.AdvisoryLockAsync($"manifest-revisions:{manifestId}");
+    }
 
     /// <summary>
     /// Writes a new revision of a (manifest, bucket kind): the current row is copied to the history table and then updated in place.
@@ -183,8 +195,8 @@ public static class VaultRevisionWriter
     /// The manifest this key belongs to: the caller's personal manifest for their personal key, a shared manifest
     /// for its delivery key. Everything here is scoped by it, promoting a shared manifest's key must never demote
     /// the user's personal key, and rotating the personal key must never demote a shared manifest's delivery key. The key
-    /// carries no user owner at all: it must survive the publishing admin deleting their account, and a later
-    /// admin republishing must land on the same scope rather than a per-user copy.
+    /// carries no user owner at all: it must survive the publishing owner deleting their account, and a later
+    /// owner republishing must land on the same scope rather than a per-user copy.
     /// </param>
     /// <param name="newPublicKey">The public key to publish.</param>
     /// <param name="algorithm">The algorithm of the public key.</param>

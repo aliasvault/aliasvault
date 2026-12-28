@@ -21,11 +21,13 @@ interface IAlertMessageProps {
  */
 const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className = '' }) => {
   const alertRef = useRef<HTMLDivElement>(null);
+  // Elements are new on every render, so only a plain text message counts as changed.
+  const messageText = typeof message === 'string' ? message : null;
 
   // A message that appears outside the visible part of a scrolled page would otherwise go unnoticed.
   useEffect(() => {
     alertRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  }, [message]);
+  }, [messageText]);
 
   /**
    * Get the appropriate CSS classes based on alert type.
@@ -35,6 +37,7 @@ const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className =
     const baseClasses = 'flex items-start gap-2 p-3 border rounded-md text-sm';
 
     switch (type) {
+      case 'danger':
       case 'error':
         return `${baseClasses} bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-800 dark:text-red-300`;
       case 'success':

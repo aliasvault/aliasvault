@@ -158,31 +158,31 @@ impl TestHost {
         self.is_dirty = true;
     }
 
-    /// A full sync with the dirty state this host is in, under its own vault key.
+    /// A vault sync with the dirty state this host is in, under its own vault key.
     pub fn sync(&mut self) -> Value {
         let key = self.vault_key.clone();
         self.sync_as(&key)
     }
 
-    /// A full sync under another session key than the vault is stored with.
+    /// A vault sync under another session key than the vault is stored with.
     pub fn sync_as(&mut self, key: &str) -> Value {
         let scopes: Vec<&str> = if self.is_dirty { vec!["Main"] } else { vec![] };
         self.sync_scoped_as(key, &scopes)
     }
 
-    /// A full sync that names the dirty scopes the app recorded.
+    /// A vault sync that names the dirty scopes the app recorded.
     pub fn sync_scoped(&mut self, scopes: &[&str]) -> Value {
         let key = self.vault_key.clone();
         self.sync_scoped_as(&key, scopes)
     }
 
     fn sync_scoped_as(&mut self, key: &str, scopes: &[&str]) -> Value {
-        let mut request = request_json("fullSync", key, self.is_dirty, self.mutation_sequence);
+        let mut request = request_json("syncVault", key, self.is_dirty, self.mutation_sequence);
         request["dirtyScopes"] = json!(scopes);
         self.drive(&SyncSession::new(&request.to_string()).unwrap())
     }
 
-    /// Any other operation (`migrationStatus`, `migrateManifest`, `statusCheck`, `resolveVaultKey`) under the vault key.
+    /// Any other operation (`getMigrationStatus`, `migrateManifest`, `checkServerStatus`, `resolveVaultKey`) under the vault key.
     pub fn run(&mut self, operation: &str) -> Value {
         let key = self.vault_key.clone();
         self.run_as(operation, &key)
@@ -358,12 +358,22 @@ pub fn exec(conn: &Connection, statements: &[SqlStatement]) -> Result<(), String
  * frames. These convert between the two.
  */
 
-/// The base64 fields that travel as frame parts, per list, for a request to or response from `path`.
+/// The base64 fields that travel as frame parts, per header field, for a request to or response from `path`.
 fn frame_fields(path: &str, upload: bool) -> &'static [(&'static str, &'static str)] {
     match path {
         "vault/blobs" | "vault/blobs/download" => &[("blobs", "encryptedDataBase64")],
+        "groups/manifests" => &[("manifest", "manifestBlob")],
         _ if upload => &[("manifests", "manifestBlob"), ("buckets", "blob")],
         _ => &[("manifests", "blob"), ("buckets", "blob")],
+    }
+}
+
+/// The entries of a frame field, which holds a list or a single one.
+fn frame_entries<'a>(header: &'a mut Value, field: &str) -> Vec<&'a mut Value> {
+    match header.get_mut(field) {
+        Some(Value::Array(entries)) => entries.iter_mut().collect(),
+        Some(entry @ Value::Object(_)) => vec![entry],
+        _ => Vec::new(),
     }
 }
 
@@ -372,7 +382,7 @@ fn json_to_frame(path: &str, body: &Value) -> Vec<u8> {
     let mut header = body.clone();
     let mut data = Vec::new();
     for (list, field) in frame_fields(path, false) {
-        for entry in header.get_mut(*list).and_then(Value::as_array_mut).into_iter().flatten() {
+        for entry in frame_entries(&mut header, list) {
             let base64 = entry.as_object_mut().unwrap().remove(*field);
             let bytes = base64.as_ref().and_then(Value::as_str).map(|b| crate::common::encoding::base64_decode(b).unwrap()).unwrap_or_default();
             entry["offset"] = json!(data.len());
@@ -391,7 +401,7 @@ fn frame_to_json(path: &str, frame: &[u8]) -> Value {
     let data = &frame[4 + header_length..];
     let mut listed = 0;
     for (list, field) in frame_fields(path, true) {
-        for entry in header.get_mut(*list).and_then(Value::as_array_mut).into_iter().flatten() {
+        for entry in frame_entries(&mut header, list) {
             let entry = entry.as_object_mut().unwrap();
             let offset = entry.remove("offset").and_then(|o| o.as_u64()).expect("each part has an offset") as usize;
             let size = entry.remove("size").and_then(|s| s.as_u64()).expect("each part has a size") as usize;

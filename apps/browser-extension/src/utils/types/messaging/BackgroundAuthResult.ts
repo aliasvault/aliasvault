@@ -1,5 +1,5 @@
 import type { AuthErrorMessage } from '@aliasvault/client/auth/AuthErrorMessage';
-import type { FullVaultSyncResult } from '@aliasvault/client/sync/VaultSync';
+import type { SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
 import type { TranslationKey } from '@aliasvault/i18n';
 
 /**
@@ -11,5 +11,5 @@ export type BackgroundAuthResult =
   | { status: 'wrongPassword'; failedAttempts: number }
   | { status: 'pinFailed'; reason: 'locked' | 'invalidFormat' | 'incorrect'; attemptsRemaining?: number }
   | { status: 'logout'; reasonKey?: TranslationKey; message?: string }
-  | { status: 'vaultPullFailed'; sync: FullVaultSyncResult }
+  | { status: 'vaultPullFailed'; sync: SyncVaultResult }
   | { status: 'error'; error: AuthErrorMessage };

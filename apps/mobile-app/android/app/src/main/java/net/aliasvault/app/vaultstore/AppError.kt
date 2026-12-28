@@ -171,12 +171,20 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
     ) : AppError(message, cause)
 
     /**
-     * Error indicating a server manifest or bucket fails its hash check or does not decrypt.
+     * Error indicating a server manifest or bucket does not decrypt.
      */
     class ServerVaultDecryptFailed(
         message: String,
         cause: Throwable? = null,
     ) : AppError("Server vault could not be opened: $message", cause)
+
+    /**
+     * Error indicating a server manifest or bucket fails its hash check.
+     */
+    class ServerVaultHashMismatch(
+        message: String,
+        cause: Throwable? = null,
+    ) : AppError(message, cause)
 
     /**
      * Error indicating base64 decode failed after decryption.
@@ -482,6 +490,7 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
             is KeyChainUnreadable -> "E-207"
             is KeyOutOfSync -> "E-208"
             is ServerVaultDecryptFailed -> "E-503"
+            is ServerVaultHashMismatch -> "E-510"
             is StorageReadFailed -> "E-601"
             is StorageWriteFailed -> "E-602"
             is DatabaseInitFailed -> "E-603"

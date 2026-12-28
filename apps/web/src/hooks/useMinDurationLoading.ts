@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
  * @param minDuration - minimum duration in milliseconds
  * @returns [isLoading, setIsLoading]
  */
-export const useMinDurationLoading = (initialState: boolean = false, minDuration: number = 300): [boolean, (value: boolean) => void] => {
+export const useMinDurationLoading = (initialState: boolean = false, minDuration: number = 200): [boolean, (value: boolean) => void] => {
   const [isLoading, setIsLoading] = useState(initialState);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number | null>(null);

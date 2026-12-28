@@ -13,7 +13,8 @@ using AliasServerDb.Models;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// A user's membership of a <see cref="Group"/>.
+/// A user's membership of a <see cref="Group"/>. Access comes from grants, not from membership: delete the user's grants on
+/// the group's manifests before removing this row.
 /// </summary>
 [Index(nameof(GroupId), nameof(UserId), IsUnique = true)]
 public class GroupMember

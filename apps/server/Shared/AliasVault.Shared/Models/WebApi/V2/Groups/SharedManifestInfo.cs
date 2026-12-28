@@ -22,6 +22,6 @@ public class SharedManifestInfo
     /// <summary>Gets or sets the members holding a grant on this manifest, i.e. the ones who can open it.</summary>
     public List<string> MemberUserIds { get; set; } = [];
 
-    /// <summary>Gets or sets the offers of access to this manifest still awaiting an answer (filled for admins only).</summary>
+    /// <summary>Gets or sets the offers of access to this manifest still awaiting an answer (filled for the owner only).</summary>
     public List<SentManifestInvitation> PendingInvitations { get; set; } = [];
 }

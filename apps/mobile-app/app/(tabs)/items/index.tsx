@@ -5,7 +5,6 @@ import { compareFolderNames, getRecursiveItemCount, isSharedFolder } from '@alia
 import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { sortItems } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -38,10 +37,10 @@ import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 import { useNavigationDebounce } from '@/hooks/useNavigationDebounce';
 import { usePersonalManifestId } from '@/hooks/usePersonalManifestId';
 import { useScreenParams } from '@/hooks/useScreenParams';
+import { useSharedFolderPills } from '@/hooks/useSharedFolderPills';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
-import { useVaultSync } from '@/hooks/useVaultSync';
 
 import Logo from '@/assets/images/logo.svg';
 import { ListMenu } from '@/components/common/ListMenu';
@@ -55,7 +54,6 @@ import { ItemRecencyGroupHeader } from '@/components/items/ItemRecencyGroupHeade
 import { ItemSelectionBar } from '@/components/items/ItemSelectionBar';
 import { ItemTypeEmptyState } from '@/components/items/ItemTypeEmptyState';
 import { ItemTypePickerSheet } from '@/components/items/ItemTypePickerSheet';
-import { SharedFolderInvitationModal } from '@/components/sharing/SharedFolderInvitationModal';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { ThemedView } from '@/components/themed/ThemedView';
@@ -100,8 +98,6 @@ export function ItemsScreen(): React.ReactNode {
   const [isTypePickerOpen, setIsTypePickerOpen] = useState(false);
   const shared = useSharedFolders();
   const folderActions = useFolderActions({ folders, items: itemsList, shared });
-  const { syncVault } = useVaultSync();
-  const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
 
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -490,21 +486,16 @@ export function ItemsScreen(): React.ReactNode {
     });
   }, [router, navigate, filterType]);
 
-  /**
-   * Finish an answered invitation: an accepted one is synced in and opened.
-   * @param manifestId - the shared folder it was for.
-   * @param accepted - whether it was accepted.
-   */
-  const finishInvitation = useCallback(async (manifestId: string, accepted: boolean): Promise<void> => {
-    setOpenInvitationId(null);
-    if (accepted) {
-      await syncVault();
+  const sharedPills = useSharedFolderPills({
+    shared,
+    /**
+     * Open the folder that was joined.
+     */
+    onJoined: async folder => {
       await loadItems();
-      const folderId = manifestId.toLowerCase();
-      handleFolderClick({ Id: folderId, ManifestId: folderId });
-    }
-    await shared.reload();
-  }, [syncVault, loadItems, handleFolderClick, shared]);
+      handleFolderClick(folder);
+    },
+  });
 
   /**
    * Create a new folder.
@@ -606,33 +597,6 @@ export function ItemsScreen(): React.ReactNode {
     newFolderButtonText: {
       color: colors.textMuted,
       fontSize: 14,
-    },
-    invitationPill: {
-      alignItems: 'center',
-      backgroundColor: colors.accentBackground,
-      borderColor: colors.primary,
-      borderRadius: 20,
-      borderStyle: 'dashed',
-      borderWidth: 1,
-      flexDirection: 'row',
-      gap: 6,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    invitationPillLabel: {
-      backgroundColor: colors.primary,
-      borderRadius: 999,
-      color: colors.primarySurfaceText,
-      fontSize: 12,
-      fontWeight: '500',
-      overflow: 'hidden',
-      paddingHorizontal: 6,
-      paddingVertical: 1,
-    },
-    invitationPillName: {
-      color: colors.text,
-      fontSize: 14,
-      maxWidth: 120,
     },
     // Search styles
     searchContainer: {
@@ -742,6 +706,8 @@ export function ItemsScreen(): React.ReactNode {
         {/* Search input */}
         <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} testID="search-input" clearTestID="clear-search-button" />
 
+        {!searchQuery && !showFolderItems && sharedPills.pills && <View style={styles.folderPillsContainer}>{sharedPills.pills}</View>}
+
         {/* Folder pills (shown below search when not searching and showing folder items) */}
         {!searchQuery && showFolderItems && (
           <View style={styles.folderPillsContainer}>
@@ -754,14 +720,7 @@ export function ItemsScreen(): React.ReactNode {
                 isHighlighted={folder.id === newFolderId}
               />
             ))}
-            {/* Invitations to shared folders wait in the folder list until they are answered. */}
-            {shared.invitations.map(invitation => (
-              <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>
-                <MaterialIcons name="mail-outline" size={16} color={colors.text} />
-                <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? sharingText.sharedVault}</Text>
-                <Text style={styles.invitationPillLabel}>{sharingText.invitationPending}</Text>
-              </TouchableOpacity>
-            ))}
+            {sharedPills.pills}
             <TouchableOpacity
               style={styles.newFolderButton}
               onPress={() => setShowFolderModal(true)}
@@ -1020,17 +979,7 @@ export function ItemsScreen(): React.ReactNode {
 
       {folderActions.folderDialogs}
 
-      {((): React.ReactNode => {
-        const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
-        return (
-          <SharedFolderInvitationModal
-            invitation={invitation}
-            folderName={invitation ? shared.invitationNames[invitation.id] ?? sharingText.sharedVault : ''}
-            onDone={accepted => (invitation ? finishInvitation(invitation.manifestId, accepted) : Promise.resolve())}
-            onClose={() => setOpenInvitationId(null)}
-          />
-        );
-      })()}
+      {sharedPills.dialogs}
     </ThemedContainer>
   );
 }

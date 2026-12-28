@@ -6,9 +6,11 @@ import { type CredentialExchangeExportCounts } from '@/utils/CredentialExchange'
 import { VaultUnlockHelper } from '@/utils/VaultUnlockHelper';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useExportNotice } from '@/hooks/useExportNotice';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { CredentialExchangeCounts } from '@/components/common/CredentialExchangeCounts';
+import { InfoNotice } from '@/components/common/InfoNotice';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
@@ -23,6 +25,7 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
 export default function CredentialExchangeExportScreen(): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
+  const exportNotice = useExportNotice();
   const [counts, setCounts] = useState<CredentialExchangeExportCounts | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -61,6 +64,9 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
   };
 
   const styles = StyleSheet.create({
+    notice: {
+      marginBottom: 16,
+    },
     section: {
       backgroundColor: colors.accentBackground,
       borderRadius: 10,
@@ -89,6 +95,7 @@ export default function CredentialExchangeExportScreen(): React.ReactNode {
           <View style={styles.section}>
             <ThemedText style={styles.sectionTitle}>{t('settings.credentialExchange.exportTitle')}</ThemedText>
             <ThemedText style={styles.sectionDescription}>{t('settings.credentialExchange.description')}</ThemedText>
+            {exportNotice && <InfoNotice style={styles.notice} testID="export-notice">{exportNotice}</InfoNotice>}
             {counts && (
               <CredentialExchangeCounts counts={{ items: counts.itemCount, passkeys: counts.passkeyCount, totpCodes: counts.totpCount, itemTypes: Object.fromEntries(counts.itemTypeCounts.map(counted => [counted.itemType, counted.count])) }} />
             )}

@@ -69,7 +69,7 @@ const ItemNameInput: React.FC<ItemNameInputProps> = ({
                   type="button"
                   onClick={() => onChange(name)}
                   title={`${t('common.suggestions.title')}: ${name}`}
-                  className="shrink-0 max-w-[7rem] truncate px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-primary-100 dark:hover:bg-primary-900/40 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+                  className="shrink-0 max-w-[7rem] truncate px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-primary-500/20 dark:hover:bg-primary-900/40 hover:text-primary-900 dark:hover:text-primary-300 transition-colors"
                 >
                   {name}
                 </button>
@@ -96,7 +96,7 @@ const ItemNameInput: React.FC<ItemNameInputProps> = ({
               onClick={() => setShowFolderModal(true)}
               className={`absolute right-1 z-10 flex items-center gap-1 px-2 py-1 rounded transition-colors text-xs ${
                 selectedFolderId
-                  ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 hover:bg-primary-200 dark:hover:bg-primary-900/50'
+                  ? 'bg-primary-500/15 dark:bg-primary-900/30 text-primary-900 dark:text-primary-400 hover:bg-primary-500/25 dark:hover:bg-primary-900/50'
                   : 'text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'
               }`}
               title={selectedFolder?.Name || '-'}

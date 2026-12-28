@@ -29,7 +29,8 @@ const ResponsivePaginator: React.FC<ResponsivePaginatorProps> = ({ currentPage, 
   };
 
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter(i => i === 1 || i === pageCount || Math.abs(currentPage - i) <= 2);
-  const pillClasses = 'px-3 py-2 bg-primary-100 text-primary-900 border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm';
+  const pillClasses = 'px-3 py-2 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded transition duration-300 shadow-sm';
+  const currentPillClasses = 'px-3 py-2 bg-primary-600 text-white border border-primary-600 rounded shadow-sm';
 
   return (
     <>
@@ -43,7 +44,7 @@ const ResponsivePaginator: React.FC<ResponsivePaginatorProps> = ({ currentPage, 
             </li>
             {pages.map(pageNum => (
               <li key={pageNum}>
-                <a className={`px-3 py-2 ${currentPage === pageNum ? 'bg-primary-600 text-white' : 'bg-primary-100 text-primary-900'} border border-primary-300 rounded hover:bg-primary-200 transition duration-300 shadow-sm`} href="#" onClick={(e) => {
+                <a className={currentPage === pageNum ? currentPillClasses : pillClasses} href="#" onClick={(e) => {
                   e.preventDefault(); setPage(pageNum); 
                 }}>{pageNum}</a>
               </li>
@@ -66,7 +67,7 @@ const ResponsivePaginator: React.FC<ResponsivePaginatorProps> = ({ currentPage, 
               </button>
             </li>
             <li>
-              <span className="px-3 py-2 bg-primary-600 text-white border border-primary-300 rounded shadow-sm">
+              <span className={currentPillClasses}>
                 {currentPage} / {pageCount}
               </span>
             </li>

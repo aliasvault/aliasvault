@@ -20,7 +20,7 @@ fn legacy_account_without_vault_key_reports_the_manifest_migration() {
 
     assert_eq!(result["success"], true, "{}", result);
     assert_eq!(result["manifestMigrationRequired"], true);
-    assert_eq!(host.run("migrationStatus")["kind"], "storageFormatUpgrade");
+    assert_eq!(host.run("getMigrationStatus")["kind"], "storageFormatUpgrade");
 }
 
 #[test]
@@ -170,7 +170,7 @@ fn schema_rebuild_of_a_stale_vault_pushes_without_touching_the_key_hierarchy() {
     host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!("wrapped"));
     let current_stamp = latest_migration_id(&open_schema_db());
 
-    assert_eq!(host.run("migrationStatus")["kind"], "schemaRebuild");
+    assert_eq!(host.run("getMigrationStatus")["kind"], "schemaRebuild");
     let result = host.run("migrateManifest");
 
     assert_eq!(result["success"], true, "{}", result);
@@ -180,6 +180,21 @@ fn schema_rebuild_of_a_stale_vault_pushes_without_touching_the_key_hierarchy() {
     assert!(host.requests_to("vaultkey/password").is_empty(), "a migrated account is not probed for a key hierarchy");
     assert!(host.last_vault_write()["migration"].is_null(), "no key hierarchy is created");
     assert_eq!(host.vault_key, *vek, "the session key stays the VEK");
+}
+
+#[test]
+fn a_local_schema_rebuild_asks_the_server_nothing() {
+    let vek = crypto::aes_gcm::generate_key();
+    let mut host = legacy_device(&vek, &FakeServer::new(), |db| {
+        insert_item(db, ITEM_A, "Kept item");
+        db.execute_batch("DELETE FROM __EFMigrationsHistory; INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('20250101000000_2.0.0-Stale', '9.0.0');").unwrap();
+    });
+    host.set_state(state::ENCRYPTED_ACCOUNT_KEY, json!("wrapped"));
+
+    let result = host.run("rebuildLocalSchema");
+
+    assert_eq!(result["rebuilt"], true, "{}", result);
+    assert!(host.request_log().is_empty(), "nothing is asked from the server");
 }
 
 /// Two legacy sessions of one account: the first upgrades the account, the second still holds its sqlite-blob vault
@@ -197,10 +212,10 @@ fn session_of_an_account_upgraded_elsewhere() -> TestHost {
 }
 
 #[test]
-fn migration_status_of_an_account_upgraded_elsewhere_takes_the_server_vault() {
+fn get_migration_status_of_an_account_upgraded_elsewhere_takes_the_server_vault() {
     let mut host = session_of_an_account_upgraded_elsewhere();
 
-    assert_eq!(host.run("migrationStatus")["kind"], "none", "{:?}", host.logs);
+    assert_eq!(host.run("getMigrationStatus")["kind"], "none", "{:?}", host.logs);
     assert_eq!(host.item_names(), vec!["Upgraded item"]);
     assert!(host.state.contains_key(state::ENCRYPTED_ACCOUNT_KEY));
 }

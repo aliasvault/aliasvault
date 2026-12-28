@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use secrecy::ExposeSecret;
 
 use crate::vault_model::{id_key, ids_equal};
+use super::db::LoadedBlobs;
 use super::errors::SyncResult;
 use super::pull::{self, OpenedManifestSet, PulledVault, Snapshot};
 use super::push::{canonicalize_vault, CanonicalizedSet};
@@ -40,24 +41,32 @@ pub(crate) async fn pull_and_merge(ctx: &mut Ctx) -> SyncResult<PullAndMergeOutc
         Snapshot::Manifest(snapshot) => snapshot,
     };
 
-    let opened = pull::open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
-    let local_side = canonicalize_vault(ctx, None).await?;
-    let local_side = match ground_moved_under_canonicalize(&local_side.manifest_records, &opened) {
-        None => local_side,
-        Some(moved) => {
-            ctx.warn(format!("[Merge] This snapshot changed {}; canonicalizing the local vault again so its blob hashes match the server's.", moved)).await;
-            canonicalize_vault(ctx, None).await?
+    let mut opened = pull::open_manifests_and_record_sync_state(ctx, &snapshot, vek.expose_secret()).await?;
+    let local_side = canonicalize_local_side(ctx, &opened).await?;
+    let mut merged = merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await;
+    // A shared manifest that does not load must not cost the local changes to the rest of the vault.
+    if let Err(merge_error) = &merged {
+        if opened.leave_out_unloadable(ctx, merge_error, vek.expose_secret()).await? {
+            let local_side = canonicalize_local_side(ctx, &opened).await?;
+            merged = merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await;
         }
-    };
-
-    match merge_onto_opened_manifests(ctx, &opened, local_side, vek.expose_secret()).await {
+    }
+    match merged {
         Ok(outcome) => Ok(outcome),
         Err(merge_error) => {
             ctx.warn(format!("[Merge] Canonical merge failed, falling back to the server vault: {}", merge_error)).await;
-            let sqlite_bytes = pull::materialize_to_sqlite(ctx, &opened.manifests(), &opened.data_buckets, &opened.blob_map, &opened.manifest_names).await?;
+            let sqlite_bytes = pull::materialize_opened(ctx, &mut opened, vek.expose_secret()).await?;
             Ok(PullAndMergeOutcome::ServerOnly(opened.pulled_vault(state::encrypt_vault_blob(&sqlite_bytes, vek.expose_secret())?)))
         }
     }
+}
+
+/// Canonicalize the local vault for a merge onto the opened manifests.
+async fn canonicalize_local_side(ctx: &Ctx, opened: &OpenedManifestSet) -> SyncResult<CanonicalizedSet> {
+    let local_side = canonicalize_vault(ctx, None).await?;
+    let Some(moved) = ground_moved_under_canonicalize(&local_side.manifest_records, opened) else { return Ok(local_side) };
+    ctx.warn(format!("[Merge] This snapshot changed {}; canonicalizing the local vault again so its blob hashes match the server's.", moved)).await;
+    canonicalize_vault(ctx, None).await
 }
 
 /// What a snapshot changed under a canonicalize that ran against the previous local vault.
@@ -86,7 +95,6 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     let merge_output = merge_canonical(CanonicalMergeInput {
         server_manifests: opened.manifests(),
         server_buckets: opened.data_buckets.clone(),
-        contentless_server_manifest_ids: opened.contentless_manifest_ids.clone(),
         local_manifests: local_side.canonicalized.manifests.iter().map(|m| m.manifest.clone()).collect(),
         local_buckets: local_side.canonicalized.data_buckets.clone(),
         schema_columns: schema.columns.clone(),
@@ -97,7 +105,6 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     for bucket in &opened.data_buckets {
         server_buckets_by_id.entry(id_key(&bucket.manifest_id)).or_default().push(bucket.clone());
     }
-    let contentless: HashSet<String> = opened.contentless_manifest_ids.iter().map(|id| id_key(id)).collect();
 
     let mut manifests: Vec<Manifest> = Vec::new();
     let mut data_buckets: Vec<DataBucket> = Vec::new();
@@ -105,16 +112,13 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     let mut stats = MergeStats::default();
     for entry in merge_output.manifests {
         if let Some(failure) = validate_merged_manifest(&entry) {
-            if !contentless.contains(&id_key(&entry.manifest_id)) {
-                ctx.warn(format!("[Merge] Merged manifest {} failed validation ({}); the server's version stands and local changes to it are dropped.", entry.manifest_id, failure)).await;
-                fallbacks += 1;
-                if let Some(server) = server_manifest_by_id.get(&id_key(&entry.manifest_id)) {
-                    manifests.push((*server).clone());
-                    data_buckets.extend(server_buckets_by_id.get(&id_key(&entry.manifest_id)).cloned().unwrap_or_default());
-                }
-                continue;
+            ctx.warn(format!("[Merge] Merged manifest {} failed validation ({}); keeping the server's version and dropping the local changes to it.", entry.manifest_id, failure)).await;
+            fallbacks += 1;
+            if let Some(server) = server_manifest_by_id.get(&id_key(&entry.manifest_id)) {
+                manifests.push((*server).clone());
+                data_buckets.extend(server_buckets_by_id.get(&id_key(&entry.manifest_id)).cloned().unwrap_or_default());
             }
-            ctx.warn(format!("[Merge] Pass-through manifest {} failed validation ({}); keeping its local rows.", entry.manifest_id, failure)).await;
+            continue;
         }
         manifests.push(entry.manifest);
         data_buckets.extend(entry.buckets);
@@ -125,19 +129,15 @@ async fn merge_onto_opened_manifests(ctx: &mut Ctx, opened: &OpenedManifestSet, 
     }
 
     // Blob bytes for materialize: the server download plus everything the local canonicalize extracted.
-    let mut blob_map = opened.blob_map.clone();
-    let mut local_blobs: HashMap<String, BlobEntry> = HashMap::new();
+    let mut blobs = opened.blobs.clone();
     for canonicalized in &local_side.canonicalized.manifests {
         for (hash, blob) in &canonicalized.blobs {
-            local_blobs.insert(hash.clone(), blob.clone());
-            if !blob_map.contains_key(hash) {
-                blob_map.insert(hash.clone(), blob.bytes.clone());
-            }
+            blobs.add(&canonicalized.manifest.manifest_id, hash, blob.bytes.clone());
         }
     }
-    let merged_blobs = collect_merged_blobs(&manifests, &blob_map, &local_blobs);
+    let merged_blobs = collect_merged_blobs(&manifests, &blobs);
 
-    let sqlite_bytes = pull::materialize_to_sqlite(ctx, &manifests, &data_buckets, &blob_map, &opened.manifest_names).await?;
+    let sqlite_bytes = pull::materialize_to_sqlite(ctx, &manifests, &data_buckets, &blobs, &opened.manifest_names).await?;
     let encrypted_vault = state::encrypt_vault_blob(&sqlite_bytes, vek)?;
     ctx.log(format!("[Merge] Canonical merge complete: {} local row(s) won, {} local-only row(s) kept, {} validation fallback(s), {} dropped local manifest(s).", stats.incoming_won, stats.incoming_only, fallbacks, merge_output.dropped_local_manifest_ids.len())).await;
 
@@ -177,15 +177,13 @@ fn validate_merged_manifest(entry: &CanonicalManifestMerge) -> Option<String> {
 }
 
 /// The bytes at hand for the blobs the merged manifests reference, per manifest; a blob without bytes keeps its reference.
-fn collect_merged_blobs(manifests: &[Manifest], blob_map: &HashMap<String, Vec<u8>>, local_blobs: &HashMap<String, BlobEntry>) -> HashMap<String, HashMap<String, BlobEntry>> {
+fn collect_merged_blobs(manifests: &[Manifest], blobs: &LoadedBlobs) -> HashMap<String, HashMap<String, BlobEntry>> {
     let mut by_manifest: HashMap<String, HashMap<String, BlobEntry>> = HashMap::new();
     for manifest in manifests {
-        let blobs = by_manifest.entry(id_key(&manifest.manifest_id)).or_default();
+        let entries = by_manifest.entry(id_key(&manifest.manifest_id)).or_default();
         for (hash, kind) in manifest.referenced_blobs() {
-            if let Some(local) = local_blobs.get(&hash) {
-                blobs.insert(hash, local.clone());
-            } else if let Some(bytes) = blob_map.get(&hash) {
-                blobs.insert(hash, BlobEntry { kind, bytes: bytes.clone() });
+            if let Some(bytes) = blobs.get(&manifest.manifest_id, &hash) {
+                entries.insert(hash, BlobEntry { kind, bytes: bytes.clone() });
             }
         }
     }

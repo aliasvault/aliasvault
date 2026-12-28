@@ -1,12 +1,13 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
+import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordService';
+import { sharingFailureMessage, SharingOperationError } from '@aliasvault/client/sharing/SharingErrors';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ConfirmPasswordModal from '@/entrypoints/popup/components/Dialogs/ConfirmPasswordModal';
 import { useLoading } from '@/entrypoints/popup/context/LoadingContext';
-import { sharingFailureMessage } from '@/entrypoints/popup/utils/SharingErrors';
 
 import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingService';
 
@@ -15,13 +16,14 @@ import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingSe
  */
 export type PasswordConfirmedAction = {
   title: string;
-  /** The warning shown before the password is asked for. */
-  confirmMessage: string;
+  /** The warning shown before the password is asked for; without one the password is asked for right away. */
+  confirmMessage?: string;
   /** The text of both confirm buttons. */
   confirmText: string;
-  /** The text next to the password field. */
-  description: string;
-  failureMessage: string;
+  /** The text next to the password field; without one it only asks for the master password. */
+  description?: string;
+  /** Check the password on this device first, for an action that changes something before the server checks it. */
+  checkLocallyFirst?: boolean;
   /** Run the action, answering the server's SRP challenge with the entered password. */
   perform: (answerChallenge: SrpChallengeResponder) => Promise<void>;
   /** What follows once the action succeeded. */
@@ -41,7 +43,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
    * Start the confirmation of an action.
    * @param action - the action to run once confirmed.
    */
-  const askPassword = (action: PasswordConfirmedAction): void => setPending({ action, stage: 'confirm' });
+  const askPassword = (action: PasswordConfirmedAction): void => setPending({ action, stage: action.confirmMessage ? 'confirm' : 'password' });
 
   /**
    * Run the pending action with the entered master password; a thrown error keeps the prompt open with its message.
@@ -55,9 +57,12 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
 
     showLoading();
     try {
+      if (action.checkLocallyFirst && !await verifyMasterPassword(password)) {
+        throw new SharingOperationError(t('common.errors.wrongPassword'));
+      }
       await action.perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
     } catch (actionError) {
-      throw new Error(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, action.failureMessage));
+      throw new Error(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, t));
     } finally {
       hideLoading();
     }
@@ -81,7 +86,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
         onClose={() => setPending(null)}
         onConfirm={run}
         title={pending?.action.title ?? ''}
-        message={pending?.action.description ?? ''}
+        message={pending?.action.description ?? t('auth.setup.passwordStep.masterPasswordPlaceholder')}
         confirmText={pending?.action.confirmText ?? ''}
       />
     </>

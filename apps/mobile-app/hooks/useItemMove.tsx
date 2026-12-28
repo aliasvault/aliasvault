@@ -1,17 +1,22 @@
-import { describeBulkMove, type BulkMoveSummary, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
-import React, { useCallback, useRef, useState } from 'react';
+import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
+import { describeBulkMove, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform } from 'react-native';
 import { toast } from 'sonner-native';
 
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 
+import { useAfterTaskSheetDismiss } from '@/components/common/TaskSheet';
 import { FolderSelectorModal } from '@/components/folders/FolderSelectorModal';
+import { MoveItemsDialog } from '@/components/items/MoveItemsDialog';
 import { useDb } from '@/context/DbContext';
-import { useDialog } from '@/context/DialogContext';
+import { EngineOperations } from '@/utils/EngineOperations';
 
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+
+/** A move and the folder it goes to. */
+type PendingMove = PendingItemMove & { target: FolderRef | null };
 
 type UseItemMoveOptions = {
   folders: Folder[];
@@ -37,13 +42,12 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
 } {
   const { t } = useTranslation();
   const dbContext = useDb();
-  const { showConfirm } = useDialog();
   const { executeVaultMutation } = useVaultMutate();
   const [request, setRequest] = useState<MoveRequest | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
-  /** The confirm to show once the move picker has closed; iOS drops an alert shown while a modal is still closing. */
-  const afterPickerCloseRef = useRef<(() => void) | null>(null);
+  const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
+  const { runAfterDismiss, onDismiss } = useAfterTaskSheetDismiss();
 
   /**
    * Open the folder picker for the items.
@@ -54,14 +58,20 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
   }, []);
 
   /**
-   * Move items into the target folder, then show the success message.
+   * Move items with their aliases into the target folder, then show the success message.
    */
-  const performMove = async (summary: BulkMoveSummary, target: FolderRef | null): Promise<void> => {
+  const performMove = async (move: PendingMove): Promise<void> => {
+    const { summary, target } = move;
     if (isMoving) {
       return;
     }
     setIsMoving(true);
     try {
+      const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move, t);
+      if (aliasError) {
+        toast.error(aliasError);
+        return;
+      }
       let movedRefs: ItemRef[] = [];
       await executeVaultMutation(async () => {
         movedRefs = await dbContext.sqliteClient!.items.moveMany(summary.toMove, target);
@@ -79,6 +89,15 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
   };
 
   /**
+   * Ask to confirm the move.
+   */
+  const confirmMove = async (summary: PendingMove['summary'], target: FolderRef | null): Promise<void> => {
+    const client = dbContext.sqliteClient!;
+    const emails = await client.items.getLoginEmails(summary.crossing);
+    setPendingMove({ ...pendingItemMove(summary, emails, (await client.getVaultMetadata().catch(() => null))?.privateEmailDomains ?? []), target });
+  };
+
+  /**
    * Handle the folder picked in the move picker: confirm when the move changes who can see the items.
    */
   const pickMoveTarget = (target: FolderRef | null): void => {
@@ -90,42 +109,25 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
       return;
     }
     if (!summary.toShared && !summary.fromShared) {
-      void performMove(summary, target);
+      void performMove({ summary, target, aliases: [] });
       return;
     }
-    const moved = summary.toMove.length;
-    const message = [
-      summary.toShared ? t('items.selection.moveIntoShared') : null,
-      summary.fromShared ? t('items.selection.moveOutOfShared') : null,
-    ].filter(Boolean).join('\n\n');
-    /**
-     * Ask to confirm the move.
-     */
-    afterPickerCloseRef.current = (): void => showConfirm(t('items.selection.moveTitle', { count: moved }), message, t('items.selection.move'), () => performMove(summary, target));
-    if (Platform.OS !== 'ios') {
-      runAfterPickerClose();
-    }
-  };
-
-  /**
-   * Run what waits for the move picker to close, once.
-   */
-  const runAfterPickerClose = (): void => {
-    const action = afterPickerCloseRef.current;
-    afterPickerCloseRef.current = null;
-    action?.();
+    runAfterDismiss(() => void confirmMove(summary, target));
   };
 
   const movePickerElement = (
-    <FolderSelectorModal
-      folders={folders}
-      selectedFolder={request?.currentFolder ?? null}
-      personalManifestId={personalManifestId}
-      onFolderChange={pickMoveTarget}
-      isOpen={isPickerOpen}
-      onClose={() => setIsPickerOpen(false)}
-      onDismiss={runAfterPickerClose}
-    />
+    <>
+      <FolderSelectorModal
+        folders={folders}
+        selectedFolder={request?.currentFolder ?? null}
+        personalManifestId={personalManifestId}
+        onFolderChange={pickMoveTarget}
+        isOpen={isPickerOpen}
+        onClose={() => setIsPickerOpen(false)}
+        onDismiss={onDismiss}
+      />
+      <MoveItemsDialog move={pendingMove} folders={folders} onConfirm={() => pendingMove && void performMove(pendingMove)} onClose={() => setPendingMove(null)} />
+    </>
   );
 
   return { startMove, isMoving, movePickerElement };

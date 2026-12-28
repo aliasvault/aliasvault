@@ -67,14 +67,6 @@ TODO: migrate all styles to native Tailwind CSS and components where possible.
     align-items: center;
 }
 
-.aliasvault-spinner-inline {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    height: 32px;
-    width: auto;
-}
-
 .cloud-shape-inverted {
     border: 6px solid #eabf69;
     border-radius: 9999px;
@@ -86,29 +78,11 @@ TODO: migrate all styles to native Tailwind CSS and components where possible.
     box-shadow: 0 0 4px 2px rgba(0, 0, 0, 0.1);
 }
 
-.cloud-shape-inline-enhanced {
-    background-color: #eabf69;
-    border-radius: 9999px;
-    padding: 8px 20px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
 .dot-inverted {
     width: 10px;
     height: 10px;
     border-radius: 9999px;
     background-color: #eabf69;
-    animation: pulse-inverted 1.4s infinite ease-in-out;
-}
-
-.dot-inline {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background-color: #ffffff;
     animation: pulse-inverted 1.4s infinite ease-in-out;
 }
 

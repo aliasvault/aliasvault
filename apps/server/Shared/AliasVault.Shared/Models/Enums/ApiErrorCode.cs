@@ -208,12 +208,22 @@ public enum ApiErrorCode
     INVITATION_ALREADY_EXISTS,
 
     /// <summary>
+    /// The account owns as many shared manifests as it is allowed to.
+    /// </summary>
+    SHARED_FOLDER_LIMIT_REACHED,
+
+    /// <summary>
+    /// The account shares with as many people as it is allowed to, or the shared manifest has as many people as it can hold.
+    /// </summary>
+    SHARED_PERSON_LIMIT_REACHED,
+
+    /// <summary>
     /// The member already holds access to this shared manifest.
     /// </summary>
     ACCESS_ALREADY_GRANTED,
 
     /// <summary>
-    /// An admin of the group cannot take away their own access to a shared manifest.
+    /// The owner of the group cannot take away their own access to a shared manifest.
     /// </summary>
     CANNOT_REVOKE_OWN_ACCESS,
 
@@ -274,11 +284,6 @@ public enum ApiErrorCode
     /// The target manifest's group already holds as many aliases as it is allowed to.
     /// </summary>
     ALIAS_LIMIT_REACHED,
-
-    /// <summary>
-    /// The email alias is owned by a vault the caller cannot open, of someone the caller shares a group with.
-    /// </summary>
-    CLAIM_OWNED_BY_OTHER_VAULT,
 
     /// <summary>
     /// The email address is already in use by another account.
@@ -379,4 +384,9 @@ public enum ApiErrorCode
     /// Username does not start and end with a letter or digit.
     /// </summary>
     USERNAME_INVALID_START_OR_END,
+
+    /// <summary>
+    /// The account owns a shared manifest that others are in or invited to, so it cannot be deleted until they are removed or the manifest is deleted.
+    /// </summary>
+    ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE,
 }

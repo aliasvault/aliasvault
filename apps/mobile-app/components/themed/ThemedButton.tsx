@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, ActivityIndicator, ViewStyle, TextStyle } from 'react-native';
 
@@ -8,6 +9,8 @@ import { RobustPressable } from '@/components/ui/RobustPressable';
 
 type ThemedButtonProps = {
   title: string;
+  /** Icon shown before the title. */
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
   variant?: 'primary' | 'secondary';
   onPress: () => void;
   loading?: boolean;
@@ -22,6 +25,7 @@ type ThemedButtonProps = {
  */
 export const ThemedButton: React.FC<ThemedButtonProps> = ({
   title,
+  icon,
   variant = 'primary',
   onPress,
   loading = false,
@@ -56,8 +60,13 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
     },
     buttonText: {
       color: textColor,
+      flexShrink: 1,
       fontSize: 16,
       fontWeight: '600',
+    },
+    buttonWithIcon: {
+      flexDirection: 'row',
+      gap: 6,
     },
     loadingContainer: {
       position: 'absolute',
@@ -68,6 +77,7 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
     <RobustPressable
       style={[
         styles.button,
+        icon && styles.buttonWithIcon,
         isSecondary && styles.buttonSecondary,
         disabled && (isSecondary ? styles.buttonSecondaryDisabled : styles.buttonDisabled),
         style,
@@ -76,6 +86,7 @@ export const ThemedButton: React.FC<ThemedButtonProps> = ({
       disabled={disabled || loading}
       testID={testID}
     >
+      {icon && <Ionicons name={icon} size={20} color={textColor} />}
       <ThemedText style={[styles.buttonText, textStyle]}>
         {title}
       </ThemedText>

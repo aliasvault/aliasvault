@@ -1,4 +1,6 @@
 import { manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
+import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
+import { describeBulkMove } from '@aliasvault/client/items/BulkItemActions';
 import { insertIntoSection } from '@aliasvault/client/items/CustomFieldSections';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
@@ -27,6 +29,7 @@ import { logoToDataUri, type DisplayItem } from '@/utils/DisplayItem';
 import emitter, { type ItemChangedEvent } from '@/utils/EventEmitter';
 import { HapticsUtility } from '@/utils/HapticsUtility';
 import { itemRoute } from '@/utils/ItemRoute';
+import { EngineOperations } from '@/utils/EngineOperations';
 import { extractServiceNameFromUrl, sanitizeServiceUrl } from '@/utils/UrlUtility';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -55,6 +58,7 @@ import { TotpEditor } from '@/components/items/details/TotpEditor';
 import { AutofillHiddenLabel, ItemAdvancedOptions, hasAdvancedOptions } from '@/components/items/ItemAdvancedOptions';
 import { ItemLogoPicker } from '@/components/items/ItemLogoPicker';
 import { ItemTypeSelector } from '@/components/items/ItemTypeSelector';
+import { MoveItemsDialog } from '@/components/items/MoveItemsDialog';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedText } from '@/components/themed/ThemedText';
@@ -128,6 +132,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   const [pendingNavigationRepeat, setPendingNavigationRepeat] = useState<(() => void) | null>(null);
   const [item, setItem] = useState<DisplayItem | null>(null);
   const storedItemRef = useRef<Pick<Item, 'ItemType' | 'Fields' | 'HasTotp' | 'HasPasskey'> | null>(null);
+  const [pendingMove, setPendingMove] = useState<PendingItemMove | null>(null);
   const [personalManifestId, setPersonalManifestId] = useState<string | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
   const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>([]);
@@ -973,6 +978,35 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
   }, [isEditMode, editRef, itemUrl, router, executeVaultMutation, dbContext.sqliteClient, webApi, isSaveDisabled, item, fieldValues, applicableSystemFields, displayFormat, customFields, t, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource]);
 
   /**
+   * Save the item, asking first when its new folder changes who can see it.
+   */
+  const confirmMoveAndSave = useCallback(async (): Promise<void> => {
+    const client = dbContext.sqliteClient;
+    if (editRef && item && client) {
+      const move = describeBulkMove([editRef], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null, personalManifestId);
+      if (move.crossing.length > 0) {
+        const email = String(fieldValues[FieldKey.LoginEmail] ?? '').trim().toLowerCase();
+        const emails = (await client.items.getLoginEmails(move.crossing)).filter(leaving => leaving.address === email);
+        setPendingMove(pendingItemMove(move, emails, (await client.getVaultMetadata().catch(() => null))?.privateEmailDomains ?? []));
+        return;
+      }
+    }
+    await saveItem();
+  }, [dbContext.sqliteClient, editRef, fieldValues, item, personalManifestId, saveItem]);
+
+  /**
+   * Move the item's alias along, then save the item in its new folder.
+   */
+  const saveMovedItem = async (move: PendingItemMove): Promise<void> => {
+    const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move, t);
+    if (aliasError) {
+      toast.error(aliasError);
+      return;
+    }
+    await saveItem();
+  };
+
+  /**
    * Submit the form: asks first when the changed item type removes stored fields.
    */
   const onSubmit = useCallback((): void => {
@@ -981,8 +1015,8 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
       setRemovedOnSave(removed);
       return;
     }
-    void saveItem();
-  }, [item, saveItem]);
+    void confirmMoveAndSave();
+  }, [item, confirmMoveAndSave]);
 
   /**
    * Handle the delete button press.
@@ -1728,10 +1762,12 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         message={t('items.addEdit.typeChangeRemovesFields', { fields: removedOnSave.map(key => t(key)).join(', ') })}
         buttons={[
           { text: t('common.cancel'), style: 'cancel', onPress: () => setRemovedOnSave([]) },
-          { text: t('common.confirm'), style: 'destructive', onPress: () => { setRemovedOnSave([]); void saveItem(); } },
+          { text: t('common.confirm'), style: 'destructive', onPress: () => { setRemovedOnSave([]); void confirmMoveAndSave(); } },
         ]}
         onClose={() => setRemovedOnSave([])}
       />
+
+      <MoveItemsDialog move={pendingMove} folders={folders} onConfirm={() => pendingMove && void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
     </>
   );
 }

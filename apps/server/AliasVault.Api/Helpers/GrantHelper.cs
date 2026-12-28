@@ -103,8 +103,8 @@ public static class GrantHelper
     }
 
     /// <summary>
-    /// Take a transaction-scoped lock on the key certifications a user made, so a certification and a key rotation of that
-    /// user never interleave (a certification signed with the old key after the rotation re-signed the others).
+    /// Take a transaction-scoped lock on what a user signs for sharing, so storing a certification or invitation and a key
+    /// rotation of that user never interleave (one signed with the old key after the rotation handled the others).
     /// </summary>
     /// <param name="context">Database context, inside an open transaction.</param>
     /// <param name="userId">The certifying user.</param>

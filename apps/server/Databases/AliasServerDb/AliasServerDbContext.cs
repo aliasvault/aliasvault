@@ -449,10 +449,12 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
             builder.Property(e => e.Metadata).HasColumnType("jsonb");
             builder.Property(e => e.Type).HasConversion(v => ManifestKeyTypes.ToToken(v), v => ManifestKeyTypes.Parse(v));
             builder.Property(e => e.Algorithm).HasConversion(v => VaultKeyAlgorithms.ToToken(v), v => VaultKeyAlgorithms.Parse(v));
+
+            // A grant without its keypair can never be opened again, so deleting a keypair that is still in use fails.
             builder.HasOne(e => e.UserGrantKey)
                 .WithMany()
                 .HasForeignKey(e => e.UserGrantKeyId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         // Configure CapabilityRule.

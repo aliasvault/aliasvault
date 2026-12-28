@@ -21,7 +21,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
   disabled = false
 }, ref) => {
   const colorClasses = {
-    primary: 'bg-primary-500 hover:bg-primary-600',
+    primary: 'bg-primary-600 hover:bg-primary-700',
     secondary: 'bg-gray-500 hover:bg-gray-600',
     danger: 'bg-red-600 hover:bg-red-700'
   };

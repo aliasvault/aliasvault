@@ -139,9 +139,15 @@ export function usePaneRouter(): PaneRouter {
     router.replace(withoutAnimation(href));
   }, [paneStack, pane, router, navigation, primary]);
 
+  /*
+   * The params of the enclosing route. expo-router's own setParams changes the focused route, which is another one while a task
+   * sheet is open on top of the screen.
+   */
+  const setRouteParams = useCallback((params: ScreenParams): void => navigation.setParams(params as unknown as undefined), [navigation]);
+
   return useMemo<PaneRouter>(() => {
     if (!paneStack || !primary) {
-      return { push: router.push, replace: router.replace, back: router.back, dismissTo: router.dismissTo, setParams: router.setParams, openDetail };
+      return { push: router.push, replace: router.replace, back: router.back, dismissTo: router.dismissTo, setParams: setRouteParams, openDetail };
     }
     /**
      * The href against the tab's primary routes.
@@ -191,7 +197,7 @@ export function usePaneRouter(): PaneRouter {
         if (paneScreen) {
           paneStack.setParams(paneScreen.key, params);
         } else {
-          router.setParams(params);
+          setRouteParams(params);
         }
       },
       openDetail: (href, options): void => {
@@ -205,5 +211,5 @@ export function usePaneRouter(): PaneRouter {
         }
       },
     };
-  }, [paneStack, primary, paneScreen, router, openDetail]);
+  }, [paneStack, primary, paneScreen, router, openDetail, setRouteParams]);
 }

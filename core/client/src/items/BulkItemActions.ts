@@ -30,6 +30,10 @@ export function selectedItemKey(item: SelectedItem): string {
  */
 export type BulkMoveSummary = {
   toMove: ItemRef[];
+  /** The manifest the items move into. */
+  targetManifestId: string;
+  /** The items of `toMove` that change manifest. */
+  crossing: ItemRef[];
   /** Whether any item moves into a shared folder. */
   toShared: boolean;
   /** Whether any item moves out of a shared folder. */
@@ -60,6 +64,8 @@ export function describeBulkMove(items: SelectedItem[], target: FolderRef | null
 
   return {
     toMove,
+    targetManifestId,
+    crossing,
     toShared: crossing.length > 0 && isShared(targetManifestId, personalManifestId),
     fromShared: crossing.some(item => isShared(item.ManifestId, personalManifestId)),
   };

@@ -15,7 +15,7 @@ const sharedFolder = (role: string, memberUserIds: string[]): SharedFolder => ({
 /**
  * The sharing overview of the viewer `me`.
  */
-const sharing = (folders: SharedFolder[] = [], isEnabled = true): Parameters<typeof folderPermissions>[1] => ({ isEnabled, myUserId: 'me', folders });
+const sharing = (folders: SharedFolder[] = [], isEnabled = true): Parameters<typeof folderPermissions>[1] => ({ isEnabled, isUnreachable: false, myUserId: 'me', folders });
 
 const personalFolder = { Id: 'f1', ManifestId: PERSONAL, ParentFolderId: null };
 const virtualFolder = { Id: SHARED, ManifestId: SHARED, ParentFolderId: null };
@@ -30,12 +30,12 @@ describe('folderPermissions', () => {
     expect(folderPermissions({ ...personalFolder, ParentFolderId: 'f0' }, sharing())).toMatchObject({ canShare: false, canEdit: true, canDelete: true });
   });
 
-  it('lets an administrator who holds the key change a shared folder', () => {
+  it('lets an owner who holds the key change a shared folder', () => {
     expect(folderPermissions(virtualFolder, sharing([sharedFolder('owner', ['me'])]))).toMatchObject({ isVirtual: true, canShare: true, canEdit: true, canDelete: true });
   });
 
-  it('does not let an administrator without the key rename a shared folder', () => {
-    expect(folderPermissions(virtualFolder, sharing([sharedFolder('admin', ['other'])]))).toMatchObject({ canEdit: false, canDelete: true });
+  it('does not let an owner without the key rename a shared folder', () => {
+    expect(folderPermissions(virtualFolder, sharing([sharedFolder('owner', ['other'])]))).toMatchObject({ canEdit: false, canDelete: true });
   });
 
   it('only lets a member open the people of a shared folder', () => {
@@ -44,5 +44,11 @@ describe('folderPermissions', () => {
 
   it('allows no change to a shared folder before the overview has loaded', () => {
     expect(folderPermissions(virtualFolder, sharing())).toMatchObject({ shared: null, canEdit: false, canDelete: false });
+  });
+
+  it('keeps a shared folder from being changed while the server cannot be reached', () => {
+    const offline = { ...sharing([sharedFolder('owner', ['me'])]), isUnreachable: true };
+    expect(folderPermissions(virtualFolder, offline)).toMatchObject({ canShare: true, canEdit: false, canDelete: false });
+    expect(folderPermissions(personalFolder, offline)).toMatchObject({ canEdit: true, canDelete: true });
   });
 });

@@ -52,9 +52,9 @@ export const useVaultSync = (): { syncVault: (options?: VaultSyncOptions) => Pro
       onStatus?.(t('vault.checkingForVaultUpdates'));
 
       /*
-       * Delegate to the background script for the full sync orchestration.
+       * Delegate to the background script for the sync orchestration.
        */
-      const result = await sendMessage('VAULT_FULL_SYNC', {});
+      const result = await sendMessage('VAULT_SYNC', {});
 
       // Handle logout requirement
       if (result.requiresLogout) {

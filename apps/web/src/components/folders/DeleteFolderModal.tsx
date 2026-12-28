@@ -49,8 +49,8 @@ const DeleteFolderModal: React.FC<DeleteFolderModalProps> = ({ isOpen, folderNam
             type="button"
             onClick={() => run(onDeleteFolderOnly)}
             disabled={isDeleting}
-            className="w-full flex items-center gap-3 p-3 rounded-lg border border-primary-200 bg-primary-50 hover:bg-primary-100 dark:border-primary-800 dark:bg-primary-900/20 dark:hover:bg-primary-900/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-            <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900/40">
+            className="w-full flex items-center gap-3 p-3 rounded-lg border border-primary-500/60 bg-primary-500/15 hover:bg-primary-500/25 dark:border-primary-800 dark:bg-primary-900/20 dark:hover:bg-primary-900/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-primary-500/20 dark:bg-primary-900/40">
               <Icon name="folder-filled" className="w-5 h-5 text-primary-600 dark:text-primary-400" />
             </div>
             <div className="flex-1 text-left">

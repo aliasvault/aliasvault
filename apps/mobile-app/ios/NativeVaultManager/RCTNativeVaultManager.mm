@@ -122,10 +122,6 @@
     [vaultManager getPersonalManifestId:resolve rejecter:reject];
 }
 
-- (void)decryptManifestInvitationName:(NSString *)encryptedName manifestId:(NSString *)manifestId resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager decryptManifestInvitationName:encryptedName manifestId:manifestId resolver:resolve rejecter:reject];
-}
-
 - (void)getSigningKeyFingerprint:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
     [vaultManager getSigningKeyFingerprint:resolve rejecter:reject];
 }
@@ -297,6 +293,10 @@
     [vaultManager getCapabilities:resolve rejecter:reject];
 }
 
+- (void)getUnavailableManifests:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getUnavailableManifests:resolve rejecter:reject];
+}
+
 // MARK: - Offline Mode Management
 
 - (void)setOfflineMode:(BOOL)isOffline resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
@@ -313,24 +313,24 @@
 
 // MARK: - Vault Sync
 
-- (void)checkSyncStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager checkSyncStatus:resolve rejecter:reject];
+- (void)checkServerStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager checkServerStatus:resolve rejecter:reject];
 }
 
-- (void)syncVaultWithServer:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager syncVaultWithServer:resolve rejecter:reject];
+- (void)syncVault:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager syncVault:resolve rejecter:reject];
 }
 
-- (void)getVaultMigrationStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager getVaultMigrationStatus:resolve rejecter:reject];
+- (void)getMigrationStatus:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager getMigrationStatus:resolve rejecter:reject];
 }
 
-- (void)migrateVaultManifest:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager migrateVaultManifest:resolve rejecter:reject];
+- (void)migrateManifest:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager migrateManifest:resolve rejecter:reject];
 }
 
-- (void)runSharingOperation:(NSString *)operation paramsJson:(NSString *)paramsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-    [vaultManager runSharingOperation:operation paramsJson:paramsJson resolver:resolve rejecter:reject];
+- (void)runEngineOperation:(NSString *)operation paramsJson:(NSString *)paramsJson resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
+    [vaultManager runEngineOperation:operation paramsJson:paramsJson resolver:resolve rejecter:reject];
 }
 
 - (void)getVaultSyncLogs:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {

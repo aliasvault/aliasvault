@@ -11,11 +11,31 @@ use super::types::{Ack, Command, Db, DbRows, LogLevel};
 use crate::common::encoding::uuid_from_bytes;
 use crate::common::timestamp::{now_iso_utc, now_vault_datetime};
 use crate::sqlite_host::{MemoryDatabase, SqlStatement};
-use crate::vault_codec::row::{blob_ref_of, inline_bytes};
-use crate::vault_codec::{is_skip_table, manifest_scoped_tables, CodecRecord, CodecTableData, MaterializedTables};
+use crate::vault_codec::row::{blob_ref_of, inline_bytes, str_col};
+use crate::vault_codec::{blob_spec_for, is_skip_table, manifest_scoped_tables, CodecRecord, CodecTableData, MaterializedTables};
 use crate::vault_model::{id_key, ids_equal, MANIFEST_ID_COL, UNSTAMPED_MANIFEST_ID};
 
 pub(crate) type Row = Map<String, Value>;
+
+/// The blob bytes at hand, per manifest: a row only gets the bytes of a blob its own manifest holds, so a shared
+/// manifest that references a personal blob by its hash gets nothing.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct LoadedBlobs(HashMap<(String, String), Vec<u8>>);
+
+impl LoadedBlobs {
+    /// Add a manifest's blob, keeping the bytes already there.
+    pub fn add(&mut self, manifest_id: &str, hash: &str, bytes: Vec<u8>) {
+        self.0.entry((id_key(manifest_id), hash.to_string())).or_insert(bytes);
+    }
+
+    pub fn get(&self, manifest_id: &str, hash: &str) -> Option<&Vec<u8>> {
+        self.0.get(&(id_key(manifest_id), hash.to_string()))
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+}
 
 /// Rows per `dbExec` batch when bulk-loading a materialized vault.
 const INSERT_BATCH_ROWS: usize = 400;
@@ -171,7 +191,7 @@ pub(crate) async fn manifest_ids_in_vault(host: &Host, db: Db) -> SyncResult<Vec
 }
 
 /// Load materialized tables into the fresh staging database, re-embedding blob bytes, and check its foreign keys.
-pub(crate) async fn insert_materialized(host: &Host, materialized: &MaterializedTables, schema_columns: &HashMap<String, Vec<String>>, blobs: &HashMap<String, Vec<u8>>) -> SyncResult<()> {
+pub(crate) async fn insert_materialized(host: &Host, materialized: &MaterializedTables, schema_columns: &HashMap<String, Vec<String>>, blobs: &LoadedBlobs) -> SyncResult<()> {
     for table in &materialized.tables {
         if table.records.is_empty() {
             continue;
@@ -181,11 +201,13 @@ pub(crate) async fn insert_materialized(host: &Host, materialized: &Materialized
             continue;
         }
 
+        let blob_column = blob_spec_for(&table.name).map(|spec| spec.column);
         let mut batch = Vec::with_capacity(INSERT_BATCH_ROWS);
         for row in &table.records {
             let mut columns: Vec<&String> = row.keys().collect();
             columns.sort();
-            let params: Vec<Value> = columns.iter().map(|column| bind_value(&row[*column], blobs)).collect();
+            let blob_bytes = |column: &str, hash: &str| blobs.get(str_col(row, MANIFEST_ID_COL)?, hash).filter(|_| blob_column == Some(column));
+            let params: Vec<Value> = columns.iter().map(|column| bind_value(&row[*column], |hash| blob_bytes(column, hash))).collect();
             let quoted: Vec<String> = columns.iter().map(|column| format!("\"{}\"", column)).collect();
             let placeholders = vec!["?"; columns.len()].join(", ");
             batch.push(SqlStatement { sql: format!("INSERT INTO \"{}\" ({}) VALUES ({})", table.name, quoted.join(", "), placeholders), params });
@@ -212,12 +234,12 @@ fn rows_rejected(table: &str, error: SyncError) -> SyncError {
     }
 }
 
-/// A materialized cell as a bind parameter: blob markers bind as their bytes (NULL when not loaded), anything else as-is.
-fn bind_value(value: &Value, blobs: &HashMap<String, Vec<u8>>) -> Value {
-    if let Some((reference, _)) = blob_ref_of(value) {
-        return blobs.get(reference).map(|bytes| inline_bytes(bytes)).unwrap_or(Value::Null);
+/// A materialized cell as a bind parameter: blob markers bind as their bytes (NULL when there are none), anything else as-is.
+fn bind_value<'a>(value: &Value, blob_bytes: impl Fn(&str) -> Option<&'a Vec<u8>>) -> Value {
+    match blob_ref_of(value) {
+        Some((hash, _)) => blob_bytes(hash).map(|bytes| inline_bytes(bytes)).unwrap_or(Value::Null),
+        None => value.clone(),
     }
-    value.clone()
 }
 
 /// A random lowercase UUID v4.
@@ -268,12 +290,40 @@ pub(crate) async fn undo_active_key_change(host: &Host, change: &DeliveryKeyChan
     exec(host, Db::Local, statements).await
 }
 
+/// A new mail delivery keypair of a manifest, as its `EncryptionKeys` row.
+pub(crate) struct DeliveryKeyRow {
+    id: String,
+    manifest_id: String,
+    pub public_key: String,
+    private_key: String,
+    created_at: String,
+}
+
+impl DeliveryKeyRow {
+    pub fn new(manifest_id: &str, public_key: &str, private_key: &str) -> Self {
+        Self { id: new_id(), manifest_id: manifest_id.to_string(), public_key: public_key.to_string(), private_key: private_key.to_string(), created_at: now_vault_datetime() }
+    }
+
+    /// The row as canonicalize reads it from a vault.
+    pub fn record(&self) -> CodecRecord {
+        CodecRecord::from_iter([
+            ("Id".to_string(), json!(self.id)),
+            ("ManifestId".to_string(), json!(self.manifest_id)),
+            ("PublicKey".to_string(), json!(self.public_key)),
+            ("PrivateKey".to_string(), json!(self.private_key)),
+            ("IsPrimary".to_string(), json!(1)),
+            ("CreatedAt".to_string(), json!(self.created_at)),
+            ("UpdatedAt".to_string(), json!(self.created_at)),
+            ("IsDeleted".to_string(), json!(0)),
+        ])
+    }
+}
+
 /// Make a keypair the manifest's active one, demoting (never deleting) whatever it supersedes.
-pub(crate) async fn set_active_key_for_manifest(host: &Host, manifest_id: &str, public_key: &str, private_key: &str) -> SyncResult<()> {
-    let now = now_vault_datetime();
+pub(crate) async fn set_active_key_for_manifest(host: &Host, key: &DeliveryKeyRow) -> SyncResult<()> {
     let statements = vec![
-        SqlStatement { sql: DEMOTE_KEYS_FOR_MANIFEST.to_string(), params: vec![json!(now), json!(manifest_id)] },
-        SqlStatement { sql: INSERT_KEY_FOR_MANIFEST.to_string(), params: vec![json!(new_id()), json!(manifest_id), json!(public_key), json!(private_key), json!(now), json!(now)] },
+        SqlStatement { sql: DEMOTE_KEYS_FOR_MANIFEST.to_string(), params: vec![json!(key.created_at), json!(key.manifest_id)] },
+        SqlStatement { sql: INSERT_KEY_FOR_MANIFEST.to_string(), params: vec![json!(key.id), json!(key.manifest_id), json!(key.public_key), json!(key.private_key), json!(key.created_at), json!(key.created_at)] },
     ];
     exec(host, Db::Local, statements).await
 }

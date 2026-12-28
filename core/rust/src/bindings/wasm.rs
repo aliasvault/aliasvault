@@ -219,12 +219,6 @@ pub fn rsa_decrypt_js(base64_ciphertext: &str, private_key_jwk: &str) -> Result<
     crate::crypto::rsa_oaep::decrypt(base64_ciphertext, private_key_jwk, &[]).map_err(js_err)
 }
 
-/// Decrypt the shared manifest name encrypted into an invitation for this JWK private key.
-#[wasm_bindgen(js_name = decryptManifestInvitationName)]
-pub fn decrypt_manifest_invitation_name_js(encrypted_name: &str, manifest_id: &str, private_key_jwk: &str) -> Result<String, JsValue> {
-    crate::vault_sync::keys::decrypt_manifest_invitation_name(encrypted_name, manifest_id, private_key_jwk).map_err(js_err)
-}
-
 /// Encrypt .avux bytes into an .avex file under the export password.
 #[wasm_bindgen(js_name = avexEncrypt)]
 pub fn avex_encrypt_js(avux: Vec<u8>, password: String, exported_at: &str, app_version: &str) -> Result<Vec<u8>, JsValue> {

@@ -15,7 +15,7 @@ using System.Text.Json.Serialization;
 /// Which is which follows from <see cref="GetResponse.PersonalManifestId"/>, not from a flag on each entry. Each
 /// manifest is independently encrypted and revisioned, and carries its own blob references.
 /// </summary>
-public class Manifest : IFramePart, IFrameBody
+public class Manifest : IFramePart
 {
     /// <summary>Gets or sets the stable identifier of the logical manifest (constant across its revisions).</summary>
     public required Guid ManifestId { get; set; }
@@ -39,12 +39,8 @@ public class Manifest : IFramePart, IFrameBody
     /// <summary>Gets or sets the blob references this manifest revision needs (so the client can detect cache misses).</summary>
     public List<BlobReference> BlobReferences { get; set; } = [];
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the caller may administer this manifest's sharing: grant and revoke
-    /// access and publish its email delivery key. True when the caller is an owner or admin of the group that owns
-    /// the manifest.
-    /// </summary>
-    public bool CanAdminister { get; set; }
+    /// <summary>Gets or sets what the caller's role in the owning group allows on this shared manifest. Empty for a personal manifest.</summary>
+    public IReadOnlyList<ManifestPermission> Permissions { get; set; } = [];
 
     /// <summary>
     /// Gets or sets how the caller's access to this manifest's VEK is encrypted, as a ManifestKeyType token.
@@ -75,8 +71,4 @@ public class Manifest : IFramePart, IFrameBody
 
     /// <summary>Gets or sets the version of the VEK in <see cref="EncryptedVek"/>, which the grant is signed for.</summary>
     public int KeyVersion { get; set; }
-
-    /// <summary>Gets this manifest as its own frame part, for GET /v2/Vault/manifest/{id}.</summary>
-    [JsonIgnore]
-    public IEnumerable<IFramePart> FrameParts => [this];
 }

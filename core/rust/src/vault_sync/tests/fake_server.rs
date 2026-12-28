@@ -53,21 +53,20 @@ pub struct LegacyVault {
 /// Ways the server misbehaves on purpose.
 #[derive(Debug, Default)]
 pub struct Faults {
-    /// Every request fails at the transport level.
-    pub unreachable: bool,
     /// `GET Status` answers with this HTTP status and an empty body.
     pub status_http: Option<u16>,
     /// Blob downloads return nothing, as if the blobs were never stored.
     pub withhold_blobs: bool,
     /// The next `n` vault writes are refused as outdated without being applied.
     pub refuse_writes: u32,
+    /// Vault writes that move email aliases are refused with this API error code.
+    pub refuse_alias_moves: Option<&'static str>,
     /// Vault writes are not answered at all (the host sees a transport failure).
     pub drop_writes: bool,
 }
 
 pub struct FakeServer {
     pub version: String,
-    pub srp_salt: String,
     pub personal_manifest_id: String,
     pub manifests: BTreeMap<String, ServerManifest>,
     pub buckets: BTreeMap<(String, String), ServerBucket>,
@@ -79,13 +78,14 @@ pub struct FakeServer {
     pub capabilities: Value,
     pub email_domains: Value,
     pub faults: Faults,
+    /// Email claims: address -> owning manifest id.
+    pub email_claims: BTreeMap<String, String>,
 }
 
 impl FakeServer {
     pub fn new() -> Server {
         Rc::new(RefCell::new(Self {
             version: "0.31.0".to_string(),
-            srp_salt: "salt".to_string(),
             personal_manifest_id: PERSONAL_MANIFEST_ID.to_string(),
             manifests: BTreeMap::new(),
             buckets: BTreeMap::new(),
@@ -95,6 +95,7 @@ impl FakeServer {
             capabilities: json!({ "sharing": "on" }),
             email_domains: json!({ "privateEmailDomainList": ["private.io"], "hiddenPrivateEmailDomainList": [], "publicEmailDomainList": [] }),
             faults: Faults::default(),
+            email_claims: BTreeMap::new(),
         }))
     }
 
@@ -127,7 +128,7 @@ impl FakeServer {
             store.insert(blob_hash.clone(), json!({ "hash": blob_hash, "category": blob_entry.kind, "encryptedDataBase64": crate::common::encoding::base64_encode(&encrypted.encrypted_data), "encryptedBlobKey": encrypted.encrypted_blob_key }));
             references.push(json!({ "hash": blob_hash, "category": blob_entry.kind, "sizeBytes": bytes.len() }));
         }
-        let access = self.manifests.get(&personal).map(|m| m.access.clone()).unwrap_or_else(|| json!({ "canAdminister": true, "keyType": "account-key" }));
+        let access = self.manifests.get(&personal).map(|m| m.access.clone()).unwrap_or_else(|| json!({ "keyType": "account-key" }));
         self.manifests.insert(personal.clone(), ServerManifest { blob: Some(blob), ciphertext_hash: Some(hash), revision, blob_references: references, access });
         for bucket in &canonicalized.data_buckets {
             let (blob, hash) = encrypt_payload(&serde_json::to_string(bucket).unwrap(), vek, &crypto::aad::bucket(&bucket.manifest_id, &bucket.category));
@@ -138,7 +139,7 @@ impl FakeServer {
     /// A personal manifest the server created without content (registration), at `revision`.
     pub fn publish_contentless_personal(&mut self, revision: i64) {
         let personal = self.personal_manifest_id.clone();
-        self.manifests.insert(personal, ServerManifest { revision, access: json!({ "canAdminister": false, "keyType": "account-key" }), ..Default::default() });
+        self.manifests.insert(personal, ServerManifest { revision, access: json!({ "keyType": "account-key" }), ..Default::default() });
     }
 
     /// LEGACY: hold the account as a sqlite blob under `unlock_key`.
@@ -216,9 +217,6 @@ impl FakeServer {
 
     /// Answer one request, `None` for a transport failure.
     pub fn respond(&mut self, method: &str, path: &str, body: Option<&Value>) -> Option<(u16, Value)> {
-        if self.faults.unreachable {
-            return None;
-        }
         match (method, path) {
             ("GET", "status") => Some(match self.faults.status_http {
                 Some(status) => (status, json!({})),
@@ -226,6 +224,19 @@ impl FakeServer {
             }),
             ("GET", "vault") => Some((200, self.vault())),
             ("POST", "vault") => self.write_vault(body?),
+            ("POST", "vault/email-claims/lookup") => {
+                let asked = body?["addresses"].as_array()?;
+                let owned = self.email_claims.iter().filter(|(address, _)| asked.contains(&json!(address)));
+                Some((200, owned.map(|(address, owner)| json!({ "address": address, "ownerManifestId": owner, "claimVersion": 1 })).collect()))
+            }
+            ("POST", "vault/email-claims/transfer") => {
+                if body?["checkOnly"] != true {
+                    self.apply_alias_move(body?);
+                }
+                Some((200, json!({})))
+            }
+            ("GET", "groups") => Some((200, json!({ "userId": "me", "groups": [] }))),
+            ("POST", "groups/manifests") => Some((200, self.create_shared_manifest(body?))),
             ("POST", "vault/blobs") => Some((200, self.upload_blobs(body?))),
             ("POST", "vault/blobs/missing" | "vault/blobs/download") if body?["hashes"].as_array().is_some_and(|h| h.len() > MAX_HASHES_PER_REQUEST) => Some((400, json!({ "code": "INVALID_REQUEST", "statusCode": 400 }))),
             ("POST", "vault/blobs/missing") => Some((200, self.missing_blobs(body?))),
@@ -250,7 +261,7 @@ impl FakeServer {
             "manifestRevisions": legacy_revisions.unwrap_or(manifest_revisions),
             "bucketRevisions": bucket_revisions,
             "personalManifestId": self.personal_manifest_id,
-            "srpSalt": self.srp_salt,
+            "srpSalt": "salt",
             "capabilities": self.capabilities,
             "emailDomains": self.email_domains,
         })
@@ -277,6 +288,23 @@ impl FakeServer {
         let manifests = self.manifests.iter().map(|(id, m)| json!({ "manifestId": id, "revision": m.revision })).collect();
         let buckets = self.buckets.iter().map(|((manifest_id, category), b)| json!({ "manifestId": manifest_id, "category": category, "revision": b.revision })).collect();
         (manifests, buckets)
+    }
+
+    /// Create a shared manifest with its first content, granted to the caller.
+    fn create_shared_manifest(&mut self, body: &Value) -> Value {
+        let write = &body["manifest"];
+        assert_eq!(write["currentRevision"], 0);
+        let id = write["manifestId"].as_str().unwrap().to_string();
+        let access = json!({ "permissions": ["administer", "export"], "keyType": "grant-key", "algorithm": body["algorithm"], "encryptedVek": body["selfEncryptedVek"], "accountPublicKey": body["selfAccountPublicKey"], "grantSignerUserId": "me", "grantSignature": body["selfGrantSignature"], "keyVersion": 0, "encryptedName": body["encryptedName"] });
+        self.manifests.insert(id.clone(), ServerManifest { blob: Some(write["manifestBlob"].as_str().unwrap().to_string()), ciphertext_hash: Some(write["manifestCiphertextHash"].as_str().unwrap().to_string()), revision: 1, blob_references: Vec::new(), access });
+        json!({ "groupId": "group-1", "manifestId": id, "revisionNumber": 1 })
+    }
+
+    /// Hand the claims of a transfer to its target manifest.
+    fn apply_alias_move(&mut self, transfer: &Value) {
+        for claim in transfer["claims"].as_array().unwrap() {
+            self.email_claims.insert(claim["address"].as_str().unwrap().to_string(), transfer["targetManifestId"].as_str().unwrap().to_string());
+        }
     }
 
     fn write_vault(&mut self, body: &Value) -> Option<(u16, Value)> {
@@ -317,6 +345,14 @@ impl FakeServer {
             self.vault_key = vault_key_dto(account_keys);
             // The upgrade write moves the account onto the manifest format.
             self.legacy = None;
+        }
+
+        let alias_moves = body["emailRouting"]["transfers"].as_array().cloned().unwrap_or_default();
+        if let (Some(code), false) = (self.faults.refuse_alias_moves, alias_moves.is_empty()) {
+            return Some((400, json!({ "code": code, "statusCode": 400 })));
+        }
+        for alias_move in &alias_moves {
+            self.apply_alias_move(alias_move);
         }
 
         let mut manifest_revisions = Vec::new();

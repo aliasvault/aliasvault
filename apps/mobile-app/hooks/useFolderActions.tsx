@@ -1,17 +1,14 @@
 import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { MAX_SHARED_VAULT_NAME_LENGTH, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
-import { runSharingOperation, sharingFailureMessage } from '@/utils/SharingErrors';
+import { EngineOperations } from '@/utils/EngineOperations';
 
-import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import type { SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -21,7 +18,6 @@ import type { FolderMenuAction } from '@/components/folders/FolderPill';
 import { SharedFolderAccessModal } from '@/components/sharing/SharedFolderAccessModal';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
-import { useWebApi } from '@/context/WebApiContext';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 
@@ -37,25 +33,18 @@ type UseFolderActionsOptions = {
  */
 export function useFolderActions({ folders, items, shared, onMoved }: UseFolderActionsOptions): {
   openPeople: (folder: Folder) => void;
-  edit: (folder: Folder) => void;
-  remove: (folder: Folder) => void;
-  menuActions: (ref: FolderRef) => FolderMenuAction[];
+  menuActions: (ref: FolderRef, withShare?: boolean) => FolderMenuAction[];
   folderDialogs: React.ReactNode;
 } {
   const { t } = useTranslation();
   const dbContext = useDb();
-  const webApi = useWebApi();
   const { syncVault } = useVaultSync();
   const { executeVaultMutation } = useVaultMutate();
   const { showConfirm, showDialog } = useDialog();
-  const runWithPassword = usePasswordConfirmedAction();
   const [editing, setEditing] = useState<Folder | null>(null);
   /** The folder whose people sheet is open; kept while the folder turns into a shared one or a personal one. */
-  const [people, setPeople] = useState<{ folder: Folder; isVirtual: boolean } | null>(null);
+  const [people, setPeople] = useState<Folder | null>(null);
   const editingIsVirtual = editing !== null && folderPermissions(editing, shared).isVirtual;
-
-  // Stable, so screens can use it in their header options.
-  const openPeople = useCallback((folder: Folder): void => setPeople({ folder, isVirtual: multiManifestRendering.isVirtualFolder(folder) }), []);
 
   /**
    * Rename a folder; throws so the sheet shows the error.
@@ -68,7 +57,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       });
     } else if (sharedFolder) {
       // A shared folder's name is encrypted with its key and kept on the server for every member.
-      await runSharingOperation('updateSharedManifest', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }, t('common.errors.unknownErrorTryAgain'));
+      unwrapSharingResult(await EngineOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t);
       await syncVault();
     }
     emitter.emit('itemChanged');
@@ -104,43 +93,26 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       ]);
       return;
     }
-    if (!sharedFolder) {
-      return;
+    if (sharedFolder) {
+      void shared.deleteFolder(sharedFolder, folder.Name, () => onMoved?.(folder, null));
     }
-    showConfirm(sharingText.deleteVault, sharingText.deleteVaultConfirm(folder.Name), t('common.delete'), async () => {
-      try {
-        const done = await runWithPassword(sharingText.deleteVault, sharingText.deleteVaultPasswordPrompt(folder.Name), t('common.delete'), answerChallenge => (
-          SharingService.deleteSharedManifest(webApi, sharedFolder.group.groupId, sharedFolder.manifest.manifestId, answerChallenge)
-        ));
-        if (!done) {
-          return;
-        }
-        await syncVault();
-        emitter.emit('itemChanged');
-        await shared.reload();
-        toast.success(sharingText.vaultDeleted);
-        onMoved?.(folder, null);
-      } catch (deleteError) {
-        toast.error(sharingFailureMessage(deleteError, sharingText.errors.deleteVaultFailed));
-      }
-    }, { confirmStyle: 'destructive' });
-  }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, runWithPassword, webApi, syncVault, t]);
+  }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, t]);
 
   /**
-   * The menu entries of a folder.
+   * The menu entries of a folder; `withShare` is off where the header has the people button.
    */
-  const menuActions = useCallback((ref: FolderRef): FolderMenuAction[] => {
+  const menuActions = useCallback((ref: FolderRef, withShare = true): FolderMenuAction[] => {
     const folder = folders.find(candidate => isSameItem(candidate, ref));
     if (!folder) {
       return [];
     }
-    const { canShare, canEdit, canDelete } = folderPermissions(folder, shared);
+    const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return [
-      ...(canShare ? [{ title: t('common.share'), ios: 'person.2', android: 'ic_ui_users', onPress: (): void => openPeople(folder) }] : []),
-      ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil', android: 'ic_ui_pencil_alt', onPress: (): void => setEditing(folder) }] : []),
-      ...(canDelete ? [{ title: t('common.delete'), ios: 'trash', android: 'ic_ui_trash', destructive: true, onPress: (): void => remove(folder) }] : []),
+      ...(canShare && withShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2' as const, android: 'ic_ui_users', material: 'people' as const, onPress: (): void => setPeople(folder) }] : []),
+      ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil' as const, android: 'ic_ui_pencil_alt', material: 'edit' as const, onPress: (): void => setEditing(folder) }] : []),
+      ...(canDelete ? [{ title: t('common.delete'), ios: 'trash' as const, android: 'ic_ui_trash', material: 'delete' as const, destructive: true, onPress: (): void => remove(folder) }] : []),
     ];
-  }, [folders, shared, openPeople, remove, t]);
+  }, [folders, shared, remove, t]);
 
   const folderDialogs = (
     <>
@@ -155,21 +127,20 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
         }}
         initialName={editing?.Name}
         mode="edit"
-        maxLength={editingIsVirtual ? MAX_SHARED_VAULT_NAME_LENGTH : undefined}
+        maxLength={editingIsVirtual ? MAX_SHARED_FOLDER_NAME_LENGTH : undefined}
         isShared={editingIsVirtual}
       />
       {people && (
         <SharedFolderAccessModal
-          folder={people.folder}
-          isShared={people.isVirtual}
+          folder={people}
           shared={shared}
-          onMoved={(ref, isShared) => {
-            setPeople(open => (open ? { folder: { ...open.folder, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null }, isVirtual: isShared } : null));
-            onMoved?.(people.folder, ref);
+          onMoved={ref => {
+            setPeople(open => (open ? { ...open, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null } : null));
+            onMoved?.(people, ref);
           }}
           onLeft={() => {
             setPeople(null);
-            onMoved?.(people.folder, null);
+            onMoved?.(people, null);
           }}
           onClose={() => setPeople(null)}
         />
@@ -177,5 +148,5 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
     </>
   );
 
-  return { openPeople, edit: setEditing, remove, menuActions, folderDialogs };
+  return { openPeople: setPeople, menuActions, folderDialogs };
 }

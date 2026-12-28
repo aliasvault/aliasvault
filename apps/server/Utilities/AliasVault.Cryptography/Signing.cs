@@ -149,15 +149,16 @@ public static class Signing
     }
 
     /// <summary>
-    /// Builds the signed message of a key certification: the certifier vouches that a signing public key belongs to the subject.
+    /// Builds the signed message of a key certification: the certifier vouches that a signing public key belongs to the subject, known to them by its username.
     /// </summary>
     /// <param name="certifierUserId">The user vouching for the key.</param>
     /// <param name="subjectUserId">The user the key belongs to.</param>
+    /// <param name="subjectUsername">The subject's username when the key was certified.</param>
     /// <param name="subjectSigningPublicKey">The certified signing public key (base64).</param>
     /// <returns>The message bytes.</returns>
-    public static byte[] KeyCertificationMessage(string certifierUserId, string subjectUserId, string subjectSigningPublicKey)
+    public static byte[] KeyCertificationMessage(string certifierUserId, string subjectUserId, string subjectUsername, string subjectSigningPublicKey)
     {
-        return SignedMessage(KeyCertificationLabel, Utf8(certifierUserId), Utf8(subjectUserId), Utf8(subjectSigningPublicKey));
+        return SignedMessage(KeyCertificationLabel, Utf8(certifierUserId), Utf8(subjectUserId), Utf8(subjectUsername), Utf8(subjectSigningPublicKey));
     }
 
     /// <summary>

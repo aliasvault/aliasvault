@@ -10,12 +10,11 @@ import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/client/rust/RustCore';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type FullVaultSyncResult, type SharedManifestDetails, type SharingOperationResult, type VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import { type EmailClaimTransfer, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { hasSyncError, pushFailed, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult, type SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
+import { type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
 import { getBuiltinLogoSvg } from '@aliasvault/models/icons';
@@ -31,9 +30,9 @@ import { LocalPreferencesService } from '@/utils/LocalPreferencesService';
 import { sendMessage, type VaultBlobStoreOptions } from '@/utils/messaging/ExtensionMessaging';
 import { ServiceDetectionUtility } from '@/utils/serviceDetection/ServiceDetectionUtility';
 import type { BoolResponse as messageBoolResponse } from '@/utils/types/messaging/BoolResponse';
-import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { PasswordSettingsResponse as messagePasswordSettingsResponse } from '@/utils/types/messaging/PasswordSettingsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
+import type { SyncVaultRequest } from '@/utils/types/messaging/SyncVaultRequest';
 import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
 import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 import { decryptVaultBlobBase64, encryptVaultBlobBase64, vaultBlobFromBase64, vaultBlobToBase64 } from '@/utils/VaultBlobBase64Wrapper';
@@ -65,6 +64,7 @@ let cachedVaultBlob: string | null = null;
  * Prevents multiple simultaneous sync operations and ensures pending changes are synced.
  */
 let isSyncInProgress = false;
+let runningSync: Promise<SyncVaultResult> | null = null;
 let hasPendingSync = false;
 
 /**
@@ -135,7 +135,7 @@ const syncEngineHost: IVaultSyncEngineHost = {
 /**
  * The sync operations on the background's vault.
  */
-const vaultSync = new VaultSync(syncEngineHost, createVaultSqliteClient);
+export const vaultSync = new VaultSync(syncEngineHost, createVaultSqliteClient);
 
 /**
  * Cleanup the cached decrypted vault database and drop the cache.
@@ -367,6 +367,19 @@ export async function handleClearPersistedFormValues(): Promise<void> {
  * @param encryptionKey - the key the local blob is stored under
  */
 async function persistLocalVaultMutation(sqliteClient: SqliteClient, encryptionKey: string) : Promise<void> {
+  await storeLocalVaultMutation(sqliteClient, encryptionKey);
+
+  void handleSyncVault().catch(error => {
+    logFailure('Background sync after local vault mutation failed', error);
+  });
+}
+
+/**
+ * Store a mutated vault locally and mark it dirty with the scopes the mutation wrote into.
+ * @param sqliteClient - the mutated vault
+ * @param encryptionKey - the key the local blob is stored under
+ */
+async function storeLocalVaultMutation(sqliteClient: SqliteClient, encryptionKey: string) : Promise<void> {
   const encryptedVault = await encryptVaultBlobBase64(sqliteClient.exportToBytes(), encryptionKey);
   const scopes = sqliteClient.takeMutationScopes();
   try {
@@ -378,10 +391,25 @@ async function persistLocalVaultMutation(sqliteClient: SqliteClient, encryptionK
   }
   cachedSqliteClient = sqliteClient;
   cachedVaultBlob = encryptedVault;
+}
 
-  void handleFullVaultSync().catch(error => {
-    logFailure('Background sync after local vault mutation failed', error);
-  });
+/**
+ * Run one change on the stored vault, store it and wait for its push. Throws when the vault is locked or the push failed.
+ * @param change - the change
+ */
+export async function writeVaultAndPush<T>(change: (sqliteClient: SqliteClient) => Promise<T>): Promise<T> {
+  const encryptionKey = await handleGetEncryptionKey();
+  if (!encryptionKey) {
+    throw new Error(formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
+  }
+
+  const sqliteClient = await createVaultSqliteClient();
+  const result = await change(sqliteClient);
+  await storeLocalVaultMutation(sqliteClient, encryptionKey);
+  if (pushFailed(await handleSyncVault({ waitForRunningSync: true }))) {
+    throw new Error('The vault change could not be pushed');
+  }
+  return result;
 }
 
 /**
@@ -541,22 +569,37 @@ export async function handleStoreEncryptedVault(request: {
 }
 
 /**
+ * What this device knows about each manifest of the account, from the sync engine; works offline.
+ */
+export function handleGetLocalManifestMetadata(): Promise<GetLocalManifestMetadataOutput> {
+  return vaultSync.getLocalManifestMetadata();
+}
+
+/**
  * Classify the pending migration status.
  */
-export function handleGetVaultMigrationStatus(): Promise<VaultMigrationKind> {
-  return vaultSync.getVaultMigrationStatus();
+export function handleGetMigrationStatus(): Promise<VaultMigrationKind> {
+  return vaultSync.getMigrationStatus();
 }
 
 /**
  * Upgrade local manifest-v1 storage model to the current schema (if needed) and push it.
  */
-export async function handleMigrateVaultManifest(): Promise<VaultManifestMigrationResult> {
-  const result = await vaultSync.migrateVaultManifest();
+export async function handleMigrateManifest(): Promise<MigrateManifestResult> {
+  const result = await vaultSync.migrateManifest();
   if (result.success && !result.pushed) {
     // The migrated vault stays dirty; sync it now instead of at the next unrelated trigger.
-    void handleFullVaultSync().catch(error => logFailure('Background sync after the vault migration failed', error));
+    void handleSyncVault().catch(error => logFailure('Background sync after the vault migration failed', error));
   }
   return result;
+}
+
+/**
+ * Move email aliases to another manifest.
+ * @param data - the email addresses with the manifest their item leaves, and the manifest they move to.
+ */
+export function handleTransferEmailClaim(data: EmailClaimTransfer): Promise<SharedManifestResult> {
+  return vaultSync.transferEmailClaim(data);
 }
 
 /**
@@ -612,7 +655,7 @@ function broadcastSyncPhase(phase: VaultSyncPhase): void {
  * syncs after pending mutations). Any other result clears the stored message, so a stale
  * error cannot keep re-opening the dialog after it stopped applying.
  */
-async function persistSyncErrorState(result: FullVaultSyncResult): Promise<void> {
+async function persistSyncErrorState(result: SyncVaultResult): Promise<void> {
   // requiresLogout and wasOffline have dedicated UX: the forced re-login flow and the offline indicator.
   const dedicatedError = result.requiresLogout || result.wasOffline;
 
@@ -624,34 +667,40 @@ async function persistSyncErrorState(result: FullVaultSyncResult): Promise<void>
 }
 
 /**
- * Full vault sync orchestration that runs entirely in background context.
+ * Vault sync orchestration that runs entirely in background context.
  * Wraps the internal implementation with sync-error persistence so the popup
  * can show a targeted alert for failures even if it wasn't open at the time.
  * @param options - what the caller asks of the sync beyond what the revisions decide
  */
-export async function handleFullVaultSync(options?: FullVaultSyncRequest): Promise<FullVaultSyncResult> {
-  const result = await handleFullVaultSyncInternal(options);
-  if (options?.reportErrorToPopup !== false) {
+export async function handleSyncVault(options?: SyncVaultRequest): Promise<SyncVaultResult> {
+  const { reportErrorToPopup, waitForRunningSync, ...syncOptions } = options ?? {};
+  const result = await handleSyncVaultInternal(syncOptions, waitForRunningSync);
+  if (reportErrorToPopup !== false) {
     await persistSyncErrorState(result);
   }
   return result;
 }
 
 /**
- * Full vault sync which does both push and pull based on revision counters.
+ * Vault sync which does both push and pull based on revision counters.
  * @param options - what the caller asks of the sync beyond what the revisions decide
+ * @param waitForRunningSync - wait for a running sync and then run, so the result covers every mutation stored before the call
  */
-async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<FullVaultSyncResult> {
+async function handleSyncVaultInternal(options?: VaultSyncOptions, waitForRunningSync = false): Promise<SyncVaultResult> {
   if (await syncIsOnHold()) {
     return syncResult({ success: false });
   }
 
   // Check if sync is already in progress
-  if (isSyncInProgress) {
+  if (isSyncInProgress && !waitForRunningSync) {
     // Mark that we need to sync again after current sync completes
     hasPendingSync = true;
     devLog('[VaultSync] Sync already in progress, queued for retry after completion');
     return syncResult();
+  }
+
+  while (isSyncInProgress && runningSync) {
+    await runningSync.catch(() => undefined);
   }
 
   // Mark sync as in progress
@@ -659,9 +708,11 @@ async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<
   hasPendingSync = false;
 
   try {
-    return await vaultSync.syncVaultWithServer(options);
+    runningSync = vaultSync.syncVault(options);
+    return await runningSync;
   } finally {
     // Reset sync in progress flag
+    runningSync = null;
     isSyncInProgress = false;
 
     // Clear the popup's sync indicator; a follow-up sync below re-announces its own phase.
@@ -672,7 +723,7 @@ async function handleFullVaultSyncInternal(options?: VaultSyncOptions): Promise<
       devLog('[VaultSync] Pending mutations detected, triggering follow-up sync');
       hasPendingSync = false;
 
-      handleFullVaultSync().catch(err => {
+      handleSyncVault().catch(err => {
         logFailure('[VaultSync] Follow-up sync failed', err);
       });
     }
@@ -957,116 +1008,3 @@ export async function handleRecordItemUsage(
     return { success: false };
   }
 }
-
-/**
- * What a sharing action reports back to the page that asked for it.
- */
-export type SharingActionResponse = { success: boolean; error?: string; apiErrorCode?: string; manifestId?: string; username?: string; alreadyMember?: boolean };
-
-/**
- * Put the outcome of a sharing engine operation into the words the shared folders page shows.
- * @param result - what the sync engine reported.
- * @param failureMessage - the message for a failure without a more specific reason.
- */
-async function sharingActionResponse(result: SharingOperationResult, failureMessage: string): Promise<SharingActionResponse> {
-  if (result.success) {
-    return { success: true, manifestId: result.manifestId, username: result.username, alreadyMember: result.alreadyMember };
-  }
-
-  if (result.apiErrorCode) {
-    return { success: false, apiErrorCode: result.apiErrorCode };
-  }
-
-  if (result.vaultUpgradeRequired) {
-    return { success: false, error: sharingText.errors.vaultUpgradeRequired };
-  }
-
-  if (result.errorCode === AppErrorCode.VAULT_LOCKED) {
-    return { success: false, error: formatErrorWithCode(await t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED) };
-  }
-
-  /*
-   * Everything else this can fail on (a vault that will not open, a key that will not import, a server that refuses
-   * without a code) collapses into the same sentence otherwise, which leaves nothing to act on. The cause is
-   * appended the way the upload path does it.
-   */
-  const detail = result.error && result.error.length > 0 ? ` [${result.error}]` : '';
-  return { success: false, error: `${failureMessage}${detail}` };
-}
-
-/**
- * Create a shared folder with this account as its owner; the server creates its group. The sync that follows pushes it,
- * which inviting to it needs.
- *
- * @param message - the folder name.
- */
-export async function handleGroupCreateVault(message: { name: string }): Promise<SharingActionResponse> {
-  const result = await vaultSync.createSharedManifest(message.name);
-  if (result.success) {
-    await handleFullVaultSync().catch(error => logFailure('Background sync after creating a shared manifest failed', error));
-  }
-
-  return sharingActionResponse(result, sharingText.errors.createVaultFailed);
-}
-
-/**
- * Change the details of a shared folder. The server only accepts it from an administrator of its group.
- *
- * @param message - the group, the manifest, and the details to change.
- */
-export async function handleGroupUpdateVault(message: { groupId: string; manifestId: string; details: SharedManifestDetails }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.updateSharedManifest(message.groupId, message.manifestId, message.details), await t('common.errors.unknownErrorTryAgain'));
-}
-
-/**
- * Invite somebody verified before to a shared folder, handing them its key encrypted to their account keypair.
- *
- * @param message - the group, the manifest, and the person being invited.
- */
-export async function handleGroupInviteMember(message: { groupId: string; manifestId: string; userId: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifest(message.groupId, message.manifestId, message.userId), sharingText.errors.inviteFailed);
-}
-
-/**
- * Find the account behind an account fingerprint and check the fingerprint against its key, without certifying or inviting it.
- *
- * @param message - the folder's group (none while the folder is still personal) and the account fingerprint.
- */
-export async function handleGroupLookupAccountFingerprint(message: { groupId?: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.lookupAccountFingerprint(message.groupId, message.accountFingerprint), sharingText.errors.inviteFailed);
-}
-
-/**
- * Invite the account behind an account fingerprint to a shared folder. The sync engine checks the key the server returns
- * against the fingerprint and certifies it first; accepting makes the account a member of the folder's group.
- *
- * @param message - the group, the manifest, and the account fingerprint.
- */
-export async function handleGroupInviteMemberByFingerprint(message: { groupId: string; manifestId: string; accountFingerprint: string }): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.inviteToSharedManifestByFingerprint(message.groupId, message.manifestId, message.accountFingerprint), sharingText.errors.inviteFailed);
-}
-
-/**
- * Accept an invitation to a shared manifest: the sync engine signs the grant as this account's own, and the sync that
- * follows pulls the shared manifest.
- *
- * @param message - the invitation and the inviter's account fingerprint, when they are not verified yet.
- */
-export async function handleGroupAcceptManifestInvitation(message: { invitationId: string; accountFingerprint?: string }): Promise<SharingActionResponse> {
-  const result = await vaultSync.acceptSharedManifestInvitation(message.invitationId, message.accountFingerprint);
-  if (result.success) {
-    await handleFullVaultSync();
-  }
-
-  return sharingActionResponse(result, sharingText.errors.invitationGone);
-}
-
-/**
- * Move an email alias to another manifest, signed with this account's own key.
- *
- * @param message - the alias, its current and new manifest, and the claim version the mailbox reported.
- */
-export async function handleEmailClaimTransfer(message: EmailClaimTransfer): Promise<SharingActionResponse> {
-  return sharingActionResponse(await vaultSync.transferEmailClaim(message), await t('common.errors.unknownErrorTryAgain'));
-}
-

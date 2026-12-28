@@ -1,3 +1,5 @@
+import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
+import { describeBulkMove } from '@aliasvault/client/items/BulkItemActions';
 import { checkboxValue, isCheckboxChecked } from '@aliasvault/client/items/fieldRules/CheckboxRules';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
 import { fieldErrorMessage, itemNameErrorMessage, validateItemForm, type FieldErrors } from '@aliasvault/client/items/fieldRules/FieldValidation';
@@ -36,6 +38,7 @@ import FolderSelector from '@/components/items/FolderSelector';
 import ItemAdvancedOptions, { hasAdvancedOptions } from '@/components/items/ItemAdvancedOptions';
 import ItemLogoPicker from '@/components/items/ItemLogoPicker';
 import ItemTypeSelector from '@/components/items/ItemTypeSelector';
+import MoveItemsDialog from '@/components/items/MoveItemsDialog';
 import LoadingIndicator from '@/components/loading/LoadingIndicator';
 import type { BreadcrumbItem } from '@/components/shared/Breadcrumb';
 import Button from '@/components/shared/Button';
@@ -135,6 +138,7 @@ const ItemAddEditForm: React.FC = () => {
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [pendingMove, setPendingMove] = useState<PendingItemMove | null>(null);
   const originalTotpCodeIds = useRef<string[]>([]);
   const originalAttachmentIds = useRef<string[]>([]);
   const lastGenerated = useRef<GeneratedAliasData | null>(null);
@@ -473,7 +477,7 @@ const ItemAddEditForm: React.FC = () => {
   };
 
   /**
-   * Save the item and go to its page.
+   * Check the form and save the item, asking first when the save removes fields or changes who can see the item.
    */
   const save = async (): Promise<void> => {
     if (isSaving) {
@@ -489,10 +493,33 @@ const ItemAddEditForm: React.FC = () => {
     if (removed.length > 0 && !await showConfirmation(t('items.addEdit.typeChangeRemovesFieldsTitle'), t('items.addEdit.typeChangeRemovesFields', { fields: removed.join(', ') }),t('common.confirm'), t('common.cancel'), 'danger')) {
       return;
     }
+    const client = dbContext.sqliteClient;
+    if (editMode && manifestId && client) {
+      const move = describeBulkMove([{ Id: edit.Id, ManifestId: manifestId }], edit.FolderId ? { Id: edit.FolderId, ManifestId: edit.ManifestId } : null, client.getPersonalManifestId());
+      if (move.crossing.length > 0) {
+        const email = getFieldValue(edit, FieldKey.LoginEmail)?.trim().toLowerCase();
+        setPendingMove(pendingItemMove(move, client.items.getLoginEmails(move.crossing).filter(leaving => leaving.address === email), emailDomains.privateEmailDomains));
+        return;
+      }
+    }
+    await store(null);
+  };
+
+  /**
+   * Store the item, after moving its alias along, and go to its page.
+   * @param move - the confirmed move into or out of a shared folder, or null when the item stays where it is
+   */
+  const store = async (move: PendingItemMove | null): Promise<void> => {
+    setPendingMove(null);
     setIsSaving(true);
     showLoading(t('items.addEdit.savingVaultMessage'));
     const startedAt = Date.now();
     try {
+      const aliasError = move && await moveAliases(vaultStore.transferEmailClaim, move, t);
+      if (aliasError) {
+        notifications.addErrorMessage(aliasError, true);
+        return;
+      }
       const saved = await saveItem(normalizeFieldValues(edit, displayFormat.dateFormat), { original: editMode && manifestId ? { Id: edit.Id, ManifestId: manifestId } : undefined, originalAttachmentIds: originalAttachmentIds.current, originalTotpCodeIds: originalTotpCodeIds.current, deletePasskeys: passkeyMarkedForDeletion, logoSelection, resolvedFaviconSource, resolvedFaviconBytes: logoBytes });
       // Keep the saving indicator up for a moment: a save that completes instantly reads as a flicker.
       await waitForMinimumDuration(startedAt, MIN_SAVE_INDICATOR_MS);
@@ -879,6 +906,8 @@ const ItemAddEditForm: React.FC = () => {
             </div>
             <button type="submit" className="hidden">{t('items.saveItem')}</button>
           </form>
+
+          {pendingMove && <MoveItemsDialog move={pendingMove} folders={dbContext.sqliteClient?.folders.getAll() ?? []} isWorking={isSaving} onConfirm={() => void store(pendingMove)} onClose={() => setPendingMove(null)} />}
 
           <StickyActionBar>
             <Button color="outline" display="flex" onClick={cancel}>

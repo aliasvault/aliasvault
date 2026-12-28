@@ -1,7 +1,7 @@
 import { encryptVaultBlob } from '@aliasvault/client/crypto/VaultBlob';
 import { syncErrorMessage } from '@aliasvault/client/sync/SyncErrorMessage';
 import { hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, type FullVaultSyncResult } from '@aliasvault/client/sync/VaultSync';
+import { hasSyncError, pushFailed, type SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,11 +23,6 @@ export class VaultPushFailedError extends Error {
     this.name = 'VaultPushFailedError';
   }
 }
-
-/**
- * Whether a sync failed to bring the local changes to the server.
- */
-const pushFailed = (result: FullVaultSyncResult): boolean => !result.success || result.wasOffline || result.requiresLogout || result.sqliteBlobUpgradeRequired || result.manifestMigrationRequired === true;
 
 /**
  * Hook to execute a vault mutation.
@@ -85,9 +80,9 @@ export function useVaultMutate(): {
    * @returns Whether the push succeeded
    */
   const pushMutation = useCallback(async (notifyFailure: boolean): Promise<boolean> => {
-    let result: FullVaultSyncResult;
+    let result: SyncVaultResult;
     try {
-      result = await vaultStore.fullVaultSync({ waitForRunningSync: notifyFailure, reportErrorToPopup: notifyFailure });
+      result = await vaultStore.syncVault({ waitForRunningSync: notifyFailure, reportErrorToPopup: notifyFailure });
     } catch (error) {
       console.error('[VaultMutate] Sync after mutation failed:', error);
       if (notifyFailure) {
@@ -107,7 +102,7 @@ export function useVaultMutate(): {
     if (result.requiresLogout) {
       await auth.logout({ errorMessage: syncErrorMessage(result, t) });
     } else if (notifyFailure && (result.wasOffline || !hasSyncError(result))) {
-      // A sync error with details already shows in the sync error dialog (see VaultStore.fullVaultSync).
+      // A sync error with details already shows in the sync error dialog (see VaultStore.syncVault).
       notifications.addErrorMessage(t(result.wasOffline ? 'common.errors.serverNotAvailable' : 'common.vaultSaveError'), true);
     }
     return false;

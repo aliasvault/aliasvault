@@ -20,6 +20,12 @@ public class CertificationRewrap
     public required string SubjectUserId { get; set; }
 
     /// <summary>
+    /// Gets or sets the username of that user, as served with the certification.
+    /// </summary>
+    [StringLength(255)]
+    public required string SubjectUsername { get; set; }
+
+    /// <summary>
     /// Gets or sets the certified signing public key (base64), as stored.
     /// </summary>
     public required string SubjectSigningPublicKey { get; set; }

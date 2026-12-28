@@ -6,7 +6,7 @@ package net.aliasvault.app.vaultstore
  * @property isNewVersionAvailable Whether the server holds newer state.
  * @property syncState The current sync state of the vault.
  */
-data class VaultVersionCheckResult(
+data class CheckServerStatusResult(
     val isNewVersionAvailable: Boolean,
     val syncState: net.aliasvault.app.vaultstore.models.SyncState,
 )
@@ -25,7 +25,7 @@ enum class SyncAction(val value: String) {
 }
 
 /**
- * Result of a full vault sync.
+ * Result of a vault sync.
  *
  * @property success Whether the sync was successful.
  * @property action The action taken during sync.
@@ -36,7 +36,7 @@ enum class SyncAction(val value: String) {
  * @property sqliteBlobUpgradeRequired The local vault still has to walk the frozen sqlite-blob upgrade chain (pre-2.0.0); nothing was synced.
  * @property manifestMigrationRequired The local vault still has to run the manifest migration (stale schema or no account key hierarchy); nothing was synced.
  */
-data class VaultSyncResult(
+data class SyncVaultResult(
     val success: Boolean,
     val action: SyncAction,
     val newRevision: Int,
@@ -55,7 +55,7 @@ data class VaultSyncResult(
  * @property error The error code, if any.
  * @property errorMessage The error message, if any.
  */
-data class VaultMigrationResult(
+data class MigrateManifestResult(
     val success: Boolean,
     val pushed: Boolean,
     val error: String? = null,
@@ -63,24 +63,18 @@ data class VaultMigrationResult(
 )
 
 /**
- * Result of a sharing operation of the sync engine (creating a shared manifest, inviting to one, accepting an invitation).
+ * Result of a sync engine operation that reports an output of its own. The JS side reads [outputJson] as the output type of the operation it ran.
  *
  * @property success Whether the operation completed.
  * @property apiErrorCode The API error code the server refused with, which the sharing screen has words for.
- * @property vaultUpgradeRequired Whether the vault has to finish upgrading before it can be shared.
- * @property error The error code, if any.
- * @property errorMessage The error message, if any.
- * @property manifestId The shared manifest the operation created, invited to or accepted.
- * @property username The account an account fingerprint belonged to.
- * @property alreadyMember The account is already in the folder's group, so only its key was certified.
+ * @property vaultUpgradeRequired Whether the vault has to finish upgrading before the operation can run.
+ * @property errorCode The error code, if any.
+ * @property outputJson The operation's own output as JSON, on success.
  */
-data class VaultSharingResult(
+data class EngineOperationResult(
     val success: Boolean,
     val apiErrorCode: String? = null,
     val vaultUpgradeRequired: Boolean = false,
-    val error: String? = null,
-    val errorMessage: String? = null,
-    val manifestId: String? = null,
-    val username: String? = null,
-    val alreadyMember: Boolean = false,
+    val errorCode: String? = null,
+    val outputJson: String? = null,
 )

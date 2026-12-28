@@ -43,7 +43,7 @@ export class WebApp {
      */
     await expect(async () => {
       expect(this.page.url()).toMatch(/\/(items|welcome)$/);
-      await expect(this.page.locator('.aliasvault-spinner-inline')).toHaveCount(0, { timeout: 0 });
+      await expect(this.page.locator('#items-skeleton')).toHaveCount(0, { timeout: 0 });
     }).toPass();
     if (this.page.url().endsWith('/welcome')) {
       await this.finishTutorial();
@@ -167,6 +167,8 @@ export class WebApp {
    */
   public async openFolder(name: string): Promise<void> {
     await this.openVault();
+    // Coming from a folder page, its title (a button with the folder's name) shows until the vault list is rendered.
+    await expect(this.page.getByRole('heading', { level: 1, name: /^Vault/ })).toBeVisible();
     await this.page.getByRole('button', { name }).first().click();
     await expect(this.page).toHaveURL(/\/items\/folder\//);
   }

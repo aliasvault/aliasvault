@@ -7,13 +7,16 @@ import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 
+import { EngineOperations } from '@/utils/EngineOperations';
 import { getExportDirectory } from '@/utils/FileUtility';
 import { VaultUnlockHelper } from '@/utils/VaultUnlockHelper';
 
 import { useColors } from '@/hooks/useColorScheme';
+import { useExportNotice } from '@/hooks/useExportNotice';
 import { useTranslation } from '@/hooks/useTranslation';
 
 import { ExportPasswordModal } from '@/components/common/ExportPasswordModal';
+import { InfoNotice } from '@/components/common/InfoNotice';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
 import { ThemedScrollView } from '@/components/themed/ThemedScrollView';
@@ -44,6 +47,7 @@ export default function ExportFileScreen(): React.ReactNode {
   const colors = useColors();
   const { t } = useTranslation();
   const dbContext = useDb();
+  const exportNotice = useExportNotice();
   const { showAlert, showConfirm } = useDialog();
   const [isExporting, setIsExporting] = useState(false);
   const [showExportPasswordModal, setShowExportPasswordModal] = useState(false);
@@ -81,9 +85,9 @@ export default function ExportFileScreen(): React.ReactNode {
       throw new Error('Vault is not available');
     }
     if (format === 'csv') {
-      return sqliteClient.importExport.exportToCsv();
+      return sqliteClient.importExport.exportToCsv(await EngineOperations.getExportableManifestIds());
     }
-    const avuxBytes = AvuxExportService.exportToAvux(await sqliteClient.importExport.getExportData());
+    const avuxBytes = AvuxExportService.exportToAvux(await sqliteClient.importExport.getExportData(await EngineOperations.getExportableManifestIds()));
     return format === 'avux' ? avuxBytes : AvexExportService.encryptToAvex(avuxBytes, exportPassword ?? '');
   };
 
@@ -178,15 +182,13 @@ export default function ExportFileScreen(): React.ReactNode {
       gap: 8,
       marginBottom: 4,
     },
-    exportOptionRecommended: {
-      backgroundColor: colors.tertiary + '20',
-      borderColor: colors.tertiary,
-      borderWidth: 2,
-    },
     exportOptionTitle: {
       color: colors.text,
       fontSize: 16,
       fontWeight: '600',
+    },
+    notice: {
+      marginTop: 8,
     },
     recommendedBadge: {
       backgroundColor: colors.tertiary + '40',
@@ -233,9 +235,10 @@ export default function ExportFileScreen(): React.ReactNode {
             <ThemedText style={styles.sectionDescription}>
               {t('importExport.exportSectionDescription')}
             </ThemedText>
+            {exportNotice && <InfoNotice style={styles.notice} testID="export-notice">{exportNotice}</InfoNotice>}
 
             {EXPORT_FORMATS.map(option => (
-              <View key={option.format} style={[styles.exportOption, option.recommended && styles.exportOptionRecommended]}>
+              <View key={option.format} style={styles.exportOption}>
                 <View style={styles.exportOptionHeader}>
                   <ThemedText style={styles.exportOptionTitle}>{t(option.titleKey)}</ThemedText>
                   {option.recommended && (

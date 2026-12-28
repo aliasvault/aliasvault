@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use rusqlite::{Connection, Row};
+use rusqlite::{Connection, OptionalExtension, Row};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
@@ -13,6 +13,9 @@ use crate::passkey::{guid_to_bytes, private_key_jwk_to_pkcs8};
 use crate::vault_items::{get_all_active_items, get_totp_codes_for_item, VaultItem, VaultItemField};
 use crate::vault_model::{id_key, ids_equal};
 
+/// What a shared manifest without a known name is called.
+const UNNAMED_SHARED_FOLDER: &str = "Shared folder";
+
 /// What the host supplies for an export: who exports, the AliasVault account name and the manifests to export.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -20,7 +23,7 @@ pub struct ExportOptions {
     pub exporter_rp_id: String,
     pub exporter_display_name: String,
     pub account_username: String,
-    /// The manifests to export, the personal manifest first: its id is the account id of the document.
+    /// The manifests to export, the personal manifest first: its id is the account id of the document. Every other one is exported as a folder.
     pub manifest_ids: Vec<String>,
 }
 
@@ -103,9 +106,12 @@ struct ItemFields<'a> {
 pub fn export_document(conn: &Connection, options: &ExportOptions) -> VaultResult<ExportResult> {
     let personal_manifest_id = options.manifest_ids.first().ok_or_else(|| VaultError::General("An export needs at least one manifest".to_string()))?;
     let in_scope = |manifest_id: &str| options.manifest_ids.iter().any(|id| ids_equal(id, manifest_id));
-    let items: Vec<VaultItem> = get_all_active_items(conn, None, None)?.into_iter().filter(|item| in_scope(&item.manifest_id)).collect();
+    let mut items: Vec<VaultItem> = get_all_active_items(conn, None, None)?.into_iter().filter(|item| in_scope(&item.manifest_id)).collect();
     let mut passkeys = passkeys_by_item(conn)?;
-    let folders: Vec<FolderRow> = folders(conn)?.into_iter().filter(|folder| in_scope(&folder.manifest_id)).collect();
+    let mut folders: Vec<FolderRow> = folders(conn)?.into_iter().filter(|folder| in_scope(&folder.manifest_id)).collect();
+    for manifest_id in &options.manifest_ids[1..] {
+        put_manifest_in_folder(conn, manifest_id, &mut folders, &mut items)?;
+    }
 
     let item_ids = document_ids(&options.manifest_ids, items.iter().map(|item| (item.manifest_id.as_str(), item.id.as_str())))?;
     let folder_ids = document_ids(&options.manifest_ids, folders.iter().map(|folder| (folder.manifest_id.as_str(), folder.id.as_str())))?;
@@ -587,6 +593,25 @@ fn folders(conn: &Connection) -> VaultResult<Vec<FolderRow>> {
         .query_map([], |row| Ok(FolderRow { id: row.get("Id")?, manifest_id: row.get("ManifestId")?, name: row.get("Name")?, parent_folder_id: row.get("ParentFolderId")? }))
         .map_err(sql_error)?;
     rows.collect::<Result<_, _>>().map_err(sql_error)
+}
+
+/// Add a shared manifest to the export as a top-level folder with its name. In AliasVault's datamodel a manifest is not a folder: showing
+/// it as one is a choice of the apps, which the export replicates.
+// Other implementations: MultiManifestRendering.ts (core/client).
+fn put_manifest_in_folder(conn: &Connection, manifest_id: &str, folders: &mut Vec<FolderRow>, items: &mut [VaultItem]) -> VaultResult<()> {
+    let is_root = |folder: &FolderRow| ids_equal(&folder.id, manifest_id);
+    for folder in folders.iter_mut().filter(|folder| ids_equal(&folder.manifest_id, manifest_id) && folder.parent_folder_id.is_none() && !is_root(folder)) {
+        folder.parent_folder_id = Some(manifest_id.to_string());
+    }
+    for item in items.iter_mut().filter(|item| ids_equal(&item.manifest_id, manifest_id) && item.folder_id.is_none()) {
+        item.folder_id = Some(manifest_id.to_string());
+    }
+    // A vault written by an earlier build can still store the folder.
+    if !folders.iter().any(is_root) {
+        let name: Option<String> = conn.query_row("SELECT Name FROM Manifests WHERE Id = ?1 COLLATE NOCASE", [manifest_id], |row| row.get(0)).optional().map_err(sql_error)?.flatten();
+        folders.push(FolderRow { id: manifest_id.to_string(), manifest_id: manifest_id.to_string(), name: name.unwrap_or_else(|| UNNAMED_SHARED_FOLDER.to_string()), parent_folder_id: None });
+    }
+    Ok(())
 }
 
 /// A BLOB column's bytes, None for NULL or any other type.

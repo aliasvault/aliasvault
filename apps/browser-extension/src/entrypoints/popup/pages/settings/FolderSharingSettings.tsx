@@ -1,7 +1,8 @@
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { JOIN_FOLDER_STEPS, SHARE_FOLDER_STEPS } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { SettingsField, SettingsGroup, SettingsSectionTitle } from '@/entrypoints/popup/components/Settings/SettingsMenu';
 import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
@@ -17,7 +18,7 @@ const Steps: React.FC<{ title: string; steps: readonly string[] }> = ({ title, s
       <ol className="space-y-2.5">
         {steps.map((step, index) => (
           <li key={step} className="flex items-start gap-2.5">
-            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 text-xs font-semibold flex items-center justify-center">{index + 1}</span>
+            <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary-500/20 dark:bg-primary-900/50 text-primary-900 dark:text-primary-300 text-xs font-semibold flex items-center justify-center">{index + 1}</span>
             <span className="text-sm text-gray-700 dark:text-gray-300">{step}</span>
           </li>
         ))}
@@ -30,6 +31,7 @@ const Steps: React.FC<{ title: string; steps: readonly string[] }> = ({ title, s
  * How folder sharing works, with this account's fingerprint to hand out.
  */
 const FolderSharingSettings: React.FC = () => {
+  const { t } = useTranslation();
   const { setIsInitialLoading } = useLoading();
   const [ownFingerprint, setOwnFingerprint] = useState<string | null>(null);
 
@@ -39,18 +41,18 @@ const FolderSharingSettings: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <SettingsPageHeader icon={SETTINGS_ICONS.sharing} title={sharingText.folderSharingTitle} description={sharingText.folderSharingIntro} />
+      <SettingsPageHeader icon={SETTINGS_ICONS.sharing} title={t('sharing.folderSharingTitle')} description={t('sharing.folderSharingIntro')} />
 
       {ownFingerprint && (
         <section>
-          <SettingsSectionTitle>{sharingText.yourFingerprint}</SettingsSectionTitle>
-          <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} variant="bar" />
-          <p className="px-1 mt-1.5 text-xs text-gray-500 dark:text-gray-400">{sharingText.yourFingerprintSettingsHint}</p>
+          <SettingsSectionTitle>{t('sharing.yourFingerprint')}</SettingsSectionTitle>
+          <AccountFingerprint id="own-account-fingerprint" code={ownFingerprint} variant="large" />
+          <p className="px-1 mt-1.5 text-xs text-gray-500 dark:text-gray-400">{t('sharing.yourFingerprintDescription')}</p>
         </section>
       )}
 
-      <Steps title={sharingText.shareFolderStepsTitle} steps={sharingText.shareFolderSteps} />
-      <Steps title={sharingText.joinFolderStepsTitle} steps={sharingText.joinFolderSteps} />
+      <Steps title={t('sharing.shareFolderStepsTitle')} steps={SHARE_FOLDER_STEPS.map(step => t(step))} />
+      <Steps title={t('sharing.joinFolderStepsTitle')} steps={JOIN_FOLDER_STEPS.map(step => t(step))} />
     </div>
   );
 };

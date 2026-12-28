@@ -1,9 +1,10 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
+import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName } from '@aliasvault/client/transfer/export/VaultExportFile';
 import { downloadBytes } from '@aliasvault/client/utilities/FileDownload';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ExportPasswordModal from '@/components/settings/importexport/ExportPasswordModal';
@@ -12,6 +13,7 @@ import ResetVaultSection from '@/components/settings/importexport/ResetVaultSect
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import Button from '@/components/shared/Button';
 import Card from '@/components/shared/Card';
+import Icon from '@/components/shared/Icon';
 import PageContent from '@/components/shared/PageContent';
 import PasswordConfirmationModal from '@/components/shared/PasswordConfirmationModal';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
@@ -19,6 +21,7 @@ import { useDb } from '@/context/DbContext';
 import { useLoading } from '@/context/LoadingContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { vaultStore } from '@/vault/VaultStore';
 
 /**
  * The export formats.
@@ -28,6 +31,11 @@ enum ExportType {
   Avux = 'Avux',
   Avex = 'Avex',
 }
+
+/**
+ * The manifests this account may export.
+ */
+const getExportableManifestIds = async (): Promise<string[]> => manifestIdsWithPermission(await vaultStore.getLocalManifestMetadata(), 'export');
 
 /**
  * The import/export settings page.
@@ -47,6 +55,13 @@ const ImportExport: React.FC = () => {
   const [currentExportType, setCurrentExportType] = useState<ExportType>(ExportType.Csv);
 
   const isDebugBuild = import.meta.env.DEV;
+  const [leavesOutFolders, setLeavesOutFolders] = useState(false);
+
+  useEffect(() => {
+    getExportableManifestIds()
+      .then(ids => setLeavesOutFolders(dbContext.sqliteClient?.importExport.exportLeavesOutSharedFolders(ids) ?? false))
+      .catch(error => console.error('[Export] The shared folders an export leaves out could not be read:', error));
+  }, [dbContext.sqliteClient]);
 
   /**
    * Ask for confirmation, then for the master password.
@@ -68,12 +83,12 @@ const ImportExport: React.FC = () => {
   /**
    * The current vault as .avux bytes, the base of both the .avux and the .avex export.
    */
-  const generateAvuxBytes = (): Uint8Array => {
+  const generateAvuxBytes = async (): Promise<Uint8Array> => {
     const sqliteClient = dbContext.sqliteClient;
     if (!sqliteClient) {
       throw new Error('Vault is not available');
     }
-    return AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData());
+    return AvuxExportService.exportToAvux(sqliteClient.importExport.getExportData(await getExportableManifestIds()));
   };
 
   /**
@@ -85,7 +100,7 @@ const ImportExport: React.FC = () => {
       if (!sqliteClient) {
         throw new Error('Vault is not available');
       }
-      downloadBytes(vaultExportFileName('csv'), sqliteClient.importExport.exportToCsv(), VAULT_EXPORT_MIME_TYPES.csv);
+      downloadBytes(vaultExportFileName('csv'), sqliteClient.importExport.exportToCsv(await getExportableManifestIds()), VAULT_EXPORT_MIME_TYPES.csv);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {
       console.error('[Export] Error downloading file:', error);
@@ -99,7 +114,7 @@ const ImportExport: React.FC = () => {
   const exportVaultAvux = async (): Promise<void> => {
     showLoading(t('importExport.exportingVaultMessage'));
     try {
-      downloadBytes(vaultExportFileName('avux'), generateAvuxBytes(), VAULT_EXPORT_MIME_TYPES.avux);
+      downloadBytes(vaultExportFileName('avux'), await generateAvuxBytes(), VAULT_EXPORT_MIME_TYPES.avux);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {
       console.error('[Export] Error exporting vault to .avux format:', error);
@@ -115,7 +130,7 @@ const ImportExport: React.FC = () => {
   const exportVaultAvex = async (exportPassword: string): Promise<void> => {
     showLoading(t('importExport.exportingVaultMessage'));
     try {
-      const avexBytes = await AvexExportService.encryptToAvex(generateAvuxBytes(), exportPassword);
+      const avexBytes = await AvexExportService.encryptToAvex(await generateAvuxBytes(), exportPassword);
       downloadBytes(vaultExportFileName('avex'), avexBytes, VAULT_EXPORT_MIME_TYPES.avex);
       notifications.addSuccessMessage(t('importExport.exportSuccessMessage'), true);
     } catch (error) {
@@ -213,9 +228,15 @@ const ImportExport: React.FC = () => {
         <Card className="2xl:col-span-2">
           <h3 className="mb-4 text-xl font-semibold dark:text-white">{t('settings.exportConfirmTitle')}</h3>
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t('importExport.exportSectionDescription')}</p>
+          {leavesOutFolders && (
+            <div id="export-left-out-notice" className="flex items-start gap-3 mb-4 p-3 text-sm text-gray-800 dark:text-gray-200 bg-primary-500/10 border border-primary-500/30 rounded-lg">
+              <Icon name="information-circle" className="flex-shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
+              <p>{t('importExport.exportSharedFoldersNotice')}</p>
+            </div>
+          )}
 
           <div className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 border-2 border-amber-300 dark:border-amber-500/40 rounded-lg bg-amber-50 dark:bg-amber-500/10">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 border border-gray-200 dark:border-gray-700 rounded-lg">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{t('importExport.exportAvexTitle')}</h4>
@@ -243,15 +264,15 @@ const ImportExport: React.FC = () => {
             </div>
 
             {isDebugBuild && (
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 border-2 border-dashed border-yellow-400 dark:border-yellow-600 rounded-lg bg-yellow-50 dark:bg-yellow-900/20">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 border border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Export raw SQLite</h4>
-                    <span className="px-1.5 py-0.5 text-xs font-medium text-yellow-800 dark:text-yellow-200 bg-yellow-200 dark:bg-yellow-800 rounded">DEBUG</span>
+                    <span className="px-1.5 py-0.5 text-xs font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 rounded">DEBUG</span>
                   </div>
                   <p className="text-sm text-gray-600 dark:text-gray-300">Downloads the unencrypted SQLite vault file as-is. Anyone with the file can read everything.</p>
                 </div>
-                <Button onClick={exportVaultSqlite} additionalClasses="w-full sm:w-auto shrink-0">Download .sqlite</Button>
+                <Button color="outline" onClick={exportVaultSqlite} additionalClasses="w-full sm:w-auto shrink-0">Download .sqlite</Button>
               </div>
             )}
           </div>

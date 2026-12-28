@@ -35,13 +35,13 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
 
   const styles = StyleSheet.create({
     actions: {
-      borderLeftColor: colors.primary + '40',
+      borderLeftColor: colors.accentBorder,
       borderLeftWidth: 1,
       flexDirection: 'row',
     },
     bar: {
-      backgroundColor: colors.primary + '15',
-      borderColor: colors.primary,
+      backgroundColor: colors.accentBackground,
+      borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,
       flexDirection: 'row',
@@ -67,9 +67,8 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
       marginBottom: 16,
     },
     labelText: {
-      color: colors.primary,
+      color: colors.textMuted,
       fontSize: 12,
-      opacity: 0.8,
     },
     menu: {
       flex: 1,
@@ -87,7 +86,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
       marginRight: 8,
     },
     valueText: {
-      color: colors.primary,
+      color: colors.text,
       fontWeight: '600',
       fontSize: 14,
       flexShrink: 1,
@@ -113,7 +112,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
                 <UiIcon
                   name={selectedTypeOption.icon}
                   size={20}
-                  color={colors.primary}
+                  color={selectedTypeOption.color}
                   style={styles.valueIcon}
                 />
               )}
@@ -129,7 +128,7 @@ export const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
               <MaterialIcons
                 name="keyboard-arrow-down"
                 size={24}
-                color={colors.primary}
+                color={colors.textMuted}
                 style={styles.dropdownIcon}
               />
             </View>

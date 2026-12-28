@@ -19,7 +19,6 @@ import net.aliasvault.app.autofill.utils.BrowserAllowlist
 import net.aliasvault.app.utils.TrustedAppPrompt
 import net.aliasvault.app.vaultstore.VaultStore
 import net.aliasvault.app.vaultstore.models.Item
-import net.aliasvault.app.webapi.WebApiService
 
 /**
  * Confirmation before a website login fills into a web page reported by an app AliasVault cannot verify.
@@ -109,10 +108,9 @@ class AutofillConfirmFillActivity : FragmentActivity() {
     }
 
     private fun pushInBackground(store: VaultStore) {
-        val webApiService = WebApiService(applicationContext)
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                withTimeoutOrNull(SYNC_TIMEOUT_MS) { store.mutateVault(webApiService) }
+                withTimeoutOrNull(SYNC_TIMEOUT_MS) { store.mutateVault() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

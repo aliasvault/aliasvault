@@ -281,7 +281,8 @@ export class ItemQueries {
     WHERE Id = ? AND ManifestId = ?`;
 
   /**
-   * Move an item to another folder (potentially other manifest).
+   * Move an item to another folder (potentially other manifest); a trigger carries its child rows along and leaves a tombstone.
+   * Params: folder id (or NULL), target manifest id, logo id in the target manifest (or NULL), timestamp, item id, source manifest id.
    */
   public static readonly MOVE_ITEM = `
     UPDATE Items
@@ -290,6 +291,15 @@ export class ItemQueries {
         LogoId = ?,
         UpdatedAt = ?
     WHERE Id = ? AND ManifestId = ? AND IsDeleted = 0`;
+
+  /**
+   * Get every login email with the item that carries it, items in the trash included.
+   */
+  public static readonly GET_LOGIN_EMAILS = `
+    SELECT fv.Value as Address, i.Id as ItemId, i.FolderId, i.ManifestId
+    FROM FieldValues fv
+    INNER JOIN Items i ON fv.ItemId = i.Id AND fv.ManifestId = i.ManifestId
+    WHERE fv.FieldKey = ? AND fv.Value IS NOT NULL AND fv.IsDeleted = 0 AND i.IsDeleted = 0`;
 
   /**
    * Move item to trash (set DeletedAt).

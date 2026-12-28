@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useDb } from '@/context/DbContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { removeLocalPreference } from '@/utils/LocalPreferences';
-import { LocalPreferenceKeys, StorageKeys } from '@/utils/StorageKeys';
+import { StorageKeys, USER_PREFERENCE_KEYS } from '@/utils/StorageKeys';
 import { WebAuthnService } from '@/utils/WebAuthnService';
 import { vaultStore } from '@/vault/VaultStore';
 
@@ -113,7 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (options.userInitiated) {
         await vaultStore.clearVaultData();
-        removeLocalPreference(LocalPreferenceKeys.RETURN_URL);
+        USER_PREFERENCE_KEYS.forEach(removeLocalPreference);
         setUsername(null);
       }
       await vaultStore.clearSession();

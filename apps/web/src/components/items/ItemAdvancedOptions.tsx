@@ -51,7 +51,7 @@ const ItemAdvancedOptions: React.FC<ItemAdvancedOptionsProps> = ({ isOpen, onOpe
         title={t('settings.advancedOptions')}
         aria-label={t('settings.advancedOptions')}
         aria-expanded={isOpen}
-        className={`flex items-center px-2.5 rounded-r-[7px] focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${isOpen ? 'bg-primary-100 text-primary-900 dark:bg-primary-900/50 dark:text-primary-200' : 'text-primary-600 hover:text-primary-900 hover:bg-primary-100 dark:text-primary-400 dark:hover:text-primary-300 dark:hover:bg-primary-900/40'}`}
+        className={`flex items-center px-2.5 rounded-r-[7px] focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${isOpen ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700'}`}
       >
         <Icon name="cog" className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
       </button>

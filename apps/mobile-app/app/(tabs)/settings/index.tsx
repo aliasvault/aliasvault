@@ -1,5 +1,4 @@
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useFocusEffect, useNavigation, type Href } from 'expo-router';
 import { useRef, useState, useCallback, useEffect } from 'react';
@@ -336,7 +335,7 @@ export function SettingsScreen() : React.ReactNode {
         <View style={styles.groupSection}>
           {isSharingEnabled && (
             <>
-              <SettingsRow testID="folder-sharing-link" icon={SETTINGS_ICONS.sharing} label={sharingText.folderSharingTitle} {...rowProps('/(tabs)/settings/sharing')} onPress={() => router.openDetail('/(tabs)/settings/sharing')} />
+              <SettingsRow testID="folder-sharing-link" icon={SETTINGS_ICONS.sharing} label={t('sharing.folderSharingTitle')} {...rowProps('/(tabs)/settings/sharing')} onPress={() => router.openDetail('/(tabs)/settings/sharing')} />
               <View style={styles.separator} />
             </>
           )}

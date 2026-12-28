@@ -138,13 +138,13 @@ const ItemCard: React.FC<ItemCardProps> = ({ item, showFolderPath = false, curre
           openItem();
         }}
         className={`w-full p-2 border rounded flex items-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-          isSelected ? 'bg-primary-50 dark:bg-primary-900/20 hover:bg-primary-100 dark:hover:bg-primary-900/30' : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'
+          isSelected ? 'bg-primary-500/15 dark:bg-primary-900/20 hover:bg-primary-500/25 dark:hover:bg-primary-900/30' : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'
         } ${
           showEllipsis ? 'pr-7' : ''
         } ${
           isActive || isHighlighted
             ? 'border-primary-500 dark:border-primary-400 ring-2 ring-primary-500/40'
-            : isSelected ? 'border-primary-300 dark:border-primary-700' : isMarked ? 'border-primary-500 dark:border-primary-400' : 'border-gray-200 dark:border-gray-600'
+            : isSelected ? 'border-primary-500/60 dark:border-primary-700' : isMarked ? 'border-primary-500 dark:border-primary-400' : 'border-gray-200 dark:border-gray-600'
         }`}
       >
         {selectionMode && <SelectCheckbox isSelected={isSelected} />}

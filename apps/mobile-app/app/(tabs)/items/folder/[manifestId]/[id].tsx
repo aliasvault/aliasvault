@@ -6,10 +6,12 @@ import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@ali
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { folderShareLabel, peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
 import { useVerticalBarEdgeIOS } from 'expo-status-bar';
+import { SymbolView } from 'expo-symbols';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Platform, View, Text, TouchableOpacity, RefreshControl, FlatList } from 'react-native';
@@ -259,6 +261,11 @@ export default function FolderViewScreen(): React.ReactNode {
   }, [isAuthenticated, isDatabaseAvailable, loadItems, setIsLoadingItems, cached]);
 
   const permissions = folder ? folderPermissions(folder, shared) : null;
+  /** How many people are in a shared folder or invited to it; undefined for a personal folder. */
+  const sharedCount = permissions?.shared ? peopleCount(permissions.shared) : undefined;
+  const shareLabel = folderShareLabel(permissions?.shared ?? null, t);
+  /** Only a shared folder has its people in the header; for a personal folder sharing is in the menu. */
+  const showsPeopleButton = sharedCount !== undefined && !!permissions?.canShare;
 
   /**
    * Follow the open folder to where it is now, or leave the screen once it is gone.
@@ -276,7 +283,7 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [folderRef, router]);
 
-  const { openPeople, edit: editFolder, remove: deleteFolder, menuActions, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
+  const { openPeople, menuActions, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
 
   /**
    * Set up the header.
@@ -286,13 +293,14 @@ export default function FolderViewScreen(): React.ReactNode {
       title: folder?.Name || nameParam || t('items.folders.folder'),
       ...(Platform.OS === 'android' && {
         /**
-         * Header right buttons: share, and the overflow menu.
+         * Header right buttons: the people of a shared folder, and the overflow menu.
          */
         headerRight: (): React.ReactNode => (
           <View style={{ flexDirection: 'row', gap: 4 }}>
-            {folder && permissions?.canShare && (
-              <RobustPressable onPress={() => openPeople(folder)} style={{ padding: 8 }} accessibilityLabel={t('common.share')}>
-                <MaterialIcons name="people" size={24} color={colors.primary} />
+            {folder && showsPeopleButton && (
+              <RobustPressable onPress={() => openPeople(folder)} style={{ alignItems: 'center', flexDirection: 'row', gap: 4, padding: 8 }} accessibilityLabel={shareLabel}>
+                <MaterialIcons name="people" size={24} color={colors.text} />
+                <Text style={{ color: colors.text, fontSize: 14, fontWeight: '600' }}>{sharedCount}</Text>
               </RobustPressable>
             )}
             <RobustPressable onPress={toggleSortMenu} style={{ padding: 8 }} accessibilityLabel={t('common.moreOptions')}>
@@ -302,7 +310,7 @@ export default function FolderViewScreen(): React.ReactNode {
         ),
       }),
     });
-  }, [setScreenOptions, folder, nameParam, permissions?.canShare, openPeople, toggleSortMenu, colors.primary, colors.text, t]);
+  }, [setScreenOptions, folder, nameParam, showsPeopleButton, sharedCount, shareLabel, openPeople, toggleSortMenu, colors.text, t]);
 
   // The header title comes from the name param until the folder has loaded: keep the param at the loaded name, also after a rename.
   useEffect(() => {
@@ -311,56 +319,29 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [folder, nameParam, router]);
 
-  // The pane stack header has no toolbar, so it carries the list menu button instead of the heading row.
+  /** The people of a shared folder with their count, for the iOS headers that take a custom view. */
+  const peopleButton = useMemo((): React.ReactElement | null => folder && showsPeopleButton ? (
+    <RobustPressable onPress={() => openPeople(folder)} style={{ alignItems: 'center', flexDirection: 'row', gap: 4, height: 36, paddingHorizontal: 8 }} accessibilityLabel={shareLabel}>
+      <SymbolView name="person.2" size={24} tintColor={colors.text} />
+      <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{sharedCount}</Text>
+    </RobustPressable>
+  ) : null, [folder, showsPeopleButton, openPeople, shareLabel, sharedCount, colors.text]);
+
+  // The pane stack header has no toolbar, so it carries the people and list menu buttons.
   usePaneHeaderViews(useMemo(() => ({
     right: (
-      <RobustPressable onPress={toggleSortMenu} style={{ padding: 6 }} accessibilityLabel={t('common.moreOptions')}>
-        <MaterialIcons name="more-horiz" size={24} color={colors.text} />
-      </RobustPressable>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+        {peopleButton}
+        <RobustPressable onPress={toggleSortMenu} style={{ padding: 6 }} accessibilityLabel={t('common.moreOptions')}>
+          <MaterialIcons name="more-horiz" size={24} color={colors.text} />
+        </RobustPressable>
+      </View>
     ),
-  }), [toggleSortMenu, colors.text, t]));
+  }), [peopleButton, toggleSortMenu, colors.text, t]));
 
-  /**
-   * The folder actions in the list menu, on Android and without a route header; elsewhere iOS shows them in the toolbar.
-   */
-  const folderMenuActions = useMemo((): ListMenuAction[] => {
-    if (Platform.OS !== 'android' && isStackRoute) {
-      return [];
-    }
-    const actions: ListMenuAction[] = [];
-    if (!isStackRoute && folder && permissions?.canShare) {
-      actions.push({
-        label: t('common.share'),
-        icon: 'people',
-        /**
-         * Open the people sheet of the folder.
-         */
-        onPress: () => openPeople(folder),
-      });
-    }
-    if (folder && permissions?.canEdit) {
-      actions.push({
-        label: t('common.edit'),
-        icon: 'edit',
-        /**
-         * Open the edit folder modal.
-         */
-        onPress: () => editFolder(folder),
-      });
-    }
-    if (folder && permissions?.canDelete) {
-      actions.push({
-        label: t('common.delete'),
-        icon: 'delete',
-        destructive: true,
-        /**
-         * Delete the folder.
-         */
-        onPress: () => deleteFolder(folder),
-      });
-    }
-    return actions;
-  }, [isStackRoute, folder, permissions?.canShare, permissions?.canEdit, permissions?.canDelete, openPeople, editFolder, deleteFolder, t]);
+  const folderMenu = menuActions(folderRef, !showsPeopleButton);
+  /** The folder actions in the list menu, on Android and without a route header; elsewhere iOS shows them in the toolbar. */
+  const listMenuActions: ListMenuAction[] = Platform.OS === 'android' || !isStackRoute ? folderMenu.map(({ title, material, destructive, onPress }) => ({ label: title, icon: material, destructive, onPress })) : [];
 
   /**
    * Delete an item (move to trash).
@@ -879,36 +860,33 @@ export default function FolderViewScreen(): React.ReactNode {
               </Stack.Toolbar.Menu>
             </Stack.Toolbar.Menu>
           )}
-          {hasRail && (
+          {/* Only native buttons move into the rail, so the count is a badge there; the SF Symbol person.2 is too wide for it. */}
+          {folder && showsPeopleButton && hasRail && (
+            <Stack.Toolbar.Button icon={{ uri: 'ui-users' }} iconRenderingMode="template" accessibilityLabel={shareLabel} onPress={() => openPeople(folder)}>
+              <Stack.Toolbar.Badge style={{ backgroundColor: colors.textMuted, color: colors.background, fontSize: 11, fontWeight: '600' }}>{String(sharedCount)}</Stack.Toolbar.Badge>
+            </Stack.Toolbar.Button>
+          )}
+          {peopleButton && !hasRail && <Stack.Toolbar.View>{peopleButton}</Stack.Toolbar.View>}
+          {(hasRail || folderMenu.length > 0) && (
             <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
-              {sortedItems.length > 0 && !selection.isActive && (
+              {hasRail && sortedItems.length > 0 && !selection.isActive && (
                 <Stack.Toolbar.Menu inline>
                   <Stack.Toolbar.MenuAction icon="checkmark.circle" onPress={() => enterSelection()}>{t('common.select')}</Stack.Toolbar.MenuAction>
                 </Stack.Toolbar.Menu>
               )}
-              <Stack.Toolbar.Menu inline title={t('items.sort.title')}>
-                {ITEM_SORT_FIELDS.map((option) => (
-                  <Stack.Toolbar.MenuAction key={option.field} isOn={sortParts.field === option.field} icon={sortParts.field === option.field ? sortArrowSymbol : undefined} onPress={() => void changeSortOrder(nextSortOrder(sortOrder, option.field))}>{t(option.labelKey)}</Stack.Toolbar.MenuAction>
-                ))}
-              </Stack.Toolbar.Menu>
-              {folder && (permissions?.canShare || permissions?.canEdit || permissions?.canDelete) && (
+              {hasRail && (
+                <Stack.Toolbar.Menu inline title={t('items.sort.title')}>
+                  {ITEM_SORT_FIELDS.map((option) => (
+                    <Stack.Toolbar.MenuAction key={option.field} isOn={sortParts.field === option.field} icon={sortParts.field === option.field ? sortArrowSymbol : undefined} onPress={() => void changeSortOrder(nextSortOrder(sortOrder, option.field))}>{t(option.labelKey)}</Stack.Toolbar.MenuAction>
+                  ))}
+                </Stack.Toolbar.Menu>
+              )}
+              {folderMenu.length > 0 && (
                 <Stack.Toolbar.Menu inline>
-                  {folder && permissions?.canShare && <Stack.Toolbar.MenuAction icon="person.2" onPress={() => openPeople(folder)}>{t('common.share')}</Stack.Toolbar.MenuAction>}
-                  {folder && permissions?.canEdit && <Stack.Toolbar.MenuAction icon="pencil" onPress={() => editFolder(folder)}>{t('common.edit')}</Stack.Toolbar.MenuAction>}
-                  {folder && permissions?.canDelete && <Stack.Toolbar.MenuAction icon="trash" destructive onPress={() => deleteFolder(folder)}>{t('common.delete')}</Stack.Toolbar.MenuAction>}
+                  {folderMenu.map(({ title, ios, destructive, onPress }) => <Stack.Toolbar.MenuAction key={ios} icon={ios} destructive={destructive} onPress={onPress}>{title}</Stack.Toolbar.MenuAction>)}
                 </Stack.Toolbar.Menu>
               )}
             </Stack.Toolbar.Menu>
-          )}
-          {/* In the rail, share, edit and delete sit in the ellipsis menu above to keep the rail short. */}
-          {!hasRail && folder && permissions?.canShare && (
-            <Stack.Toolbar.Button icon="person.2" onPress={() => openPeople(folder)}>{t('common.share')}</Stack.Toolbar.Button>
-          )}
-          {!hasRail && folder && permissions?.canEdit && (
-            <Stack.Toolbar.Button icon="pencil" onPress={() => editFolder(folder)}>{t('common.edit')}</Stack.Toolbar.Button>
-          )}
-          {!hasRail && folder && permissions?.canDelete && (
-            <Stack.Toolbar.Button icon="trash" tintColor={colors.destructive} onPress={() => deleteFolder(folder)}>{t('common.delete')}</Stack.Toolbar.Button>
           )}
         </ScreenToolbar>
       )}
@@ -989,7 +967,7 @@ export default function FolderViewScreen(): React.ReactNode {
         onStartSelection={sortedItems.length > 0 && !selection.isActive ? enterSelection : undefined}
         sortOrder={sortOrder}
         onSelect={changeSortOrder}
-        actions={folderMenuActions}
+        actions={listMenuActions}
         onClose={() => setShowSortMenu(false)}
         topOffset={Platform.OS === 'ios' ? menuTopOffset : undefined}
       />

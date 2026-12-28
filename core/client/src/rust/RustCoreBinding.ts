@@ -51,7 +51,6 @@ export interface IRustCore {
   symmetricEncryptBytes(plaintext: Uint8Array, keyBase64: string): Promise<Uint8Array>;
   generateRsaKeyPair(): Promise<RsaKeyPair>;
   rsaDecrypt(base64Ciphertext: string, privateKeyJwk: string): Promise<Uint8Array>;
-  decryptManifestInvitationName(encryptedName: string, manifestId: string, privateKeyJwk: string): Promise<string>;
   accountSigningKeyFingerprint(encryptedSigningPrivateKey: string, accountKeyBase64: string): Promise<string>;
   mobileLoginPublicKeyHash(publicKeyJwk: string): Promise<string>;
   mobileLoginVerificationCode(publicKeyJwk: string): Promise<string>;

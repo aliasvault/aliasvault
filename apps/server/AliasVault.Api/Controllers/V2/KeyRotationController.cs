@@ -137,6 +137,14 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             await using var tx = await writeContext.Database.BeginTransactionAsync();
             await GrantHelper.LockUserCertificationsAsync(writeContext, user.Id);
 
+            // Lock each subject's username to avoid a race with a username change, and the own one to avoid a race with somebody certifying the old signing key.
+            foreach (var subjectUserId in model.Certifications.Select(c => c.SubjectUserId).Append(user.Id).Distinct().Order(StringComparer.Ordinal))
+            {
+                await UsernameChangeService.LockUsernameAsync(writeContext, subjectUserId);
+            }
+
+            // A vault write of another session waits here, and then finds the revision this rotation left.
+            await VaultRevisionWriter.LockManifestRevisionsAsync(writeContext, model.Expected.PersonalManifestId);
             var manifest = await writeContext.VaultManifests.FirstOrDefaultAsync(x => x.ManifestId == model.Expected.PersonalManifestId && x.OwnerGroupId == user.PersonalGroupId);
             if (manifest == null)
             {
@@ -156,6 +164,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             var buckets = await writeContext.VaultDataBuckets.Where(x => x.ManifestId == manifest.ManifestId).ToListAsync();
             var heldGrants = await writeContext.VaultManifestAccessKeys.Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.GrantKey).ToListAsync();
             var certifications = await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == user.Id).ToListAsync();
+            var certifiedUsernames = await writeContext.UserKeyCertifications.Where(c => c.CertifierUserId == user.Id).ToDictionaryAsync(c => c.SubjectUserId, c => c.Subject.UserName);
             var personalAccessKeys = await writeContext.VaultManifestAccessKeys.Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.AccountKey && x.VaultManifestId == manifest.ManifestId).ToListAsync();
 
             // Revision gate: the rotation was computed against exactly this vault state, or it is not applied.
@@ -173,7 +182,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             var rewrappedGrantIds = model.Grants.Select(g => g.ManifestId).ToHashSet();
             var grantVersionsMatch = model.Grants.All(g => heldGrants.Any(h => h.VaultManifestId == g.ManifestId && h.KeyVersion == g.KeyVersion));
             var bucketsCovered = buckets.All(b => model.Buckets.Any(w => w.Category == b.Category));
-            var certificationsCovered = certifications.All(c => model.Certifications.Any(w => w.SubjectUserId == c.SubjectUserId && w.SubjectSigningPublicKey == c.SubjectSigningPublicKey)) && model.Certifications.Count == certifications.Count;
+            var certificationsCovered = certifications.All(c => model.Certifications.Any(w => w.SubjectUserId == c.SubjectUserId && w.SubjectSigningPublicKey == c.SubjectSigningPublicKey && w.SubjectUsername == certifiedUsernames[c.SubjectUserId])) && model.Certifications.Count == certifications.Count;
             var blobsCovered = rewrappedHashes.SetEquals(referencedHashes) && writtenHashes.SetEquals(referencedHashes);
             var grantsCovered = rewrappedGrantIds.SetEquals(heldGrantIds) && grantVersionsMatch;
             if (!blobsCovered || !grantsCovered || !bucketsCovered || !certificationsCovered || personalAccessKeys.Count == 0)
@@ -219,9 +228,9 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
                 UpdatedAt = now,
             });
 
-            // 3) The account keypairs. Old encryption keypairs are deleted: every grant is rewrapped below and stale invitations are
-            // emptied, so nothing references them. Old signing keys stay demoted, as their public halves chain to the new one.
-            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id).ExecuteDeleteAsync();
+            // 3) The account keypairs. Old encryption keypairs are demoted here and deleted at the end (9), once no grant references
+            // them. Old signing keys stay as demoted history.
+            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             await writeContext.UserSigningKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             var grantKey = new UserGrantKey
             {
@@ -319,26 +328,31 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             // client re-adding the same content would find the hash present, skip the upload and reference a key nobody can open.
             await writeContext.VaultBlobObjects.Where(b => b.ManifestId == manifest.ManifestId && !referencedHashes.Contains(b.Hash)).ExecuteDeleteAsync();
 
-            // 7) Invitations addressed to this account are encrypted for the old public key and cannot be opened anymore.
-            var staleInvitations = await writeContext.VaultManifestInvitations.Where(i => i.InviteeUserId == user.Id && i.State == VaultManifestInvitationState.Pending).ToListAsync();
-            foreach (var invitation in staleInvitations)
-            {
-                invitation.State = VaultManifestInvitationState.Stale;
-                invitation.EncryptedVek = null;
-                invitation.EncryptedName = null;
-                invitation.EncryptedNameSignature = null;
-                invitation.UserGrantKeyId = null;
-                invitation.GrantSignature = null;
-                invitation.GrantSignerPublicKey = null;
-                invitation.RespondedAt = now;
-                invitation.UpdatedAt = now;
-            }
+            // 7) Open invitations to this account are encrypted for the old public key, and the ones it sent are signed with the old signing key.
+            await writeContext.VaultManifestInvitations
+                .Where(i => (i.InviteeUserId == user.Id || i.InviterUserId == user.Id) && i.State == VaultManifestInvitationState.Pending)
+                .ExecuteUpdateAsync(i => i
+                    .SetProperty(x => x.State, VaultManifestInvitationState.Stale)
+                    .SetProperty(x => x.EncryptedVek, (string?)null)
+                    .SetProperty(x => x.EncryptedName, (string?)null)
+                    .SetProperty(x => x.EncryptedNameSignature, (string?)null)
+                    .SetProperty(x => x.UserGrantKeyId, (Guid?)null)
+                    .SetProperty(x => x.GrantSignature, (string?)null)
+                    .SetProperty(x => x.GrantSignerPublicKey, (string?)null)
+                    .SetProperty(x => x.RespondedAt, now)
+                    .SetProperty(x => x.UpdatedAt, now));
+
+            // Others certified the old signing key, so they have to verify this account again.
+            await writeContext.UserKeyCertifications.Where(c => c.SubjectUserId == user.Id).ExecuteDeleteAsync();
 
             // 8) Account bookkeeping, and every other session is signed out: their keys no longer open anything.
             await writeContext.AliasVaultUsers.Where(x => x.Id == user.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.PasswordChangedAt, now));
             await writeContext.AliasVaultUserRefreshTokens.Where(x => x.UserId == user.Id && x.Id != currentRefreshTokenId).ExecuteDeleteAsync();
 
             await writeContext.SaveChangesAsync();
+
+            // 9) The old encryption keypairs. A foreign key refuses this, and with it the rotation, when a grant still needs one.
+            await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id && k.Id != grantKey.Id).ExecuteDeleteAsync();
             await tx.CommitAsync();
 
             return Ok(new KeyRotationResponse { Status = KeyRotationStatus.Ok, ManifestKeyVersion = newKeyVersion, ManifestRevision = manifest.RevisionNumber, BucketRevisions = bucketRevisions });
@@ -435,7 +449,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
         var accountKeyIsSigned = Signing.VerifyAccountPublicKey(keys.SigningPublicKey, keys.AccountPublicKey, keys.AccountPublicKeySignature);
         var grantsAreSigned = model.Grants.All(g => Signing.Verify(keys.SigningPublicKey, Signing.GrantMessage(g.ManifestId, g.KeyVersion, user.Id, keys.AccountPublicKey, g.Algorithm, g.EncryptedVek), g.Signature));
         var deliveryKeyIsSigned = string.IsNullOrEmpty(deliveryKey) || Signing.Verify(keys.SigningPublicKey, Signing.DeliveryKeyMessage(model.Manifest.ManifestId, deliveryKey, model.Manifest.CurrentRevision), model.Manifest.DeliveryPublicKeySignature);
-        var certificationsAreSigned = model.Certifications.All(c => Signing.Verify(keys.SigningPublicKey, Signing.KeyCertificationMessage(user.Id, c.SubjectUserId, c.SubjectSigningPublicKey), c.Signature));
+        var certificationsAreSigned = model.Certifications.All(c => Signing.Verify(keys.SigningPublicKey, Signing.KeyCertificationMessage(user.Id, c.SubjectUserId, c.SubjectUsername, c.SubjectSigningPublicKey), c.Signature));
         if (!accountKeyIsSigned || !grantsAreSigned || !deliveryKeyIsSigned || !certificationsAreSigned)
         {
             return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);

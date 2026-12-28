@@ -74,13 +74,14 @@ export enum AppErrorCode {
   // Sync operations (E-5xx)
   SYNC_STATUS_CHECK_FAILED = 'E-501', // Failed to get server status
   SYNC_VAULT_FETCH_FAILED = 'E-502', // The server's vault snapshot cannot be assembled into a vault
-  SYNC_VAULT_DECRYPT_FAILED = 'E-503', // A server manifest or bucket fails its hash check or does not decrypt
+  SYNC_VAULT_DECRYPT_FAILED = 'E-503', // A server manifest or bucket does not decrypt
   SYNC_STORE_FAILED = 'E-504', // Failed to store synced vault locally
   SYNC_SERVER_UNREACHABLE = 'E-505', // Server unreachable and no local vault to fall back on
   SYNC_SERVER_ERROR = 'E-506', // The server answered a sync request with an unexpected HTTP failure
   SYNC_RESPONSE_INVALID = 'E-507', // A server response is not the JSON shape this client expects
   SYNC_CODEC_FAILED = 'E-508', // The core library (codec, merge or crypto) refused the vault data
   SYNC_ENGINE_FAILED = 'E-509', // The sync engine hit a state it has no rule for (the detail says which)
+  SYNC_VAULT_HASH_MISMATCH = 'E-510', // A server manifest or bucket fails its hash check (damaged in the server's storage)
 
   // Storage read/write errors (E-6xx)
   STORAGE_READ_FAILED = 'E-601',
@@ -190,6 +191,7 @@ const ERROR_TRANSLATION_KEYS: Partial<Record<AppErrorCode, TranslationKey>> = {
   [AppErrorCode.SYNC_VAULT_DECRYPT_FAILED]: 'common.errors.vaultDataUnreadable',
   [AppErrorCode.SYNC_SERVER_UNREACHABLE]: 'common.errors.serverNotAvailable',
   [AppErrorCode.SYNC_CODEC_FAILED]: 'common.errors.vaultDataUnreadable',
+  [AppErrorCode.SYNC_VAULT_HASH_MISMATCH]: 'common.errors.vaultDataUnreadable',
 
   [AppErrorCode.ENCRYPTION_KEY_NOT_FOUND]: 'common.errors.vaultIsLocked',
 

@@ -13,8 +13,8 @@ const UsernameAvatar: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center mb-6">
-      <div className="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center mb-3">
-        <span className="text-primary-600 dark:text-primary-400 text-2xl font-medium">
+      <div className="w-12 h-12 rounded-full bg-primary-500/20 dark:bg-primary-900/50 flex items-center justify-center mb-3">
+        <span className="text-primary-900 dark:text-primary-300 text-2xl font-medium">
           {username?.[0]?.toUpperCase() || '?'}
         </span>
       </div>

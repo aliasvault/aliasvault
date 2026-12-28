@@ -15,7 +15,6 @@ export type TotpCodePreview = {
 };
 
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
-import type { SharingActionResponse } from '@/entrypoints/background/VaultMessageHandler';
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
 import type { PendingPasskeyRequest, WebAuthnSettingsResponse, WebAuthnPublicKeyGetPayload, MatchingPasskeysResponse, WebAuthnAssertionResponse } from '@/utils/passkey/PasskeyTypes';
@@ -24,21 +23,23 @@ import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAut
 import type { BoolResponse } from '@/utils/types/messaging/BoolResponse';
 import type { CardFillPrompt, CardFillResponse } from '@/utils/types/messaging/CardFill';
 import type { ContentSettings } from '@/utils/types/messaging/ContentSettings';
-import type { FullVaultSyncRequest } from '@/utils/types/messaging/FullVaultSyncRequest';
 import type { IdentityFillResponse } from '@/utils/types/messaging/IdentityFill';
 import type { ItemsResponse } from '@/utils/types/messaging/ItemsResponse';
 import type { SaveLoginResponse } from '@/utils/types/messaging/SaveLoginResponse';
+import type { SyncVaultRequest } from '@/utils/types/messaging/SyncVaultRequest';
 import type { VaultSyncPhase } from '@/utils/types/messaging/VaultSyncPhase';
 import type { VaultSyncState } from '@/utils/types/messaging/VaultSyncState';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
 import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
+import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
+import type { MoveToPersonalResult, ShareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import type { FullVaultSyncResult, SharedManifestDetails, VaultManifestMigrationResult } from '@aliasvault/client/sync/VaultSync';
-import type { EmailClaimTransfer } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
+import type { AcceptSharedManifestInvitationInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, LookupAccountFingerprintInput, UpdateSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 import type { Credential, ItemType } from '@aliasvault/models/vault';
 
@@ -113,13 +114,6 @@ export interface IExtensionMessageProtocol {
   CONTENT_GET_LANGUAGE(): string;
   CONTENT_GET_SETTINGS(): ContentSettings;
   CONTEXT_MENU_TOGGLE(data: any): BoolResponse;
-  EMAIL_CLAIM_TRANSFER(data: EmailClaimTransfer): SharingActionResponse;
-  GROUP_ACCEPT_MANIFEST_INVITATION(data: { invitationId: string; accountFingerprint?: string }): SharingActionResponse;
-  GROUP_CREATE_VAULT(data: { name: string }): SharingActionResponse;
-  GROUP_INVITE_MEMBER(data: { groupId: string; manifestId: string; userId: string }): SharingActionResponse;
-  GROUP_INVITE_MEMBER_BY_FINGERPRINT(data: { groupId: string; manifestId: string; accountFingerprint: string }): SharingActionResponse;
-  GROUP_LOOKUP_ACCOUNT_FINGERPRINT(data: { groupId?: string; accountFingerprint: string }): SharingActionResponse;
-  GROUP_UPDATE_VAULT(data: { groupId: string; manifestId: string; details: SharedManifestDetails }): SharingActionResponse;
   LOGIN_CAPTURE_DISMISS(data: { never: boolean }): void;
   LOGIN_CAPTURE_GET_PROMPT(): PendingLoginPromptResponse;
   LOGIN_CAPTURE_HIDE_PROMPT(): void;
@@ -134,17 +128,26 @@ export interface IExtensionMessageProtocol {
   POPUP_OPEN_CREATE_CREDENTIAL(data: { itemTitle?: string; currentUrl?: string; itemType: ItemType; loginIdentifier?: LoginIdentifier; elementIdentifier?: string; left?: number; top?: number }): BoolResponse;
   POPUP_OPEN_WITH_ITEM(data: { itemId: string; manifestId: string }): BoolResponse;
   POPUP_PERSIST_FORM_VALUES(data: any): void;
+  SHARING_ACCEPT_INVITATION(data: AcceptSharedManifestInvitationInput): SharedManifestResult;
+  SHARING_GET_OVERVIEW(): GetSharingOverviewOutput;
+  SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
+  SHARING_LOOKUP_FINGERPRINT(data: LookupAccountFingerprintInput): LookupAccountFingerprintResult;
+  SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
+  SHARING_MOVE_TO_PERSONAL_FOLDER(data: { manifestId: string; name: string }): MoveToPersonalResult;
+  SHARING_UPDATE_MANIFEST_DETAILS(data: UpdateSharedManifestInput): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
-  VAULT_FULL_SYNC(data: FullVaultSyncRequest): FullVaultSyncResult;
+  VAULT_SYNC(data: SyncVaultRequest): SyncVaultResult;
+  VAULT_GET_LOCAL_MANIFEST_METADATA(): GetLocalManifestMetadataOutput;
   VAULT_GET_MIGRATION_STATUS(): VaultMigrationKind;
   VAULT_GET_SYNC_STATE(): VaultSyncState;
   VAULT_LOCK(): BoolResponse;
-  VAULT_MIGRATE_MANIFEST(): VaultManifestMigrationResult;
+  VAULT_MIGRATE_MANIFEST(): MigrateManifestResult;
   VAULT_RECORD_ITEM_USAGE(data: { itemId: string; manifestId: string; action: ItemUsageAction }): { success: boolean };
   VAULT_START_SYNC(): BoolResponse;
   VAULT_STORED(data: { sourceId?: string }): void;
   VAULT_STORE_ENCRYPTED(data: { transferId: string; index: number; chunk: string; commit?: VaultBlobStoreOptions }): { success: boolean; mutationSequence: number } | null;
   VAULT_SYNC_PHASE(data: { phase: VaultSyncPhase }): void;
+  VAULT_TRANSFER_EMAIL_CLAIM(data: EmailClaimTransfer): SharedManifestResult;
   VAULT_UNLOCKED(): void;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

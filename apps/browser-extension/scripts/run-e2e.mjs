@@ -21,7 +21,8 @@
 // Test files are numbered by area, in the same ranges as the web app suite, so a range selects one area:
 //   0x app shell                     1x account and authentication    2x items
 //   3x sync and merge                4x email (web only)              5x settings
-//   6x browser integration           8x vault errors                  9x vault upgrades
+//   6x browser integration           7x sharing                       8x vault errors
+//   9x vault upgrades
 
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";

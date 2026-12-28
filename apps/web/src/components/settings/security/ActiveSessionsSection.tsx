@@ -7,6 +7,7 @@ import Button from '@/components/shared/Button';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
+import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 
 import type { RefreshToken } from '@aliasvault/models/webapi';
 
@@ -18,7 +19,7 @@ const ActiveSessionsSection = forwardRef<SectionHandle, { onSessionsChanged: () 
   const webApi = useWebApi();
   const dates = useDateDisplay();
   const notifications = useNotifications();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useMinDurationLoading(true);
   const [sessions, setSessions] = useState<RefreshToken[]>([]);
 
   const loadData = useCallback(async (): Promise<void> => {
@@ -28,7 +29,7 @@ const ActiveSessionsSection = forwardRef<SectionHandle, { onSessionsChanged: () 
     } finally {
       setIsLoading(false);
     }
-  }, [webApi]);
+  }, [webApi, setIsLoading]);
   useImperativeHandle(ref, () => ({ loadData }), [loadData]);
 
   /**

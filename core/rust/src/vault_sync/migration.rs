@@ -9,7 +9,7 @@ use super::db::{self, SchemaState};
 use super::errors::{Failure, SyncError, SyncResult};
 use super::push::{self, PushStatus, WriteKind};
 use super::state::{self, Ctx};
-use super::types::{FullSyncResult, MigrateManifestResult, MigrationKind, MigrationStatusResult, RebuildLocalSchemaResult};
+use super::types::{GetMigrationStatusResult, MigrateManifestResult, MigrationKind, RebuildLocalSchemaResult, SyncVaultResult};
 use super::{http, keys, legacy, pull};
 
 /// Where the local vault's schema stands against the current one.
@@ -29,12 +29,12 @@ pub(crate) async fn vault_requires_manifest_migration(ctx: &mut Ctx) -> SyncResu
 }
 
 /// The sync outcome for a vault that still has a migration pending, `None` when it has none.
-pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option<FullSyncResult>> {
-    let checked: SyncResult<Option<FullSyncResult>> = async {
+pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option<SyncVaultResult>> {
+    let checked: SyncResult<Option<SyncVaultResult>> = async {
         Ok(match schema_state(ctx).await? {
-            SchemaState::LegacyChain => Some(FullSyncResult { success: true, sqlite_blob_upgrade_required: true, ..Default::default() }),
-            SchemaState::Stale => Some(FullSyncResult { success: true, manifest_migration_required: true, ..Default::default() }),
-            SchemaState::Current if !keys::has_cached_key_chain(&ctx.host).await? => Some(FullSyncResult { success: true, manifest_migration_required: true, ..Default::default() }),
+            SchemaState::LegacyChain => Some(SyncVaultResult { success: true, sqlite_blob_upgrade_required: true, ..Default::default() }),
+            SchemaState::Stale => Some(SyncVaultResult { success: true, manifest_migration_required: true, ..Default::default() }),
+            SchemaState::Current if !keys::has_cached_key_chain(&ctx.host).await? => Some(SyncVaultResult { success: true, manifest_migration_required: true, ..Default::default() }),
             SchemaState::Current => None,
         })
     }
@@ -52,7 +52,7 @@ pub(crate) async fn pending_migration_result(ctx: &mut Ctx) -> SyncResult<Option
 }
 
 /// Classify the pending migration so the upgrade gate knows whether it may run on its own.
-pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
+pub(crate) async fn get_migration_status(ctx: &mut Ctx) -> GetMigrationStatusResult {
     let classified: SyncResult<MigrationKind> = async {
         if schema_state(ctx).await? == SchemaState::LegacyChain {
             return Ok(MigrationKind::None);
@@ -72,7 +72,7 @@ pub(crate) async fn migration_status(ctx: &mut Ctx) -> MigrationStatusResult {
             MigrationKind::StorageFormatUpgrade
         }
     };
-    MigrationStatusResult { kind }
+    GetMigrationStatusResult { kind }
 }
 
 /// Bring the local vault onto the current storage model and push it: a schema rebuild, or the one-time account upgrade
@@ -150,15 +150,15 @@ pub(crate) async fn rebuild_local_schema_operation(ctx: &mut Ctx) -> RebuildLoca
 pub(crate) async fn rebuild_local_schema(ctx: &mut Ctx, stamp_unstamped_into: Option<String>) -> SyncResult<()> {
     ctx.log("[Migration] Migrating local vault onto the current schema (local round-trip, no server involved)...").await;
     let set = push::canonicalize_vault(ctx, stamp_unstamped_into).await?;
-    let mut blob_map = HashMap::new();
+    let mut blobs = db::LoadedBlobs::default();
     for entry in &set.canonicalized.manifests {
         for (hash, blob) in &entry.blobs {
-            blob_map.insert(hash.clone(), blob.bytes.clone());
+            blobs.add(&entry.manifest.manifest_id, hash, blob.bytes.clone());
         }
     }
     let manifests: Vec<_> = set.canonicalized.manifests.iter().map(|m| m.manifest.clone()).collect();
-    let bytes = pull::materialize_to_sqlite(ctx, &manifests, &set.canonicalized.data_buckets, &blob_map, &HashMap::new()).await?;
-    ctx.log(format!("[Migration] Migration complete: {} blobs re-embedded, {} bytes.", blob_map.len(), bytes.len())).await;
+    let bytes = pull::materialize_to_sqlite(ctx, &manifests, &set.canonicalized.data_buckets, &blobs, &HashMap::new()).await?;
+    ctx.log(format!("[Migration] Migration complete: {} blobs re-embedded, {} bytes.", blobs.len(), bytes.len())).await;
 
     let stored = ctx.store_vault(&state::encrypt_vault_blob(&bytes, (ctx.encryption_key()?).expose_secret())?, true, None, None).await?;
     ctx.mutation_sequence = stored.mutation_sequence;

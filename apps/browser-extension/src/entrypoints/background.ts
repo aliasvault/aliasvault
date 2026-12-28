@@ -18,8 +18,9 @@ import type { FrameSender } from '@/entrypoints/background/FrameSender';
 import { handleDismissPendingLogin, handleGetPendingLoginPrompt, handleReportLoginFormState, handleSavePendingLogin, handleStageLoginCapture, type LoginCaptureSender } from '@/entrypoints/background/LoginCaptureHandler';
 import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, handleToggleContextMenu } from '@/entrypoints/background/PopupMessageHandler';
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
+import { handleSharingAcceptInvitation, handleSharingGetOverview, handleSharingInvite, handleSharingLookupFingerprint, handleSharingMoveToPersonalFolder, handleSharingShareFolder, handleSharingUpdateManifestDetails } from '@/entrypoints/background/SharingHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
-import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetVaultMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateVaultManifest, handleFullVaultSync, handleGroupCreateVault, handleGroupInviteMember, handleGroupUpdateVault, handleGroupLookupAccountFingerprint, handleGroupInviteMemberByFingerprint, handleGroupAcceptManifestInvitation, handleEmailClaimTransfer, handleRecordItemUsage } from '@/entrypoints/background/VaultMessageHandler';
+import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetLocalManifestMetadata, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateManifest, handleSyncVault, handleRecordItemUsage, handleTransferEmailClaim } from '@/entrypoints/background/VaultMessageHandler';
 import { getCurrentAutofillFrameUrl } from '@/entrypoints/contentScript/AutofillFrameUrl';
 
 import { logFailure } from '@/utils/Diagnostics';
@@ -334,23 +335,27 @@ export default defineBackground({
     onExtensionPageMessage('VAULT_STORE_ENCRYPTED', ({ data }) => handleStoreEncryptedVaultChunk(data));
     onExtensionPageMessage('VAULT_GET_SYNC_STATE', () => handleGetSyncState());
 
-    onExtensionPageMessage('VAULT_FULL_SYNC', ({ data }) => handleFullVaultSync(data));
+    onExtensionPageMessage('VAULT_SYNC', ({ data }) => handleSyncVault(data));
     onExtensionPageMessage('VAULT_START_SYNC', () => {
-      void handleFullVaultSync().catch(error => logFailure('Background vault sync failed', error));
+      void handleSyncVault().catch(error => logFailure('Background vault sync failed', error));
       return { success: true };
     });
-    onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetVaultMigrationStatus());
-    onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateVaultManifest());
-    onExtensionPageMessage('GROUP_CREATE_VAULT', ({ data }) => handleGroupCreateVault(data));
-    onExtensionPageMessage('GROUP_UPDATE_VAULT', ({ data }) => handleGroupUpdateVault(data));
-    onExtensionPageMessage('GROUP_INVITE_MEMBER', ({ data }) => handleGroupInviteMember(data));
-    onExtensionPageMessage('GROUP_LOOKUP_ACCOUNT_FINGERPRINT', ({ data }) => handleGroupLookupAccountFingerprint(data));
-    onExtensionPageMessage('GROUP_INVITE_MEMBER_BY_FINGERPRINT', ({ data }) => handleGroupInviteMemberByFingerprint(data));
-    onExtensionPageMessage('GROUP_ACCEPT_MANIFEST_INVITATION', ({ data }) => handleGroupAcceptManifestInvitation(data));
-    onExtensionPageMessage('EMAIL_CLAIM_TRANSFER', ({ data }) => handleEmailClaimTransfer(data));
+    onExtensionPageMessage('VAULT_GET_LOCAL_MANIFEST_METADATA', () => handleGetLocalManifestMetadata());
+    onExtensionPageMessage('VAULT_GET_MIGRATION_STATUS', () => handleGetMigrationStatus());
+    onExtensionPageMessage('VAULT_MIGRATE_MANIFEST', () => handleMigrateManifest());
+    onExtensionPageMessage('VAULT_TRANSFER_EMAIL_CLAIM', ({ data }) => handleTransferEmailClaim(data));
     onExtensionPageMessage('VAULT_LOCK', () => handleLockVault());
     onExtensionPageMessage('AUTH_CLEAR_SESSION', () => handleClearSession());
     onExtensionPageMessage('VAULT_CLEAR_DATA', () => handleClearVaultData());
+
+    // Sharing runs in the background so moving a folder's contents completes when the popup closes mid-flow.
+    onExtensionPageMessage('SHARING_GET_OVERVIEW', () => handleSharingGetOverview());
+    onExtensionPageMessage('SHARING_SHARE_FOLDER', ({ data }) => handleSharingShareFolder(data));
+    onExtensionPageMessage('SHARING_MOVE_TO_PERSONAL_FOLDER', ({ data }) => handleSharingMoveToPersonalFolder(data));
+    onExtensionPageMessage('SHARING_UPDATE_MANIFEST_DETAILS', ({ data }) => handleSharingUpdateManifestDetails(data));
+    onExtensionPageMessage('SHARING_INVITE', ({ data }) => handleSharingInvite(data));
+    onExtensionPageMessage('SHARING_LOOKUP_FINGERPRINT', ({ data }) => handleSharingLookupFingerprint(data));
+    onExtensionPageMessage('SHARING_ACCEPT_INVITATION', ({ data }) => handleSharingAcceptInvitation(data));
 
     onMessage('POPUP_OPEN', () => handleOpenPopup());
     onMessage('POPUP_OPEN_WITH_ITEM', ({ data }) => handlePopupWithItem(data));

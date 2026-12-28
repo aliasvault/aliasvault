@@ -39,7 +39,7 @@ const FolderPill: React.FC<IFolderPillProps> = ({ folder, onClick, menuItems, is
 
   // While dragging, a dashed outline marks the pill as a drop target; the pill under the pointer lights up.
   const colorClass = isDropTarget
-    ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-500 ring-2 ring-primary-500'
+    ? 'bg-primary-500/15 dark:bg-primary-900/30 border-primary-500 ring-2 ring-primary-500'
     : isDragging && onDropItems
       ? 'bg-white dark:bg-gray-700/50 border-dashed border-primary-500'
       : `bg-white dark:bg-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-600/50 ${isActive || isHighlighted ? 'border-primary-500 dark:border-primary-400 ring-2 ring-primary-500/40' : 'border-gray-200 dark:border-gray-600'}`;

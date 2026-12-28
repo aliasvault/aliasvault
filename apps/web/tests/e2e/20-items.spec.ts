@@ -11,6 +11,20 @@ test.describe('20. Items', () => {
   });
 
   test('20.1 should create an item', async ({ app }) => {
+    await test.step('the create dialog stays open when a drag from its input ends outside, and closes on a press outside', async () => {
+      const { page } = app;
+      const nameInput = page.locator('#serviceName');
+      await page.locator('#quickIdentityButton').click();
+      await nameInput.hover();
+      await page.mouse.down();
+      await page.mouse.move(5, 5);
+      await page.mouse.up();
+      await expect(nameInput).toBeVisible();
+      await page.mouse.down();
+      await expect(nameInput).toHaveCount(0);
+      await page.mouse.up();
+    });
+
     await app.createItem('Test Service');
 
     await test.step('the item shows in the vault list', async () => {

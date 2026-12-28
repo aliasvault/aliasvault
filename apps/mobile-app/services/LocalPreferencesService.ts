@@ -146,11 +146,13 @@ export const LocalPreferencesService = {
   },
 
   /**
-   * Clear all UI preferences. Can be called on logout.
-   * Note: This only clears UI preferences, not security-related settings.
+   * Clear the item list preferences of the logged-in user, called when they log out.
    */
   async clearUiPreferences(): Promise<void> {
-    await AsyncStorage.removeItem(KEYS.SHOW_FOLDERS);
+    await AsyncStorage.multiRemove([
+      KEYS.SHOW_FOLDERS,
+      KEYS.LAST_SEARCH_QUERY,
+    ]);
   },
 
   /**
