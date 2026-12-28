@@ -13,7 +13,7 @@ import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/cli
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { type VaultMutationScope, DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult, type SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
+import { hasSyncError, pushFailed, syncResult, VaultSync, type SyncVaultResult, type MigrateManifestResult, type SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
 import { type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type IVaultSyncEngineHost, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { bytesToBase64 } from '@aliasvault/client/utilities/Base64';
@@ -64,6 +64,7 @@ let cachedVaultBlob: string | null = null;
  * Prevents multiple simultaneous sync operations and ensures pending changes are synced.
  */
 let isSyncInProgress = false;
+let runningSync: Promise<SyncVaultResult> | null = null;
 let hasPendingSync = false;
 
 /**
@@ -405,7 +406,7 @@ export async function writeVaultAndPush<T>(change: (sqliteClient: SqliteClient) 
   const sqliteClient = await createVaultSqliteClient();
   const result = await change(sqliteClient);
   await storeLocalVaultMutation(sqliteClient, encryptionKey);
-  if (!(await handleSyncVault()).success) {
+  if (pushFailed(await handleSyncVault({ waitForRunningSync: true }))) {
     throw new Error('The vault change could not be pushed');
   }
   return result;
@@ -672,8 +673,9 @@ async function persistSyncErrorState(result: SyncVaultResult): Promise<void> {
  * @param options - what the caller asks of the sync beyond what the revisions decide
  */
 export async function handleSyncVault(options?: SyncVaultRequest): Promise<SyncVaultResult> {
-  const result = await handleSyncVaultInternal(options);
-  if (options?.reportErrorToPopup !== false) {
+  const { reportErrorToPopup, waitForRunningSync, ...syncOptions } = options ?? {};
+  const result = await handleSyncVaultInternal(syncOptions, waitForRunningSync);
+  if (reportErrorToPopup !== false) {
     await persistSyncErrorState(result);
   }
   return result;
@@ -682,18 +684,23 @@ export async function handleSyncVault(options?: SyncVaultRequest): Promise<SyncV
 /**
  * Vault sync which does both push and pull based on revision counters.
  * @param options - what the caller asks of the sync beyond what the revisions decide
+ * @param waitForRunningSync - wait for a running sync and then run, so the result covers every mutation stored before the call
  */
-async function handleSyncVaultInternal(options?: VaultSyncOptions): Promise<SyncVaultResult> {
+async function handleSyncVaultInternal(options?: VaultSyncOptions, waitForRunningSync = false): Promise<SyncVaultResult> {
   if (await syncIsOnHold()) {
     return syncResult({ success: false });
   }
 
   // Check if sync is already in progress
-  if (isSyncInProgress) {
+  if (isSyncInProgress && !waitForRunningSync) {
     // Mark that we need to sync again after current sync completes
     hasPendingSync = true;
     devLog('[VaultSync] Sync already in progress, queued for retry after completion');
     return syncResult();
+  }
+
+  while (isSyncInProgress && runningSync) {
+    await runningSync.catch(() => undefined);
   }
 
   // Mark sync as in progress
@@ -701,9 +708,11 @@ async function handleSyncVaultInternal(options?: VaultSyncOptions): Promise<Sync
   hasPendingSync = false;
 
   try {
-    return await vaultSync.syncVault(options);
+    runningSync = vaultSync.syncVault(options);
+    return await runningSync;
   } finally {
     // Reset sync in progress flag
+    runningSync = null;
     isSyncInProgress = false;
 
     // Clear the popup's sync indicator; a follow-up sync below re-announces its own phase.

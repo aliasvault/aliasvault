@@ -1,8 +1,7 @@
 import type { VaultSyncOptions } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /**
- * What a caller asks of a vault sync: the engine's own options, plus whether a failure is stored for the popup's
- * sync-error dialog.
+ * What a caller asks of a vault sync beyond the engine's own options.
  */
 export type SyncVaultRequest = VaultSyncOptions & {
   /**
@@ -10,4 +9,6 @@ export type SyncVaultRequest = VaultSyncOptions & {
    * opts out: the login page reports the failure itself, and persisting it would report the same failure twice.
    */
   reportErrorToPopup?: boolean;
+  /** Wait for a running sync and then run one, instead of queueing a follow-up and returning at once. */
+  waitForRunningSync?: boolean;
 };

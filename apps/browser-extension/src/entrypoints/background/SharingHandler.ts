@@ -2,50 +2,29 @@
  * The sharing operations of the sync engine, which run in the background so they complete when the popup closes mid-flow.
  */
 
-import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { WebApiService } from '@aliasvault/client/api/WebApiService';
-import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { hasOtherPeople, isGroupOwner, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { shareFolder, unshareFolder, type ISharedFolderHost, type ShareFolderResult, type UnshareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 
 import { handleSyncVault, vaultSync, writeVaultAndPush } from '@/entrypoints/background/VaultMessageHandler';
 
 import { logFailure } from '@/utils/Diagnostics';
 
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
+import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
 import type { AcceptSharedManifestInvitationInput, GetSharingOverviewOutput, InviteToSharedManifestInput, LookupAccountFingerprintInput, UpdateSharedManifestInput } from '@aliasvault/client/sync/VaultSyncEngine';
 
-/** Result of sharing a personal folder: the shared folder it became. */
-export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
-
-/** Result of unsharing a shared folder: the personal folder it became, absent when other people are still in it. */
-export type UnshareFolderResult = SharingResultBase & { personalFolder?: FolderRef };
-
 /**
- * The result of a step that threw, keeping the API error code the server refused with.
- * @param error - what the step threw.
+ * What the shared folder flow needs from the background.
  */
-function failed(error: unknown): SharingResultBase {
-  return { success: false, vaultUpgradeRequired: false, apiErrorCode: apiErrorCodeOf(error) ?? undefined };
-}
-
-/**
- * Sync with the server, throwing when the sync failed.
- */
-async function syncVault(): Promise<void> {
-  if (!(await handleSyncVault()).success) {
-    throw new Error('The vault could not be synced');
-  }
-}
-
-/**
- * The shared folder of a manifest as the server sees it now, with this account's user id.
- * @param manifestId - the shared manifest.
- */
-async function findSharedFolder(manifestId: string): Promise<{ folder: SharedFolder | null; myUserId: string }> {
-  const view = sharingView((await vaultSync.getSharingOverview()).overview);
-  return { folder: view.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase()) ?? null, myUserId: view.myUserId };
-}
+const sharedFolderHost: ISharedFolderHost = {
+  engine: vaultSync,
+  webApi: new WebApiService(),
+  /**
+   * Sync with the server.
+   */
+  syncVault: async () => (await handleSyncVault({ waitForRunningSync: true })).success,
+  writeAndPush: writeVaultAndPush,
+};
 
 /**
  * The sharing overview from the sync engine. Throws when it cannot be loaded.
@@ -55,52 +34,19 @@ export function handleSharingGetOverview(): Promise<GetSharingOverviewOutput> {
 }
 
 /**
- * Turn a personal folder into a shared folder: a shared manifest is created with the folder's name, the folder's
- * contents move into it and the personal folder is deleted.
- * Other platform implementations: SharedFolderAccessModal.tsx `ensureShared` (web, mobile).
+ * Turn a personal folder into a shared folder.
  * @param data - the personal folder and its name.
  */
-export async function handleSharingShareFolder(data: { folder: FolderRef; name: string }): Promise<ShareFolderResult> {
-  const created = await vaultSync.createSharedManifest({ name: data.name });
-  if (!created.success || !created.manifestId) {
-    return { ...created, success: false };
-  }
-  const manifestId = created.manifestId.toLowerCase();
-
-  try {
-    // The shared manifest exists on the server at this point; the contents move into it on top of the latest vault.
-    await syncVault();
-    await writeVaultAndPush(sqliteClient => sqliteClient.folders.moveContentsToManifest(data.folder, manifestId));
-    const { folder } = await findSharedFolder(manifestId);
-    return folder ? { success: true, vaultUpgradeRequired: false, folder } : { success: false, vaultUpgradeRequired: false };
-  } catch (error) {
-    logFailure('Failed to share a folder', error);
-    return failed(error);
-  }
+export function handleSharingShareFolder(data: { folder: FolderRef; name: string }): Promise<ShareFolderResult> {
+  return shareFolder(sharedFolderHost, data);
 }
 
 /**
- * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
- * server sees it now): its contents move into a new personal folder with its name, then the empty shared manifest is deleted.
- * Other platform implementations: SharedFolderAccessModal.tsx `revertIfEmpty` (web, mobile).
+ * Turn a shared folder nobody else is in anymore back into a personal one.
  * @param data - the shared manifest and the folder's name.
  */
-export async function handleSharingUnshareFolder(data: { manifestId: string; name: string }): Promise<UnshareFolderResult> {
-  try {
-    const { folder, myUserId } = await findSharedFolder(data.manifestId);
-    if (!folder || !isGroupOwner(folder.group) || hasOtherPeople(folder, myUserId)) {
-      return { success: true, vaultUpgradeRequired: false };
-    }
-
-    // The move is pushed before the shared manifest goes, so the server never deletes contents it still holds.
-    const personalFolder = await writeVaultAndPush(sqliteClient => sqliteClient.folders.moveManifestToNewFolder(data.manifestId, data.name));
-    await SharingService.unshareSharedManifest(new WebApiService(), folder.group.groupId, data.manifestId);
-    await syncVault();
-    return { success: true, vaultUpgradeRequired: false, personalFolder };
-  } catch (error) {
-    logFailure('Failed to turn a shared folder back into a personal one', error);
-    return failed(error);
-  }
+export function handleSharingUnshareFolder(data: { manifestId: string; name: string }): Promise<UnshareFolderResult> {
+  return unshareFolder(sharedFolderHost, data);
 }
 
 /**

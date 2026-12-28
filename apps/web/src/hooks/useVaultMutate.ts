@@ -1,7 +1,7 @@
 import { encryptVaultBlob } from '@aliasvault/client/crypto/VaultBlob';
 import { syncErrorMessage } from '@aliasvault/client/sync/SyncErrorMessage';
 import { hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
-import { hasSyncError, type SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
+import { hasSyncError, pushFailed, type SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -23,11 +23,6 @@ export class VaultPushFailedError extends Error {
     this.name = 'VaultPushFailedError';
   }
 }
-
-/**
- * Whether a sync failed to bring the local changes to the server.
- */
-const pushFailed = (result: SyncVaultResult): boolean => !result.success || result.wasOffline || result.requiresLogout || result.sqliteBlobUpgradeRequired || result.manifestMigrationRequired === true;
 
 /**
  * Hook to execute a vault mutation.

@@ -132,6 +132,14 @@ export function hasSyncError(detail: SyncErrorDetail): boolean {
 }
 
 /**
+ * Whether a sync failed to bring the local changes to the server.
+ * @param result - the sync's result
+ */
+export function pushFailed(result: SyncVaultResult): boolean {
+  return !result.success || result.wasOffline || result.requiresLogout || result.sqliteBlobUpgradeRequired || result.manifestMigrationRequired === true;
+}
+
+/**
  * Build a sync result.
  * @param overrides - the fields that differ from an uneventful, successful sync
  */

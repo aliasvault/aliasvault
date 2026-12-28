@@ -14,7 +14,6 @@ export type TotpCodePreview = {
   Period: number;
 };
 
-import type { ShareFolderResult, UnshareFolderResult } from '@/entrypoints/background/SharingHandler';
 import type { TwoFactorPrompt } from '@/entrypoints/background/TwoFactorStateHandler';
 
 import type { PendingLoginPrompt, PendingLoginPromptResponse, StagedLogin } from '@/utils/loginCapture';
@@ -36,6 +35,7 @@ import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
+import type { ShareFolderResult, UnshareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';

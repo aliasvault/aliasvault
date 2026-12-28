@@ -1,6 +1,7 @@
+import { shareFolder, unshareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -44,7 +45,7 @@ type SharedFolderAccessModalProps = {
 const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpen, folder, isShared, shared, onMoved, onLeft, onClose }) => {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { loadStoredDatabase, getSqliteClient } = useDb();
+  const { loadStoredDatabase } = useDb();
   const { syncVault } = useVaultSync();
   const { executeVaultMutationAsync } = useVaultMutate();
   const { showConfirmation } = useConfirmModal();
@@ -68,6 +69,31 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
   const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
 
+  /** What the shared folder flow needs from the web app. */
+  const sharedFolderHost: ISharedFolderHost = {
+    engine: vaultStore,
+    webApi,
+    /**
+     * Sync with the server.
+     */
+    syncVault: () => syncVault(),
+    /**
+     * Run one change on the stored vault and wait for its push, which rolls the change back when it fails.
+     * @param change - the change.
+     */
+    writeAndPush: async <T,>(change: (vault: FolderMoves) => Promise<T>): Promise<T> => {
+      const client = await loadStoredDatabase();
+      if (!client) {
+        throw new Error('Vault is locked');
+      }
+      let result: T;
+      await executeVaultMutationAsync(async () => {
+        result = await change(client);
+      });
+      return result!;
+    },
+  };
+
   /**
    * Run one action, showing its error in the dialog, then reload what is shown.
    * @param action - the action to run.
@@ -90,7 +116,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
    * The shared folder this folder is, turning a personal folder into one first (the wizard had the user confirm who it is
    * shared with): the shared folder is created with the folder's name, the folder's contents move into it, and the
    * personal folder is deleted.
-   * Other platform implementations: SharedFolderAccessModal.tsx (mobile), SharingHandler.ts (browser extension).
    * @returns The shared folder.
    */
   const ensureShared = async (): Promise<SharedFolder> => {
@@ -102,24 +127,13 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
       throw new SharingOperationError(sharingText.errors.inviteFailed);
     }
 
-    const result = await vaultStore.createSharedManifest({ name: folder.Name });
+    const result = await shareFolder(sharedFolderHost, { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
     unwrapSharingResult(result, sharingText.errors.createVaultFailed, t);
-    const manifestId = (result.manifestId ?? '').toLowerCase();
-
-    // The shared folder exists on the server at this point; the contents move into it on top of the latest vault.
-    await syncVault();
-    const client = await loadStoredDatabase();
-    if (!client) {
-      throw new SharingOperationError(sharingText.errors.createVaultFailed);
-    }
-    await executeVaultMutationAsync(async () => {
-      await client.folders.moveContentsToManifest({ Id: folder.Id, ManifestId: folder.ManifestId }, manifestId);
-    });
-
-    const created = sharingView((await vaultStore.getSharingOverview()).overview).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId) ?? null;
+    const created = result.folder;
     if (!created) {
       throw new SharingOperationError(sharingText.errors.createVaultFailed);
     }
+    const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
     return created;
   };
@@ -246,27 +260,17 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
    * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
    * server sees it now): its contents move into a new personal folder with its name, then the empty shared folder is
    * deleted. Nothing is shared anymore, so this takes no master password.
-   * Other platform implementations: SharedFolderAccessModal.tsx (mobile), SharingHandler.ts (browser extension).
    * @param manifestId - the shared folder.
    */
   const revertIfEmpty = async (manifestId: string): Promise<void> => {
-    const latest = sharingView((await vaultStore.getSharingOverview()).overview).folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
-    const client = getSqliteClient();
-    if (!latest || !isGroupOwner(latest.group) || hasOtherPeople(latest, shared.myUserId) || !client) {
+    const result = await unshareFolder(sharedFolderHost, { manifestId, name: folder.Name });
+    unwrapSharingResult(result, sharingText.errors.revokeAccessFailed, t);
+    if (!result.personalFolder) {
       return;
     }
-
-    let personal: FolderRef | null = null;
-    await executeVaultMutationAsync(async () => {
-      personal = await client.folders.moveManifestToNewFolder(manifestId, folder.Name);
-    });
-    await SharingService.unshareSharedManifest(webApi, latest.group.groupId, manifestId);
-    await syncVault();
     await loadStoredDatabase();
     await shared.reload();
-    if (personal) {
-      onMoved(personal, false);
-    }
+    onMoved(result.personalFolder, false);
   };
 
   /*
