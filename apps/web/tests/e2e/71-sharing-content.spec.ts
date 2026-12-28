@@ -10,6 +10,7 @@ import type { WebApp } from '../fixtures/WebApp';
 import type { Locator } from '@playwright/test';
 
 const ATTACHMENT_NAME = 'travel-notes.txt';
+const OLD_PASSWORD = 'Passw0rd-travel';
 
 /**
  * The card of an item in the vault list.
@@ -29,7 +30,7 @@ async function refreshFolderUntil(app: WebApp, folderName: string, check: () => 
 }
 
 /**
- * Check that the open item page shows the login, custom field, 2FA code and attachment the test gave the item.
+ * Check that the open item page shows the login, password history, custom field, 2FA code and attachment the test gave the item.
  */
 async function expectFullItem(app: WebApp): Promise<void> {
   const main = app.page.getByRole('main');
@@ -39,6 +40,10 @@ async function expectFullItem(app: WebApp): Promise<void> {
   await expect(main.getByText('Travel code', { exact: true })).toBeVisible();
   await expect(main.locator('.totp-code')).toHaveText(/^\d{3} \d{3}$/);
   await expect(main.getByText(ATTACHMENT_NAME, { exact: false })).toBeVisible();
+
+  await main.getByTitle('View history').click();
+  await expect(app.page.locator(`input[value="${OLD_PASSWORD}"]`)).toBeVisible();
+  await app.page.getByRole('button', { name: 'Close' }).click();
 }
 
 test.describe('71. Sharing: content', () => {
@@ -71,9 +76,10 @@ test.describe('71. Sharing: content', () => {
     const { owner, member } = pair;
     const { page } = owner;
 
-    await test.step('the owner has a personal item with a login, a custom field, a 2FA code and an attachment', async () => {
-      await owner.createLogin(itemName, { username: 'traveller', password: 'Passw0rd-travel' });
+    await test.step('the owner has a personal item with a login, a changed password, a custom field, a 2FA code and an attachment', async () => {
+      await owner.createLogin(itemName, { username: 'traveller', password: OLD_PASSWORD });
       await page.getByRole('link', { name: 'Edit item' }).click();
+      await page.locator('#password').fill('Passw0rd-travel-2');
       await page.locator('[data-add-field-menu]').last().click();
       await page.locator('#add-custom-fields').click();
       await page.getByRole('button', { name: 'Add Custom Field', exact: true }).click();
