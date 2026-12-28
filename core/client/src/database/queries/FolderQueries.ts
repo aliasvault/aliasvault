@@ -118,6 +118,13 @@ export class FolderQueries {
     WHERE FolderId = ? AND ManifestId = ? AND IsDeleted = 0`;
 
   /**
+   * Copy the mail keys of a manifest into another one, where they only open mail received before.
+   */
+  public static readonly COPY_MAIL_KEYS = `
+    INSERT OR IGNORE INTO EncryptionKeys (Id, ManifestId, PublicKey, PrivateKey, IsPrimary, CreatedAt, UpdatedAt, IsDeleted)
+    SELECT Id, ?, PublicKey, PrivateKey, 0, CreatedAt, ?, 0 FROM EncryptionKeys WHERE ManifestId = ? AND IsDeleted = 0`;
+
+  /**
    * Move one item into a folder of another manifest; a trigger carries its child rows along and leaves a tombstone.
    * Params: folder id (or NULL), target manifest id, logo id in the target manifest (or NULL), timestamp, item id, source manifest id.
    */

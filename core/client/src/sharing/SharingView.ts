@@ -110,6 +110,7 @@ export const sharingText = {
     fingerprintMismatch: 'This account fingerprint is not correct. Ask the other person for their correct one.',
     inviterNotVerified: 'First enter the account fingerprint of the person who invited you.',
     memberNotVerified: 'First invite this person with their account fingerprint under Invite someone new.',
+    aliasLimitReached: 'Nothing was moved, because the limit for email aliases is reached.',
     accountDeletionBlocked: 'You still share folders with other people, who may depend on them. Before you can delete your account, remove the other people from those folders and withdraw any open invitations, or delete the folders.',
   },
 };
@@ -315,6 +316,7 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined): st
     case 'INVITATION_ALREADY_EXISTS': return sharingText.errors.alreadyInvited;
     case 'SHARED_FOLDER_LIMIT_REACHED': return sharingText.errors.folderLimitReached;
     case 'SHARED_PERSON_LIMIT_REACHED': return sharingText.errors.personLimitReached;
+    case 'ALIAS_LIMIT_REACHED': return sharingText.errors.aliasLimitReached;
     case 'INVITATION_NOT_FOUND': return sharingText.errors.invitationGone;
     case 'INVITATION_KEY_OUTDATED': return sharingText.errors.invitationKeyOutdated;
     case 'LAST_MANIFEST_GRANT_HOLDER': return sharingText.errors.lastMemberWithAccess;

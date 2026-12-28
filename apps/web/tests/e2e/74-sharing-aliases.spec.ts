@@ -1,8 +1,10 @@
 /**
  * Category 74: Folder sharing, email aliases of items that move into or out of a shared folder (requires API and SMTP service)
  */
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
+
 import { test, expect } from '../fixtures';
-import { createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
+import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 
 import type { WebApp } from '../fixtures/WebApp';
@@ -44,6 +46,44 @@ async function openItem(app: WebApp, name: string, inFolder: boolean): Promise<v
 
 test.describe('74. Sharing: email aliases', () => {
   test.beforeAll(requireSmtp);
+
+  test('74.2 should share the aliases of an existing folder, and hand them back when it is no longer shared', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const ownerFingerprint = await ownAccountFingerprint(owner);
+
+    await test.step('the owner shares a folder that holds an alias, so the member reads its mail', async () => {
+      await createFolder(owner, FOLDER);
+      await createAliasItem(owner, 'Shop', alias.address);
+      await owner.openFolder(FOLDER);
+      await createAliasItem(owner, 'Elsewhere', 'me@another-provider.com');
+      const lookup = owner.page.waitForRequest('**/email-claims/lookup');
+      await inviteWithFingerprint(owner, FOLDER, memberFingerprint, pair.memberUser.username);
+      // The server is not told about addresses that are not on its own domains.
+      expect((await lookup).postDataJSON()).toEqual({ addresses: [alias.address] });
+      await acceptInvitation(member, ownerFingerprint);
+      await alias.mail('Shared');
+      await openItem(member, 'Shop', true);
+      await expect(member.page.getByText('Shared', { exact: true })).toBeVisible();
+    });
+
+    await test.step('taking the member out makes the folder personal again and the alias keeps working', async () => {
+      await owner.openFolder(FOLDER);
+      await owner.page.locator('#folder-people').click();
+      await owner.page.locator(`[data-person="${pair.memberUser.username}"]`).getByRole('button', { name: sharingText.revoke }).click();
+      await confirmFolderRemoval(owner, pair.ownerUser.password);
+      await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL, { timeout: 30000 });
+      await owner.page.getByRole('button', { name: 'Close' }).click();
+      await alias.mail('Back');
+      await openItem(owner, 'Shop', true);
+      await expect(owner.page.getByText('Shared', { exact: true })).toBeVisible();
+      await expect(owner.page.getByText('Back', { exact: true })).toBeVisible();
+      await expect(owner.page.locator('#move-alias-here')).toHaveCount(0);
+    });
+  });
 
   test('74.3 should never give a member an alias they only typed into a shared item', async ({ app, newApp, apiUrl }) => {
     test.slow();

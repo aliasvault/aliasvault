@@ -858,8 +858,8 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
     /// <summary>
     /// Turn a shared manifest nobody else is in (no other member, no open invitation) back into a personal one: its owner's
-    /// client has moved the contents out, and the server deletes the empty shared manifest and its group. Nothing sensitive
-    /// is left in it, so this takes no master password; taking people out does.
+    /// client has moved the contents out, and the server moves its aliases and mail keys along and deletes the empty shared
+    /// manifest and its group. Nothing sensitive is left in it, so this takes no master password; taking people out does.
     /// </summary>
     /// <param name="groupId">The group ID.</param>
     /// <param name="manifestId">The shared manifest.</param>
@@ -897,6 +897,23 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             {
                 return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_IN_USE, 400);
             }
+
+            if (await GroupHelper.GetPersonalManifestIdAsync(context, me.PersonalGroupId) is not Guid personalManifestId)
+            {
+                return ApiError.Result(ApiErrorCode.VAULT_KEY_NOT_FOUND, 400);
+            }
+
+            // Vault writes and alias transfers take these locks too, so no alias lands in the manifest while it is deleted.
+            foreach (var id in new[] { manifestId, personalManifestId }.Order())
+            {
+                await VaultRevisionWriter.LockManifestRevisionsAsync(context, id);
+            }
+
+            // The contents already moved to the owner's personal manifest. Their aliases and mail keys follow, as deleting the
+            // manifest would retire the aliases for good and make the mail received while it was shared unreadable.
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+            await context.EmailClaims.Where(c => c.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(c => c.VaultManifestId, personalManifestId).SetProperty(c => c.UpdatedAt, now));
+            await context.VaultManifestDeliveryKeys.Where(k => k.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(k => k.VaultManifestId, personalManifestId).SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
 
             await DeleteManifestAndGroupAsync(context, groupId, manifest);
             await transaction.CommitAsync();

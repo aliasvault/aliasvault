@@ -104,6 +104,18 @@ describe('a shared manifest rendered as a folder', () => {
     expect(client.executeQuery('SELECT l.ManifestId, l.Source FROM Items i JOIN Logos l ON l.ManifestId = i.ManifestId AND l.Id = i.LogoId WHERE i.IsDeleted = 0')).toEqual([{ ManifestId: PERSONAL, Source: 'shopping' }]);
   });
 
+  it('names the emails in a folder with its subfolders, or in a whole manifest', async () => {
+    const parent = await client.folders.create('Parent', null);
+    const child = await client.folders.create('Child', { Id: parent, ManifestId: PERSONAL });
+    for (const [email, folderId] of [['a@example.tld', parent], ['b@example.tld', child], ['c@example.tld', null]] as const) {
+      await client.items.create({ ...draftItem(email, PERSONAL, folderId), Fields: [{ FieldKey: 'login.email', Label: 'Email', FieldType: 'Email', Value: email, IsHidden: false, DisplayOrder: 0, IsCustomField: false, EnableHistory: true }] });
+    }
+
+    expect((await client.folders.getLoginEmails(PERSONAL, parent)).map(email => email.address).sort()).toEqual(['a@example.tld', 'b@example.tld']);
+    expect(await client.folders.getLoginEmails(PERSONAL, null)).toHaveLength(3);
+    expect(await client.folders.getLoginEmails(SHARED, null)).toEqual([]);
+  });
+
   it('is left out of an export while the account may not export it', async () => {
     await client.items.create(draftItem('Netflix', SHARED, SHARED));
     await client.items.create(draftItem('Mine', PERSONAL, null));
