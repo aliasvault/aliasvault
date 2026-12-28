@@ -33,7 +33,7 @@ test.describe('72. Sharing: account deletion', () => {
       await openDeleteAccount(owner);
       await owner.popup.fill('#delete-account-username', ownerUser.username);
       await owner.popup.getByRole('button', { name: 'Continue', exact: true }).click();
-      await expect(owner.popup.getByText(en.sharing.errors.accountDeletionBlocked)).toBeVisible();
+      await expect(owner.popup.getByText(en.settings.securitySettings.deleteAccount.deleteSharedFoldersFirst)).toBeVisible();
       await owner.pause();
       await expect(owner.popup.locator('#delete-account-password')).toHaveCount(0);
       await owner.popup.getByRole('button', { name: 'Back', exact: true }).click();

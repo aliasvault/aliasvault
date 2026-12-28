@@ -3,14 +3,13 @@ import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } fro
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
-import InlineValue from '@/entrypoints/popup/components/InlineValue';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
 import InviteMemberWizard, { type AccountLookupResult } from '@/entrypoints/popup/components/Sharing/InviteMemberWizard';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
@@ -305,7 +304,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         {!showSpinner && shared.isUnreachable && !isOffline && <AlertMessage type="error" message={t('common.errors.serverNotAvailable')} />}
         <div className={`space-y-3 ${showSpinner || shared.isUnreachable ? 'hidden' : ''}`}>
           {error && <AlertMessage type="error" message={error} />}
-          {showInvitationSent && <AlertMessage type="success" message={<Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} />} />}
+          {showInvitationSent && <AlertMessage type="success" message={t('sharing.invitationSent')} />}
 
           {(!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
 

@@ -4,7 +4,7 @@ import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } fro
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import AlertMessageSuccess from '@/components/alerts/AlertMessageSuccess';
@@ -14,7 +14,6 @@ import InviteMemberWizard, { type AccountLookupResult } from '@/components/setti
 import Button from '@/components/shared/Button';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
-import InlineValue from '@/components/shared/InlineValue';
 import SmallButton from '@/components/shared/SmallButton';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
@@ -331,7 +330,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         {!showSpinner && shared.isUnreachable && !isOffline && <AlertMessageError message={t('common.errors.serverNotAvailable')} hasTopMargin={false} />}
         <div className={`space-y-4 ${showSpinner || shared.isUnreachable ? 'hidden' : ''}`}>
           {error && <AlertMessageError message={error} hasTopMargin={false} />}
-          {showInvitationSent && <AlertMessageSuccess message={<Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} />} />}
+          {showInvitationSent && <AlertMessageSuccess message={t('sharing.invitationSent')} />}
 
           {(!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
 

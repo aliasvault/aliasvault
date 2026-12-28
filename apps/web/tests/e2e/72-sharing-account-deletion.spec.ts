@@ -18,7 +18,7 @@ async function expectDeletionRefused(app: WebApp, user: TestUser): Promise<void>
   await app.openSettingsPage('Delete Account');
   await app.page.locator('#username').fill(user.username);
   await app.page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(app.page.getByText(en.sharing.errors.accountDeletionBlocked)).toBeVisible();
+  await expect(app.page.getByText(en.settings.securitySettings.deleteAccount.deleteSharedFoldersFirst)).toBeVisible();
   await app.pause();
   await expect(app.page.locator('#password')).toHaveCount(0);
   await app.page.getByRole('button', { name: 'Back', exact: true }).click();

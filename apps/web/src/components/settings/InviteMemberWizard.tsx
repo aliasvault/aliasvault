@@ -142,7 +142,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
    * @param knownPerson - the person to remove.
    */
   const removePerson = async (knownPerson: KnownPerson): Promise<void> => {
-    if (!await showConfirmation(t('sharing.removePerson'), t('sharing.removePersonConfirm', { username: knownPerson.username }), t('common.remove'), t('common.cancel'), 'danger')) {
+    if (!await showConfirmation(t('common.remove'), t('sharing.removePersonConfirm', { username: knownPerson.username }), t('common.remove'), t('common.cancel'), 'danger')) {
       return;
     }
     await runStep(async () => {
@@ -197,8 +197,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                         <button
                           type="button"
                           data-remove-person={knownPerson.username}
-                          title={t('sharing.removePerson')}
-                          aria-label={`${t('sharing.removePerson')}: ${knownPerson.username}`}
+                          title={t('common.remove')}
+                          aria-label={`${t('common.remove')}: ${knownPerson.username}`}
                           onClick={() => void removePerson(knownPerson)}
                           onKeyDown={event => {
                             // Enter presses this button only, not the wizard's Next.

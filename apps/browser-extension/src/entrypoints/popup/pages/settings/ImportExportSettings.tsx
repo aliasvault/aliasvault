@@ -147,7 +147,7 @@ const ImportExportSettings: React.FC = () => {
       <SettingsGroup title={t('settings.exportSectionTitle')}>
         <SettingsField description={t('importExport.exportSectionDescription')}>
           <div className="space-y-3">
-            {leavesOutFolders && <Alert variant="info" icon>{t('sharing.leftOutOfExport')}</Alert>}
+            {leavesOutFolders && <Alert variant="info" icon>{t('importExport.exportSharedFoldersNotice')}</Alert>}
             {EXPORT_FORMATS.map(option => (
               <div key={option.format} className="p-3 rounded-lg border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-2 mb-1">

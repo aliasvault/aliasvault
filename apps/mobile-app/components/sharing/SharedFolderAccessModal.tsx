@@ -5,7 +5,7 @@ import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } fro
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
@@ -16,7 +16,6 @@ import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { type SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
-import { InlineValue } from '@/components/common/InlineValue';
 import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
@@ -496,7 +495,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             {showInvitationSent && (
               <View style={[styles.banner, styles.bannerSuccess]}>
                 <Ionicons name="checkmark-circle" size={20} color={colors.toastSuccessIcon} />
-                <ThemedText style={styles.bannerSuccessText}><Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} /></ThemedText>
+                <ThemedText style={styles.bannerSuccessText}>{t('sharing.invitationSent')}</ThemedText>
               </View>
             )}
 

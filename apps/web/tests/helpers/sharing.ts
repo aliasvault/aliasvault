@@ -79,7 +79,7 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   await owner.page.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
   await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
-  await expect(owner.page.getByText(en.sharing.invitationSent.replace('<bold>{{username}}</bold>', username))).toBeVisible();
+  await expect(owner.page.getByText(en.sharing.invitationSent)).toBeVisible();
   await owner.page.getByRole('button', { name: 'Close' }).click();
 }
 

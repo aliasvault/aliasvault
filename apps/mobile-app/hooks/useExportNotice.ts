@@ -30,5 +30,5 @@ export function useExportNotice(): string | null {
     };
   }, [sqliteClient, dbAvailable, isSyncing]);
 
-  return leavesOutFolders ? t('sharing.leftOutOfExport') : null;
+  return leavesOutFolders ? t('importExport.exportSharedFoldersNotice') : null;
 }

@@ -119,7 +119,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
    * @param knownPerson - the person to remove.
    */
   const removePerson = (knownPerson: KnownPerson): void => {
-    showConfirm(t('sharing.removePerson'), t('sharing.removePersonConfirm', { username: knownPerson.username }), t('common.remove'), () => void runStep(async () => {
+    showConfirm(t('common.remove'), t('sharing.removePersonConfirm', { username: knownPerson.username }), t('common.remove'), () => void runStep(async () => {
       await onRemovePerson?.(knownPerson.userId);
       setSelected(previous => (previous?.userId === knownPerson.userId ? null : previous));
     }), { confirmStyle: 'destructive' });
@@ -309,7 +309,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
                       <Text style={styles.personName} numberOfLines={1}>{knownPerson.username}</Text>
                     </TouchableOpacity>
                     {onRemovePerson && (
-                      <TouchableOpacity style={styles.personRemove} onPress={() => removePerson(knownPerson)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`${t('sharing.removePerson')}: ${knownPerson.username}`}>
+                      <TouchableOpacity style={styles.personRemove} onPress={() => removePerson(knownPerson)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={`${t('common.remove')}: ${knownPerson.username}`}>
                         <Ionicons name="close" size={20} color={colors.textMuted} />
                       </TouchableOpacity>
                     )}

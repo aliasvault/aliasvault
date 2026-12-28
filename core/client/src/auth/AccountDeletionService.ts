@@ -36,6 +36,6 @@ export class AccountDeletionService {
    * @param fallback - the message when the error has no known code
    */
   public static errorMessage(error: unknown, t: Translate, fallback: string): string {
-    return apiErrorCodeOf(error) === 'ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE' ? t('sharing.errors.accountDeletionBlocked', {}) : apiErrorMessage(error, t, fallback);
+    return apiErrorCodeOf(error) === 'ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE' ? t('settings.securitySettings.deleteAccount.deleteSharedFoldersFirst', {}) : apiErrorMessage(error, t, fallback);
   }
 }

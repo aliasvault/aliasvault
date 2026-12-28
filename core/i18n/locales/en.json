@@ -525,6 +525,7 @@
       "exportPasswordLabel": "Encryption Password"
     },
     "exportSectionDescription": "Export your vault to move credentials between AliasVault servers or to another password manager.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Your vault has been exported successfully.",
     "exportWarningMessage": "Warning: Exporting your vault to an unencrypted file will expose all of your passwords and sensitive information in plain text. Only do this on trusted computers and ensure you:\n\n• Store the exported file in a secure location\n• Delete the file when you no longer need it\n• Never share the exported file with others\n\nAre you sure you want to continue with the export?",
     "exportingVaultMessage": "Exporting vault...",
@@ -1540,7 +1541,8 @@
         "verifyingWithServer": "Verifying with server",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Your account cannot be recovered after deletion",
-        "warningVaults": "All encrypted vaults which includes all of your credentials will be permanently deleted"
+        "warningVaults": "All encrypted vaults which includes all of your credentials will be permanently deleted",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Permanently delete your account and all associated data. This action cannot be undone."
@@ -1703,11 +1705,10 @@
     },
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
-    "invitationSent": "Invitation sent to <bold>{{username}}</bold>.",
+    "invitationSent": "Invitation sent.",
     "invitePeople": "Invite someone",
     "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
     "turnOffSharing": "Turn off sharing",
-    "removePerson": "Remove from list",
     "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
     "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
     "inviteWizardConfirm": "Check that this is the person you want to invite:",
@@ -1717,9 +1718,8 @@
     "yourFingerprint": "Account verification number",
     "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
     "sharedFolder": "Shared folder",
-    "leftOutOfExport": "Folders that others share with you are not included.",
     "leaveSharedFolder": "Leave folder",
-    "leaveSharedFolderConfirm": "You lose access to everything in this folder, including items you added.",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
     "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
     "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
     "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
@@ -1736,8 +1736,7 @@
     "errors": {
       "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
-      "fingerprintIsOwn": "This is your own verification number.",
-      "accountDeletionBlocked": "Remove all other people from your shared folders first."
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
     }
   },
   "sync": {

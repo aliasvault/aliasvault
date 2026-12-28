@@ -7,7 +7,7 @@ export type AlertType = AlertVariant;
 
 interface IAlertMessageProps {
   type: AlertType;
-  message: React.ReactNode;
+  message: string;
   className?: string;
 }
 

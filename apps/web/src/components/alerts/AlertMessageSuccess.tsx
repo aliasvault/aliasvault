@@ -5,7 +5,7 @@ import Icon from '@/components/shared/Icon';
 import type { NotificationLink } from '@/context/NotificationContext';
 
 type AlertMessageSuccessProps = {
-  message: React.ReactNode;
+  message: string;
   link?: NotificationLink;
   onDismiss?: () => void;
 };

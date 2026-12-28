@@ -184,8 +184,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
                         <button
                           type="button"
                           data-remove-person={knownPerson.username}
-                          title={t('sharing.removePerson')}
-                          aria-label={`${t('sharing.removePerson')}: ${knownPerson.username}`}
+                          title={t('common.remove')}
+                          aria-label={`${t('common.remove')}: ${knownPerson.username}`}
                           onClick={() => setPersonToRemove(knownPerson)}
                           className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-gray-100 dark:hover:text-red-400 dark:hover:bg-gray-700"
                         >
@@ -237,7 +237,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
         isOpen={personToRemove !== null}
         onClose={() => setPersonToRemove(null)}
         onConfirm={() => personToRemove && void removePerson(personToRemove)}
-        title={t('sharing.removePerson')}
+        title={t('common.remove')}
         message={t('sharing.removePersonConfirm', { username: personToRemove?.username ?? '' })}
         confirmText={t('common.remove')}
       />
