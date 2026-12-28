@@ -122,6 +122,26 @@ test.describe('70. Sharing: invitations', () => {
       await member.pause();
     });
 
+    await test.step('without a connection the owner cannot manage the folder, until the server is back', async () => {
+      const { page } = owner;
+      const unreachable = page.getByText(en.common.errors.serverNotAvailable);
+      await owner.openFolder('Household');
+      await expect(page.locator('#folder-people')).toHaveText('1');
+      await page.route(`${apiUrl}/**`, route => route.abort());
+      await page.locator('#folder-people').click();
+      await expect(unreachable).toBeVisible();
+      await expect(page.locator('#invite-someone-new')).toBeHidden();
+      await expect(page.locator('#turn-off-sharing')).toBeHidden();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(page.getByTitle('Delete folder')).toHaveCount(0);
+      await page.unroute(`${apiUrl}/**`);
+      await page.locator('#folder-people').click();
+      await expect(page.locator('#invite-someone-new')).toBeVisible();
+      await expect(unreachable).toHaveCount(0);
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
     await test.step('the owner deletes the folder', async () => {
       await owner.openFolder('Household');
       await expect(owner.page.locator('#folder-people')).toHaveText('1');

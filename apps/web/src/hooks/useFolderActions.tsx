@@ -2,13 +2,14 @@ import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel } from '@aliasvault/client/sharing/SharingView';
+import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel, peopleCount } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import DeleteFolderModal from '@/components/folders/DeleteFolderModal';
 import FolderModal from '@/components/folders/FolderModal';
 import { MenuItem, MenuSeparator } from '@/components/shared/ContextMenu';
+import Icon from '@/components/shared/Icon';
 import SharedFolderAccessModal from '@/components/sharing/SharedFolderAccessModal';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
@@ -32,9 +33,8 @@ type UseFolderActionsOptions = {
  * The actions on a folder, with their menu entries and dialogs.
  */
 export type FolderActions = {
-  openPeople: (folder: Folder) => void;
-  edit: (folder: Folder) => void;
-  remove: (folder: Folder) => void;
+  /** The people, edit and delete buttons for the header of the open folder. */
+  headerButtons: (folder: Folder | null) => React.ReactNode;
   menuItems: (ref: FolderRef) => React.ReactNode;
   dialogs: React.ReactNode;
 };
@@ -138,6 +138,36 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
     );
   };
 
+  /**
+   * The header buttons of the open folder, as far as the user may use them.
+   */
+  const headerButtons = (folder: Folder | null): React.ReactNode => {
+    if (!folder) {
+      return null;
+    }
+    const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
+    return (
+      <>
+        {canShare && (
+          <button id="folder-people" onClick={() => setPeople(folder)} title={t('sharing.peopleTitle')} className="inline-flex items-center gap-1 p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <Icon name="users" className="w-5 h-5" />
+            {sharedFolder && <span className="text-sm font-medium">{peopleCount(sharedFolder)}</span>}
+          </button>
+        )}
+        {canEdit && (
+          <button onClick={() => setEditing(folder)} title={t('items.folders.editFolder')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <Icon name="pencil-alt" className="w-5 h-5" />
+          </button>
+        )}
+        {canDelete && (
+          <button onClick={() => remove(folder)} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <Icon name="trash" className="w-5 h-5" strokeWidth={1} />
+          </button>
+        )}
+      </>
+    );
+  };
+
   const dialogs = (
     <>
       {/* A shared folder is renamed through its shared manifest, whose name an invitation has to fit. */}
@@ -173,5 +203,5 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
     </>
   );
 
-  return { openPeople: setPeople, edit: setEditing, remove, menuItems, dialogs };
+  return { headerButtons, menuItems, dialogs };
 }

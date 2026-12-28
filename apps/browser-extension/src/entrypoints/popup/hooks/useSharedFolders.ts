@@ -23,6 +23,8 @@ import type { ReactNode } from 'react';
  */
 export type SharedFolders = {
   isEnabled: boolean;
+  /** Whether the last load failed, such as offline; what is shown is then outdated and nothing can be changed. */
+  loadFailed: boolean;
   myUserId: string;
   folders: SharedFolder[];
   unavailable: UnavailableManifest[];
@@ -43,17 +45,18 @@ export type SharedFolders = {
 
 /**
  * Load the sharing overview while vault sharing is enabled, again whenever a sync reports a different number of open
- * invitations, whenever another shared folder is opened, and on request.
+ * invitations or goes offline or back online, whenever another shared folder is opened, and on request.
  * @param openManifestId - the shared folder that is open, if any.
  */
 export function useSharedFolders(openManifestId: string | null = null): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { sqliteClient, loadStoredDatabase, getVaultMetadata } = useDb();
+  const { sqliteClient, isOffline, loadStoredDatabase, getVaultMetadata } = useDb();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
   const isPageOpenRef = useRef(false);
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
   const [unavailable, setUnavailable] = useState<UnavailableManifest[]>([]);
@@ -65,18 +68,20 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
     }
     try {
       const { overview, invitationNames: names } = await sendMessage('SHARING_GET_OVERVIEW');
+      setLoadFailed(false);
       setView(sharingView(overview));
       setInvitationNames(names);
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.
+      setLoadFailed(true);
     }
   }, [isEnabled]);
 
   useEffect(() => {
     void reload();
     return SharingService.watchReceivedInvitations(() => void reload());
-  }, [reload, openManifestId]);
+  }, [reload, openManifestId, isOffline]);
 
   useEffect(() => {
     void SharingService.unavailableManifests().then(setUnavailable);
@@ -169,5 +174,5 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
     onDone: () => finishRemoval(onRemoved),
   });
 
-  return { isEnabled, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
+  return { isEnabled, loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
 }

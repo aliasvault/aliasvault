@@ -30,6 +30,8 @@ import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/mo
  */
 export type SharedFolders = {
   isEnabled: boolean;
+  /** Whether the last load failed, such as offline; what is shown is then outdated and nothing can be changed. */
+  loadFailed: boolean;
   myUserId: string;
   folders: SharedFolder[];
   unavailable: UnavailableManifest[];
@@ -68,6 +70,7 @@ export function useSharedFolders(): SharedFolders {
   const [isRemoving, setIsRemoving] = useState(false);
   const isScreenOpenRef = useRef(false);
   const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
   const [unavailable, setUnavailable] = useState<UnavailableManifest[]>([]);
@@ -79,12 +82,14 @@ export function useSharedFolders(): SharedFolders {
     }
     try {
       const { overview, invitationNames: names } = await EngineOperations.getSharingOverview();
+      setLoadFailed(false);
       setView(sharingView(overview));
       setInvitationNames(names);
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
     } catch {
       // Offline or not reachable: the vault keeps showing what it already knew.
+      setLoadFailed(true);
     }
   }, [isEnabled]);
 
@@ -170,5 +175,5 @@ export function useSharedFolders(): SharedFolders {
     onRemoved,
   }), [confirmRemoval, hasAliases, webApi, t]);
 
-  return { isEnabled, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving };
+  return { isEnabled, loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving };
 }

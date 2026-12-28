@@ -6,9 +6,7 @@ import { ITEM_DRAG_POINTER } from '@aliasvault/client/items/ItemDrag';
 import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type ItemFilterType, parseItemFilterType } from '@aliasvault/client/items/ItemFilters';
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
-import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,8 +31,6 @@ import PageContent from '@/components/shared/PageContent';
 import PageHeader from '@/components/shared/PageHeader';
 import RefreshButton from '@/components/shared/RefreshButton';
 import type { SortDirection } from '@/components/shared/SortableTable';
-import SharedFolderInvitationModal from '@/components/sharing/SharedFolderInvitationModal';
-import UnavailableFolders from '@/components/sharing/UnavailableFolders';
 import { useDb } from '@/context/DbContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { useQuickCreate } from '@/context/QuickCreateContext';
@@ -45,10 +41,10 @@ import { useListSelection } from '@/hooks/useListSelection';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useMinDurationLoading } from '@/hooks/useMinDurationLoading';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useSharedFolderPills } from '@/hooks/useSharedFolderPills';
 import { useSharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultMutate, VaultPushFailedError } from '@/hooks/useVaultMutate';
 import { useVaultRefresh } from '@/hooks/useVaultRefresh';
-import { useVaultSync } from '@/hooks/useVaultSync';
 import { createItemRoute, folderRoute } from '@/utils/ItemRoute';
 import { getLocalPreferenceJson, setLocalPreferenceJson } from '@/utils/LocalPreferences';
 import { LocalPreferenceKeys } from '@/utils/StorageKeys';
@@ -128,9 +124,7 @@ const ItemsHome: React.FC = () => {
   const [recentlyDeletedCount, setRecentlyDeletedCount] = useState(0);
   const [showFolderModal, setShowFolderModal] = useState(false);
   const [newFolderId, setNewFolderId] = useState<string | null>(null);
-  const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   const shared = useSharedFolders(folderRef && multiManifestRendering.isVirtualFolder(folderRef) ? folderRef.ManifestId : null);
-  const { syncVault } = useVaultSync();
   const [showFolders, setShowFolders] = useState<boolean>(() => getLocalPreferenceJson<boolean>(LocalPreferenceKeys.ITEMS_SHOW_FOLDERS) ?? true);
   const [viewMode, setViewModeState] = useState<ViewMode>(() => (dbContext.sqliteClient ? storedViewMode(dbContext.sqliteClient) : 'grid'));
   const [sortOrder, setSortOrderState] = useState<CredentialSortOrder>(CredentialSortOrder.NewestFirst);
@@ -214,7 +208,6 @@ const ItemsHome: React.FC = () => {
 
   const currentFolder = useMemo(() => folderRef ? allFolders.find(f => f.Id === folderRef.Id && f.ManifestId === folderRef.ManifestId) ?? null : null, [allFolders, folderRef]);
   const currentFolderName = currentFolder?.Name ?? '';
-  const currentPermissions = currentFolder ? folderPermissions(currentFolder, shared) : null;
   /**
    * Items after the folder and type filters.
    */
@@ -285,6 +278,19 @@ const ItemsHome: React.FC = () => {
       navigate(buildItemsUrl(to ?? parent, filterType));
     },
   });
+
+  const sharedPills = useSharedFolderPills({
+    shared,
+    /**
+     * Open the folder that was joined.
+     */
+    onJoined: folder => {
+      loadItems();
+      navigate(buildItemsUrl(folder, filterType));
+    },
+  });
+  /** Only at the root, also when the folders are hidden. */
+  const sharingPills = isInFolder ? null : sharedPills.pills;
 
   const totalFilteredItems = allFilteredAndSortedItems.length;
   const hasMoreItems = visibleItemCount < totalFilteredItems;
@@ -472,53 +478,6 @@ const ItemsHome: React.FC = () => {
     }
   };
 
-  /**
-   * Close an unanswered invitation, reloading as it may be withdrawn or answered elsewhere by now.
-   */
-  const closeInvitation = (): void => {
-    setOpenInvitationId(null);
-    void shared.reload();
-  };
-
-  /**
-   * Finish an answered invitation: an accepted one is synced in and opened.
-   * @param invitationId - the invitation.
-   * @param manifestId - the shared folder it was for.
-   * @param accepted - whether it was accepted.
-   */
-  const finishInvitation = async (invitationId: string, manifestId: string, accepted: boolean): Promise<void> => {
-    setOpenInvitationId(null);
-    if (accepted) {
-      await syncVault();
-      const client = await dbContext.loadStoredDatabase();
-      if (client) {
-        setAllFolders(client.folders.getAll());
-      }
-      notifications.addSuccessMessage(t('sharing.invitationAccepted', { folder: shared.invitationNames[invitationId] ?? t('sharing.sharedFolder') }));
-      navigate(buildItemsUrl({ Id: manifestId.toLowerCase(), ManifestId: manifestId.toLowerCase() }, filterType));
-    }
-    await shared.reload();
-  };
-
-  /* Shared folders that cannot be opened, and invitations until they are answered; also shown when the folders are hidden. */
-  const sharingPills = !isInFolder && shared.unavailable.length + shared.invitations.length > 0 && (
-    <>
-      <UnavailableFolders shared={shared} />
-      {shared.invitations.map(invitation => (
-        <button
-          key={invitation.id}
-          data-invitation={invitation.id}
-          onClick={() => setOpenInvitationId(invitation.id)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-        >
-          <Icon name="mail" className="w-4 h-4" />
-          <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</span>
-          <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{t('common.invitation')}</span>
-        </button>
-      ))}
-    </>
-  );
-
   /** The empty vault message: importing first, creating an item by hand as the alternative. */
   const welcomeCard = (
     <div className="credential-card col-span-full p-4 space-y-2 bg-amber-50 border border-primary-500 rounded-lg shadow-sm dark:border-primary-700 dark:bg-gray-800">
@@ -562,26 +521,7 @@ const ItemsHome: React.FC = () => {
             recentlyDeletedCount={recentlyDeletedCount}
             onSelectFilter={setFilter}
             onSelectRecentlyDeleted={() => navigate('/items/recently-deleted')}
-            titleActions={currentFolder && currentPermissions ? (
-              <>
-                {currentPermissions.canShare && (
-                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={t('sharing.peopleTitle')} className="inline-flex items-center gap-1 p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="users" className="w-5 h-5" />
-                    {currentPermissions.shared && <span className="text-sm font-medium">{peopleCount(currentPermissions.shared)}</span>}
-                  </button>
-                )}
-                {currentPermissions.canEdit && (
-                  <button onClick={() => folderActions.edit(currentFolder)} title={t('items.folders.editFolder')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="pencil-alt" className="w-5 h-5" />
-                  </button>
-                )}
-                {currentPermissions.canDelete && (
-                  <button onClick={() => folderActions.remove(currentFolder)} title={t('items.folders.deleteFolder')} className="p-1.5 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                    <Icon name="trash" className="w-5 h-5" strokeWidth={1} />
-                  </button>
-                )}
-              </>
-            ) : undefined} />
+            titleActions={folderActions.headerButtons(currentFolder)} />
         )}
         customActions={(
           <>
@@ -720,19 +660,8 @@ const ItemsHome: React.FC = () => {
 
       {dropMove.dialogs}
       <FolderModal isOpen={showFolderModal} mode="create" onClose={() => setShowFolderModal(false)} onSave={createFolder} />
-      {((): React.ReactNode => {
-        const invitation = shared.invitations.find(candidate => candidate.id === openInvitationId) ?? null;
-        return (
-          <SharedFolderInvitationModal
-            invitation={invitation}
-            folderName={invitation ? shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder') : ''}
-            onDone={accepted => (invitation ? finishInvitation(invitation.id, invitation.manifestId, accepted) : Promise.resolve())}
-            onClose={closeInvitation}
-          />
-        );
-      })()}
       {folderActions.dialogs}
-      {shared.removalModal}
+      {sharedPills.dialogs}
     </>
   );
 };

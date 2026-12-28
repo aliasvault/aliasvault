@@ -54,6 +54,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [hasAliases, setHasAliases] = useState(true);
@@ -62,7 +63,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
   const { reload, hasAliases: checkAliases } = shared;
   useEffect(() => {
-    void reload();
+    void reload().finally(() => setIsLoading(false));
   }, [reload]);
 
   useEffect(() => {
@@ -72,6 +73,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
+  const showSpinner = busy || (isLoading && !shared.loadFailed && isShared && !current);
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
@@ -322,9 +324,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         showDefaultFooter={false}
         onClose={onClose}
       >
-        {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner. */}
-        {busy && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
-        <div className={`space-y-4 ${busy ? 'hidden' : ''}`}>
+        {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner, as it does until the people load. */}
+        {showSpinner && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
+        {/* Everything here needs the server, so without it only that is said. */}
+        {!showSpinner && shared.loadFailed && <AlertMessageError message={t('common.errors.serverNotAvailable')} hasTopMargin={false} />}
+        <div className={`space-y-4 ${showSpinner || shared.loadFailed ? 'hidden' : ''}`}>
           {error && <AlertMessageError message={error} hasTopMargin={false} />}
           {showInvitationSent && <AlertMessageSuccess message={<Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} />} />}
 

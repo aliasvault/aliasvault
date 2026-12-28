@@ -53,6 +53,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const runWithPassword = usePasswordConfirmedAction();
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [hasAliases, setHasAliases] = useState(true);
@@ -62,7 +63,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   // Who is in the folder changes on other devices too, so the sheet shows the server's current view when it opens.
   const { reload, hasAliases: checkAliases } = shared;
   useEffect(() => {
-    void reload();
+    void reload().finally(() => setIsLoading(false));
   }, [reload]);
 
   useEffect(() => {
@@ -72,6 +73,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
+  const showSpinner = busy || (isLoading && !shared.loadFailed && isShared && !current);
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
@@ -470,11 +472,16 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   return (
     <>
       <TaskSheet isOpen onClose={onClose} busy={busy} title={folder.Name} scrollable testID="folder-people-sheet">
-        {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner. */}
-        {busy ? (
+        {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner, as it does until the people load. */}
+        {showSpinner ? (
           <View style={styles.busyBox}>
             <ActivityIndicator color={colors.primary} />
             <ThemedText style={styles.busyText}>{t('common.loading')}</ThemedText>
+          </View>
+        ) : shared.loadFailed ? (
+          <View style={[styles.banner, styles.bannerError]}>
+            <Ionicons name="alert-circle" size={20} color={colors.errorText} />
+            <ThemedText style={styles.bannerErrorText}>{t('common.errors.serverNotAvailable')}</ThemedText>
           </View>
         ) : (
           <View>
