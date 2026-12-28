@@ -1709,7 +1709,7 @@
     "turnOffSharing": "Turn off sharing",
     "removePerson": "Remove from list",
     "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
-    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to do this once per person.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
     "inviteWizardConfirm": "Check that this is the person you want to invite:",
     "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
     "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
@@ -1737,7 +1737,7 @@
       "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
       "fingerprintIsOwn": "This is your own verification number.",
-      "accountDeletionBlocked": "Remove all other members from your shared folders first."
+      "accountDeletionBlocked": "Remove all other people from your shared folders first."
     }
   },
   "sync": {
