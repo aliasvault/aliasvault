@@ -147,7 +147,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
         {t('common.cancel')}
       </button>
       {!plan.blocker && (
-        <button id="merge-confirm" type="button" onClick={() => void merge()} disabled={isMerging} className="px-4 py-2 text-sm text-white rounded bg-primary-500 hover:bg-primary-600 disabled:opacity-50">
+        <button id="merge-confirm" type="button" onClick={() => void merge()} disabled={isMerging} className="px-4 py-2 text-sm text-white rounded bg-primary-600 hover:bg-primary-700 disabled:opacity-50">
           {t('items.merge.action')}
         </button>
       )}

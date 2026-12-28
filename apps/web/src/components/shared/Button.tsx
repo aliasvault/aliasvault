@@ -44,7 +44,7 @@ const DISABLED_CLASSES = 'text-white bg-gray-400 cursor-not-allowed';
 export const getButtonColorClasses = (color: ButtonColor): string => {
   switch (color) {
     case 'primary':
-      return 'text-white bg-primary-700 hover:bg-primary-800 focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800';
+      return 'text-white bg-primary-600 hover:bg-primary-700 focus:ring-primary-300 dark:focus:ring-primary-800';
     case 'danger':
       return 'text-white bg-red-700 hover:bg-red-800 focus:ring-red-300 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800';
     case 'success':

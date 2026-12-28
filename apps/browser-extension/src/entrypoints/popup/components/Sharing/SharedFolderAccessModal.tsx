@@ -24,7 +24,7 @@ import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models/webapi';
 
-const PRIMARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md bg-primary-500 hover:bg-primary-600 disabled:opacity-50 text-white';
+const PRIMARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white';
 const SECONDARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50';
 const SMALL_DANGER_CLASS = 'shrink-0 px-2 py-1 text-sm rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50';
 

@@ -127,7 +127,7 @@ const BrowserAutofillReminder: React.FC<{ onTurnOff: () => void }> = ({ onTurnOf
       <p className="text-gray-900 dark:text-white">{t('settings.browserAutofill.title', { browser: getBrowserName() })}</p>
       <p className="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{t('settings.browserAutofill.description')}</p>
       <div className="mt-3 flex items-center justify-between gap-4">
-        <button type="button" onClick={onTurnOff} className="px-4 py-2 text-sm font-medium text-white bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors">
+        <button type="button" onClick={onTurnOff} className="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors">
           {t('settings.browserAutofill.turnOff')}
         </button>
         <button type="button" onClick={() => void DefaultPasswordManager.dismissReminder()} className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors">

@@ -262,7 +262,7 @@ const Unlock: React.FC = () => {
           <ServerValidationErrors errors={errors} className="mb-4" />
 
           <div className="flex space-x-4">
-            <button type="button" onClick={() => void unlockWithWebAuthn()} className="flex-grow inline-flex items-center justify-center px-5 py-2 text-base font-medium text-center text-white rounded-lg bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 sm:w-auto dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+            <button type="button" onClick={() => void unlockWithWebAuthn()} className="flex-grow inline-flex items-center justify-center px-5 py-2 text-base font-medium text-center text-white rounded-lg bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:ring-primary-300 sm:w-auto dark:focus:ring-primary-800">
               <Icon name="pencil-alt" className="w-5 h-5 mr-2 -ml-1" />
               {t('auth.unlockPage.unlockWithWebAuthn')}
             </button>

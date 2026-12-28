@@ -1709,7 +1709,7 @@
     "turnOffSharing": "Turn off sharing",
     "removePerson": "Remove from list",
     "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
-    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to do this once per person.",
     "inviteWizardConfirm": "Check that this is the person you want to invite:",
     "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
     "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
