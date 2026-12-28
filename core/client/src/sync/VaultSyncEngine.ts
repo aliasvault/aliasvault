@@ -44,8 +44,11 @@ export type LookupAccountFingerprintInput = { groupId?: string; accountFingerpri
 /** Input of `acceptSharedManifestInvitation`. */
 export type AcceptSharedManifestInvitationInput = { invitationId: string; username: string; accountFingerprint?: string };
 
-/** Input of `transferEmailClaim`: `manifestId` is the manifest the alias moves to, `claimVersion` the one the server reported for the alias. */
-export type EmailClaimTransfer = { address: string; sourceManifestId: string; manifestId: string; claimVersion: number };
+/** An email address and the manifest its item leaves. */
+export type LeavingEmail = { address: string; sourceManifestId: string };
+
+/** Input of `transferEmailClaim`: `manifestId` is the manifest the aliases among the addresses move to. */
+export type EmailClaimTransfer = { manifestId: string; aliases: LeavingEmail[] };
 
 /** Input of `approveMobileLogin`. */
 export type ApproveMobileLoginInput = { requestId: string; encryptedAccountKey: string; algorithm: string };

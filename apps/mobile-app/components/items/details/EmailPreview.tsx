@@ -403,11 +403,9 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   const ownerNoticeBlock = ownerNotice && (
     <View style={styles.ownerNotice}>
       <ThemedText style={styles.ownerNoticeText}>{ownerNotice.notice}</ThemedText>
-      {ownerNotice.transfer && (
-        <TouchableOpacity style={styles.moveButton} onPress={() => confirmMoveHere(ownerNotice.transfer!, ownerNotice.moveConfirm)} testID="move-alias-here">
-          <ThemedText style={styles.moveButtonText}>{sharingText.aliasOwner.moveHere}</ThemedText>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity style={styles.moveButton} onPress={() => confirmMoveHere(ownerNotice.transfer, ownerNotice.moveConfirm)} testID="move-alias-here">
+        <ThemedText style={styles.moveButtonText}>{sharingText.aliasOwner.moveHere}</ThemedText>
+      </TouchableOpacity>
     </View>
   );
 

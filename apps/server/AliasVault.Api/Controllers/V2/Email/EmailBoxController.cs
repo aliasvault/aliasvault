@@ -141,10 +141,6 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
             PublicKeys = keyTable.PublicKeys,
             Mails = emails,
             OwnerManifestId = emailClaim.VaultManifestId,
-
-            // For now anyone who can open the owning manifest may move the alias, matching VaultController.TransferEmailClaim.
-            CanTransfer = true,
-            ClaimVersion = emailClaim.Version,
         };
 
         return Ok(returnValue);

@@ -11,10 +11,4 @@ export type Mailbox = {
 
     /** The manifest that owns the alias. */
     ownerManifestId: string | null;
-
-    /** Whether the caller may move the alias to another manifest it can access. */
-    canTransfer: boolean;
-
-    /** The version of the alias claim, which a move to another manifest is signed over. */
-    claimVersion: number | null;
 }

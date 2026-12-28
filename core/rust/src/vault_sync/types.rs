@@ -43,7 +43,7 @@ pub enum SyncOperation {
     GetLocalManifestMetadata,
     /// Rotate the account's keys and re-encrypt the personal vault under them.
     RotateAccountKeys,
-    /// Move an email alias to another manifest, signed with this account's own key.
+    /// Move email aliases to another manifest.
     TransferEmailClaim,
     /// Approve a Login with Mobile request with the Account Key encrypted for the requesting client, signed with this account's own key.
     ApproveMobileLogin,

@@ -10,8 +10,8 @@ import type { Mailbox } from '@aliasvault/models/webapi';
 export type AliasOwnerNotice = {
   /** Where the alias receives its emails now. */
   notice: string;
-  /** The move to the item's vault or shared folder, or null when the user may not move the alias. */
-  transfer: EmailClaimTransfer | null;
+  /** The move to the item's vault or shared folder. */
+  transfer: EmailClaimTransfer;
   /** The confirmation shown before moving the alias. */
   moveConfirm: string;
 };
@@ -36,7 +36,7 @@ function sharedFolderName(folders: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>[],
  */
 export function aliasOwnerNotice(
   email: string,
-  mailbox: Pick<Mailbox, 'ownerManifestId' | 'canTransfer' | 'claimVersion'>,
+  mailbox: Pick<Mailbox, 'ownerManifestId'>,
   itemManifestId: string,
   personalManifestId: string | null,
   folders: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>[]
@@ -53,7 +53,7 @@ export function aliasOwnerNotice(
   const isPersonal = (manifestId: string): boolean => manifestId.toLowerCase() === personalManifestId?.toLowerCase();
   return {
     notice: isPersonal(owner) ? text.inPersonalVault : text.inSharedFolder(sharedFolderName(folders, owner)),
-    transfer: mailbox.canTransfer && mailbox.claimVersion !== null ? { address: email, sourceManifestId: owner, manifestId: itemManifestId, claimVersion: mailbox.claimVersion } : null,
+    transfer: { manifestId: itemManifestId, aliases: [{ address: email, sourceManifestId: owner }] },
     moveConfirm: isPersonal(itemManifestId) ? text.moveToPersonalVaultConfirm(email) : text.moveToSharedFolderConfirm(email, sharedFolderName(folders, itemManifestId)),
   };
 }

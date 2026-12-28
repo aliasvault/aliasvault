@@ -262,8 +262,8 @@ export class VaultSync {
   }
 
   /**
-   * Move an email alias to another manifest, signed with this account's own key so the server accepts it.
-   * @param transfer - the alias, its current and new manifest, and the claim version the mailbox reported
+   * Move email aliases to another manifest in one atomic request.
+   * @param transfer - the email addresses with the manifest their item leaves, and the manifest they move to
    */
   public async transferEmailClaim(transfer: EmailClaimTransfer): Promise<SharedManifestResult> {
     return this.runSharingOperation('transferEmailClaim', transfer);

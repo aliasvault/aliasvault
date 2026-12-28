@@ -258,7 +258,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    */
   const moveHere = async (): Promise<void> => {
     setShowMoveConfirm(false);
-    if (!ownerNotice?.transfer) {
+    if (!ownerNotice) {
       return;
     }
     const result = await sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', ownerNotice.transfer);
@@ -273,15 +273,13 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   const ownerNoticeBlock = ownerNotice && (
     <div className="mb-2 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 rounded">
       <p className="text-sm text-amber-900 dark:text-amber-100">{ownerNotice.notice}</p>
-      {ownerNotice.transfer && (
-        <button
-          id="move-alias-here"
-          onClick={() => setShowMoveConfirm(true)}
-          className="mt-2 py-1 px-3 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-sm"
-        >
-          {sharingText.aliasOwner.moveHere}
-        </button>
-      )}
+      <button
+        id="move-alias-here"
+        onClick={() => setShowMoveConfirm(true)}
+        className="mt-2 py-1 px-3 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-sm"
+      >
+        {sharingText.aliasOwner.moveHere}
+      </button>
       <Modal
         isOpen={showMoveConfirm}
         onClose={() => setShowMoveConfirm(false)}

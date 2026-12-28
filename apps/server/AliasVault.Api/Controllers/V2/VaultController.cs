@@ -622,13 +622,13 @@ public class VaultController(
     }
 
     /// <summary>
-    /// Moves an email alias to another manifest, which becomes its only owner. The caller must be able to open both the
-    /// current owning manifest and the target, and sign the move with their signing key, so a session token alone cannot redirect mail.
+    /// Gets which manifest owns each given email alias. Only covers manifests the current user can open: any other alias is
+    /// left out, just like an address that does not exist.
     /// </summary>
-    /// <param name="model">The alias and the target manifest.</param>
-    /// <returns>Ok when the alias is owned by the target manifest.</returns>
-    [HttpPost("email-claims/transfer")]
-    public async Task<IActionResult> TransferEmailClaim([FromBody] EmailClaimTransferRequest model)
+    /// <param name="model">The aliases.</param>
+    /// <returns>The aliases found, each with its owning manifest and claim version.</returns>
+    [HttpPost("email-claims/lookup")]
+    public async Task<IActionResult> LookupEmailClaims([FromBody] EmailClaimLookupRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
         var user = await GetCurrentUserAsync();
@@ -638,65 +638,106 @@ public class VaultController(
         }
 
         var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-        var accessible = (await AccessibleManifests(context, accessScope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
+        var accessible = AccessibleManifests(context, accessScope);
+        var addresses = model.Addresses.Select(EmailHelper.SanitizeEmail).ToList();
+        var claims = await context.EmailClaims.AsNoTracking().Where(c => addresses.Contains(c.Address) && accessible.Any(m => m.ManifestId == c.VaultManifestId)).ToListAsync();
 
-        var address = EmailHelper.SanitizeEmail(model.Address);
-        var claim = await context.EmailClaims.FirstOrDefaultAsync(c => c.Address == address);
-        if (claim?.VaultManifestId is not Guid sourceManifestId || !accessible.Contains(sourceManifestId))
-        {
-            return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_NOT_FOUND, 404);
-        }
+        return Ok(claims.ConvertAll(c => new EmailClaimInfo { Address = c.Address, OwnerManifestId = c.VaultManifestId!.Value, ClaimVersion = c.Version }));
+    }
 
-        if (!accessible.Contains(model.TargetManifestId))
+    /// <summary>
+    /// Moves email aliases to another manifest in one atomic request. The caller must be able to open both the current owning
+    /// manifests and the target.
+    /// </summary>
+    /// <param name="model">The aliases and the target manifest.</param>
+    /// <returns>Ok when every alias is owned by the target manifest.</returns>
+    [HttpPost("email-claims/transfer")]
+    public async Task<IActionResult> TransferEmailClaims([FromBody] EmailClaimTransferRequest model)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+        var user = await GetCurrentUserAsync();
+        if (user == null)
         {
-            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
-        }
-
-        if (sourceManifestId == model.TargetManifestId)
-        {
-            return Ok();
+            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
         var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
-        if (signingKey is null || !Signing.Verify(signingKey, Signing.EmailClaimTransferMessage(address, model.SourceManifestId, model.TargetManifestId, model.ClaimVersion), model.Signature))
-        {
-            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
-        }
-
-        var targetGroupId = (await GroupHelper.GetOwnerGroupsAsync(context, [model.TargetManifestId]))[model.TargetManifestId];
+        var addresses = model.Claims.Select(c => EmailHelper.SanitizeEmail(c.Address)).ToList();
 
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
+            context.ChangeTracker.Clear();
             await using var tx = await context.Database.BeginTransactionAsync();
 
+            // Vault writes take the same manifest locks, so a transfer never overlaps a write or another transfer of these aliases.
+            foreach (var manifestId in model.Claims.Select(c => c.SourceManifestId).Append(model.TargetManifestId).Distinct().Order())
+            {
+                await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
+            }
+
+            var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
+            var accessible = (await AccessibleManifests(context, accessScope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
+            if (!accessible.Contains(model.TargetManifestId))
+            {
+                return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+            }
+
+            var targetGroupId = (await GroupHelper.GetOwnerGroupsAsync(context, [model.TargetManifestId]))[model.TargetManifestId];
             await LockAliasQuotaGroupsAsync(context, [targetGroupId]);
-            await context.Entry(claim).ReloadAsync();
-            if (claim.VaultManifestId != model.SourceManifestId || claim.Version != model.ClaimVersion)
+            var claims = await context.EmailClaims.Where(c => addresses.Contains(c.Address)).ToDictionaryAsync(c => c.Address);
+            var remaining = (await GetRemainingAliasAllowancesAsync(context, user, [targetGroupId])).TryGetValue(targetGroupId, out var left) ? left : int.MaxValue;
+
+            foreach (var transfer in model.Claims)
             {
-                return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_MOVED, 409);
+                var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(transfer.Address));
+                if (claim?.VaultManifestId == model.TargetManifestId)
+                {
+                    continue;
+                }
+
+                var refusal = CheckEmailClaimTransfer(claim, transfer, model.TargetManifestId, accessible, signingKey) ?? (remaining-- <= 0 ? ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400) : null);
+                if (refusal is not null)
+                {
+                    return refusal;
+                }
+
+                // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
+                claim!.VaultManifestId = model.TargetManifestId;
+                claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
+                claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
             }
 
-            var remaining = await GetRemainingAliasAllowancesAsync(context, user, [targetGroupId]);
-            if (remaining.TryGetValue(targetGroupId, out var left) && left <= 0)
-            {
-                return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
-            }
-
-            // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
-            claim.VaultManifestId = model.TargetManifestId;
-            if (claim.State == EmailClaimState.Removed)
-            {
-                claim.State = EmailClaimState.Active;
-            }
-
-            claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
             await context.SaveChangesAsync();
             await tx.CommitAsync();
 
-            logger.LogInformation("{User} transferred alias {Email} from manifest {Source} to manifest {Target}.", user.UserName, address, sourceManifestId, model.TargetManifestId);
+            logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, model.Claims.Count, model.TargetManifestId);
             return Ok();
         });
+    }
+
+    /// <summary>
+    /// Checks that a caller may move an email claim: they can open its owner, and signed the move of the claim as it is now.
+    /// </summary>
+    /// <param name="claim">The claim as stored, or null when the address is not claimed.</param>
+    /// <param name="transfer">The requested move.</param>
+    /// <param name="targetManifestId">The manifest the alias moves to.</param>
+    /// <param name="accessible">The manifests the caller can open.</param>
+    /// <param name="signingKey">The caller's public signing key.</param>
+    /// <returns>The refusal, or null when the claim may move.</returns>
+    private static IActionResult? CheckEmailClaimTransfer(EmailClaim? claim, EmailClaimTransfer transfer, Guid targetManifestId, HashSet<Guid> accessible, string? signingKey)
+    {
+        if (claim?.VaultManifestId is not Guid owner || !accessible.Contains(owner))
+        {
+            return ApiError.Result(ApiErrorCode.EMAIL_CLAIM_NOT_FOUND, 404);
+        }
+
+        if (signingKey is null || !Signing.Verify(signingKey, Signing.EmailClaimTransferMessage(claim.Address, transfer.SourceManifestId, targetManifestId, transfer.ClaimVersion), transfer.Signature))
+        {
+            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
+        }
+
+        return owner != transfer.SourceManifestId || claim.Version != transfer.ClaimVersion ? ApiError.Result(ApiErrorCode.EMAIL_CLAIM_MOVED, 409) : null;
     }
 
     /// <summary>
@@ -978,7 +1019,7 @@ public class VaultController(
     /// <summary>
     /// Updates the email claims based on the routing data pushed by the client. Every claim has one owning manifest: a push
     /// creates claims for new addresses and updates the claims owned by the manifests it speaks for. A pair that names any
-    /// other manifest for an existing address is ignored; moving an alias is an explicit transfer (see <see cref="TransferEmailClaim"/>).
+    /// other manifest for an existing address is ignored; moving an alias is an explicit transfer (see <see cref="TransferEmailClaims"/>).
     /// </summary>
     /// <param name="context">Database context.</param>
     /// <param name="user">The calling user.</param>

@@ -58,8 +58,8 @@ export class EngineOperations {
   }
 
   /**
-   * Move an email alias to another manifest.
-   * @param input - the alias, its current and new manifest, and the claim version the server reported.
+   * Move email aliases to another manifest.
+   * @param input - the email addresses with the manifest their item leaves, and the manifest they move to.
    */
   public static async transferEmailClaim(input: EmailClaimTransfer): Promise<SharedManifestResult> {
     const result = await EngineOperations.run('transferEmailClaim', input);

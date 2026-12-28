@@ -595,8 +595,8 @@ export async function handleMigrateManifest(): Promise<MigrateManifestResult> {
 }
 
 /**
- * Move an email alias to another manifest.
- * @param data - the alias, its current and new manifest, and the claim version the mailbox reported.
+ * Move email aliases to another manifest.
+ * @param data - the email addresses with the manifest their item leaves, and the manifest they move to.
  */
 export function handleTransferEmailClaim(data: EmailClaimTransfer): Promise<SharedManifestResult> {
   return vaultSync.transferEmailClaim(data);
