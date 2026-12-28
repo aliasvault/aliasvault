@@ -20,4 +20,7 @@ public class EmailClaimTransferRequest
     /// <summary>Gets or sets the aliases to move.</summary>
     [MaxLength(VaultWriteLimits.MaxClaimedAddressesPerPush)]
     public required List<EmailClaimTransfer> Claims { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether to only check that the move is allowed. Ignored inside a vault write.</summary>
+    public bool CheckOnly { get; set; }
 }

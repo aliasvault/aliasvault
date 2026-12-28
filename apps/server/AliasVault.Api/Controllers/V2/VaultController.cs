@@ -267,7 +267,8 @@ public class VaultController(
             // Concurrent writes to a manifest take turns on its lock, so the second one finds the revision the first one left.
             List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
             var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
-            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Distinct().Order())
+            List<EmailClaimTransferRequest> transfers = model.EmailRouting?.Transfers ?? [];
+            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().Order())
             {
                 await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
             }
@@ -459,6 +460,12 @@ public class VaultController(
             {
                 // Only update email claims when the client sends a non-empty routing object. If null has been sent by client, we
                 // do not update the email claims (so to not delete any claims if they have been forgotten by the client).
+                // Aliases whose items moved in this write move first, so the update finds them at their new owner.
+                if (await ApplyEmailClaimTransfersAsync(context, user, accessScope, transfers) is { } transferRefusal)
+                {
+                    return transferRefusal;
+                }
+
                 await UpdateEmailClaimsAsync(context, user, accessScope, model.EmailRouting);
             }
 
@@ -661,9 +668,6 @@ public class VaultController(
             return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
         }
 
-        var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
-        var addresses = model.Claims.Select(c => EmailHelper.SanitizeEmail(c.Address)).ToList();
-
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
@@ -671,50 +675,33 @@ public class VaultController(
             await using var tx = await context.Database.BeginTransactionAsync();
 
             // Vault writes take the same manifest locks, so a transfer never overlaps a write or another transfer of these aliases.
-            foreach (var manifestId in model.Claims.Select(c => c.SourceManifestId).Append(model.TargetManifestId).Distinct().Order())
+            foreach (var manifestId in TransferManifestIds(model).Distinct().Order())
             {
                 await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
             }
 
             var accessScope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
-            var accessible = (await AccessibleManifests(context, accessScope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
-            if (!accessible.Contains(model.TargetManifestId))
+            if (await ApplyEmailClaimTransfersAsync(context, user, accessScope, [model]) is { } refusal)
             {
-                return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+                return refusal;
             }
 
-            var targetGroupId = (await GroupHelper.GetOwnerGroupsAsync(context, [model.TargetManifestId]))[model.TargetManifestId];
-            await LockAliasQuotaGroupsAsync(context, [targetGroupId]);
-            var claims = await context.EmailClaims.Where(c => addresses.Contains(c.Address)).ToDictionaryAsync(c => c.Address);
-            var remaining = (await GetRemainingAliasAllowancesAsync(context, user, [targetGroupId])).TryGetValue(targetGroupId, out var left) ? left : int.MaxValue;
-
-            foreach (var transfer in model.Claims)
+            // A check only reports whether the move would be refused; the vault write that moves the items carries it.
+            if (!model.CheckOnly)
             {
-                var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(transfer.Address));
-                if (claim?.VaultManifestId == model.TargetManifestId)
-                {
-                    continue;
-                }
-
-                var refusal = CheckEmailClaimTransfer(claim, transfer, model.TargetManifestId, accessible, signingKey) ?? (remaining-- <= 0 ? ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400) : null);
-                if (refusal is not null)
-                {
-                    return refusal;
-                }
-
-                // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
-                claim!.VaultManifestId = model.TargetManifestId;
-                claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
-                claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+                await tx.CommitAsync();
             }
 
-            await context.SaveChangesAsync();
-            await tx.CommitAsync();
-
-            logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, model.Claims.Count, model.TargetManifestId);
             return Ok();
         });
     }
+
+    /// <summary>
+    /// Gets every manifest a transfer touches.
+    /// </summary>
+    /// <param name="transfer">The transfer.</param>
+    /// <returns>The manifest ids.</returns>
+    private static IEnumerable<Guid> TransferManifestIds(EmailClaimTransferRequest transfer) => transfer.Claims.Select(c => c.SourceManifestId).Append(transfer.TargetManifestId);
 
     /// <summary>
     /// Checks that a caller may move an email claim: they can open its owner, and signed the move of the claim as it is now.
@@ -1014,6 +1001,79 @@ public class VaultController(
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Moves email claims to other manifests, all or none: on a refusal the caller must not commit. Runs inside the caller's
+    /// transaction, with every manifest involved locked.
+    /// </summary>
+    /// <param name="context">Database context, inside an open transaction.</param>
+    /// <param name="user">The calling user.</param>
+    /// <param name="scope">The caller's manifest access scope.</param>
+    /// <param name="transfers">The signed transfers.</param>
+    /// <returns>The refusal, or null when every claim moved.</returns>
+    private async Task<IActionResult?> ApplyEmailClaimTransfersAsync(AliasServerDbContext context, AliasVaultUser user, ManifestAccessScope scope, List<EmailClaimTransferRequest> transfers)
+    {
+        if (transfers.Count == 0)
+        {
+            return null;
+        }
+
+        var targetIds = transfers.Select(t => t.TargetManifestId).ToHashSet();
+        var accessible = (await AccessibleManifests(context, scope).Select(m => m.ManifestId).ToListAsync()).ToHashSet();
+        if (!targetIds.IsSubsetOf(accessible))
+        {
+            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+        }
+
+        // Every group whose quota this write may charge is locked in one go, so two writes never wait for each other.
+        var ownerGroups = await GroupHelper.GetOwnerGroupsAsync(context, accessible);
+        await LockAliasQuotaGroupsAsync(context, ownerGroups.Values.Append(user.PersonalGroupId));
+        var allowances = await GetRemainingAliasAllowancesAsync(context, user, targetIds.Select(id => ownerGroups[id]));
+
+        var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
+        var addresses = transfers.SelectMany(t => t.Claims).Select(c => EmailHelper.SanitizeEmail(c.Address)).Distinct().ToList();
+        var claims = await context.EmailClaims.Where(c => addresses.Contains(c.Address)).ToDictionaryAsync(c => c.Address);
+        foreach (var transfer in transfers)
+        {
+            var targetGroupId = ownerGroups[transfer.TargetManifestId];
+            foreach (var requested in transfer.Claims)
+            {
+                var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(requested.Address));
+                if (claim?.VaultManifestId == transfer.TargetManifestId)
+                {
+                    continue;
+                }
+
+                if (CheckEmailClaimTransfer(claim, requested, transfer.TargetManifestId, accessible, signingKey) is { } refusal)
+                {
+                    return refusal;
+                }
+
+                if (allowances.TryGetValue(targetGroupId, out var remaining))
+                {
+                    if (remaining <= 0)
+                    {
+                        return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
+                    }
+
+                    allowances[targetGroupId] = remaining - 1;
+                }
+
+                // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
+                claim!.VaultManifestId = transfer.TargetManifestId;
+                claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
+                claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            }
+
+            if (!transfer.CheckOnly)
+            {
+                logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, transfer.Claims.Count, transfer.TargetManifestId);
+            }
+        }
+
+        await context.SaveChangesAsync();
+        return null;
     }
 
     /// <summary>
