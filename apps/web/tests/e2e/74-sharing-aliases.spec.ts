@@ -44,8 +44,58 @@ async function openItem(app: WebApp, name: string, inFolder: boolean): Promise<v
   });
 }
 
+/** Move an item of the open list to a folder, ticking what sharing means when the folder is a shared one. */
+async function moveItem(app: WebApp, name: string, folder: string, toShared: boolean): Promise<void> {
+  await app.page.locator('.credential-card', { hasText: name }).click({ button: 'right' });
+  await app.page.locator('#item-menu-move').click();
+  await app.page.getByRole('button', { name: folder }).last().click();
+  const confirm = app.page.getByRole('button', { name: 'Move', exact: true }).last();
+  if (toShared) {
+    await expect(confirm).toBeDisabled();
+    await app.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+  }
+  await confirm.click();
+  await expect(app.page.getByText('Moved 1 item')).toBeVisible();
+}
+
 test.describe('74. Sharing: email aliases', () => {
   test.beforeAll(requireSmtp);
+
+  test('74.1 should move an alias along with its item, sharing new mail only', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    await owner.openVault();
+    await createAliasItem(owner, 'Shop', alias.address);
+    await alias.mail('Before');
+    await createSharedFolder(pair, FOLDER);
+    await owner.openVault();
+
+    await test.step('nothing moves while the alias cannot, and the dialog says so', async () => {
+      const transfer = '**/email-claims/transfer';
+      await owner.page.route(transfer, route => route.abort());
+      await owner.page.locator('.credential-card', { hasText: 'Shop' }).click({ button: 'right' });
+      await owner.page.locator('#item-menu-move').click();
+      await owner.page.getByRole('button', { name: FOLDER }).last().click();
+      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.getByRole('button', { name: 'Move', exact: true }).last().click();
+      await expect(owner.page.locator('#move-items-dialog').getByText(sharingText.aliasOwner.moveAlongFailed)).toBeVisible();
+      await owner.page.unroute(transfer);
+      await owner.page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(owner.page.locator('.credential-card', { hasText: 'Shop' })).toBeVisible();
+    });
+
+    await moveItem(owner, 'Shop', FOLDER, true);
+    await alias.mail('After');
+
+    await openItem(member, 'Shop', true);
+    await expect(member.page.getByText('After', { exact: true })).toBeVisible();
+    await expect(member.page.getByText('Before', { exact: true })).toHaveCount(0);
+    await openItem(owner, 'Shop', true);
+    await expect(owner.page.getByText('After', { exact: true })).toBeVisible();
+    await expect(owner.page.locator('#move-alias-here')).toHaveCount(0);
+  });
 
   test('74.2 should share the aliases of an existing folder, and hand them back when it is no longer shared', async ({ app, newApp, apiUrl }) => {
     test.slow();
@@ -118,6 +168,57 @@ test.describe('74. Sharing: email aliases', () => {
       await expect(member.page.getByText(/already used by another account/)).toBeVisible();
       await expect(member.page.getByText('Mine', { exact: true })).toHaveCount(0);
     });
+  });
+
+  test('74.4 should give a member the alias of an item they move to their personal vault', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    await owner.openVault();
+    await createAliasItem(owner, 'Shop', alias.address);
+    await createSharedFolder(pair, FOLDER);
+    await owner.openVault();
+    await moveItem(owner, 'Shop', FOLDER, true);
+
+    await openItem(member, 'Shop', true);
+    await member.page.goBack();
+    await moveItem(member, 'Shop', 'No folder', false);
+    await alias.mail('Taken');
+    await openItem(member, 'Shop', false);
+    await expect(member.page.getByText('Taken', { exact: true })).toBeVisible();
+  });
+
+  test('74.5 should leave an alias with its owner when an item somebody else typed it into moves to another shared folder', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    await owner.openVault();
+    await createAliasItem(owner, 'Private', alias.address);
+    await createSharedFolder(pair, FOLDER);
+    await member.openFolder(FOLDER);
+    await createAliasItem(member, 'Typed', alias.address);
+
+    await test.step('the owner shares a second folder and moves the item there', async () => {
+      await createFolder(owner, 'Second');
+      await owner.page.locator('#folder-people').click();
+      await owner.page.locator('#invite-someone-new').click();
+      await owner.page.locator(`[data-person-option="${pair.memberUser.username}"]`).click();
+      await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.locator('#invite-wizard-confirm').click();
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText('Invited');
+      await owner.page.getByRole('button', { name: 'Close' }).click();
+      await openItem(owner, 'Typed', true);
+      await owner.page.goBack();
+      await moveItem(owner, 'Typed', 'Second', true);
+    });
+
+    await alias.mail('Mine');
+    await openItem(owner, 'Private', false);
+    await expect(owner.page.getByText('Mine', { exact: true })).toBeVisible();
+    await expect(owner.page.locator('#move-alias-here')).toHaveCount(0);
   });
 });
 

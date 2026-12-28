@@ -1,5 +1,7 @@
 import { scopedKey } from '@aliasvault/client/database/ItemRef';
 import { manifestForItemIn } from '@aliasvault/client/database/ItemRef';
+import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
+import { describeBulkMove } from '@aliasvault/client/items/BulkItemActions';
 import { insertIntoSection } from '@aliasvault/client/items/CustomFieldSections';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
 import { cardValueStartsRevealed, formatCardInput, formatCardValue } from '@aliasvault/client/items/fieldRules/CreditCardRules';
@@ -47,6 +49,7 @@ import ItemAdvancedOptions, { hasAdvancedOptions } from '@/entrypoints/popup/com
 import ItemLogoPicker from '@/entrypoints/popup/components/Items/ItemLogoPicker';
 import ItemNameInput from '@/entrypoints/popup/components/Items/ItemNameInput';
 import ItemTypeSelector from '@/entrypoints/popup/components/Items/ItemTypeSelector';
+import MoveItemsDialog from '@/entrypoints/popup/components/Items/MoveItemsDialog';
 import LoadingSpinner from '@/entrypoints/popup/components/LoadingSpinner';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDisplayFormat } from '@/entrypoints/popup/context/DisplayFormatContext';
@@ -145,6 +148,8 @@ const ItemAddEdit: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [removedOnSave, setRemovedOnSave] = useState<string[]>([]);
   const [confirmSaveWithoutLogin, setConfirmSaveWithoutLogin] = useState(false);
+  const [pendingMove, setPendingMove] = useState<PendingItemMove | null>(null);
+  const [aliasError, setAliasError] = useState<string | null>(null);
   const [item, setItem] = useState<Item | null>(null);
   const storedItemRef = useRef<Item | null>(null);
   const [fieldValues, setFieldValues] = useState<Record<string, string | string[]>>({});
@@ -961,6 +966,38 @@ const ItemAddEdit: React.FC = () => {
   }, [item, manifestId, isSaving, fieldValues, applicableSystemFields, displayFormat, customFields, dbContext, isEditMode, executeVaultMutationAsync, navigate, location.state, originalAttachmentIds, attachments, originalTotpCodeIds, totpCodes, passkeyIdsMarkedForDeletion, logoSelection, resolvedFaviconSource, webApi, clearPersistedValues, fillBackAndCloseWindow]);
 
   /**
+   * Save the item, asking first when its new folder changes who can see it.
+   */
+  const confirmMoveAndSave = useCallback(async (): Promise<void> => {
+    const client = dbContext?.sqliteClient;
+    if (isEditMode && manifestId && item && client) {
+      const move = describeBulkMove([{ Id: item.Id, ManifestId: manifestId }], item.FolderId ? { Id: item.FolderId, ManifestId: item.ManifestId } : null, client.getPersonalManifestId());
+      if (move.crossing.length > 0) {
+        const email = String(fieldValues[FieldKey.LoginEmail] ?? '').trim().toLowerCase();
+        const emails = client.items.getLoginEmails(move.crossing).filter(leaving => leaving.address === email);
+        setAliasError(null);
+        setPendingMove(pendingItemMove(move, emails, (await dbContext.getVaultMetadata())?.privateEmailDomains ?? []));
+        return;
+      }
+    }
+    await saveItem();
+  }, [dbContext, fieldValues, isEditMode, item, manifestId, saveItem]);
+
+  /**
+   * Move the item's alias along, then save the item in its new folder.
+   */
+  const saveMovedItem = async (move: PendingItemMove): Promise<void> => {
+    setIsSaving(true);
+    const error = await moveAliases(input => sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', input), move);
+    setIsSaving(false);
+    setAliasError(error);
+    if (!error) {
+      setPendingMove(null);
+      await saveItem();
+    }
+  };
+
+  /**
    * Handle form submission: asks first when the changed item type removes stored fields.
    */
   const handleSave = useCallback((): void => {
@@ -986,8 +1023,8 @@ const ItemAddEdit: React.FC = () => {
       setConfirmSaveWithoutLogin(true);
       return;
     }
-    void saveItem();
-  }, [item, saveItem, applicableSystemFields, customFields, fieldValues, displayFormat, t, isEditMode, sourceTabIdParam, sourceFrameIdParam]);
+    void confirmMoveAndSave();
+  }, [item, confirmMoveAndSave, applicableSystemFields, customFields, fieldValues, displayFormat, t, isEditMode, sourceTabIdParam, sourceFrameIdParam]);
 
   /**
    * Add a custom field at the end of the section with id `sectionId`.
@@ -1683,10 +1720,15 @@ const ItemAddEdit: React.FC = () => {
         cancelText={t('common.cancel')}
         onConfirm={() => {
           setRemovedOnSave([]);
-          void saveItem();
+          void confirmMoveAndSave();
         }}
         variant="danger"
       />
+
+      {/* A new folder that changes who can see the item */}
+      {pendingMove && (
+        <MoveItemsDialog move={pendingMove} isWorking={isSaving} error={aliasError} onConfirm={() => void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
+      )}
 
       {/* Saving a login without a username, email or password from a page's autofill popup */}
       <Modal

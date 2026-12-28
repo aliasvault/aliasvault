@@ -104,6 +104,18 @@ describe('a shared manifest rendered as a folder', () => {
     expect(client.executeQuery('SELECT l.ManifestId, l.Source FROM Items i JOIN Logos l ON l.ManifestId = i.ManifestId AND l.Id = i.LogoId WHERE i.IsDeleted = 0')).toEqual([{ ManifestId: PERSONAL, Source: 'shopping' }]);
   });
 
+  it('names the emails that leave with items', async () => {
+    /** A login with an email. */
+    const login = (name: string, email: string): Item => ({ ...draftItem(name, PERSONAL, null), Fields: [{ FieldKey: 'login.email', Label: 'Email', FieldType: 'Email', Value: email, IsHidden: false, DisplayOrder: 0, IsCustomField: false, EnableHistory: true }] });
+    const moving = [await client.items.create(login('Shop', 'Shop@example.tld')), await client.items.create(login('Bank', 'both@example.tld'))];
+    await client.items.create(login('Bank 2', 'both@example.tld'));
+
+    expect(client.items.getLoginEmails(moving)).toEqual([
+      { address: 'shop@example.tld', sourceManifestId: PERSONAL },
+      { address: 'both@example.tld', sourceManifestId: PERSONAL },
+    ]);
+  });
+
   it('names the emails in a folder with its subfolders, or in a whole manifest', async () => {
     const parent = await client.folders.create('Parent', null);
     const child = await client.folders.create('Child', { Id: parent, ManifestId: PERSONAL });

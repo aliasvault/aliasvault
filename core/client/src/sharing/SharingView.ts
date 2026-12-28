@@ -86,6 +86,10 @@ export const sharingText = {
   aliasOwner: {
     inPersonalVault: 'This email alias belongs to your personal vault, which means other people in this folder cannot access it.',
     inSharedFolder: (folder: string): string => `This email alias belongs to the shared folder “${folder}”.`,
+    moveAlongToShared: 'These email aliases will also move to the shared folder:',
+    moveAlongToPersonal: 'Other people in the shared folder will lose access to the emails of these items. These email aliases will also move to your personal vault:',
+    moreAliases: (count: number): string => `... and ${count} more`,
+    moveAlongFailed: 'Nothing was moved, because the email aliases could not move along. Check your connection and try again.',
     moveHere: 'Move alias here',
     moveToSharedFolderConfirm: (email: string, folder: string): string => `From now on, new emails for ${email} go to the shared folder “${folder}”, where everyone with access to it can read them. Emails received before stay where they are.`,
     moveToPersonalVaultConfirm: (email: string): string => `From now on, new emails for ${email} go to your personal vault, where only you can read them. Other people in the shared folder can no longer read any emails of this alias.`,

@@ -1,0 +1,60 @@
+import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import AlertMessageError from '@/components/alerts/AlertMessageError';
+import ConfirmCheckbox from '@/components/shared/ConfirmCheckbox';
+import FormModal from '@/components/shared/FormModal';
+import Icon from '@/components/shared/Icon';
+
+import type { PendingItemMove } from '@aliasvault/client/email/AliasMove';
+
+type MoveItemsDialogProps = {
+  move: PendingItemMove;
+  isWorking: boolean;
+  error?: string | null;
+  onConfirm: () => void;
+  onClose: () => void;
+};
+
+/**
+ * Confirms a move into or out of a shared folder: who can see the items, and the email aliases that move along.
+ * Other platform implementations: MoveItemsDialog.tsx (browser extension, mobile).
+ */
+const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, aliases }, isWorking, error, onConfirm, onClose }) => {
+  const { t } = useTranslation();
+  const [isAccepted, setIsAccepted] = useState(false);
+
+  return (
+    <FormModal
+      isOpen
+      id="move-items-dialog"
+      title={t('items.selection.moveTitle', { count: summary.toMove.length })}
+      confirmText={t('items.selection.move')}
+      confirmDisabled={summary.toShared && !isAccepted}
+      isLoading={isWorking}
+      onConfirm={onConfirm}
+      onClose={() => !isWorking && onClose()}
+      iconBackgroundClass="bg-amber-100 dark:bg-amber-900/30"
+      icon={<Icon name="exclamation" className="h-6 w-6 text-amber-600 dark:text-amber-400" />}>
+      <div className="space-y-3 text-sm text-gray-500 dark:text-gray-400">
+        {summary.toShared && <p>{t('items.selection.moveIntoShared')}</p>}
+        {summary.fromShared && <p>{t('items.selection.moveOutOfShared')}</p>}
+        {aliases.length > 0 && (
+          <>
+            <p>{summary.toShared ? sharingText.aliasOwner.moveAlongToShared : sharingText.aliasOwner.moveAlongToPersonal}</p>
+            <ul className="text-gray-900 dark:text-white">
+              {aliases.slice(0, MAX_LISTED_ALIASES).map(alias => <li key={`${alias.sourceManifestId}|${alias.address}`} className="break-all">{alias.address}</li>)}
+              {aliases.length > MAX_LISTED_ALIASES && <li className="text-gray-500 dark:text-gray-400">{sharingText.aliasOwner.moreAliases(aliases.length - MAX_LISTED_ALIASES)}</li>}
+            </ul>
+          </>
+        )}
+        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />}
+        {error && <AlertMessageError message={error} hasTopMargin={false} />}
+      </div>
+    </FormModal>
+  );
+};
+
+export default MoveItemsDialog;

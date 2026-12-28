@@ -3,6 +3,8 @@
  */
 import { readFileSync } from 'node:fs';
 
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
+
 import { test, expect } from '../fixtures';
 import { createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
 
@@ -108,6 +110,7 @@ test.describe('71. Sharing: content', () => {
       await page.getByRole('button', { name: folderName }).last().click();
       await expect(page.getByRole('heading', { name: 'Move 1 item?' })).toBeVisible();
       await expect(page.getByText('Everyone with access to the shared folder will be able to see, edit and delete the moved items.')).toBeVisible();
+      await page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
       await page.getByRole('button', { name: 'Move', exact: true }).last().click();
       await expect(page.getByText(`Moved 1 item to ${folderName}`)).toBeVisible();
       await expect(card(owner, itemName)).toHaveCount(0);
