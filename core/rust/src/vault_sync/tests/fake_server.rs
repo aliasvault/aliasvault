@@ -59,6 +59,8 @@ pub struct Faults {
     pub withhold_blobs: bool,
     /// The next `n` vault writes are refused as outdated without being applied.
     pub refuse_writes: u32,
+    /// Vault writes that move email aliases are refused with this API error code.
+    pub refuse_alias_moves: Option<&'static str>,
     /// Vault writes are not answered at all (the host sees a transport failure).
     pub drop_writes: bool,
 }
@@ -76,6 +78,8 @@ pub struct FakeServer {
     pub capabilities: Value,
     pub email_domains: Value,
     pub faults: Faults,
+    /// Email claims: address -> owning manifest id.
+    pub email_claims: BTreeMap<String, String>,
 }
 
 impl FakeServer {
@@ -91,6 +95,7 @@ impl FakeServer {
             capabilities: json!({ "sharing": "on" }),
             email_domains: json!({ "privateEmailDomainList": ["private.io"], "hiddenPrivateEmailDomainList": [], "publicEmailDomainList": [] }),
             faults: Faults::default(),
+            email_claims: BTreeMap::new(),
         }))
     }
 
@@ -219,6 +224,17 @@ impl FakeServer {
             }),
             ("GET", "vault") => Some((200, self.vault())),
             ("POST", "vault") => self.write_vault(body?),
+            ("POST", "vault/email-claims/lookup") => {
+                let asked = body?["addresses"].as_array()?;
+                let owned = self.email_claims.iter().filter(|(address, _)| asked.contains(&json!(address)));
+                Some((200, owned.map(|(address, owner)| json!({ "address": address, "ownerManifestId": owner, "claimVersion": 1 })).collect()))
+            }
+            ("POST", "vault/email-claims/transfer") => {
+                if body?["checkOnly"] != true {
+                    self.apply_alias_move(body?);
+                }
+                Some((200, json!({})))
+            }
             ("GET", "groups") => Some((200, json!({ "userId": "me", "groups": [] }))),
             ("POST", "groups/manifests") => Some((200, self.create_shared_manifest(body?))),
             ("POST", "vault/blobs") => Some((200, self.upload_blobs(body?))),
@@ -284,6 +300,13 @@ impl FakeServer {
         json!({ "groupId": "group-1", "manifestId": id, "revisionNumber": 1 })
     }
 
+    /// Hand the claims of a transfer to its target manifest.
+    fn apply_alias_move(&mut self, transfer: &Value) {
+        for claim in transfer["claims"].as_array().unwrap() {
+            self.email_claims.insert(claim["address"].as_str().unwrap().to_string(), transfer["targetManifestId"].as_str().unwrap().to_string());
+        }
+    }
+
     fn write_vault(&mut self, body: &Value) -> Option<(u16, Value)> {
         if self.faults.drop_writes {
             return None;
@@ -322,6 +345,14 @@ impl FakeServer {
             self.vault_key = vault_key_dto(account_keys);
             // The upgrade write moves the account onto the manifest format.
             self.legacy = None;
+        }
+
+        let alias_moves = body["emailRouting"]["transfers"].as_array().cloned().unwrap_or_default();
+        if let (Some(code), false) = (self.faults.refuse_alias_moves, alias_moves.is_empty()) {
+            return Some((400, json!({ "code": code, "statusCode": 400 })));
+        }
+        for alias_move in &alias_moves {
+            self.apply_alias_move(alias_move);
         }
 
         let mut manifest_revisions = Vec::new();

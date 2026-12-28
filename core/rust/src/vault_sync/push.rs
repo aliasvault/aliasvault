@@ -7,7 +7,7 @@ use serde::de::IgnoredAny;
 
 use crate::vault_model::names::ITEMS_TABLE;
 use crate::vault_model::{id_key, OVERFLOW_TABLE, TRASH_RETENTION_DEFAULT_DAYS};
-use super::email_routing::build_email_routing;
+use super::email_routing::{build_email_routing, settle_pending_alias_moves, transfers_for_write};
 use super::errors::{SyncError, SyncResult};
 use super::state::{self, Ctx};
 use super::types::{BlobDto, BlobHashesRequest, BlobRef, BlobUploadRequest, BucketRevision, BucketWrite, Db, ManifestRevision, ManifestWrite, MissingBlobsResponse, VaultWriteMigration, VaultWriteRequest, VaultWriteResponse, VaultWriteStatus, ALGORITHM_RSA_OAEP_SHA256};
@@ -20,6 +20,8 @@ use crate::vault_codec::{self, BlobEntry, CanonicalizeInput, CanonicalizedVault,
 
 const BLOBS_ENDPOINT: &str = "vault/blobs";
 const BLOBS_MISSING_ENDPOINT: &str = "vault/blobs/missing";
+/// The API error codes with which the server refuses the alias moves of a write.
+const ALIAS_MOVE_REFUSALS: [&str; 3] = ["ALIAS_LIMIT_REACHED", "EMAIL_CLAIM_MOVED", "EMAIL_CLAIM_NOT_FOUND"];
 
 /// The mutation scope that requires a full manifest push.
 const MANIFEST_SCOPE: &str = "Main";
@@ -436,9 +438,20 @@ async fn write_manifests_and_buckets(ctx: &mut Ctx, cached: Option<Canonicalized
     let overwrite_personal_blobs = migration.is_some();
     let mut uploaded = upload_missing_blobs(ctx, &blobs, &baselines, overwrite_personal_blobs).await?;
     let routed_manifests: Vec<_> = canonicalized.manifests.iter().map(|m| m.manifest.clone()).collect();
-    let email_routing = build_email_routing(&routed_manifests, &ctx.request.private_email_domains, &baselines.manifest_revisions);
-    let mut payload = VaultWriteRequest { username: ctx.request.username.clone(), manifests: manifest_writes, buckets: bucket_writes, email_routing: Some(email_routing), migration: migration.as_ref().map(|m| VaultWriteMigration { account_keys: Some(m.account_keys.clone()) }) };
-    let response = write_vault(ctx, &mut payload, &blobs, overwrite_personal_blobs, &mut uploaded).await?;
+    let mut email_routing = build_email_routing(&routed_manifests, &ctx.request.private_email_domains, &baselines.manifest_revisions);
+    if migration.is_none() {
+        email_routing.transfers = transfers_for_write(ctx, &email_routing).await?;
+    }
+    let mut payload = VaultWriteRequest { username: ctx.request.username.clone(), manifests: manifest_writes, buckets: bucket_writes, email_routing: Some(email_routing.clone()), migration: migration.as_ref().map(|m| VaultWriteMigration { account_keys: Some(m.account_keys.clone()) }) };
+    let mut result = write_vault(ctx, &mut payload, &blobs, overwrite_personal_blobs, &mut uploaded).await;
+    if !email_routing.transfers.is_empty() && matches!(&result, Err(SyncError::Http { code: Some(code), .. }) if ALIAS_MOVE_REFUSALS.contains(&code.as_str())) {
+        // The server allowed the move when it was confirmed but not anymore. The items go through, or the vault could never be
+        // pushed again; the alias stays with its old owner, from where the user can still move it.
+        ctx.warn("[Push] The server refused to move the email aliases; writing the vault without that move.").await;
+        payload.email_routing.iter_mut().for_each(|routing| routing.transfers.clear());
+        result = write_vault(ctx, &mut payload, &blobs, overwrite_personal_blobs, &mut uploaded).await;
+    }
+    let response = result?;
 
     if response.status != VaultWriteStatus::Ok {
         return Ok((PushStatus::Outdated, None));
@@ -446,6 +459,7 @@ async fn write_manifests_and_buckets(ctx: &mut Ctx, cached: Option<Canonicalized
 
     commit_push_baselines(ctx, baselines, &response.manifest_revisions, &response.bucket_revisions, written).await?;
     commit_blob_baselines(ctx, &blobs, &uploaded).await?;
+    settle_pending_alias_moves(ctx, &email_routing).await?;
     if let Some(migration) = &migration {
         legacy::complete_account_key_migration(ctx, migration).await?;
         ctx.log("[Push] Account-key migration complete: hierarchy created server-side, blob chain cached locally.").await;

@@ -47,8 +47,11 @@ export type AcceptSharedManifestInvitationInput = { invitationId: string; userna
 /** An email address and the manifest its item leaves. */
 export type LeavingEmail = { address: string; sourceManifestId: string };
 
-/** Input of `transferEmailClaim`: `manifestId` is the manifest the aliases among the addresses move to. */
-export type EmailClaimTransfer = { manifestId: string; aliases: LeavingEmail[] };
+/**
+ * Input of `transferEmailClaim`: `manifestId` is the manifest the aliases among the addresses move to. With `withItems` they
+ * move in the vault write that moves their items, and this only checks that the server allows it.
+ */
+export type EmailClaimTransfer = { manifestId: string; aliases: LeavingEmail[]; withItems?: boolean };
 
 /** Input of `approveMobileLogin`. */
 export type ApproveMobileLoginInput = { requestId: string; encryptedAccountKey: string; algorithm: string };

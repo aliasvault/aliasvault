@@ -16,7 +16,7 @@ describe('moveAliases', () => {
   it('moves the aliases to the manifest the items go to', async () => {
     const transfer = vi.fn(async () => ({ success: true, vaultUpgradeRequired: false }));
     expect(await moveAliases(transfer, { summary, aliases: [alias] })).toBeNull();
-    expect(transfer).toHaveBeenCalledWith({ manifestId: 'shared', aliases: [alias] });
+    expect(transfer).toHaveBeenCalledWith({ manifestId: 'shared', aliases: [alias], withItems: true });
   });
 
   it('calls nothing without aliases', async () => {

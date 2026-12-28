@@ -93,6 +93,8 @@ export const StorageKeys = {
   VAULT_BLOB_CIPHER_CACHE: 'local:vaultBlobCipherCache',
   /** Blob hashes the server has stored (refreshed on every pull/push). */
   VAULT_SERVER_BLOB_HASHES: 'local:vaultServerBlobHashes',
+  /** The confirmed alias moves the next vault write carries, encrypted with the session key. */
+  PENDING_ALIAS_MOVES: 'local:pendingAliasMoves',
   /** Shared-manifest key records (wrapped VEK grants). */
   SHARED_MANIFESTS: 'local:sharedManifests',
 
@@ -147,6 +149,7 @@ export const vaultDataStorageKeys = (): StorageKey[] => [
   StorageKeys.VAULT_BLOB_REF_KEY,
   StorageKeys.VAULT_PERSONAL_MANIFEST_ID,
   StorageKeys.SHARED_MANIFESTS,
+  StorageKeys.PENDING_ALIAS_MOVES,
   StorageKeys.VAULT_CONTENT_FINGERPRINTS,
   StorageKeys.VAULT_BLOB_CIPHER_CACHE,
   StorageKeys.VAULT_SERVER_BLOB_HASHES,

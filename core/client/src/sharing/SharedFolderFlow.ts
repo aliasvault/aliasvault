@@ -44,13 +44,13 @@ class AliasesRefusedError extends Error {
 }
 
 /**
- * Move the aliases among the emails to another manifest, ahead of their items, so no email is refused in between.
+ * Let the aliases among the emails go along to another manifest in the vault write that moves their items.
  * @param host - the host app.
  * @param aliases - the emails that leave.
  * @param manifestId - the manifest they move to.
  */
 async function moveAliases(host: ISharedFolderHost, aliases: LeavingEmail[], manifestId: string): Promise<void> {
-  const result = await host.engine.transferEmailClaim({ manifestId, aliases });
+  const result = await host.engine.transferEmailClaim({ manifestId, aliases, withItems: true });
   if (!result.success) {
     throw new AliasesRefusedError(result);
   }

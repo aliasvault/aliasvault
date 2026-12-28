@@ -21,6 +21,9 @@ pub const MOBILE_LOGIN_PAYLOAD_KEY: &[u8] = b"aliasvault/v1/mobile-login/payload
 /// The personal manifest's blob reference key under the session key, in local state only.
 pub const LOCAL_BLOB_REF_KEY: &[u8] = b"aliasvault/v1/local/blob-ref-key";
 
+/// The alias moves waiting for the next vault write under the session key, in local state only.
+pub const LOCAL_PENDING_ALIAS_MOVES: &[u8] = b"aliasvault/v1/local/pending-alias-moves";
+
 /// A manifest payload under its manifest's VEK.
 pub fn manifest(manifest_id: &str) -> Vec<u8> {
     format!("aliasvault/v1/manifest/{}", normalize(manifest_id)).into_bytes()

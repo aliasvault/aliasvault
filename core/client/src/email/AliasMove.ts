@@ -25,7 +25,7 @@ export function pendingItemMove(summary: BulkMoveSummary, emails: LeavingEmail[]
 }
 
 /**
- * Move the aliases of a confirmed move, before its items move, so no email is refused in between.
+ * Let the aliases of a confirmed move go along in the vault write that moves the items.
  * @param transfer - the sync engine's alias transfer
  * @param move - the confirmed move
  * @returns The message to show when the aliases could not move and the items must stay too, or null
@@ -34,6 +34,6 @@ export async function moveAliases(transfer: VaultSync['transferEmailClaim'], { s
   if (aliases.length === 0) {
     return null;
   }
-  const result = await transfer({ manifestId: summary.targetManifestId, aliases });
+  const result = await transfer({ manifestId: summary.targetManifestId, aliases, withItems: true });
   return result.success ? null : sharingErrorMessage(result.apiErrorCode) ?? sharingText.aliasOwner.moveAlongFailed;
 }

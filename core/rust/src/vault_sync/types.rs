@@ -650,6 +650,28 @@ pub struct EmailRoutingPush {
     pub email_address_list: Vec<ClaimedEmailAddress>,
     pub covered_manifest_ids: Vec<String>,
     pub base_revisions: Vec<ManifestRevision>,
+    /// The aliases that move along with items this write moves to another manifest.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub transfers: Vec<EmailClaimTransferRequest>,
+}
+
+/// The move of email aliases to another manifest.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EmailClaimTransferRequest {
+    pub target_manifest_id: String,
+    pub claims: Vec<SignedEmailClaimTransfer>,
+    /// Only ask whether the server would allow the move.
+    pub check_only: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SignedEmailClaimTransfer {
+    pub address: String,
+    pub source_manifest_id: String,
+    pub claim_version: i64,
+    pub signature: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
