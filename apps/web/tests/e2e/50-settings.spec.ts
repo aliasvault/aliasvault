@@ -4,7 +4,7 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect, type WebApp } from '../fixtures';
-import { acceptFullAccess, acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil } from '../helpers/sharing';
+import { acceptInvitation, acceptInviteAccess, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 import { createTestUser, getKeyState, setCapability } from '../helpers/test-api';
 
@@ -383,7 +383,7 @@ test.describe('50. Settings', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await acceptFullAccess(owner, folderName);
+      await acceptInviteAccess(owner, folderName);
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invitation);
       await acceptInvitation(member, newFingerprint);

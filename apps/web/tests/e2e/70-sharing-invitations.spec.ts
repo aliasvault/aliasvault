@@ -4,7 +4,7 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptFullAccess, acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -134,7 +134,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await acceptFullAccess(owner, 'Travel');
+      await acceptInviteAccess(owner, 'Travel');
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(invitedPerson).toContainText(en.common.invitation);
       await member.openVault();

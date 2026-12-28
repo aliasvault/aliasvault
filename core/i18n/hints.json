@@ -615,6 +615,8 @@
   "settings.twoColumnLayout": "Setting on tablets and unfolded foldable phones: show the list and the selected item side by side",
   "sharing.aliasOwner.moveAlong": "Followed by a list of email addresses that move together with the items.",
   "sharing.errors.accountDeletionBlocked": "Shown when the user wants to delete their account while other people are still in, or invited to, folders they share.",
+  "sharing.inviteWizardAccept": "Checkbox under the username of the person being invited to the shared folder.",
+  "sharing.inviteWizardConfirm": "Shown above the username that belongs to the verification number the user entered.",
   "sharing.inviteWizardFingerprintHint": "\"Settings > Folder sharing\" must match the translations of common.settings and sharing.folderSharingTitle. Also shown as step 3 of 4 in a numbered list that explains how to share a folder.",
   "sharing.joinFolderSteps.step1SendFingerprint": "Step 1 of 2 in a numbered list that explains how to join a folder somebody else shares. The app adds the number itself.",
   "sharing.joinFolderSteps.step2Accept": "Step 2 of 2 in a numbered list that explains how to join a folder somebody else shares. The app adds the number itself.",

@@ -4,7 +4,7 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptFullAccess, acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptFullAccess, acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 
 import type { WebApp } from '../fixtures/WebApp';
@@ -210,7 +210,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${pair.memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await acceptFullAccess(owner, 'Second');
+      await acceptInviteAccess(owner, 'Second');
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invitation);
       await owner.page.getByRole('button', { name: 'Close' }).click();
@@ -275,7 +275,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator('#invite-wizard-fingerprint').fill(memberFingerprint);
       await owner.page.locator('#invite-wizard-next').click();
-      await acceptFullAccess(owner, FOLDER);
+      await acceptInviteAccess(owner, FOLDER);
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible({ timeout: 30000 });
       expect(isAborted).toBe(true);

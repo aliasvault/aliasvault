@@ -60,16 +60,6 @@ export function isGroupOwner(group: Pick<GroupInfo, 'role'>): boolean {
   return group.role === 'owner';
 }
 
-/**
- * `text` split around the first occurrence of `value`, so a screen can render `value` emphasized; `value` is empty when absent.
- * @param text - the full text.
- * @param value - the part to emphasize, such as a username.
- */
-export function splitAround(text: string, value: string): [before: string, value: string, after: string] {
-  const index = value ? text.indexOf(value) : -1;
-  return index < 0 ? [text, '', ''] : [text.slice(0, index), value, text.slice(index + value.length)];
-}
-
 /** The digits in an account fingerprint (called "account verification number" in the apps), and in each of the groups it is shown and typed in. */
 const ACCOUNT_FINGERPRINT_DIGITS = 20;
 const ACCOUNT_FINGERPRINT_GROUP_DIGITS = 4;

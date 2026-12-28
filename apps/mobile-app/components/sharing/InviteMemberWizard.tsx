@@ -1,4 +1,4 @@
-import { isCompleteAccountFingerprint, splitAround } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint } from '@aliasvault/client/sharing/SharingView';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,8 +68,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   }, [isOpen]);
 
   const trimmedCode = code.trim();
-  const username = account?.username ?? '';
-  const [confirmBefore, confirmName, confirmAfter] = splitAround(t('sharing.inviteWizardConfirm', { username, folder: folderName }), username);
   const showsKnown = !isNewPerson && people.length > 0;
   /** The person picked, when the list of people known is open. */
   const person = showsKnown ? selected : null;
@@ -138,9 +136,6 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       fontSize: 15,
       marginTop: 8,
     },
-    emphasis: {
-      fontWeight: '600',
-    },
     buttonRow: {
       flexDirection: 'row',
       gap: 12,
@@ -168,6 +163,21 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       flex: 1,
       fontSize: 15,
       fontWeight: '600',
+    },
+    invitee: {
+      backgroundColor: colors.accentBackground,
+      borderColor: colors.accentBorder,
+      borderRadius: 10,
+      borderWidth: 1,
+      marginTop: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 16,
+    },
+    inviteeName: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: '700',
+      textAlign: 'center',
     },
     personName: {
       color: colors.text,
@@ -330,8 +340,12 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
 
       {step === 2 && !isBusy && (
         <View>
-          <Text style={styles.bodyText}>{confirmBefore}<Text style={styles.emphasis}>{confirmName}</Text>{confirmAfter}</Text>
-          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: folderName })} onChange={setIsAccepted} />
+          <Text style={styles.bodyText}>{t('sharing.inviteWizardConfirm')}</Text>
+          {/* The username is what the user checks here, so it stands out and is never cut off. */}
+          <View style={styles.invitee}>
+            <Text style={styles.inviteeName} testID="invite-wizard-username">{account?.username}</Text>
+          </View>
+          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.inviteWizardAccept', { folder: folderName })} onChange={setIsAccepted} />
           {error && <Text style={styles.errorText}>{error}</Text>}
           <View style={styles.buttonRow}>
             {renderButton(t('common.back'), () => setStep(1), false)}
