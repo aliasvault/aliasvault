@@ -20,7 +20,7 @@ import { devError, devLog, devWarn } from '../platform/Logger';
 import { VaultMigrationKind } from './VaultManifestMigration';
 import { buildVaultSyncRequest, runVaultSyncEngine } from './VaultSyncEngine';
 
-import type { AcceptSharedManifestInvitationInput, GetLocalManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, GetSharingOverviewOutput, UnavailableManifest, UnshareSharedManifestInput, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncOperationInput, VaultSyncOutputOperation, VaultSyncOperationResult } from './VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, GetLocalManifestMetadataOutput, CreateSharedManifestInput, EmailClaimTransfer, InviteToSharedManifestInput, InviteToSharedManifestOutput, IVaultSyncEngineHost, LogoutReason, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, GetSharingOverviewOutput, UnavailableManifest, UpdateSharedManifestInput, VaultSyncEmailDomains, VaultSyncEngineRequest, VaultSyncEngineResult, VaultSyncEngineResultBase, VaultSyncKeyRotationParams, VaultSyncKeyRotationRefusal, VaultSyncKeyRotationResult, VaultSyncMigrateManifestResult, VaultSyncMigrationStatusResult, VaultSyncOperation, VaultSyncOptions, VaultSyncOperationInput, VaultSyncOutputOperation, VaultSyncOperationResult } from './VaultSyncEngine';
 import type { SqliteClient } from '../database/SqliteClient';
 import type { TranslationKey } from '@aliasvault/i18n';
 
@@ -218,15 +218,6 @@ export class VaultSync {
    */
   public async updateSharedManifest(input: UpdateSharedManifestInput): Promise<SharedManifestResult> {
     return this.runSharingOperation('updateSharedManifest', input);
-  }
-
-  /**
-   * Delete a shared manifest nobody else is in, after its owner moved its contents out, so the folder is personal again.
-   * The server refuses while anybody else is in it or invited.
-   * @param input - the shared manifest and its group
-   */
-  public async unshareSharedManifest(input: UnshareSharedManifestInput): Promise<SharedManifestResult> {
-    return this.runSharingOperation('unshareSharedManifest', input);
   }
 
   /**

@@ -224,6 +224,14 @@ export class FolderRepository extends BaseRepository {
   }
 
   /**
+   * Whether a manifest holds any folder or item.
+   * @param manifestId - The manifest
+   */
+  public async hasContents(manifestId: string): Promise<boolean> {
+    return (await this.run(this.query(FolderQueries.HAS_CONTENTS, [manifestId, manifestId]))).length > 0;
+  }
+
+  /**
    * Move a folder's contents into a shared manifest, whose top level its own items and subfolders land in. A folder row
    * cannot change manifest, so the subfolders are created there anew; items move with their own rows. The folder and its
    * subfolders are then deleted here.

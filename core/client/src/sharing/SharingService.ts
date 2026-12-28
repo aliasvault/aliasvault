@@ -6,7 +6,7 @@ import { rustCore } from '../rust/RustCore';
 
 import type { WebApiService } from '../api/WebApiService';
 import type { UnavailableManifest } from '../sync/VaultSyncEngine';
-import type { PasswordConfirmationChallenge, PasswordConfirmationRequest } from '@aliasvault/models/webapi';
+import type { DeleteManifestRequest, PasswordConfirmationChallenge, PasswordConfirmationRequest } from '@aliasvault/models/webapi';
 
 /**
  * Vault sharing logic. A shared manifest is a non-personal VaultManifest server-side, owned by a group and encrypted with its own VEK.
@@ -102,10 +102,11 @@ export class SharingService {
    * @param groupId - the group the manifest belongs to.
    * @param manifestId - the shared manifest to delete.
    * @param answerChallenge - proves the master password, which each host derives its own way.
+   * @param contentsMoved - whether the contents moved to the personal vault first, which turns sharing off instead.
    */
-  public static async deleteSharedManifest(webApi: SharingApi, groupId: string, manifestId: string, answerChallenge: SrpChallengeResponder): Promise<void> {
+  public static async deleteSharedManifest(webApi: SharingApi, groupId: string, manifestId: string, answerChallenge: SrpChallengeResponder, contentsMoved = false): Promise<void> {
     const challenge = await webApi.post<object, PasswordConfirmationChallenge>(`groups/${groupId}/manifests/${manifestId}/delete/initiate`, {});
-    await webApi.post<PasswordConfirmationRequest, void>(`groups/${groupId}/manifests/${manifestId}/delete/confirm`, await answerChallenge(challenge), false);
+    await webApi.post<DeleteManifestRequest, void>(`groups/${groupId}/manifests/${manifestId}/delete/confirm`, { ...await answerChallenge(challenge), contentsMoved }, false);
   }
 
   /**

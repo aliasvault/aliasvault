@@ -4,7 +4,7 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -96,7 +96,7 @@ test.describe('70. Sharing: invitations', () => {
 
   test('70.4 should let the invited person decline an invitation and the owner withdraw one', async ({ app, newApp, apiUrl }) => {
     test.slow();
-    const { owner, member, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
     const memberFingerprint = await ownAccountFingerprint(member);
     const invitation = member.page.locator('[data-invitation]');
     const invitedPerson = owner.page.locator(`[data-person="${memberUser.username}"]`);
@@ -118,6 +118,10 @@ test.describe('70. Sharing: invitations', () => {
       await expect(invitedPerson).toHaveCount(0);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.page.locator('#turn-off-sharing').click();
+      await confirmWithPassword(owner, 'not-the-password');
+      await expect(owner.page.getByText('Incorrect password')).toBeVisible();
+      await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
+      await confirmWithPassword(owner, ownerUser.password);
       await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
       await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL);
       await owner.pause();
@@ -146,17 +150,5 @@ test.describe('70. Sharing: invitations', () => {
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
       await member.pause();
     });
-  });
-
-  test('70.5 should not turn a shared folder back into a personal one without the owner\'s signature', async ({ app, newApp, apiUrl }) => {
-    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
-    await createFolder(owner, 'Household');
-    await inviteWithFingerprint(owner, 'Household', await ownAccountFingerprint(member), memberUser.username);
-
-    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ownerUser.token}` };
-    const { groups } = await (await fetch(`${apiUrl}/v2/groups`, { headers })).json() as { groups: Array<{ groupId: string; manifests: Array<{ manifestId: string }> }> };
-    const response = await fetch(`${apiUrl}/v2/groups/${groups[0].groupId}/manifests/${groups[0].manifests[0].manifestId}/unshare`, { method: 'POST', headers, body: JSON.stringify({ signature: 'A'.repeat(86) + '==' }) });
-    expect(response.status).toBe(400);
-    expect(((await response.json()) as { code: string }).code).toBe('SIGNATURE_INVALID');
   });
 });

@@ -6,18 +6,18 @@ import { hasOtherPeople, isGroupOwner, sharingView, type SharedFolder } from './
 
 import type { IDatabaseClient } from '../database/BaseRepository';
 import type { FolderRef, FolderRepository } from '../database/repositories/FolderRepository';
-import type { SharingResultBase, VaultSync } from '../sync/VaultSync';
+import type { SharedManifestResult, SharingResultBase, VaultSync } from '../sync/VaultSync';
 import type { LeavingEmail } from '../sync/VaultSyncEngine';
 
 /** The vault client's folder moves between manifests. */
-export type FolderMoves = Pick<IDatabaseClient, 'getPersonalManifestId'> & { folders: Pick<FolderRepository, 'getLoginEmails' | 'moveContentsToManifest' | 'moveManifestToNewFolder'> };
+export type FolderMoves = Pick<IDatabaseClient, 'getPersonalManifestId'> & { folders: Pick<FolderRepository, 'getLoginEmails' | 'hasContents' | 'moveContentsToManifest' | 'moveManifestToNewFolder'> };
 
 /**
  * What turning a folder into a shared one and back needs from the host app.
  */
 export interface ISharedFolderHost {
   /** The sync engine's sharing operations. */
-  engine: Pick<VaultSync, 'createSharedManifest' | 'getSharingOverview' | 'transferEmailClaim' | 'unshareSharedManifest'>;
+  engine: Pick<VaultSync, 'createSharedManifest' | 'getSharingOverview' | 'transferEmailClaim'>;
 
   /** Sync with the server; false when it failed. */
   syncVault(): Promise<boolean>;
@@ -29,8 +29,8 @@ export interface ISharedFolderHost {
 /** Result of sharing a personal folder: the shared folder it became. */
 export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
 
-/** Result of unsharing a shared folder: the personal folder it became. */
-export type UnshareFolderResult = SharingResultBase & { personalFolder?: FolderRef };
+/** Result of moving a shared folder's contents out: the personal folder they are in now. */
+export type MoveToPersonalResult = SharingResultBase & { personalFolder?: FolderRef };
 
 /** The aliases could not move, so nothing did. */
 class AliasesRefusedError extends Error {
@@ -80,15 +80,40 @@ async function findSharedFolder(host: ISharedFolderHost, manifestId: string): Pr
   return { folder: folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === manifestId.toLowerCase()), myUserId };
 }
 
+/** The shared manifests created for a folder whose contents did not move yet, by folder; trying again uses the same one. */
+const startedShares = new Map<string, string>();
+
+/** The personal folders the contents of a shared manifest moved to while the manifest itself is not deleted yet, by manifest. */
+const movedOut = new Map<string, FolderRef>();
+
+/**
+ * Create the shared manifest a personal folder moves into, or find the one an earlier attempt left empty.
+ * @param host - the host app.
+ * @param data - the personal folder and its name.
+ */
+async function startShare(host: ISharedFolderHost, data: { folder: FolderRef; name: string }): Promise<SharedManifestResult> {
+  const key = `${data.folder.Id}/${data.name}`;
+  const started = startedShares.get(key);
+  if (started && (await findSharedFolder(host, started)).folder) {
+    return { success: true, vaultUpgradeRequired: false, manifestId: started };
+  }
+  const created = await host.engine.createSharedManifest({ name: data.name });
+  if (created.success && created.manifestId) {
+    startedShares.set(key, created.manifestId.toLowerCase());
+  }
+  return created;
+}
+
 /**
  * Turn a personal folder into a shared folder: a shared manifest is created with the folder's name, the folder's
- * contents move into it with their email aliases and the personal folder is deleted.
+ * contents move into it with their email aliases and the personal folder is deleted. When the contents cannot move, the empty
+ * shared folder stays: deleting it takes the master password.
  * @param host - the host app.
  * @param data - the personal folder and its name.
  */
 export async function shareFolder(host: ISharedFolderHost, data: { folder: FolderRef; name: string }): Promise<ShareFolderResult> {
   try {
-    const created = await host.engine.createSharedManifest({ name: data.name });
+    const created = await startShare(host, data);
     if (!created.success || !created.manifestId) {
       return { ...created, success: false };
     }
@@ -98,22 +123,10 @@ export async function shareFolder(host: ISharedFolderHost, data: { folder: Folde
     if (!await host.syncVault()) {
       throw new Error('The vault could not be synced');
     }
-    try {
-      await host.writeAndPush(async vault => {
-        await moveAliases(host, await vault.folders.getLoginEmails(data.folder.ManifestId, data.folder.Id), manifestId);
-        return vault.folders.moveContentsToManifest(data.folder, manifestId);
-      });
-    } catch (error) {
-      if (error instanceof AliasesRefusedError) {
-        // Nothing moved into the new shared folder yet, so it is taken away again.
-        const { folder: empty } = await findSharedFolder(host, manifestId);
-        if (empty) {
-          await host.engine.unshareSharedManifest({ groupId: empty.group.groupId, manifestId });
-          await host.syncVault();
-        }
-      }
-      throw error;
-    }
+    await host.writeAndPush(async vault => {
+      await moveAliases(host, await vault.folders.getLoginEmails(data.folder.ManifestId, data.folder.Id), manifestId);
+      return vault.folders.moveContentsToManifest(data.folder, manifestId);
+    });
     const { folder } = await findSharedFolder(host, manifestId);
     return { success: folder !== undefined, vaultUpgradeRequired: false, folder };
   } catch (error) {
@@ -122,12 +135,12 @@ export async function shareFolder(host: ISharedFolderHost, data: { folder: Folde
 }
 
 /**
- * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
- * server sees it now), else refuse: its contents move into a new personal folder with its name, then the empty shared manifest is deleted.
+ * Move the contents of a shared folder this account owns into a new personal folder with its name, the first half of turning
+ * sharing off. Refused while anybody else is in it or invited (as the server sees it now). The host then deletes the empty shared folder, which takes the master password.
  * @param host - the host app.
  * @param data - the shared manifest and the folder's name.
  */
-export async function unshareFolder(host: ISharedFolderHost, data: { manifestId: string; name: string }): Promise<UnshareFolderResult> {
+export async function moveToPersonalFolder(host: ISharedFolderHost, data: { manifestId: string; name: string }): Promise<MoveToPersonalResult> {
   try {
     const { folder, myUserId } = await findSharedFolder(host, data.manifestId);
     if (!folder || !isGroupOwner(folder.group) || hasOtherPeople(folder, myUserId)) {
@@ -141,17 +154,16 @@ export async function unshareFolder(host: ISharedFolderHost, data: { manifestId:
 
     // The move is pushed before the shared manifest goes: the server deletes it without checking that it is empty.
     const personalFolder = await host.writeAndPush(async vault => {
+      const moved = movedOut.get(data.manifestId);
+      if (moved && !await vault.folders.hasContents(data.manifestId)) {
+        return moved;
+      }
       await moveAliases(host, await vault.folders.getLoginEmails(data.manifestId, null), await vault.getPersonalManifestId() ?? '');
       return vault.folders.moveManifestToNewFolder(data.manifestId, data.name);
     });
-    const unshared = await host.engine.unshareSharedManifest({ groupId: folder.group.groupId, manifestId: data.manifestId });
-    if (!unshared.success) {
-      return unshared;
-    }
-    // The shared manifest is gone at this point; a failed pull is made up for by the next sync.
-    await host.syncVault();
+    movedOut.set(data.manifestId, personalFolder);
     return { success: true, vaultUpgradeRequired: false, personalFolder };
   } catch (error) {
-    return failed('[Sharing] Failed to turn a shared folder back into a personal one', error);
+    return failed('[Sharing] Failed to move a shared folder back to the personal vault', error);
   }
 }

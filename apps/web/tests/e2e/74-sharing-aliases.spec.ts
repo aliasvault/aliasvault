@@ -4,7 +4,7 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 
 import type { WebApp } from '../fixtures/WebApp';
@@ -28,6 +28,8 @@ async function createAliasItem(app: WebApp, name: string, address: string): Prom
   await app.page.locator('#topBarQuickCreateButton').click();
   await app.page.locator('#serviceName').fill(name);
   await app.page.locator('#quickIdentitySubmit').click();
+  // The form moves focus to the name shortly after it opens, which would take what is typed into the email field.
+  await expect(app.page.locator('#service-name')).toBeFocused();
   await app.switchLoginToEmail();
   await app.page.locator('#email').fill(address);
   await app.saveItemButton().click();
@@ -126,6 +128,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator(`[data-person="${pair.memberUser.username}"]`).getByRole('button', { name: sharingText.revoke }).click();
       await confirmFolderRemoval(owner, pair.ownerUser.password);
       await owner.page.locator('#turn-off-sharing').click({ timeout: 30000 });
+      await confirmWithPassword(owner, pair.ownerUser.password);
       await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL, { timeout: 30000 });
       await owner.page.getByRole('button', { name: 'Close' }).click();
       await alias.mail('Back');
@@ -220,6 +223,30 @@ test.describe('74. Sharing: email aliases', () => {
     await openItem(owner, 'Private', false);
     await expect(owner.page.getByText('Mine', { exact: true })).toBeVisible();
     await expect(owner.page.locator('#move-alias-here')).toHaveCount(0);
+  });
+
+  test('74.6 should give the aliases of a deleted shared folder back to its owner', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner } = pair;
+    await owner.openVault();
+    await createAliasItem(owner, 'Shop', alias.address);
+    await createSharedFolder(pair, FOLDER);
+    await owner.openVault();
+    await moveItem(owner, 'Shop', FOLDER, true);
+
+    await owner.openFolder(FOLDER);
+    await owner.page.getByTitle('Delete folder').click();
+    await confirmFolderRemoval(owner, pair.ownerUser.password);
+    await expect(owner.page.getByText(sharingText.sharedFolderDeleted)).toBeVisible();
+    await expect(sendMailRefused(alias)).resolves.toBe(true);
+
+    await owner.openVault();
+    await createAliasItem(owner, 'Shop again', alias.address);
+    await alias.mail('Again');
+    await openItem(owner, 'Shop again', false);
+    await expect(owner.page.getByText('Again', { exact: true })).toBeVisible();
   });
 });
 

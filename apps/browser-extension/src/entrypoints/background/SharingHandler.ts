@@ -2,7 +2,7 @@
  * The sharing operations of the sync engine, which run in the background so they complete when the popup closes mid-flow.
  */
 
-import { shareFolder, unshareFolder, type ISharedFolderHost, type ShareFolderResult, type UnshareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
+import { moveToPersonalFolder, shareFolder, type ISharedFolderHost, type MoveToPersonalResult, type ShareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 
 import { handleSyncVault, vaultSync, writeVaultAndPush } from '@/entrypoints/background/VaultMessageHandler';
 
@@ -40,11 +40,11 @@ export function handleSharingShareFolder(data: { folder: FolderRef; name: string
 }
 
 /**
- * Turn a shared folder nobody else is in anymore back into a personal one.
+ * Move the contents of a shared folder nobody else is in anymore into a personal one.
  * @param data - the shared manifest and the folder's name.
  */
-export function handleSharingUnshareFolder(data: { manifestId: string; name: string }): Promise<UnshareFolderResult> {
-  return unshareFolder(sharedFolderHost, data);
+export function handleSharingMoveToPersonalFolder(data: { manifestId: string; name: string }): Promise<MoveToPersonalResult> {
+  return moveToPersonalFolder(sharedFolderHost, data);
 }
 
 /**

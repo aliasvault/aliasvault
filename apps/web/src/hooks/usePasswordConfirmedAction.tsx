@@ -1,4 +1,5 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
+import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordService';
 import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
 import React, { useState } from 'react';
@@ -16,6 +17,8 @@ export type PasswordConfirmedAction = {
   title: string;
   description: string;
   failureMessage: string;
+  /** Check the password on this device first, for an action that changes something before the server checks it. */
+  checkLocallyFirst?: boolean;
   /** Run the action, answering the server's SRP challenge with the entered password. */
   perform: (answerChallenge: SrpChallengeResponder) => Promise<void>;
   /** What follows once the action succeeded. */
@@ -53,6 +56,10 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
 
     showLoading();
     try {
+      if (action.checkLocallyFirst && !await verifyMasterPassword(password)) {
+        setError(t('common.errors.wrongPassword'));
+        return;
+      }
       await action.perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
     } catch (actionError) {
       setError(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, action.failureMessage));

@@ -102,6 +102,14 @@ export class FolderQueries {
     WHERE ParentFolderId IS NULL AND ManifestId = ? AND IsDeleted = 0`;
 
   /**
+   * One row when a manifest holds any folder or item, trash included.
+   */
+  public static readonly HAS_CONTENTS = `
+    SELECT 1
+    WHERE EXISTS (SELECT 1 FROM Folders WHERE ManifestId = ? AND IsDeleted = 0)
+       OR EXISTS (SELECT 1 FROM Items WHERE ManifestId = ? AND IsDeleted = 0)`;
+
+  /**
    * The live items at the top level of a manifest, outside any folder, with their logos.
    */
   public static readonly GET_TOP_LEVEL_ITEMS = `

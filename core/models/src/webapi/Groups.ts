@@ -152,3 +152,8 @@ export type PasswordConfirmationRequest = {
   clientPublicEphemeral: string;
   clientSessionProof: string;
 }
+
+/**
+ * Delete a shared manifest. With `contentsMoved` its owner moved the contents to their personal vault first, which turns sharing off.
+ */
+export type DeleteManifestRequest = PasswordConfirmationRequest & { contentsMoved: boolean };

@@ -64,4 +64,34 @@ test.describe('70. Sharing: invitations', () => {
       await expect(owner.popup.getByText('Household')).toHaveCount(0);
     });
   });
+
+  test('70.3 should turn a shared folder nobody else is in back into a personal one with the master password', async ({ apiUrl }) => {
+    test.setTimeout(120000);
+    pair = await openSharingPair(apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    const { popup } = owner;
+    await createFolder(owner, 'Household');
+    await createItemInFolder(owner, 'Household', 'Shared item');
+    await inviteWithFingerprint(owner, 'Household', await ownAccountFingerprint(member), memberUser.username);
+    await popup.locator('#folder-people').click();
+    await popup.getByRole('button', { name: sharingText.withdraw }).click();
+    await popup.locator('#turn-off-sharing').click();
+    const password = popup.locator('[aria-modal="true"] input[type="password"]');
+
+    await test.step('a wrong password changes nothing', async () => {
+      await password.fill('not-the-password');
+      await password.press('Enter');
+      await expect(popup.getByText('Incorrect password')).toBeVisible();
+      await expect(popup).toHaveURL(SHARED_FOLDER_URL);
+    });
+
+    await test.step('the right one makes the folder personal again, with its item', async () => {
+      await password.fill(ownerUser.password);
+      await password.press('Enter');
+      await expect(popup.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 20000 });
+      await expect(popup).not.toHaveURL(SHARED_FOLDER_URL);
+      await popup.getByRole('button', { name: 'Close' }).click();
+      await expect(owner.itemCard('Shared item')).toBeVisible();
+    });
+  });
 });

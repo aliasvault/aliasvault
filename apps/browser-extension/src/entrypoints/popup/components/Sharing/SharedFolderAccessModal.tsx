@@ -15,6 +15,7 @@ import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
 import { type SharedFolders } from '@/entrypoints/popup/hooks/useSharedFolders';
 
+import { logFailure } from '@/utils/Diagnostics';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
@@ -191,20 +192,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   };
 
   /**
-   * Turn a shared folder nobody else is in back into a personal one with its contents.
-   * @param manifestId - the shared folder.
-   */
-  const turnOffSharing = async (manifestId: string): Promise<void> => {
-    const result = await sendMessage('SHARING_UNSHARE_FOLDER', { manifestId, name: folder.Name });
-    await loadStoredDatabase();
-    unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
-    await shared.reload();
-    if (result.personalFolder) {
-      onMoved(result.personalFolder, false);
-    }
-  };
-
-  /**
    * Show the spinner while a password confirmed action runs and syncs in; a refused password takes it away again.
    * @param work - the action's work.
    */
@@ -249,6 +236,54 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           setError(sharingFailureMessage(syncError, sharingText.errors.revokeAccessFailed));
         } finally {
           setBusy(false);
+        }
+      },
+    });
+  };
+
+  /**
+   * Ask for the master password, then turn a shared folder nobody else is in back into a personal one with its contents.
+   * @param target - the shared folder.
+   */
+  const turnOffSharing = (target: SharedFolder): void => {
+    const { groupId } = target.group;
+    const { manifestId } = target.manifest;
+    let personalFolder: FolderRef | undefined;
+
+    setError(null);
+    setNotice(null);
+    askPassword({
+      title: sharingText.turnOffSharing,
+      confirmText: sharingText.turnOffSharing,
+      description: sharingText.turnOffSharingPasswordPrompt(folder.Name),
+      failureMessage: sharingText.errors.turnOffSharingFailed,
+      checkLocallyFirst: true,
+      /**
+       * Move the contents out in the background, then delete the empty shared folder with the password proof.
+       * @param answerChallenge - answers the SRP challenge.
+       */
+      perform: answerChallenge => withSpinner(async () => {
+        const result = await sendMessage('SHARING_MOVE_TO_PERSONAL_FOLDER', { manifestId, name: folder.Name });
+        await loadStoredDatabase();
+        unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
+        personalFolder = result.personalFolder;
+        await SharingService.deleteSharedManifest(webApi, groupId, manifestId, answerChallenge, true);
+      }),
+      /**
+       * Sync the change in and show the personal folder.
+       */
+      onDone: async () => {
+        try {
+          await syncVault(sharingText.errors.turnOffSharingFailed);
+          await loadStoredDatabase();
+          await shared.reload();
+        } catch (syncError) {
+          logFailure('Failed to sync in the folder that is no longer shared', syncError);
+        } finally {
+          setBusy(false);
+        }
+        if (personalFolder) {
+          onMoved(personalFolder, false);
         }
       },
     });
@@ -327,7 +362,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
                 <Icon name="plus" className="w-4 h-4" />
                 {sharingText.invitePeople}
               </button>
-              {current && canTurnOff && <button id="turn-off-sharing" disabled={busy} onClick={() => void run(() => turnOffSharing(current.manifest.manifestId), sharingText.errors.turnOffSharingFailed)} className={SECONDARY_BUTTON_CLASS}>{sharingText.turnOffSharing}</button>}
+              {current && canTurnOff && <button id="turn-off-sharing" disabled={busy} onClick={() => turnOffSharing(current)} className={SECONDARY_BUTTON_CLASS}>{sharingText.turnOffSharing}</button>}
             </div>
           )}
         </div>

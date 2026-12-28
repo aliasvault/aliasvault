@@ -33,8 +33,6 @@ pub enum SyncOperation {
     InviteToSharedManifest,
     /// Change the name of a shared manifest.
     UpdateSharedManifest,
-    /// Delete a shared manifest nobody else is in, after its contents moved out.
-    UnshareSharedManifest,
     /// Find the account behind an account fingerprint and check the fingerprint against its key.
     LookupAccountFingerprint,
     /// Accept an invitation to a shared manifest, signing the grant with this account's own key.

@@ -83,6 +83,7 @@ export const sharingText = {
   revokeAccessPasswordPrompt: (username: string, folder: string): string => `Enter your master password to confirm taking ${username} out of “${folder}”.`,
   leaveSharedFolderPasswordPrompt: (folder: string): string => `Enter your master password to confirm leaving “${folder}”.`,
   deleteSharedFolderPasswordPrompt: (folder: string): string => `Enter your master password to confirm deleting “${folder}” for everyone.`,
+  turnOffSharingPasswordPrompt: (folder: string): string => `Enter your master password to turn off sharing for “${folder}”. Everything in it moves to your personal vault.`,
   sharedFolderDeleted: 'The shared folder has been deleted.',
   aliasOwner: {
     inPersonalVault: 'This email alias belongs to your personal vault, which means other people in this folder cannot access it.',

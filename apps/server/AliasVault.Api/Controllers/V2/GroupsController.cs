@@ -810,14 +810,15 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Delete one of the group's shared manifests (confirmed with the master password).
+    /// Delete one of the group's shared manifests (confirmed with the master password). Its owner turns sharing off with it too,
+    /// after their client moved the contents out, which is refused while anybody else is in it or invited.
     /// </summary>
     /// <param name="groupId">The group ID.</param>
     /// <param name="manifestId">The shared manifest to delete.</param>
-    /// <param name="model">The SRP proof of the caller's master password.</param>
+    /// <param name="model">The SRP proof of the caller's master password, and whether the contents were moved out.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("{groupId:guid}/manifests/{manifestId:guid}/delete/confirm")]
-    public async Task<IActionResult> ConfirmDeleteManifest(Guid groupId, Guid manifestId, [FromBody] PasswordConfirmationRequest model)
+    public async Task<IActionResult> ConfirmDeleteManifest(Guid groupId, Guid manifestId, [FromBody] DeleteManifestRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
         var me = await GetCurrentUserAsync();
@@ -844,82 +845,22 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         }
 
         var strategy = context.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            await using var transaction = await context.Database.BeginTransactionAsync();
-            await LockGroupMembersAsync(context, groupId);
-
-            await DeleteManifestAndGroupAsync(context, groupId, manifest);
-            await transaction.CommitAsync();
-        });
-
-        return Ok();
-    }
-
-    /// <summary>
-    /// Turn a shared manifest nobody else is in (no other member, no open invitation) back into a personal one: its owner's
-    /// client has moved the contents out, and the server moves its aliases and mail keys along and deletes the empty shared
-    /// manifest and its group. This takes the owner's signature, which a stolen access token does not give, and no master password.
-    /// </summary>
-    /// <param name="groupId">The group ID.</param>
-    /// <param name="manifestId">The shared manifest.</param>
-    /// <param name="model">The owner's signature.</param>
-    /// <returns>Ok on success.</returns>
-    [HttpPost("{groupId:guid}/manifests/{manifestId:guid}/unshare")]
-    public async Task<IActionResult> UnshareManifest(Guid groupId, Guid manifestId, [FromBody] UnshareManifestRequest model)
-    {
-        await using var context = await dbContextFactory.CreateDbContextAsync();
-        var me = await GetCurrentUserAsync();
-        if (me == null)
-        {
-            return ApiError.Result(ApiErrorCode.NOT_AUTHENTICATED, 401);
-        }
-
-        if (!await GroupHelper.IsSharedGroupOwnerAsync(context, groupId, me.Id))
-        {
-            return ApiError.Result(ApiErrorCode.GROUP_NOT_FOUND, 404);
-        }
-
-        var manifest = await context.VaultManifests.FirstOrDefaultAsync(m => m.ManifestId == manifestId && m.OwnerGroupId == groupId);
-        if (manifest == null)
-        {
-            return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
-        }
-
-        if (!Signing.Verify(await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id), Signing.UnshareManifestMessage(manifestId), model.Signature))
-        {
-            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
-        }
-
-        // Checked under the member lock that inviting and accepting take too, so nobody can join while it is deleted.
-        var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
             await using var transaction = await context.Database.BeginTransactionAsync();
             await LockGroupMembersAsync(context, groupId);
 
+            // Checked under the member lock that inviting and accepting take too, so nobody can join while it is deleted.
             var cutoff = InvitationCutoff();
-            if (await context.GroupMembers.AnyAsync(m => m.GroupId == groupId && m.UserId != me.Id) || await context.VaultManifestInvitations.AnyAsync(i => i.GroupId == groupId && i.State == VaultManifestInvitationState.Pending && i.CreatedAt >= cutoff))
+            if (model.ContentsMoved && (await context.GroupMembers.AnyAsync(m => m.GroupId == groupId && m.UserId != me.Id) || await context.VaultManifestInvitations.AnyAsync(i => i.GroupId == groupId && i.State == VaultManifestInvitationState.Pending && i.CreatedAt >= cutoff)))
             {
                 return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_IN_USE, 400);
             }
 
-            if (await GroupHelper.GetPersonalManifestIdAsync(context, me.PersonalGroupId) is not Guid personalManifestId)
+            if (!await HandAliasesToOwnerAsync(context, me, manifestId, model.ContentsMoved))
             {
                 return ApiError.Result(ApiErrorCode.VAULT_KEY_NOT_FOUND, 400);
             }
-
-            // Vault writes and alias transfers take these locks too, so no alias lands in the manifest while it is deleted.
-            foreach (var id in new[] { manifestId, personalManifestId }.Order())
-            {
-                await VaultRevisionWriter.LockManifestRevisionsAsync(context, id);
-            }
-
-            // The contents already moved to the owner's personal manifest. Their aliases and mail keys follow, as deleting the
-            // manifest would retire the aliases for good and make the mail received while it was shared unreadable.
-            var now = timeProvider.GetUtcNow().UtcDateTime;
-            await context.EmailClaims.Where(c => c.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(c => c.VaultManifestId, personalManifestId).SetProperty(c => c.UpdatedAt, now));
-            await context.VaultManifestDeliveryKeys.Where(k => k.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(k => k.VaultManifestId, personalManifestId).SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
 
             await DeleteManifestAndGroupAsync(context, groupId, manifest);
             await transaction.CommitAsync();
@@ -1371,6 +1312,45 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         }
 
         return await context.GroupMembers.AnyAsync(m => m.UserId == certifierUserId && context.GroupMembers.Any(o => o.GroupId == m.GroupId && o.UserId == subjectUserId));
+    }
+
+    /// <summary>
+    /// Hand the aliases of a shared manifest that is about to be deleted to its owner, so none ends up without one. Runs inside
+    /// the caller's transaction, under the group's member lock.
+    /// </summary>
+    /// <param name="context">The database context, inside the open transaction.</param>
+    /// <param name="owner">The owner of the shared manifest.</param>
+    /// <param name="manifestId">The shared manifest.</param>
+    /// <param name="contentsMoved">Whether the contents moved to the owner's personal manifest; when false they are deleted.</param>
+    /// <returns>False when the owner has no personal manifest, and nothing moved.</returns>
+    private async Task<bool> HandAliasesToOwnerAsync(AliasServerDbContext context, AliasVaultUser owner, Guid manifestId, bool contentsMoved)
+    {
+        if (await GroupHelper.GetPersonalManifestIdAsync(context, owner.PersonalGroupId) is not Guid personalManifestId)
+        {
+            return false;
+        }
+
+        // Vault writes and alias transfers take these locks too, so no alias lands in the manifest while it is deleted.
+        foreach (var id in new[] { manifestId, personalManifestId }.Order())
+        {
+            await VaultRevisionWriter.LockManifestRevisionsAsync(context, id);
+        }
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var claims = context.EmailClaims.Where(c => c.VaultManifestId == manifestId);
+        if (contentsMoved)
+        {
+            // The owner's client copied the private halves of the mail keys, so the mail received while it was shared stays readable.
+            await context.VaultManifestDeliveryKeys.Where(k => k.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(k => k.VaultManifestId, personalManifestId).SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
+        }
+        else
+        {
+            // The aliases stop with their items. The owner gets one back by using it on an item.
+            await claims.ExecuteUpdateAsync(s => s.SetProperty(c => c.State, EmailClaimState.Removed));
+        }
+
+        await claims.ExecuteUpdateAsync(s => s.SetProperty(c => c.VaultManifestId, personalManifestId).SetProperty(c => c.UpdatedAt, now));
+        return true;
     }
 
     /// <summary>

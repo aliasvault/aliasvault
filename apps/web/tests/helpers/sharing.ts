@@ -107,8 +107,14 @@ export async function createSharedFolder({ owner, member, memberUser }: SharingP
 /**
  * Answer the confirmation and the master password prompt that leaving or deleting a shared folder asks for.
  */
-export async function confirmFolderRemoval({ page }: WebApp, password: string): Promise<void> {
+export async function confirmFolderRemoval(app: WebApp, password: string): Promise<void> {
+  const { page } = app;
   await page.locator('#confirmButton').click();
+  await confirmWithPassword(app, password);
+}
+
+/** Enter the master password in the open prompt. */
+export async function confirmWithPassword({ page }: WebApp, password: string): Promise<void> {
   await page.locator('input[type="password"]').fill(password);
   await page.locator('input[type="password"]').press('Enter');
 }

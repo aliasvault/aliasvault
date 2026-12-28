@@ -186,12 +186,6 @@ struct UpdateSharedManifestRequest<'a> {
     encrypted_name: Option<&'a str>,
 }
 
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct UnshareManifestRequest {
-    signature: String,
-}
-
 /// `POST v2/groups/manifests`.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -234,13 +228,6 @@ struct UpdateSharedManifestInput {
     manifest_id: String,
     #[serde(default)]
     name: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct UnshareSharedManifestInput {
-    group_id: String,
-    manifest_id: String,
 }
 
 #[derive(Deserialize)]
@@ -315,10 +302,6 @@ engine_operation!(
 engine_operation!(
     /// Change the details of a shared manifest this account owns.
     update_shared_manifest_operation, "update shared manifest", update_shared_manifest
-);
-engine_operation!(
-    /// Delete a shared manifest nobody else is in.
-    unshare_shared_manifest_operation, "unshare the shared manifest", unshare_shared_manifest
 );
 engine_operation!(
     /// Find the account behind an account fingerprint, before inviting it.
@@ -564,16 +547,6 @@ async fn update_shared_manifest(ctx: &mut Ctx, input: UpdateSharedManifestInput)
 
     ctx.log(format!("[Sharing] Updated shared manifest {}.", record.manifest_id)).await;
     Ok(Ok(ManifestOutput { manifest_id: record.manifest_id }))
-}
-
-/// Delete a shared manifest nobody else is in, after its contents moved out. The next sync drops it locally.
-async fn unshare_shared_manifest(ctx: &mut Ctx, input: UnshareSharedManifestInput) -> Outcome<ManifestOutput> {
-    let UnshareSharedManifestInput { group_id, manifest_id } = input;
-    let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(Err(Refusal::VaultUpgradeRequired)) };
-    let signature = crypto::signing::sign(signing_key.expose_secret(), &crypto::signing::unshare_manifest_message(&manifest_id))?;
-    http::post_no_content(&ctx.host, &format!("groups/{}/manifests/{}/unshare", group_id, manifest_id), &UnshareManifestRequest { signature }).await?;
-    ctx.log(format!("[Sharing] Unshared manifest {}.", manifest_id)).await;
-    Ok(Ok(ManifestOutput { manifest_id }))
 }
 
 async fn invite_to_shared_manifest(ctx: &mut Ctx, input: InviteToSharedManifestInput) -> Outcome<InviteToSharedManifestOutput> {

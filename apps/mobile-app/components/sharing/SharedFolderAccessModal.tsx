@@ -1,5 +1,5 @@
 import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
-import { shareFolder, unshareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
+import { moveToPersonalFolder, shareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
@@ -212,16 +212,39 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
-   * Turn a shared folder nobody else is in back into a personal one with its contents.
-   * @param manifestId - the shared folder.
+   * Ask for the master password, then turn a shared folder nobody else is in back into a personal one with its contents.
+   * @param target - the shared folder.
    */
-  const turnOffSharing = async (manifestId: string): Promise<void> => {
-    const result = await unshareFolder(sharedFolderHost, { manifestId, name: folder.Name });
-    emitter.emit('itemChanged');
-    unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
-    await shared.reload();
-    if (result.personalFolder) {
-      onMoved(result.personalFolder, false);
+  const turnOffSharing = async (target: SharedFolder): Promise<void> => {
+    const { groupId } = target.group;
+    const { manifestId } = target.manifest;
+    const title = sharingText.turnOffSharing;
+    let personalFolder: FolderRef | undefined;
+
+    setError(null);
+    setNotice(null);
+    try {
+      const done = await runWithPassword(title, sharingText.turnOffSharingPasswordPrompt(folder.Name), title, async answerChallenge => {
+        setBusy(true);
+        const result = await moveToPersonalFolder(sharedFolderHost, { manifestId, name: folder.Name });
+        emitter.emit('itemChanged');
+        unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
+        personalFolder = result.personalFolder;
+        await SharingService.deleteSharedManifest(webApi, groupId, manifestId, answerChallenge, true);
+      });
+      if (!done) {
+        return;
+      }
+      await syncVault();
+      emitter.emit('itemChanged');
+      await shared.reload();
+      if (personalFolder) {
+        onMoved(personalFolder, false);
+      }
+    } catch (turnOffError) {
+      setError(sharingFailureMessage(turnOffError, sharingText.errors.turnOffSharingFailed));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -477,7 +500,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             )}
             {current && canTurnOff && (
               <View style={styles.turnOffSharing}>
-                {renderAction(sharingText.turnOffSharing, () => void run(() => turnOffSharing(current.manifest.manifestId), sharingText.errors.turnOffSharingFailed))}
+                {renderAction(sharingText.turnOffSharing, () => void turnOffSharing(current))}
               </View>
             )}
           </View>

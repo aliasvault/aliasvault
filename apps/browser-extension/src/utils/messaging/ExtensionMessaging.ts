@@ -35,7 +35,7 @@ import type { ItemUsageAction } from '@aliasvault/client/database';
 import type { ItemRef } from '@aliasvault/client/database/ItemRef';
 import type { FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { LoginIdentifier } from '@aliasvault/client/items/LoginIdentifierFields';
-import type { ShareFolderResult, UnshareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
+import type { MoveToPersonalResult, ShareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 import type { VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import type { VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import type { InviteToSharedManifestResult, LookupAccountFingerprintResult, MigrateManifestResult, SharedManifestResult, SyncVaultResult } from '@aliasvault/client/sync/VaultSync';
@@ -133,7 +133,7 @@ export interface IExtensionMessageProtocol {
   SHARING_INVITE(data: InviteToSharedManifestInput): InviteToSharedManifestResult;
   SHARING_LOOKUP_FINGERPRINT(data: LookupAccountFingerprintInput): LookupAccountFingerprintResult;
   SHARING_SHARE_FOLDER(data: { folder: FolderRef; name: string }): ShareFolderResult;
-  SHARING_UNSHARE_FOLDER(data: { manifestId: string; name: string }): UnshareFolderResult;
+  SHARING_MOVE_TO_PERSONAL_FOLDER(data: { manifestId: string; name: string }): MoveToPersonalResult;
   SHARING_UPDATE_MANIFEST_DETAILS(data: UpdateSharedManifestInput): SharedManifestResult;
   VAULT_CLEAR_DATA(): BoolResponse;
   VAULT_SYNC(data: SyncVaultRequest): SyncVaultResult;

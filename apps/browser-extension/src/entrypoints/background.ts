@@ -18,7 +18,7 @@ import type { FrameSender } from '@/entrypoints/background/FrameSender';
 import { handleDismissPendingLogin, handleGetPendingLoginPrompt, handleReportLoginFormState, handleSavePendingLogin, handleStageLoginCapture, type LoginCaptureSender } from '@/entrypoints/background/LoginCaptureHandler';
 import { handleOpenPopup, handlePopupWithItem, handleOpenPopupCreateCredential, handleToggleContextMenu } from '@/entrypoints/background/PopupMessageHandler';
 import { clearPendingLogin } from '@/entrypoints/background/SavePromptStateHandler';
-import { handleSharingAcceptInvitation, handleSharingGetOverview, handleSharingInvite, handleSharingLookupFingerprint, handleSharingUnshareFolder, handleSharingShareFolder, handleSharingUpdateManifestDetails } from '@/entrypoints/background/SharingHandler';
+import { handleSharingAcceptInvitation, handleSharingGetOverview, handleSharingInvite, handleSharingLookupFingerprint, handleSharingMoveToPersonalFolder, handleSharingShareFolder, handleSharingUpdateManifestDetails } from '@/entrypoints/background/SharingHandler';
 import { handleGetTwoFactorPrompt, handleClearTwoFactorState } from '@/entrypoints/background/TwoFactorStateHandler';
 import { handleCheckAuthStatus, handleClearPersistedFormValues, handleClearSession, handleClearVaultData, handleLockVault, handleGetLocalManifestMetadata, handleGetEncryptionKey, handleGetUnlockKeyDerivationParams, handleGetPersistedFormValues, handleGetMigrationStatus, handlePersistFormValues, handleStoreAccountKey, handleStoreUnlockKeyDerivationParams, handleStoreEncryptedVaultChunk, handleGetSyncState, handleMigrateManifest, handleSyncVault, handleRecordItemUsage, handleTransferEmailClaim } from '@/entrypoints/background/VaultMessageHandler';
 import { getCurrentAutofillFrameUrl } from '@/entrypoints/contentScript/AutofillFrameUrl';
@@ -348,10 +348,10 @@ export default defineBackground({
     onExtensionPageMessage('AUTH_CLEAR_SESSION', () => handleClearSession());
     onExtensionPageMessage('VAULT_CLEAR_DATA', () => handleClearVaultData());
 
-    // Sharing runs in the background so a share or unshare completes when the popup closes mid-flow.
+    // Sharing runs in the background so moving a folder's contents completes when the popup closes mid-flow.
     onExtensionPageMessage('SHARING_GET_OVERVIEW', () => handleSharingGetOverview());
     onExtensionPageMessage('SHARING_SHARE_FOLDER', ({ data }) => handleSharingShareFolder(data));
-    onExtensionPageMessage('SHARING_UNSHARE_FOLDER', ({ data }) => handleSharingUnshareFolder(data));
+    onExtensionPageMessage('SHARING_MOVE_TO_PERSONAL_FOLDER', ({ data }) => handleSharingMoveToPersonalFolder(data));
     onExtensionPageMessage('SHARING_UPDATE_MANIFEST_DETAILS', ({ data }) => handleSharingUpdateManifestDetails(data));
     onExtensionPageMessage('SHARING_INVITE', ({ data }) => handleSharingInvite(data));
     onExtensionPageMessage('SHARING_LOOKUP_FINGERPRINT', ({ data }) => handleSharingLookupFingerprint(data));

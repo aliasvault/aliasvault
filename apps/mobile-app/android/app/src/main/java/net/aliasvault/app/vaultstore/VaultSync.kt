@@ -35,7 +35,6 @@ class VaultSync(
             "createSharedManifest",
             "inviteToSharedManifest",
             "updateSharedManifest",
-            "unshareSharedManifest",
             "lookupAccountFingerprint",
             "acceptSharedManifestInvitation",
             "getSharingOverview",

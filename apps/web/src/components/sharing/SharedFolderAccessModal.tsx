@@ -1,4 +1,4 @@
-import { shareFolder, unshareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
+import { moveToPersonalFolder, shareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
@@ -257,17 +257,49 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   };
 
   /**
-   * Turn a shared folder nobody else is in back into a personal one with its contents.
-   * @param manifestId - the shared folder.
+   * Ask for the master password, then turn a shared folder nobody else is in back into a personal one with its contents.
+   * @param target - the shared folder.
    */
-  const turnOffSharing = async (manifestId: string): Promise<void> => {
-    const result = await unshareFolder(sharedFolderHost, { manifestId, name: folder.Name });
-    unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
-    await loadStoredDatabase();
-    await shared.reload();
-    if (result.personalFolder) {
-      onMoved(result.personalFolder, false);
-    }
+  const turnOffSharing = (target: SharedFolder): void => {
+    const { groupId } = target.group;
+    const { manifestId } = target.manifest;
+    let personalFolder: FolderRef | undefined;
+
+    setError(null);
+    setNotice(null);
+    askPassword({
+      title: sharingText.turnOffSharing,
+      description: sharingText.turnOffSharingPasswordPrompt(folder.Name),
+      failureMessage: sharingText.errors.turnOffSharingFailed,
+      checkLocallyFirst: true,
+      /**
+       * Move the contents out, then delete the empty shared folder with the password proof.
+       * @param answerChallenge - answers the SRP challenge.
+       */
+      perform: answerChallenge => withSpinner(async () => {
+        const result = await moveToPersonalFolder(sharedFolderHost, { manifestId, name: folder.Name });
+        unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
+        personalFolder = result.personalFolder;
+        await SharingService.deleteSharedManifest(webApi, groupId, manifestId, answerChallenge, true);
+      }),
+      /**
+       * Sync the change in and show the personal folder.
+       */
+      onDone: async () => {
+        try {
+          await syncVault();
+          await loadStoredDatabase();
+          await shared.reload();
+        } catch (syncError) {
+          console.error('Failed to sync in the folder that is no longer shared:', syncError);
+        } finally {
+          setBusy(false);
+        }
+        if (personalFolder) {
+          onMoved(personalFolder, false);
+        }
+      },
+    });
   };
 
   return (
@@ -342,7 +374,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
               <Button id="invite-someone-new" isDisabled={busy} onClick={() => setIsInviteOpen(true)}>
                 <span className="inline-flex items-center gap-2"><Icon name="plus" className="w-4 h-4" />{sharingText.invitePeople}</span>
               </Button>
-              {current && canTurnOff && <Button id="turn-off-sharing" color="outline" isDisabled={busy} onClick={() => void run(() => turnOffSharing(current.manifest.manifestId), sharingText.errors.turnOffSharingFailed)}>{sharingText.turnOffSharing}</Button>}
+              {current && canTurnOff && <Button id="turn-off-sharing" color="outline" isDisabled={busy} onClick={() => turnOffSharing(current)}>{sharingText.turnOffSharing}</Button>}
             </div>
           )}
         </div>
