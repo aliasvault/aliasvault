@@ -1268,7 +1268,7 @@
     "autofillMatchingUrlExact": "Exacte URL-domein",
     "autofillMatchingUrlSubdomain": "URL + subdomein",
     "autofillPopupAutoOpen": "Pop-up automatisch openen",
-    "autofillPopupAutoOpenDescription": "Open de autofill-popup wanneer u op een veld klikt. Is deze optie uitgeschakeld, klik dan op het AliasVault-pictogram in het veld.",
+    "autofillPopupAutoOpenDescription": "Open de autofill-popup wanneer je op een veld klikt. Is deze optie uitgeschakeld, klik dan op het AliasVault-pictogram in het veld.",
     "autofillSettings": "Autofill-instellingen",
     "autofillSetup": {
       "alreadyConfigured": "Al geconfigureerd",
