@@ -43,7 +43,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
         onActionsMenuClose?.();
       }} />}
       <div className={`relative rounded-lg ${anyMenuOpen ? `${ABOVE_MENU_BACKDROP} bg-gray-100 dark:bg-gray-900` : ''}`}>
-        <div className="flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
+        <div className="flex items-stretch bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg">
           <button
             type="button"
             id="item-type-selector"
@@ -52,16 +52,16 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({
               onDropdownToggle(!showDropdown);
             }}
             aria-expanded={showDropdown}
-            className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-primary-100 dark:bg-primary-900/40' : 'hover:bg-primary-100 dark:hover:bg-primary-900/40'}`}
+            className={`group flex-1 min-w-0 px-4 py-2.5 flex items-center gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'} ${showDropdown ? 'bg-gray-100 dark:bg-gray-700' : 'hover:bg-gray-50 dark:hover:bg-gray-700'}`}
           >
-            {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0 text-primary-700 dark:text-primary-400" />}
-            <span className="flex-1 min-w-0 text-sm font-medium text-primary-900 dark:text-primary-300 truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>
-            <span className="shrink-0 text-xs text-primary-900/75 dark:text-primary-400/80">{t('itemTypes.typeLabel')}</span>
-            <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-primary-700 group-hover:text-primary-900 dark:text-primary-400 dark:group-hover:text-primary-300 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
+            {selectedTypeInfo && <Icon name={selectedTypeInfo.icon} className="w-4 h-4 shrink-0" style={{ color: selectedTypeInfo.color }} />}
+            <span className="flex-1 min-w-0 text-sm font-medium text-gray-900 dark:text-white truncate">{selectedTypeInfo ? t(selectedTypeInfo.titleKey) : ''}</span>
+            <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">{t('itemTypes.typeLabel')}</span>
+            <Icon name="chevron-down" className={`w-4 h-4 shrink-0 text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200 transition-transform ${showDropdown ? 'rotate-180' : ''}`} />
           </button>
           {/* While the menu is open a press on the actions closes the menu and still reaches the action */}
           {actions && (
-            <div onClickCapture={showDropdown ? (): void => onDropdownToggle(false) : undefined} className="flex items-stretch border-l border-primary-200 dark:border-primary-800">
+            <div onClickCapture={showDropdown ? (): void => onDropdownToggle(false) : undefined} className="flex items-stretch border-l border-gray-300 dark:border-gray-600">
               {actions}
             </div>
           )}

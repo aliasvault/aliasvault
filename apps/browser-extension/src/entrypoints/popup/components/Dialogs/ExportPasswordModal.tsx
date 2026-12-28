@@ -49,7 +49,7 @@ const ExportPasswordModal: React.FC<ExportPasswordModalProps> = ({ isOpen, onClo
     <ModalWrapper isOpen={isOpen} onClose={onClose} title={t('importExport.exportEncryptedPasswordTitle')} maxWidth="max-w-sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-500/20 dark:bg-primary-900/30">
             <Icon name="upload" className="h-5 w-5 text-primary-600 dark:text-primary-400" />
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">{t('importExport.exportEncryptedPasswordDescription')}</p>

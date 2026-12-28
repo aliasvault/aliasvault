@@ -34,7 +34,7 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
   if (!info) {
     return null;
   }
-  const { titleKey, descriptionKey } = info;
+  const { titleKey, descriptionKey, color } = info;
 
   if (!onClick) {
     return (
@@ -46,15 +46,15 @@ export const ItemTypePill: React.FC<ItemTypePillProps> = ({ itemType, onClick, i
   }
 
   return (
-    <div className="inline-flex items-stretch bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg">
-      <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className={`inline-flex items-center gap-1.5 pl-3 pr-2.5 py-1 hover:bg-primary-100 dark:hover:bg-primary-900/40 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'}`}>
-        <span className="shrink-0 text-primary-600 dark:text-primary-400"><ItemTypeIcon itemType={itemType} className="w-4 h-4" /></span>
-        <span className="text-sm font-medium whitespace-nowrap text-primary-900 dark:text-primary-300">{t(titleKey)}</span>
-        <span className="ml-1 text-xs whitespace-nowrap text-gray-700 dark:text-primary-400/70">{t('itemTypes.typeLabel')}</span>
-        <Icon name="chevron-down" className={`w-3.5 h-3.5 shrink-0 text-primary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+    <div className="inline-flex items-stretch bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg">
+      <button type="button" id="itemTypeSelectorToggle" onClick={onClick} className={`inline-flex items-center gap-1.5 pl-3 pr-2.5 py-1 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors ${actions ? 'rounded-l-[7px]' : 'rounded-[7px]'}`}>
+        <span className="shrink-0" style={{ color }}><ItemTypeIcon itemType={itemType} className="w-4 h-4" /></span>
+        <span className="text-sm font-medium whitespace-nowrap text-gray-900 dark:text-white">{t(titleKey)}</span>
+        <span className="ml-1 text-xs whitespace-nowrap text-gray-500 dark:text-gray-400">{t('itemTypes.typeLabel')}</span>
+        <Icon name="chevron-down" className={`w-3.5 h-3.5 shrink-0 text-gray-500 dark:text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
       {/* While the menu is open a press on the actions closes the menu and still reaches the action */}
-      {actions && <div onClickCapture={isOpen ? onClick : undefined} className="flex items-stretch border-l border-primary-200 dark:border-primary-800">{actions}</div>}
+      {actions && <div onClickCapture={isOpen ? onClick : undefined} className="flex items-stretch border-l border-gray-300 dark:border-gray-600">{actions}</div>}
     </div>
   );
 };
@@ -106,7 +106,7 @@ const ItemTypeSelector: React.FC<ItemTypeSelectorProps> = ({ selectedType, onSel
                   onSelectedTypeChange(itemType);
                 }
                 onShowDropdownChange(false);
-              }} className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${selected ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-900 dark:text-primary-300' : 'text-gray-900 dark:text-white'}`}>
+              }} className={`w-full px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0 ${selected ? 'bg-primary-500/15 dark:bg-primary-900/20 text-primary-900 dark:text-primary-300' : 'text-gray-900 dark:text-white'}`}>
                 <Icon name={icon} className="w-5 h-5 shrink-0" style={{ color }} />
                 <span className="font-medium text-sm">{t(titleKey)}</span>
                 {selected && (

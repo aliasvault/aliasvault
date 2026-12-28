@@ -85,7 +85,7 @@ export const FolderPill: React.FC<IFolderPillProps> = ({ folder, onPress, menuAc
   return (
     <ContextMenu
       actions={entries.map(toNative)}
-      onPress={event => entries.find(entry => entry.title === event.nativeEvent.name)?.onPress()}
+      onPress={event => entries[event.nativeEvent.index]?.onPress()}
       previewBackgroundColor={colors.accentBackground}
       borderRadius={20}
     >

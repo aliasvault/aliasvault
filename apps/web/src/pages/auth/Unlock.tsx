@@ -247,8 +247,8 @@ const Unlock: React.FC = () => {
   return (
     <>
       <div className="flex space-x-4">
-        <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
-          <span className="text-primary-600 dark:text-primary-400 text-base font-medium">
+        <div className="w-8 h-8 rounded-full bg-primary-500/20 dark:bg-primary-900/50 flex items-center justify-center">
+          <span className="text-primary-900 dark:text-primary-300 text-base font-medium">
             {username?.charAt(0).toUpperCase() ?? '?'}
           </span>
         </div>

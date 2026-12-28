@@ -56,9 +56,9 @@ const EmailRowComponent: React.FC<EmailRowProps> = ({ email, onEmailClick, isSel
 
   let colorClass = 'hover:bg-gray-100 dark:hover:bg-gray-600';
   if (isSelected) {
-    colorClass = 'bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50';
+    colorClass = 'bg-primary-500/15 dark:bg-primary-900/30 hover:bg-primary-500/25 dark:hover:bg-primary-900/50';
   } else if (isChecked) {
-    colorClass = 'bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/20 dark:hover:bg-primary-900/30';
+    colorClass = 'bg-primary-500/15 hover:bg-primary-500/25 dark:bg-primary-900/20 dark:hover:bg-primary-900/30';
   }
   const borderClass = isSelected ? 'border-l-4 border-primary-500' : '';
 

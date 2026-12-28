@@ -24,7 +24,7 @@ const IdentityEmailSuggestions: React.FC<IdentityEmailSuggestionsProps> = ({ ema
           type="button"
           onClick={() => onSelect(email)}
           title={`${t('common.suggestions.title')}: ${email}`}
-          className="max-w-full truncate px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-primary-100 dark:hover:bg-primary-900/40 hover:text-primary-700 dark:hover:text-primary-300 transition-colors"
+          className="max-w-full truncate px-2 py-0.5 text-xs rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-primary-500/20 dark:hover:bg-primary-900/40 hover:text-primary-900 dark:hover:text-primary-300 transition-colors"
         >
           {email}
         </button>

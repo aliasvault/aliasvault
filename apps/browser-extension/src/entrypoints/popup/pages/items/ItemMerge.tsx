@@ -32,7 +32,7 @@ const BaseItemCard: React.FC<{ item: Item }> = ({ item }) => {
   const { t } = useTranslation();
   const subtitle = getItemSubtitle(item);
   return (
-    <div id="merge-base" className="p-2 flex items-center gap-2 rounded border border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-500/10">
+    <div id="merge-base" className="p-2 flex items-center gap-2 rounded border border-primary-500 dark:border-primary-400 bg-primary-500/15 dark:bg-primary-500/10">
       <ItemIcon item={item} className="w-8 h-8 flex-shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -127,7 +127,7 @@ const ItemMerge: React.FC = () => {
           <div className="space-y-3">
             <BaseItemCard item={item} />
             <div className="flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary-100 text-primary-600 dark:bg-primary-500/20 dark:text-primary-300">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary-500/20 text-primary-600 dark:bg-primary-500/20 dark:text-primary-300">
                 <Icon name="arrow-narrow-down" className="w-4 h-4" />
               </span>
               {t('items.merge.mergeWith')}

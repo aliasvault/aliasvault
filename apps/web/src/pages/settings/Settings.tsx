@@ -128,8 +128,8 @@ const Settings: React.FC = () => {
         <div className="px-4 space-y-4">
           <section className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div className="flex items-center gap-3 min-w-0 flex-1">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
-                <span className="text-primary-600 dark:text-primary-400 text-lg font-medium">{username?.[0]?.toUpperCase() ?? '?'}</span>
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-500/20 dark:bg-primary-900/50 flex items-center justify-center">
+                <span className="text-primary-900 dark:text-primary-300 text-lg font-medium">{username?.[0]?.toUpperCase() ?? '?'}</span>
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-gray-900 dark:text-white truncate">{username}</p>

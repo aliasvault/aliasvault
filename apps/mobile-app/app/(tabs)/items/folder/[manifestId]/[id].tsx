@@ -30,7 +30,7 @@ import { usePaneHeaderViews } from '@/hooks/layout/usePaneStack';
 import { useScrollSelectedIntoFlatList } from '@/hooks/layout/useScrollSelectedIntoView';
 import { useIsStackRoute, useSetScreenOptions } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
-import { useFolderActions } from '@/hooks/useFolderActions';
+import { folderShareLabel, useFolderActions } from '@/hooks/useFolderActions';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useItemSort, useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useListSelection } from '@/hooks/useListSelection';
@@ -263,7 +263,7 @@ export default function FolderViewScreen(): React.ReactNode {
   const permissions = folder ? folderPermissions(folder, shared) : null;
   /** How many people are in a shared folder or invited to it; undefined for a personal folder. */
   const sharedCount = permissions?.shared ? peopleCount(permissions.shared) : undefined;
-  const shareLabel = sharedCount === undefined ? t('common.share') : `${t('common.share')} (${sharedCount})`;
+  const shareLabel = folderShareLabel(permissions?.shared, t);
   /** Only a shared folder has its people in the header; the rail keeps them in its menu to stay short. */
   const showsPeopleButton = isStackRoute && !hasRail && sharedCount !== undefined && !!permissions?.canShare;
   const hasFolderActions = !!folder && !!((permissions?.canShare && !showsPeopleButton) || permissions?.canEdit || permissions?.canDelete);

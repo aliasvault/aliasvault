@@ -1017,7 +1017,7 @@ const ItemsList: React.FC = () => {
       {filterType !== ItemFilter.All && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
-          <button onClick={clearFilter} title={t('items.clearFilter')} className="inline-flex items-center gap-1 px-2.5 py-1 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors">
+          <button onClick={clearFilter} title={t('items.clearFilter')} className="inline-flex items-center gap-1 px-2.5 py-1 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors">
             <span>{getFilterTitle()}</span>
             <Icon name="x" className="w-4 h-4" />
           </button>
@@ -1106,7 +1106,7 @@ const ItemsList: React.FC = () => {
                 {filterType !== ItemFilter.All && (
                   <button
                     onClick={clearFilter}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}
@@ -1270,7 +1270,7 @@ const ItemsList: React.FC = () => {
                 {filterType !== ItemFilter.All && (
                   <button
                     onClick={clearFilter}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-primary-100 dark:bg-primary-900/30 hover:bg-primary-200 dark:hover:bg-primary-900/50 text-primary-900 dark:text-primary-300 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded-lg transition-colors"
                   >
                     <Icon name="x" className="w-4 h-4" />
                     {t('items.clearFilter')}

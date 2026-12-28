@@ -104,11 +104,11 @@ const ItemMergeModal: React.FC<ItemMergeModalProps> = ({ item: ref, onClose, onM
       ) : (
         <div className="space-y-4 text-left">
           <div className="space-y-3">
-            <div id="merge-base" className="p-3 flex items-center gap-3 rounded-lg border border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-500/10">
+            <div id="merge-base" className="p-3 flex items-center gap-3 rounded-lg border border-primary-500 dark:border-primary-400 bg-primary-500/15 dark:bg-primary-500/10">
               <ItemSummary item={item} />
             </div>
             <div className="flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary-100 text-primary-900 dark:bg-primary-500/20 dark:text-primary-300">
+              <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary-500/20 text-primary-900 dark:bg-primary-500/20 dark:text-primary-300">
                 <Icon name="arrow-narrow-down" className="w-4 h-4" />
               </span>
               {t('items.merge.mergeWith')}

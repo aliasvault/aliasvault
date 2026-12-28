@@ -188,7 +188,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                     <li key={knownPerson.userId} className="relative">
                       <label
                         data-person-option={knownPerson.username}
-                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border py-2.5 pl-4 pr-12 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border py-2.5 pl-4 pr-12 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-500/15 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
                         <RadioInput name="invite-person" isSelected={isSelected} onSelect={() => setSelected(knownPerson)} />
                         <span className="truncate">{knownPerson.username}</span>
@@ -216,7 +216,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                 })}
                 {/* The last option opens the fingerprint field instead of being picked, so it looks like a way on rather than a person. */}
                 <li>
-                  <button id="invite-wizard-new-person" type="button" onClick={() => setIsNewPerson(true)} className="flex w-full items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-2.5 text-left text-sm font-medium text-primary-600 transition-colors hover:border-primary-500 hover:bg-primary-50 dark:border-gray-600 dark:text-primary-400 dark:hover:bg-primary-500/10">
+                  <button id="invite-wizard-new-person" type="button" onClick={() => setIsNewPerson(true)} className="flex w-full items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-2.5 text-left text-sm font-medium text-primary-600 transition-colors hover:border-primary-500 hover:bg-primary-500/10 dark:border-gray-600 dark:text-primary-400 dark:hover:bg-primary-500/10">
                     <Icon name="plus" className="w-[18px] h-[18px] shrink-0" />
                     <span className="truncate">{t('common.add')}</span>
                     <Icon name="chevron-right" className="ml-auto w-4 h-4 shrink-0 text-gray-400" />

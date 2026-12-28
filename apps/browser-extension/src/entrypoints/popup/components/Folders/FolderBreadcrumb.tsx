@@ -56,7 +56,7 @@ const CrumbButton: React.FC<CrumbButtonProps> = ({ onClick, className, title, on
 
   // Marked like the folder pills while dragging, inside the button because the trail clips what sticks out.
   const dropClass = isDropTarget
-    ? 'bg-primary-50 dark:bg-primary-900/30 ring-2 ring-inset ring-primary-500'
+    ? 'bg-primary-500/15 dark:bg-primary-900/30 ring-2 ring-inset ring-primary-500'
     : isDraggingItems && onDropItems ? 'outline-dashed outline-1 -outline-offset-1 outline-primary-500' : 'focus-visible:outline-none';
 
   return (

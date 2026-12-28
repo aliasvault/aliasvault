@@ -375,7 +375,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
           {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
               <p className="text-xs text-gray-500 dark:text-gray-400">{t('sharing.pendingFingerprintTip')}</p>
-              <AccountFingerprint code={shared.ownFingerprint} className="w-full justify-between" />
+              <AccountFingerprint code={shared.ownFingerprint} className="w-full" />
             </div>
           )}
 

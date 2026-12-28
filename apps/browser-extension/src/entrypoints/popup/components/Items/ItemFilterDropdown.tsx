@@ -53,7 +53,7 @@ const ItemFilterDropdown: React.FC<ItemFilterDropdownProps> = ({
   const itemRowClass = (selected: boolean) : string =>
     `w-full flex items-center gap-2 text-left px-4 py-2.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
       selected
-        ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400'
+        ? 'bg-primary-500/15 dark:bg-primary-900/20 text-primary-900 dark:text-primary-400'
         : 'text-gray-700 dark:text-gray-300'
     }`;
 

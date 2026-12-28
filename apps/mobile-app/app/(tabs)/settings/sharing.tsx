@@ -1,9 +1,10 @@
 import { JOIN_FOLDER_STEPS, SHARE_FOLDER_STEPS } from '@aliasvault/client/sharing/SharingView';
+import { PrimaryColors } from '@aliasvault/models/colors';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { useColors } from '@/hooks/useColorScheme';
+import { useColors, useColorScheme } from '@/hooks/useColorScheme';
 
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
@@ -17,6 +18,7 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
 export default function FolderSharingScreen(): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
+  const isDark = useColorScheme() === 'dark';
   const [ownFingerprint, setOwnFingerprint] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function FolderSharingScreen(): React.ReactNode {
     },
     stepNumber: {
       alignItems: 'center',
-      backgroundColor: colors.primary,
+      backgroundColor: isDark ? `${PrimaryColors['900']}80` : `${colors.primary}33`,
       borderRadius: 11,
       height: 22,
       justifyContent: 'center',
@@ -71,7 +73,7 @@ export default function FolderSharingScreen(): React.ReactNode {
       width: 22,
     },
     stepNumberText: {
-      color: colors.primarySurfaceText,
+      color: isDark ? PrimaryColors['300'] : PrimaryColors['900'],
       fontSize: 12,
       fontWeight: '600',
       lineHeight: 16,

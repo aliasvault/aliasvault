@@ -1509,21 +1509,21 @@ const ItemAddEdit: React.FC = () => {
 
   return (
     <form onSubmit={handleFormSubmit} className="space-y-4">
-      {/* Hidden submit button, to allow native enter-press to submit the form. */}
-      <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">{t('items.saveItem')}</button>
-
-      {/* Item Type Selector */}
-      <ItemTypeSelector
-        selectedType={item.ItemType}
-        showDropdown={showTypeDropdown}
-        onDropdownToggle={setShowTypeDropdown}
-        onTypeChange={handleTypeChange}
-        actionsMenuOpen={showAdvancedOptions}
-        onActionsMenuClose={() => setShowAdvancedOptions(false)}
-        actions={hasAdvancedOptions(item) ? (
-          <ItemAdvancedOptions isOpen={showAdvancedOptions} onOpenChange={setShowAdvancedOptions} isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem({ ...item, IsHiddenFromAutofill: hidden })} />
-        ) : undefined}
-      />
+      <div>
+        {/* Hidden submit button for native enter-press, grouped with the type selector so it adds no spacing above it. */}
+        <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true">{t('items.saveItem')}</button>
+        <ItemTypeSelector
+          selectedType={item.ItemType}
+          showDropdown={showTypeDropdown}
+          onDropdownToggle={setShowTypeDropdown}
+          onTypeChange={handleTypeChange}
+          actionsMenuOpen={showAdvancedOptions}
+          onActionsMenuClose={() => setShowAdvancedOptions(false)}
+          actions={hasAdvancedOptions(item) ? (
+            <ItemAdvancedOptions isOpen={showAdvancedOptions} onOpenChange={setShowAdvancedOptions} isHiddenFromAutofill={item.IsHiddenFromAutofill ?? false} onHiddenFromAutofillChange={(hidden) => setItem({ ...item, IsHiddenFromAutofill: hidden })} />
+          ) : undefined}
+        />
+      </div>
 
       {/* Item Name and Primary fields block */}
       <FormSection>

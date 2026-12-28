@@ -52,14 +52,16 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
 
   return (
     <div className={className}>
-      <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-primary-500/15 border border-primary-500/60 hover:bg-primary-500/25 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors pl-3 pr-2 ${variant === 'small' ? 'py-1.5' : 'py-2'}`}>
-        <span id={id} className={`whitespace-nowrap tabular-nums font-semibold text-gray-900 dark:text-white ${TEXT_SIZE_CLASS[variant]}`}>
-          {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}
-        </span>
-        <span className={`shrink-0 p-0.5 ${copied ? 'text-green-600 dark:text-green-400' : 'text-primary-700 dark:text-primary-300'}`}>
-          <Icon name={copied ? 'check' : 'duplicate'} className="w-4 h-4" />
-        </span>
-      </button>
+      <div className="inline-flex max-w-full rounded-lg bg-white dark:bg-transparent">
+        <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-primary-500/15 border border-primary-500/60 hover:bg-primary-500/25 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors pl-3 pr-2 ${variant === 'small' ? 'py-1.5' : 'py-2'}`}>
+          <span id={id} className={`whitespace-nowrap tabular-nums font-semibold text-gray-900 dark:text-white ${TEXT_SIZE_CLASS[variant]}`}>
+            {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}
+          </span>
+          <span className={`shrink-0 p-0.5 ${copied ? 'text-green-600 dark:text-green-400' : 'text-primary-700 dark:text-primary-300'}`}>
+            <Icon name={copied ? 'check' : 'duplicate'} className="w-4 h-4" />
+          </span>
+        </button>
+      </div>
     </div>
   );
 };

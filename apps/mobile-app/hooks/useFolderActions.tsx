@@ -3,7 +3,7 @@ import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { MAX_SHARED_FOLDER_NAME_LENGTH } from '@aliasvault/client/sharing/SharingView';
+import { MAX_SHARED_FOLDER_NAME_LENGTH, peopleCount, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +21,7 @@ import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
+import type { TFunction } from 'i18next';
 
 type UseFolderActionsOptions = {
   folders: Folder[];
@@ -28,6 +29,13 @@ type UseFolderActionsOptions = {
   shared: SharedFolders;
   onMoved?: (from: Folder, to: FolderRef | null) => void;
 };
+
+/**
+ * The label of a folder's share action, with the number of people once it is shared.
+ */
+export function folderShareLabel(sharedFolder: SharedFolder | null | undefined, t: TFunction): string {
+  return sharedFolder ? `${t('common.share')} (${peopleCount(sharedFolder)})` : t('common.share');
+}
 
 /**
  * Share, rename and delete a folder, shared by the header of an open folder and the menu of a folder pill.
@@ -112,9 +120,9 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
     if (!folder) {
       return [];
     }
-    const { canShare, canEdit, canDelete } = folderPermissions(folder, shared);
+    const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return [
-      ...(canShare ? [{ title: t('common.share'), ios: 'person.2', android: 'ic_ui_users', onPress: (): void => openPeople(folder) }] : []),
+      ...(canShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2', android: 'ic_ui_users', onPress: (): void => openPeople(folder) }] : []),
       ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil', android: 'ic_ui_pencil_alt', onPress: (): void => setEditing(folder) }] : []),
       ...(canDelete ? [{ title: t('common.delete'), ios: 'trash', android: 'ic_ui_trash', destructive: true, onPress: (): void => remove(folder) }] : []),
     ];

@@ -50,7 +50,7 @@ const getMaxWidthClass = (maxWidth: FormModalProps['maxWidth']): string => {
  * Generic modal for forms and content.
  */
 const FormModal: React.FC<FormModalProps> = ({
-  isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-100 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
+  isOpen, id, title = '', headerActions, icon, iconBackgroundClass = 'bg-primary-500/20 dark:bg-primary-900/30', children, footerContent, showDefaultFooter = true,
   confirmText, cancelText, confirmDisabled = false, confirmVariant = 'primary', isLoading = false, maxWidth = 'lg',
   closeOnOverlayClick = true, closeOnEscape = true, submitOnEnter = true, showCloseButton = false, grouped = false, scrollable = false, onClose, onConfirm,
 }) => {
