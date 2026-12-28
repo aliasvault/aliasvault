@@ -4,7 +4,8 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { getVaultSnapshotHeader } from '../helpers/test-api';
 
 import type { WebApp } from '../fixtures/WebApp';
 import type { TestUser } from '../helpers/test-api';
@@ -52,6 +53,14 @@ async function initiateDeletionOnApi(apiUrl: string, user: TestUser): Promise<{ 
   return { status: response.status, code: ((await response.json()) as { code: string }).code };
 }
 
+/**
+ * The ids of the manifests the API serves an account.
+ */
+async function servedManifestIds(apiUrl: string, user: TestUser): Promise<string[]> {
+  const snapshot = await getVaultSnapshotHeader<{ manifests: Array<{ manifestId: string }> }>(apiUrl, user.token);
+  return snapshot.manifests.map(manifest => manifest.manifestId);
+}
+
 test.describe('72. Sharing: account deletion', () => {
   test('72.1 should refuse to delete an owner who shares a folder until the other person is removed', async ({ app, newApp, apiUrl }) => {
     test.slow();
@@ -60,6 +69,7 @@ test.describe('72. Sharing: account deletion', () => {
     const { owner, member, ownerUser, memberUser } = pair;
     const memberFingerprint = await ownAccountFingerprint(member);
     const ownerFingerprint = await ownAccountFingerprint(owner);
+    let manifestId = '';
 
     await test.step('an open invitation to the owner\'s folder already blocks the deletion of their account', async () => {
       await createFolder(owner, folderName);
@@ -74,6 +84,8 @@ test.describe('72. Sharing: account deletion', () => {
 
     await test.step('once the member accepted, the deletion is still refused', async () => {
       await acceptInvitation(member, ownerFingerprint);
+      manifestId = SHARED_FOLDER_URL.exec(member.page.url())?.[1] ?? '';
+      expect(await servedManifestIds(apiUrl, memberUser)).toContain(manifestId);
       await expectDeletionRefused(owner, ownerUser);
     });
 
@@ -89,6 +101,12 @@ test.describe('72. Sharing: account deletion', () => {
       await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toHaveCount(0);
       await owner.pause();
       await owner.page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('the member lost the folder, and the API no longer serves it to them', async () => {
+      expect(await servedManifestIds(apiUrl, memberUser)).not.toContain(manifestId);
+      await refreshVaultUntil(member, () => expect(member.page.locator('[data-folder-pill]')).toHaveCount(0, { timeout: 2000 }));
+      await member.pause();
     });
 
     await test.step('now the owner can delete their account', async () => {

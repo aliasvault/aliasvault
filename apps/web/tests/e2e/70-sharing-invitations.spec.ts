@@ -4,7 +4,7 @@
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, confirmFolderRemoval, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -91,6 +91,54 @@ test.describe('70. Sharing: invitations', () => {
       await expect(owner.page.getByText(sharingText.vaultDeleted)).toBeVisible();
       await expect(owner.page).toHaveURL(/\/items(\?.*)?$/);
       await expect(owner.page.locator('[data-folder-pill]')).toHaveCount(0);
+    });
+  });
+
+  test('70.4 should let the invited person decline an invitation and the owner withdraw one', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const { owner, member, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const invitation = member.page.locator('[data-invitation]');
+    const invitedPerson = owner.page.locator(`[data-person="${memberUser.username}"]`);
+
+    await test.step('the member declines, which leaves them without the invitation and the folder', async () => {
+      await createFolder(owner, 'Household');
+      await inviteWithFingerprint(owner, 'Household', memberFingerprint, memberUser.username);
+      await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
+      await invitation.click();
+      await member.pause();
+      await member.page.locator('#decline-invitation').click();
+      await expect(invitation).toHaveCount(0);
+      await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
+    });
+
+    await test.step('the owner no longer sees them as invited, and the folder is personal again', async () => {
+      await owner.page.locator('#folder-people').click();
+      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(invitedPerson).toHaveCount(0);
+      await owner.pause();
+      await owner.page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('the owner withdraws an invitation to another folder, which makes the folder personal again', async () => {
+      await createFolder(owner, 'Travel');
+      await owner.page.locator('#folder-people').click();
+      await owner.page.locator('#invite-someone-new').click();
+      await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
+      await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.locator('#invite-wizard-confirm').click();
+      await expect(invitedPerson).toContainText(sharingText.invited);
+      await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
+      await invitedPerson.getByRole('button', { name: sharingText.withdraw }).click();
+      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(invitedPerson).toHaveCount(0);
+      await owner.pause();
+    });
+
+    await test.step('the invitation is gone for the member', async () => {
+      await refreshVaultUntil(member, () => expect(invitation).toHaveCount(0, { timeout: 2000 }));
+      await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
+      await member.pause();
     });
   });
 });
