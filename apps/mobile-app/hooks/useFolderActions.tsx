@@ -1,7 +1,6 @@
 import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
@@ -44,11 +43,8 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
   const { showConfirm, showDialog } = useDialog();
   const [editing, setEditing] = useState<Folder | null>(null);
   /** The folder whose people sheet is open; kept while the folder turns into a shared one or a personal one. */
-  const [people, setPeople] = useState<{ folder: Folder; isVirtual: boolean } | null>(null);
+  const [people, setPeople] = useState<Folder | null>(null);
   const editingIsVirtual = editing !== null && folderPermissions(editing, shared).isVirtual;
-
-  // Stable, so screens can use it in their header options.
-  const openPeople = useCallback((folder: Folder): void => setPeople({ folder, isVirtual: multiManifestRendering.isVirtualFolder(folder) }), []);
 
   /**
    * Rename a folder; throws so the sheet shows the error.
@@ -112,11 +108,11 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
     }
     const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return [
-      ...(canShare && withShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2' as const, android: 'ic_ui_users', material: 'people' as const, onPress: (): void => openPeople(folder) }] : []),
+      ...(canShare && withShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2' as const, android: 'ic_ui_users', material: 'people' as const, onPress: (): void => setPeople(folder) }] : []),
       ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil' as const, android: 'ic_ui_pencil_alt', material: 'edit' as const, onPress: (): void => setEditing(folder) }] : []),
       ...(canDelete ? [{ title: t('common.delete'), ios: 'trash' as const, android: 'ic_ui_trash', material: 'delete' as const, destructive: true, onPress: (): void => remove(folder) }] : []),
     ];
-  }, [folders, shared, openPeople, remove, t]);
+  }, [folders, shared, remove, t]);
 
   const folderDialogs = (
     <>
@@ -136,16 +132,15 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       />
       {people && (
         <SharedFolderAccessModal
-          folder={people.folder}
-          isShared={people.isVirtual}
+          folder={people}
           shared={shared}
-          onMoved={(ref, isShared) => {
-            setPeople(open => (open ? { folder: { ...open.folder, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null }, isVirtual: isShared } : null));
-            onMoved?.(people.folder, ref);
+          onMoved={ref => {
+            setPeople(open => (open ? { ...open, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null } : null));
+            onMoved?.(people, ref);
           }}
           onLeft={() => {
             setPeople(null);
-            onMoved?.(people.folder, null);
+            onMoved?.(people, null);
           }}
           onClose={() => setPeople(null)}
         />
@@ -153,5 +148,5 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
     </>
   );
 
-  return { openPeople, menuActions, folderDialogs };
+  return { openPeople: setPeople, menuActions, folderDialogs };
 }

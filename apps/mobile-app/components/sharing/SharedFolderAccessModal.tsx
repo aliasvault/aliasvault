@@ -1,3 +1,4 @@
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { moveToPersonalFolder, shareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
@@ -30,9 +31,8 @@ import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models
 
 interface ISharedFolderAccessModalProps {
   folder: Folder;
-  isShared: boolean;
   shared: SharedFolders;
-  onMoved: (ref: FolderRef, isShared: boolean) => void;
+  onMoved: (ref: FolderRef) => void;
   onLeft: () => void;
   onClose: () => void;
 }
@@ -42,7 +42,8 @@ interface ISharedFolderAccessModalProps {
  * access away. A personal folder becomes a shared folder on its first invitation, and stays one until its owner, once alone
  * in it, turns sharing off. Mounted while the sheet is open.
  */
-export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = ({ folder, isShared, shared, onMoved, onLeft, onClose }) => {
+export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = ({ folder, shared, onMoved, onLeft, onClose }) => {
+  const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
   const colors = useColors();
   const webApi = useWebApi();
@@ -142,7 +143,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       throw new Error('The shared folder was not created');
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
-    onMoved({ Id: manifestId, ManifestId: manifestId }, true);
+    onMoved({ Id: manifestId, ManifestId: manifestId });
     return created;
   };
 
@@ -246,7 +247,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       emitter.emit('itemChanged');
       await shared.reload();
       if (personalFolder) {
-        onMoved(personalFolder, false);
+        onMoved(personalFolder);
       }
     } catch (turnOffError) {
       setError(sharingFailureMessage(turnOffError, t));

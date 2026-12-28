@@ -1,3 +1,4 @@
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { moveToPersonalFolder, shareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
@@ -28,12 +29,10 @@ import type { Folder, FolderRef } from '@aliasvault/client/database/repositories
 import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models/webapi';
 
 type SharedFolderAccessModalProps = {
-  isOpen: boolean;
   folder: Folder;
-  isShared: boolean;
   shared: SharedFolders;
   /** Called once the folder became a shared one or a personal one again, with the folder it is shown as now. */
-  onMoved: (ref: FolderRef, isShared: boolean) => void;
+  onMoved: (ref: FolderRef) => void;
   /** Called once this account left the shared folder, which is gone from its vault. */
   onLeft: () => void;
   onClose: () => void;
@@ -44,7 +43,8 @@ type SharedFolderAccessModalProps = {
  * access away. A personal folder becomes a shared folder on its first invitation, and stays one until its owner, once alone
  * in it, turns sharing off.
  */
-const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpen, folder, isShared, shared, onMoved, onLeft, onClose }) => {
+const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folder, shared, onMoved, onLeft, onClose }) => {
+  const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
   const webApi = useWebApi();
   const { loadStoredDatabase } = useDb();
@@ -62,11 +62,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
   const { reload, hasAliases: checkAliases } = shared;
   useEffect(() => {
-    if (isOpen) {
-      setInvitedUsername(null);
-      void reload();
-    }
-  }, [isOpen, reload]);
+    void reload();
+  }, [reload]);
 
   useEffect(() => {
     if (isInviteOpen) {
@@ -144,7 +141,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
       throw new Error('The shared folder was not created');
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
-    onMoved({ Id: manifestId, ManifestId: manifestId }, true);
+    onMoved({ Id: manifestId, ManifestId: manifestId });
     return created;
   };
 
@@ -310,7 +307,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
           setBusy(false);
         }
         if (personalFolder) {
-          onMoved(personalFolder, false);
+          onMoved(personalFolder);
         }
       },
     });
@@ -319,7 +316,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   return (
     <>
       <FormModal
-        isOpen={isOpen}
+        isOpen
         title={folder.Name}
         showCloseButton
         showDefaultFooter={false}

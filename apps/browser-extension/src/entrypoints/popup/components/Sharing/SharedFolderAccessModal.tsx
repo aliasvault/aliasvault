@@ -1,3 +1,4 @@
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
@@ -30,11 +31,9 @@ const SMALL_DANGER_CLASS = 'shrink-0 px-2 py-1 text-sm rounded-md text-red-600 d
 type SharedFolderAccessModalProps = {
   /** The top-level folder: a personal one (shared on the first invitation) or a shared one. */
   folder: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>;
-  /** Whether the folder is a shared one. */
-  isShared: boolean;
   shared: SharedFolders;
   /** Called once the folder became a shared one or a personal one again, with the folder it is shown as now. */
-  onMoved: (ref: FolderRef, isShared: boolean) => void;
+  onMoved: (ref: FolderRef) => void;
   /** Called once this account left the shared folder, which is gone from its vault. */
   onLeft: () => void;
   onClose: () => void;
@@ -45,7 +44,8 @@ type SharedFolderAccessModalProps = {
  * access away. A personal folder becomes a shared folder on its first invitation, and stays one until its owner, once alone
  * in it, turns sharing off.
  */
-const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folder, isShared, shared, onMoved, onLeft, onClose }) => {
+const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folder, shared, onMoved, onLeft, onClose }) => {
+  const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
   const webApi = useWebApi();
   const { loadStoredDatabase } = useDb();
@@ -130,7 +130,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       throw new Error('The shared folder was not created');
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
-    onMoved({ Id: manifestId, ManifestId: manifestId }, true);
+    onMoved({ Id: manifestId, ManifestId: manifestId });
     return created;
   };
 
@@ -287,7 +287,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           setBusy(false);
         }
         if (personalFolder) {
-          onMoved(personalFolder, false);
+          onMoved(personalFolder);
         }
       },
     });

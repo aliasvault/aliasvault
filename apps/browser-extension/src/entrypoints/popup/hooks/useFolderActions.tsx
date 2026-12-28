@@ -50,7 +50,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
   const [editing, setEditing] = useState<ActionFolder | null>(null);
   const [deleting, setDeleting] = useState<ActionFolder | null>(null);
   /** The folder whose people dialog is open; kept while the folder turns into a shared one. */
-  const [people, setPeople] = useState<{ folder: ActionFolder; isShared: boolean } | null>(null);
+  const [people, setPeople] = useState<ActionFolder | null>(null);
   const editingIsVirtual = editing !== null && folderPermissions(editing, shared).isVirtual;
 
   /**
@@ -60,11 +60,6 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
     await sendMessage('VAULT_SYNC', {});
     await dbContext.loadStoredDatabase();
   };
-
-  /**
-   * Open the people dialog of a folder.
-   */
-  const openPeople = (folder: ActionFolder): void => setPeople({ folder, isShared: folderPermissions(folder, shared).isVirtual });
 
   /**
    * Rename a folder; throws so the rename modal shows the error.
@@ -129,7 +124,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
     const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return (
       <>
-        {canShare && <MenuItem id="folder-menu-share" icon="users" onClick={() => openPeople(folder)}>{folderShareLabel(sharedFolder, t)}</MenuItem>}
+        {canShare && <MenuItem id="folder-menu-share" icon="users" onClick={() => setPeople(folder)}>{folderShareLabel(sharedFolder, t)}</MenuItem>}
         {canEdit && <MenuItem id="folder-menu-edit" icon="pencil-alt" onClick={() => setEditing(folder)}>{t('common.edit')}</MenuItem>}
         {canDelete && <MenuSeparator />}
         {canDelete && <MenuItem id="folder-menu-delete" danger icon="trash" onClick={() => remove(folder)}>{t('common.delete')}</MenuItem>}
@@ -157,16 +152,15 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
       />
       {people && (
         <SharedFolderAccessModal
-          folder={people.folder}
-          isShared={people.isShared}
+          folder={people}
           shared={shared}
-          onMoved={(ref, isShared) => {
-            setPeople(open => (open ? { folder: { ...open.folder, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null }, isShared } : null));
-            onMoved(people.folder, ref);
+          onMoved={ref => {
+            setPeople(open => (open ? { ...open, Id: ref.Id, ManifestId: ref.ManifestId, ParentFolderId: null } : null));
+            onMoved(people, ref);
           }}
           onLeft={() => {
             setPeople(null);
-            onMoved(people.folder, null);
+            onMoved(people, null);
           }}
           onClose={() => setPeople(null)}
         />
@@ -174,5 +168,5 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
     </>
   );
 
-  return { openPeople, edit: setEditing, remove, menuItems, dialogs };
+  return { openPeople: setPeople, edit: setEditing, remove, menuItems, dialogs };
 }
