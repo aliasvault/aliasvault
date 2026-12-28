@@ -26,6 +26,9 @@ pub const INVITATION_NAME_LABEL: &str = "aliasvault/v1/sig/invitation-name";
 /// The label of moving an email alias to another manifest, signed by the user who moves it.
 pub const EMAIL_CLAIM_TRANSFER_LABEL: &str = "aliasvault/v1/sig/email-claim-transfer";
 
+/// The label of turning a shared manifest back into a personal one, which deletes it, signed by its owner.
+pub const UNSHARE_MANIFEST_LABEL: &str = "aliasvault/v1/sig/unshare-manifest";
+
 /// The label of a Login with Mobile approval: the Account Key encrypted for the requesting client, signed by the approving user.
 pub const MOBILE_LOGIN_APPROVAL_LABEL: &str = "aliasvault/v1/sig/mobile-login-approval";
 
@@ -102,6 +105,11 @@ pub fn delivery_key_message(manifest_id: &str, public_key: &str, current_revisio
 pub fn email_claim_transfer_message(address: &str, source_manifest_id: &str, target_manifest_id: &str, claim_version: i64) -> Vec<u8> {
     let claim_version = claim_version.to_string();
     signed_message(EMAIL_CLAIM_TRANSFER_LABEL, &[address.as_bytes(), normalize(source_manifest_id).as_bytes(), normalize(target_manifest_id).as_bytes(), claim_version.as_bytes()])
+}
+
+/// The signed message of unsharing a manifest. Its id is never reused, so a replay has nothing left to delete.
+pub fn unshare_manifest_message(manifest_id: &str) -> Vec<u8> {
+    signed_message(UNSHARE_MANIFEST_LABEL, &[normalize(manifest_id).as_bytes()])
 }
 
 /// The signed message of approving Login with Mobile request `request_id` with `encrypted_account_key`.

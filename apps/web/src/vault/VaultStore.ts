@@ -11,7 +11,7 @@ import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultD
 import { vaultRequiresManifestMigration, VaultMigrationKind } from '@aliasvault/client/sync/VaultManifestMigration';
 import { DEFAULT_VAULT_MUTATION_SCOPE, hasUserVisibleScope, type VaultMutationScope } from '@aliasvault/client/sync/VaultMutationScope';
 import { hasSyncError, syncResult, VaultSync, type SyncVaultResult, type KeyRotationOperationResult, type InviteToSharedManifestResult, type LookupAccountFingerprintResult, type SharedManifestResult, type MigrateManifestResult } from '@aliasvault/client/sync/VaultSync';
-import { type AcceptSharedManifestInvitationInput, type CreateSharedManifestInput, type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type GetSharingOverviewOutput, type InviteToSharedManifestInput, type IVaultSyncEngineHost, type LookupAccountFingerprintInput, type UpdateSharedManifestInput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
+import { type AcceptSharedManifestInvitationInput, type CreateSharedManifestInput, type EmailClaimTransfer, type GetLocalManifestMetadataOutput, type GetSharingOverviewOutput, type InviteToSharedManifestInput, type IVaultSyncEngineHost, type LookupAccountFingerprintInput, type UnshareSharedManifestInput, type UpdateSharedManifestInput, type VaultSyncKeyRotationParams, type VaultSyncOptions, type VaultSyncPhase as EngineSyncPhase, type VaultSyncStoreOutcome, type VaultSyncStoreRequest } from '@aliasvault/client/sync/VaultSyncEngine';
 import { getVaultSyncHoldReason } from '@aliasvault/client/sync/VaultSyncHold';
 import { base64ToBytes } from '@aliasvault/client/utilities/Base64';
 
@@ -552,6 +552,14 @@ export const vaultStore = {
    */
   getSharingOverview(): Promise<GetSharingOverviewOutput> {
     return vaultSync.getSharingOverview();
+  },
+
+  /**
+   * Delete a shared manifest nobody else is in, after its contents moved out.
+   * @param input - the shared manifest and its group
+   */
+  unshareSharedManifest(input: UnshareSharedManifestInput): Promise<SharedManifestResult> {
+    return vaultSync.unshareSharedManifest(input);
   },
 
   /**

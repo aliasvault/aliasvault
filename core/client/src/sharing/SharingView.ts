@@ -48,7 +48,8 @@ export const sharingText = {
   inviterFingerprintExplanation: (username: string): string => `To accept, ask ${username} for their account fingerprint and enter it below.`,
   invitePeople: 'Invite someone',
   pendingFingerprintTip: 'Send your account fingerprint to the people you invited, so they can accept:',
-  notSharedYet: 'This folder is not shared with anyone yet. Invite someone to start sharing it.',
+  nobodyElseInFolder: 'Nobody else has access to this shared folder. Invite someone, or turn off sharing to make it a personal folder again.',
+  turnOffSharing: 'Turn off sharing',
   inviteWizardChooseTitle: 'Who do you want to invite?',
   inviteWizardNewPerson: 'Another person',
   removePerson: 'Remove from list',
@@ -98,6 +99,8 @@ export const sharingText = {
     createSharedFolderFailed: 'The shared folder could not be created. Please try again.',
     vaultUpgradeRequired: 'Your vault has to finish upgrading before you can share folders.',
     revokeAccessFailed: 'The access could not be changed. Please try again.',
+    turnOffSharingFailed: 'Sharing could not be turned off. Please try again.',
+    folderInUse: 'Somebody else is in this folder or invited to it. Remove them first.',
     inviteFailed: 'The invitation could not be sent. Please try again.',
     removePersonFailed: 'This person could not be removed from the list. Please try again.',
     userNotReady: 'That account has to finish upgrading AliasVault before a folder can be shared with it.',
@@ -263,8 +266,7 @@ export function invitablePeople(folder: SharedFolder, verifiedPeople: GroupMembe
 }
 
 /**
- * Whether anybody besides the viewer is in a shared folder or invited to it. A shared folder without anybody else is
- * personal again: its owner's client turns it back into a personal folder.
+ * Whether anybody besides the viewer is in a shared folder or invited to it. Its owner can turn sharing off when nobody is.
  * @param folder - the shared folder.
  * @param ownUserId - the viewer's user id.
  */
@@ -325,7 +327,7 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined): st
     case 'INVITATION_NOT_FOUND': return sharingText.errors.invitationGone;
     case 'INVITATION_KEY_OUTDATED': return sharingText.errors.invitationKeyOutdated;
     case 'LAST_MANIFEST_GRANT_HOLDER': return sharingText.errors.lastMemberWithAccess;
-    case 'SHARED_MANIFEST_IN_USE': return sharingText.errors.revokeAccessFailed;
+    case 'SHARED_MANIFEST_IN_USE': return sharingText.errors.folderInUse;
     case 'ACCOUNT_FINGERPRINT_NOT_FOUND': return sharingText.errors.fingerprintNotFound;
     case 'RATE_LIMIT_EXCEEDED': return sharingText.errors.fingerprintRateLimited;
     case 'MEMBER_NOT_VERIFIED': return sharingText.errors.memberNotVerified;

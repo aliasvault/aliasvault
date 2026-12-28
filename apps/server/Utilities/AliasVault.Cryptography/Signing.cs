@@ -42,6 +42,11 @@ public static class Signing
     public const string EmailClaimTransferLabel = "aliasvault/v1/sig/email-claim-transfer";
 
     /// <summary>
+    /// The label of turning a shared manifest back into a personal one, which deletes it, signed by its owner.
+    /// </summary>
+    public const string UnshareManifestLabel = "aliasvault/v1/sig/unshare-manifest";
+
+    /// <summary>
     /// The label of a Login with Mobile approval, signed by the approving user.
     /// </summary>
     public const string MobileLoginApprovalLabel = "aliasvault/v1/sig/mobile-login-approval";
@@ -134,6 +139,16 @@ public static class Signing
     public static byte[] EmailClaimTransferMessage(string address, Guid sourceManifestId, Guid targetManifestId, long claimVersion)
     {
         return SignedMessage(EmailClaimTransferLabel, Utf8(address), Utf8(sourceManifestId.ToString()), Utf8(targetManifestId.ToString()), Utf8(claimVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// Builds the signed message of unsharing a manifest. Its id is never reused, so a replay has nothing left to delete.
+    /// </summary>
+    /// <param name="manifestId">The shared manifest.</param>
+    /// <returns>The message bytes.</returns>
+    public static byte[] UnshareManifestMessage(Guid manifestId)
+    {
+        return SignedMessage(UnshareManifestLabel, Utf8(manifestId.ToString()));
     }
 
     /// <summary>

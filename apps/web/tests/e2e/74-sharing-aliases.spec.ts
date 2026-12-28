@@ -120,11 +120,12 @@ test.describe('74. Sharing: email aliases', () => {
       await expect(member.page.getByText('Shared', { exact: true })).toBeVisible();
     });
 
-    await test.step('taking the member out makes the folder personal again and the alias keeps working', async () => {
+    await test.step('turning sharing off after taking the member out makes the folder personal again and the alias keeps working', async () => {
       await owner.openFolder(FOLDER);
       await owner.page.locator('#folder-people').click();
       await owner.page.locator(`[data-person="${pair.memberUser.username}"]`).getByRole('button', { name: sharingText.revoke }).click();
       await confirmFolderRemoval(owner, pair.ownerUser.password);
+      await owner.page.locator('#turn-off-sharing').click({ timeout: 30000 });
       await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL, { timeout: 30000 });
       await owner.page.getByRole('button', { name: 'Close' }).click();
       await alias.mail('Back');

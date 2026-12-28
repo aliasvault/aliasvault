@@ -859,13 +859,14 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <summary>
     /// Turn a shared manifest nobody else is in (no other member, no open invitation) back into a personal one: its owner's
     /// client has moved the contents out, and the server moves its aliases and mail keys along and deletes the empty shared
-    /// manifest and its group. Nothing sensitive is left in it, so this takes no master password; taking people out does.
+    /// manifest and its group. This takes the owner's signature, which a stolen access token does not give, and no master password.
     /// </summary>
     /// <param name="groupId">The group ID.</param>
     /// <param name="manifestId">The shared manifest.</param>
+    /// <param name="model">The owner's signature.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("{groupId:guid}/manifests/{manifestId:guid}/unshare")]
-    public async Task<IActionResult> UnshareManifest(Guid groupId, Guid manifestId)
+    public async Task<IActionResult> UnshareManifest(Guid groupId, Guid manifestId, [FromBody] UnshareManifestRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
         var me = await GetCurrentUserAsync();
@@ -883,6 +884,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         if (manifest == null)
         {
             return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
+        }
+
+        if (!Signing.Verify(await GrantHelper.GetPrimarySigningKeyAsync(context, me.Id), Signing.UnshareManifestMessage(manifestId), model.Signature))
+        {
+            return ApiError.Result(ApiErrorCode.SIGNATURE_INVALID, 400);
         }
 
         // Checked under the member lock that inviting and accepting take too, so nobody can join while it is deleted.

@@ -3,7 +3,7 @@ import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPe
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
-import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UpdateSharedManifestInput, VaultSyncOperationInput, VaultSyncOutputOperation } from '@aliasvault/client/sync/VaultSyncEngine';
+import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UnshareSharedManifestInput, UpdateSharedManifestInput, VaultSyncOperationInput, VaultSyncOutputOperation } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** What the native sync engine answers for any operation. */
 type NativeOperationResult = Awaited<ReturnType<typeof NativeVaultManager.runEngineOperation>>;
@@ -36,6 +36,15 @@ export class EngineOperations {
    */
   public static async updateSharedManifest(input: UpdateSharedManifestInput): Promise<SharedManifestResult> {
     const result = await EngineOperations.run('updateSharedManifest', input);
+    return { ...EngineOperations.outcome(result), ...(EngineOperations.output(result) as Partial<SharedManifestOutput>) };
+  }
+
+  /**
+   * Delete a shared manifest nobody else is in, after its contents moved out.
+   * @param input - the shared manifest and its group.
+   */
+  public static async unshareSharedManifest(input: UnshareSharedManifestInput): Promise<SharedManifestResult> {
+    const result = await EngineOperations.run('unshareSharedManifest', input);
     return { ...EngineOperations.outcome(result), ...(EngineOperations.output(result) as Partial<SharedManifestOutput>) };
   }
 

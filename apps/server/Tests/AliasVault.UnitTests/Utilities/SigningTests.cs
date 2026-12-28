@@ -51,6 +51,16 @@ public class SigningTests
     }
 
     /// <summary>
+    /// The unshare message equals the Rust core's UNSHARE_MANIFEST_MESSAGE_VECTOR.
+    /// </summary>
+    [Test]
+    public void UnshareManifestMessageKnownAnswer()
+    {
+        var message = Signing.UnshareManifestMessage(Guid.Parse("0A1B2C3D-0000-0000-0000-000000000001"));
+        Assert.That(Convert.ToHexStringLower(message), Is.EqualTo("00000022616c6961737661756c742f76312f7369672f756e73686172652d6d616e69666573740000002430613162326333642d303030302d303030302d303030302d303030303030303030303031"));
+    }
+
+    /// <summary>
     /// The Login with Mobile approval message equals the Rust core's MOBILE_LOGIN_APPROVAL_MESSAGE_VECTOR.
     /// </summary>
     [Test]

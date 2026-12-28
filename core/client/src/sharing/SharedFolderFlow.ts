@@ -2,7 +2,6 @@ import { apiErrorCodeOf } from '../api/errors/ApiRequestError';
 import { isExpectedFailure } from '../api/errors/ExpectedFailure';
 import { logDefect, logExpected } from '../utilities/Diagnostics';
 
-import { SharingService, type SharingApi } from './SharingService';
 import { hasOtherPeople, isGroupOwner, sharingView, type SharedFolder } from './SharingView';
 
 import type { IDatabaseClient } from '../database/BaseRepository';
@@ -18,10 +17,7 @@ export type FolderMoves = Pick<IDatabaseClient, 'getPersonalManifestId'> & { fol
  */
 export interface ISharedFolderHost {
   /** The sync engine's sharing operations. */
-  engine: Pick<VaultSync, 'createSharedManifest' | 'getSharingOverview' | 'transferEmailClaim'>;
-
-  /** The API client. */
-  webApi: SharingApi;
+  engine: Pick<VaultSync, 'createSharedManifest' | 'getSharingOverview' | 'transferEmailClaim' | 'unshareSharedManifest'>;
 
   /** Sync with the server; false when it failed. */
   syncVault(): Promise<boolean>;
@@ -33,7 +29,7 @@ export interface ISharedFolderHost {
 /** Result of sharing a personal folder: the shared folder it became. */
 export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
 
-/** Result of unsharing a shared folder: the personal folder it became, absent when other people are still in it. */
+/** Result of unsharing a shared folder: the personal folder it became. */
 export type UnshareFolderResult = SharingResultBase & { personalFolder?: FolderRef };
 
 /** The aliases could not move, so nothing did. */
@@ -112,7 +108,7 @@ export async function shareFolder(host: ISharedFolderHost, data: { folder: Folde
         // Nothing moved into the new shared folder yet, so it is taken away again.
         const { folder: empty } = await findSharedFolder(host, manifestId);
         if (empty) {
-          await SharingService.unshareSharedManifest(host.webApi, empty.group.groupId, manifestId);
+          await host.engine.unshareSharedManifest({ groupId: empty.group.groupId, manifestId });
           await host.syncVault();
         }
       }
@@ -127,7 +123,7 @@ export async function shareFolder(host: ISharedFolderHost, data: { folder: Folde
 
 /**
  * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
- * server sees it now): its contents move into a new personal folder with its name, then the empty shared manifest is deleted.
+ * server sees it now), else refuse: its contents move into a new personal folder with its name, then the empty shared manifest is deleted.
  * @param host - the host app.
  * @param data - the shared manifest and the folder's name.
  */
@@ -135,7 +131,7 @@ export async function unshareFolder(host: ISharedFolderHost, data: { manifestId:
   try {
     const { folder, myUserId } = await findSharedFolder(host, data.manifestId);
     if (!folder || !isGroupOwner(folder.group) || hasOtherPeople(folder, myUserId)) {
-      return { success: true, vaultUpgradeRequired: false };
+      return { success: false, vaultUpgradeRequired: false, apiErrorCode: 'SHARED_MANIFEST_IN_USE' };
     }
 
     // Start from the latest vault, so what other devices added moves along.
@@ -148,7 +144,10 @@ export async function unshareFolder(host: ISharedFolderHost, data: { manifestId:
       await moveAliases(host, await vault.folders.getLoginEmails(data.manifestId, null), await vault.getPersonalManifestId() ?? '');
       return vault.folders.moveManifestToNewFolder(data.manifestId, data.name);
     });
-    await SharingService.unshareSharedManifest(host.webApi, folder.group.groupId, data.manifestId);
+    const unshared = await host.engine.unshareSharedManifest({ groupId: folder.group.groupId, manifestId: data.manifestId });
+    if (!unshared.success) {
+      return unshared;
+    }
     // The shared manifest is gone at this point; a failed pull is made up for by the next sync.
     await host.syncVault();
     return { success: true, vaultUpgradeRequired: false, personalFolder };

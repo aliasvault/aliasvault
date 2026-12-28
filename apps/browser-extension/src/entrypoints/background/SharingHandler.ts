@@ -2,7 +2,6 @@
  * The sharing operations of the sync engine, which run in the background so they complete when the popup closes mid-flow.
  */
 
-import { WebApiService } from '@aliasvault/client/api/WebApiService';
 import { shareFolder, unshareFolder, type ISharedFolderHost, type ShareFolderResult, type UnshareFolderResult } from '@aliasvault/client/sharing/SharedFolderFlow';
 
 import { handleSyncVault, vaultSync, writeVaultAndPush } from '@/entrypoints/background/VaultMessageHandler';
@@ -18,7 +17,6 @@ import type { AcceptSharedManifestInvitationInput, GetSharingOverviewOutput, Inv
  */
 const sharedFolderHost: ISharedFolderHost = {
   engine: vaultSync,
-  webApi: new WebApiService(),
   /**
    * Sync with the server.
    */

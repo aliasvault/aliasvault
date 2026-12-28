@@ -89,7 +89,7 @@ test.describe('72. Sharing: account deletion', () => {
       await expectDeletionRefused(owner, ownerUser);
     });
 
-    await test.step('the owner removes the member, which makes the folder personal again', async () => {
+    await test.step('the owner removes the member, which leaves them alone in the shared folder', async () => {
       await owner.openFolder(folderName);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.page.locator('#folder-people').click();
@@ -97,7 +97,7 @@ test.describe('72. Sharing: account deletion', () => {
       await owner.page.locator('#confirmButton').click();
       await owner.page.locator('#password-confirm').fill(ownerUser.password);
       await owner.page.getByRole('button', { name: 'Confirm', exact: true }).click();
-      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
       await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toHaveCount(0);
       await owner.pause();
       await owner.page.getByRole('button', { name: 'Close' }).click();

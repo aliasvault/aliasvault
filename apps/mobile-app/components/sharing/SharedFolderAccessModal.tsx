@@ -3,7 +3,7 @@ import { shareFolder, unshareFolder, type ISharedFolderHost } from '@aliasvault/
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
@@ -37,8 +37,8 @@ interface ISharedFolderAccessModalProps {
 
 /**
  * The people of a folder: who has access, inviting someone new by their account fingerprint or somebody verified before, and taking
- * access away. A personal folder becomes a shared folder on its first invitation, and turns personal again once nobody
- * else is in it. Mounted while the sheet is open.
+ * access away. A personal folder becomes a shared folder on its first invitation, and stays one until its owner, once alone
+ * in it, turns sharing off. Mounted while the sheet is open.
  */
 export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = ({ folder, isShared, shared, onMoved, onLeft, onClose }) => {
   const { t } = useTranslation();
@@ -64,12 +64,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
+  const canTurnOff = current !== null && isGroupOwner(current.group) && !hasOthers;
   const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
 
   /** What the shared folder flow needs from the mobile app. */
   const sharedFolderHost: ISharedFolderHost = {
     engine: EngineOperations,
-    webApi,
     /**
      * Sync with the server.
      */
@@ -212,20 +212,17 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
-   * Turn a shared folder this account owns back into a personal one when nobody else is in it or invited anymore (as the
-   * server sees it now): its contents move into a new personal folder with its name, then the empty shared folder is
-   * deleted. Nothing is shared anymore, so this takes no master password.
+   * Turn a shared folder nobody else is in back into a personal one with its contents.
    * @param manifestId - the shared folder.
    */
-  const revertIfEmpty = async (manifestId: string): Promise<void> => {
+  const turnOffSharing = async (manifestId: string): Promise<void> => {
     const result = await unshareFolder(sharedFolderHost, { manifestId, name: folder.Name });
     emitter.emit('itemChanged');
-    unwrapSharingResult(result, sharingText.errors.revokeAccessFailed, t);
-    if (!result.personalFolder) {
-      return;
-    }
+    unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
     await shared.reload();
-    onMoved(result.personalFolder, false);
+    if (result.personalFolder) {
+      onMoved(result.personalFolder, false);
+    }
   };
 
   /**
@@ -251,8 +248,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
         }
         await syncVault();
         emitter.emit('itemChanged');
-        // Taking the last other person out makes the folder personal again.
-        await revertIfEmpty(target.manifest.manifestId);
         await shared.reload();
       } catch (removeError) {
         setError(sharingFailureMessage(removeError, sharingText.errors.revokeAccessFailed));
@@ -268,21 +263,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       { text: title, style: 'destructive', onPress: confirmed },
     ]);
   };
-
-  /*
-   * A shared folder this account owns that nobody else is in anymore (they left, or an invitation was declined or expired
-   * elsewhere) is personal again: turned back once when the sheet shows it, never while the invite wizard runs.
-   */
-  const revertCheckedRef = useRef<string | null>(null);
-  const emptyOwnedManifestId = current && isGroupOwner(current.group) && !hasOthers && !busy && !isInviteOpen ? current.manifest.manifestId : null;
-  useEffect(() => {
-    if (!emptyOwnedManifestId || revertCheckedRef.current === emptyOwnedManifestId) {
-      return;
-    }
-    revertCheckedRef.current = emptyOwnedManifestId;
-    void run(() => revertIfEmpty(emptyOwnedManifestId), sharingText.errors.revokeAccessFailed);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emptyOwnedManifestId]);
 
   const styles = StyleSheet.create({
     actionText: {
@@ -394,6 +374,10 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       color: colors.textMuted,
       fontSize: 12,
     },
+    turnOffSharing: {
+      alignItems: 'flex-start',
+      marginTop: 16,
+    },
   });
 
   /**
@@ -442,7 +426,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       })}
       {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, sharingText.invited, renderAction(sharingText.withdraw, () => void run(async () => {
         await SharingService.withdrawInvitation(webApi, invitation.id);
-        await revertIfEmpty(target.manifest.manifestId);
       }, sharingText.errors.invitationGone))))}
     </View>
   );
@@ -450,7 +433,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   return (
     <>
       <TaskSheet isOpen onClose={onClose} busy={busy} title={folder.Name} scrollable testID="folder-people-sheet">
-        {/* While something runs (sharing, inviting, taking access away, making the folder personal) the content makes way for a spinner. */}
+        {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner. */}
         {busy ? (
           <View style={styles.busyBox}>
             <ActivityIndicator color={colors.primary} />
@@ -485,12 +468,17 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             )}
 
             {/* Nobody else in yet (or still a personal folder): inviting is the one thing to do, so it is shown prominently. */}
-            {current && !hasOthers && <ThemedText style={styles.hintText}>{sharingText.notSharedYet}</ThemedText>}
+            {current && !hasOthers && <ThemedText style={styles.hintText}>{sharingText.nobodyElseInFolder}</ThemedText>}
             {canInvite && !hasOthers && (
               <TouchableOpacity style={styles.primaryButton} activeOpacity={0.7} onPress={openInviteWizard}>
                 <Ionicons name="add" size={18} color={colors.primarySurfaceText} />
                 <ThemedText style={styles.primaryButtonText}>{sharingText.invitePeople}</ThemedText>
               </TouchableOpacity>
+            )}
+            {current && canTurnOff && (
+              <View style={styles.turnOffSharing}>
+                {renderAction(sharingText.turnOffSharing, () => void run(() => turnOffSharing(current.manifest.manifestId), sharingText.errors.turnOffSharingFailed))}
+              </View>
             )}
           </View>
         )}

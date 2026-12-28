@@ -83,17 +83,6 @@ export class SharingService {
   }
 
   /**
-   * Delete a shared manifest nobody else is in, after its owner moved its contents out, so the folder is personal again.
-   * The server refuses while anybody else is in it or invited; it asks for no master password, as nothing is shared anymore.
-   * @param webApi - API client to reuse.
-   * @param groupId - the group of the shared manifest.
-   * @param manifestId - the shared manifest.
-   */
-  public static async unshareSharedManifest(webApi: SharingApi, groupId: string, manifestId: string): Promise<void> {
-    await webApi.post<object, void>(`groups/${groupId}/manifests/${manifestId}/unshare`, {}, false);
-  }
-
-  /**
    * Hand back one's own access to a shared manifest. The server requires proof of the caller's master password and
    * refuses this for the group's owner.
    * @param webApi - API client to reuse.

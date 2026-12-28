@@ -31,6 +31,7 @@ pub(crate) async fn run(host: Host, request: SyncRequest) -> Value {
         SyncOperation::CreateSharedManifest => Ok(sharing::create_shared_manifest_operation(&mut ctx).await),
         SyncOperation::InviteToSharedManifest => Ok(sharing::invite_to_shared_manifest_operation(&mut ctx).await),
         SyncOperation::UpdateSharedManifest => Ok(sharing::update_shared_manifest_operation(&mut ctx).await),
+        SyncOperation::UnshareSharedManifest => Ok(sharing::unshare_shared_manifest_operation(&mut ctx).await),
         SyncOperation::LookupAccountFingerprint => Ok(sharing::lookup_account_fingerprint_operation(&mut ctx).await),
         SyncOperation::GetSharingOverview => Ok(sharing::get_sharing_overview_operation(&mut ctx).await),
         SyncOperation::GetLocalManifestMetadata => Ok(manifest_metadata::get_local_manifest_metadata_operation(&mut ctx).await),

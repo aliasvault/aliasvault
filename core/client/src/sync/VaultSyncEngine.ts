@@ -21,7 +21,7 @@ import type { ISqliteDatabase, SqliteValue } from '../platform/SqliteEngine';
 import type { GroupOverviewResponse } from '@aliasvault/models/webapi';
 
 /** The operations that report an output of their own. */
-export type VaultSyncOutputOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'getSharingOverview' | 'getLocalManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
+export type VaultSyncOutputOperation = 'createSharedManifest' | 'inviteToSharedManifest' | 'updateSharedManifest' | 'unshareSharedManifest' | 'lookupAccountFingerprint' | 'acceptSharedManifestInvitation' | 'getSharingOverview' | 'getLocalManifestMetadata' | 'transferEmailClaim' | 'approveMobileLogin';
 
 /*
  * The input of each of these operations: exactly what the engine reads for it (the Rust `...Input` types in
@@ -37,6 +37,9 @@ export type InviteToSharedManifestInput = { groupId: string; manifestId: string;
 
 /** Input of `updateSharedManifest`. */
 export type UpdateSharedManifestInput = { groupId: string; manifestId: string; name?: string };
+
+/** Input of `unshareSharedManifest`. */
+export type UnshareSharedManifestInput = { groupId: string; manifestId: string };
 
 /** Input of `lookupAccountFingerprint`. */
 export type LookupAccountFingerprintInput = { groupId?: string; accountFingerprint: string };
@@ -54,14 +57,14 @@ export type EmailClaimTransfer = { manifestId: string; aliases: LeavingEmail[] }
 export type ApproveMobileLoginInput = { requestId: string; encryptedAccountKey: string; algorithm: string };
 
 /** The input of any of these operations. */
-export type VaultSyncOperationInput = CreateSharedManifestInput | InviteToSharedManifestInput | UpdateSharedManifestInput | LookupAccountFingerprintInput | AcceptSharedManifestInvitationInput | EmailClaimTransfer | ApproveMobileLoginInput | Record<string, never>;
+export type VaultSyncOperationInput = CreateSharedManifestInput | InviteToSharedManifestInput | UpdateSharedManifestInput | UnshareSharedManifestInput | LookupAccountFingerprintInput | AcceptSharedManifestInvitationInput | EmailClaimTransfer | ApproveMobileLoginInput | Record<string, never>;
 
 /*
  * What each of these operations reports on success (the Rust `...Output` types in `vault_sync`).
  * `approveMobileLogin` reports nothing.
  */
 
-/** Output of `createSharedManifest`, `updateSharedManifest`, `acceptSharedManifestInvitation` and `transferEmailClaim`. */
+/** Output of `createSharedManifest`, `updateSharedManifest`, `unshareSharedManifest`, `acceptSharedManifestInvitation` and `transferEmailClaim`. */
 export type SharedManifestOutput = { manifestId: string };
 
 /** Output of `inviteToSharedManifest`. */

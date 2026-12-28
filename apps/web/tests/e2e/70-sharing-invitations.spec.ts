@@ -112,15 +112,19 @@ test.describe('70. Sharing: invitations', () => {
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
     });
 
-    await test.step('the owner no longer sees them as invited, and the folder is personal again', async () => {
+    await test.step('the owner no longer sees them as invited, and the folder stays shared until they turn sharing off', async () => {
       await owner.page.locator('#folder-people').click();
-      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
+      await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
+      await owner.page.locator('#turn-off-sharing').click();
+      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL);
       await owner.pause();
       await owner.page.getByRole('button', { name: 'Close' }).click();
     });
 
-    await test.step('the owner withdraws an invitation to another folder, which makes the folder personal again', async () => {
+    await test.step('the owner withdraws an invitation to another folder, which stays shared', async () => {
       await createFolder(owner, 'Travel');
       await owner.page.locator('#folder-people').click();
       await owner.page.locator('#invite-someone-new').click();
@@ -131,8 +135,9 @@ test.describe('70. Sharing: invitations', () => {
       await expect(invitedPerson).toContainText(sharingText.invited);
       await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
       await invitedPerson.getByRole('button', { name: sharingText.withdraw }).click();
-      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
+      await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.pause();
     });
 
@@ -141,5 +146,17 @@ test.describe('70. Sharing: invitations', () => {
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
       await member.pause();
     });
+  });
+
+  test('70.5 should not turn a shared folder back into a personal one without the owner\'s signature', async ({ app, newApp, apiUrl }) => {
+    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    await createFolder(owner, 'Household');
+    await inviteWithFingerprint(owner, 'Household', await ownAccountFingerprint(member), memberUser.username);
+
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${ownerUser.token}` };
+    const { groups } = await (await fetch(`${apiUrl}/v2/groups`, { headers })).json() as { groups: Array<{ groupId: string; manifests: Array<{ manifestId: string }> }> };
+    const response = await fetch(`${apiUrl}/v2/groups/${groups[0].groupId}/manifests/${groups[0].manifests[0].manifestId}/unshare`, { method: 'POST', headers, body: JSON.stringify({ signature: 'A'.repeat(86) + '==' }) });
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { code: string }).code).toBe('SIGNATURE_INVALID');
   });
 });
