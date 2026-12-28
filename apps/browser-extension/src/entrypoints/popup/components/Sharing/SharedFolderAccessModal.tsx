@@ -2,12 +2,13 @@ import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } fro
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, isGroupOwner, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
+import InlineValue from '@/entrypoints/popup/components/InlineValue';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
 import InviteMemberWizard, { type AccountLookupResult } from '@/entrypoints/popup/components/Sharing/InviteMemberWizard';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
@@ -53,17 +54,27 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [hasAliases, setHasAliases] = useState(true);
+  /** The person invited last, confirmed in the dialog while their invitation waits. */
+  const [invitedUsername, setInvitedUsername] = useState<string | null>(null);
 
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
-  const { reload } = shared;
+  const { reload, hasAliases: checkAliases } = shared;
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    if (isInviteOpen) {
+      void checkAliases(folder.ManifestId, isShared ? null : folder.Id).then(setHasAliases);
+    }
+  }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
+  const showInvitationSent = !error && current !== null && pendingInvitees(current).some(invitation => invitation.inviteeUsername === invitedUsername);
   const canTurnOff = current !== null && isGroupOwner(current.group) && !hasOthers;
   // A personal folder can always be shared; a shared folder takes an admin holding its key (and its overview loaded).
   const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
@@ -131,6 +142,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       const target = await ensureShared();
       unwrapSharingResult(await sendMessage('SHARING_INVITE', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), t);
       await loadStoredDatabase();
+      setInvitedUsername(username);
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
@@ -178,6 +190,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       const target = await ensureShared();
       const result = await sendMessage('SHARING_INVITE', { groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
       unwrapSharingResult(result, t);
+      setInvitedUsername(username);
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
@@ -285,6 +298,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         {busy && <InlineSpinner text={t('common.loading')} />}
         <div className={`space-y-3 ${busy ? 'hidden' : ''}`}>
           {error && <AlertMessage type="error" message={error} />}
+          {showInvitationSent && <AlertMessage type="success" message={<Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} />} />}
 
           {(!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
 
@@ -358,6 +372,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       <InviteMemberWizard
         isOpen={isInviteOpen}
         folderName={folder.Name}
+        hasAliases={hasAliases}
         people={invitable}
         onLookup={lookup}
         onInvite={inviteByFingerprint}

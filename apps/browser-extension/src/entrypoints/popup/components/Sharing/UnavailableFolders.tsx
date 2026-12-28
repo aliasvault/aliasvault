@@ -55,7 +55,7 @@ const UnavailableFolders: React.FC<UnavailableFoldersProps> = ({ shared }) => {
           manifest={opened}
           folder={shared.folders.find(folder => folder.manifest.manifestId.toLowerCase() === opened.manifestId.toLowerCase()) ?? null}
           onLeave={target => startRemoval(() => shared.leaveFolder(target))}
-          onDelete={target => startRemoval(() => shared.deleteFolder(target, opened.name ?? t('sharing.sharedFolder')))}
+          onDelete={target => startRemoval(() => void shared.deleteFolder(target, opened.name ?? t('sharing.sharedFolder')))}
           onClose={() => setOpenId(null)}
         />
       )}

@@ -1,3 +1,4 @@
+import { withAliasNotice } from '@aliasvault/client/email/FolderAliases';
 import { isCompleteAccountFingerprint } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +43,8 @@ type InviteMemberWizardProps = {
   onRemovePerson?: (userId: string) => Promise<void>;
   /** The folder the invitation is for. */
   folderName: string;
+  /** Whether the folder holds email aliases, whose emails the person can read too. */
+  hasAliases: boolean;
   onClose: () => void;
 };
 
@@ -51,7 +54,7 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access dialog behind it shows the fingerprint the invitee needs.
  */
-const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, folderName, onClose }) => {
+const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, folderName, hasAliases, onClose }) => {
   const { t } = useTranslation();
   const { showConfirmation } = useConfirmModal();
   const [step, setStep] = useState(1);
@@ -245,7 +248,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
           <p className="text-sm text-gray-600 dark:text-gray-300">{t('sharing.inviteWizardConfirm')}</p>
           {/* The username is what the user checks here, so it stands out and is never cut off. */}
           <p id="invite-wizard-username" className="rounded-lg border border-gray-300 bg-gray-50 px-4 py-4 text-center text-xl font-semibold text-gray-900 break-all dark:border-gray-600 dark:bg-gray-700/50 dark:text-white">{account.username}</p>
-          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.inviteWizardAccept', { folder: folderName })} onChange={setIsAccepted} />
+          <ConfirmCheckbox isChecked={isAccepted} label={withAliasNotice(t('sharing.inviteWizardAccept', { folder: folderName }), 'sharing.fullAccessAliases', hasAliases, t)} onChange={setIsAccepted} />
         </div>
       )}
 

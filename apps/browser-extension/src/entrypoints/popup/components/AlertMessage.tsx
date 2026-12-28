@@ -7,7 +7,7 @@ export type AlertType = AlertVariant;
 
 interface IAlertMessageProps {
   type: AlertType;
-  message: string;
+  message: React.ReactNode;
   className?: string;
 }
 
@@ -21,11 +21,13 @@ interface IAlertMessageProps {
  */
 const AlertMessage: React.FC<IAlertMessageProps> = ({ type, message, className = '' }) => {
   const alertRef = useRef<HTMLDivElement>(null);
+  // Elements are new on every render, so only a plain text message counts as changed.
+  const messageText = typeof message === 'string' ? message : null;
 
   // A message that appears outside the visible part of a scrolled page would otherwise go unnoticed.
   useEffect(() => {
     alertRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  }, [message]);
+  }, [messageText]);
 
   /**
    * Get the appropriate CSS classes based on alert type.

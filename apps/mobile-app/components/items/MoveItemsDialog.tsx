@@ -1,5 +1,6 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
 import { sharedFolderName } from '@aliasvault/client/email/AliasOwner';
+import { withAliasNotice } from '@aliasvault/client/email/FolderAliases';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
@@ -66,7 +67,7 @@ export function MoveItemsDialog({ move, folders, onConfirm, onClose }: MoveItems
       {aliases.length > 0 && <Text style={styles.bodyText}>{t('sharing.aliasOwner.moveAlong')}</Text>}
       {aliases.slice(0, MAX_LISTED_ALIASES).map(alias => <Text key={`${alias.sourceManifestId}|${alias.address}`} style={styles.aliasText}>{alias.address}</Text>)}
       {aliases.length > MAX_LISTED_ALIASES && <Text style={styles.bodyText}>{t('common.moreCount', { count: aliases.length - MAX_LISTED_ALIASES })}</Text>}
-      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, move?.summary.targetManifestId ?? '', t) })} onChange={setIsAccepted} />}
+      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={withAliasNotice(t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, move?.summary.targetManifestId ?? '', t) }), 'sharing.fullAccessAliases', aliases.length > 0, t)} onChange={setIsAccepted} />}
     </TaskSheet>
   );
 }

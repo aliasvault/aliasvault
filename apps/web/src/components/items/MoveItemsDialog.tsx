@@ -1,5 +1,6 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
 import { sharedFolderName } from '@aliasvault/client/email/AliasOwner';
+import { withAliasNotice } from '@aliasvault/client/email/FolderAliases';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -51,7 +52,7 @@ const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, alia
             </ul>
           </>
         )}
-        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, summary.targetManifestId, t) })} onChange={setIsAccepted} />}
+        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={withAliasNotice(t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, summary.targetManifestId, t) }), 'sharing.fullAccessAliases', aliases.length > 0, t)} onChange={setIsAccepted} />}
         {error && <AlertMessageError message={error} hasTopMargin={false} />}
       </div>
     </FormModal>

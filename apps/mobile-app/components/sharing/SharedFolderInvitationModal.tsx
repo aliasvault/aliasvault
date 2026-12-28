@@ -1,7 +1,7 @@
 import { isCompleteAccountFingerprint, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
@@ -9,6 +9,7 @@ import { EngineOperations } from '@/utils/EngineOperations';
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { InlineValue } from '@/components/common/InlineValue';
 import { TaskSheet } from '@/components/common/TaskSheet';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { useWebApi } from '@/context/WebApiContext';
@@ -139,7 +140,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     <TaskSheet isOpen onClose={onClose} busy={busy} title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })} scrollable testID="folder-invitation-sheet">
       {needsFingerprint && (
         <>
-          <Text style={styles.bodyText}>{t('sharing.inviterFingerprintExplanation', { username: invitation.inviterUsername })}</Text>
+          <Text style={styles.bodyText}><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></Text>
           <AccountFingerprintInput value={code} onChange={setCode} editable={!busy} onSubmitEditing={() => void accept()} />
         </>
       )}

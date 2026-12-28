@@ -114,7 +114,7 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
       return;
     }
     if (sharedFolder) {
-      shared.deleteFolder(sharedFolder, folder.Name, () => onMoved(folder, null));
+      void shared.deleteFolder(sharedFolder, folder.Name, () => onMoved(folder, null));
     }
   };
 

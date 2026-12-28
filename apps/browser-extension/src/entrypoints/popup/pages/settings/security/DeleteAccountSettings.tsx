@@ -10,6 +10,7 @@ import Alert from '@/entrypoints/popup/components/Alert';
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import { FormInput } from '@/entrypoints/popup/components/Forms/FormInput';
+import InlineValue from '@/entrypoints/popup/components/InlineValue';
 import { SettingsField, SettingsGroup } from '@/entrypoints/popup/components/Settings/SettingsMenu';
 import SettingsPageHeader from '@/entrypoints/popup/components/Settings/SettingsPageHeader';
 import StepProgress from '@/entrypoints/popup/components/StepProgress';
@@ -136,7 +137,7 @@ const DeleteAccountSettings: React.FC = () => {
               </div>
               <FormInput
                 id="delete-account-username"
-                label={<Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username: currentUsername }} components={{ bold: <code className="rounded bg-gray-100 px-1 py-0.5 font-mono font-semibold text-gray-900 break-all dark:bg-gray-700 dark:text-white" /> }} />}
+                label={<Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username: currentUsername }} components={{ bold: <InlineValue /> }} />}
                 value={username}
                 onChange={setUsername}
                 autoComplete="off"

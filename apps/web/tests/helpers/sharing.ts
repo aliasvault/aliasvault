@@ -79,6 +79,7 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   await owner.page.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
   await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invitation, { timeout: 10000 });
+  await expect(owner.page.getByText(en.sharing.invitationSent.replace('<bold>{{username}}</bold>', username))).toBeVisible();
   await owner.page.getByRole('button', { name: 'Close' }).click();
 }
 
@@ -102,6 +103,7 @@ export async function acceptInvitation(member: WebApp, inviterFingerprint: strin
   await member.page.locator('#inviter-fingerprint').fill(inviterFingerprint);
   await member.page.locator('#accept-invitation').click();
   await expect(member.page).toHaveURL(SHARED_FOLDER_URL);
+  await expect(member.page.getByText(en.sharing.invitationAccepted.split('“')[0])).toBeVisible();
 }
 
 /**

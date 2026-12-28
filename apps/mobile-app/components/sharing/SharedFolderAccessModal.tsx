@@ -4,7 +4,7 @@ import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } fro
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
@@ -15,6 +15,7 @@ import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { type SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
+import { InlineValue } from '@/components/common/InlineValue';
 import { TaskSheet } from '@/components/common/TaskSheet';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
@@ -52,17 +53,27 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [hasAliases, setHasAliases] = useState(true);
+  /** The person invited last, confirmed in the dialog while their invitation waits. */
+  const [invitedUsername, setInvitedUsername] = useState<string | null>(null);
 
   // Who is in the folder changes on other devices too, so the sheet shows the server's current view when it opens.
-  const { reload } = shared;
+  const { reload, hasAliases: checkAliases } = shared;
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    if (isInviteOpen) {
+      void checkAliases(folder.ManifestId, isShared ? null : folder.Id).then(setHasAliases);
+    }
+  }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
+  const showInvitationSent = !error && current !== null && pendingInvitees(current).some(invitation => invitation.inviteeUsername === invitedUsername);
   const canTurnOff = current !== null && isGroupOwner(current.group) && !hasOthers;
   const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
 
@@ -143,6 +154,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     try {
       const target = await ensureShared();
       unwrapSharingResult(await EngineOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), t);
+      setInvitedUsername(username);
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
@@ -190,6 +202,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       const target = await ensureShared();
       const result = await EngineOperations.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
       unwrapSharingResult(result, t);
+      setInvitedUsername(username);
     } catch (inviteError) {
       throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
@@ -305,6 +318,15 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     },
     bannerErrorText: {
       color: colors.errorText,
+      flex: 1,
+      fontSize: 14,
+    },
+    bannerSuccess: {
+      backgroundColor: colors.toastSuccessBackground,
+      borderColor: colors.toastSuccessBorder,
+    },
+    bannerSuccessText: {
+      color: colors.text,
       flex: 1,
       fontSize: 14,
     },
@@ -452,6 +474,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
                 <ThemedText style={styles.bannerErrorText}>{error}</ThemedText>
               </View>
             )}
+            {showInvitationSent && (
+              <View style={[styles.banner, styles.bannerSuccess]}>
+                <Ionicons name="checkmark-circle" size={20} color={colors.toastSuccessIcon} />
+                <ThemedText style={styles.bannerSuccessText}><Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} /></ThemedText>
+              </View>
+            )}
 
             {(!isShared || (current && !hasOthers)) && <ThemedText style={styles.hintText}>{t('sharing.shareFolderHint')}</ThemedText>}
 
@@ -485,6 +513,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       <InviteMemberWizard
         isOpen={isInviteOpen}
         folderName={folder.Name}
+        hasAliases={hasAliases}
         onLookup={lookup}
         onInvite={inviteByFingerprint}
         people={invitable}

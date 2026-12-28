@@ -13,6 +13,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, Platform, Animated, TouchableOpacity, View, RefreshControl, type FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { toast } from 'sonner-native';
 
 import { isCredentialExchangeAvailable } from '@/utils/CredentialExchange';
 import type { DisplayItem } from '@/utils/DisplayItem';
@@ -500,19 +501,21 @@ export function ItemsScreen(): React.ReactNode {
 
   /**
    * Finish an answered invitation: an accepted one is synced in and opened.
+   * @param invitationId - the invitation.
    * @param manifestId - the shared folder it was for.
    * @param accepted - whether it was accepted.
    */
-  const finishInvitation = useCallback(async (manifestId: string, accepted: boolean): Promise<void> => {
+  const finishInvitation = useCallback(async (invitationId: string, manifestId: string, accepted: boolean): Promise<void> => {
     setOpenInvitationId(null);
     if (accepted) {
       await syncVault();
       await loadItems();
       const folderId = manifestId.toLowerCase();
       handleFolderClick({ Id: folderId, ManifestId: folderId });
+      toast.success(t('sharing.invitationAccepted', { folder: shared.invitationNames[invitationId] ?? t('sharing.sharedFolder') }));
     }
     await shared.reload();
-  }, [syncVault, loadItems, handleFolderClick, shared]);
+  }, [syncVault, loadItems, handleFolderClick, shared, t]);
 
   /**
    * Create a new folder.
@@ -1043,7 +1046,7 @@ export function ItemsScreen(): React.ReactNode {
           <SharedFolderInvitationModal
             invitation={invitation}
             folderName={invitation ? shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder') : ''}
-            onDone={accepted => (invitation ? finishInvitation(invitation.manifestId, accepted) : Promise.resolve())}
+            onDone={accepted => (invitation ? finishInvitation(invitation.id, invitation.manifestId, accepted) : Promise.resolve())}
             onClose={closeInvitation}
           />
         );

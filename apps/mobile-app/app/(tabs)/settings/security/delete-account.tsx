@@ -6,11 +6,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View, KeyboardAvoidingView, Platform } from 'react-native';
+import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useLogout } from '@/hooks/useLogout';
 
+import { InlineValue } from '@/components/common/InlineValue';
 import LoadingOverlay from '@/components/LoadingOverlay';
 import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedContainer } from '@/components/themed/ThemedContainer';
@@ -101,10 +102,6 @@ export default function DeleteAccountScreen(): React.ReactNode {
       fontSize: 15,
       fontWeight: '600',
       marginBottom: 10,
-    },
-    usernameCode: {
-      fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-      fontWeight: '700',
     },
     usernameContainer: {
       marginBottom: 16,
@@ -298,7 +295,7 @@ export default function DeleteAccountScreen(): React.ReactNode {
                   {renderBullet(t('settings.securitySettings.deleteAccount.warningRecovery'))}
                   <View style={styles.usernameContainer}>
                     <ThemedText style={styles.label}>
-                      <Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username }} components={{ bold: <Text style={styles.usernameCode} /> }} />
+                      <Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username }} components={{ bold: <InlineValue /> }} />
                     </ThemedText>
                     <ThemedTextInput
                       value={confirmUsername}

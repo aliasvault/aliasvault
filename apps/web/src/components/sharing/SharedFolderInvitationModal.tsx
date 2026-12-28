@@ -2,11 +2,12 @@ import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/s
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { isCompleteAccountFingerprint, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import AccountFingerprintInput from '@/components/settings/AccountFingerprintInput';
 import FormModal from '@/components/shared/FormModal';
+import InlineValue from '@/components/shared/InlineValue';
 import { ModalButton } from '@/components/shared/ModalActions';
 import { useWebApi } from '@/context/WebApiContext';
 import { vaultStore } from '@/vault/VaultStore';
@@ -105,7 +106,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
       <div className="space-y-3">
         {needsFingerprint && (
           <>
-            <p className="text-sm text-gray-600 dark:text-gray-300">{t('sharing.inviterFingerprintExplanation', { username: invitation.inviterUsername })}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300"><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></p>
             <AccountFingerprintInput id="inviter-fingerprint" value={code} onChange={setCode} autoFocus />
           </>
         )}

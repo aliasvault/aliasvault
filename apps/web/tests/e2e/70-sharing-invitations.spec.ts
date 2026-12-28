@@ -104,6 +104,7 @@ test.describe('70. Sharing: invitations', () => {
     await test.step('the owner deletes the folder', async () => {
       await owner.openFolder('Household');
       await owner.page.getByTitle('Delete folder').click();
+      await expect(owner.page.getByText(en.sharing.deleteSharedFolderConfirm.replace('{{folder}}', 'Household'))).toBeVisible();
       await confirmFolderRemoval(owner, ownerUser.password);
       await expect(owner.page).toHaveURL(/\/items(\?.*)?$/, { timeout: 20000 });
       await expect(owner.page.locator('[data-folder-pill]')).toHaveCount(0);

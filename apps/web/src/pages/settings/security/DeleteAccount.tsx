@@ -11,6 +11,7 @@ import PasswordInputField from '@/components/auth/PasswordInputField';
 import SettingsPageHeader from '@/components/settings/SettingsPageHeader';
 import Card from '@/components/shared/Card';
 import FormLabel from '@/components/shared/FormLabel';
+import InlineValue from '@/components/shared/InlineValue';
 import InputTextField from '@/components/shared/InputTextField';
 import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 import StepProgress from '@/components/shared/StepProgress';
@@ -128,7 +129,7 @@ const DeleteAccount: React.FC = () => {
             </div>
             <div>
               <FormLabel htmlFor="username">
-                <Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username: currentUsername }} components={{ bold: <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono font-semibold break-all dark:bg-gray-700" /> }} />
+                <Trans i18nKey="settings.securitySettings.deleteAccount.typeUsernameToConfirm" values={{ username: currentUsername }} components={{ bold: <InlineValue /> }} />
               </FormLabel>
               <InputTextField id="username" type="text" value={username} onValueChange={setUsername} autoComplete="off" autoCapitalize="none" spellCheck={false} />
             </div>

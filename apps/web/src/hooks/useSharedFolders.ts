@@ -1,3 +1,4 @@
+import { folderHasAliases } from '@aliasvault/client/email/FolderAliases';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
@@ -30,6 +31,8 @@ export type SharedFolders = {
   verifiedPeople: GroupMemberInfo[];
   ownFingerprint: string | null;
   reload: () => Promise<void>;
+  /** Whether a folder (null: the whole manifest) holds email aliases; also true when that cannot be told. */
+  hasAliases: (manifestId: string, folderId: string | null) => Promise<boolean>;
   leaveFolder: (target: SharedFolder, onRemoved?: () => void) => Promise<void>;
   deleteFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => Promise<void>;
   isRemoving: boolean;
@@ -44,7 +47,7 @@ export type SharedFolders = {
 export function useSharedFolders(): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { loadStoredDatabase } = useDb();
+  const { sqliteClient, loadStoredDatabase } = useDb();
   const { syncVault } = useVaultSync();
   const { showConfirmation } = useConfirmModal();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
@@ -86,6 +89,11 @@ export function useSharedFolders(): SharedFolders {
       isPageOpenRef.current = false;
     };
   }, []);
+
+  const hasAliases = useCallback(async (manifestId: string, folderId: string | null): Promise<boolean> => {
+    const isUnavailable = unavailable.some(manifest => manifest.manifestId.toLowerCase() === manifestId.toLowerCase());
+    return folderHasAliases(isUnavailable ? null : sqliteClient, (await vaultStore.getVaultMetadata())?.privateEmailDomains, manifestId, folderId);
+  }, [sqliteClient, unavailable]);
 
   /**
    * Run the removal on the server; a refused password ends it.
@@ -151,7 +159,8 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = async (target: SharedFolder, name: string, onRemoved?: () => void): Promise<void> => {
-    if (!await showConfirmation(t('items.folders.deleteFolder'), t('sharing.deleteSharedFolderConfirm', { folder: name }), t('common.delete'), t('common.cancel'))) {
+    const message = t(await hasAliases(target.manifest.manifestId, null) ? 'sharing.deleteSharedFolderWithAliasesConfirm' : 'sharing.deleteSharedFolderConfirm', { folder: name });
+    if (!await showConfirmation(t('items.folders.deleteFolder'), message, t('common.delete'), t('common.cancel'))) {
       return;
     }
 
@@ -169,5 +178,5 @@ export function useSharedFolders(): SharedFolders {
     });
   };
 
-  return { isEnabled, ...view, unavailable, invitationNames, ownFingerprint, reload, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
+  return { isEnabled, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
 }

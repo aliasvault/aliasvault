@@ -1,3 +1,4 @@
+import { withAliasNotice } from '@aliasvault/client/email/FolderAliases';
 import { isCompleteAccountFingerprint } from '@aliasvault/client/sharing/SharingView';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
@@ -25,6 +26,8 @@ export type KnownPerson = {
 interface IInviteMemberWizardProps {
   isOpen: boolean;
   folderName: string;
+  /** Whether the folder holds email aliases, whose emails the person can read too. */
+  hasAliases: boolean;
   onLookup: (code: string) => Promise<AccountLookupResult>;
   onInvite: (code: string, username: string) => Promise<void>;
   people?: KnownPerson[];
@@ -39,7 +42,7 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access sheet behind it shows the fingerprint the invitee needs.
  */
-export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, onClose }) => {
+export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, hasAliases, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, onClose }) => {
   const { t } = useTranslation();
   const colors = useColors();
   const { showConfirm } = useDialog();
@@ -345,7 +348,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
           <View style={styles.invitee}>
             <Text style={styles.inviteeName} testID="invite-wizard-username">{account?.username}</Text>
           </View>
-          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.inviteWizardAccept', { folder: folderName })} onChange={setIsAccepted} />
+          <ConfirmCheckbox isChecked={isAccepted} label={withAliasNotice(t('sharing.inviteWizardAccept', { folder: folderName }), 'sharing.fullAccessAliases', hasAliases, t)} onChange={setIsAccepted} />
           {error && <Text style={styles.errorText}>{error}</Text>}
           <View style={styles.buttonRow}>
             {renderButton(t('common.back'), () => setStep(1), false)}

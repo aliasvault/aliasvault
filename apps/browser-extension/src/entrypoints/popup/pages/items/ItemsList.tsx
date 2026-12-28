@@ -12,6 +12,7 @@ import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, use
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
+import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import { MenuCheckboxItem, MenuHeading, MenuRadioItem, MenuSeparator } from '@/entrypoints/popup/components/ContextMenu';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import EllipsisMenu from '@/entrypoints/popup/components/EllipsisMenu';
@@ -155,6 +156,8 @@ const ItemsList: React.FC = () => {
   const [showFolders, setShowFolders] = useState(true);
   const [visibleItemCount, setVisibleItemCount] = useState(ITEM_BATCH_SIZE);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
+  /** The shared folder joined last, confirmed at the top of it until the user leaves it. */
+  const [joinedFolder, setJoinedFolder] = useState<{ id: string; name: string } | null>(null);
   const shared = useSharedFolders();
   const { setIsInitialLoading } = useLoading();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -176,6 +179,10 @@ const ItemsList: React.FC = () => {
   const currentFolderId = folderIdParam && manifestIdParam ? folderIdParam : null;
   const currentManifestId = currentFolderId ? manifestIdParam ?? null : null;
   const currentFolderRef = useMemo((): FolderRef | null => (currentFolderId && currentManifestId ? { Id: currentFolderId, ManifestId: currentManifestId } : null), [currentFolderId, currentManifestId]);
+
+  useEffect(() => {
+    setJoinedFolder(joined => (joined?.id === currentFolderId ? joined : null));
+  }, [currentFolderId]);
 
   // Get current folder name from database
   const currentFolderName = useMemo(() => {
@@ -393,14 +400,16 @@ const ItemsList: React.FC = () => {
 
   /**
    * Finish an answered invitation: an accepted one is synced in (the background already synced) and opened.
+   * @param invitationId - the invitation.
    * @param manifestId - the shared folder the invitation was for.
    * @param accepted - whether it was accepted.
    */
-  const finishInvitation = async (manifestId: string, accepted: boolean): Promise<void> => {
+  const finishInvitation = async (invitationId: string, manifestId: string, accepted: boolean): Promise<void> => {
     setOpenInvitationId(null);
     if (accepted) {
       await dbContext.loadStoredDatabase();
       const id = manifestId.toLowerCase();
+      setJoinedFolder({ id, name: shared.invitationNames[invitationId] ?? t('sharing.sharedFolder') });
       navigate(`/items/folder/${id}/${id}?filter=${encodeURIComponent(filterType)}`);
     }
     await shared.reload();
@@ -1000,6 +1009,8 @@ const ItemsList: React.FC = () => {
         </div>
       </div>
 
+      {joinedFolder?.id === currentFolderId && <AlertMessage type="success" message={t('sharing.invitationAccepted', { folder: joinedFolder.name })} className="mb-4" />}
+
       {filterType !== ItemFilter.All && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className="text-sm text-gray-500 dark:text-gray-400">{t('items.home.filteringBy')}</span>
@@ -1315,7 +1326,7 @@ const ItemsList: React.FC = () => {
       <SharedFolderInvitationModal
         invitation={openInvitation}
         folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? t('sharing.sharedFolder') : ''}
-        onDone={accepted => (openInvitation ? finishInvitation(openInvitation.manifestId, accepted) : Promise.resolve())}
+        onDone={accepted => (openInvitation ? finishInvitation(openInvitation.id, openInvitation.manifestId, accepted) : Promise.resolve())}
         onClose={closeInvitation}
       />
 

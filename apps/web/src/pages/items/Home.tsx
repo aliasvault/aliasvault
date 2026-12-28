@@ -492,6 +492,7 @@ const ItemsHome: React.FC = () => {
       if (client) {
         setAllFolders(client.folders.getAll());
       }
+      notifications.addSuccessMessage(t('sharing.invitationAccepted', { folder: shared.invitationNames[invitationId] ?? t('sharing.sharedFolder') }));
       navigate(buildItemsUrl({ Id: manifestId.toLowerCase(), ManifestId: manifestId.toLowerCase() }, filterType));
     }
     await shared.reload();

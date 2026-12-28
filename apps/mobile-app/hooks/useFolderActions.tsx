@@ -100,7 +100,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       return;
     }
     if (sharedFolder) {
-      shared.deleteFolder(sharedFolder, folder.Name, () => onMoved?.(folder, null));
+      void shared.deleteFolder(sharedFolder, folder.Name, () => onMoved?.(folder, null));
     }
   }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, t]);
 
