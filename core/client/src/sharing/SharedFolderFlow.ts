@@ -93,6 +93,11 @@ export async function unshareFolder(host: ISharedFolderHost, data: { manifestId:
       return { success: true, vaultUpgradeRequired: false };
     }
 
+    // Start from the latest vault, so what other devices added moves along.
+    if (!await host.syncVault()) {
+      throw new Error('The vault could not be synced');
+    }
+
     // The move is pushed before the shared manifest goes: the server deletes it without checking that it is empty.
     const personalFolder = await host.writeAndPush(vault => vault.folders.moveManifestToNewFolder(data.manifestId, data.name));
     await SharingService.unshareSharedManifest(host.webApi, folder.group.groupId, data.manifestId);
