@@ -755,6 +755,7 @@ const ItemsList: React.FC = () => {
    * This is used to show a helpful message when the user has imported credentials that were all in folders.
    */
   const hasItemsInFoldersOnly = items.length > 0 && items.every((item: Item) => item.FolderId !== null);
+  const isEmptyVault = items.length === 0 && !currentFolderId && !(showFolders && folders.length > 0);
 
   /**
    * Open an item's details, keeping the search to return to.
@@ -1035,7 +1036,7 @@ const ItemsList: React.FC = () => {
         <CurrentSiteSuggestion items={items} onSearch={setSearchTerm} />
       )}
 
-      {items.length === 0 ? (
+      {isEmptyVault ? (
         <>
           {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Empty vault: import in the web app, or create an item by hand. */}
@@ -1183,6 +1184,11 @@ const ItemsList: React.FC = () => {
           )}
 
           {typeEmptyState}
+
+          {/* Folders but no items yet: offer to create the first one */}
+          {items.length === 0 && !currentFolderId && filterType === ItemFilter.All && (
+            <ItemTypeEmptyState itemType={ItemTypes.Login} onCreate={() => handleAddItem(ItemTypes.Login)} />
+          )}
 
           {/* Items */}
           {visibleItems.length > 0 && (

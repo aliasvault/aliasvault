@@ -47,6 +47,23 @@ test.describe('70. Sharing: invitations', () => {
     const { owner, member, ownerUser, memberUser } = pair;
     await createSharedFolder(pair, 'Household');
 
+    await test.step('the member without items sees the empty folder instead of the empty vault message, unless folders are hidden', async () => {
+      const { popup } = member;
+      const emptyVault = popup.getByText(en.settings.importWebNote);
+      await openFolder(member, 'Household');
+      await expect(emptyVault).toHaveCount(0);
+      await member.goToVault();
+      await expect(popup.locator('[role="listbox"] button', { hasText: 'Household' })).toBeVisible();
+      await expect(emptyVault).toHaveCount(0);
+      await member.pause();
+      await popup.locator('#items-list-menu').click();
+      await popup.locator('#list-show-folders').click();
+      await expect(emptyVault).toBeVisible();
+      await popup.locator('#items-list-menu').click();
+      await popup.locator('#list-show-folders').click();
+      await openFolder(member, 'Household');
+    });
+
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.popup.locator('#folder-people').click();
       await member.popup.getByRole('button', { name: en.sharing.leaveSharedFolder }).click();

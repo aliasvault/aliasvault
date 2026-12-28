@@ -198,6 +198,7 @@ export const AuthProvider: React.FC<{
     // Additionally clear username (forced logout preserves it for login prefill)
     await NativeVaultManager.clearUsername();
     await AsyncStorage.removeItem('username'); // TODO: Remove in 0.25.0+
+    await LocalPreferencesService.clearUiPreferences();
 
     setUsername(null);
   }, [dbContext, clearAuthForced]);

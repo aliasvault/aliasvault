@@ -74,6 +74,23 @@ test.describe('70. Sharing: invitations', () => {
     const { owner, member, ownerUser, memberUser } = pair;
     await createSharedFolder(pair, 'Household');
 
+    await test.step('the member without items sees the empty folder instead of the empty vault message, unless folders are hidden', async () => {
+      const { page } = member;
+      const folderPill = page.locator('[data-folder-pill]');
+      const emptyVault = page.getByText(en.items.home.importItemsText);
+      await member.openVault();
+      await expect(folderPill).toHaveCount(1);
+      await expect(emptyVault).toHaveCount(0);
+      await member.pause();
+      await page.locator('#items-list-menu').click();
+      await page.locator('#list-show-folders').click();
+      await expect(emptyVault).toBeVisible();
+      await expect(folderPill).toHaveCount(0);
+      await page.locator('#items-list-menu').click();
+      await page.locator('#list-show-folders').click();
+      await member.openFolder('Household');
+    });
+
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.page.locator('#folder-people').click();
       await member.page.getByRole('button', { name: en.sharing.leaveSharedFolder }).click();

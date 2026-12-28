@@ -618,6 +618,7 @@
   "sharing.inviteWizardAccept": "Checkbox under the username of the person being invited to the shared folder.",
   "sharing.inviteWizardConfirm": "Shown above the username that belongs to the verification number the user entered.",
   "sharing.inviteWizardFingerprintHint": "\"Settings > Folder sharing\" must match the translations of common.settings and sharing.folderSharingTitle. Also shown as step 3 of 4 in a numbered list that explains how to share a folder.",
+  "sharing.inviterFingerprintExplanation": "\"Settings > Folder sharing\" must match the translations of common.settings and sharing.folderSharingTitle.",
   "sharing.joinFolderSteps.step1SendFingerprint": "Step 1 of 2 in a numbered list that explains how to join a folder somebody else shares. The app adds the number itself.",
   "sharing.joinFolderSteps.step2Accept": "Step 2 of 2 in a numbered list that explains how to join a folder somebody else shares. The app adds the number itself.",
   "sharing.pendingFingerprintTip": "Shown above the verification number while an invitation waits, and as step 4 of 4 in a numbered list that explains how to share a folder.",

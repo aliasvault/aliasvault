@@ -288,7 +288,7 @@ const ItemsHome: React.FC = () => {
   const hasMoreItems = visibleItemCount < totalFilteredItems;
   const filteredAndSortedItems = allFilteredAndSortedItems.slice(0, visibleItemCount);
   const hasItemsInFoldersOnly = items.length > 0 && items.every(x => x.folderId !== null);
-  const isEmptyVault = items.length === 0 && !isInFolder;
+  const isEmptyVault = items.length === 0 && !isInFolder && !(showFolders && allFolders.length > 0);
 
   /**
    * Create an item of the active type filter: in the quick create dialog for the types it lists, else on the create page.
@@ -664,6 +664,8 @@ const ItemsHome: React.FC = () => {
                       <p>{t('items.home.emptyFolderMessage')}</p>
                     ) : hasItemsInFoldersOnly ? (
                       <p>{t('items.allItemsInFoldersClick')}</p>
+                    ) : items.length === 0 ? (
+                      <p>{t('items.home.noItemsTitle')}</p>
                     ) : (
                       <p>{t('items.noMatchingItems')}</p>
                     )}

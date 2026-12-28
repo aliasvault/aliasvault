@@ -18,13 +18,21 @@ test.describe('11. Authentication', () => {
       await expect(app.page.getByText('No items yet')).toBeVisible();
     });
 
-    await test.step('log out', async () => {
+    await test.step('hide the folders, then log out', async () => {
+      await app.page.locator('#items-list-menu').click();
+      await app.page.locator('#list-show-folders').click();
+      await expect(app.page.locator('#new-folder-button')).toHaveCount(0);
       await app.logout();
     });
 
     await test.step('logged out visitors are sent to the start page', async () => {
       await app.page.goto('/items');
       await expect(app.page).toHaveURL(/\/user\/start$/);
+    });
+
+    await test.step('the next login starts with the default list preferences', async () => {
+      await app.login(testUser.username, testUser.password);
+      await expect(app.page.locator('#new-folder-button')).toBeVisible();
     });
   });
 

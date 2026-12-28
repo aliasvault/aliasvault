@@ -44,3 +44,10 @@ export const LocalPreferenceKeys = {
   /** Seconds of inactivity before the vault locks, 0 means never; unset means the default. */
   AUTO_LOCK_TIMEOUT: 'auto-lock-timeout',
 } as const;
+
+/** Preferences of the logged-in user, cleared when they log out; the theme and language stay with the browser. */
+export const USER_PREFERENCE_KEYS: readonly string[] = [
+  LocalPreferenceKeys.RETURN_URL,
+  LocalPreferenceKeys.ITEMS_SHOW_FOLDERS,
+  LocalPreferenceKeys.AUTO_LOCK_TIMEOUT,
+];
