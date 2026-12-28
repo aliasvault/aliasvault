@@ -92,7 +92,7 @@ export async function inviteWithFingerprint(owner: TestClient, folderName: strin
   await owner.popup.getByRole('checkbox', { name: en.sharing.inviteWizardAccept.replace('{{folder}}', folderName) }).click();
   await owner.popup.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
-  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText(en.common.invitation, { timeout: Timeouts.LONG });
+  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText(en.common.invited, { timeout: Timeouts.LONG });
   await expect(owner.popup.getByText(en.sharing.invitationSent.replace('<bold>{{username}}</bold>', username))).toBeVisible();
   await owner.popup.getByRole('button', { name: 'Close' }).click();
 }

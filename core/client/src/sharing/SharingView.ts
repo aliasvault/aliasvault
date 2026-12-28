@@ -189,6 +189,14 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
 }
 
 /**
+ * How many people are in a shared folder or invited to it, this account included.
+ * @param folder - the shared folder.
+ */
+export function peopleCount(folder: SharedFolder): number {
+  return folder.group.members.length + pendingInvitees(folder).length;
+}
+
+/**
  * What the viewer can do about one member: a member leaves, the owner takes another member's access away.
  * @param group - the group the manifest belongs to.
  * @param manifest - the shared manifest.
@@ -216,6 +224,14 @@ export function roleLabel(member: Pick<GroupMemberInfo, 'role'>, t: SharingTrans
     case 'owner': return t('common.owner');
     case 'member': return t('common.member');
   }
+}
+
+/**
+ * The label of somebody invited who has not accepted yet: the role they get, and that they are invited. Currently everybody is invited as a member.
+ * @param t - the host's translation function.
+ */
+export function inviteeLabel(t: SharingTranslate): string {
+  return `${roleLabel({ role: 'member' }, t)} · ${t('common.invited')}`;
 }
 
 /** The message for each sharing API error code. */

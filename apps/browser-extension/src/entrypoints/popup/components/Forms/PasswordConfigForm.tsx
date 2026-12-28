@@ -81,7 +81,7 @@ interface IPasswordConfigFormProps {
   onRefreshPreview: () => void;
   /**
    * Negative-margin utility classes used to make the type switcher span the container's padding.
-   * Defaults to the modal padding (`px-6 pt-4`); pass `-mx-4 -mt-4` when embedded in a `p-4` card.
+   * Defaults to the modal padding (`px-5 pt-4`); pass `-mx-4 -mt-4` when embedded in a `p-4` card.
    */
   edgeMarginClass?: string;
   /**
@@ -102,7 +102,7 @@ const PasswordConfigForm: React.FC<IPasswordConfigFormProps> = ({
   dicewareLanguages,
   onSettingChange,
   onRefreshPreview,
-  edgeMarginClass = '-mx-6 -mt-4',
+  edgeMarginClass = '-mx-5 -mt-4',
   showLanguagePicker = true
 }) => {
   const { t } = useTranslation();

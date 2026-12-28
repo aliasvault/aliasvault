@@ -42,9 +42,10 @@ export type SharedFolders = {
 
 /**
  * Load the sharing overview while vault sharing is enabled, again whenever a sync reports a different number of open
- * invitations, and on request.
+ * invitations, whenever another shared folder is opened, and on request.
+ * @param openManifestId - the shared folder that is open, if any.
  */
-export function useSharedFolders(): SharedFolders {
+export function useSharedFolders(openManifestId: string | null = null): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
   const { sqliteClient, loadStoredDatabase } = useDb();
@@ -76,7 +77,7 @@ export function useSharedFolders(): SharedFolders {
   useEffect(() => {
     void reload();
     return SharingService.watchReceivedInvitations(() => void reload());
-  }, [reload]);
+  }, [reload, openManifestId]);
 
   useEffect(() => {
     void SharingService.unavailableManifests().then(setUnavailable);

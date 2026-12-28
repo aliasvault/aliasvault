@@ -213,7 +213,7 @@ test.describe('74. Sharing: email aliases', () => {
       await expect(owner.page.getByText(en.sharing.fullAccessAliases)).toHaveCount(0);
       await acceptInviteAccess(owner, 'Second');
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invitation);
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invited);
       await owner.page.getByRole('button', { name: 'Close' }).click();
       await openItem(owner, 'Typed', true);
       await owner.page.goBack();
@@ -288,7 +288,7 @@ test.describe('74. Sharing: email aliases', () => {
 
     await test.step('inviting again shares the folder with its contents', async () => {
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invitation, { timeout: 30000 });
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invited, { timeout: 30000 });
       await owner.page.getByRole('button', { name: 'Close' }).click();
     });
 

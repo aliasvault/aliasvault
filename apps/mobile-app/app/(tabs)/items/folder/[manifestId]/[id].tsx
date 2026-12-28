@@ -6,6 +6,7 @@ import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@ali
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
@@ -259,6 +260,9 @@ export default function FolderViewScreen(): React.ReactNode {
   }, [isAuthenticated, isDatabaseAvailable, loadItems, setIsLoadingItems, cached]);
 
   const permissions = folder ? folderPermissions(folder, shared) : null;
+  /** How many people are in a shared folder or invited to it; undefined for a personal folder. */
+  const sharedCount = permissions?.shared ? peopleCount(permissions.shared) : undefined;
+  const shareLabel = sharedCount === undefined ? t('common.share') : `${t('common.share')} (${sharedCount})`;
 
   /**
    * Follow the open folder to where it is now, or leave the screen once it is gone.
@@ -291,8 +295,9 @@ export default function FolderViewScreen(): React.ReactNode {
         headerRight: (): React.ReactNode => (
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {folder && permissions?.canShare && (
-              <RobustPressable onPress={() => openPeople(folder)} style={{ padding: 8 }} accessibilityLabel={t('common.share')}>
+              <RobustPressable onPress={() => openPeople(folder)} style={{ alignItems: 'center', flexDirection: 'row', gap: 4, padding: 8 }} accessibilityLabel={shareLabel}>
                 <MaterialIcons name="people" size={24} color={colors.primary} />
+                {sharedCount !== undefined && <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>{sharedCount}</Text>}
               </RobustPressable>
             )}
             <RobustPressable onPress={toggleSortMenu} style={{ padding: 8 }} accessibilityLabel={t('common.moreOptions')}>
@@ -302,7 +307,7 @@ export default function FolderViewScreen(): React.ReactNode {
         ),
       }),
     });
-  }, [setScreenOptions, folder, nameParam, permissions?.canShare, openPeople, toggleSortMenu, colors.primary, colors.text, t]);
+  }, [setScreenOptions, folder, nameParam, permissions?.canShare, sharedCount, shareLabel, openPeople, toggleSortMenu, colors.primary, colors.text, t]);
 
   // The header title comes from the name param until the folder has loaded: keep the param at the loaded name, also after a rename.
   useEffect(() => {
@@ -893,7 +898,7 @@ export default function FolderViewScreen(): React.ReactNode {
               </Stack.Toolbar.Menu>
               {folder && (permissions?.canShare || permissions?.canEdit || permissions?.canDelete) && (
                 <Stack.Toolbar.Menu inline>
-                  {folder && permissions?.canShare && <Stack.Toolbar.MenuAction icon="person.2" onPress={() => openPeople(folder)}>{t('common.share')}</Stack.Toolbar.MenuAction>}
+                  {folder && permissions?.canShare && <Stack.Toolbar.MenuAction icon="person.2" onPress={() => openPeople(folder)}>{shareLabel}</Stack.Toolbar.MenuAction>}
                   {folder && permissions?.canEdit && <Stack.Toolbar.MenuAction icon="pencil" onPress={() => editFolder(folder)}>{t('common.edit')}</Stack.Toolbar.MenuAction>}
                   {folder && permissions?.canDelete && <Stack.Toolbar.MenuAction icon="trash" destructive onPress={() => deleteFolder(folder)}>{t('common.delete')}</Stack.Toolbar.MenuAction>}
                 </Stack.Toolbar.Menu>
@@ -902,7 +907,10 @@ export default function FolderViewScreen(): React.ReactNode {
           )}
           {/* In the rail, share, edit and delete sit in the ellipsis menu above to keep the rail short. */}
           {!hasRail && folder && permissions?.canShare && (
-            <Stack.Toolbar.Button icon="person.2" onPress={() => openPeople(folder)}>{t('common.share')}</Stack.Toolbar.Button>
+            <Stack.Toolbar.Button icon="person.2" accessibilityLabel={shareLabel} onPress={() => openPeople(folder)}>
+              <Stack.Toolbar.Label>{t('common.share')}</Stack.Toolbar.Label>
+              {sharedCount !== undefined && <Stack.Toolbar.Badge style={{ backgroundColor: colors.textMuted, color: colors.background, fontSize: 11, fontWeight: '600' }}>{String(sharedCount)}</Stack.Toolbar.Badge>}
+            </Stack.Toolbar.Button>
           )}
           {!hasRail && folder && permissions?.canEdit && (
             <Stack.Toolbar.Button icon="pencil" onPress={() => editFolder(folder)}>{t('common.edit')}</Stack.Toolbar.Button>

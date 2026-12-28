@@ -92,6 +92,7 @@ test.describe('70. Sharing: invitations', () => {
     await inviteWithFingerprint(owner, 'Household', await ownAccountFingerprint(member), memberUser.username);
     await popup.locator('#folder-people').click();
     await popup.getByRole('button', { name: en.common.withdraw }).click();
+    await popup.getByRole('button', { name: en.common.withdraw }).last().click();
     await popup.locator('#turn-off-sharing').click();
     const password = popup.locator('[aria-modal="true"] input[type="password"]');
 

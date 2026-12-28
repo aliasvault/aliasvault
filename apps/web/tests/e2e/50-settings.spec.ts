@@ -385,7 +385,7 @@ test.describe('50. Settings', () => {
       await owner.page.locator('#invite-wizard-next').click();
       await acceptInviteAccess(owner, folderName);
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invitation);
+      await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invited);
       await acceptInvitation(member, newFingerprint);
     });
   });

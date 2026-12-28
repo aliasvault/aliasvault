@@ -1,4 +1,4 @@
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, isGroupOwner, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { moveToPersonalFolder, shareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
@@ -16,16 +16,17 @@ import { type SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
 import { InlineValue } from '@/components/common/InlineValue';
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
+import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedText } from '@/components/themed/ThemedText';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { GroupMemberInfo } from '@aliasvault/models/webapi';
+import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models/webapi';
 
 interface ISharedFolderAccessModalProps {
   folder: Folder;
@@ -47,7 +48,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const webApi = useWebApi();
   const dbContext = useDb();
   const { syncVault, getSyncState } = useVaultSync();
-  const { showDialog } = useDialog();
+  const { showConfirm, showDialog } = useDialog();
   const runWithPassword = usePasswordConfirmedAction();
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
@@ -255,6 +256,14 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   };
 
   /**
+   * Withdraw an open invitation, after a confirmation.
+   * @param invitation - the invitation.
+   */
+  const withdrawInvitation = (invitation: SentManifestInvitation): void => {
+    showConfirm(t('common.withdraw'), t('sharing.withdrawInvitationConfirm', { username: invitation.inviteeUsername }), t('common.withdraw'), () => run(() => SharingService.withdrawInvitation(webApi, invitation.id)), { confirmStyle: 'destructive' });
+  };
+
+  /**
    * Ask for confirmation, then for the master password, before taking a member's access away.
    * @param target - the shared folder.
    * @param member - the member losing access.
@@ -330,6 +339,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       flex: 1,
       fontSize: 14,
     },
+    button: {
+      marginTop: 12,
+    },
     busyBox: {
       alignItems: 'center',
       gap: 12,
@@ -361,6 +373,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       flexDirection: 'row',
       gap: 8,
       justifyContent: 'space-between',
+      paddingHorizontal: 12,
       paddingVertical: 10,
     },
     memberText: {
@@ -372,38 +385,26 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     },
     peopleHeader: {
       alignItems: 'center',
+      backgroundColor: taskSheetRaisedColor(colors),
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: 4,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    peopleList: {
+      borderColor: colors.accentBorder,
+      borderRadius: 8,
+      borderWidth: 1,
+      overflow: 'hidden',
     },
     peopleTitle: {
       color: colors.text,
       fontSize: 15,
       fontWeight: '600',
     },
-    primaryButton: {
-      alignItems: 'center',
-      alignSelf: 'flex-start',
-      backgroundColor: colors.primary,
-      borderRadius: 8,
-      flexDirection: 'row',
-      gap: 6,
-      marginTop: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
-    },
-    primaryButtonText: {
-      color: colors.primarySurfaceText,
-      fontSize: 14,
-      fontWeight: '600',
-    },
     tipText: {
       color: colors.textMuted,
       fontSize: 12,
-    },
-    turnOffSharing: {
-      alignItems: 'flex-start',
-      marginTop: 16,
     },
   });
 
@@ -433,9 +434,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    * The people with access and the pending invitees, with a + to invite more.
    */
   const renderPeople = (target: SharedFolder): React.ReactNode => (
-    <View>
+    <View style={styles.peopleList}>
       <View style={styles.peopleHeader}>
-        <ThemedText style={styles.peopleTitle}>{t('sharing.peopleTitle')}</ThemedText>
+        <ThemedText style={styles.peopleTitle}>{`${t('sharing.peopleTitle')} (${peopleCount(target)})`}</ThemedText>
         {canInvite && (
           <TouchableOpacity style={styles.addButton} onPress={openInviteWizard} disabled={busy} accessibilityRole="button" accessibilityLabel={t('sharing.invitePeople')} hitSlop={8}>
             <Ionicons name="add" size={24} color={colors.primary} />
@@ -451,9 +452,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
           </>
         ));
       })}
-      {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, t('common.invitation'), renderAction(t('common.withdraw'), () => void run(async () => {
-        await SharingService.withdrawInvitation(webApi, invitation.id);
-      }))))}
+      {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, inviteeLabel(t), renderAction(t('common.withdraw'), () => withdrawInvitation(invitation), true)))}
     </View>
   );
 
@@ -496,15 +495,10 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
             {/* Nobody else in yet (or still a personal folder): inviting is the one thing to do, so it is shown prominently. */}
             {canInvite && !hasOthers && (
-              <TouchableOpacity style={styles.primaryButton} activeOpacity={0.7} onPress={openInviteWizard}>
-                <Ionicons name="add" size={18} color={colors.primarySurfaceText} />
-                <ThemedText style={styles.primaryButtonText}>{t('sharing.invitePeople')}</ThemedText>
-              </TouchableOpacity>
+              <ThemedButton title={t('sharing.invitePeople')} icon="add" onPress={openInviteWizard} style={styles.button} />
             )}
             {current && canTurnOff && (
-              <View style={styles.turnOffSharing}>
-                {renderAction(t('sharing.turnOffSharing'), () => void turnOffSharing(current))}
-              </View>
+              <ThemedButton title={t('sharing.turnOffSharing')} variant="secondary" onPress={() => void turnOffSharing(current)} style={styles.button} />
             )}
           </View>
         )}

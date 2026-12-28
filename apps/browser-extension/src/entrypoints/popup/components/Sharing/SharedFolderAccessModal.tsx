@@ -1,10 +1,11 @@
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, isGroupOwner, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
+import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
@@ -20,12 +21,11 @@ import { logFailure } from '@/utils/Diagnostics';
 import { sendMessage } from '@/utils/messaging/ExtensionMessaging';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { GroupMemberInfo } from '@aliasvault/models/webapi';
+import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models/webapi';
 
 const PRIMARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md bg-primary-500 hover:bg-primary-600 disabled:opacity-50 text-white';
 const SECONDARY_BUTTON_CLASS = 'px-3 py-1.5 text-sm rounded-md border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50';
-const SMALL_DANGER_CLASS = 'shrink-0 px-2 py-1 text-xs rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50';
-const SMALL_NEUTRAL_CLASS = 'shrink-0 px-2 py-1 text-xs rounded-md text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50';
+const SMALL_DANGER_CLASS = 'shrink-0 px-2 py-1 text-sm rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-50';
 
 type SharedFolderAccessModalProps = {
   /** The top-level folder: a personal one (shared on the first invitation) or a shared one. */
@@ -54,6 +54,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  /** The open invitation whose withdrawal waits for a confirmation. */
+  const [invitationToWithdraw, setInvitationToWithdraw] = useState<SentManifestInvitation | null>(null);
   const [hasAliases, setHasAliases] = useState(true);
   /** The person invited last, confirmed in the dialog while their invitation waits. */
   const [invitedUsername, setInvitedUsername] = useState<string | null>(null);
@@ -304,9 +306,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
 
           {/* The people with access, with a + to invite more; only listed once anybody besides this account is in. */}
           {current && hasOthers && (
-            <div>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{t('sharing.peopleTitle')}</h4>
+            <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600">
+              <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-600 dark:bg-gray-700">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{`${t('sharing.peopleTitle')} (${peopleCount(current)})`}</h4>
                 {canInvite && (
                   <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
                     <Icon name="plus" className="w-4 h-4" />
@@ -317,10 +319,10 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
                 {current.group.members.map(member => {
                   const access = describeMemberAccess(current.group, current.manifest, member, shared.myUserId);
                   return (
-                    <li key={member.userId} className="flex items-center justify-between gap-2 py-1.5" data-person={member.username}>
+                    <li key={member.userId} className="flex items-center justify-between gap-2 px-3 py-1.5" data-person={member.username}>
                       <div className="min-w-0">
                         <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${t('common.you')})`}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{roleLabel(member, t)}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{roleLabel(member, t)}</p>
                       </div>
                       {access.canLeave && <button disabled={busy} onClick={() => shared.leaveFolder(current, onLeft)} className={SMALL_DANGER_CLASS}>{t('sharing.leaveSharedFolder')}</button>}
                       {access.canRevoke && <button disabled={busy} onClick={() => revokeAccess(current, member)} className={SMALL_DANGER_CLASS}>{t('common.remove')}</button>}
@@ -328,17 +330,15 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
                   );
                 })}
                 {isGroupOwner(current.group) && pendingInvitees(current).map(invitation => (
-                  <li key={invitation.id} className="flex items-center justify-between gap-2 py-1.5" data-person={invitation.inviteeUsername}>
+                  <li key={invitation.id} className="flex items-center justify-between gap-2 px-3 py-1.5" data-person={invitation.inviteeUsername}>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900 dark:text-white truncate">{invitation.inviteeUsername}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.invitation')}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{inviteeLabel(t)}</p>
                     </div>
                     <button
                       disabled={busy}
-                      onClick={() => void run(async () => {
-                        await SharingService.withdrawInvitation(webApi, invitation.id);
-                      })}
-                      className={SMALL_NEUTRAL_CLASS}
+                      onClick={() => setInvitationToWithdraw(invitation)}
+                      className={SMALL_DANGER_CLASS}
                     >
                       {t('common.withdraw')}
                     </button>
@@ -351,7 +351,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
           {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{t('sharing.pendingFingerprintTip')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('sharing.pendingFingerprintTip')}</p>
               <AccountFingerprint code={shared.ownFingerprint} />
             </div>
           )}
@@ -380,6 +380,20 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
         onRemovePerson={removeKnown}
         onClose={() => setIsInviteOpen(false)}
       />
+
+      {invitationToWithdraw && (
+        <ConfirmDeleteModal
+          isOpen
+          onClose={() => setInvitationToWithdraw(null)}
+          onConfirm={() => {
+            setInvitationToWithdraw(null);
+            void run(() => SharingService.withdrawInvitation(webApi, invitationToWithdraw.id));
+          }}
+          title={t('common.withdraw')}
+          message={t('sharing.withdrawInvitationConfirm', { username: invitationToWithdraw.inviteeUsername })}
+          confirmText={t('common.withdraw')}
+        />
+      )}
 
       {passwordModal}
     </>

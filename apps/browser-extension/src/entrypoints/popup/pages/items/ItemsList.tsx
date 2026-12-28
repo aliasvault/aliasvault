@@ -7,6 +7,8 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isIte
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -158,7 +160,6 @@ const ItemsList: React.FC = () => {
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
   /** The shared folder joined last, confirmed at the top of it until the user leaves it. */
   const [joinedFolder, setJoinedFolder] = useState<{ id: string; name: string } | null>(null);
-  const shared = useSharedFolders();
   const { setIsInitialLoading } = useLoading();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -179,6 +180,7 @@ const ItemsList: React.FC = () => {
   const currentFolderId = folderIdParam && manifestIdParam ? folderIdParam : null;
   const currentManifestId = currentFolderId ? manifestIdParam ?? null : null;
   const currentFolderRef = useMemo((): FolderRef | null => (currentFolderId && currentManifestId ? { Id: currentFolderId, ManifestId: currentManifestId } : null), [currentFolderId, currentManifestId]);
+  const shared = useSharedFolders(currentFolderRef && multiManifestRendering.isVirtualFolder(currentFolderRef) ? currentFolderRef.ManifestId : null);
 
   useEffect(() => {
     setJoinedFolder(joined => (joined?.id === currentFolderId ? joined : null));
@@ -963,9 +965,10 @@ const ItemsList: React.FC = () => {
                   id="folder-people"
                   onClick={() => folderActions.openPeople(currentFolder)}
                   title={t('sharing.peopleTitle')}
-                  className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                  className="inline-flex items-center gap-1 p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                 >
                   <Icon name="users" className="w-4 h-4" />
+                  {currentPermissions.shared && <span className="text-xs font-medium">{peopleCount(currentPermissions.shared)}</span>}
                 </button>
               )}
               {currentPermissions.canEdit && (

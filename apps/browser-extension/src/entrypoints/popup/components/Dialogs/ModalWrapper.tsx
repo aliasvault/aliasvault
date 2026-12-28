@@ -9,13 +9,13 @@ type ModalWrapperProps = {
   /** Modal title (optional - if not provided, no header is shown) */
   title?: string;
   children: React.ReactNode;
-  /** Optional max-width class (default: 'max-w-md') */
+  /** Optional max-width class */
   maxWidth?: string;
-  /** Whether to show the close button in header (default: true) */
+  /** Whether to show the close button in header */
   showCloseButton?: boolean;
   /** Optional footer actions */
   footer?: React.ReactNode;
-  /** Custom body padding class (default: 'px-6 pb-4', plus 'pt-5' without a title) */
+  /** Custom body padding class */
   bodyClassName?: string;
 };
 
@@ -38,7 +38,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
 }) => {
   const { t } = useTranslation();
   const hasBody = React.Children.toArray(children).length > 0;
-  const bodyClass = bodyClassName ?? (title ? 'px-6 pb-4' : 'px-6 pt-5 pb-4');
+  const bodyClass = bodyClassName ?? `px-5 ${title ? '' : 'pt-5'} ${footer ? 'pb-4' : 'pb-5'}`;
 
   /**
    * Handle escape key press to close modal.
@@ -84,7 +84,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
           <div className={`relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl dark:border-gray-600 dark:bg-gray-800 dark:shadow-2xl w-full ${maxWidth}`}>
             {/* Header */}
             {title && (
-              <div className="px-6 pt-5 pb-4 flex items-start justify-between gap-4">
+              <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-4">
                 <h2 className="min-w-0 text-lg font-semibold leading-6 text-gray-900 dark:text-white break-words">
                   {title}
                 </h2>
@@ -113,7 +113,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = ({
             )}
 
             {footer && (
-              <div className={`px-6 pb-5 ${title || hasBody ? '' : 'pt-5'}`}>
+              <div className={`px-5 pb-5 ${title || hasBody ? '' : 'pt-5'}`}>
                 {footer}
               </div>
             )}

@@ -1,7 +1,7 @@
 import { moveToPersonalFolder, shareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, isGroupOwner, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -25,7 +25,7 @@ import { useVaultSync } from '@/hooks/useVaultSync';
 import { vaultStore } from '@/vault/VaultStore';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { GroupMemberInfo } from '@aliasvault/models/webapi';
+import type { GroupMemberInfo, SentManifestInvitation } from '@aliasvault/models/webapi';
 
 type SharedFolderAccessModalProps = {
   isOpen: boolean;
@@ -229,6 +229,16 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   };
 
   /**
+   * Withdraw an open invitation, after a confirmation.
+   * @param invitation - the invitation.
+   */
+  const withdrawInvitation = async (invitation: SentManifestInvitation): Promise<void> => {
+    if (await showConfirmation(t('common.withdraw'), t('sharing.withdrawInvitationConfirm', { username: invitation.inviteeUsername }), t('common.withdraw'), t('common.cancel'))) {
+      await run(() => SharingService.withdrawInvitation(webApi, invitation.id));
+    }
+  };
+
+  /**
    * Ask for confirmation, then for the master password, before taking a member's access away.
    * @param target - the shared folder.
    * @param member - the member losing access.
@@ -325,11 +335,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
 
           {/* The people with access, with a + to invite more; only listed once anybody besides this account is in. */}
           {current && hasOthers && (
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{t('sharing.peopleTitle')}</h4>
+            <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600">
+              <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-600 dark:bg-gray-700">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{`${t('sharing.peopleTitle')} (${peopleCount(current)})`}</h4>
                 {canInvite && hasOthers && (
-                  <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-gray-100 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
+                  <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-gray-200 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
                     <Icon name="plus" className="w-5 h-5" />
                   </button>
                 )}
@@ -338,7 +348,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                 {current.group.members.map(member => {
                   const access = describeMemberAccess(current.group, current.manifest, member, shared.myUserId);
                   return (
-                    <li key={member.userId} className="flex items-center justify-between gap-2 py-2" data-person={member.username}>
+                    <li key={member.userId} className="flex items-center justify-between gap-2 px-3 py-2" data-person={member.username}>
                       <div className="min-w-0">
                         <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${t('common.you')})`}</p>
                         <p className="text-sm text-gray-500 dark:text-gray-400">{roleLabel(member, t)}</p>
@@ -349,14 +359,12 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                   );
                 })}
                 {isGroupOwner(current.group) && pendingInvitees(current).map(invitation => (
-                  <li key={invitation.id} className="flex items-center justify-between gap-2 py-2" data-person={invitation.inviteeUsername}>
+                  <li key={invitation.id} className="flex items-center justify-between gap-2 px-3 py-2" data-person={invitation.inviteeUsername}>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900 dark:text-white truncate">{invitation.inviteeUsername}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.invitation')}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{inviteeLabel(t)}</p>
                     </div>
-                    <SmallButton isDisabled={busy} onClick={() => void run(async () => {
-                      await SharingService.withdrawInvitation(webApi, invitation.id);
-                    })}>{t('common.withdraw')}</SmallButton>
+                    <SmallButton color="danger" isDisabled={busy} onClick={() => void withdrawInvitation(invitation)}>{t('common.withdraw')}</SmallButton>
                   </li>
                 ))}
               </ul>

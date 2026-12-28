@@ -7,6 +7,8 @@ import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type I
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
+import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
+import { peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -127,7 +129,7 @@ const ItemsHome: React.FC = () => {
   const [showFolderModal, setShowFolderModal] = useState(false);
   const [newFolderId, setNewFolderId] = useState<string | null>(null);
   const [openInvitationId, setOpenInvitationId] = useState<string | null>(null);
-  const shared = useSharedFolders();
+  const shared = useSharedFolders(folderRef && multiManifestRendering.isVirtualFolder(folderRef) ? folderRef.ManifestId : null);
   const { syncVault } = useVaultSync();
   const [showFolders, setShowFolders] = useState<boolean>(() => getLocalPreferenceJson<boolean>(LocalPreferenceKeys.ITEMS_SHOW_FOLDERS) ?? true);
   const [viewMode, setViewModeState] = useState<ViewMode>(() => (dbContext.sqliteClient ? storedViewMode(dbContext.sqliteClient) : 'grid'));
@@ -563,8 +565,9 @@ const ItemsHome: React.FC = () => {
             titleActions={currentFolder && currentPermissions ? (
               <>
                 {currentPermissions.canShare && (
-                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={t('sharing.peopleTitle')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={t('sharing.peopleTitle')} className="inline-flex items-center gap-1 p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="users" className="w-5 h-5" />
+                    {currentPermissions.shared && <span className="text-sm font-medium">{peopleCount(currentPermissions.shared)}</span>}
                   </button>
                 )}
                 {currentPermissions.canEdit && (
