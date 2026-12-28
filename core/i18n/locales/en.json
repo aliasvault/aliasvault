@@ -1734,8 +1734,7 @@
       "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
     },
     "errors": {
-      "limitReached": "You have reached the limit for folder sharing.",
-      "alreadyHasAccess": "This person already has access or has been invited.",
+      "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
       "fingerprintIsOwn": "This is your own verification number.",
       "accountDeletionBlocked": "Remove all other members from your shared folders first."

@@ -247,13 +247,17 @@ export function inviteeLabel(t: SharingTranslate): string {
 const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
   ACCESS_ALREADY_GRANTED: 'sharing.errors.alreadyHasAccess',
   INVITATION_ALREADY_EXISTS: 'sharing.errors.alreadyHasAccess',
-  SHARED_FOLDER_LIMIT_REACHED: 'sharing.errors.limitReached',
-  SHARED_PERSON_LIMIT_REACHED: 'sharing.errors.limitReached',
   ALIAS_LIMIT_REACHED: 'apiErrors.ALIAS_LIMIT_REACHED',
   ACCOUNT_FINGERPRINT_NOT_FOUND: 'sharing.errors.fingerprintIncorrect',
   RATE_LIMIT_EXCEEDED: 'common.errors.tooManyAttempts',
   ACCOUNT_FINGERPRINT_MISMATCH: 'sharing.errors.fingerprintIncorrect',
   ACCOUNT_FINGERPRINT_IS_OWN: 'sharing.errors.fingerprintIsOwn',
+};
+
+/** The messages for the sharing limits, in English only. TODO: move to en.json, with the limit itself, once the sharing limits are final. */
+const SHARING_LIMIT_MESSAGES: Partial<Record<string, string>> = {
+  SHARED_FOLDER_LIMIT_REACHED: 'You can\'t share any more folders. Folder sharing is in beta and the number of shared folders is limited.',
+  SHARED_PERSON_LIMIT_REACHED: 'You can\'t invite any more people. Folder sharing is in beta and the number of people you can share with is limited.',
 };
 
 /**
@@ -263,6 +267,9 @@ const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
  * @returns The message, or null for a code this screen has no words for.
  */
 export function sharingErrorMessage(apiErrorCode: string | null | undefined, t: SharingTranslate): string | null {
-  const key = apiErrorCode ? SHARING_ERROR_KEYS[apiErrorCode] : undefined;
-  return key ? t(key) : null;
+  if (!apiErrorCode) {
+    return null;
+  }
+  const key = SHARING_ERROR_KEYS[apiErrorCode];
+  return key ? t(key) : SHARING_LIMIT_MESSAGES[apiErrorCode] ?? null;
 }
