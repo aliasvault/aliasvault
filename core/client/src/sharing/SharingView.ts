@@ -14,7 +14,7 @@ import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifes
 export const MAX_SHARED_FOLDER_NAME_LENGTH = 60;
 
 /** What every member of a shared folder may do, shown before inviting someone; there are no per-member permissions. */
-const MEMBER_FULL_ACCESS = 'They get full access: they can see, change and delete everything in it, read its emails and move its email aliases to their personal vault. Only invite people you trust.';
+const MEMBER_FULL_ACCESS = 'They get full access to everything in it, including its email aliases. Only invite people you trust.';
 
 /**
  * The shared folders screen's text strings, in English only on purpose (temporary) as the UI is pending changes
@@ -58,6 +58,7 @@ export const sharingText = {
   inviteWizardConfirmTitle: 'Confirm the invitation',
   inviteWizardConfirmShare: (username: string, folder: string): string => `You are about to share “${folder}” with ${username}. ${MEMBER_FULL_ACCESS}`,
   inviteWizardConfirmFolder: (username: string, folder: string): string => `You are about to invite ${username} to “${folder}”. ${MEMBER_FULL_ACCESS}`,
+  acceptFullAccess: 'I understand that everyone in this folder gets full access: they can see, change, move and delete these items, and read new emails for their email aliases.',
   yourFingerprint: 'Account fingerprint',
   accept: 'Accept',
   decline: 'Decline',

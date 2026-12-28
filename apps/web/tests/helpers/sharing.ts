@@ -1,6 +1,7 @@
 /**
  * Folder sharing steps for the 7x specs.
  */
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { expect } from '@playwright/test';
 
 import { createTestUser, setCapability, type TestUser } from './test-api';
@@ -63,6 +64,7 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   await owner.page.locator('#invite-someone-new').click();
   await owner.page.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.page.locator('#invite-wizard-next').click();
+  await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
   await owner.page.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
   await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: 10000 });

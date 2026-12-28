@@ -2,6 +2,7 @@ import { sharingText, splitAround } from '@aliasvault/client/sharing/SharingView
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ConfirmCheckbox from '@/entrypoints/popup/components/Dialogs/ConfirmCheckbox';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
@@ -66,6 +67,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
   const [isNewPerson, setIsNewPerson] = useState(false);
   const [personToRemove, setPersonToRemove] = useState<KnownPerson | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Whether the user ticked that the person gets full access. */
+  const [isAccepted, setIsAccepted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -107,6 +110,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
    */
   const lookup = (): Promise<void> => runStep(async () => {
     setAccount(person ? { username: person.username } : await onLookup(trimmedCode));
+    setIsAccepted(false);
     setStep(2);
   });
 
@@ -148,7 +152,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
       {step === 1 && <ModalButton variant="secondary" onClick={close} disabled={isBusy}>{t('common.cancel')}</ModalButton>}
       {step === 1 && <ModalButton id="invite-wizard-next" type="submit" form="invite-member-form" disabled={isBusy || !canContinue}>{t('common.next')}</ModalButton>}
       {step === 2 && <ModalButton variant="secondary" onClick={() => setStep(1)} disabled={isBusy}>{t('common.back')}</ModalButton>}
-      {step === 2 && <ModalButton id="invite-wizard-confirm" onClick={() => void invite()} disabled={isBusy}>{sharingText.invite}</ModalButton>}
+      {step === 2 && <ModalButton id="invite-wizard-confirm" onClick={() => void invite()} disabled={isBusy || !isAccepted}>{sharingText.invite}</ModalButton>}
     </ModalActions>
   );
 
@@ -235,6 +239,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, folderN
         <div className="space-y-3">
           <h4 className="text-base font-medium text-gray-900 dark:text-white">{sharingText.inviteWizardConfirmTitle}</h4>
           <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(sharesFolder ? sharingText.inviteWizardConfirmShare(account.username, folderName) : sharingText.inviteWizardConfirmFolder(account.username, folderName), account.username)}</p>
+          <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />
         </div>
       )}
 

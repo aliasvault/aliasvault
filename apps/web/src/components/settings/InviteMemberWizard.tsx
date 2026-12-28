@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import AlertMessageError from '@/components/alerts/AlertMessageError';
 import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import AccountFingerprintInput from '@/components/settings/AccountFingerprintInput';
+import ConfirmCheckbox from '@/components/shared/ConfirmCheckbox';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import { ModalButton } from '@/components/shared/ModalActions';
@@ -73,6 +74,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
   /** Whether the fingerprint field for someone new is open instead of the list of people known. */
   const [isNewPerson, setIsNewPerson] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Whether the user ticked that the person gets full access. */
+  const [isAccepted, setIsAccepted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -113,6 +116,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
    */
   const lookup = (): Promise<void> => runStep(async () => {
     setAccount(person ? { username: person.username } : await onLookup(trimmedCode));
+    setIsAccepted(false);
     setStep(2);
   });
 
@@ -137,7 +141,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
     }
     if (step === 1 && canContinue) {
       void lookup();
-    } else if (step === 2) {
+    } else if (step === 2 && isAccepted) {
       void invite();
     }
   };
@@ -170,7 +174,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
       {step === 1 && <ModalButton variant="secondary" disabled={isBusy} onClick={close}>{t('common.cancel')}</ModalButton>}
       {step === 1 && <ModalButton id="invite-wizard-next" disabled={isBusy || !canContinue} onClick={confirm}>{t('common.next')}</ModalButton>}
       {step === 2 && <ModalButton variant="secondary" disabled={isBusy} onClick={() => setStep(1)}>{t('common.back')}</ModalButton>}
-      {step === 2 && <ModalButton id="invite-wizard-confirm" disabled={isBusy} onClick={confirm}>{sharingText.invite}</ModalButton>}
+      {step === 2 && <ModalButton id="invite-wizard-confirm" disabled={isBusy || !isAccepted} onClick={confirm}>{sharingText.invite}</ModalButton>}
     </>
   );
 
@@ -254,6 +258,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
         <div className="space-y-3">
           <h4 className="text-base font-medium text-gray-900 dark:text-white">{sharingText.inviteWizardConfirmTitle}</h4>
           <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(sharesFolder ? sharingText.inviteWizardConfirmShare(account.username, folderName) : sharingText.inviteWizardConfirmFolder(account.username, folderName), account.username)}</p>
+          <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />
         </div>
       )}
 

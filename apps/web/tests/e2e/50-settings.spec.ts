@@ -1,6 +1,8 @@
 /**
  * Category 50: Settings (requires API; 50.4 also the SMTP service, e.g. `./scripts/dev.sh smtp`)
  */
+import { sharingText } from '@aliasvault/client/sharing/SharingView';
+
 import { test, expect, type WebApp } from '../fixtures';
 import { acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
@@ -381,6 +383,7 @@ test.describe('50. Settings', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText('Invited');
       await acceptInvitation(member, newFingerprint);

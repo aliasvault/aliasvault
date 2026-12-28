@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'rea
 
 import { useColors } from '@/hooks/useColorScheme';
 
+import { ConfirmCheckbox } from '@/components/common/ConfirmCheckbox';
 import { TaskSheet } from '@/components/common/TaskSheet';
 import { SelectCheckbox } from '@/components/common/SelectCheckbox';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
@@ -51,6 +52,8 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   /** Whether the fingerprint field for someone new is open instead of the list of people known. */
   const [isNewPerson, setIsNewPerson] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Whether the user ticked that the person gets full access. */
+  const [isAccepted, setIsAccepted] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -94,6 +97,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
    */
   const lookup = (): Promise<void> => runStep(async () => {
     setAccount(person ? { username: person.username } : await onLookup(trimmedCode));
+    setIsAccepted(false);
     setStep(2);
   });
 
@@ -336,10 +340,11 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
         <View>
           <Text style={styles.stepTitle}>{sharingText.inviteWizardConfirmTitle}</Text>
           <Text style={styles.bodyText}>{confirmBefore}<Text style={styles.emphasis}>{confirmName}</Text>{confirmAfter}</Text>
+          <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />
           {error && <Text style={styles.errorText}>{error}</Text>}
           <View style={styles.buttonRow}>
             {renderButton(t('common.back'), () => setStep(1), false)}
-            {renderButton(sharingText.invite, () => void invite(), true)}
+            {renderButton(sharingText.invite, () => void invite(), true, isAccepted)}
           </View>
         </View>
       )}

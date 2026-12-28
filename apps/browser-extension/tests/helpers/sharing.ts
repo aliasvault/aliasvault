@@ -87,6 +87,7 @@ export async function inviteWithFingerprint(owner: TestClient, folderName: strin
   await owner.popup.locator('#invite-someone-new').click();
   await owner.popup.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.popup.locator('#invite-wizard-next').click();
+  await owner.popup.getByRole('checkbox', { name: /^I understand/ }).click();
   await owner.popup.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
   await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: Timeouts.LONG });

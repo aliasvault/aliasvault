@@ -126,6 +126,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(invitedPerson).toContainText(sharingText.invited);
       await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
