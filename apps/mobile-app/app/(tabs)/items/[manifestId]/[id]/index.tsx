@@ -169,9 +169,12 @@ export default function ItemDetailsScreen() : React.ReactNode {
    * Open the folder picker to move the item.
    */
   const handleMove = useCallback((): void => {
-    const folderId = item?.FolderId;
+    if (!item) {
+      return;
+    }
+    const folderId = item.FolderId;
     startMove([{ Id: itemRef.Id, ManifestId: itemRef.ManifestId, FolderId: folderId ?? null }], folderId ? { Id: folderId, ManifestId: itemRef.ManifestId } : null);
-  }, [item?.FolderId, itemRef, startMove]);
+  }, [item, itemRef, startMove]);
 
   /**
    * Open the merge screen for the item.
@@ -233,16 +236,40 @@ export default function ItemDetailsScreen() : React.ReactNode {
     });
   }, [navigation, handleEdit, handleDuplicate, handleMove, handleMerge, handleDelete, colors.primary, colors.accentBorder, t]);
 
-  if (isLoading) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#f97316" />
-      </View>
-    );
-  }
+  // Rendered while the item loads too: iOS shows header buttons added during the push animation only after it.
+  const header = (
+    <>
+      {/* In the iPhone Duo rail pose the back and edit buttons live in the rail, so the top bar is dropped. */}
+      <Stack.Screen options={verticalBarEdge === null ? { title: t('items.view.viewItemTitle') } : { title: '', headerShown: false, headerBackground: noHeaderBackground }} />
+      {Platform.OS === 'ios' && (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
+            <Stack.Toolbar.Menu inline>
+              <Stack.Toolbar.MenuAction icon="plus.square.on.square" onPress={() => void handleDuplicate()}>{t('common.duplicate')}</Stack.Toolbar.MenuAction>
+              <Stack.Toolbar.MenuAction icon="folder" onPress={handleMove}>{t('items.selection.move')}</Stack.Toolbar.MenuAction>
+              <Stack.Toolbar.MenuAction icon="arrow.triangle.merge" onPress={handleMerge}>{t('items.merge.action')}</Stack.Toolbar.MenuAction>
+            </Stack.Toolbar.Menu>
+            <Stack.Toolbar.Menu inline>
+              <Stack.Toolbar.MenuAction icon="trash" destructive onPress={handleDelete}>{t('common.delete')}</Stack.Toolbar.MenuAction>
+            </Stack.Toolbar.Menu>
+          </Stack.Toolbar.Menu>
+          <Stack.Toolbar.Button icon="pencil" onPress={handleEdit}>{t('common.edit')}</Stack.Toolbar.Button>
+        </Stack.Toolbar>
+      )}
+    </>
+  );
 
-  if (!item) {
-    return null;
+  if (isLoading || !item) {
+    return (
+      <ThemedContainer>
+        {header}
+        {isLoading && (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={colors.primary} />
+          </View>
+        )}
+      </ThemedContainer>
+    );
   }
 
   // Extract the website URL field for display
@@ -386,23 +413,7 @@ export default function ItemDetailsScreen() : React.ReactNode {
 
   return (
     <ThemedContainer>
-      {/* In the iPhone Duo rail pose the back and edit buttons live in the rail, so the top bar is dropped. */}
-      <Stack.Screen options={verticalBarEdge === null ? { title: t('items.view.viewItemTitle') } : { title: '', headerShown: false, headerBackground: noHeaderBackground }} />
-      {Platform.OS === 'ios' && (
-        <Stack.Toolbar placement="right">
-          <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
-            <Stack.Toolbar.Menu inline>
-              <Stack.Toolbar.MenuAction icon="plus.square.on.square" onPress={() => void handleDuplicate()}>{t('common.duplicate')}</Stack.Toolbar.MenuAction>
-              <Stack.Toolbar.MenuAction icon="folder" onPress={handleMove}>{t('items.selection.move')}</Stack.Toolbar.MenuAction>
-              <Stack.Toolbar.MenuAction icon="arrow.triangle.merge" onPress={handleMerge}>{t('items.merge.action')}</Stack.Toolbar.MenuAction>
-            </Stack.Toolbar.Menu>
-            <Stack.Toolbar.Menu inline>
-              <Stack.Toolbar.MenuAction icon="trash" destructive onPress={handleDelete}>{t('common.delete')}</Stack.Toolbar.MenuAction>
-            </Stack.Toolbar.Menu>
-          </Stack.Toolbar.Menu>
-          <Stack.Toolbar.Button icon="pencil" onPress={handleEdit}>{t('common.edit')}</Stack.Toolbar.Button>
-        </Stack.Toolbar>
-      )}
+      {header}
       <ThemedScrollView
         contentContainerStyle={verticalBarEdge !== null ? styles.scrollContentNoHeader : undefined}
         refreshControl={
