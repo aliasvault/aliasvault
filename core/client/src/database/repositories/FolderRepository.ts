@@ -298,9 +298,7 @@ export class FolderRepository extends BaseRepository {
         ? await this.run(this.query<{ Id: string; LogoId: string | null }>(FolderQueries.GET_TOP_LEVEL_ITEMS, [source.manifestId]))
         : await this.run(this.query<{ Id: string; LogoId: string | null }>(FolderQueries.GET_ITEMS_IN_FOLDER, [folderId, source.manifestId]));
       for (const item of items) {
-        // Logo ids are derived per manifest, so the item needs the target manifest's copy of its logo.
-        const logoId = await this.logoRepository.idInManifest(item.LogoId, source.manifestId, target.manifestId, now);
-        itemsMoved += await this.run(this.execute(FolderQueries.MOVE_ITEM_TO_MANIFEST, [newFolderId, target.manifestId, logoId, now, item.Id, source.manifestId]));
+        itemsMoved += await this.logoRepository.moveItemWithLogo({ ...item, ManifestId: source.manifestId }, { manifestId: target.manifestId, folderId: newFolderId }, now);
       }
     }
 

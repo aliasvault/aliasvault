@@ -133,18 +133,6 @@ export class FolderQueries {
     SELECT Id, ?, PublicKey, PrivateKey, 0, CreatedAt, ?, 0 FROM EncryptionKeys WHERE ManifestId = ? AND IsDeleted = 0`;
 
   /**
-   * Move one item into a folder of another manifest; a trigger carries its child rows along and leaves a tombstone.
-   * Params: folder id (or NULL), target manifest id, logo id in the target manifest (or NULL), timestamp, item id, source manifest id.
-   */
-  public static readonly MOVE_ITEM_TO_MANIFEST = `
-    UPDATE Items
-    SET FolderId = ?,
-        ManifestId = ?,
-        LogoId = ?,
-        UpdatedAt = ?
-    WHERE Id = ? AND ManifestId = ?`;
-
-  /**
    * Update parent folder for child folders.
    */
   public static readonly UPDATE_PARENT_FOLDER = `

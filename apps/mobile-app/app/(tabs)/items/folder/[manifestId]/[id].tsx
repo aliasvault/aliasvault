@@ -6,7 +6,7 @@ import { ITEM_SORT_FIELDS, nextSortOrder, sortItems, sortOrderParts } from '@ali
 import { ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { peopleCount } from '@aliasvault/client/sharing/SharingView';
+import { folderShareLabel, peopleCount } from '@aliasvault/client/sharing/SharingView';
 import { type ItemType } from '@aliasvault/models/vault';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
@@ -30,7 +30,7 @@ import { usePaneHeaderViews } from '@/hooks/layout/usePaneStack';
 import { useScrollSelectedIntoFlatList } from '@/hooks/layout/useScrollSelectedIntoView';
 import { useIsStackRoute, useSetScreenOptions } from '@/hooks/layout/useTwoPane';
 import { useColors } from '@/hooks/useColorScheme';
-import { folderShareLabel, useFolderActions } from '@/hooks/useFolderActions';
+import { useFolderActions } from '@/hooks/useFolderActions';
 import { useItemMove } from '@/hooks/useItemMove';
 import { useItemSort, useRecencyGroupStarts } from '@/hooks/useItemSort';
 import { useListSelection } from '@/hooks/useListSelection';
@@ -263,10 +263,9 @@ export default function FolderViewScreen(): React.ReactNode {
   const permissions = folder ? folderPermissions(folder, shared) : null;
   /** How many people are in a shared folder or invited to it; undefined for a personal folder. */
   const sharedCount = permissions?.shared ? peopleCount(permissions.shared) : undefined;
-  const shareLabel = folderShareLabel(permissions?.shared, t);
+  const shareLabel = folderShareLabel(permissions?.shared ?? null, t);
   /** Only a shared folder has its people in the header; for a personal folder sharing is in the menu. */
   const showsPeopleButton = sharedCount !== undefined && !!permissions?.canShare;
-  const hasFolderActions = !!folder && !!((permissions?.canShare && !showsPeopleButton) || permissions?.canEdit || permissions?.canDelete);
 
   /**
    * Follow the open folder to where it is now, or leave the screen once it is gone.
@@ -284,7 +283,7 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [folderRef, router]);
 
-  const { openPeople, edit: editFolder, remove: deleteFolder, menuActions, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
+  const { openPeople, menuActions, folderDialogs } = useFolderActions({ folders: allFolders, items: itemSummaries, shared, onMoved: handleFolderMoved });
 
   /**
    * Set up the header.
@@ -340,47 +339,9 @@ export default function FolderViewScreen(): React.ReactNode {
     ),
   }), [peopleButton, toggleSortMenu, colors.text, t]));
 
-  /**
-   * The folder actions in the list menu, on Android and without a route header; elsewhere iOS shows them in the toolbar.
-   */
-  const folderMenuActions = useMemo((): ListMenuAction[] => {
-    if (Platform.OS !== 'android' && isStackRoute) {
-      return [];
-    }
-    const actions: ListMenuAction[] = [];
-    if (folder && permissions?.canShare && !showsPeopleButton) {
-      actions.push({
-        label: shareLabel,
-        icon: 'people',
-        /**
-         * Open the people sheet of the folder.
-         */
-        onPress: () => openPeople(folder),
-      });
-    }
-    if (folder && permissions?.canEdit) {
-      actions.push({
-        label: t('common.edit'),
-        icon: 'edit',
-        /**
-         * Open the edit folder modal.
-         */
-        onPress: () => editFolder(folder),
-      });
-    }
-    if (folder && permissions?.canDelete) {
-      actions.push({
-        label: t('common.delete'),
-        icon: 'delete',
-        destructive: true,
-        /**
-         * Delete the folder.
-         */
-        onPress: () => deleteFolder(folder),
-      });
-    }
-    return actions;
-  }, [isStackRoute, folder, permissions?.canShare, permissions?.canEdit, permissions?.canDelete, showsPeopleButton, shareLabel, openPeople, editFolder, deleteFolder, t]);
+  const folderMenu = menuActions(folderRef, !showsPeopleButton);
+  /** The folder actions in the list menu, on Android and without a route header; elsewhere iOS shows them in the toolbar. */
+  const listMenuActions: ListMenuAction[] = Platform.OS === 'android' || !isStackRoute ? folderMenu.map(({ title, material, destructive, onPress }) => ({ label: title, icon: material, destructive, onPress })) : [];
 
   /**
    * Delete an item (move to trash).
@@ -906,7 +867,7 @@ export default function FolderViewScreen(): React.ReactNode {
             </Stack.Toolbar.Button>
           )}
           {peopleButton && !hasRail && <Stack.Toolbar.View>{peopleButton}</Stack.Toolbar.View>}
-          {(hasRail || hasFolderActions) && (
+          {(hasRail || folderMenu.length > 0) && (
             <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
               {hasRail && sortedItems.length > 0 && !selection.isActive && (
                 <Stack.Toolbar.Menu inline>
@@ -920,11 +881,9 @@ export default function FolderViewScreen(): React.ReactNode {
                   ))}
                 </Stack.Toolbar.Menu>
               )}
-              {folder && hasFolderActions && (
+              {folderMenu.length > 0 && (
                 <Stack.Toolbar.Menu inline>
-                  {permissions?.canShare && !showsPeopleButton && <Stack.Toolbar.MenuAction icon="person.2" onPress={() => openPeople(folder)}>{shareLabel}</Stack.Toolbar.MenuAction>}
-                  {permissions?.canEdit && <Stack.Toolbar.MenuAction icon="pencil" onPress={() => editFolder(folder)}>{t('common.edit')}</Stack.Toolbar.MenuAction>}
-                  {permissions?.canDelete && <Stack.Toolbar.MenuAction icon="trash" destructive onPress={() => deleteFolder(folder)}>{t('common.delete')}</Stack.Toolbar.MenuAction>}
+                  {folderMenu.map(({ title, ios, destructive, onPress }) => <Stack.Toolbar.MenuAction key={ios} icon={ios} destructive={destructive} onPress={onPress}>{title}</Stack.Toolbar.MenuAction>)}
                 </Stack.Toolbar.Menu>
               )}
             </Stack.Toolbar.Menu>
@@ -1008,7 +967,7 @@ export default function FolderViewScreen(): React.ReactNode {
         onStartSelection={sortedItems.length > 0 && !selection.isActive ? enterSelection : undefined}
         sortOrder={sortOrder}
         onSelect={changeSortOrder}
-        actions={folderMenuActions}
+        actions={listMenuActions}
         onClose={() => setShowSortMenu(false)}
         topOffset={Platform.OS === 'ios' ? menuTopOffset : undefined}
       />

@@ -6,6 +6,9 @@ import ContextMenu, { type ContextMenuAction } from 'react-native-context-menu-v
 import { FolderIcon } from '@/components/folders/FolderIcon';
 import { useColors } from '@/hooks/useColorScheme';
 
+import type MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import type { SFSymbol } from 'expo-symbols';
+
 /**
  * Folder with item count for display.
  */
@@ -18,12 +21,13 @@ export type FolderWithCount = {
 };
 
 /**
- * An entry of the folder menu.
+ * An entry of the folder menu, with its icon for each kind of menu: SF Symbol, Android drawable and Material icon.
  */
 export type FolderMenuAction = {
   title: string;
-  ios: string;
+  ios: SFSymbol;
   android: string;
+  material: React.ComponentProps<typeof MaterialIcons>['name'];
   destructive?: boolean;
   onPress: () => void;
 };
@@ -75,7 +79,7 @@ export const FolderPill: React.FC<IFolderPillProps> = ({ folder, onPress, menuAc
     },
   });
 
-  const entries: FolderMenuAction[] = [{ title: t('common.open'), ios: 'eye', android: 'ic_ui_eye', onPress }, ...menuActions];
+  const entries: FolderMenuAction[] = [{ title: t('common.open'), ios: 'eye', android: 'ic_ui_eye', material: 'visibility', onPress }, ...menuActions];
 
   /**
    * An entry as the native menu takes it.

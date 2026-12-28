@@ -197,6 +197,15 @@ export function peopleCount(folder: SharedFolder): number {
 }
 
 /**
+ * The label of a folder's share action, with the number of people once it is shared.
+ * @param folder - the shared folder, or null for a personal one.
+ * @param t - the host's translation function.
+ */
+export function folderShareLabel(folder: SharedFolder | null, t: SharingTranslate): string {
+  return folder ? `${t('common.share')} (${peopleCount(folder)})` : t('common.share');
+}
+
+/**
  * What the viewer can do about one member: a member leaves, the owner takes another member's access away.
  * @param group - the group the manifest belongs to.
  * @param manifest - the shared manifest.

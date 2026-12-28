@@ -27,6 +27,22 @@ test.describe('70. Sharing: invitations', () => {
       await owner.pause();
     });
 
+    await test.step('the right-click menu of the folder opens its people, and renaming keeps to the length an invitation fits', async () => {
+      const { page } = owner;
+      const folderPill = page.locator('[data-folder-pill]', { hasText: folderName });
+      await owner.openVault();
+      await folderPill.click({ button: 'right' });
+      await expect(page.locator('#folder-menu-share')).toHaveText(`${en.common.share} (2)`);
+      await page.locator('#folder-menu-share').click();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2)`)).toBeVisible();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+      await folderPill.click({ button: 'right' });
+      await page.locator('#folder-menu-edit').click();
+      await expect(page.locator('#folder-name')).toHaveAttribute('maxlength', '60');
+      await page.getByRole('button', { name: 'Cancel' }).click();
+    });
+
     await test.step('the member accepts with the owner\'s fingerprint and sees the folder with its item', async () => {
       await acceptInvitation(member, ownerFingerprint);
       await expect(member.page.getByText(itemName, { exact: true })).toBeVisible();

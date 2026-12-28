@@ -755,8 +755,7 @@ export class ItemRepository extends BaseRepository {
           continue;
         }
 
-        const logoId = await this.logoRepository.idInManifest(existing.LogoId, ref.ManifestId, manifestId, currentDateTime);
-        await this.run(this.execute(ItemQueries.MOVE_ITEM, [folderId, manifestId, logoId, currentDateTime, ref.Id, ref.ManifestId]));
+        await this.logoRepository.moveItemWithLogo({ ...ref, LogoId: existing.LogoId }, { manifestId, folderId }, currentDateTime);
         moved.push({ Id: ref.Id, ManifestId: manifestId });
       }
       return moved;

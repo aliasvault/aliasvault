@@ -281,7 +281,8 @@ export class ItemQueries {
     WHERE Id = ? AND ManifestId = ?`;
 
   /**
-   * Move an item to another folder (potentially other manifest).
+   * Move an item to another folder (potentially other manifest); a trigger carries its child rows along and leaves a tombstone.
+   * Params: folder id (or NULL), target manifest id, logo id in the target manifest (or NULL), timestamp, item id, source manifest id.
    */
   public static readonly MOVE_ITEM = `
     UPDATE Items

@@ -3,7 +3,7 @@ import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
-import { MAX_SHARED_FOLDER_NAME_LENGTH, peopleCount, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -21,7 +21,6 @@ import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 
 import type { Folder, FolderRef } from '@aliasvault/client/database/repositories/FolderRepository';
-import type { TFunction } from 'i18next';
 
 type UseFolderActionsOptions = {
   folders: Folder[];
@@ -31,20 +30,11 @@ type UseFolderActionsOptions = {
 };
 
 /**
- * The label of a folder's share action, with the number of people once it is shared.
- */
-export function folderShareLabel(sharedFolder: SharedFolder | null | undefined, t: TFunction): string {
-  return sharedFolder ? `${t('common.share')} (${peopleCount(sharedFolder)})` : t('common.share');
-}
-
-/**
  * Share, rename and delete a folder, shared by the header of an open folder and the menu of a folder pill.
  */
 export function useFolderActions({ folders, items, shared, onMoved }: UseFolderActionsOptions): {
   openPeople: (folder: Folder) => void;
-  edit: (folder: Folder) => void;
-  remove: (folder: Folder) => void;
-  menuActions: (ref: FolderRef) => FolderMenuAction[];
+  menuActions: (ref: FolderRef, withShare?: boolean) => FolderMenuAction[];
   folderDialogs: React.ReactNode;
 } {
   const { t } = useTranslation();
@@ -113,18 +103,18 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
   }, [folders, items, shared, onMoved, deletePersonal, showConfirm, showDialog, t]);
 
   /**
-   * The menu entries of a folder.
+   * The menu entries of a folder; `withShare` is off where the header has the people button.
    */
-  const menuActions = useCallback((ref: FolderRef): FolderMenuAction[] => {
+  const menuActions = useCallback((ref: FolderRef, withShare = true): FolderMenuAction[] => {
     const folder = folders.find(candidate => isSameItem(candidate, ref));
     if (!folder) {
       return [];
     }
     const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return [
-      ...(canShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2', android: 'ic_ui_users', onPress: (): void => openPeople(folder) }] : []),
-      ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil', android: 'ic_ui_pencil_alt', onPress: (): void => setEditing(folder) }] : []),
-      ...(canDelete ? [{ title: t('common.delete'), ios: 'trash', android: 'ic_ui_trash', destructive: true, onPress: (): void => remove(folder) }] : []),
+      ...(canShare && withShare ? [{ title: folderShareLabel(sharedFolder, t), ios: 'person.2' as const, android: 'ic_ui_users', material: 'people' as const, onPress: (): void => openPeople(folder) }] : []),
+      ...(canEdit ? [{ title: t('common.edit'), ios: 'pencil' as const, android: 'ic_ui_pencil_alt', material: 'edit' as const, onPress: (): void => setEditing(folder) }] : []),
+      ...(canDelete ? [{ title: t('common.delete'), ios: 'trash' as const, android: 'ic_ui_trash', material: 'delete' as const, destructive: true, onPress: (): void => remove(folder) }] : []),
     ];
   }, [folders, shared, openPeople, remove, t]);
 
@@ -163,5 +153,5 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
     </>
   );
 
-  return { openPeople, edit: setEditing, remove, menuActions, folderDialogs };
+  return { openPeople, menuActions, folderDialogs };
 }

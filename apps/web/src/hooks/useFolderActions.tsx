@@ -2,6 +2,7 @@ import { isSameItem } from '@aliasvault/client/database/ItemRef';
 import { getRecursiveItemCount } from '@aliasvault/client/items/FolderUtils';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
 import { unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
+import { MAX_SHARED_FOLDER_NAME_LENGTH, folderShareLabel } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -51,6 +52,7 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
   const [deleting, setDeleting] = useState<Folder | null>(null);
   /** The folder whose people dialog is open; kept while the folder turns into a shared one. */
   const [people, setPeople] = useState<{ folder: Folder; isShared: boolean } | null>(null);
+  const editingIsVirtual = editing !== null && folderPermissions(editing, shared).isVirtual;
 
   /**
    * Open the people dialog of a folder.
@@ -130,10 +132,10 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
     if (!folder) {
       return null;
     }
-    const { canShare, canEdit, canDelete } = folderPermissions(folder, shared);
+    const { shared: sharedFolder, canShare, canEdit, canDelete } = folderPermissions(folder, shared);
     return (
       <>
-        {canShare && <MenuItem id="folder-menu-share" icon="users" onClick={() => openPeople(folder)}>{t('common.share')}</MenuItem>}
+        {canShare && <MenuItem id="folder-menu-share" icon="users" onClick={() => openPeople(folder)}>{folderShareLabel(sharedFolder, t)}</MenuItem>}
         {canEdit && <MenuItem id="folder-menu-edit" icon="pencil-alt" onClick={() => setEditing(folder)}>{t('common.edit')}</MenuItem>}
         {canDelete && <MenuSeparator />}
         {canDelete && <MenuItem id="folder-menu-delete" danger icon="trash" onClick={() => remove(folder)}>{t('common.delete')}</MenuItem>}
@@ -143,7 +145,14 @@ export function useFolderActions({ folders, items, shared, onRenamed, onMoved }:
 
   const dialogs = (
     <>
-      <FolderModal isOpen={editing !== null} mode="edit" initialName={editing?.Name} onClose={() => setEditing(null)} onSave={name => (editing ? rename(editing, name) : Promise.resolve())} />
+      {/* A shared folder is renamed through its shared manifest, whose name an invitation has to fit. */}
+      <FolderModal
+        isOpen={editing !== null}
+        mode="edit"
+        initialName={editing?.Name}
+        maxLength={editingIsVirtual ? MAX_SHARED_FOLDER_NAME_LENGTH : undefined}
+        onClose={() => setEditing(null)}
+        onSave={name => (editing ? rename(editing, name) : Promise.resolve())} />
       <DeleteFolderModal
         isOpen={deleting !== null}
         folderName={deleting?.Name ?? ''}
