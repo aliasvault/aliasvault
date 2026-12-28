@@ -123,10 +123,17 @@ export async function shareFolder(host: ISharedFolderHost, data: { folder: Folde
     if (!await host.syncVault()) {
       throw new Error('The vault could not be synced');
     }
-    await host.writeAndPush(async vault => {
-      await moveAliases(host, await vault.folders.getLoginEmails(data.folder.ManifestId, data.folder.Id), manifestId);
-      return vault.folders.moveContentsToManifest(data.folder, manifestId);
-    });
+    try {
+      await host.writeAndPush(async vault => {
+        await moveAliases(host, await vault.folders.getLoginEmails(data.folder.ManifestId, data.folder.Id), manifestId);
+        return vault.folders.moveContentsToManifest(data.folder, manifestId);
+      });
+    } catch (error) {
+      // A push can reach the server and still be reported as failed, so the latest vault tells whether the contents moved.
+      if (!await host.syncVault() || !await host.writeAndPush(vault => vault.folders.hasContents(manifestId))) {
+        throw error;
+      }
+    }
     const { folder } = await findSharedFolder(host, manifestId);
     return { success: folder !== undefined, vaultUpgradeRequired: false, folder };
   } catch (error) {

@@ -23,8 +23,9 @@ let shareFolder: typeof import('../SharedFolderFlow').shareFolder;
  * @param isPushed - whether changes reach the server.
  * @param aliasError - why the server refuses to move the aliases.
  * @param overview - the sharing overview the server serves.
+ * @param hasContents - whether the shared folder turns out to hold the contents after a failed push.
  */
-function createHost(isPushed: boolean, aliasError?: string, overview: GroupOverviewResponse = OVERVIEW): ISharedFolderHost {
+function createHost(isPushed: boolean, aliasError?: string, overview: GroupOverviewResponse = OVERVIEW, hasContents = false): ISharedFolderHost {
   return {
     engine: {
       createSharedManifest: async () => {
@@ -43,8 +44,13 @@ function createHost(isPushed: boolean, aliasError?: string, overview: GroupOverv
         steps.push('contents to personal');
         return PERSONAL_FOLDER;
       };
-      const result = await change({ getPersonalManifestId: () => 'personal', folders: { getLoginEmails: async () => [EMAIL], hasContents: async () => false, moveContentsToManifest: async () => 0, moveManifestToNewFolder } });
-      if (!isPushed) {
+      let isRead = false;
+      const readContents = async () => {
+        isRead = true;
+        return hasContents;
+      };
+      const result = await change({ getPersonalManifestId: () => 'personal', folders: { getLoginEmails: async () => [EMAIL], hasContents: readContents, moveContentsToManifest: async () => 0, moveManifestToNewFolder } });
+      if (!isPushed && !isRead) {
         throw new Error('Not pushed');
       }
       steps.push('push');
@@ -101,6 +107,17 @@ describe('shareFolder', () => {
     const result = await shareFolder(createHost(true), { folder: PERSONAL_FOLDER, name: 'Family' });
     expect(steps).toEqual(['create', 'aliases to shared', 'push']);
     expect(result.folder?.manifest.manifestId).toBe('shared');
+  });
+
+  it('succeeds when the contents arrived although the push was reported as failed', async () => {
+    const result = await shareFolder(createHost(false, undefined, OVERVIEW, true), { folder: PERSONAL_FOLDER, name: 'Family' });
+    expect(result.success).toBe(true);
+    expect(result.folder?.manifest.manifestId).toBe('shared');
+  });
+
+  it('fails when the push failed and the contents did not arrive', async () => {
+    const result = await shareFolder(createHost(false), { folder: PERSONAL_FOLDER, name: 'Family' });
+    expect(result.success).toBe(false);
   });
 
   it('uses the same shared folder when trying again after the aliases could not move', async () => {

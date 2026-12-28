@@ -248,6 +248,54 @@ test.describe('74. Sharing: email aliases', () => {
     await openItem(owner, 'Shop again', false);
     await expect(owner.page.getByText('Again', { exact: true })).toBeVisible();
   });
+
+  test('74.7 should keep an alias working when sharing its folder fails halfway, and share it on the next try', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const alias = newAlias();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    const memberFingerprint = await ownAccountFingerprint(member);
+    const ownerFingerprint = await ownAccountFingerprint(owner);
+    await createFolder(owner, FOLDER);
+    await createAliasItem(owner, 'Shop', alias.address);
+
+    await test.step('the write that moves the contents never reaches the server', async () => {
+      const writes = /\/v2\/vault$/;
+      let isAborted = false;
+      // The shared folder is created first; the vault write after it is the one that carries the contents.
+      await owner.page.route(writes, async route => {
+        if (route.request().method() !== 'POST' || isAborted) {
+          return route.fallback();
+        }
+        isAborted = true;
+        return route.abort();
+      });
+      await owner.openFolder(FOLDER);
+      await owner.page.locator('#folder-people').click();
+      await owner.page.locator('#invite-someone-new').click();
+      await owner.page.locator('#invite-wizard-fingerprint').fill(memberFingerprint);
+      await owner.page.locator('#invite-wizard-next').click();
+      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.locator('#invite-wizard-confirm').click();
+      await expect(owner.page.getByText(sharingText.errors.createSharedFolderFailed)).toBeVisible({ timeout: 30000 });
+      expect(isAborted).toBe(true);
+      await owner.page.unroute(writes);
+      await alias.mail('Between');
+    });
+
+    await test.step('inviting again shares the folder with its contents', async () => {
+      await owner.page.locator('#invite-wizard-confirm').click();
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText('Invited', { timeout: 30000 });
+      await owner.page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await acceptInvitation(member, ownerFingerprint);
+    await alias.mail('Shared');
+    await openItem(member, 'Shop', true);
+    await expect(member.page.getByText('Shared', { exact: true })).toBeVisible();
+    await owner.openVault();
+    await expect(owner.page.getByRole('button', { name: FOLDER })).toHaveCount(1);
+  });
 });
 
 /** Whether the server refuses mail for an alias, retried while the change that causes it is pushed. */
