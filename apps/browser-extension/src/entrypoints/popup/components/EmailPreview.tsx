@@ -1,4 +1,4 @@
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
@@ -211,7 +211,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
               }
 
               markPollFailed(`The server rejected the mailbox request: ${apiErrorResponse?.code ?? 'unknown'}`);
-              setError(aliasOwnerErrorText(apiErrorResponse?.code) ?? t('apiErrors.' + apiErrorResponse?.code, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+              setError(t('apiErrors.' + apiErrorResponse?.code, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
               return;
             }
           } catch (err) {
@@ -263,7 +263,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
     }
     const result = await sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', ownerNotice.transfer);
     if (!result.success) {
-      setError(aliasOwnerErrorText(result.apiErrorCode) ?? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+      setError(t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       return;
     }
     setOwnerNotice(null);
@@ -271,7 +271,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
   };
 
   const ownerNoticeBlock = ownerNotice && (
-    <div className="mb-2 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 rounded">
+    <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/40 rounded">
       <p className="text-sm text-amber-900 dark:text-amber-100">{ownerNotice.notice}</p>
       <button
         id="move-alias-here"

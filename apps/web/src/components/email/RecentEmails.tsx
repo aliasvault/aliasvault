@@ -1,5 +1,5 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -88,7 +88,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         }
         setError(t('apiErrors.CLAIM_DOES_NOT_EXIST'));
       } else if (apiErrorCodeOf(err)) {
-        setError(aliasOwnerErrorText(apiErrorCodeOf(err)) ?? t('apiErrors.' + apiErrorCodeOf(err), { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+        setError(t('apiErrors.' + apiErrorCodeOf(err), { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       } else {
         setError(err instanceof Error ? err.message : String(err));
       }
@@ -195,7 +195,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
     }
     const result = await vaultStore.transferEmailClaim(ownerNotice.transfer);
     if (!result.success) {
-      setError(aliasOwnerErrorText(result.apiErrorCode) ?? t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+      setError(t('apiErrors.' + result.apiErrorCode, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
       return;
     }
     await manualRefresh();
@@ -232,7 +232,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         </div>
 
         {!isLoading && error.length === 0 && ownerNotice && (
-          <WarningBox className="mt-4" actions={<Button id="move-alias-here" onClick={() => void moveHere()}>{sharingText.aliasOwner.moveHere}</Button>}>
+          <WarningBox className="my-4" actions={<Button id="move-alias-here" onClick={() => void moveHere()}>{sharingText.aliasOwner.moveHere}</Button>}>
             <p>{ownerNotice.notice}</p>
           </WarningBox>
         )}

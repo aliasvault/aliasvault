@@ -286,11 +286,6 @@ public enum ApiErrorCode
     ALIAS_LIMIT_REACHED,
 
     /// <summary>
-    /// The email alias is owned by a vault the caller cannot open, of someone the caller shares a group with.
-    /// </summary>
-    CLAIM_OWNED_BY_OTHER_VAULT,
-
-    /// <summary>
     /// The email address is already in use by another account.
     /// </summary>
     CLAIM_TAKEN,

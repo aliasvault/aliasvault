@@ -5,10 +5,10 @@ import type { EmailClaimTransfer } from '../sync/VaultSyncEngine';
 import type { Mailbox } from '@aliasvault/models/webapi';
 
 /**
- * What an item shows when its email alias receives its emails somewhere else than the item's own vault or shared folder.
+ * What an item shows when its email alias belongs somewhere else than the item's own vault or shared folder.
  */
 export type AliasOwnerNotice = {
-  /** Where the alias receives its emails now. */
+  /** Where the alias belongs now. */
   notice: string;
   /** The move to the item's vault or shared folder. */
   transfer: EmailClaimTransfer;
@@ -57,15 +57,3 @@ export function aliasOwnerNotice(
     moveConfirm: isPersonal(itemManifestId) ? text.moveToPersonalVaultConfirm(email) : text.moveToSharedFolderConfirm(email, sharedFolderName(folders, itemManifestId)),
   };
 }
-
-/**
- * The text for an API error about the ownership of an alias, or null when the code is not one of those.
- * @param code - the API error code
- */
-export function aliasOwnerErrorText(code: string | null | undefined): string | null {
-  switch (code) {
-    case 'CLAIM_OWNED_BY_OTHER_VAULT': return sharingText.errors.aliasOwnedByOtherFolder;
-    default: return null;
-  }
-}
-

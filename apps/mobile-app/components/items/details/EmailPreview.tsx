@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet, TouchableOpacity, Linking, AppState } from 'react-native';
 
-import { type AliasOwnerNotice, aliasOwnerErrorText, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
+import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
 import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
@@ -237,7 +237,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
               }
 
               markPollFailed(`The server rejected the mailbox request: ${apiErrorResponse?.code ?? 'unknown'}`);
-              setError(aliasOwnerErrorText(apiErrorResponse?.code) ?? t(`apiErrors.${apiErrorResponse?.code}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+              setError(t(`apiErrors.${apiErrorResponse?.code}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
               return;
             }
           } catch (err) {
@@ -335,6 +335,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
       borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,
+      marginBottom: 12,
       marginTop: 8,
       padding: 12,
     },
@@ -392,7 +393,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
     showConfirm(sharingText.aliasOwner.moveHere, moveConfirm, t('common.confirm'), async () => {
       const result = await EngineOperations.transferEmailClaim(transfer);
       if (!result.success) {
-        setError(aliasOwnerErrorText(result.apiErrorCode) ?? t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
+        setError(t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
         return;
       }
       setOwnerNotice(null);

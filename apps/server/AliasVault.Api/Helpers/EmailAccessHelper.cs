@@ -43,31 +43,6 @@ public static class EmailAccessHelper
     }
 
     /// <summary>
-    /// Check if the email claim is owned by a vault of someone the user shares a group with: a shared vault of that group, or
-    /// the personal vault of one of its members. Only then may the user learn that the address is owned elsewhere.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="claim">The email claim to check.</param>
-    /// <param name="userId">The user asking.</param>
-    /// <returns>True when the claim's owner is within one of the user's shared groups.</returns>
-    public static async Task<bool> IsOwnedWithinSharedGroupAsync(AliasServerDbContext context, EmailClaim claim, string userId)
-    {
-        if (claim.VaultManifestId is not Guid owner)
-        {
-            return false;
-        }
-
-        var ownerGroupId = await context.VaultManifests.Where(m => m.ManifestId == owner).Select(m => (Guid?)m.OwnerGroupId).FirstOrDefaultAsync();
-        if (ownerGroupId is null)
-        {
-            return false;
-        }
-
-        var sharedGroupIds = context.GroupMembers.Where(gm => gm.UserId == userId && gm.Group.Type == GroupType.Shared).Select(gm => gm.GroupId);
-        return await context.GroupMembers.AnyAsync(gm => sharedGroupIds.Contains(gm.GroupId) && (gm.GroupId == ownerGroupId || gm.User.PersonalGroupId == ownerGroupId));
-    }
-
-    /// <summary>
     /// Get the active alias addresses owned by a manifest the user can access, which together form the user's combined inbox.
     /// </summary>
     /// <param name="context">Database context.</param>
