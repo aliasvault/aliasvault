@@ -264,8 +264,8 @@ export default function FolderViewScreen(): React.ReactNode {
   /** How many people are in a shared folder or invited to it; undefined for a personal folder. */
   const sharedCount = permissions?.shared ? peopleCount(permissions.shared) : undefined;
   const shareLabel = folderShareLabel(permissions?.shared, t);
-  /** Only a shared folder has its people in the header; the rail keeps them in its menu to stay short. */
-  const showsPeopleButton = isStackRoute && !hasRail && sharedCount !== undefined && !!permissions?.canShare;
+  /** Only a shared folder has its people in the header; for a personal folder sharing is in the menu. */
+  const showsPeopleButton = sharedCount !== undefined && !!permissions?.canShare;
   const hasFolderActions = !!folder && !!((permissions?.canShare && !showsPeopleButton) || permissions?.canEdit || permissions?.canDelete);
 
   /**
@@ -320,14 +320,25 @@ export default function FolderViewScreen(): React.ReactNode {
     }
   }, [folder, nameParam, router]);
 
-  // The pane stack header has no toolbar, so it carries the list menu button instead of the heading row.
+  /** The people of a shared folder with their count, for the iOS headers that take a custom view. */
+  const peopleButton = useMemo((): React.ReactElement | null => folder && showsPeopleButton ? (
+    <RobustPressable onPress={() => openPeople(folder)} style={{ alignItems: 'center', flexDirection: 'row', gap: 4, height: 36, paddingHorizontal: 8 }} accessibilityLabel={shareLabel}>
+      <SymbolView name="person.2" size={24} tintColor={colors.text} />
+      <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{sharedCount}</Text>
+    </RobustPressable>
+  ) : null, [folder, showsPeopleButton, openPeople, shareLabel, sharedCount, colors.text]);
+
+  // The pane stack header has no toolbar, so it carries the people and list menu buttons.
   usePaneHeaderViews(useMemo(() => ({
     right: (
-      <RobustPressable onPress={toggleSortMenu} style={{ padding: 6 }} accessibilityLabel={t('common.moreOptions')}>
-        <MaterialIcons name="more-horiz" size={24} color={colors.text} />
-      </RobustPressable>
+      <View style={{ alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+        {peopleButton}
+        <RobustPressable onPress={toggleSortMenu} style={{ padding: 6 }} accessibilityLabel={t('common.moreOptions')}>
+          <MaterialIcons name="more-horiz" size={24} color={colors.text} />
+        </RobustPressable>
+      </View>
     ),
-  }), [toggleSortMenu, colors.text, t]));
+  }), [peopleButton, toggleSortMenu, colors.text, t]));
 
   /**
    * The folder actions in the list menu, on Android and without a route header; elsewhere iOS shows them in the toolbar.
@@ -497,18 +508,6 @@ export default function FolderViewScreen(): React.ReactNode {
       marginBottom: 16,
     },
     // Header row styles
-    headerPeople: {
-      alignItems: 'center',
-      flexDirection: 'row',
-      gap: 4,
-      height: 36,
-      paddingHorizontal: 8,
-    },
-    headerPeopleCount: {
-      color: colors.text,
-      fontSize: 15,
-      fontWeight: '600',
-    },
     headerRow: {
       alignItems: 'center',
       flexDirection: 'row',
@@ -900,15 +899,13 @@ export default function FolderViewScreen(): React.ReactNode {
               </Stack.Toolbar.Menu>
             </Stack.Toolbar.Menu>
           )}
-          {/* A native button shows either its icon or its label, and its badge falls outside the bubble. */}
-          {folder && showsPeopleButton && (
-            <Stack.Toolbar.View>
-              <RobustPressable onPress={() => openPeople(folder)} style={styles.headerPeople} accessibilityLabel={shareLabel}>
-                <SymbolView name="person.2" size={24} tintColor={colors.text} />
-                <Text style={styles.headerPeopleCount}>{sharedCount}</Text>
-              </RobustPressable>
-            </Stack.Toolbar.View>
+          {/* Only native buttons move into the rail, so the count is a badge there; the SF Symbol person.2 is too wide for it. */}
+          {folder && showsPeopleButton && hasRail && (
+            <Stack.Toolbar.Button icon={{ uri: 'ui-users' }} iconRenderingMode="template" accessibilityLabel={shareLabel} onPress={() => openPeople(folder)}>
+              <Stack.Toolbar.Badge style={{ backgroundColor: colors.textMuted, color: colors.background, fontSize: 11, fontWeight: '600' }}>{String(sharedCount)}</Stack.Toolbar.Badge>
+            </Stack.Toolbar.Button>
           )}
+          {peopleButton && !hasRail && <Stack.Toolbar.View>{peopleButton}</Stack.Toolbar.View>}
           {(hasRail || hasFolderActions) && (
             <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel={t('common.moreOptions')}>
               {hasRail && sortedItems.length > 0 && !selection.isActive && (
