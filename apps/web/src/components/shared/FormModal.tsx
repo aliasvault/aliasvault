@@ -69,12 +69,10 @@ const FormModal: React.FC<FormModalProps> = ({
   }
 
   /**
-   * Escape closes, Enter confirms.
+   * Enter confirms.
    */
   const handleKeyDown = (e: React.KeyboardEvent): void => {
-    if (e.key === 'Escape' && closeOnEscape) {
-      onClose();
-    } else if (e.key === 'Enter' && submitOnEnter && !confirmDisabled && !isLoading && onConfirm) {
+    if (e.key === 'Enter' && submitOnEnter && !confirmDisabled && !isLoading && onConfirm) {
       onConfirm();
     }
   };
@@ -93,7 +91,7 @@ const FormModal: React.FC<FormModalProps> = ({
   ));
 
   return (
-    <Modal id={id} panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
+    <Modal id={id} panelRef={panelRef} tabIndex={0} onKeyDown={handleKeyDown} onBackdropClick={closeOnOverlayClick ? onClose : undefined} onEscape={closeOnEscape ? onClose : undefined} panelClassName={`w-full overflow-hidden text-left outline-none ${getMaxWidthClass(maxWidth)}`}>
       {scrollable ? (
         <div className={`flex flex-col max-h-[90vh] ${grouped ? 'bg-gray-50 dark:bg-gray-900' : ''}`}>
           {header && <div className="px-4 pt-5 sm:px-6 sm:pt-6">{header}</div>}

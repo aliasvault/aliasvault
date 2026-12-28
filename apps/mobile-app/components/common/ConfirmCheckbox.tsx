@@ -18,7 +18,7 @@ type ConfirmCheckboxProps = {
 export function ConfirmCheckbox({ isChecked, label, onChange }: ConfirmCheckboxProps): React.ReactNode {
   const colors = useColors();
   const styles = StyleSheet.create({
-    label: { color: colors.text, flex: 1, fontSize: 15, fontWeight: '600' },
+    label: { color: colors.text, flex: 1, fontSize: 15 },
     row: { alignItems: 'flex-start', flexDirection: 'row', marginTop: 16 },
   });
 

@@ -169,10 +169,17 @@ test.describe('70. Sharing: invitations', () => {
       await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
       await invitedPerson.getByRole('button', { name: en.common.withdraw }).click();
       await expect(owner.page.getByText(en.sharing.withdrawInvitationConfirm.replace('{{username}}', memberUser.username))).toBeVisible();
+      // Escape closes the top dialog only.
+      await owner.page.keyboard.press('Escape');
+      await expect(owner.page.locator('#confirm-modal')).toHaveCount(0);
+      await invitedPerson.getByRole('button', { name: en.common.withdraw }).click();
       await owner.page.locator('#confirmButton').click();
       await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
+      // The button that had the focus is gone, and Escape still closes the dialog.
+      await owner.page.keyboard.press('Escape');
+      await expect(owner.page.locator('#turn-off-sharing')).toHaveCount(0);
       await owner.pause();
     });
 

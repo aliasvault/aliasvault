@@ -14,7 +14,7 @@ type AccountFingerprintProps = {
 const COPIED_MS = 2000;
 
 /** The hyphen between two groups: a real character, so text selected by hand reads like the copied fingerprint. */
-const SEPARATOR_CLASS = 'mx-1 sm:mx-1.5 text-primary-400 dark:text-primary-600';
+const SEPARATOR_CLASS = 'mx-1 sm:mx-1.5 text-primary-600';
 
 /**
  * The account's own fingerprint; clicking anywhere on it copies it. The fingerprint is not secret, so it is copied without the clipboard
@@ -51,7 +51,7 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
       type="button"
       onClick={() => void copy()}
       title={t('common.copyToClipboard')}
-      className={`inline-flex max-w-full items-center gap-2 rounded-lg pl-4 pr-3 py-2.5 bg-primary-50 border border-primary-200 hover:bg-primary-100 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors ${className}`}
+      className={`inline-flex max-w-full items-center gap-2 rounded-lg pl-4 pr-3 py-2.5 bg-primary-500/15 border border-primary-500/60 hover:bg-primary-500/25 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors ${className}`}
     >
       <span id={id} className="whitespace-nowrap tabular-nums text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
         {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}

@@ -5,7 +5,7 @@ import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import emitter from '@/utils/EventEmitter';
 import { EngineOperations } from '@/utils/EngineOperations';
@@ -309,9 +309,6 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     actionTextDestructive: {
       color: colors.destructive,
     },
-    addButton: {
-      padding: 4,
-    },
     banner: {
       alignItems: 'flex-start',
       borderRadius: 8,
@@ -362,19 +359,37 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       color: colors.textMuted,
       fontSize: 14,
     },
-    memberName: {
-      color: colors.text,
-      fontSize: 14,
-    },
-    memberRow: {
+    inviteRow: {
       alignItems: 'center',
       borderTopColor: colors.accentBorder,
       borderTopWidth: StyleSheet.hairlineWidth,
       flexDirection: 'row',
+      gap: 10,
+      marginLeft: 16,
+      minHeight: 48,
+      paddingRight: 16,
+    },
+    inviteText: {
+      color: colors.primary,
+      flex: 1,
+      fontSize: 16,
+    },
+    memberName: {
+      color: colors.text,
+      fontSize: 16,
+    },
+    memberRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
       gap: 8,
       justifyContent: 'space-between',
-      paddingHorizontal: 12,
+      marginLeft: 16,
+      paddingRight: 16,
       paddingVertical: 10,
+    },
+    memberRowSeparated: {
+      borderTopColor: colors.accentBorder,
+      borderTopWidth: StyleSheet.hairlineWidth,
     },
     memberText: {
       flex: 1,
@@ -383,24 +398,16 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       color: colors.textMuted,
       fontSize: 13,
     },
-    peopleHeader: {
-      alignItems: 'center',
-      backgroundColor: taskSheetRaisedColor(colors),
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
     peopleList: {
-      borderColor: colors.accentBorder,
-      borderRadius: 8,
-      borderWidth: 1,
+      backgroundColor: taskSheetRaisedColor(colors),
+      borderRadius: Platform.OS === 'ios' ? 12 : 16,
       overflow: 'hidden',
     },
     peopleTitle: {
-      color: colors.text,
-      fontSize: 15,
-      fontWeight: '600',
+      color: colors.textMuted,
+      fontSize: 14,
+      marginBottom: 6,
+      paddingHorizontal: 16,
     },
     tipText: {
       color: colors.textMuted,
@@ -411,8 +418,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   /**
    * One row of the people list, with whatever can be done about it on the right.
    */
-  const renderRow = (key: string, name: string, detail: string, action?: React.ReactNode): React.ReactNode => (
-    <View key={key} style={styles.memberRow}>
+  const renderRow = (key: string, name: string, detail: string, isFirst: boolean, action?: React.ReactNode): React.ReactNode => (
+    <View key={key} style={[styles.memberRow, !isFirst && styles.memberRowSeparated]}>
       <View style={styles.memberText}>
         <ThemedText style={styles.memberName} numberOfLines={1}>{name}</ThemedText>
         <ThemedText style={styles.mutedText}>{detail}</ThemedText>
@@ -431,28 +438,31 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   );
 
   /**
-   * The people with access and the pending invitees, with a + to invite more.
+   * The people with access and the pending invitees as a grouped list, with a last row to invite more.
    */
   const renderPeople = (target: SharedFolder): React.ReactNode => (
-    <View style={styles.peopleList}>
-      <View style={styles.peopleHeader}>
-        <ThemedText style={styles.peopleTitle}>{`${t('sharing.peopleTitle')} (${peopleCount(target)})`}</ThemedText>
+    <View>
+      <ThemedText style={styles.peopleTitle}>{`${t('sharing.peopleTitle')} (${peopleCount(target)})`}</ThemedText>
+      <View style={styles.peopleList}>
+        {target.group.members.map((member, index) => {
+          const access = describeMemberAccess(target.group, target.manifest, member, shared.myUserId);
+          return renderRow(member.userId, access.isSelf ? `${member.username} (${t('common.you')})` : member.username, roleLabel(member, t), index === 0, (
+            <>
+              {access.canLeave && renderAction(t('sharing.leaveSharedFolder'), () => shared.leaveFolder(target, onLeft), true)}
+              {access.canRevoke && renderAction(t('common.remove'), () => revokeAccess(target, member), true)}
+            </>
+          ));
+        })}
+        {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, inviteeLabel(t), false, renderAction(t('common.withdraw'), () => withdrawInvitation(invitation), true)))}
         {canInvite && (
-          <TouchableOpacity style={styles.addButton} onPress={openInviteWizard} disabled={busy} accessibilityRole="button" accessibilityLabel={t('sharing.invitePeople')} hitSlop={8}>
-            <Ionicons name="add" size={24} color={colors.primary} />
-          </TouchableOpacity>
+          <Pressable style={({ pressed }) => Platform.OS === 'ios' && pressed && { backgroundColor: colors.accentBorder }} android_ripple={{ color: colors.accentBorder }} onPress={openInviteWizard} disabled={busy} accessibilityRole="button">
+            <View style={styles.inviteRow}>
+              <Ionicons name="add" size={22} color={colors.primary} />
+              <ThemedText style={styles.inviteText}>{t('sharing.invitePeople')}</ThemedText>
+            </View>
+          </Pressable>
         )}
       </View>
-      {target.group.members.map(member => {
-        const access = describeMemberAccess(target.group, target.manifest, member, shared.myUserId);
-        return renderRow(member.userId, access.isSelf ? `${member.username} (${t('common.you')})` : member.username, roleLabel(member, t), (
-          <>
-            {access.canLeave && renderAction(t('sharing.leaveSharedFolder'), () => shared.leaveFolder(target, onLeft), true)}
-            {access.canRevoke && renderAction(t('common.remove'), () => revokeAccess(target, member), true)}
-          </>
-        ));
-      })}
-      {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, inviteeLabel(t), renderAction(t('common.withdraw'), () => withdrawInvitation(invitation), true)))}
     </View>
   );
 

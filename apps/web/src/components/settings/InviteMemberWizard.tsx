@@ -10,7 +10,7 @@ import ConfirmCheckbox from '@/components/shared/ConfirmCheckbox';
 import FormModal from '@/components/shared/FormModal';
 import Icon from '@/components/shared/Icon';
 import { ModalButton } from '@/components/shared/ModalActions';
-import { CheckboxBox } from '@/components/shared/SelectCheckbox';
+import RadioInput from '@/components/shared/RadioInput';
 import StepProgress from '@/components/shared/StepProgress';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 
@@ -186,15 +186,13 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                   const isSelected = selected?.userId === knownPerson.userId;
                   return (
                     <li key={knownPerson.userId} className="relative">
-                      <button
-                        type="button"
+                      <label
                         data-person-option={knownPerson.username}
-                        onClick={() => setSelected(isSelected ? null : knownPerson)}
-                        className={`flex w-full items-center gap-3 rounded-lg border py-2.5 pl-4 pr-12 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border py-2.5 pl-4 pr-12 text-left text-sm transition-colors ${isSelected ? 'border-primary-500 bg-primary-50 text-gray-900 dark:bg-primary-500/10 dark:text-white' : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-700/50'}`}
                       >
-                        <CheckboxBox isSelected={isSelected} />
+                        <RadioInput name="invite-person" isSelected={isSelected} onSelect={() => setSelected(knownPerson)} />
                         <span className="truncate">{knownPerson.username}</span>
-                      </button>
+                      </label>
                       {onRemovePerson && (
                         <button
                           type="button"

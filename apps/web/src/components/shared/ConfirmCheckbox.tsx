@@ -24,7 +24,7 @@ const ConfirmCheckbox: React.FC<ConfirmCheckboxProps> = ({ isChecked, label, onC
         event.stopPropagation();
       }
     }}
-    className="group/checkbox flex w-full items-start gap-3 text-left text-sm font-medium text-gray-900 focus:outline-none dark:text-white">
+    className="group/checkbox flex w-full items-start gap-3 text-left text-sm text-gray-900 focus:outline-none dark:text-white">
     <CheckboxBox isSelected={isChecked} />
     {label}
   </button>

@@ -14,7 +14,7 @@ import { ThemedText } from '@/components/themed/ThemedText';
 const COPIED_FEEDBACK_MS = 2000;
 
 /**
- * How the fingerprint is shown: `large` on the folder sharing page, `small` with a label above it in the folder's access sheet.
+ * How the fingerprint is shown: `large` on the folder sharing page, `small` in the folder's access sheet.
  */
 export type AccountFingerprintVariant = 'small' | 'large';
 
@@ -81,8 +81,8 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
     // The same primary tint as the fingerprint in the web app and browser extension, so it stands out on the page.
     field: {
       alignItems: 'center',
-      backgroundColor: isDark ? `${PrimaryColors['900']}4D` : PrimaryColors['50'],
-      borderColor: isDark ? PrimaryColors['800'] : PrimaryColors['200'],
+      backgroundColor: isDark ? `${PrimaryColors['900']}4D` : colors.selectedRowBackground,
+      borderColor: isDark ? PrimaryColors['800'] : `${colors.primary}99`,
       borderRadius: 10,
       borderWidth: 1,
       flexDirection: 'row',
@@ -90,13 +90,8 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
       paddingRight: 4,
       paddingVertical: 10,
     },
-    label: {
-      color: colors.textMuted,
-      fontSize: 13,
-      marginBottom: 6,
-    },
     separator: {
-      color: isDark ? PrimaryColors['600'] : PrimaryColors['400'],
+      color: PrimaryColors['600'],
     },
     smallCode: {
       fontSize: 15,
@@ -115,7 +110,7 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
     </TouchableOpacity>
   );
 
-  const field = (
+  return (
     <View style={[styles.field, isSmall && styles.smallField]}>
       {codeText}
       <TouchableOpacity style={styles.button} onPress={() => void copy()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('common.copyToClipboard')}>
@@ -124,17 +119,6 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
       <TouchableOpacity style={styles.button} onPress={() => void share()} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('common.share')}>
         <Ionicons name="share-outline" size={20} color={colors.primary} />
       </TouchableOpacity>
-    </View>
-  );
-
-  if (!isSmall) {
-    return field;
-  }
-
-  return (
-    <View>
-      <ThemedText style={styles.label}>{t('sharing.yourFingerprint')}</ThemedText>
-      {field}
     </View>
   );
 };

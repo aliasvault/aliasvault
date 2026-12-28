@@ -10,6 +10,7 @@ import Alert from '@/entrypoints/popup/components/Alert';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import ItemIcon from '@/entrypoints/popup/components/Items/ItemIcon';
 import ItemUrlLine from '@/entrypoints/popup/components/Items/ItemUrlLine';
+import RadioInput from '@/entrypoints/popup/components/RadioInput';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useDateDisplay } from '@/entrypoints/popup/context/DisplayFormatContext';
 import { useVaultMutate } from '@/entrypoints/popup/hooks/useVaultMutate';
@@ -166,7 +167,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
             const isKept = keyOf(side) === targetKey;
             return (
               <label key={keyOf(side)} className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer ${isKept ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
-                <input type="radio" name="merge-keep" checked={isKept} onChange={() => setTargetKey(keyOf(side))} className="accent-primary-500" />
+                <RadioInput name="merge-keep" isSelected={isKept} onSelect={() => setTargetKey(keyOf(side))} />
                 <ItemIcon item={side.item} className="w-6 h-6 flex-shrink-0" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-gray-900 dark:text-white">{side.item.Name || t('items.untitled')}</span>

@@ -17,7 +17,7 @@ type AccountFingerprintProps = {
 };
 
 /** The hyphen between two groups: a real character, so text selected by hand reads like the copied fingerprint. */
-const SEPARATOR_CLASS = 'mx-0.5 text-primary-400 dark:text-primary-600';
+const SEPARATOR_CLASS = 'mx-0.5 text-primary-600';
 
 /** The largest text that fits each variant in the 350px popup; `small` has to fit the invite wizard's padded box. */
 const TEXT_SIZE_CLASS: Record<AccountFingerprintVariant, string> = { small: 'text-[15px]', large: 'text-[17px]' };
@@ -52,7 +52,7 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
 
   return (
     <div className={className}>
-      <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-primary-50 border border-primary-200 hover:bg-primary-100 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors pl-3 pr-2 ${variant === 'small' ? 'py-1.5' : 'py-2'}`}>
+      <button type="button" onClick={() => void copy()} title={t('common.copyToClipboard')} className={`inline-flex max-w-full items-center gap-1.5 rounded-lg bg-primary-500/15 border border-primary-500/60 hover:bg-primary-500/25 dark:bg-primary-900/30 dark:border-primary-800 dark:hover:bg-primary-900/50 transition-colors pl-3 pr-2 ${variant === 'small' ? 'py-1.5' : 'py-2'}`}>
         <span id={id} className={`whitespace-nowrap tabular-nums font-semibold text-gray-900 dark:text-white ${TEXT_SIZE_CLASS[variant]}`}>
           {groups.map((group, index) => <React.Fragment key={index}>{index > 0 && <span className={SEPARATOR_CLASS}>-</span>}{group}</React.Fragment>)}
         </span>

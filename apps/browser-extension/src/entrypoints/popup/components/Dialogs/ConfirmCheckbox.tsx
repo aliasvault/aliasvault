@@ -13,7 +13,7 @@ type ConfirmCheckboxProps = {
  * Other platform implementations: ConfirmCheckbox.tsx (web, mobile).
  */
 const ConfirmCheckbox: React.FC<ConfirmCheckboxProps> = ({ isChecked, label, onChange }) => (
-  <button type="button" role="checkbox" aria-checked={isChecked} onClick={() => onChange(!isChecked)} className="flex w-full items-start text-left text-sm font-medium text-gray-900 dark:text-white">
+  <button type="button" role="checkbox" aria-checked={isChecked} onClick={() => onChange(!isChecked)} className="flex w-full items-start text-left text-sm text-gray-900 dark:text-white">
     <SelectCheckbox isSelected={isChecked} />
     {label}
   </button>

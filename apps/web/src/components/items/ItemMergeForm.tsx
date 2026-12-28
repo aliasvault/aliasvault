@@ -11,6 +11,7 @@ import ItemIcon from '@/components/items/ItemIcon';
 import ItemUrlLine from '@/components/items/ItemUrlLine';
 import Button from '@/components/shared/Button';
 import Icon from '@/components/shared/Icon';
+import RadioInput from '@/components/shared/RadioInput';
 import { useDb } from '@/context/DbContext';
 import { useDateDisplay } from '@/context/DisplayFormatContext';
 import { useNotifications } from '@/context/NotificationContext';
@@ -169,7 +170,7 @@ const ItemMergeForm: React.FC<ItemMergeFormProps> = ({ items, onClose, onMerged 
             const isKept = keyOf(side) === targetKey;
             return (
               <label key={keyOf(side)} className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer ${isKept ? 'border-primary-500 bg-primary-50 dark:bg-primary-500/10' : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'}`}>
-                <input type="radio" name="merge-keep" checked={isKept} onChange={() => setTargetKey(keyOf(side))} className="accent-primary-500" />
+                <RadioInput name="merge-keep" isSelected={isKept} onSelect={() => setTargetKey(keyOf(side))} />
                 <ItemIcon item={side.item} sizeClass="w-8 h-8" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-gray-900 dark:text-white">{side.item.Name || t('items.untitled')}</span>

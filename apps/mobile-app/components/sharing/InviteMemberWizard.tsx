@@ -5,11 +5,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { useColors } from '@/hooks/useColorScheme';
+import { useColors, useColorScheme } from '@/hooks/useColorScheme';
 
 import { ConfirmCheckbox } from '@/components/common/ConfirmCheckbox';
-import { TaskSheet } from '@/components/common/TaskSheet';
-import { SelectCheckbox } from '@/components/common/SelectCheckbox';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { StepProgress } from '@/components/ui/StepProgress';
 import { useDialog } from '@/context/DialogContext';
@@ -45,6 +44,8 @@ const STEP_COUNT = 2;
 export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen, folderName, hasAliases, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, onClose }) => {
   const { t } = useTranslation();
   const colors = useColors();
+  /** The outline of a radio button that is not selected, as soft as on web. */
+  const radioOutline = useColorScheme() === 'dark' ? colors.secondary : colors.accentBorder;
   const { showConfirm } = useDialog();
   const [step, setStep] = useState(1);
   const [code, setCode] = useState('');
@@ -168,7 +169,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       fontWeight: '600',
     },
     invitee: {
-      backgroundColor: colors.accentBackground,
+      backgroundColor: taskSheetRaisedColor(colors),
       borderColor: colors.accentBorder,
       borderRadius: 10,
       borderWidth: 1,
@@ -189,6 +190,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
     },
     personOption: {
       alignItems: 'center',
+      backgroundColor: taskSheetRaisedColor(colors),
       borderColor: colors.accentBorder,
       borderRadius: 8,
       borderWidth: 1,
@@ -198,7 +200,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       paddingVertical: 10,
     },
     personOptionSelected: {
-      backgroundColor: colors.accentBackground,
+      backgroundColor: colors.selectedRowBackground,
       borderColor: colors.primary,
     },
     personRemove: {
@@ -212,6 +214,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       alignItems: 'center',
       flex: 1,
       flexDirection: 'row',
+      gap: 10,
       paddingLeft: 12,
       paddingVertical: 10,
     },
@@ -298,10 +301,11 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
                     <TouchableOpacity
                       style={styles.personSelect}
                       activeOpacity={0.7}
-                      accessibilityState={{ selected: isSelected }}
-                      onPress={() => setSelected(isSelected ? null : knownPerson)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: isSelected }}
+                      onPress={() => setSelected(knownPerson)}
                     >
-                      <SelectCheckbox isSelected={isSelected} />
+                      <Ionicons name={isSelected ? 'radio-button-on' : 'radio-button-off'} size={22} color={isSelected ? colors.primary : radioOutline} />
                       <Text style={styles.personName} numberOfLines={1}>{knownPerson.username}</Text>
                     </TouchableOpacity>
                     {onRemovePerson && (
