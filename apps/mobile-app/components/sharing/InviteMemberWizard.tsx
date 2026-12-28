@@ -1,4 +1,4 @@
-import { splitAround } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint, splitAround } from '@aliasvault/client/sharing/SharingView';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +73,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
   const showsKnown = !isNewPerson && people.length > 0;
   /** The person picked, when the list of people known is open. */
   const person = showsKnown ? selected : null;
-  const canContinue = showsKnown ? selected !== null : trimmedCode.length > 0;
+  const canContinue = showsKnown ? selected !== null : isCompleteAccountFingerprint(code);
 
   /**
    * Run one step's action, showing its error in the wizard.
@@ -331,7 +331,7 @@ export const InviteMemberWizard: React.FC<IInviteMemberWizardProps> = ({ isOpen,
       {step === 2 && !isBusy && (
         <View>
           <Text style={styles.bodyText}>{confirmBefore}<Text style={styles.emphasis}>{confirmName}</Text>{confirmAfter}</Text>
-          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />
+          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: folderName })} onChange={setIsAccepted} />
           {error && <Text style={styles.errorText}>{error}</Text>}
           <View style={styles.buttonRow}>
             {renderButton(t('common.back'), () => setStep(1), false)}

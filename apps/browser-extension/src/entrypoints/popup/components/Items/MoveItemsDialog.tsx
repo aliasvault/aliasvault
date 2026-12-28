@@ -1,4 +1,5 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
+import { sharedFolderName } from '@aliasvault/client/email/AliasOwner';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,10 +7,12 @@ import ConfirmCheckbox from '@/entrypoints/popup/components/Dialogs/ConfirmCheck
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
 
+import type { Folder } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { PendingItemMove } from '@aliasvault/client/email/AliasMove';
 
 type MoveItemsDialogProps = {
   move: PendingItemMove;
+  folders: Folder[];
   isWorking: boolean;
   error: string | null;
   onConfirm: () => void;
@@ -20,7 +23,7 @@ type MoveItemsDialogProps = {
  * Confirms a move into or out of a shared folder: who can see the items, and the email aliases that move along.
  * Other platform implementations: MoveItemsDialog.tsx (web, mobile).
  */
-const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, aliases }, isWorking, error, onConfirm, onClose }) => {
+const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, aliases }, folders, isWorking, error, onConfirm, onClose }) => {
   const { t } = useTranslation();
   const [isAccepted, setIsAccepted] = useState(false);
 
@@ -44,7 +47,7 @@ const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, alia
             </ul>
           </>
         )}
-        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />}
+        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, summary.targetManifestId, t) })} onChange={setIsAccepted} />}
         {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
       </div>
     </ModalWrapper>

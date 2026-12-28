@@ -55,6 +55,11 @@ export async function createFolder(app: WebApp, name: string): Promise<void> {
   await app.openFolder(name);
 }
 
+/** Tick that everyone in the shared folder gets full access to what is in it. */
+export async function acceptFullAccess({ page }: WebApp, folderName: string): Promise<void> {
+  await page.getByRole('checkbox', { name: en.sharing.acceptFullAccess.replace('{{folder}}', folderName) }).click();
+}
+
 /**
  * Invite someone to a folder with their account fingerprint, which shares the folder, and close the people dialog.
  */
@@ -64,10 +69,10 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   await owner.page.locator('#invite-someone-new').click();
   await owner.page.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.page.locator('#invite-wizard-next').click();
-  await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+  await acceptFullAccess(owner, folderName);
   await owner.page.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
-  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: 10000 });
+  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invitation, { timeout: 10000 });
   await owner.page.getByRole('button', { name: 'Close' }).click();
 }
 

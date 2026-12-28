@@ -4,7 +4,7 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptFullAccess, acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -97,6 +97,7 @@ test.describe('70. Sharing: invitations', () => {
     test.slow();
     const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
     const memberFingerprint = await ownAccountFingerprint(member);
+    const ownerFingerprint = await ownAccountFingerprint(owner);
     const invitation = member.page.locator('[data-invitation]');
     const invitedPerson = owner.page.locator(`[data-person="${memberUser.username}"]`);
 
@@ -127,15 +128,20 @@ test.describe('70. Sharing: invitations', () => {
       await owner.page.getByRole('button', { name: 'Close' }).click();
     });
 
-    await test.step('the owner withdraws an invitation to another folder, which stays shared', async () => {
+    await test.step('the owner withdraws an invitation to another folder, which the member still sees with folders hidden', async () => {
       await createFolder(owner, 'Travel');
       await owner.page.locator('#folder-people').click();
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+      await acceptFullAccess(owner, 'Travel');
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(invitedPerson).toContainText(en.common.invitation);
+      await member.openVault();
+      await member.page.locator('#items-list-menu').click();
+      await member.page.locator('#list-show-folders').click();
+      await expect(member.page.locator('#new-folder-button')).toHaveCount(0);
+      await member.page.keyboard.press('Escape');
       await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
       await invitedPerson.getByRole('button', { name: en.common.withdraw }).click();
       await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
@@ -144,8 +150,16 @@ test.describe('70. Sharing: invitations', () => {
       await owner.pause();
     });
 
-    await test.step('the invitation is gone for the member', async () => {
-      await refreshVaultUntil(member, () => expect(invitation).toHaveCount(0, { timeout: 2000 }));
+    await test.step('the member can no longer accept it, after which it is gone', async () => {
+      await invitation.click();
+      const accept = member.page.locator('#accept-invitation');
+      await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint.slice(0, -1));
+      await expect(accept).toBeDisabled();
+      await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint);
+      await accept.click();
+      await expect(member.page.getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible();
+      await member.page.getByRole('button', { name: 'Close' }).click();
+      await expect(invitation).toHaveCount(0);
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
       await member.pause();
     });

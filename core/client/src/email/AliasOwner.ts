@@ -21,7 +21,7 @@ export type AliasOwnerNotice = {
  * @param manifestId - the shared manifest
  * @param t - the host's translation function
  */
-function sharedFolderName(folders: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>[], manifestId: string, t: SharingTranslate): string {
+export function sharedFolderName(folders: Pick<Folder, 'Id' | 'ManifestId' | 'Name'>[], manifestId: string, t: SharingTranslate): string {
   const id = manifestId.toLowerCase();
   return folders.find(f => f.Id.toLowerCase() === id && f.ManifestId.toLowerCase() === id)?.Name ?? t('sharing.sharedFolder');
 }

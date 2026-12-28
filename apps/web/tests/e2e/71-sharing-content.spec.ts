@@ -3,10 +3,8 @@
  */
 import { readFileSync } from 'node:fs';
 
-import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
-
 import { test, expect } from '../fixtures';
-import { createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
+import { acceptFullAccess, createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
 
 import type { WebApp } from '../fixtures/WebApp';
 import type { Locator } from '@playwright/test';
@@ -109,7 +107,7 @@ test.describe('71. Sharing: content', () => {
       await page.locator('#item-menu-move').click();
       await page.getByRole('button', { name: folderName }).last().click();
       await expect(page.getByRole('heading', { name: 'Move 1 item?' })).toBeVisible();
-      await page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+      await acceptFullAccess(owner, folderName);
       await page.getByRole('button', { name: 'Move', exact: true }).last().click();
       await expect(page.getByText(`Moved 1 item to ${folderName}`)).toBeVisible();
       await expect(card(owner, itemName)).toHaveCount(0);

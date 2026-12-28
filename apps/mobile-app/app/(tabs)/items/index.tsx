@@ -491,6 +491,14 @@ export function ItemsScreen(): React.ReactNode {
   }, [router, navigate, filterType]);
 
   /**
+   * Close an unanswered invitation, reloading as it may be withdrawn or answered elsewhere by now.
+   */
+  const closeInvitation = (): void => {
+    setOpenInvitationId(null);
+    void shared.reload();
+  };
+
+  /**
    * Finish an answered invitation: an accepted one is synced in and opened.
    * @param manifestId - the shared folder it was for.
    * @param accepted - whether it was accepted.
@@ -698,6 +706,20 @@ export function ItemsScreen(): React.ReactNode {
     },
   });
 
+  /* Shared folders that cannot be opened, and invitations until they are answered; also shown when the folders are hidden. */
+  const sharingPills = shared.unavailable.length + shared.invitations.length > 0 && (
+    <>
+      <UnavailableFolders shared={shared} />
+      {shared.invitations.map(invitation => (
+        <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>
+          <MaterialIcons name="mail-outline" size={16} color={colors.text} />
+          <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</Text>
+          <Text style={styles.invitationPillLabel}>{t('common.invitation')}</Text>
+        </TouchableOpacity>
+      ))}
+    </>
+  );
+
   /**
    * Render the list header with filter button, folders, and search.
    */
@@ -742,6 +764,8 @@ export function ItemsScreen(): React.ReactNode {
         {/* Search input */}
         <SearchField style={styles.searchContainer} placeholder={t('items.searchPlaceholder')} value={searchQuery} onChangeText={setSearchQuery} testID="search-input" clearTestID="clear-search-button" />
 
+        {!searchQuery && !showFolderItems && sharingPills && <View style={styles.folderPillsContainer}>{sharingPills}</View>}
+
         {/* Folder pills (shown below search when not searching and showing folder items) */}
         {!searchQuery && showFolderItems && (
           <View style={styles.folderPillsContainer}>
@@ -754,15 +778,7 @@ export function ItemsScreen(): React.ReactNode {
                 isHighlighted={folder.id === newFolderId}
               />
             ))}
-            <UnavailableFolders shared={shared} />
-            {/* Invitations to shared folders wait in the folder list until they are answered. */}
-            {shared.invitations.map(invitation => (
-              <TouchableOpacity key={invitation.id} style={styles.invitationPill} onPress={() => setOpenInvitationId(invitation.id)} activeOpacity={0.7}>
-                <MaterialIcons name="mail-outline" size={16} color={colors.text} />
-                <Text style={styles.invitationPillName} numberOfLines={1} ellipsizeMode="tail">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</Text>
-                <Text style={styles.invitationPillLabel}>{t('common.invitation')}</Text>
-              </TouchableOpacity>
-            ))}
+            {sharingPills}
             <TouchableOpacity
               style={styles.newFolderButton}
               onPress={() => setShowFolderModal(true)}
@@ -1028,7 +1044,7 @@ export function ItemsScreen(): React.ReactNode {
             invitation={invitation}
             folderName={invitation ? shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder') : ''}
             onDone={accepted => (invitation ? finishInvitation(invitation.manifestId, accepted) : Promise.resolve())}
-            onClose={() => setOpenInvitationId(null)}
+            onClose={closeInvitation}
           />
         );
       })()}

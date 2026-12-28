@@ -22,7 +22,7 @@ export const SHARE_FOLDER_STEPS: readonly TranslationKey[] = [
   'sharing.shareFolderSteps.step1CreateFolder',
   'sharing.shareFolderSteps.step2InviteSomeone',
   'sharing.inviteWizardFingerprintHint',
-  'sharing.shareFolderSteps.step4SendFingerprint',
+  'sharing.pendingFingerprintTip',
 ];
 
 /** The steps to join a folder somebody else shares, in order. */
@@ -81,6 +81,14 @@ const ACCOUNT_FINGERPRINT_GROUP_DIGITS = 4;
 export function accountFingerprintGroups(code: string): string[] {
   const digits = code.replace(/\D/g, '');
   return Array.from({ length: ACCOUNT_FINGERPRINT_DIGITS / ACCOUNT_FINGERPRINT_GROUP_DIGITS }, (_, index) => digits.slice(index * ACCOUNT_FINGERPRINT_GROUP_DIGITS, (index + 1) * ACCOUNT_FINGERPRINT_GROUP_DIGITS));
+}
+
+/**
+ * Whether an account fingerprint is typed in full.
+ * @param code - what the user typed so far.
+ */
+export function isCompleteAccountFingerprint(code: string): boolean {
+  return code.replace(/\D/g, '').length === ACCOUNT_FINGERPRINT_DIGITS;
 }
 
 /**

@@ -471,6 +471,14 @@ const ItemsHome: React.FC = () => {
   };
 
   /**
+   * Close an unanswered invitation, reloading as it may be withdrawn or answered elsewhere by now.
+   */
+  const closeInvitation = (): void => {
+    setOpenInvitationId(null);
+    void shared.reload();
+  };
+
+  /**
    * Finish an answered invitation: an accepted one is synced in and opened.
    * @param invitationId - the invitation.
    * @param manifestId - the shared folder it was for.
@@ -488,6 +496,25 @@ const ItemsHome: React.FC = () => {
     }
     await shared.reload();
   };
+
+  /* Shared folders that cannot be opened, and invitations until they are answered; also shown when the folders are hidden. */
+  const sharingPills = !isInFolder && shared.unavailable.length + shared.invitations.length > 0 && (
+    <>
+      <UnavailableFolders shared={shared} />
+      {shared.invitations.map(invitation => (
+        <button
+          key={invitation.id}
+          data-invitation={invitation.id}
+          onClick={() => setOpenInvitationId(invitation.id)}
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
+        >
+          <Icon name="mail" className="w-4 h-4" />
+          <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</span>
+          <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{t('common.invitation')}</span>
+        </button>
+      ))}
+    </>
+  );
 
   /** The empty vault message: importing first, creating an item by hand as the alternative. */
   const welcomeCard = (
@@ -594,6 +621,7 @@ const ItemsHome: React.FC = () => {
             </div>
           )}
 
+          {!showFolders && sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {showFolders && (
             <div className="flex flex-wrap items-center gap-2 mb-4">
               {currentLevelFolders.map(folder => (
@@ -601,20 +629,7 @@ const ItemsHome: React.FC = () => {
                   setVisibleItemCount(BATCH_SIZE); navigate(buildItemsUrl({ Id: folder.id, ManifestId: folder.manifestId }, filterType)); 
                 }} menuItems={folderActions.menuItems({ Id: folder.id, ManifestId: folder.manifestId })} onDropItems={canDragItems ? (dropped): void => dropMove.moveTo(dropped, { Id: folder.id, ManifestId: folder.manifestId }) : undefined} isDragging={itemDrag.isDragging} isHighlighted={folder.id === newFolderId} />
               ))}
-              {!isInFolder && <UnavailableFolders shared={shared} />}
-              {/* Invitations to shared folders wait in the folder list until they are answered. */}
-              {!isInFolder && shared.invitations.map(invitation => (
-                <button
-                  key={invitation.id}
-                  data-invitation={invitation.id}
-                  onClick={() => setOpenInvitationId(invitation.id)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
-                >
-                  <Icon name="mail" className="w-4 h-4" />
-                  <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</span>
-                  <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{t('common.invitation')}</span>
-                </button>
-              ))}
+              {sharingPills}
               {canCreateSubfolder && (
                 <button id="new-folder-button" onClick={() => setShowFolderModal(true)} className={getAddFolderButtonClass()}>
                   <Icon name="folder" className="w-4 h-4" />
@@ -706,7 +721,7 @@ const ItemsHome: React.FC = () => {
             invitation={invitation}
             folderName={invitation ? shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder') : ''}
             onDone={accepted => (invitation ? finishInvitation(invitation.id, invitation.manifestId, accepted) : Promise.resolve())}
-            onClose={() => setOpenInvitationId(null)}
+            onClose={closeInvitation}
           />
         );
       })()}

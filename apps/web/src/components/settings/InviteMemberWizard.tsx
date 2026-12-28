@@ -1,4 +1,4 @@
-import { splitAround } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint, splitAround } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -91,7 +91,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
   const showsKnown = !isNewPerson && people.length > 0;
   /** The person picked, when the list of people known is open. */
   const person = showsKnown ? selected : null;
-  const canContinue = showsKnown ? selected !== null : trimmedCode.length > 0;
+  const canContinue = showsKnown ? selected !== null : isCompleteAccountFingerprint(code);
 
   /**
    * Run one step's action, showing its error in the wizard.
@@ -253,7 +253,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
       {step === 2 && account && !isBusy && (
         <div className="space-y-3">
           <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(t('sharing.inviteWizardConfirm', { username: account.username, folder: folderName }), account.username)}</p>
-          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />
+          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: folderName })} onChange={setIsAccepted} />
         </div>
       )}
 

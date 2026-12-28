@@ -1,4 +1,5 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
+import { sharedFolderName } from '@aliasvault/client/email/AliasOwner';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
@@ -8,11 +9,13 @@ import { useColors } from '@/hooks/useColorScheme';
 import { ConfirmCheckbox } from '@/components/common/ConfirmCheckbox';
 import { TaskSheet, useAfterTaskSheetDismiss } from '@/components/common/TaskSheet';
 
+import type { Folder } from '@aliasvault/client/database/repositories/FolderRepository';
 import type { PendingItemMove } from '@aliasvault/client/email/AliasMove';
 
 type MoveItemsDialogProps = {
   /** The move to confirm; the sheet is open while there is one. */
   move: PendingItemMove | null;
+  folders: Folder[];
   /** Called once the sheet is gone. */
   onConfirm: () => void;
   onClose: () => void;
@@ -22,7 +25,7 @@ type MoveItemsDialogProps = {
  * Confirms a move into or out of a shared folder: who can see the items, and the email aliases that move along.
  * Other platform implementations: MoveItemsDialog.tsx (web, browser extension).
  */
-export function MoveItemsDialog({ move, onConfirm, onClose }: MoveItemsDialogProps): React.ReactNode {
+export function MoveItemsDialog({ move, folders, onConfirm, onClose }: MoveItemsDialogProps): React.ReactNode {
   const { t } = useTranslation();
   const colors = useColors();
   const [isAccepted, setIsAccepted] = useState(false);
@@ -63,7 +66,7 @@ export function MoveItemsDialog({ move, onConfirm, onClose }: MoveItemsDialogPro
       {aliases.length > 0 && <Text style={styles.bodyText}>{t('sharing.aliasOwner.moveAlong')}</Text>}
       {aliases.slice(0, MAX_LISTED_ALIASES).map(alias => <Text key={`${alias.sourceManifestId}|${alias.address}`} style={styles.aliasText}>{alias.address}</Text>)}
       {aliases.length > MAX_LISTED_ALIASES && <Text style={styles.bodyText}>{t('common.moreCount', { count: aliases.length - MAX_LISTED_ALIASES })}</Text>}
-      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />}
+      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess', { folder: sharedFolderName(folders, move?.summary.targetManifestId ?? '', t) })} onChange={setIsAccepted} />}
     </TaskSheet>
   );
 }

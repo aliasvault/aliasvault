@@ -1,6 +1,6 @@
 import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { isInviterVerified } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -48,7 +48,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && code.trim().length === 0) {
+    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
       return;
     }
 
@@ -89,7 +89,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
   const footer = (
     <ModalActions>
       <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{t('common.decline')}</ModalButton>
-      <ModalButton id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={busy || (needsFingerprint && code.trim().length === 0)}>{t('common.accept')}</ModalButton>
+      <ModalButton id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={busy || (needsFingerprint && !isCompleteAccountFingerprint(code))}>{t('common.accept')}</ModalButton>
     </ModalActions>
   );
 

@@ -4,7 +4,7 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptFullAccess, acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
 
 import type { WebApp } from '../fixtures/WebApp';
@@ -54,7 +54,7 @@ async function moveItem(app: WebApp, name: string, folder: string, toShared: boo
   const confirm = app.page.getByRole('button', { name: 'Move', exact: true }).last();
   if (toShared) {
     await expect(confirm).toBeDisabled();
-    await app.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+    await acceptFullAccess(app, folder);
   }
   await confirm.click();
   await expect(app.page.getByText('Moved 1 item')).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('.credential-card', { hasText: 'Shop' }).click({ button: 'right' });
       await owner.page.locator('#item-menu-move').click();
       await owner.page.getByRole('button', { name: FOLDER }).last().click();
-      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+      await acceptFullAccess(owner, FOLDER);
       await owner.page.getByRole('button', { name: 'Move', exact: true }).last().click();
       await expect(owner.page.locator('#move-items-dialog').getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible();
       await owner.page.unroute(transfer);
@@ -210,9 +210,9 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${pair.memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+      await acceptFullAccess(owner, 'Second');
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText('Invited');
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invitation);
       await owner.page.getByRole('button', { name: 'Close' }).click();
       await openItem(owner, 'Typed', true);
       await owner.page.goBack();
@@ -275,7 +275,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator('#invite-wizard-fingerprint').fill(memberFingerprint);
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
+      await acceptFullAccess(owner, FOLDER);
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible({ timeout: 30000 });
       expect(isAborted).toBe(true);
@@ -285,7 +285,7 @@ test.describe('74. Sharing: email aliases', () => {
 
     await test.step('inviting again shares the folder with its contents', async () => {
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText('Invited', { timeout: 30000 });
+      await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText(en.common.invitation, { timeout: 30000 });
       await owner.page.getByRole('button', { name: 'Close' }).click();
     });
 

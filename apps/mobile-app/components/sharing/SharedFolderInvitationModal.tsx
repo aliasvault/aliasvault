@@ -1,4 +1,4 @@
-import { isInviterVerified } from '@aliasvault/client/sharing/SharingView';
+import { isCompleteAccountFingerprint, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -96,7 +96,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && code.trim().length === 0) {
+    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
       return;
     }
 
@@ -133,7 +133,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     }
   };
 
-  const canAccept = !busy && !(needsFingerprint && code.trim().length === 0);
+  const canAccept = !busy && !(needsFingerprint && !isCompleteAccountFingerprint(code));
 
   return (
     <TaskSheet isOpen onClose={onClose} busy={busy} title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })} scrollable testID="folder-invitation-sheet">

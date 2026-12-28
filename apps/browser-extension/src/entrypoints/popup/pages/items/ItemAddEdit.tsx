@@ -1727,7 +1727,7 @@ const ItemAddEdit: React.FC = () => {
 
       {/* A new folder that changes who can see the item */}
       {pendingMove && (
-        <MoveItemsDialog move={pendingMove} isWorking={isSaving} error={aliasError} onConfirm={() => void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
+        <MoveItemsDialog move={pendingMove} folders={folders} isWorking={isSaving} error={aliasError} onConfirm={() => void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
       )}
 
       {/* Saving a login without a username, email or password from a page's autofill popup */}

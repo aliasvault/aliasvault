@@ -907,7 +907,7 @@ const ItemAddEditForm: React.FC = () => {
             <button type="submit" className="hidden">{t('items.saveItem')}</button>
           </form>
 
-          {pendingMove && <MoveItemsDialog move={pendingMove} isWorking={isSaving} onConfirm={() => void store(pendingMove)} onClose={() => setPendingMove(null)} />}
+          {pendingMove && <MoveItemsDialog move={pendingMove} folders={dbContext.sqliteClient?.folders.getAll() ?? []} isWorking={isSaving} onConfirm={() => void store(pendingMove)} onClose={() => setPendingMove(null)} />}
 
           <StickyActionBar>
             <Button color="outline" display="flex" onClick={cancel}>

@@ -104,7 +104,7 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
         <FolderPickerModal selected={picking.selected} onSelect={target => moveTo(picking.items, target)} onClose={() => setPicking(null)} />
       )}
 
-      {pendingMove && <MoveItemsDialog move={pendingMove} isWorking={isMoving} error={aliasError} onConfirm={() => void performMove(pendingMove)} onClose={() => setPendingMove(null)} />}
+      {pendingMove && <MoveItemsDialog move={pendingMove} folders={dbContext.sqliteClient?.folders.getAll() ?? []} isWorking={isMoving} error={aliasError} onConfirm={() => void performMove(pendingMove)} onClose={() => setPendingMove(null)} />}
     </>
   );
 

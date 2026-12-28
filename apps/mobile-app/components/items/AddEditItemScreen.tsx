@@ -1767,7 +1767,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
         onClose={() => setRemovedOnSave([])}
       />
 
-      <MoveItemsDialog move={pendingMove} onConfirm={() => pendingMove && void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
+      <MoveItemsDialog move={pendingMove} folders={folders} onConfirm={() => pendingMove && void saveMovedItem(pendingMove)} onClose={() => setPendingMove(null)} />
     </>
   );
 }

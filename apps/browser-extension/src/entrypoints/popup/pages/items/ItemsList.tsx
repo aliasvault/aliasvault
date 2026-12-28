@@ -384,6 +384,14 @@ const ItemsList: React.FC = () => {
   }, [dbContext, deleteItem, executeVaultMutationAsync]);
 
   /**
+   * Close an unanswered invitation, reloading as it may be withdrawn or answered elsewhere by now.
+   */
+  const closeInvitation = (): void => {
+    setOpenInvitationId(null);
+    void shared.reload();
+  };
+
+  /**
    * Finish an answered invitation: an accepted one is synced in (the background already synced) and opened.
    * @param manifestId - the shared folder the invitation was for.
    * @param accepted - whether it was accepted.
@@ -884,7 +892,7 @@ const ItemsList: React.FC = () => {
     }
   }, [activeKind, activeIndex, visibleItems.length, hasMoreItems]);
 
-  /* Shared folders that cannot be opened, and invitations until they are answered, are in the folder list at the top level. */
+  /* Shared folders that cannot be opened, and invitations until they are answered, at the top level; also shown when the folders are hidden. */
   const hasSharingPills = !currentFolderId && !searchTerm && shared.unavailable.length + shared.invitations.length > 0;
   const sharingPills = hasSharingPills && (
     <>
@@ -1051,6 +1059,7 @@ const ItemsList: React.FC = () => {
         </>
       ) : sortedItems.length === 0 && folders.length === 0 && !hasItemsInFoldersOnly && !currentFolderId ? (
         <div className="text-gray-500 dark:text-gray-400 space-y-3 mb-10">
+          {sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Show filter/search-specific messages only when actively filtering or searching */}
           {(filterType !== ItemFilter.All || searchTerm) && (
             <>
@@ -1128,6 +1137,7 @@ const ItemsList: React.FC = () => {
         </>
       ) : (
         <>
+          {!showFolders && sharingPills && <div className="flex flex-wrap items-center gap-2 mb-4">{sharingPills}</div>}
           {/* Folders as inline pills - show when not searching */}
           {/* At root: show only if showFolders is enabled */}
           {/* Inside folder: always show subfolders and create button */}
@@ -1300,7 +1310,7 @@ const ItemsList: React.FC = () => {
         invitation={openInvitation}
         folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? t('sharing.sharedFolder') : ''}
         onDone={accepted => (openInvitation ? finishInvitation(openInvitation.manifestId, accepted) : Promise.resolve())}
-        onClose={() => setOpenInvitationId(null)}
+        onClose={closeInvitation}
       />
 
       {folderActions.dialogs}

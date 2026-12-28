@@ -1,6 +1,7 @@
 /**
  * Folder sharing steps for the 7x specs.
  */
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 import { expect } from '@playwright/test';
 
 import { TestClient } from '../fixtures/TestClient';
@@ -87,10 +88,10 @@ export async function inviteWithFingerprint(owner: TestClient, folderName: strin
   await owner.popup.locator('#invite-someone-new').click();
   await owner.popup.locator('#invite-wizard-fingerprint').fill(fingerprint);
   await owner.popup.locator('#invite-wizard-next').click();
-  await owner.popup.getByRole('checkbox', { name: /^I understand/ }).click();
+  await owner.popup.getByRole('checkbox', { name: en.sharing.acceptFullAccess.replace('{{folder}}', folderName) }).click();
   await owner.popup.locator('#invite-wizard-confirm').click();
   // The wizard closes once the invitation is sent, back in the people dialog.
-  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText('Invited', { timeout: Timeouts.LONG });
+  await expect(owner.popup.locator(`[data-person="${username}"]`)).toContainText(en.common.invitation, { timeout: Timeouts.LONG });
   await owner.popup.getByRole('button', { name: 'Close' }).click();
 }
 

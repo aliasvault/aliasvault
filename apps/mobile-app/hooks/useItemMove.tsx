@@ -126,7 +126,7 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
         onClose={() => setIsPickerOpen(false)}
         onDismiss={onDismiss}
       />
-      <MoveItemsDialog move={pendingMove} onConfirm={() => pendingMove && void performMove(pendingMove)} onClose={() => setPendingMove(null)} />
+      <MoveItemsDialog move={pendingMove} folders={folders} onConfirm={() => pendingMove && void performMove(pendingMove)} onClose={() => setPendingMove(null)} />
     </>
   );
 
