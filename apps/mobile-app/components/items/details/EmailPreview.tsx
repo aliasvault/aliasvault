@@ -421,7 +421,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
         <View style={styles.titleContainer}>
           <ThemedText type="title" style={styles.title}>{t('common.recentEmails')}</ThemedText>
         </View>
-        <ThemedText style={styles.placeholderText}>{t('emails.offlineMessage')}</ThemedText>
+        <ThemedText style={styles.placeholderText}>{t('common.offlineMessage')}</ThemedText>
       </ThemedView>
     );
   }

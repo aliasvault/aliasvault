@@ -23,8 +23,8 @@ import type { ReactNode } from 'react';
  */
 export type SharedFolders = {
   isEnabled: boolean;
-  /** Whether the last load failed, such as offline; what is shown is then outdated and nothing can be changed. */
-  loadFailed: boolean;
+  /** Whether the app is offline or the last load failed. */
+  isUnreachable: boolean;
   myUserId: string;
   folders: SharedFolder[];
   unavailable: UnavailableManifest[];
@@ -66,6 +66,11 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
     if (!isEnabled) {
       return;
     }
+    if (isOffline) {
+      // Known to be offline, so nothing is tried until a sync gets through again.
+      setLoadFailed(false);
+      return;
+    }
     try {
       const { overview, invitationNames: names } = await sendMessage('SHARING_GET_OVERVIEW');
       setLoadFailed(false);
@@ -73,15 +78,15 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
       setInvitationNames(names);
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
     } catch {
-      // Offline or not reachable: the vault keeps showing what it already knew.
+      // Not reachable: the vault keeps showing what it already knew.
       setLoadFailed(true);
     }
-  }, [isEnabled]);
+  }, [isEnabled, isOffline]);
 
   useEffect(() => {
     void reload();
     return SharingService.watchReceivedInvitations(() => void reload());
-  }, [reload, openManifestId, isOffline]);
+  }, [reload, openManifestId]);
 
   useEffect(() => {
     void SharingService.unavailableManifests().then(setUnavailable);
@@ -174,5 +179,5 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
     onDone: () => finishRemoval(onRemoved),
   });
 
-  return { isEnabled, loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
+  return { isEnabled, isUnreachable: isOffline || loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving, removalModal: passwordModal };
 }

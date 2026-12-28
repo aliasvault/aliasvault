@@ -30,8 +30,8 @@ import type { GroupMemberInfo, ReceivedManifestInvitation } from '@aliasvault/mo
  */
 export type SharedFolders = {
   isEnabled: boolean;
-  /** Whether the last load failed, such as offline; what is shown is then outdated and nothing can be changed. */
-  loadFailed: boolean;
+  /** Whether the app is offline or the last load failed. */
+  isUnreachable: boolean;
   myUserId: string;
   folders: SharedFolder[];
   unavailable: UnavailableManifest[];
@@ -63,7 +63,7 @@ type FolderRemoval = {
 export function useSharedFolders(): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { sqliteClient, getVaultMetadata } = useDb();
+  const { sqliteClient, isOffline, getVaultMetadata } = useDb();
   const { syncVault } = useVaultSync();
   const { showAlert, showConfirm } = useDialog();
   const runWithPassword = usePasswordConfirmedAction();
@@ -80,6 +80,11 @@ export function useSharedFolders(): SharedFolders {
     if (!isEnabled) {
       return;
     }
+    if (isOffline) {
+      // Known to be offline, so nothing is tried until a sync gets through again.
+      setLoadFailed(false);
+      return;
+    }
     try {
       const { overview, invitationNames: names } = await EngineOperations.getSharingOverview();
       setLoadFailed(false);
@@ -88,10 +93,10 @@ export function useSharedFolders(): SharedFolders {
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
     } catch {
-      // Offline or not reachable: the vault keeps showing what it already knew.
+      // Not reachable: the vault keeps showing what it already knew.
       setLoadFailed(true);
     }
-  }, [isEnabled]);
+  }, [isEnabled, isOffline]);
 
   /**
    * Read which shared folders the last sync could not open, and load the overview.
@@ -175,5 +180,5 @@ export function useSharedFolders(): SharedFolders {
     onRemoved,
   }), [confirmRemoval, hasAliases, webApi, t]);
 
-  return { isEnabled, loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving };
+  return { isEnabled, isUnreachable: isOffline || loadFailed, ...view, unavailable, invitationNames, ownFingerprint, reload, hasAliases, leaveFolder, deleteFolder, isRemoving };
 }

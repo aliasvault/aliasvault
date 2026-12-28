@@ -15,7 +15,7 @@ const sharedFolder = (role: string, memberUserIds: string[]): SharedFolder => ({
 /**
  * The sharing overview of the viewer `me`.
  */
-const sharing = (folders: SharedFolder[] = [], isEnabled = true): Parameters<typeof folderPermissions>[1] => ({ isEnabled, loadFailed: false, myUserId: 'me', folders });
+const sharing = (folders: SharedFolder[] = [], isEnabled = true): Parameters<typeof folderPermissions>[1] => ({ isEnabled, isUnreachable: false, myUserId: 'me', folders });
 
 const personalFolder = { Id: 'f1', ManifestId: PERSONAL, ParentFolderId: null };
 const virtualFolder = { Id: SHARED, ManifestId: SHARED, ParentFolderId: null };
@@ -47,7 +47,7 @@ describe('folderPermissions', () => {
   });
 
   it('keeps a shared folder from being changed while the server cannot be reached', () => {
-    const offline = { ...sharing([sharedFolder('owner', ['me'])]), loadFailed: true };
+    const offline = { ...sharing([sharedFolder('owner', ['me'])]), isUnreachable: true };
     expect(folderPermissions(virtualFolder, offline)).toMatchObject({ canShare: true, canEdit: false, canDelete: false });
     expect(folderPermissions(personalFolder, offline)).toMatchObject({ canEdit: true, canDelete: true });
   });

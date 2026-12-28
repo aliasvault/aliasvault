@@ -73,7 +73,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
-  const showSpinner = busy || (isLoading && !shared.loadFailed && isShared && !current);
+  const showSpinner = busy || (isLoading && !shared.isUnreachable && isShared && !current);
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
@@ -478,7 +478,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             <ActivityIndicator color={colors.primary} />
             <ThemedText style={styles.busyText}>{t('common.loading')}</ThemedText>
           </View>
-        ) : shared.loadFailed ? (
+        ) : dbContext.isOffline ? (
+          <ThemedText style={styles.hintText}>{t('common.offlineMessage')}</ThemedText>
+        ) : shared.isUnreachable ? (
           <View style={[styles.banner, styles.bannerError]}>
             <Ionicons name="alert-circle" size={20} color={colors.errorText} />
             <ThemedText style={styles.bannerErrorText}>{t('common.errors.serverNotAvailable')}</ThemedText>

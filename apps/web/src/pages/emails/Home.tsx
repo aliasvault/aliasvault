@@ -494,7 +494,7 @@ const EmailsHome: React.FC = () => {
         ) : dbContext.isOffline ? (
           <div className="p-4 mx-4 mt-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <div className="px-4 py-2 text-gray-400 rounded">
-              <Text variant="muted">{t('emails.offlineMessage')}</Text>
+              <Text variant="muted">{t('common.offlineMessage')}</Text>
             </div>
           </div>
         ) : noEmailClaims ? (

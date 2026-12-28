@@ -247,7 +247,7 @@ const EmailsList: React.FC = () => {
         </div>
         <div className="text-gray-500 dark:text-gray-400 space-y-2">
           <p className="text-sm">
-            {t('emails.offlineMessage')}
+            {t('common.offlineMessage')}
           </p>
         </div>
       </div>

@@ -97,7 +97,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
 
       // Check if we are in offline mode
       if (dbContext.isOffline) {
-        setError(t('emails.offlineMessage'));
+        setError(t('common.offlineMessage'));
         setIsLoading(false);
         return;
       }
@@ -131,7 +131,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
     } catch (err) {
       if (await isServerUnreachable()) {
         await dbContext.setIsOffline(true);
-        setError(t('emails.offlineMessage'));
+        setError(t('common.offlineMessage'));
         return;
       }
 

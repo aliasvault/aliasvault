@@ -320,6 +320,7 @@
     "none": "None",
     "notes": "Notes",
     "notice": "Notice",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Operating in offline mode",
     "ok": "OK",
     "open": "Open",
@@ -461,7 +462,6 @@
       "noEmailBody": "[This email has no body.]"
     },
     "noEmails": "No emails found",
-    "offlineMessage": "You are offline. Please connect to the internet to load your emails.",
     "preview": {
       "selectEmailMessage": "Select an email to view its contents"
     },

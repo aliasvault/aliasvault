@@ -47,7 +47,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { loadStoredDatabase } = useDb();
+  const { loadStoredDatabase, isOffline } = useDb();
   const { syncVault } = useVaultSync();
   const { executeVaultMutationAsync } = useVaultMutate();
   const { showConfirmation } = useConfirmModal();
@@ -73,7 +73,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   }, [isInviteOpen, checkAliases, folder.ManifestId, folder.Id, isShared]);
 
   const current = isShared ? shared.folders.find(candidate => candidate.manifest.manifestId.toLowerCase() === folder.ManifestId.toLowerCase()) ?? null : null;
-  const showSpinner = busy || (isLoading && !shared.loadFailed && isShared && !current);
+  const showSpinner = busy || (isLoading && !shared.isUnreachable && isShared && !current);
   const others = shared.verifiedPeople.filter(person => person.userId !== shared.myUserId);
   const invitable = current ? invitablePeople(current, others) : others;
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
@@ -326,9 +326,10 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
       >
         {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner, as it does until the people load. */}
         {showSpinner && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
-        {/* Everything here needs the server, so without it only that is said. */}
-        {!showSpinner && shared.loadFailed && <AlertMessageError message={t('common.errors.serverNotAvailable')} hasTopMargin={false} />}
-        <div className={`space-y-4 ${showSpinner || shared.loadFailed ? 'hidden' : ''}`}>
+        {/* Everything here needs the server, so without it only that is said: offline is a normal state, a server that does not answer is an error. */}
+        {!showSpinner && isOffline && <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.offlineMessage')}</p>}
+        {!showSpinner && shared.isUnreachable && !isOffline && <AlertMessageError message={t('common.errors.serverNotAvailable')} hasTopMargin={false} />}
+        <div className={`space-y-4 ${showSpinner || shared.isUnreachable ? 'hidden' : ''}`}>
           {error && <AlertMessageError message={error} hasTopMargin={false} />}
           {showInvitationSent && <AlertMessageSuccess message={<Trans i18nKey="sharing.invitationSent" values={{ username: invitedUsername }} components={{ bold: <InlineValue /> }} />} />}
 

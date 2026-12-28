@@ -303,7 +303,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
         <div className="flex items-center gap-2 mb-2">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{t('common.recentEmails')}</h2>
         </div>
-        <p className="text-sm">{t('emails.offlineMessage')}</p>
+        <p className="text-sm">{t('common.offlineMessage')}</p>
       </div>
     );
   }

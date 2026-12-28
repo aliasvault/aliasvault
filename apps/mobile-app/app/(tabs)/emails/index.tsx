@@ -446,7 +446,7 @@ export function EmailsScreen() : React.ReactNode {
     if (dbContext.isOffline) {
       return (
         <View style={styles.emptyContainer}>
-          <ThemedText style={styles.emptyText}>{t('emails.offlineMessage')}</ThemedText>
+          <ThemedText style={styles.emptyText}>{t('common.offlineMessage')}</ThemedText>
         </View>
       );
     }
