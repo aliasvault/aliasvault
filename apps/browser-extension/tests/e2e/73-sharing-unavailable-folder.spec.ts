@@ -1,7 +1,7 @@
 /**
  * Category 73: A shared folder that cannot be opened (Requires API)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect, TestClient } from '../fixtures';
 import { confirmFolderRemoval, createSharedFolder, openSharingPair, refreshVaultUntil, SHARED_FOLDER_URL, type SharingPair } from '../helpers/sharing';
@@ -48,11 +48,11 @@ test.describe('73. Sharing: unavailable folder', () => {
     await test.step('the member leaves it', async () => {
       await refreshVaultUntil(member, () => expect(unavailable).toBeVisible({ timeout: 2000 }));
       await unavailable.click();
-      await expect(member.popup.getByText(`${sharingText.unavailableHint} (Code: E-503)`)).toBeVisible();
+      await expect(member.popup.getByText(`${en.sharing.unavailableHint} (Code: E-503)`)).toBeVisible();
       await expect(member.popup.locator('#leave-unavailable-folder')).toBeVisible();
       await member.pause();
       await member.popup.locator('#leave-unavailable-folder').click();
-      await confirmFolderRemoval(member, sharingText.leaveSharedFolder, memberUser.password);
+      await confirmFolderRemoval(member, en.sharing.leaveSharedFolder, memberUser.password);
       await expect(unavailable).toHaveCount(0, { timeout: 20000 });
       await expect(member.itemCard('Own item')).toBeVisible();
     });

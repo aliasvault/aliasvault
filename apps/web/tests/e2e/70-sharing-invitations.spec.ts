@@ -1,7 +1,7 @@
 /**
  * Category 70: Folder sharing, inviting and accepting (requires API)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
 import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
@@ -59,7 +59,7 @@ test.describe('70. Sharing: invitations', () => {
       await page.getByRole('button', { name: 'Close' }).click();
       await owner.openFolder('Household');
       await page.locator('#folder-people').click();
-      await expect(page.locator(`[data-person="${memberUser.username}"]`)).toContainText(sharingText.invited);
+      await expect(page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invitation);
       await page.getByRole('button', { name: 'Close' }).click();
     });
 
@@ -76,7 +76,7 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.page.locator('#folder-people').click();
-      await member.page.getByRole('button', { name: sharingText.leaveSharedFolder }).click();
+      await member.page.getByRole('button', { name: en.sharing.leaveSharedFolder }).click();
       await member.pause();
       await confirmFolderRemoval(member, memberUser.password);
       await expect(member.page).toHaveURL(/\/items(\?.*)?$/);
@@ -88,8 +88,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.openFolder('Household');
       await owner.page.getByTitle('Delete folder').click();
       await confirmFolderRemoval(owner, ownerUser.password);
-      await expect(owner.page.getByText(sharingText.sharedFolderDeleted)).toBeVisible();
-      await expect(owner.page).toHaveURL(/\/items(\?.*)?$/);
+      await expect(owner.page).toHaveURL(/\/items(\?.*)?$/, { timeout: 20000 });
       await expect(owner.page.locator('[data-folder-pill]')).toHaveCount(0);
     });
   });
@@ -114,7 +113,7 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('the owner no longer sees them as invited, and the folder stays shared until they turn sharing off', async () => {
       await owner.page.locator('#folder-people').click();
-      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.page.locator('#turn-off-sharing').click();
@@ -122,7 +121,7 @@ test.describe('70. Sharing: invitations', () => {
       await expect(owner.page.getByText('Incorrect password')).toBeVisible();
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await confirmWithPassword(owner, ownerUser.password);
-      await expect(owner.page.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.locator('#turn-off-sharing')).toHaveCount(0, { timeout: 15000 });
       await expect(owner.page).not.toHaveURL(SHARED_FOLDER_URL);
       await owner.pause();
       await owner.page.getByRole('button', { name: 'Close' }).click();
@@ -134,12 +133,12 @@ test.describe('70. Sharing: invitations', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(invitedPerson).toContainText(sharingText.invited);
+      await expect(invitedPerson).toContainText(en.common.invitation);
       await refreshVaultUntil(member, () => expect(invitation).toBeVisible({ timeout: 2000 }));
-      await invitedPerson.getByRole('button', { name: sharingText.withdraw }).click();
-      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
+      await invitedPerson.getByRole('button', { name: en.common.withdraw }).click();
+      await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.pause();

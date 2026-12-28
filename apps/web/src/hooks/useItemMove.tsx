@@ -57,7 +57,7 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
     }
     setIsWorking(true);
     try {
-      const refused = await moveAliases(vaultStore.transferEmailClaim, move);
+      const refused = await moveAliases(vaultStore.transferEmailClaim, move, t);
       setAliasError(refused);
       if (refused) {
         return;

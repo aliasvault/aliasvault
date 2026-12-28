@@ -67,7 +67,7 @@ export function useItemMove({ folders, personalManifestId, onMoved }: UseItemMov
     }
     setIsMoving(true);
     try {
-      const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move);
+      const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move, t);
       if (aliasError) {
         toast.error(aliasError);
         return;

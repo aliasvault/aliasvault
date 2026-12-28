@@ -2,7 +2,6 @@ import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/emai
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { mailboxPollDelayMs } from '@aliasvault/client/utilities/PollBackoff';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -165,7 +164,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
-              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, dbContext.sqliteClient!.getPersonalManifestId(), dbContext.sqliteClient!.folders.getAll()));
+              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, dbContext.sqliteClient!.getPersonalManifestId(), dbContext.sqliteClient!.folders.getAll(), t));
 
               // Store all emails, sorted by date
               const allMails = data.mails
@@ -278,13 +277,13 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
         onClick={() => setShowMoveConfirm(true)}
         className="mt-2 py-1 px-3 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-sm"
       >
-        {sharingText.aliasOwner.moveHere}
+        {t('sharing.aliasOwner.moveHere')}
       </button>
       <Modal
         isOpen={showMoveConfirm}
         onClose={() => setShowMoveConfirm(false)}
         onConfirm={() => void moveHere()}
-        title={sharingText.aliasOwner.moveHere}
+        title={t('sharing.aliasOwner.moveHere')}
         message={ownerNotice.moveConfirm}
         confirmText={t('common.confirm')}
         cancelText={t('common.cancel')}

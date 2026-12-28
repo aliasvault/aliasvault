@@ -6,7 +6,6 @@ import { View, StyleSheet, TouchableOpacity, Linking, AppState } from 'react-nat
 
 import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { SpamOkClient } from '@aliasvault/client/email/SpamOkClient';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AppInfo } from '@aliasvault/client/platform/AppInfo';
 import { logExpected } from '@aliasvault/client/utilities/Diagnostics';
 import { mailboxPollDelayMs } from '@aliasvault/client/utilities/PollBackoff';
@@ -200,7 +199,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
             const response = await webApi.authFetch(`emailbox/${email}`, { method: 'GET' }, true, false);
             try {
               const data = response as Mailbox;
-              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, await dbContext.sqliteClient.getPersonalManifestId(), await dbContext.sqliteClient.folders.getAll()));
+              setOwnerNotice(aliasOwnerNotice(email, data, manifestId, await dbContext.sqliteClient.getPersonalManifestId(), await dbContext.sqliteClient.folders.getAll(), t));
 
               // Store all emails, sorted by date
               const allMails = data.mails
@@ -390,7 +389,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
    * Move the alias to this item's vault after confirmation, then reload.
    */
   const confirmMoveHere = (transfer: EmailClaimTransfer, moveConfirm: string): void => {
-    showConfirm(sharingText.aliasOwner.moveHere, moveConfirm, t('common.confirm'), async () => {
+    showConfirm(t('sharing.aliasOwner.moveHere'), moveConfirm, t('common.confirm'), async () => {
       const result = await EngineOperations.transferEmailClaim(transfer);
       if (!result.success) {
         setError(t(`apiErrors.${result.apiErrorCode}`, { defaultValue: t('common.errors.unknownErrorTryAgain') }));
@@ -405,7 +404,7 @@ export const EmailPreview: React.FC<EmailPreviewProps> = ({ email, manifestId })
     <View style={styles.ownerNotice}>
       <ThemedText style={styles.ownerNoticeText}>{ownerNotice.notice}</ThemedText>
       <TouchableOpacity style={styles.moveButton} onPress={() => confirmMoveHere(ownerNotice.transfer, ownerNotice.moveConfirm)} testID="move-alias-here">
-        <ThemedText style={styles.moveButtonText}>{sharingText.aliasOwner.moveHere}</ThemedText>
+        <ThemedText style={styles.moveButtonText}>{t('sharing.aliasOwner.moveHere')}</ThemedText>
       </TouchableOpacity>
     </View>
   );

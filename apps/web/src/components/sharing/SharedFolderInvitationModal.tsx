@@ -1,6 +1,6 @@
 import { sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { sharingText, isInviterVerified } from '@aliasvault/client/sharing/SharingView';
+import { isInviterVerified } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -57,13 +57,14 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     setError(null);
     try {
       const result = await vaultStore.acceptSharedManifestInvitation({ invitationId: invitation.id, username: invitation.inviterUsername, accountFingerprint: needsFingerprint ? code.trim() : undefined });
-      if (result.apiErrorCode === 'INVITER_NOT_VERIFIED') {
+      if (result.apiErrorCode === 'INVITER_NOT_VERIFIED' && !needsFingerprint) {
         setAskFingerprint(true);
+        return;
       }
-      unwrapSharingResult(result, sharingText.errors.invitationGone, t);
+      unwrapSharingResult(result, t);
       await onDone(true);
     } catch (acceptError) {
-      setError(sharingFailureMessage(acceptError, sharingText.errors.invitationGone));
+      setError(sharingFailureMessage(acceptError, t));
     } finally {
       setBusy(false);
     }
@@ -79,7 +80,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
       await SharingService.declineInvitation(webApi, invitation.id);
       await onDone(false);
     } catch (declineError) {
-      setError(sharingFailureMessage(declineError, sharingText.errors.invitationGone));
+      setError(sharingFailureMessage(declineError, t));
     } finally {
       setBusy(false);
     }
@@ -87,28 +88,26 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
 
   const footer = (
     <>
-      <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{sharingText.decline}</ModalButton>
-      <ModalButton id="accept-invitation" disabled={busy || (needsFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{sharingText.accept}</ModalButton>
+      <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{t('common.decline')}</ModalButton>
+      <ModalButton id="accept-invitation" disabled={busy || (needsFingerprint && code.trim().length === 0)} onClick={() => void accept()}>{t('common.accept')}</ModalButton>
     </>
   );
 
   return (
     <FormModal
       isOpen
-      title={sharingText.sharedWithYou(invitation.inviterUsername, folderName)}
+      title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })}
       footerContent={footer}
       showCloseButton
       onClose={onClose}
       onConfirm={() => void accept()}
     >
       <div className="space-y-3">
-        {needsFingerprint ? (
+        {needsFingerprint && (
           <>
-            <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.inviterFingerprintExplanation(invitation.inviterUsername)}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('sharing.inviterFingerprintExplanation', { username: invitation.inviterUsername })}</p>
             <AccountFingerprintInput id="inviter-fingerprint" value={code} onChange={setCode} autoFocus />
           </>
-        ) : (
-          <p className="text-sm text-gray-600 dark:text-gray-300">{sharingText.sharedWithYouHint}</p>
         )}
         {error && <AlertMessageError message={error} hasTopMargin={false} />}
       </div>

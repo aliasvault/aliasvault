@@ -1,5 +1,5 @@
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { sharingText, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +30,7 @@ export type SharedFolders = {
   verifiedPeople: GroupMemberInfo[];
   ownFingerprint: string | null;
   reload: () => Promise<void>;
-  leaveFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => void;
+  leaveFolder: (target: SharedFolder, onRemoved?: () => void) => void;
   deleteFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => void;
   /** Whether leaving or deleting runs, until it is synced in. */
   isRemoving: boolean;
@@ -122,15 +122,12 @@ export function useSharedFolders(): SharedFolders {
   /**
    * Leave a shared folder, after a confirmation and the master password.
    * @param target - the shared folder.
-   * @param name - its name as shown.
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
-  const leaveFolder = (target: SharedFolder, name: string, onRemoved?: () => void): void => askPassword({
-    title: sharingText.leaveSharedFolder,
-    confirmMessage: sharingText.leaveSharedFolderConfirm(name),
-    confirmText: sharingText.leaveSharedFolder,
-    description: sharingText.leaveSharedFolderPasswordPrompt(name),
-    failureMessage: sharingText.errors.revokeAccessFailed,
+  const leaveFolder = (target: SharedFolder, onRemoved?: () => void): void => askPassword({
+    title: t('sharing.leaveSharedFolder'),
+    confirmMessage: t('sharing.leaveSharedFolderConfirm'),
+    confirmText: t('sharing.leaveSharedFolder'),
     /**
      * Leave with the password proof.
      * @param answerChallenge - answers the SRP challenge.
@@ -149,11 +146,9 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = (target: SharedFolder, name: string, onRemoved?: () => void): void => askPassword({
-    title: sharingText.deleteSharedFolder,
-    confirmMessage: sharingText.deleteSharedFolderConfirm(name),
+    title: t('items.folders.deleteFolder'),
+    confirmMessage: t('sharing.deleteSharedFolderConfirm', { folder: name }),
     confirmText: t('common.delete'),
-    description: sharingText.deleteSharedFolderPasswordPrompt(name),
-    failureMessage: sharingText.errors.deleteSharedFolderFailed,
     /**
      * Delete with the password proof.
      * @param answerChallenge - answers the SRP challenge.

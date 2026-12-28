@@ -1,4 +1,4 @@
-import { sharingText, splitAround } from '@aliasvault/client/sharing/SharingView';
+import { splitAround } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -52,8 +52,6 @@ type InviteMemberWizardProps = {
   onRemovePerson?: (userId: string) => Promise<void>;
   /** The folder the invitation is for. */
   folderName: string;
-  /** Whether inviting turns a personal folder into a shared one. */
-  sharesFolder?: boolean;
   onClose: () => void;
 };
 
@@ -63,7 +61,7 @@ const STEP_COUNT = 2;
  * Two step wizard that picks somebody verified before or takes a new person's account fingerprint, then confirms who gets invited. It closes
  * once the invitation is sent; the folder's access dialog behind it shows the fingerprint the invitee needs.
  */
-const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, folderName, sharesFolder = false, onClose }) => {
+const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLookup, onInvite, people = [], onInvitePerson, onRemovePerson, folderName, onClose }) => {
   const { t } = useTranslation();
   const { showConfirmation } = useConfirmModal();
   const [step, setStep] = useState(1);
@@ -151,7 +149,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
    * @param knownPerson - the person to remove.
    */
   const removePerson = async (knownPerson: KnownPerson): Promise<void> => {
-    if (!await showConfirmation(sharingText.removePerson, sharingText.removePersonConfirm(knownPerson.username), t('common.remove'), t('common.cancel'), 'danger')) {
+    if (!await showConfirmation(t('sharing.removePerson'), t('sharing.removePersonConfirm', { username: knownPerson.username }), t('common.remove'), t('common.cancel'), 'danger')) {
       return;
     }
     await runStep(async () => {
@@ -174,23 +172,22 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
       {step === 1 && <ModalButton variant="secondary" disabled={isBusy} onClick={close}>{t('common.cancel')}</ModalButton>}
       {step === 1 && <ModalButton id="invite-wizard-next" disabled={isBusy || !canContinue} onClick={confirm}>{t('common.next')}</ModalButton>}
       {step === 2 && <ModalButton variant="secondary" disabled={isBusy} onClick={() => setStep(1)}>{t('common.back')}</ModalButton>}
-      {step === 2 && <ModalButton id="invite-wizard-confirm" disabled={isBusy || !isAccepted} onClick={confirm}>{sharingText.invite}</ModalButton>}
+      {step === 2 && <ModalButton id="invite-wizard-confirm" disabled={isBusy || !isAccepted} onClick={confirm}>{t('common.invite')}</ModalButton>}
     </>
   );
 
   return (
-    <FormModal isOpen={isOpen} title={sharingText.invitePeople} maxWidth="xl" closeOnOverlayClick={false} closeOnEscape={!isBusy} footerContent={footer} onClose={close} onConfirm={confirm}>
-      <StepProgress step={step} total={STEP_COUNT} label={sharingText.wizardStep(step, STEP_COUNT)} className="mb-5" />
+    <FormModal isOpen={isOpen} title={t('sharing.invitePeople')} maxWidth="xl" closeOnOverlayClick={false} closeOnEscape={!isBusy} footerContent={footer} onClose={close} onConfirm={confirm}>
+      <StepProgress step={step} total={STEP_COUNT} label={t('common.stepProgress', { current: step, total: STEP_COUNT })} className="mb-5" />
 
       {/* While a step works (looking the fingerprint up, or sharing the folder and sending the invitation) its content makes way for a spinner. */}
-      {isBusy && <RingLoadingIndicator label={step === 2 && sharesFolder ? sharingText.wizardCreating : t('common.loading')} className="py-10" />}
+      {isBusy && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
 
       {step === 1 && !isBusy && (
         <div className="space-y-4">
           {/* Somebody verified before needs no fingerprint, so they come first; someone new (and anybody on a new account) gets the fingerprint field. */}
           {showsKnown && (
             <div className="space-y-3">
-              <h4 className="text-base font-medium text-gray-900 dark:text-white">{sharingText.inviteWizardChooseTitle}</h4>
               <ul className="space-y-2">
                 {people.map(knownPerson => {
                   const isSelected = selected?.userId === knownPerson.userId;
@@ -209,8 +206,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                         <button
                           type="button"
                           data-remove-person={knownPerson.username}
-                          title={sharingText.removePerson}
-                          aria-label={`${sharingText.removePerson}: ${knownPerson.username}`}
+                          title={t('sharing.removePerson')}
+                          aria-label={`${t('sharing.removePerson')}: ${knownPerson.username}`}
                           onClick={() => void removePerson(knownPerson)}
                           onKeyDown={event => {
                             // Enter presses this button only, not the wizard's Next.
@@ -230,7 +227,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                 <li>
                   <button id="invite-wizard-new-person" type="button" onClick={() => setIsNewPerson(true)} className="flex w-full items-center gap-3 rounded-lg border border-dashed border-gray-300 px-4 py-2.5 text-left text-sm font-medium text-primary-600 transition-colors hover:border-primary-500 hover:bg-primary-50 dark:border-gray-600 dark:text-primary-400 dark:hover:bg-primary-500/10">
                     <Icon name="plus" className="w-[18px] h-[18px] shrink-0" />
-                    <span className="truncate">{sharingText.inviteWizardNewPerson}</span>
+                    <span className="truncate">{t('common.add')}</span>
                     <Icon name="chevron-right" className="ml-auto w-4 h-4 shrink-0 text-gray-400" />
                   </button>
                 </li>
@@ -246,8 +243,7 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
                   {t('common.back')}
                 </button>
               )}
-              <h4 className="text-base font-medium text-gray-900 dark:text-white">{sharingText.inviteWizardFingerprintTitle}</h4>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{sharingText.inviteWizardFingerprintHint}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('sharing.inviteWizardFingerprintHint')}</p>
               <AccountFingerprintInput id="invite-wizard-fingerprint" value={code} onChange={setCode} autoFocus />
             </div>
           )}
@@ -256,9 +252,8 @@ const InviteMemberWizard: React.FC<InviteMemberWizardProps> = ({ isOpen, onLooku
 
       {step === 2 && account && !isBusy && (
         <div className="space-y-3">
-          <h4 className="text-base font-medium text-gray-900 dark:text-white">{sharingText.inviteWizardConfirmTitle}</h4>
-          <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(sharesFolder ? sharingText.inviteWizardConfirmShare(account.username, folderName) : sharingText.inviteWizardConfirmFolder(account.username, folderName), account.username)}</p>
-          <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />
+          <p className="text-sm text-gray-600 dark:text-gray-300">{emphasized(t('sharing.inviteWizardConfirm', { username: account.username, folder: folderName }), account.username)}</p>
+          <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />
         </div>
       )}
 

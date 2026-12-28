@@ -1,7 +1,7 @@
 /**
  * Category 72: Folder sharing and account deletion (requires API)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
 import { acceptInvitation, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
@@ -18,7 +18,7 @@ async function expectDeletionRefused(app: WebApp, user: TestUser): Promise<void>
   await app.openSettingsPage('Delete Account');
   await app.page.locator('#username').fill(user.username);
   await app.page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(app.page.getByText(sharingText.errors.accountDeletionBlocked)).toBeVisible();
+  await expect(app.page.getByText(en.sharing.errors.accountDeletionBlocked)).toBeVisible();
   await app.pause();
   await expect(app.page.locator('#password')).toHaveCount(0);
   await app.page.getByRole('button', { name: 'Back', exact: true }).click();
@@ -93,11 +93,11 @@ test.describe('72. Sharing: account deletion', () => {
       await owner.openFolder(folderName);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
       await owner.page.locator('#folder-people').click();
-      await owner.page.locator(`[data-person="${memberUser.username}"]`).getByRole('button', { name: sharingText.revoke }).click();
+      await owner.page.locator(`[data-person="${memberUser.username}"]`).getByRole('button', { name: en.common.remove }).click();
       await owner.page.locator('#confirmButton').click();
       await owner.page.locator('#password-confirm').fill(ownerUser.password);
       await owner.page.getByRole('button', { name: 'Confirm', exact: true }).click();
-      await expect(owner.page.getByText(sharingText.nobodyElseInFolder)).toBeVisible({ timeout: 15000 });
+      await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
       await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toHaveCount(0);
       await owner.pause();
       await owner.page.getByRole('button', { name: 'Close' }).click();

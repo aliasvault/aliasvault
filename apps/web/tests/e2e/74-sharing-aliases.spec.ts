@@ -1,7 +1,7 @@
 /**
  * Category 74: Folder sharing, email aliases of items that move into or out of a shared folder (requires API and SMTP service)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
 import { acceptInvitation, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
@@ -54,7 +54,7 @@ async function moveItem(app: WebApp, name: string, folder: string, toShared: boo
   const confirm = app.page.getByRole('button', { name: 'Move', exact: true }).last();
   if (toShared) {
     await expect(confirm).toBeDisabled();
-    await app.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+    await app.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
   }
   await confirm.click();
   await expect(app.page.getByText('Moved 1 item')).toBeVisible();
@@ -80,9 +80,9 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('.credential-card', { hasText: 'Shop' }).click({ button: 'right' });
       await owner.page.locator('#item-menu-move').click();
       await owner.page.getByRole('button', { name: FOLDER }).last().click();
-      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
       await owner.page.getByRole('button', { name: 'Move', exact: true }).last().click();
-      await expect(owner.page.locator('#move-items-dialog').getByText(sharingText.aliasOwner.moveAlongFailed)).toBeVisible();
+      await expect(owner.page.locator('#move-items-dialog').getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible();
       await owner.page.unroute(transfer);
       await owner.page.getByRole('button', { name: 'Cancel' }).click();
       await expect(owner.page.locator('.credential-card', { hasText: 'Shop' })).toBeVisible();
@@ -125,7 +125,7 @@ test.describe('74. Sharing: email aliases', () => {
     await test.step('turning sharing off after taking the member out makes the folder personal again and the alias keeps working', async () => {
       await owner.openFolder(FOLDER);
       await owner.page.locator('#folder-people').click();
-      await owner.page.locator(`[data-person="${pair.memberUser.username}"]`).getByRole('button', { name: sharingText.revoke }).click();
+      await owner.page.locator(`[data-person="${pair.memberUser.username}"]`).getByRole('button', { name: en.common.remove }).click();
       await confirmFolderRemoval(owner, pair.ownerUser.password);
       await owner.page.locator('#turn-off-sharing').click({ timeout: 30000 });
       await confirmWithPassword(owner, pair.ownerUser.password);
@@ -210,7 +210,7 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator(`[data-person-option="${pair.memberUser.username}"]`).click();
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
       await owner.page.locator('#invite-wizard-confirm').click();
       await expect(owner.page.locator(`[data-person="${pair.memberUser.username}"]`)).toContainText('Invited');
       await owner.page.getByRole('button', { name: 'Close' }).click();
@@ -239,7 +239,7 @@ test.describe('74. Sharing: email aliases', () => {
     await owner.openFolder(FOLDER);
     await owner.page.getByTitle('Delete folder').click();
     await confirmFolderRemoval(owner, pair.ownerUser.password);
-    await expect(owner.page.getByText(sharingText.sharedFolderDeleted)).toBeVisible();
+    await expect(owner.page).toHaveURL(/\/items(\?.*)?$/, { timeout: 20000 });
     await expect(sendMailRefused(alias)).resolves.toBe(true);
 
     await owner.openVault();
@@ -275,9 +275,9 @@ test.describe('74. Sharing: email aliases', () => {
       await owner.page.locator('#invite-someone-new').click();
       await owner.page.locator('#invite-wizard-fingerprint').fill(memberFingerprint);
       await owner.page.locator('#invite-wizard-next').click();
-      await owner.page.getByRole('checkbox', { name: sharingText.acceptFullAccess }).click();
+      await owner.page.getByRole('checkbox', { name: en.sharing.acceptFullAccess }).click();
       await owner.page.locator('#invite-wizard-confirm').click();
-      await expect(owner.page.getByText(sharingText.errors.createSharedFolderFailed)).toBeVisible({ timeout: 30000 });
+      await expect(owner.page.getByText(en.common.errors.unknownErrorTryAgain)).toBeVisible({ timeout: 30000 });
       expect(isAborted).toBe(true);
       await owner.page.unroute(writes);
       await alias.mail('Between');

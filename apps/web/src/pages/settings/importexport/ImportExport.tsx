@@ -1,6 +1,5 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -232,7 +231,7 @@ const ImportExport: React.FC = () => {
           {leavesOutFolders && (
             <div id="export-left-out-notice" className="flex items-start gap-3 mb-4 p-3 text-sm text-gray-800 dark:text-gray-200 bg-primary-500/10 border border-primary-500/30 rounded-lg">
               <Icon name="information-circle" className="flex-shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
-              <p>{sharingText.leftOutOfExport}</p>
+              <p>{t('sharing.leftOutOfExport')}</p>
             </div>
           )}
 

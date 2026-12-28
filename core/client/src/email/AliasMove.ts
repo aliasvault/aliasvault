@@ -1,4 +1,4 @@
-import { sharingErrorMessage, sharingText } from '../sharing/SharingView';
+import { sharingErrorMessage, type SharingTranslate } from '../sharing/SharingView';
 
 import { hasPrivateEmailAddress } from './PrivateEmailAddresses';
 
@@ -28,12 +28,13 @@ export function pendingItemMove(summary: BulkMoveSummary, emails: LeavingEmail[]
  * Let the aliases of a confirmed move go along in the vault write that moves the items.
  * @param transfer - the sync engine's alias transfer
  * @param move - the confirmed move
+ * @param t - the host's translation function
  * @returns The message to show when the aliases could not move and the items must stay too, or null
  */
-export async function moveAliases(transfer: VaultSync['transferEmailClaim'], { summary, aliases }: PendingItemMove): Promise<string | null> {
+export async function moveAliases(transfer: VaultSync['transferEmailClaim'], { summary, aliases }: PendingItemMove, t: SharingTranslate): Promise<string | null> {
   if (aliases.length === 0) {
     return null;
   }
   const result = await transfer({ manifestId: summary.targetManifestId, aliases, withItems: true });
-  return result.success ? null : sharingErrorMessage(result.apiErrorCode) ?? sharingText.aliasOwner.moveAlongFailed;
+  return result.success ? null : sharingErrorMessage(result.apiErrorCode, t) ?? t('common.errors.unknownErrorTryAgain');
 }

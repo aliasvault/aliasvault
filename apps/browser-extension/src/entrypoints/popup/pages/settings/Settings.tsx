@@ -1,5 +1,4 @@
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -254,7 +253,7 @@ const Settings: React.FC = () => {
           {hasCapability(CapabilityKeys.VaultSharing) && (
             <SettingsRow
               id="folder-sharing-settings-button"
-              label={sharingText.folderSharingTitle}
+              label={t('sharing.folderSharingTitle')}
               onClick={() => navigate('/settings/sharing')}
               icon={SETTINGS_ICONS.sharing}
             />

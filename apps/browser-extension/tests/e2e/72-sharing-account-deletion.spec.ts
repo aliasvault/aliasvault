@@ -1,7 +1,7 @@
 /**
  * Category 72: Folder sharing and account deletion (Requires API)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect, TestClient } from '../fixtures';
 import { createSharedFolder, openFolder, openSharingPair, type SharingPair } from '../helpers/sharing';
@@ -33,7 +33,7 @@ test.describe('72. Sharing: account deletion', () => {
       await openDeleteAccount(owner);
       await owner.popup.fill('#delete-account-username', ownerUser.username);
       await owner.popup.getByRole('button', { name: 'Continue', exact: true }).click();
-      await expect(owner.popup.getByText(sharingText.errors.accountDeletionBlocked)).toBeVisible();
+      await expect(owner.popup.getByText(en.sharing.errors.accountDeletionBlocked)).toBeVisible();
       await owner.pause();
       await expect(owner.popup.locator('#delete-account-password')).toHaveCount(0);
       await owner.popup.getByRole('button', { name: 'Back', exact: true }).click();

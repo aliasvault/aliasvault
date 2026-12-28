@@ -1,4 +1,3 @@
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { Stack } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, Text } from 'react-native';
@@ -57,7 +56,7 @@ export default function SettingsLayout(): React.ReactNode {
           <Stack.Screen
             name="sharing"
             options={{
-              title: sharingText.folderSharingTitle,
+              title: t('sharing.folderSharingTitle'),
               headerBackTitle: t('common.settings'),
               ...defaultHeaderOptions,
             }}

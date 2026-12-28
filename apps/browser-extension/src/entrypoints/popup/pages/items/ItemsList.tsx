@@ -7,7 +7,6 @@ import { ItemFilter, applySearchFilter, applyTypeFilter, countItemFilters, isIte
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItems, sortOrderParts } from '@aliasvault/client/items/ItemSort';
 import { itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { ItemTypes } from '@aliasvault/models/vault';
 import React, { useState, useEffect, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -898,8 +897,8 @@ const ItemsList: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
         >
           <Icon name="mail" className="w-3.5 h-3.5" />
-          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedFolder}</span>
-          <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
+          <span className="truncate max-w-[120px]">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</span>
+          <span className="rounded-full bg-primary-500 px-1.5 py-0.5 text-xs font-medium text-white">{t('common.invitation')}</span>
         </button>
       ))}
     </>
@@ -945,7 +944,7 @@ const ItemsList: React.FC = () => {
                 <button
                   id="folder-people"
                   onClick={() => folderActions.openPeople(currentFolder)}
-                  title={sharingText.peopleTitle}
+                  title={t('sharing.peopleTitle')}
                   className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                 >
                   <Icon name="users" className="w-4 h-4" />
@@ -1299,7 +1298,7 @@ const ItemsList: React.FC = () => {
 
       <SharedFolderInvitationModal
         invitation={openInvitation}
-        folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? sharingText.sharedFolder : ''}
+        folderName={openInvitation ? shared.invitationNames[openInvitation.id] ?? t('sharing.sharedFolder') : ''}
         onDone={accepted => (openInvitation ? finishInvitation(openInvitation.manifestId, accepted) : Promise.resolve())}
         onClose={() => setOpenInvitationId(null)}
       />

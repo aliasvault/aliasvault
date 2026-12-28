@@ -1,4 +1,3 @@
-import { sharingText, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,12 +29,11 @@ const UnavailableFolders: React.FC<UnavailableFoldersProps> = ({ shared }) => {
 
   /**
    * Close the explanation and start leaving or deleting the folder.
-   * @param remove - the removal to start.
-   * @param target - the shared folder.
+   * @param remove - starts the removal.
    */
-  const startRemoval = (remove: SharedFolders['leaveFolder'], target: SharedFolder): void => {
+  const startRemoval = (remove: () => void): void => {
     setOpenId(null);
-    remove(target, opened?.name ?? sharingText.sharedFolder);
+    remove();
   };
 
   return (
@@ -48,7 +46,7 @@ const UnavailableFolders: React.FC<UnavailableFoldersProps> = ({ shared }) => {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border border-dashed border-amber-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
         >
           <Icon name="exclamation" className="w-3.5 h-3.5 text-amber-600 dark:text-amber-500" />
-          <span className="truncate max-w-[120px]">{manifest.name ?? sharingText.sharedFolder}</span>
+          <span className="truncate max-w-[120px]">{manifest.name ?? t('sharing.sharedFolder')}</span>
           <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">{t('common.unavailable')}</span>
         </button>
       ))}
@@ -56,8 +54,8 @@ const UnavailableFolders: React.FC<UnavailableFoldersProps> = ({ shared }) => {
         <UnavailableFolderModal
           manifest={opened}
           folder={shared.folders.find(folder => folder.manifest.manifestId.toLowerCase() === opened.manifestId.toLowerCase()) ?? null}
-          onLeave={target => startRemoval(shared.leaveFolder, target)}
-          onDelete={target => startRemoval(shared.deleteFolder, target)}
+          onLeave={target => startRemoval(() => shared.leaveFolder(target))}
+          onDelete={target => startRemoval(() => shared.deleteFolder(target, opened.name ?? t('sharing.sharedFolder')))}
           onClose={() => setOpenId(null)}
         />
       )}

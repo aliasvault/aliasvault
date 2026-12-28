@@ -1,7 +1,8 @@
-import { sharingText } from './SharingView';
-
 import type { Folder } from '../database/repositories/FolderRepository';
 import type { SqliteClient } from '../database/SqliteClient';
+
+/** Stands in for the name of a shared manifest that is not known (yet); English, as the vault layer has no translations. */
+export const UNNAMED_SHARED_FOLDER = 'Shared folder';
 
 /**
  * How this client presents a vault that is made of several manifests. The local SQLite vault working copy
@@ -107,7 +108,7 @@ const subfolderRendering: MultiManifestRenderer = {
 
     const roots = sharedManifests
       .filter(manifest => !storedRoots.has(manifest.ManifestId.toLowerCase()))
-      .map(manifest => ({ Id: manifest.ManifestId.toLowerCase(), Name: manifest.Name || sharingText.sharedFolder, ParentFolderId: null, Weight: 0, ManifestId: manifest.ManifestId }));
+      .map(manifest => ({ Id: manifest.ManifestId.toLowerCase(), Name: manifest.Name || UNNAMED_SHARED_FOLDER, ParentFolderId: null, Weight: 0, ManifestId: manifest.ManifestId }));
 
     const nested = stored.map(folder => (folder.ParentFolderId === null && shared.has(String(folder.ManifestId).toLowerCase()) && !subfolderRendering.isVirtualFolder(folder)
       ? { ...folder, ParentFolderId: String(folder.ManifestId).toLowerCase() }
@@ -150,7 +151,7 @@ const subfolderRendering: MultiManifestRenderer = {
 
     // A manifest whose name is not known (yet) shows under a generic name.
     const rows = sqliteClient.executeQuery<{ Id: string; Name: string | null }>('SELECT Id, Name FROM Manifests');
-    return Object.fromEntries(rows.map(row => [row.Id.toLowerCase(), row.Name || sharingText.sharedFolder]));
+    return Object.fromEntries(rows.map(row => [row.Id.toLowerCase(), row.Name || UNNAMED_SHARED_FOLDER]));
   },
 };
 

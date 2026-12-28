@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -24,12 +24,10 @@ describe('language registry', () => {
   });
 
   it('has a locale file, a loader and a bundled entry for every UI language', async () => {
-    const english = JSON.parse(readFileSync(path.join(localesDir, 'en.json'), 'utf8'));
     for (const code of LANGUAGE_CODES) {
       expect(existsSync(path.join(localesDir, `${code}.json`)), `${code}.json`).toBe(true);
       expect(ALL_TRANSLATIONS[code], `ALL_TRANSLATIONS.${code}`).toBeDefined();
-      const loaded = await loadTranslations(code);
-      expect(Object.keys(loaded), `loadTranslations('${code}')`).toEqual(Object.keys(english));
+      expect(await loadTranslations(code), `loadTranslations('${code}')`).toEqual(ALL_TRANSLATIONS[code]);
     }
     expect(Object.keys(ALL_TRANSLATIONS).sort()).toEqual([...LANGUAGE_CODES].sort());
   });

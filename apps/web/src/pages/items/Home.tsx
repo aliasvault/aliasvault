@@ -7,7 +7,6 @@ import { ItemFilter, applyTypeFilter, countItemFilters, isItemTypeFilter, type I
 import { ITEM_SORT_FIELDS, RECENCY_GROUPS, nextSortOrder, recencyGroupStarts, sortItemEntries, sortOrderParts, toSortOrder, type ItemSortField } from '@aliasvault/client/items/ItemSort';
 import { PRIMARY_ITEM_TYPES, itemTypeTitleKey } from '@aliasvault/client/items/ItemTypeRegistry';
 import { folderPermissions } from '@aliasvault/client/sharing/FolderPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { type Item } from '@aliasvault/models/vault';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -536,7 +535,7 @@ const ItemsHome: React.FC = () => {
             titleActions={currentFolder && currentPermissions ? (
               <>
                 {currentPermissions.canShare && (
-                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={sharingText.peopleTitle} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                  <button id="folder-people" onClick={() => folderActions.openPeople(currentFolder)} title={t('sharing.peopleTitle')} className="p-1.5 text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Icon name="users" className="w-5 h-5" />
                   </button>
                 )}
@@ -612,8 +611,8 @@ const ItemsHome: React.FC = () => {
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-lg border border-dashed border-primary-500 bg-white text-gray-800 hover:bg-gray-50 dark:bg-gray-700/50 dark:text-gray-100 dark:hover:bg-gray-600/50 transition-colors"
                 >
                   <Icon name="mail" className="w-4 h-4" />
-                  <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? sharingText.sharedFolder}</span>
-                  <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{sharingText.invitationPending}</span>
+                  <span className="truncate max-w-[150px]">{shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder')}</span>
+                  <span className="rounded-full bg-primary-500 px-2 py-0.5 text-xs font-medium text-white">{t('common.invitation')}</span>
                 </button>
               ))}
               {canCreateSubfolder && (
@@ -705,7 +704,7 @@ const ItemsHome: React.FC = () => {
         return (
           <SharedFolderInvitationModal
             invitation={invitation}
-            folderName={invitation ? shared.invitationNames[invitation.id] ?? sharingText.sharedFolder : ''}
+            folderName={invitation ? shared.invitationNames[invitation.id] ?? t('sharing.sharedFolder') : ''}
             onDone={accepted => (invitation ? finishInvitation(invitation.id, invitation.manifestId, accepted) : Promise.resolve())}
             onClose={() => setOpenInvitationId(null)}
           />

@@ -1,4 +1,4 @@
-import { accountFingerprintGroups, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { accountFingerprintGroups } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -64,7 +64,7 @@ const AccountFingerprint: React.FC<AccountFingerprintProps> = ({ code, id, class
 
   return (
     <div className={className}>
-      {isSmall && <p className="mb-1 text-xs text-gray-700 dark:text-gray-300">{sharingText.yourFingerprint}</p>}
+      {isSmall && <p className="mb-1 text-xs text-gray-700 dark:text-gray-300">{t('sharing.yourFingerprint')}</p>}
       {field}
     </div>
   );

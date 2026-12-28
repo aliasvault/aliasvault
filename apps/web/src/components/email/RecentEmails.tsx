@@ -1,7 +1,6 @@
 import { apiErrorCodeOf } from '@aliasvault/client/api/errors/ApiRequestError';
 import { type AliasOwnerNotice, aliasOwnerNotice } from '@aliasvault/client/email/AliasOwner';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -71,7 +70,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         }
       } else if (isAliasVault && dbContext.sqliteClient) {
         const mailbox = await webApi.get<Mailbox>(`emailbox/${emailAddress}`);
-        setOwnerNotice(aliasOwnerNotice(emailAddress, mailbox, manifestId, dbContext.sqliteClient.getPersonalManifestId(), dbContext.sqliteClient.folders.getAll()));
+        setOwnerNotice(aliasOwnerNotice(emailAddress, mailbox, manifestId, dbContext.sqliteClient.getPersonalManifestId(), dbContext.sqliteClient.folders.getAll(), t));
         const decrypted = await decryptEmailList(mailbox.mails, mailbox.publicKeys, dbContext.sqliteClient.encryptionKeys.getAll());
         setMailboxEmails(decrypted);
         setError('');
@@ -190,7 +189,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
    * Move the alias to this item's vault after confirmation, then reload.
    */
   const moveHere = async (): Promise<void> => {
-    if (!ownerNotice || !await showConfirmation(sharingText.aliasOwner.moveHere, ownerNotice.moveConfirm, t('common.confirm'), t('common.cancel'))) {
+    if (!ownerNotice || !await showConfirmation(t('sharing.aliasOwner.moveHere'), ownerNotice.moveConfirm, t('common.confirm'), t('common.cancel'))) {
       return;
     }
     const result = await vaultStore.transferEmailClaim(ownerNotice.transfer);
@@ -232,7 +231,7 @@ const RecentEmails: React.FC<RecentEmailsProps> = ({ emailAddress, manifestId })
         </div>
 
         {!isLoading && error.length === 0 && ownerNotice && (
-          <WarningBox className="my-4" actions={<Button id="move-alias-here" onClick={() => void moveHere()}>{sharingText.aliasOwner.moveHere}</Button>}>
+          <WarningBox className="my-4" actions={<Button id="move-alias-here" onClick={() => void moveHere()}>{t('sharing.aliasOwner.moveHere')}</Button>}>
             <p>{ownerNotice.notice}</p>
           </WarningBox>
         )}

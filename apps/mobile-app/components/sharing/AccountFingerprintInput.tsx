@@ -1,5 +1,6 @@
-import { accountFingerprintGroups, activeAccountFingerprintGroup, enterAccountFingerprint, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { accountFingerprintGroups, activeAccountFingerprintGroup, enterAccountFingerprint } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, Text, TextInput, View, type ReturnKeyTypeOptions, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -38,6 +39,7 @@ const Caret: React.FC<{ style: StyleProp<ViewStyle> }> = ({ style }) => {
  * typing, so backspace and paste work as in any text field; its caret stays at the end, wherever the boxes are tapped.
  */
 export const AccountFingerprintInput: React.FC<IAccountFingerprintInputProps> = ({ value, onChange, autoFocus = false, editable = true, returnKeyType, onSubmitEditing }) => {
+  const { t } = useTranslation();
   const colors = useColors();
   const [isFocused, setIsFocused] = useState(false);
   const groups = accountFingerprintGroups(value);
@@ -104,7 +106,7 @@ export const AccountFingerprintInput: React.FC<IAccountFingerprintInputProps> = 
         selection={{ start: value.length, end: value.length }}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        accessibilityLabel={sharingText.yourFingerprint}
+        accessibilityLabel={t('sharing.yourFingerprint')}
         keyboardType="number-pad"
         caretHidden
         autoCorrect={false}

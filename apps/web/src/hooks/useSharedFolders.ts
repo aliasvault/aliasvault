@@ -1,5 +1,5 @@
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { sharingText, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { useCapabilities } from '@/context/CapabilityContext';
 import { useConfirmModal } from '@/context/ConfirmModalContext';
 import { useDb } from '@/context/DbContext';
-import { useNotifications } from '@/context/NotificationContext';
 import { useWebApi } from '@/context/WebApiContext';
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -31,7 +30,7 @@ export type SharedFolders = {
   verifiedPeople: GroupMemberInfo[];
   ownFingerprint: string | null;
   reload: () => Promise<void>;
-  leaveFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => Promise<void>;
+  leaveFolder: (target: SharedFolder, onRemoved?: () => void) => Promise<void>;
   deleteFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => Promise<void>;
   isRemoving: boolean;
   /** The master password prompt of leaving and deleting, for the page to render. */
@@ -48,7 +47,6 @@ export function useSharedFolders(): SharedFolders {
   const { loadStoredDatabase } = useDb();
   const { syncVault } = useVaultSync();
   const { showConfirmation } = useConfirmModal();
-  const notifications = useNotifications();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
   const isPageOpenRef = useRef(false);
@@ -125,18 +123,15 @@ export function useSharedFolders(): SharedFolders {
   /**
    * Leave a shared folder, after a confirmation and the master password.
    * @param target - the shared folder.
-   * @param name - its name as shown.
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
-  const leaveFolder = async (target: SharedFolder, name: string, onRemoved?: () => void): Promise<void> => {
-    if (!await showConfirmation(sharingText.leaveSharedFolder, sharingText.leaveSharedFolderConfirm(name), sharingText.leaveSharedFolder, t('common.cancel'))) {
+  const leaveFolder = async (target: SharedFolder, onRemoved?: () => void): Promise<void> => {
+    if (!await showConfirmation(t('sharing.leaveSharedFolder'), t('sharing.leaveSharedFolderConfirm'), t('sharing.leaveSharedFolder'), t('common.cancel'))) {
       return;
     }
 
     askPassword({
-      title: sharingText.leaveSharedFolder,
-      description: sharingText.leaveSharedFolderPasswordPrompt(name),
-      failureMessage: sharingText.errors.revokeAccessFailed,
+      title: t('sharing.leaveSharedFolder'),
       /**
        * Leave with the password proof.
        * @param answerChallenge - answers the SRP challenge.
@@ -156,26 +151,21 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = async (target: SharedFolder, name: string, onRemoved?: () => void): Promise<void> => {
-    if (!await showConfirmation(sharingText.deleteSharedFolder, sharingText.deleteSharedFolderConfirm(name), t('common.delete'), t('common.cancel'))) {
+    if (!await showConfirmation(t('items.folders.deleteFolder'), t('sharing.deleteSharedFolderConfirm', { folder: name }), t('common.delete'), t('common.cancel'))) {
       return;
     }
 
     askPassword({
-      title: sharingText.deleteSharedFolder,
-      description: sharingText.deleteSharedFolderPasswordPrompt(name),
-      failureMessage: sharingText.errors.deleteSharedFolderFailed,
+      title: t('items.folders.deleteFolder'),
       /**
        * Delete with the password proof.
        * @param answerChallenge - answers the SRP challenge.
        */
       perform: answerChallenge => remove(SharingService.deleteSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge)),
       /**
-       * Sync the deletion in and report it.
+       * Sync the deletion in.
        */
-      onDone: async () => {
-        await finishRemoval(onRemoved);
-        notifications.addSuccessMessage(sharingText.sharedFolderDeleted);
-      },
+      onDone: () => finishRemoval(onRemoved),
     });
   };
 

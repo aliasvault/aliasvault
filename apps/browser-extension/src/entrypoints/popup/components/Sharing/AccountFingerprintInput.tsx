@@ -1,5 +1,6 @@
-import { accountFingerprintGroups, activeAccountFingerprintGroup, enterAccountFingerprint, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { accountFingerprintGroups, activeAccountFingerprintGroup, enterAccountFingerprint } from '@aliasvault/client/sharing/SharingView';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 type AccountFingerprintInputProps = {
   id: string;
@@ -33,6 +34,7 @@ const keepCaretAtEnd = (event: React.SyntheticEvent<HTMLInputElement>): void => 
  * so backspace and paste work as in any text field.
  */
 const AccountFingerprintInput: React.FC<AccountFingerprintInputProps> = ({ id, value, onChange, autoFocus = false }) => {
+  const { t } = useTranslation();
   const groups = accountFingerprintGroups(value);
   const activeGroup = activeAccountFingerprintGroup(groups);
 
@@ -44,7 +46,7 @@ const AccountFingerprintInput: React.FC<AccountFingerprintInputProps> = ({ id, v
         value={value}
         onChange={event => onChange(enterAccountFingerprint(value, event.target.value))}
         onSelect={keepCaretAtEnd}
-        aria-label={sharingText.yourFingerprint}
+        aria-label={t('sharing.yourFingerprint')}
         inputMode="numeric"
         autoComplete="off"
         spellCheck={false}

@@ -15,8 +15,8 @@ import type { SrpChallengeResponder } from '@aliasvault/client/sharing/SharingSe
  */
 export type PasswordConfirmedAction = {
   title: string;
-  description: string;
-  failureMessage: string;
+  /** The text of the prompt; without one it only asks for the master password. */
+  description?: string;
   /** Check the password on this device first, for an action that changes something before the server checks it. */
   checkLocallyFirst?: boolean;
   /** Run the action, answering the server's SRP challenge with the entered password. */
@@ -62,7 +62,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
       }
       await action.perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
     } catch (actionError) {
-      setError(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, action.failureMessage));
+      setError(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, t));
       return;
     } finally {
       hideLoading();
@@ -76,7 +76,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
     <PasswordConfirmationModal
       isOpen={pending !== null}
       title={pending?.title ?? ''}
-      description={pending?.description ?? ''}
+      description={pending?.description ?? t('auth.setup.passwordStep.masterPasswordPlaceholder')}
       errorMessage={error}
       onPasswordSubmitted={password => void run(password)}
       onClose={() => setPending(null)}

@@ -1,5 +1,5 @@
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { EngineOperations } from '@/utils/EngineOperations';
 
@@ -10,7 +10,8 @@ import { useDb } from '@/context/DbContext';
  */
 export function useExportNotice(): string | null {
   const { sqliteClient, dbAvailable, isSyncing } = useDb();
-  const [notice, setNotice] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const [leavesOutFolders, setLeavesOutFolders] = useState(false);
 
   useEffect(() => {
     if (!sqliteClient || !dbAvailable || isSyncing) {
@@ -20,7 +21,7 @@ export function useExportNotice(): string | null {
     let cancelled = false;
     EngineOperations.getExportableManifestIds().then(ids => sqliteClient.importExport.exportLeavesOutSharedFolders(ids)).then(leavesOut => {
       if (!cancelled) {
-        setNotice(leavesOut ? sharingText.leftOutOfExport : null);
+        setLeavesOutFolders(leavesOut);
       }
     }).catch(error => console.error('The shared folders an export leaves out could not be read:', error));
 
@@ -29,5 +30,5 @@ export function useExportNotice(): string | null {
     };
   }, [sqliteClient, dbAvailable, isSyncing]);
 
-  return notice;
+  return leavesOutFolders ? t('sharing.leftOutOfExport') : null;
 }

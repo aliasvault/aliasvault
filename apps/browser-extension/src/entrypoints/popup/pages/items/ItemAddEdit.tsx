@@ -988,7 +988,7 @@ const ItemAddEdit: React.FC = () => {
    */
   const saveMovedItem = async (move: PendingItemMove): Promise<void> => {
     setIsSaving(true);
-    const error = await moveAliases(input => sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', input), move);
+    const error = await moveAliases(input => sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', input), move, t);
     setIsSaving(false);
     setAliasError(error);
     if (!error) {

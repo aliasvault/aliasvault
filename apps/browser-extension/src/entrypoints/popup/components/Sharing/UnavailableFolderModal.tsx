@@ -1,4 +1,4 @@
-import { isGroupOwner, sharingText, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { isGroupOwner, unavailableFolderMessage, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -26,14 +26,14 @@ const UnavailableFolderModal: React.FC<UnavailableFolderModalProps> = ({ manifes
     <ModalActions>
       <ModalButton variant="secondary" onClick={onClose}>{t('common.close')}</ModalButton>
       {folder && (isGroupOwner(folder.group)
-        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{sharingText.deleteSharedFolder}</ModalButton>
-        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{sharingText.leaveSharedFolder}</ModalButton>)}
+        ? <ModalButton id="delete-unavailable-folder" variant="danger" onClick={() => onDelete(folder)}>{t('items.folders.deleteFolder')}</ModalButton>
+        : <ModalButton id="leave-unavailable-folder" variant="danger" onClick={() => onLeave(folder)}>{t('sharing.leaveSharedFolder')}</ModalButton>)}
     </ModalActions>
   );
 
   return (
-    <ModalWrapper isOpen onClose={onClose} title={manifest.name ?? sharingText.sharedFolder} showCloseButton={false} footer={footer}>
-      <p className="text-sm text-gray-600 dark:text-gray-300">{unavailableFolderMessage(manifest)}</p>
+    <ModalWrapper isOpen onClose={onClose} title={manifest.name ?? t('sharing.sharedFolder')} showCloseButton={false} footer={footer}>
+      <p className="text-sm text-gray-600 dark:text-gray-300">{unavailableFolderMessage(manifest, t)}</p>
     </ModalWrapper>
   );
 };

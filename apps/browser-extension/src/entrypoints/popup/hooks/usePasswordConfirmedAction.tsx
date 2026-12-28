@@ -20,9 +20,8 @@ export type PasswordConfirmedAction = {
   confirmMessage?: string;
   /** The text of both confirm buttons. */
   confirmText: string;
-  /** The text next to the password field. */
-  description: string;
-  failureMessage: string;
+  /** The text next to the password field; without one it only asks for the master password. */
+  description?: string;
   /** Check the password on this device first, for an action that changes something before the server checks it. */
   checkLocallyFirst?: boolean;
   /** Run the action, answering the server's SRP challenge with the entered password. */
@@ -63,7 +62,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
       }
       await action.perform(async challenge => (await MasterPasswordService.answerSrpChallenge(challenge, password)).proof);
     } catch (actionError) {
-      throw new Error(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, action.failureMessage));
+      throw new Error(apiErrorCodeOf(actionError) === 'PASSWORD_MISMATCH' ? t('common.errors.wrongPassword') : sharingFailureMessage(actionError, t));
     } finally {
       hideLoading();
     }
@@ -87,7 +86,7 @@ export function usePasswordConfirmedAction(): { askPassword: (action: PasswordCo
         onClose={() => setPending(null)}
         onConfirm={run}
         title={pending?.action.title ?? ''}
-        message={pending?.action.description ?? ''}
+        message={pending?.action.description ?? t('auth.setup.passwordStep.masterPasswordPlaceholder')}
         confirmText={pending?.action.confirmText ?? ''}
       />
     </>

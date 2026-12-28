@@ -1,4 +1,4 @@
-import { sharingText, sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
@@ -36,7 +36,7 @@ export type SharedFolders = {
   verifiedPeople: GroupMemberInfo[];
   ownFingerprint: string | null;
   reload: () => Promise<void>;
-  leaveFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => void;
+  leaveFolder: (target: SharedFolder, onRemoved?: () => void) => void;
   deleteFolder: (target: SharedFolder, name: string, onRemoved?: () => void) => void;
   /** Whether leaving or deleting runs, until it is synced in. */
   isRemoving: boolean;
@@ -47,9 +47,6 @@ type FolderRemoval = {
   title: string;
   confirmMessage: string;
   confirmText: string;
-  passwordPrompt: string;
-  failureMessage: string;
-  successMessage?: string;
   perform: (answerChallenge: SrpChallengeResponder) => Promise<void>;
   onRemoved?: () => void;
 };
@@ -111,10 +108,10 @@ export function useSharedFolders(): SharedFolders {
   /**
    * Ask for confirmation and the master password, remove the folder on the server and sync that in.
    */
-  const confirmRemoval = useCallback(({ title, confirmMessage, confirmText, passwordPrompt, failureMessage, successMessage, perform, onRemoved }: FolderRemoval): void => {
+  const confirmRemoval = useCallback(({ title, confirmMessage, confirmText, perform, onRemoved }: FolderRemoval): void => {
     showConfirm(title, confirmMessage, confirmText, async () => {
       try {
-        const done = await runWithPassword(title, passwordPrompt, confirmText, answerChallenge => {
+        const done = await runWithPassword(title, t('auth.setup.passwordStep.masterPasswordPlaceholder'), confirmText, answerChallenge => {
           setIsRemoving(true);
           return perform(answerChallenge);
         });
@@ -124,15 +121,12 @@ export function useSharedFolders(): SharedFolders {
         await syncVault();
         emitter.emit('itemChanged');
         await reload();
-        if (successMessage) {
-          toast.success(successMessage);
-        }
         // The user may have left the screen while this ran.
         if (isScreenOpenRef.current) {
           onRemoved?.();
         }
       } catch (removeError) {
-        showAlert(title, sharingFailureMessage(removeError, failureMessage));
+        showAlert(title, sharingFailureMessage(removeError, t));
       } finally {
         setIsRemoving(false);
       }
@@ -142,15 +136,12 @@ export function useSharedFolders(): SharedFolders {
   /**
    * Leave a shared folder, after a confirmation and the master password.
    * @param target - the shared folder.
-   * @param name - its name as shown.
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
-  const leaveFolder = useCallback((target: SharedFolder, name: string, onRemoved?: () => void): void => confirmRemoval({
-    title: sharingText.leaveSharedFolder,
-    confirmMessage: sharingText.leaveSharedFolderConfirm(name),
-    confirmText: sharingText.leaveSharedFolder,
-    passwordPrompt: sharingText.leaveSharedFolderPasswordPrompt(name),
-    failureMessage: sharingText.errors.revokeAccessFailed,
+  const leaveFolder = useCallback((target: SharedFolder, onRemoved?: () => void): void => confirmRemoval({
+    title: t('sharing.leaveSharedFolder'),
+    confirmMessage: t('sharing.leaveSharedFolderConfirm'),
+    confirmText: t('sharing.leaveSharedFolder'),
     perform: answerChallenge => SharingService.leaveSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge),
     onRemoved,
   }), [confirmRemoval, webApi]);
@@ -162,12 +153,9 @@ export function useSharedFolders(): SharedFolders {
    * @param onRemoved - called once the folder is gone from this account's vault.
    */
   const deleteFolder = useCallback((target: SharedFolder, name: string, onRemoved?: () => void): void => confirmRemoval({
-    title: sharingText.deleteSharedFolder,
-    confirmMessage: sharingText.deleteSharedFolderConfirm(name),
+    title: t('items.folders.deleteFolder'),
+    confirmMessage: t('sharing.deleteSharedFolderConfirm', { folder: name }),
     confirmText: t('common.delete'),
-    passwordPrompt: sharingText.deleteSharedFolderPasswordPrompt(name),
-    failureMessage: sharingText.errors.deleteSharedFolderFailed,
-    successMessage: sharingText.sharedFolderDeleted,
     perform: answerChallenge => SharingService.deleteSharedManifest(webApi, target.group.groupId, target.manifest.manifestId, answerChallenge),
     onRemoved,
   }), [confirmRemoval, webApi, t]);

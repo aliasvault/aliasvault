@@ -1,5 +1,6 @@
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import { JOIN_FOLDER_STEPS, SHARE_FOLDER_STEPS } from '@aliasvault/client/sharing/SharingView';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { useColors } from '@/hooks/useColorScheme';
@@ -14,6 +15,7 @@ import NativeVaultManager from '@/specs/NativeVaultManager';
  * How folder sharing works, with this account's fingerprint to hand out.
  */
 export default function FolderSharingScreen(): React.ReactNode {
+  const { t } = useTranslation();
   const colors = useColors();
   const [ownFingerprint, setOwnFingerprint] = useState<string | null>(null);
 
@@ -37,17 +39,17 @@ export default function FolderSharingScreen(): React.ReactNode {
     fingerprint: {
       marginTop: 16,
     },
+    fingerprintDescription: {
+      color: colors.textMuted,
+      fontSize: 13,
+      lineHeight: 18,
+      marginTop: 8,
+    },
     fingerprintLabel: {
       color: colors.text,
       fontSize: 14,
       fontWeight: '600',
       marginBottom: 8,
-    },
-    hint: {
-      color: colors.textMuted,
-      fontSize: 13,
-      lineHeight: 18,
-      marginTop: 8,
     },
     intro: {
       color: colors.textMuted,
@@ -102,18 +104,18 @@ export default function FolderSharingScreen(): React.ReactNode {
   return (
     <ThemedContainer>
       <ThemedScrollView>
-        <ThemedText style={styles.intro}>{sharingText.folderSharingIntro}</ThemedText>
+        <ThemedText style={styles.intro}>{t('sharing.folderSharingIntro')}</ThemedText>
 
         {ownFingerprint && (
           <View style={styles.fingerprint} testID="own-account-fingerprint-card">
-            <ThemedText style={styles.fingerprintLabel}>{sharingText.yourFingerprint}</ThemedText>
+            <ThemedText style={styles.fingerprintLabel}>{t('sharing.yourFingerprint')}</ThemedText>
             <AccountFingerprint code={ownFingerprint} variant="large" />
-            <ThemedText style={styles.hint}>{sharingText.yourFingerprintSettingsHint}</ThemedText>
+            <ThemedText style={styles.fingerprintDescription}>{t('sharing.yourFingerprintDescription')}</ThemedText>
           </View>
         )}
 
-        {renderSteps(sharingText.shareFolderStepsTitle, sharingText.shareFolderSteps)}
-        {renderSteps(sharingText.joinFolderStepsTitle, sharingText.joinFolderSteps)}
+        {renderSteps(t('sharing.shareFolderStepsTitle'), SHARE_FOLDER_STEPS.map(step => t(step)))}
+        {renderSteps(t('sharing.joinFolderStepsTitle'), JOIN_FOLDER_STEPS.map(step => t(step)))}
       </ThemedScrollView>
     </ThemedContainer>
   );

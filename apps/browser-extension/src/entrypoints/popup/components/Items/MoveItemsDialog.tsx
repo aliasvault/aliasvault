@@ -1,5 +1,4 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -35,18 +34,17 @@ const MoveItemsDialog: React.FC<MoveItemsDialogProps> = ({ move: { summary, alia
   return (
     <ModalWrapper isOpen onClose={() => !isWorking && onClose()} title={t('items.selection.moveTitle', { count: summary.toMove.length })} maxWidth="max-w-sm" footer={footer}>
       <div className="space-y-3 text-sm text-gray-500 dark:text-gray-400">
-        {summary.toShared && <p>{t('items.selection.moveIntoShared')}</p>}
         {summary.fromShared && <p>{t('items.selection.moveOutOfShared')}</p>}
         {aliases.length > 0 && (
           <>
-            <p>{summary.toShared ? sharingText.aliasOwner.moveAlongToShared : sharingText.aliasOwner.moveAlongToPersonal}</p>
+            <p>{t('sharing.aliasOwner.moveAlong')}</p>
             <ul className="text-gray-900 dark:text-white">
               {aliases.slice(0, MAX_LISTED_ALIASES).map(alias => <li key={`${alias.sourceManifestId}|${alias.address}`} className="break-all">{alias.address}</li>)}
-              {aliases.length > MAX_LISTED_ALIASES && <li className="text-gray-500 dark:text-gray-400">{sharingText.aliasOwner.moreAliases(aliases.length - MAX_LISTED_ALIASES)}</li>}
+              {aliases.length > MAX_LISTED_ALIASES && <li className="text-gray-500 dark:text-gray-400">{t('common.moreCount', { count: aliases.length - MAX_LISTED_ALIASES })}</li>}
             </ul>
           </>
         )}
-        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />}
+        {summary.toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />}
         {error && <p className="text-red-600 dark:text-red-400">{error}</p>}
       </div>
     </ModalWrapper>

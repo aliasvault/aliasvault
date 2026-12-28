@@ -1,5 +1,5 @@
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
@@ -19,6 +19,8 @@ const FolderIcon: React.FC<FolderIconProps> = ({
   className = 'w-4 h-4',
   badgeClassName = 'bg-white dark:bg-gray-800 ring-gray-200 dark:ring-gray-600',
 }) => {
+  const { t } = useTranslation();
+
   return (
     <span className="relative flex-shrink-0">
       {variant === 'filled' ? (
@@ -28,7 +30,7 @@ const FolderIcon: React.FC<FolderIconProps> = ({
       )}
       {isShared && (
         <span
-          title={sharingText.sharedFolder}
+          title={t('sharing.sharedFolder')}
           className={`absolute -bottom-1 -right-1 flex items-center justify-center w-2.5 h-2.5 rounded-full ring-1 ${badgeClassName}`}
         >
           <Icon name="users" className="w-2 h-2 text-primary-500 dark:text-primary-400" />

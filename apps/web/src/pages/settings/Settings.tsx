@@ -1,5 +1,4 @@
 import { SETTINGS_ICONS, type SettingsIconName } from '@aliasvault/client/settings/SettingsIcons';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { CapabilityKeys } from '@aliasvault/models/webapi';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -106,7 +105,7 @@ const Settings: React.FC = () => {
   const vault: SettingsGroup = {
     title: t('navigation.vault'),
     rows: [
-      ...(hasCapability(CapabilityKeys.VaultSharing) ? [{ to: '/settings/sharing', label: sharingText.folderSharingTitle, description: sharingText.folderSharingDescription, icon: 'sharing' as const }] : []),
+      ...(hasCapability(CapabilityKeys.VaultSharing) ? [{ to: '/settings/sharing', label: t('sharing.folderSharingTitle'), description: t('sharing.folderSharingIntro'), icon: 'sharing' as const }] : []),
       { to: '/settings/import-export', label: t('settings.importExport'), description: t('importExport.pageDescription'), icon: 'importExport' },
       { to: '/settings/storage-insights', label: t('settings.storageInsights.title'), description: t('settings.storageInsights.pageDescription'), icon: 'storage' },
     ],

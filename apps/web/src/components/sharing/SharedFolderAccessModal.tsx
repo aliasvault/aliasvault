@@ -1,12 +1,11 @@
 import { moveToPersonalFolder, shareFolder, type FolderMoves, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { isGroupOwner, describeMemberAccess, sharingText, hasOtherPeople, holdsManifestKey, invitablePeople, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, isGroupOwner, pendingInvitees, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
-import AlertMessageSuccess from '@/components/alerts/AlertMessageSuccess';
 import RingLoadingIndicator from '@/components/loading/RingLoadingIndicator';
 import AccountFingerprint from '@/components/settings/AccountFingerprint';
 import InviteMemberWizard, { type AccountLookupResult } from '@/components/settings/InviteMemberWizard';
@@ -54,7 +53,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   // Who is in the folder changes on other devices too, so the dialog shows the server's current view when it opens.
   const { reload } = shared;
@@ -98,16 +96,14 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   /**
    * Run one action, showing its error in the dialog, then reload what is shown.
    * @param action - the action to run.
-   * @param failureMessage - the message for a failure without a more specific reason.
    */
-  const run = async (action: () => Promise<void>, failureMessage: string): Promise<void> => {
+  const run = async (action: () => Promise<void>): Promise<void> => {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       await action();
     } catch (actionError) {
-      setError(sharingFailureMessage(actionError, failureMessage));
+      setError(sharingFailureMessage(actionError, t));
     }
     await shared.reload();
     setBusy(false);
@@ -125,14 +121,14 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     }
     if (isShared) {
       // A shared folder whose people have not loaded yet; never share it a second time.
-      throw new SharingOperationError(sharingText.errors.inviteFailed);
+      throw new Error('The shared folder has not loaded yet');
     }
 
     const result = await shareFolder(sharedFolderHost, { folder: { Id: folder.Id, ManifestId: folder.ManifestId }, name: folder.Name });
-    unwrapSharingResult(result, sharingText.errors.createSharedFolderFailed, t);
+    unwrapSharingResult(result, t);
     const created = result.folder;
     if (!created) {
-      throw new SharingOperationError(sharingText.errors.createSharedFolderFailed);
+      throw new Error('The shared folder was not created');
     }
     const manifestId = created.manifest.manifestId.toLowerCase();
     onMoved({ Id: manifestId, ManifestId: manifestId }, true);
@@ -147,11 +143,10 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const inviteKnown = async (userId: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      unwrapSharingResult(await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), sharingText.errors.inviteFailed, t);
+      unwrapSharingResult(await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, userId, username }), t);
       await loadStoredDatabase();
-      setNotice(sharingText.invitationSent(username));
     } catch (inviteError) {
-      throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
+      throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
       await shared.reload();
     }
@@ -165,7 +160,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     try {
       await SharingService.removeVerifiedPerson(webApi, userId);
     } catch (removeError) {
-      throw new Error(sharingFailureMessage(removeError, sharingText.errors.removePersonFailed));
+      throw new Error(sharingFailureMessage(removeError, t));
     }
     await shared.reload();
   };
@@ -177,13 +172,13 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const lookup = async (code: string): Promise<AccountLookupResult> => {
     try {
       const result = await vaultStore.lookupAccountFingerprint({ groupId: current?.group.groupId, accountFingerprint: code });
-      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
+      unwrapSharingResult(result, t);
       if (result.alreadyMember) {
-        throw new SharingOperationError(sharingText.errors.alreadyHasAccess);
+        throw new SharingOperationError(t('sharing.errors.alreadyHasAccess'));
       }
       return { username: result.username ?? '' };
     } catch (lookupError) {
-      throw new Error(sharingFailureMessage(lookupError, sharingText.errors.inviteFailed));
+      throw new Error(sharingFailureMessage(lookupError, t));
     }
   };
 
@@ -196,11 +191,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
   const inviteByFingerprint = async (code: string, username: string): Promise<void> => {
     try {
       const target = await ensureShared();
-      const result = await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username });
-      unwrapSharingResult(result, sharingText.errors.inviteFailed, t);
-      setNotice(sharingText.invitationSent(result.username ?? ''));
+      unwrapSharingResult(await vaultStore.inviteToSharedManifest({ groupId: target.group.groupId, manifestId: target.manifest.manifestId, accountFingerprint: code, username }), t);
     } catch (inviteError) {
-      throw new Error(sharingFailureMessage(inviteError, sharingText.errors.inviteFailed));
+      throw new Error(sharingFailureMessage(inviteError, t));
     } finally {
       await shared.reload();
     }
@@ -226,14 +219,12 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
    * @param member - the member losing access.
    */
   const revokeAccess = async (target: SharedFolder, member: GroupMemberInfo): Promise<void> => {
-    if (!await showConfirmation(sharingText.revoke, sharingText.revokeAccessConfirm(member.username, folder.Name), sharingText.revoke, t('common.cancel'))) {
+    if (!await showConfirmation(t('common.remove'), t('sharing.revokeAccessConfirm', { username: member.username }), t('common.remove'), t('common.cancel'))) {
       return;
     }
 
     askPassword({
-      title: sharingText.revoke,
-      description: sharingText.revokeAccessPasswordPrompt(member.username, folder.Name),
-      failureMessage: sharingText.errors.revokeAccessFailed,
+      title: t('common.remove'),
       /**
        * Run the action with the password proof.
        * @param answerChallenge - answers the SRP challenge.
@@ -248,7 +239,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
           await loadStoredDatabase();
           await shared.reload();
         } catch (syncError) {
-          setError(sharingFailureMessage(syncError, sharingText.errors.revokeAccessFailed));
+          setError(sharingFailureMessage(syncError, t));
         } finally {
           setBusy(false);
         }
@@ -266,11 +257,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
     let personalFolder: FolderRef | undefined;
 
     setError(null);
-    setNotice(null);
     askPassword({
-      title: sharingText.turnOffSharing,
-      description: sharingText.turnOffSharingPasswordPrompt(folder.Name),
-      failureMessage: sharingText.errors.turnOffSharingFailed,
+      title: t('sharing.turnOffSharing'),
+      description: t('sharing.turnOffSharingPasswordPrompt'),
       checkLocallyFirst: true,
       /**
        * Move the contents out, then delete the empty shared folder with the password proof.
@@ -278,7 +267,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
        */
       perform: answerChallenge => withSpinner(async () => {
         const result = await moveToPersonalFolder(sharedFolderHost, { manifestId, name: folder.Name });
-        unwrapSharingResult(result, sharingText.errors.turnOffSharingFailed, t);
+        unwrapSharingResult(result, t);
         personalFolder = result.personalFolder;
         await SharingService.deleteSharedManifest(webApi, groupId, manifestId, answerChallenge, true);
       }),
@@ -315,17 +304,16 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
         {busy && <RingLoadingIndicator label={t('common.loading')} className="py-10" />}
         <div className={`space-y-4 ${busy ? 'hidden' : ''}`}>
           {error && <AlertMessageError message={error} hasTopMargin={false} />}
-          {notice && <AlertMessageSuccess message={notice} />}
 
-          {!isShared && <p className="text-sm text-gray-600 dark:text-gray-400">{sharingText.shareFolderHint}</p>}
+          {(!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
 
           {/* The people with access, with a + to invite more; only listed once anybody besides this account is in. */}
           {current && hasOthers && (
             <div>
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{sharingText.peopleTitle}</h4>
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{t('sharing.peopleTitle')}</h4>
                 {canInvite && hasOthers && (
-                  <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={sharingText.invitePeople} aria-label={sharingText.invitePeople} className="p-1.5 rounded-md text-primary-600 hover:bg-gray-100 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
+                  <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-gray-100 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
                     <Icon name="plus" className="w-5 h-5" />
                   </button>
                 )}
@@ -336,11 +324,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                   return (
                     <li key={member.userId} className="flex items-center justify-between gap-2 py-2" data-person={member.username}>
                       <div className="min-w-0">
-                        <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${sharingText.you})`}</p>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">{roleLabel(member)}</p>
+                        <p className="text-sm text-gray-900 dark:text-white truncate">{member.username}{access.isSelf && ` (${t('common.you')})`}</p>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">{roleLabel(member, t)}</p>
                       </div>
-                      {access.canLeave && <SmallButton color="danger" isDisabled={busy} onClick={() => void shared.leaveFolder(current, folder.Name, onLeft)}>{sharingText.leaveSharedFolder}</SmallButton>}
-                      {access.canRevoke && <SmallButton color="danger" isDisabled={busy} onClick={() => void revokeAccess(current, member)}>{sharingText.revoke}</SmallButton>}
+                      {access.canLeave && <SmallButton color="danger" isDisabled={busy} onClick={() => void shared.leaveFolder(current, onLeft)}>{t('sharing.leaveSharedFolder')}</SmallButton>}
+                      {access.canRevoke && <SmallButton color="danger" isDisabled={busy} onClick={() => void revokeAccess(current, member)}>{t('common.remove')}</SmallButton>}
                     </li>
                   );
                 })}
@@ -348,11 +336,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
                   <li key={invitation.id} className="flex items-center justify-between gap-2 py-2" data-person={invitation.inviteeUsername}>
                     <div className="min-w-0">
                       <p className="text-sm text-gray-900 dark:text-white truncate">{invitation.inviteeUsername}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{sharingText.invited}</p>
+                      <p className="text-sm text-gray-500 dark:text-gray-400">{t('common.invitation')}</p>
                     </div>
                     <SmallButton isDisabled={busy} onClick={() => void run(async () => {
                       await SharingService.withdrawInvitation(webApi, invitation.id);
-                    }, sharingText.errors.invitationGone)}>{sharingText.withdraw}</SmallButton>
+                    })}>{t('common.withdraw')}</SmallButton>
                   </li>
                 ))}
               </ul>
@@ -362,19 +350,18 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
           {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
           {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
-              <p className="text-xs text-gray-500 dark:text-gray-400">{sharingText.pendingFingerprintTip}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{t('sharing.pendingFingerprintTip')}</p>
               <AccountFingerprint code={shared.ownFingerprint} className="w-full justify-between" />
             </div>
           )}
 
           {/* Nobody else in yet (or still a personal folder): inviting is the one thing to do, so it is shown prominently. */}
-          {current && !hasOthers && <p className="text-sm text-gray-600 dark:text-gray-400">{sharingText.nobodyElseInFolder}</p>}
           {canInvite && !hasOthers && (
             <div className="flex flex-wrap gap-2">
               <Button id="invite-someone-new" isDisabled={busy} onClick={() => setIsInviteOpen(true)}>
-                <span className="inline-flex items-center gap-2"><Icon name="plus" className="w-4 h-4" />{sharingText.invitePeople}</span>
+                <span className="inline-flex items-center gap-2"><Icon name="plus" className="w-4 h-4" />{t('sharing.invitePeople')}</span>
               </Button>
-              {current && canTurnOff && <Button id="turn-off-sharing" color="outline" isDisabled={busy} onClick={() => turnOffSharing(current)}>{sharingText.turnOffSharing}</Button>}
+              {current && canTurnOff && <Button id="turn-off-sharing" color="outline" isDisabled={busy} onClick={() => turnOffSharing(current)}>{t('sharing.turnOffSharing')}</Button>}
             </div>
           )}
         </div>
@@ -382,7 +369,6 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ isOpe
 
       <InviteMemberWizard
         isOpen={isInviteOpen}
-        sharesFolder={!isShared}
         folderName={folder.Name}
         onLookup={lookup}
         onInvite={inviteByFingerprint}

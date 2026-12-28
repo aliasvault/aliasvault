@@ -1,4 +1,4 @@
-import { accountFingerprintGroups, sharingText } from '@aliasvault/client/sharing/SharingView';
+import { accountFingerprintGroups } from '@aliasvault/client/sharing/SharingView';
 import { PrimaryColors } from '@aliasvault/models/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
@@ -133,7 +133,7 @@ export const AccountFingerprint: React.FC<IAccountFingerprintProps> = ({ code, v
 
   return (
     <View>
-      <ThemedText style={styles.label}>{sharingText.yourFingerprint}</ThemedText>
+      <ThemedText style={styles.label}>{t('sharing.yourFingerprint')}</ThemedText>
       {field}
     </View>
   );

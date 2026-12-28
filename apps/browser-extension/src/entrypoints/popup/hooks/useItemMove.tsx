@@ -1,6 +1,7 @@
 import { moveAliases, pendingItemMove, type PendingItemMove } from '@aliasvault/client/email/AliasMove';
 import { describeBulkMove, type SelectedItem } from '@aliasvault/client/items/BulkItemActions';
 import React, { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import FolderPickerModal from '@/entrypoints/popup/components/Items/FolderPickerModal';
 import MoveItemsDialog from '@/entrypoints/popup/components/Items/MoveItemsDialog';
@@ -36,6 +37,7 @@ export type ItemMove = {
  * @param onMoved - called once the items moved, with where each moved item is now.
  */
 export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
+  const { t } = useTranslation();
   const dbContext = useDb();
   const { executeVaultMutationAsync } = useVaultMutate();
   const [picking, setPicking] = useState<PickingMove | null>(null);
@@ -53,7 +55,7 @@ export function useItemMove(onMoved: (moved: ItemRef[]) => void): ItemMove {
     }
     setIsMoving(true);
     try {
-      const error = await moveAliases(input => sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', input), move);
+      const error = await moveAliases(input => sendMessage('VAULT_TRANSFER_EMAIL_CLAIM', input), move, t);
       setAliasError(error);
       if (error) {
         return;

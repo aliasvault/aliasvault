@@ -209,6 +209,7 @@
     "verifyingAuthCode": "Verifying authentication code"
   },
   "common": {
+    "accept": "Accept",
     "add": "Add",
     "added": "Added",
     "alias": "Alias",
@@ -233,6 +234,7 @@
     "createAsNewItem": "Create as new item",
     "customFields": "Custom Fields",
     "datePlaceholder": "YYYY-MM-DD",
+    "decline": "Decline",
     "delete": "Delete",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Are you sure you want to delete this item?",
@@ -269,6 +271,7 @@
       "serverOutdated": "The AliasVault server needs to be updated to work with this version of AliasVault. Please try again later. If you use a self-hosted server, please contact your server administrator.",
       "sessionExpired": "Your session has expired. Please log in again.",
       "syncConflictMaxRetries": "Could not sync vault after multiple attempts. Please try again later.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "An unexpected error occurred. Please try again, and contact support if the problem persists.",
       "unknownError": "An unknown error occurred.",
       "unknownErrorTryAgain": "An unknown error occurred. Please try again.",
@@ -291,6 +294,8 @@
     "hidePassword": "Hide password",
     "highRiskAction": "This is a high-risk action.",
     "home": "Home",
+    "invitation": "Invitation",
+    "invite": "Invite",
     "lastChanged": "Changed: {{time}}",
     "lastUsed": "Used: {{time}}",
     "loadMore": "Load more",
@@ -302,7 +307,9 @@
     "lockVault": "Lock vault",
     "loggedIn": "Logged in",
     "logout": "Logout",
+    "member": "Member",
     "more": "More",
+    "moreCount": "+{{count}} more",
     "moreOptions": "More options",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -317,6 +324,7 @@
     "open": "Open",
     "openInNewWindow": "Open in new window",
     "or": "or",
+    "owner": "Owner",
     "pageNavigation": "Page navigation",
     "passkeys": "Passkeys",
     "password": "Password",
@@ -379,7 +387,9 @@
     "username": "Username",
     "vaultSaveError": "Failed to save changes to the vault. Please try again.",
     "verifyingPassword": "Verifying password...",
-    "yes": "Yes"
+    "withdraw": "Withdraw",
+    "yes": "Yes",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -943,7 +953,6 @@
       "move": "Move",
       "moveTitle_one": "Move {{count}} item?",
       "moveTitle_other": "Move {{count}} items?",
-      "moveIntoShared": "Everyone with access to the shared folder will be able to see, edit and delete the moved items.",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
       "deleteTitle_one": "Delete {{count}} item?",
       "deleteTitle_other": "Delete {{count}} items?",
@@ -1672,6 +1681,59 @@
       "touchId": "Touch ID"
     },
     "version": "Version"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders, including their email aliases, with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone.",
+      "step4SendFingerprint": "Send them your verification number (above), so they can accept your invitation."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "inviterFingerprintExplanation": "To accept, ask {{username}} for their verification number and enter it below.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept:",
+    "turnOffSharing": "Turn off sharing",
+    "removePerson": "Remove from list",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing.",
+    "inviteWizardConfirm": "Invite {{username}} to “{{folder}}”?",
+    "acceptFullAccess": "I understand that everyone in this folder can see, change, move and delete its items, and read the emails of its aliases.",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leftOutOfExport": "Folders that others share with you are not included.",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "revokeAccessConfirm": "{{username}} loses access to everything in this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and its items for everyone? Its email aliases stop receiving emails. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases move along:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "limitReached": "You have reached the limit for folder sharing.",
+      "alreadyHasAccess": "This person already has access or has been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number.",
+      "accountDeletionBlocked": "You still share folders with other people. Remove them or delete those folders first."
+    }
   },
   "sync": {
     "backOnline": "Back online",

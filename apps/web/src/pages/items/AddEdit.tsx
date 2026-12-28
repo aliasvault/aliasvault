@@ -515,7 +515,7 @@ const ItemAddEditForm: React.FC = () => {
     showLoading(t('items.addEdit.savingVaultMessage'));
     const startedAt = Date.now();
     try {
-      const aliasError = move && await moveAliases(vaultStore.transferEmailClaim, move);
+      const aliasError = move && await moveAliases(vaultStore.transferEmailClaim, move, t);
       if (aliasError) {
         notifications.addErrorMessage(aliasError, true);
         return;

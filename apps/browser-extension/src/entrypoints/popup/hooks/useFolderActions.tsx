@@ -84,9 +84,9 @@ export function useFolderActions({ items, shared, onRenamed, onMoved }: UseFolde
 
     // A shared folder's name is encrypted with its key and kept on the server for every member.
     try {
-      unwrapSharingResult(await sendMessage('SHARING_UPDATE_MANIFEST_DETAILS', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errors.unknownErrorTryAgain'), t);
+      unwrapSharingResult(await sendMessage('SHARING_UPDATE_MANIFEST_DETAILS', { groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t);
     } catch (renameError) {
-      throw new Error(sharingFailureMessage(renameError, t('common.errors.unknownErrorTryAgain')));
+      throw new Error(sharingFailureMessage(renameError, t));
     }
     await syncAndReload();
     onRenamed();

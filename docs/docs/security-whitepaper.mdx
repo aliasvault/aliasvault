@@ -428,7 +428,7 @@ Access to a shared vault is called a *grant*: a copy of the vault's VEK encrypte
 - **Enforcement layers**: access to a vault's contents is enforced by cryptography (no grant, no key). Which vaults the server lists for a user, group membership and roles are enforced by the server. A few guards, such as refusing to delete the folder that represents a shared vault, are enforced only in the client.
 
 ### 10.3. Account fingerprints and key certifications
-Every account has an account fingerprint, shown in the apps under Settings: 20 decimal digits taken from the SHA-256 of its signing public key under a fixed label (`aliasvault/v1/signing-key-fingerprint`). It is not secret and changes only with a key rotation ([4.2](#42-key-rotation)). The app derives a user's own fingerprint from their signing private key, not from what the server reports.
+Every account has an account fingerprint, shown in the apps as the "account verification number" under Settings > Folder sharing: 20 decimal digits taken from the SHA-256 of its signing public key under a fixed label (`aliasvault/v1/signing-key-fingerprint`). It is not secret and changes only with a key rotation ([4.2](#42-key-rotation)). The app derives a user's own fingerprint from their signing private key, not from what the server reports.
 
 Two people exchange fingerprints outside AliasVault: in person, by phone or over a channel they already trust. Each types the other's once, the inviter to invite and the invitee to accept. The server returns the account's signing key, and the client refuses it unless its fingerprint is the typed one.
 
@@ -560,7 +560,7 @@ The table below maps each security-related topic in this document to the specifi
 | **Vault Delivery Keypair** | The RSA keypair of a vault that incoming email is encrypted to. |
 | **Email claim** | The server-side record that an alias address belongs to a vault. |
 | **Group** | A set of accounts that can hold shared vaults; a group holds no keys. |
-| **Account fingerprint** | 20 digits derived from an account's signing public key, compared outside AliasVault to verify an account (e.g. before sharing a vault). |
+| **Account fingerprint** | 20 digits derived from an account's signing public key, called "account verification number" in the apps, compared outside AliasVault to verify an account (e.g. before sharing a vault). |
 | **Key certification** | An account's signature stating that a signing public key belongs to another account with a given username, made after checking its fingerprint. |
 | **Account unlock method** | A server-stored copy of the Account Key under a KEK; today the master password. |
 | **Device unlock method** | A device-only copy of the Account Key protected by biometrics, a PIN or a passkey. |

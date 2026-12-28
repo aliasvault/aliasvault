@@ -1,10 +1,9 @@
 import { apiErrorCodeOf } from '../api/errors/ApiRequestError';
 import { AppErrorCode, formatErrorWithCode } from '../api/errors/AppErrorCodes';
 
-import { sharingErrorMessage, sharingText } from './SharingView';
+import { sharingErrorMessage, type SharingTranslate } from './SharingView';
 
 import type { SharingResultBase } from '../sync/VaultSync';
-import type { TranslationKey } from '@aliasvault/i18n';
 
 /**
  * Error thrown by a failed sharing operation, carrying the message to show.
@@ -12,38 +11,47 @@ import type { TranslationKey } from '@aliasvault/i18n';
 export class SharingOperationError extends Error {}
 
 /**
+ * The message for a failure the sharing screens have no words for, with its code when it has one.
+ * @param code - the error code.
+ * @param t - the host's translation function.
+ */
+function unknownErrorMessage(code: string | null | undefined, t: SharingTranslate): string {
+  const message = t('common.errors.unknownErrorTryAgain');
+  return code ? `${message} [${code}]` : message;
+}
+
+/**
  * The message to show for a failed sharing action.
  * @param error - the error thrown by the call.
- * @param fallback - the message for an error the sharing screens have no words for.
+ * @param t - the host's translation function.
  */
-export function sharingFailureMessage(error: unknown, fallback: string): string {
+export function sharingFailureMessage(error: unknown, t: SharingTranslate): string {
   if (error instanceof SharingOperationError) {
     return error.message;
   }
 
   const code = apiErrorCodeOf(error);
-  return sharingErrorMessage(code) ?? (code !== null ? `${fallback} [${code}]` : fallback);
+  return sharingErrorMessage(code, t) ?? unknownErrorMessage(code, t);
 }
 
 /**
  * Throw the error a failed sharing operation stands for.
  * @param result - what the operation returned.
- * @param fallback - the message for a failure without a more specific reason.
- * @param translate - the host's translation function.
+ * @param t - the host's translation function.
  */
-export function unwrapSharingResult(result: SharingResultBase, fallback: string, translate: (key: TranslationKey) => string): void {
+export function unwrapSharingResult(result: SharingResultBase, t: SharingTranslate): void {
   if (result.success) {
     return;
   }
 
   if (result.vaultUpgradeRequired) {
-    throw new SharingOperationError(sharingText.errors.vaultUpgradeRequired);
+    throw new SharingOperationError(t('content.vaultUpgradeRequired'));
   }
 
   if (result.errorCode === AppErrorCode.VAULT_LOCKED) {
-    throw new SharingOperationError(formatErrorWithCode(translate('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
+    throw new SharingOperationError(formatErrorWithCode(t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
   }
 
   const code = result.apiErrorCode ?? result.error ?? result.errorCode;
-  throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode) ?? (code ? `${fallback} [${code}]` : fallback));
+  throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode, t) ?? unknownErrorMessage(code, t));
 }

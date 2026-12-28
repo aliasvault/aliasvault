@@ -1,7 +1,6 @@
 import { verifyMasterPassword } from '@aliasvault/client/auth/MasterPasswordCheck';
 import { SETTINGS_ICONS } from '@aliasvault/client/settings/SettingsIcons';
 import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPermissions';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import { AvexExportService } from '@aliasvault/client/transfer/export/AvexExportService';
 import { AvuxExportService } from '@aliasvault/client/transfer/export/AvuxExportService';
 import { VAULT_EXPORT_MIME_TYPES, vaultExportFileName, type VaultExportFormat } from '@aliasvault/client/transfer/export/VaultExportFile';
@@ -148,7 +147,7 @@ const ImportExportSettings: React.FC = () => {
       <SettingsGroup title={t('settings.exportSectionTitle')}>
         <SettingsField description={t('importExport.exportSectionDescription')}>
           <div className="space-y-3">
-            {leavesOutFolders && <Alert variant="info" icon>{sharingText.leftOutOfExport}</Alert>}
+            {leavesOutFolders && <Alert variant="info" icon>{t('sharing.leftOutOfExport')}</Alert>}
             {EXPORT_FORMATS.map(option => (
               <div key={option.format} className="p-3 rounded-lg border border-gray-200 dark:border-gray-700">
                 <div className="flex items-center gap-2 mb-1">

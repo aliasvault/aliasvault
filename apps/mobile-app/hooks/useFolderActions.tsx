@@ -63,7 +63,7 @@ export function useFolderActions({ folders, items, shared, onMoved }: UseFolderA
       });
     } else if (sharedFolder) {
       // A shared folder's name is encrypted with its key and kept on the server for every member.
-      unwrapSharingResult(await EngineOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t('common.errors.unknownErrorTryAgain'), t);
+      unwrapSharingResult(await EngineOperations.updateSharedManifest({ groupId: sharedFolder.group.groupId, manifestId: sharedFolder.manifest.manifestId, name }), t);
       await syncVault();
     }
     emitter.emit('itemChanged');

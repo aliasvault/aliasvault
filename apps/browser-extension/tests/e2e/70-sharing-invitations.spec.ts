@@ -1,7 +1,7 @@
 /**
  * Category 70: Folder sharing, inviting and accepting (Requires API)
  */
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
+import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect, TestClient } from '../fixtures';
 import { acceptInvitation, confirmFolderRemoval, createFolder, createItemInFolder, createSharedFolder, inviteWithFingerprint, openFolder, openSharingPair, ownAccountFingerprint, SHARED_FOLDER_URL, type SharingPair } from '../helpers/sharing';
@@ -49,8 +49,8 @@ test.describe('70. Sharing: invitations', () => {
 
     await test.step('the member leaves from the people dialog and is back at the vault without the folder', async () => {
       await member.popup.locator('#folder-people').click();
-      await member.popup.getByRole('button', { name: sharingText.leaveSharedFolder }).click();
-      await confirmFolderRemoval(member, sharingText.leaveSharedFolder, memberUser.password);
+      await member.popup.getByRole('button', { name: en.sharing.leaveSharedFolder }).click();
+      await confirmFolderRemoval(member, en.sharing.leaveSharedFolder, memberUser.password);
       await expect(member.popup).toHaveURL(/\/items$/, { timeout: 20000 });
       await expect(member.popup.getByText('Household')).toHaveCount(0);
       await member.pause();
@@ -74,7 +74,7 @@ test.describe('70. Sharing: invitations', () => {
     await createItemInFolder(owner, 'Household', 'Shared item');
     await inviteWithFingerprint(owner, 'Household', await ownAccountFingerprint(member), memberUser.username);
     await popup.locator('#folder-people').click();
-    await popup.getByRole('button', { name: sharingText.withdraw }).click();
+    await popup.getByRole('button', { name: en.common.withdraw }).click();
     await popup.locator('#turn-off-sharing').click();
     const password = popup.locator('[aria-modal="true"] input[type="password"]');
 
@@ -88,7 +88,7 @@ test.describe('70. Sharing: invitations', () => {
     await test.step('the right one makes the folder personal again, with its item', async () => {
       await password.fill(ownerUser.password);
       await password.press('Enter');
-      await expect(popup.getByText(sharingText.shareFolderHint)).toBeVisible({ timeout: 20000 });
+      await expect(popup.locator('#turn-off-sharing')).toHaveCount(0, { timeout: 20000 });
       await expect(popup).not.toHaveURL(SHARED_FOLDER_URL);
       await popup.getByRole('button', { name: 'Close' }).click();
       await expect(owner.itemCard('Shared item')).toBeVisible();

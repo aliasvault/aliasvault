@@ -1,7 +1,6 @@
 import { getSystemField, LogoKinds, type ItemType, type LogoKind } from '@aliasvault/models/vault';
 
-import { multiManifestRendering, type SharedManifest } from '../../sharing/MultiManifestRendering';
-import { sharingText } from '../../sharing/SharingView';
+import { multiManifestRendering, UNNAMED_SHARED_FOLDER, type SharedManifest } from '../../sharing/MultiManifestRendering';
 import { AliasVaultCsvExportService } from '../../transfer/export/AliasVaultCsvExportService';
 import { fromStandardFormat, toStandardFormat } from '../../utilities/DateHelpers';
 import { BaseRepository } from '../BaseRepository';
@@ -69,7 +68,7 @@ class ExportIdMap {
 function withUniqueNames(manifests: SharedManifest[], takenNames: string[]): SharedManifest[] {
   const taken = new Set(takenNames.map(name => name.trim().toLowerCase()));
   return manifests.map(manifest => {
-    const baseName = manifest.Name || sharingText.sharedFolder;
+    const baseName = manifest.Name || UNNAMED_SHARED_FOLDER;
     let name = baseName;
     for (let number = 2; taken.has(name.trim().toLowerCase()); number++) {
       name = `${baseName} (${number})`;

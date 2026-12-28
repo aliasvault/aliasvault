@@ -1,6 +1,5 @@
 import { apiErrorMessage } from '../api/errors/ApiErrorMessage';
 import { apiErrorCodeOf } from '../api/errors/ApiRequestError';
-import { sharingText } from '../sharing/SharingView';
 
 /** The API call the account deletion check makes. */
 export type AccountDeletionApi = {
@@ -37,6 +36,6 @@ export class AccountDeletionService {
    * @param fallback - the message when the error has no known code
    */
   public static errorMessage(error: unknown, t: Translate, fallback: string): string {
-    return apiErrorCodeOf(error) === 'ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE' ? sharingText.errors.accountDeletionBlocked : apiErrorMessage(error, t, fallback);
+    return apiErrorCodeOf(error) === 'ACCOUNT_DELETION_SHARED_MANIFESTS_IN_USE' ? t('sharing.errors.accountDeletionBlocked', {}) : apiErrorMessage(error, t, fallback);
   }
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { sharingText } from '../../sharing/SharingView';
 import { moveAliases, pendingItemMove } from '../AliasMove';
 
 const alias = { address: 'a@example.tld', sourceManifestId: 'personal' };
@@ -15,18 +14,18 @@ describe('pendingItemMove', () => {
 describe('moveAliases', () => {
   it('moves the aliases to the manifest the items go to', async () => {
     const transfer = vi.fn(async () => ({ success: true, vaultUpgradeRequired: false }));
-    expect(await moveAliases(transfer, { summary, aliases: [alias] })).toBeNull();
+    expect(await moveAliases(transfer, { summary, aliases: [alias] }, key => key)).toBeNull();
     expect(transfer).toHaveBeenCalledWith({ manifestId: 'shared', aliases: [alias], withItems: true });
   });
 
   it('calls nothing without aliases', async () => {
     const transfer = vi.fn();
-    expect(await moveAliases(transfer, { summary, aliases: [] })).toBeNull();
+    expect(await moveAliases(transfer, { summary, aliases: [] }, key => key)).toBeNull();
     expect(transfer).not.toHaveBeenCalled();
   });
 
   it('says why nothing moved', async () => {
-    expect(await moveAliases(async () => ({ success: false, vaultUpgradeRequired: false }), { summary, aliases: [alias] })).toBe(sharingText.aliasOwner.moveAlongFailed);
-    expect(await moveAliases(async () => ({ success: false, vaultUpgradeRequired: false, apiErrorCode: 'ALIAS_LIMIT_REACHED' }), { summary, aliases: [alias] })).toBe(sharingText.errors.aliasLimitReached);
+    expect(await moveAliases(async () => ({ success: false, vaultUpgradeRequired: false }), { summary, aliases: [alias] }, key => key)).toBe('common.errors.unknownErrorTryAgain');
+    expect(await moveAliases(async () => ({ success: false, vaultUpgradeRequired: false, apiErrorCode: 'ALIAS_LIMIT_REACHED' }), { summary, aliases: [alias] }, key => key)).toBe('apiErrors.ALIAS_LIMIT_REACHED');
   });
 });

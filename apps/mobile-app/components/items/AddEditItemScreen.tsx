@@ -998,7 +998,7 @@ export default function AddEditItemScreen({ editRef }: AddEditItemScreenProps): 
    * Move the item's alias along, then save the item in its new folder.
    */
   const saveMovedItem = async (move: PendingItemMove): Promise<void> => {
-    const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move);
+    const aliasError = await moveAliases(EngineOperations.transferEmailClaim, move, t);
     if (aliasError) {
       toast.error(aliasError);
       return;

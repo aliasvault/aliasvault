@@ -1,5 +1,4 @@
 import { MAX_LISTED_ALIASES } from '@aliasvault/client/email/AliasMove';
-import { sharingText } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text } from 'react-native';
@@ -60,12 +59,11 @@ export function MoveItemsDialog({ move, onConfirm, onClose }: MoveItemsDialogPro
       scrollable
       testID="move-items-sheet"
     >
-      {toShared && <Text style={styles.bodyText}>{t('items.selection.moveIntoShared')}</Text>}
       {move?.summary.fromShared && <Text style={styles.bodyText}>{t('items.selection.moveOutOfShared')}</Text>}
-      {aliases.length > 0 && <Text style={styles.bodyText}>{toShared ? sharingText.aliasOwner.moveAlongToShared : sharingText.aliasOwner.moveAlongToPersonal}</Text>}
+      {aliases.length > 0 && <Text style={styles.bodyText}>{t('sharing.aliasOwner.moveAlong')}</Text>}
       {aliases.slice(0, MAX_LISTED_ALIASES).map(alias => <Text key={`${alias.sourceManifestId}|${alias.address}`} style={styles.aliasText}>{alias.address}</Text>)}
-      {aliases.length > MAX_LISTED_ALIASES && <Text style={styles.bodyText}>{sharingText.aliasOwner.moreAliases(aliases.length - MAX_LISTED_ALIASES)}</Text>}
-      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={sharingText.acceptFullAccess} onChange={setIsAccepted} />}
+      {aliases.length > MAX_LISTED_ALIASES && <Text style={styles.bodyText}>{t('common.moreCount', { count: aliases.length - MAX_LISTED_ALIASES })}</Text>}
+      {toShared && <ConfirmCheckbox isChecked={isAccepted} label={t('sharing.acceptFullAccess')} onChange={setIsAccepted} />}
     </TaskSheet>
   );
 }
