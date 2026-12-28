@@ -236,7 +236,7 @@ export class VaultSync {
   public async getSharingOverview(): Promise<GetSharingOverviewOutput> {
     const result = await this.run<VaultSyncOperationResult>('getSharingOverview', {}, { input: {} });
     if (!result.success || !result.output?.overview) {
-      throw new Error(result.error ?? 'The sharing overview could not be loaded');
+      throw new Error(result.errorCode ?? 'The sharing overview could not be loaded');
     }
     return { overview: result.output.overview, invitationNames: result.output.invitationNames ?? {} };
   }

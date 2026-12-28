@@ -1,3 +1,4 @@
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { folderHasAliases } from '@aliasvault/client/email/FolderAliases';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
 import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
@@ -50,7 +51,7 @@ export type SharedFolders = {
 export function useSharedFolders(openManifestId: string | null = null): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { sqliteClient, isOffline, loadStoredDatabase } = useDb();
+  const { sqliteClient, isOffline, setIsOffline, loadStoredDatabase } = useDb();
   const { syncVault } = useVaultSync();
   const { showConfirmation } = useConfirmModal();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
@@ -78,11 +79,15 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
       setView(sharingView(overview));
       setInvitationNames(names);
       setOwnFingerprint(await SharingService.ownAccountFingerprint());
-    } catch {
-      // Not reachable: the vault keeps showing what it already knew.
+    } catch (error) {
+      // The vault keeps showing what it already knew; an unreachable server puts the app in offline mode, like a vault sync does.
+      if (isServerUnreachable(error)) {
+        await setIsOffline(true);
+        return;
+      }
       setLoadFailed(true);
     }
-  }, [isEnabled, isOffline]);
+  }, [isEnabled, isOffline, setIsOffline]);
 
   useEffect(() => {
     void reload();

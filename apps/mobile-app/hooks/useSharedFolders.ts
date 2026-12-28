@@ -10,6 +10,7 @@ import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
 import { EngineOperations } from '@/utils/EngineOperations';
+import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -63,7 +64,7 @@ type FolderRemoval = {
 export function useSharedFolders(): SharedFolders {
   const { t } = useTranslation();
   const webApi = useWebApi();
-  const { sqliteClient, isOffline, getVaultMetadata } = useDb();
+  const { sqliteClient, isOffline, setIsOffline, getVaultMetadata } = useDb();
   const { syncVault } = useVaultSync();
   const { showAlert, showConfirm } = useDialog();
   const runWithPassword = usePasswordConfirmedAction();
@@ -93,10 +94,14 @@ export function useSharedFolders(): SharedFolders {
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
     } catch {
-      // Not reachable: the vault keeps showing what it already knew.
+      // The vault keeps showing what it already knew; an unreachable server puts the app in offline mode, like a vault sync does.
+      if (await isServerUnreachable()) {
+        await setIsOffline(true);
+        return;
+      }
       setLoadFailed(true);
     }
-  }, [isEnabled, isOffline]);
+  }, [isEnabled, isOffline, setIsOffline]);
 
   /**
    * Read which shared folders the last sync could not open, and load the overview.

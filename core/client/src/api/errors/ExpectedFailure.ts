@@ -2,6 +2,7 @@ import { logDefect, logExpected } from '../../utilities/Diagnostics';
 
 import { ApiAuthError } from './ApiAuthError';
 import { ApiRequestError } from './ApiRequestError';
+import { AppErrorCode, getAppErrorCode } from './AppErrorCodes';
 import { ClientUpgradeRequiredError } from './ClientUpgradeRequiredError';
 import { NetworkError } from './NetworkError';
 import { PayloadTooLargeError } from './PayloadTooLargeError';
@@ -61,5 +62,9 @@ export function isServerUnreachable(error: unknown): boolean {
   if (error instanceof NetworkError) {
     return true;
   }
-  return error instanceof ApiRequestError && [502, 503, 504].includes(error.statusCode);
+  if (error instanceof ApiRequestError) {
+    return [502, 503, 504].includes(error.statusCode);
+  }
+  // The sync engine reports a request without a response by its code. One that timed out does not count: a single slow request says nothing about the rest.
+  return getAppErrorCode(error) === AppErrorCode.SYNC_SERVER_UNREACHABLE;
 }

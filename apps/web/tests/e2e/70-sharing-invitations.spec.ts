@@ -122,13 +122,13 @@ test.describe('70. Sharing: invitations', () => {
       await member.pause();
     });
 
-    await test.step('the owner cannot manage the folder when the server does not answer or the app is offline, until a sync gets through', async () => {
+    await test.step('the owner cannot manage the folder when the server refuses or cannot be reached, until a sync gets through', async () => {
       const { page } = owner;
       const unreachable = page.getByText(en.common.errors.serverNotAvailable);
       const offline = page.getByText(en.common.offlineMessage);
       await owner.openFolder('Household');
       await expect(page.locator('#folder-people')).toHaveText('1');
-      await page.route(`${apiUrl}/**`, route => route.abort());
+      await page.route(`${apiUrl}/**`, route => route.fulfill({ status: 500 }));
       await page.locator('#folder-people').click();
       await expect(unreachable).toBeVisible();
       await expect(page.locator('#invite-someone-new')).toBeHidden();
@@ -136,7 +136,9 @@ test.describe('70. Sharing: invitations', () => {
       await owner.pause();
       await page.getByRole('button', { name: 'Close' }).click();
       await expect(page.getByTitle('Delete folder')).toHaveCount(0);
-      await page.getByRole('button', { name: 'Refresh' }).click();
+      // The failed request itself turns on offline mode, without a sync.
+      await page.unroute(`${apiUrl}/**`);
+      await page.route(`${apiUrl}/**`, route => route.abort());
       await page.locator('#folder-people').click();
       await expect(offline).toBeVisible();
       await expect(page.locator('#invite-someone-new')).toBeHidden();
