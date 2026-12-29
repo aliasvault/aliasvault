@@ -34,36 +34,12 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AliasServerDbContext>();
 
-        var httpContext = httpContextAccessor.HttpContext;
-        var clientHeader = httpContext?.Request.Headers["X-AliasVault-Client"].FirstOrDefault();
-
-        var config = scope.ServiceProvider.GetRequiredService<SharedConfig>();
-        var ipAddress = IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config.IpLoggingEnabled);
-
         var normalizedUsername = username.ToUpperInvariant();
         var user = userId is null
             ? await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedUsername)
             : await dbContext.AliasVaultUsers.FirstOrDefaultAsync(u => u.Id == userId);
 
-        var authAttempt = new AuthLog
-        {
-            Timestamp = DateTime.UtcNow,
-            Username = Truncate(username, AuthLog.UsernameMaxLength)!,
-            UserId = user?.Id,
-            EventType = eventType,
-            IsSuccess = true,
-            FailureReason = null,
-            IpAddress = ipAddress,
-            Client = Truncate(clientHeader, AuthLog.ClientMaxLength),
-            RequestPath = Truncate(httpContext?.Request.Path.Value, AuthLog.RequestPathMaxLength),
-            DeviceType = RequestClientInfo.DetermineDeviceType(httpContext),
-            OperatingSystem = RequestClientInfo.DetermineOperatingSystem(httpContext),
-            Browser = RequestClientInfo.DetermineBrowser(httpContext),
-            Country = RequestClientInfo.DetermineCountry(),
-            IsSuspiciousActivity = false,
-        };
-
-        dbContext.AuthLogs.Add(authAttempt);
+        dbContext.AuthLogs.Add(CreateSuccessLog(httpContextAccessor.HttpContext, username, user?.Id, eventType));
 
         // Update user's last activity date.
         if (user != null)
@@ -118,6 +94,17 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
     }
 
     /// <summary>
+    /// Adds a successful auth event to the caller's context, so it is saved together with the change it describes.
+    /// </summary>
+    /// <param name="context">The database context, saved by the caller.</param>
+    /// <param name="user">The user who did it.</param>
+    /// <param name="eventType">The type of auth event.</param>
+    public void AddAuthEventSuccess(AliasServerDbContext context, AliasVaultUser user, AuthEventType eventType)
+    {
+        context.AuthLogs.Add(CreateSuccessLog(httpContextAccessor.HttpContext, user.UserName, user.Id, eventType));
+    }
+
+    /// <summary>
     /// Adds a successful sharing event to the caller's context, so it is saved together with the change it describes.
     /// </summary>
     /// <param name="context">The database context, saved by the caller.</param>
@@ -126,24 +113,10 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
     /// <param name="metadata">What the event is about. For an admin only the username is kept, so it does not look like the user's own action or activity.</param>
     public void AddSharingEvent(AliasServerDbContext context, AliasVaultUser? user, AuthEventType eventType, SharingLogMetadata metadata)
     {
-        var httpContext = metadata.ByAdmin ? null : httpContextAccessor.HttpContext;
-        var config = serviceProvider.GetRequiredService<SharedConfig>();
-        context.AuthLogs.Add(new AuthLog
-        {
-            Timestamp = DateTime.UtcNow,
-            Username = Truncate(user?.UserName, AuthLog.UsernameMaxLength) ?? string.Empty,
-            UserId = metadata.ByAdmin ? null : user?.Id,
-            EventType = eventType,
-            IsSuccess = true,
-            IpAddress = metadata.ByAdmin ? null : IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config.IpLoggingEnabled),
-            Client = Truncate(httpContext?.Request.Headers["X-AliasVault-Client"].FirstOrDefault(), AuthLog.ClientMaxLength),
-            RequestPath = Truncate(httpContext?.Request.Path.Value, AuthLog.RequestPathMaxLength),
-            DeviceType = RequestClientInfo.DetermineDeviceType(httpContext),
-            OperatingSystem = RequestClientInfo.DetermineOperatingSystem(httpContext),
-            Browser = RequestClientInfo.DetermineBrowser(httpContext),
-            Country = RequestClientInfo.DetermineCountry(),
-            Metadata = metadata.ToJson(),
-        });
+        var log = CreateSuccessLog(metadata.ByAdmin ? null : httpContextAccessor.HttpContext, user?.UserName, metadata.ByAdmin ? null : user?.Id, eventType);
+        log.IpAddress = metadata.ByAdmin ? null : log.IpAddress;
+        log.Metadata = metadata.ToJson();
+        context.AuthLogs.Add(log);
     }
 
     /// <summary>
@@ -153,4 +126,28 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
     /// <param name="maxLength">The column's maximum length.</param>
     /// <returns>The value, cut down to the maximum length when longer.</returns>
     private static string? Truncate(string? value, int maxLength) => value is not null && value.Length > maxLength ? value[..maxLength] : value;
+
+    /// <summary>
+    /// Creates the log entry of a successful event.
+    /// </summary>
+    /// <param name="httpContext">The request the event came from, or null when there is none to record.</param>
+    /// <param name="username">The username to log.</param>
+    /// <param name="userId">The account the event belongs to, or null.</param>
+    /// <param name="eventType">The type of auth event.</param>
+    /// <returns>The log entry, not yet added to a context.</returns>
+    private AuthLog CreateSuccessLog(HttpContext? httpContext, string? username, string? userId, AuthEventType eventType) => new()
+    {
+        Timestamp = DateTime.UtcNow,
+        Username = Truncate(username, AuthLog.UsernameMaxLength) ?? string.Empty,
+        UserId = userId,
+        EventType = eventType,
+        IsSuccess = true,
+        IpAddress = IpAddressUtility.GetAnonymizedIpFromContext(httpContext, serviceProvider.GetRequiredService<SharedConfig>().IpLoggingEnabled),
+        Client = Truncate(httpContext?.Request.Headers["X-AliasVault-Client"].FirstOrDefault(), AuthLog.ClientMaxLength),
+        RequestPath = Truncate(httpContext?.Request.Path.Value, AuthLog.RequestPathMaxLength),
+        DeviceType = RequestClientInfo.DetermineDeviceType(httpContext),
+        OperatingSystem = RequestClientInfo.DetermineOperatingSystem(httpContext),
+        Browser = RequestClientInfo.DetermineBrowser(httpContext),
+        Country = RequestClientInfo.DetermineCountry(),
+    };
 }

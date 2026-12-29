@@ -93,6 +93,11 @@ public class AccountDeletionService(TimeProvider timeProvider, AuthLoggingServic
                 await context.Groups.Where(g => ownedSharedGroupIds.Contains(g.Id) && g.Type == GroupType.Shared).ExecuteDeleteAsync();
             }
 
+            if (!byAdmin)
+            {
+                authLoggingService.AddAuthEventSuccess(context, user, AuthEventType.AccountDeletion);
+            }
+
             // Delete the user and their personal group in one save, the user first as it references the group.
             var personalGroup = await context.Groups.FirstAsync(g => g.Id == user.PersonalGroupId);
             context.AliasVaultUsers.Remove(user);
