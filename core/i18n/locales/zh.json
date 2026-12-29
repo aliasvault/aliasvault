@@ -209,6 +209,7 @@
     "verifyingAuthCode": "正在验证身份验证码"
   },
   "common": {
+    "accept": "Accept",
     "add": "添加",
     "added": "已添加",
     "alias": "别名",
@@ -233,6 +234,7 @@
     "createAsNewItem": "创建为新项目",
     "customFields": "自定义字段",
     "datePlaceholder": "YYYY-MM-DD",
+    "decline": "Decline",
     "delete": "删除",
     "deleteAll": "全部删除",
     "deleteItemConfirmDescription": "您确定要删除此项目吗？",
@@ -269,6 +271,7 @@
       "serverOutdated": "AliasVault 服务器需要更新，以便与此版本的 AliasVault 兼容。请稍后再试。如果您使用的是自托管服务器，请联系您的服务器管理员。",
       "sessionExpired": "您的会话已过期。请重新登录。",
       "syncConflictMaxRetries": "多次尝试后仍无法同步密码库，请稍后重试。",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "发生意外错误。请重试，如果问题仍然存在，请联系支持人员。",
       "unknownError": "发生未知错误。",
       "unknownErrorTryAgain": "发生未知错误，请重试。",
@@ -291,6 +294,9 @@
     "hidePassword": "隐藏密码",
     "highRiskAction": "这是高风险操作。",
     "home": "主页",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "上次更改：{{time}}",
     "lastUsed": "上次使用：{{time}}",
     "loadMore": "加载更多",
@@ -302,7 +308,9 @@
     "lockVault": "锁定密码库",
     "loggedIn": "已登录",
     "logout": "退出登录",
+    "member": "Member",
     "more": "更多",
+    "moreCount": "+{{count}} more",
     "moreOptions": "更多选项",
     "moveDown": "下移",
     "moveUp": "上移",
@@ -312,11 +320,13 @@
     "none": "无",
     "notes": "备注",
     "notice": "注意",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "正在离线模式运行",
     "ok": "确定",
     "open": "打开",
     "openInNewWindow": "在新窗口中打开",
     "or": "或",
+    "owner": "Owner",
     "pageNavigation": "页面导览",
     "passkeys": "通行密钥",
     "password": "密码",
@@ -349,7 +359,7 @@
     "showDetails": "显示详情",
     "showList": "显示列表",
     "showPassword": "显示密码",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "第 {{current}} 步，共 {{total}} 步",
     "success": "成功",
     "suggestions": {
       "title": "建议"
@@ -379,7 +389,9 @@
     "username": "用户名",
     "vaultSaveError": "无法保存对密码库的更改，请重试。",
     "verifyingPassword": "验证密码中…",
-    "yes": "是"
+    "withdraw": "Withdraw",
+    "yes": "是",
+    "you": "You"
   },
   "content": {
     "autofillCard": "自动填充支付卡",
@@ -450,7 +462,6 @@
       "noEmailBody": "[这封邮件无正文。]"
     },
     "noEmails": "未找到邮件",
-    "offlineMessage": "您处于离线状态，请连接互联网以加载邮件。",
     "preview": {
       "selectEmailMessage": "选择一封邮件查看其内容"
     },
@@ -514,6 +525,7 @@
       "exportPasswordLabel": "加密密码"
     },
     "exportSectionDescription": "导出您的密码库，以便在 AliasVault 服务器之间或与其他密码管理器之间转移凭据。",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "您的密码库已成功导出。",
     "exportWarningMessage": "警告：将您的密码库导出到未加密文件将以明文形式暴露您的所有密码和敏感信息。仅在受信任的计算机上执行此操作，并确保您：\n\n• 将导出的文件存储在安全的位置\n• 不再需要时删除该文件\n• 切勿与他人共享导出的文件\n\n您确定要继续导出吗？",
     "exportingVaultMessage": "正在导出密码库…",
@@ -943,7 +955,6 @@
       "move": "移动",
       "moveTitle_one": "移动 {{count}} 个项目？",
       "moveTitle_other": "移动 {{count}} 个项目？",
-      "moveIntoShared": "所有有权访问共享文件夹的人，均可查看、编辑和删除已移动的项目。",
       "moveOutOfShared": "被移动的项目离开共享文件夹，因此其他人将无法查看它们。",
       "deleteTitle_one": "删除 {{count}} 个项目？",
       "deleteTitle_other": "删除 {{count}} 个项目？",
@@ -1521,16 +1532,17 @@
         "deletingAccount": "正在删除账户…",
         "errorProcessingRequest": "处理请求时发生错误。",
         "failedToDelete": "删除账户失败，请重试。",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "我们有哪些可以改进的地方？您的回答有助于我们改进 AliasVault。",
+        "feedbackLabel": "您为什么选择离开？（可选）",
         "finalWarning": "最终警告：输入您的密码以永久删除账户。",
         "initiatingDeletion": "开始删除账户",
         "permanentActionWarning": "警告：此操作不可撤销，您的所有数据都将被永久删除。",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "键入 <bold>{{username}}</bold> 以确认",
         "verifyingWithServer": "与服务器验证中",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "您创建的任何电子邮件别名都无法被任何人再次使用，包括您自己的新账户",
         "warningRecovery": "您的帐户在删除后将无法被恢复",
-        "warningVaults": "所有加密密码库（包括您所有的凭据）将被永久删除"
+        "warningVaults": "所有加密密码库（包括您所有的凭据）将被永久删除",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "永久删除您的账户及所有相关数据。此操作无法撤销。"
@@ -1672,6 +1684,60 @@
       "touchId": "触控 ID"
     },
     "version": "版本"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+    }
   },
   "sync": {
     "backOnline": "重新上线",
