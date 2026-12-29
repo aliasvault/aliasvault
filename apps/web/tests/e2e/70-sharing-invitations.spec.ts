@@ -234,6 +234,7 @@ test.describe('70. Sharing: invitations', () => {
     await test.step('the member can no longer accept it, after which it is gone', async () => {
       await invitation.click();
       const accept = member.page.locator('#accept-invitation');
+      await expect(member.page.locator('#invitation-summary')).toHaveText(`${ownerUser.username} wants to share the folder Travel with you.`);
       await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint.slice(0, -1));
       await expect(accept).toBeDisabled();
       await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint);
@@ -244,5 +245,28 @@ test.describe('70. Sharing: invitations', () => {
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
       await member.pause();
     });
+  });
+
+  test('70.5 should accept without a verification number when the inviter is already verified', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, 'Household');
+    await createFolder(owner, 'Travel');
+    await owner.page.locator('#folder-people').click();
+    await owner.page.locator('#invite-someone-new').click();
+    await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
+    await owner.page.locator('#invite-wizard-next').click();
+    await acceptInviteAccess(owner, 'Travel');
+    await owner.page.locator('#invite-wizard-confirm').click();
+    await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
+
+    await refreshVaultUntil(member, () => expect(member.page.locator('[data-invitation]')).toBeVisible({ timeout: 2000 }));
+    await member.page.locator('[data-invitation]').click();
+    await expect(member.page.locator('#invitation-summary')).toHaveText(`${ownerUser.username} wants to share the folder Travel with you.`);
+    await expect(member.page.locator('#inviter-fingerprint')).toHaveCount(0);
+    await member.pause();
+    await member.page.locator('#accept-invitation').click();
+    await expect(member.page).toHaveURL(SHARED_FOLDER_URL);
   });
 });

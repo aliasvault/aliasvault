@@ -1691,7 +1691,6 @@
     "shareFolderHint": "Invite people to share this folder with them.",
     "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
     "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
-    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
     "folderSharingTitle": "Folder sharing",
     "folderSharingIntro": "Share folders with other people.",
     "shareFolderStepsTitle": "Share a folder",
@@ -1704,6 +1703,8 @@
       "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
       "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
     },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
     "invitationSent": "Invitation sent.",

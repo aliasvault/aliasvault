@@ -6,6 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import FolderIcon from '@/entrypoints/popup/components/Folders/FolderIcon';
 import InlineValue from '@/entrypoints/popup/components/InlineValue';
 import AccountFingerprintInput from '@/entrypoints/popup/components/Sharing/AccountFingerprintInput';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
@@ -44,12 +45,13 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
   }
 
   const needsFingerprint = askFingerprint || !isInviterVerified(invitation);
+  const canAccept = !busy && (!needsFingerprint || isCompleteAccountFingerprint(code));
 
   /**
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
+    if (!canAccept) {
       return;
     }
 
@@ -90,7 +92,7 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
   const footer = (
     <ModalActions>
       <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{t('common.decline')}</ModalButton>
-      <ModalButton id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={busy || (needsFingerprint && !isCompleteAccountFingerprint(code))}>{t('common.accept')}</ModalButton>
+      <ModalButton id="accept-invitation" type="submit" form="shared-folder-invitation-form" disabled={!canAccept}>{t('common.accept')}</ModalButton>
     </ModalActions>
   );
 
@@ -98,17 +100,24 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
     <ModalWrapper
       isOpen
       onClose={onClose}
-      title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })}
+      title={t('common.invitation')}
       footer={footer}
     >
       <form
         id="shared-folder-invitation-form"
-        className="space-y-3"
+        className="space-y-4"
         onSubmit={event => {
           event.preventDefault();
           void accept();
         }}
       >
+        <div className="flex items-start gap-3 rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700/50">
+          <FolderIcon isShared className="w-8 h-8 text-primary-500 dark:text-primary-400" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p id="invitation-summary" className="text-gray-900 break-words dark:text-white"><Trans i18nKey="sharing.invitationSummary" values={{ username: invitation.inviterUsername, folder: folderName }} components={{ bold: <strong className="font-semibold" /> }} /></p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('sharing.invitationExplanation')}</p>
+          </div>
+        </div>
         {needsFingerprint && (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300"><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></p>
