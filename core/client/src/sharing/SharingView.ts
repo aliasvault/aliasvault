@@ -248,6 +248,7 @@ const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
   ACCESS_ALREADY_GRANTED: 'sharing.errors.alreadyHasAccess',
   INVITATION_ALREADY_EXISTS: 'sharing.errors.alreadyHasAccess',
   ALIAS_LIMIT_REACHED: 'apiErrors.ALIAS_LIMIT_REACHED',
+  SHARED_FOLDER_ALIAS_LIMIT_REACHED: 'apiErrors.SHARED_FOLDER_ALIAS_LIMIT_REACHED',
   ACCOUNT_FINGERPRINT_NOT_FOUND: 'sharing.errors.fingerprintIncorrect',
   RATE_LIMIT_EXCEEDED: 'common.errors.tooManyAttempts',
   ACCOUNT_FINGERPRINT_MISMATCH: 'sharing.errors.fingerprintIncorrect',

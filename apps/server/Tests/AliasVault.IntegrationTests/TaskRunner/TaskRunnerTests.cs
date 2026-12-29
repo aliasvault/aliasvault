@@ -394,6 +394,41 @@ public class TaskRunnerTests
     }
 
     /// <summary>
+    /// Test that the mail in a shared folder counts towards the limits of its owner, and not towards those of a member.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task PerUserEmailLimits_IncludeOwnedSharedFolders()
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var member = await TestUserSeeder.CreateTestUserAsync(dbContext, "member", "member@test.com", configureGroup: g => g.MaxEmails = 4);
+        var countOwner = await TestUserSeeder.CreateTestUserAsync(dbContext, "countowner", "countowner@test.com", configureGroup: g => g.MaxEmails = 5);
+        var ageOwner = await TestUserSeeder.CreateTestUserAsync(dbContext, "ageowner", "ageowner@test.com", configureGroup: g => g.MaxEmailAgeDays = 7);
+        var (countFolder, _) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, countOwner.User, member.User);
+        var (ageFolder, _) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, ageOwner.User, member.User);
+        foreach (var (manifestId, address) in new[] { (member.Manifest.ManifestId, "member@test.com"), (countOwner.Manifest.ManifestId, "countowner@test.com"), (countFolder.ManifestId, "countfolder@test.com"), (ageFolder.ManifestId, "agefolder@test.com") })
+        {
+            dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(manifestId, address));
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            // Hours apart, with the folder's mail newer than the owner's own: the oldest go first whatever vault they are in.
+            dbContext.Emails.Add(CreateTestEmail("member@test.com", member.DeliveryKey, $"Member {i}", DateTime.UtcNow.AddHours(-i)));
+            dbContext.Emails.Add(CreateTestEmail("countfolder@test.com", member.DeliveryKey, $"Folder {i}", DateTime.UtcNow.AddHours(-i)));
+            dbContext.Emails.Add(CreateTestEmail("countowner@test.com", member.DeliveryKey, $"Owner {i}", DateTime.UtcNow.AddHours(-10 - i)));
+            dbContext.Emails.Add(CreateTestEmail("agefolder@test.com", member.DeliveryKey, $"Aged {i}", DateTime.UtcNow.AddDays(-5 * i)));
+        }
+
+        await dbContext.SaveChangesAsync();
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        var left = await dbContext.Emails.GroupBy(e => e.To).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+        Assert.That(left, Is.EquivalentTo(new Dictionary<string, int> { ["member@test.com"] = 4, ["countfolder@test.com"] = 4, ["countowner@test.com"] = 1, ["agefolder@test.com"] = 2 }));
+    }
+
+    /// <summary>
     /// Test that user-specific limits take priority over global limits.
     /// </summary>
     /// <returns>Task.</returns>

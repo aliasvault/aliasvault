@@ -170,13 +170,13 @@ public static class GroupHelper
     }
 
     /// <summary>
-    /// Get the owning group of each manifest. That group is the quota subject for everything filed under the manifest:
-    /// both the rate-limit rules and the usage they are measured against are scoped to it.
+    /// Get the group each manifest's aliases are charged to: the personal group of the manifest's owner, so an account has one
+    /// allowance for its personal manifest and every shared manifest it owns.
     /// </summary>
     /// <param name="context">Database context.</param>
-    /// <param name="manifestIds">The manifests to get the owning group of.</param>
-    /// <returns>Manifest id to owning group id.</returns>
-    public static async Task<Dictionary<Guid, Guid>> GetOwnerGroupsAsync(AliasServerDbContext context, IEnumerable<Guid> manifestIds)
+    /// <param name="manifestIds">The manifests to get the quota group of.</param>
+    /// <returns>Manifest id to quota group id.</returns>
+    public static async Task<Dictionary<Guid, Guid>> GetQuotaGroupsAsync(AliasServerDbContext context, IEnumerable<Guid> manifestIds)
     {
         var ids = manifestIds.Distinct().ToList();
         if (ids.Count == 0)
@@ -186,7 +186,7 @@ public static class GroupHelper
 
         return await context.VaultManifests
             .Where(m => ids.Contains(m.ManifestId))
-            .Select(m => new { m.ManifestId, m.OwnerGroupId })
-            .ToDictionaryAsync(m => m.ManifestId, m => m.OwnerGroupId);
+            .Select(m => new { m.ManifestId, QuotaGroupId = context.GroupMembers.Where(g => g.GroupId == m.OwnerGroupId && g.Role == GroupRole.Owner).Select(g => (Guid?)g.User.PersonalGroupId).FirstOrDefault() ?? m.OwnerGroupId })
+            .ToDictionaryAsync(m => m.ManifestId, m => m.QuotaGroupId);
     }
 }

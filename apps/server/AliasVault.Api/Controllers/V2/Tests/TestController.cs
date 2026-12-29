@@ -17,11 +17,13 @@ namespace AliasVault.Api.Controllers.V2.Tests;
 using AliasServerDb;
 using AliasServerDb.Abstracts;
 using AliasServerDb.Factories;
+using AliasServerDb.Models;
 using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Filters;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models.Tests;
 using AliasVault.Api.Services;
+using AliasVault.Api.Services.RateLimiting;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Server.Services;
 using Asp.Versioning;
@@ -43,6 +45,7 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="serverSettingsService">ServerSettingsService instance.</param>
 /// <param name="registrationInviteService">RegistrationInviteService instance.</param>
 /// <param name="capabilityService">CapabilityService instance.</param>
+/// <param name="rateLimitService">RateLimitService instance.</param>
 /// <param name="cache">IMemoryCache instance.</param>
 [ApiVersion("2")]
 [DirectPrivateNetworkOnly]
@@ -53,6 +56,7 @@ public class TestController(
     ServerSettingsService serverSettingsService,
     RegistrationInviteService registrationInviteService,
     CapabilityService capabilityService,
+    RateLimitService rateLimitService,
     IMemoryCache cache) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
@@ -538,6 +542,39 @@ public class TestController(
         capabilityService.ClearCache();
 
         return Ok(new { key = request.Key, value = request.Value });
+    }
+
+    /// <summary>
+    /// Set the most aliases one account may have, and drop the rule cache so it applies right away.
+    /// Only available in DEBUG builds.
+    /// </summary>
+    /// <param name="username">The username of the account.</param>
+    /// <param name="maxCount">The limit.</param>
+    /// <returns>OK with the limit.</returns>
+    [AllowAnonymous]
+    [HttpPost("alias-limit/by-username/{username}")]
+    public async Task<IActionResult> SetAliasLimitByUsername(string username, [FromQuery] int maxCount)
+    {
+        if (!environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync();
+
+        var user = await context.AliasVaultUsers.FirstOrDefaultAsync(u => u.NormalizedUserName == username.ToUpperInvariant());
+        if (user == null)
+        {
+            return NotFound($"User '{username}' not found");
+        }
+
+        var now = DateTime.UtcNow;
+        await context.RateLimits.Where(r => r.GroupId == user.PersonalGroupId).ExecuteDeleteAsync();
+        context.RateLimits.Add(new RateLimit { Id = Guid.NewGuid(), LimitType = RateLimitType.AliasCreation, GroupId = user.PersonalGroupId, MaxCount = maxCount, Notes = "E2E test", CreatedBy = "e2e", CreatedAt = now, UpdatedAt = now });
+        await context.SaveChangesAsync();
+        rateLimitService.ClearCache();
+
+        return Ok(new { maxCount });
     }
 
     /// <summary>

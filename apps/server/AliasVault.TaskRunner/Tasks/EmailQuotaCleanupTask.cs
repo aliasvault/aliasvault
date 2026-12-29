@@ -46,10 +46,12 @@ public class EmailQuotaCleanupTask : IMaintenanceTask
         var settings = await _settingsService.GetAllSettingsAsync();
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        // Get all users with their email claims and limits. The email limit is stored on the user's personal group.
+        // Get all users with their limits and the email claims in the vaults they own, shared folders included. The email
+        // limit is stored on the user's personal group.
         var usersWithClaims = await (from u in dbContext.AliasVaultUsers
                                      join g in dbContext.Groups on u.PersonalGroupId equals g.Id
-                                     join m in dbContext.VaultManifests on g.Id equals m.OwnerGroupId
+                                     join o in dbContext.GroupMembers.Where(member => member.Role == GroupRole.Owner) on u.Id equals o.UserId
+                                     join m in dbContext.VaultManifests on o.GroupId equals m.OwnerGroupId
                                      join c in dbContext.EmailClaims.Where(claim => claim.State != EmailClaimState.Removed) on m.ManifestId equals c.VaultManifestId
                                      select new { u.Id, u.UserName, g.MaxEmails, u.LastActivityDate, u.CreatedAt, c.Address })
             .ToListAsync(cancellationToken);

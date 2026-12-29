@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "New account registration is currently disabled on this server. Please contact the administrator.",
     "REFRESH_TOKEN_REQUIRED": "Refresh token is required.",
     "REGISTRATION_FAILED": "Could not create the account. Please try again in a few minutes. If this problem persists, please contact support.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "An unknown error occurred. Please try again.",
     "USERNAME_ALREADY_IN_USE": "Username is already in use.",
     "USERNAME_AVAILABLE": "Username is available.",

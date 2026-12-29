@@ -6,6 +6,7 @@ import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 import { test, expect } from '../fixtures';
 import { acceptFullAccess, acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
 import { requireSmtp, sendMail } from '../helpers/smtp';
+import { setAliasLimit } from '../helpers/test-api';
 
 import type { WebApp } from '../fixtures/WebApp';
 
@@ -313,6 +314,62 @@ test.describe('74. Sharing: email aliases', () => {
     await expect(member.page.getByText('Shared', { exact: true })).toBeVisible();
     await owner.openVault();
     await expect(owner.page.getByRole('button', { name: FOLDER })).toHaveCount(1);
+  });
+
+  test('74.8 should count every alias in a shared folder towards the limit of its owner', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const [ownerAlias, movedAlias, createdAlias] = [newAlias(), newAlias(), newAlias()];
+    const limitReached = en.apiErrors.SHARED_FOLDER_ALIAS_LIMIT_REACHED;
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member } = pair;
+    await createSharedFolder(pair, FOLDER);
+    await setAliasLimit(apiUrl, pair.ownerUser.username, 1);
+
+    await test.step('an owner at the limit can still move their own alias into the folder', async () => {
+      await owner.openVault();
+      await createAliasItem(owner, 'Mine', ownerAlias.address);
+      await ownerAlias.mail('Before the move');
+      await owner.openVault();
+      await moveItem(owner, 'Mine', FOLDER, true);
+      await ownerAlias.mail('After the move');
+    });
+
+    await test.step('a member cannot move an alias into it, and the item stays where it was', async () => {
+      await refreshVaultUntil(member, async () => {
+        await member.page.getByRole('button', { name: FOLDER }).first().click({ timeout: 2000 });
+        await expect(member.page.locator('.credential-card', { hasText: 'Mine' })).toBeVisible({ timeout: 2000 });
+      });
+      await member.openVault();
+      await createAliasItem(member, 'Theirs', movedAlias.address);
+      await movedAlias.mail('Personal');
+      await member.openVault();
+      await member.page.locator('.credential-card', { hasText: 'Theirs' }).click({ button: 'right' });
+      await member.page.locator('#item-menu-move').click();
+      await member.page.getByRole('button', { name: FOLDER }).last().click();
+      await acceptFullAccess(member, FOLDER);
+      await member.page.getByRole('button', { name: 'Move', exact: true }).last().click();
+      await expect(member.page.locator('#move-items-dialog').getByText(limitReached)).toBeVisible();
+      await member.page.getByRole('button', { name: 'Cancel' }).click();
+      await expect(member.page.locator('.credential-card', { hasText: 'Theirs' })).toBeVisible();
+      await movedAlias.mail('Still personal');
+    });
+
+    await test.step('an alias a member creates in it is not claimed, and the item says why', async () => {
+      await member.openFolder(FOLDER);
+      await createAliasItem(member, 'New', createdAlias.address);
+      await openItem(member, 'New', true);
+      await expect(member.page.getByText(limitReached)).toBeVisible();
+      await expect(createdAlias.mail('Refused')).rejects.toThrow();
+    });
+
+    await test.step('with room for one more the move goes through', async () => {
+      await setAliasLimit(apiUrl, pair.ownerUser.username, 2);
+      await member.openVault();
+      await moveItem(member, 'Theirs', FOLDER, true);
+      await openItem(owner, 'Theirs', true);
+      await movedAlias.mail('Shared');
+      await expect(owner.page.getByText('Shared', { exact: true })).toBeVisible({ timeout: 30000 });
+    });
   });
 });
 

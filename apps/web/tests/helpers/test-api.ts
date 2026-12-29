@@ -212,6 +212,17 @@ export async function setCapability(apiUrl: string, username: string, key: strin
 }
 
 /**
+ * Set the most aliases an account may have, shared folders it owns included.
+ */
+export async function setAliasLimit(apiUrl: string, username: string, maxCount: number): Promise<void> {
+  const url = `${apiUrl}/v2/test/alias-limit/by-username/${encodeURIComponent(username)}?maxCount=${maxCount}`;
+  const response = await fetch(url, { method: 'POST' });
+  if (!response.ok) {
+    throw new Error(`Setting the alias limit via ${url} failed with status ${response.status}: ${await response.text()}`);
+  }
+}
+
+/**
  * An account's key generations, primary public keys and session count: what a key rotation changes.
  */
 export type KeyState = {

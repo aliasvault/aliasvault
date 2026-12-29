@@ -7,6 +7,7 @@
 
 namespace AliasVault.TaskRunner.Tasks;
 
+using AliasServerDb.Extensions;
 using AliasServerDb.Factories;
 using AliasServerDb.Models;
 using AliasVault.Shared.Server.Services;
@@ -78,9 +79,10 @@ public class EmailCleanupTask : IMaintenanceTask
         {
             var userCutoffDate = DateTime.UtcNow.AddDays(-user.MaxEmailAgeDays);
 
-            // Get all email addresses this user's vault still carries.
+            // Get all email addresses the vaults this user owns still carry, shared folders included.
+            var ownedGroupIds = dbContext.OwnedGroupIds(user.Id);
             var userAddresses = await dbContext.EmailClaims
-                .Where(c => c.State != EmailClaimState.Removed && dbContext.AliasVaultUsers.Any(u => u.Id == user.Id && u.PersonalGroupId == c.VaultManifest!.OwnerGroupId))
+                .Where(c => c.State != EmailClaimState.Removed && ownedGroupIds.Contains(c.VaultManifest!.OwnerGroupId))
                 .Select(c => c.Address)
                 .ToListAsync(cancellationToken);
 

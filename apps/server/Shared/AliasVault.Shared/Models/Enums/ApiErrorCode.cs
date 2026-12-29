@@ -213,7 +213,7 @@ public enum ApiErrorCode
     SHARED_FOLDER_LIMIT_REACHED,
 
     /// <summary>
-    /// The account shares with as many people as it is allowed to, or the shared manifest has as many people as it can hold.
+    /// The account shares with as many people as it is allowed to, or the shared manifest has the maximum allowed number of members already.
     /// </summary>
     SHARED_PERSON_LIMIT_REACHED,
 
@@ -281,9 +281,14 @@ public enum ApiErrorCode
     EMAIL_CLAIM_NOT_FOUND,
 
     /// <summary>
-    /// The target manifest's group already holds as many aliases as it is allowed to.
+    /// The caller has as many aliases as they are allowed to, shared manifests they own included.
     /// </summary>
     ALIAS_LIMIT_REACHED,
+
+    /// <summary>
+    /// The owner of the shared manifest is at the maximum amount of aliases.
+    /// </summary>
+    SHARED_FOLDER_ALIAS_LIMIT_REACHED,
 
     /// <summary>
     /// The email address is already in use by another account.

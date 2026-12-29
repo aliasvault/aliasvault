@@ -79,6 +79,8 @@ public class SharedManifestService(TimeProvider timeProvider)
                 invitation.Close(VaultManifestInvitationState.Revoked, timeProvider.GetUtcNow().UtcDateTime);
             }
 
+            await CarryOverUsageCountersAsync(context, groupId);
+
             // Key rows reference the manifest without a cascading foreign key, so they are deleted explicitly.
             await context.VaultManifestAccessKeys.Where(k => k.VaultManifestId == manifestId).ExecuteDeleteAsync();
             context.VaultManifests.Remove(manifest);
@@ -189,6 +191,25 @@ public class SharedManifestService(TimeProvider timeProvider)
     private static Task<AliasVaultUser?> GetOwnerAsync(AliasServerDbContext context, Guid groupId)
     {
         return context.GroupMembers.AsNoTracking().Where(m => m.GroupId == groupId && m.Role == GroupRole.Owner).Select(m => m.User).FirstOrDefaultAsync();
+    }
+
+    /// <summary>
+    /// Add the mail counters of a group that is about to go to its owner's personal group, so deleting a folder does not reset them.
+    /// </summary>
+    /// <param name="context">The database context, inside the open transaction.</param>
+    /// <param name="groupId">The shared group.</param>
+    private static async Task CarryOverUsageCountersAsync(AliasServerDbContext context, Guid groupId)
+    {
+        if (await GetOwnerAsync(context, groupId) is not { } owner)
+        {
+            return;
+        }
+
+        var sharedGroup = await context.Groups.FirstAsync(g => g.Id == groupId);
+        var personalGroup = await context.Groups.FirstAsync(g => g.Id == owner.PersonalGroupId);
+        personalGroup.EmailsReceived += sharedGroup.EmailsReceived;
+        personalGroup.AnonymizedEmailAliasSenderCounts = personalGroup.AnonymizedEmailAliasSenderCounts.Zip(sharedGroup.AnonymizedEmailAliasSenderCounts, (a, b) => a + b).ToArray();
+        await context.SaveChangesAsync();
     }
 
     /// <summary>
