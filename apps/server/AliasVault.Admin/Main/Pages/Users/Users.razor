@@ -13,7 +13,7 @@
     Title="@(TotalRecords > 0 ? $"Users ({TotalRecords:N0})" : "Users")"
     Description="This page shows an overview of all registered users and the associated vaults.">
     <CustomActions>
-        <RefreshButton OnClick="() => RefreshData(CancellationToken.None)" ButtonText="Refresh" />
+        <RefreshButton OnClick="() => RefreshData()" ButtonText="Refresh" />
         <LinkButton Href="users/invites" Text="+ Invite" />
     </CustomActions>
 </PageHeader>
@@ -104,9 +104,7 @@ else
             if (_searchTerm != value)
             {
                 _searchTerm = value;
-                _searchCancellationTokenSource?.Cancel();
-                _searchCancellationTokenSource = new CancellationTokenSource();
-                _ = RefreshData(_searchCancellationTokenSource.Token);
+                _ = RefreshData();
             }
         }
     }
@@ -121,9 +119,7 @@ else
             if (_selectedUserFilter != value)
             {
                 _selectedUserFilter = value;
-                _searchCancellationTokenSource?.Cancel();
-                _searchCancellationTokenSource = new CancellationTokenSource();
-                _ = RefreshData(_searchCancellationTokenSource.Token);
+                _ = RefreshData();
             }
         }
     }
@@ -135,7 +131,7 @@ else
     {
         SortColumn = sort.column;
         SortDirection = sort.direction;
-        await RefreshData(CancellationToken.None);
+        await RefreshData();
     }
 
     private void NavigateToUser(string userId)
@@ -155,18 +151,22 @@ else
     {
         if (firstRender)
         {
-            await RefreshData(CancellationToken.None);
+            await RefreshData();
         }
     }
 
     private void HandlePageChanged(int newPage)
     {
         CurrentPage = newPage;
-        _ = RefreshData(CancellationToken.None);
+        _ = RefreshData();
     }
 
-    private async Task RefreshData(CancellationToken cancellationToken = default)
+    private async Task RefreshData()
     {
+        // A slower earlier load must not overwrite this one.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = _searchCancellationTokenSource.Token;
         try
         {
             IsLoading = true;
