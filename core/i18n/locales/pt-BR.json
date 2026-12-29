@@ -209,6 +209,7 @@
     "verifyingAuthCode": "Verificando código de autenticação"
   },
   "common": {
+    "accept": "Accept",
     "add": "Adicionar",
     "added": "Adicionado",
     "alias": "Alias",
@@ -233,6 +234,7 @@
     "createAsNewItem": "Criar como novo item",
     "customFields": "Campos Personalizados",
     "datePlaceholder": "AAAA-MM-DD",
+    "decline": "Decline",
     "delete": "Excluir",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Tem certeza que deseja excluir este item?",
@@ -269,6 +271,7 @@
       "serverOutdated": "O servidor do AliasVault precisa ser atualizado para funcionar com esta versão do AliasVault. Tente novamente mais tarde. Se você usa um servidor auto-hospedado, entre em contato com o administrador do servidor.",
       "sessionExpired": "Sua sessão expirou. Por favor, faça login novamente.",
       "syncConflictMaxRetries": "Não foi possível sincronizar seu cofre após várias tentativas. Por favor, tente novamente mais tarde.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "Ocorreu um erro inesperado. Tente novamente e entre em contato com o suporte se o problema persistir.",
       "unknownError": "Ocorreu um erro desconhecido.",
       "unknownErrorTryAgain": "Ocorreu um erro. Por favor, tente novamente.",
@@ -291,6 +294,9 @@
     "hidePassword": "Ocultar senha",
     "highRiskAction": "Esta é uma ação de alto risco.",
     "home": "Início",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Alterado: {{time}}",
     "lastUsed": "Utilizado: {{time}}",
     "loadMore": "Carregar mais",
@@ -302,7 +308,9 @@
     "lockVault": "Bloquear cofre",
     "loggedIn": "Logado",
     "logout": "Sair",
+    "member": "Member",
     "more": "More",
+    "moreCount": "+{{count}} more",
     "moreOptions": "Mais opções",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -312,11 +320,13 @@
     "none": "Nenhum",
     "notes": "Notas",
     "notice": "Aviso",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Operando em modo offline",
     "ok": "Ok",
     "open": "Abrir",
     "openInNewWindow": "Abrir em uma nova janela",
     "or": "ou",
+    "owner": "Owner",
     "pageNavigation": "Navegação da página",
     "passkeys": "Chaves de acesso",
     "password": "Senha",
@@ -379,7 +389,9 @@
     "username": "Usuário",
     "vaultSaveError": "Falha ao salvar as alterações ao cofre. Por favor, ente novamente.",
     "verifyingPassword": "Verificando senha...",
-    "yes": "Sim"
+    "withdraw": "Withdraw",
+    "yes": "Sim",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -450,7 +462,6 @@
       "noEmailBody": "[Este e-mail não tem conteúdo.]"
     },
     "noEmails": "Nenhum e-mail encontrado",
-    "offlineMessage": "Você está offline. Por favor conecte-se à internet para carregar seus e-mails.",
     "preview": {
       "selectEmailMessage": "Selecione um e-mail para ver o conteúdo"
     },
@@ -514,6 +525,7 @@
       "exportPasswordLabel": "Senha de Criptografia"
     },
     "exportSectionDescription": "Exporte seu cofre para mover credenciais entre servidores do AliasVault ou para outro gerenciador de senhas.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "O seu cofre foi exportado com sucesso.",
     "exportWarningMessage": "Aviso: Exportar seu cofre para um arquivo descriptografado vai expor todas as suas senhas e informações sensíveis em texto simples. Faça isso apenas em computadores confiáveis e garanta que você:\n\n• Armazene o arquivo exportado em um local seguro\n• Exclua o arquivo quando não precisar mais dele\n• Nunca compartilhe o arquivo exportado com outras pessoas\n\nTem certeza que deseja continuar com a exportação?",
     "exportingVaultMessage": "Exportando cofre...",
@@ -943,7 +955,6 @@
       "move": "Move",
       "moveTitle_one": "Move {{count}} item?",
       "moveTitle_other": "Move {{count}} items?",
-      "moveIntoShared": "Everyone with access to the shared folder will be able to see, edit and delete the moved items.",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
       "deleteTitle_one": "Delete {{count}} item?",
       "deleteTitle_other": "Delete {{count}} items?",
@@ -1530,7 +1541,8 @@
         "verifyingWithServer": "Verificando com o servidor",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Sua conta não pode ser recuperada após excluída",
-        "warningVaults": "Todos os cofres criptografados que incluem todas as suas credenciais serão permanentemente excluídos"
+        "warningVaults": "Todos os cofres criptografados que incluem todas as suas credenciais serão permanentemente excluídos",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Excluir permanentemente sua conta e todos os dados associados. Isto não pode ser desfeito."
@@ -1672,6 +1684,60 @@
       "touchId": "Touch ID"
     },
     "version": "Versão"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+    }
   },
   "sync": {
     "backOnline": "Online novamente",
