@@ -8,6 +8,7 @@
 namespace AliasVault.Auth;
 
 using AliasServerDb;
+using AliasServerDb.Extensions;
 using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,7 @@ public class AccountDeletionService(TimeProvider timeProvider)
     /// <returns>The error code, or null when allowed.</returns>
     public async Task<ApiErrorCode?> CheckUserMayDeleteAsync(AliasServerDbContext context, string userId)
     {
-        return await FindRefusalAsync(context, userId, await GetOwnedSharedGroupIdsAsync(context, userId));
+        return await FindRefusalAsync(context, userId, await context.OwnedGroupIds(userId, GroupType.Shared).ToListAsync());
     }
 
     /// <summary>
@@ -52,7 +53,7 @@ public class AccountDeletionService(TimeProvider timeProvider)
              */
             await context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"AliasVaultUsers\" WHERE \"Id\" = {userId} FOR UPDATE");
 
-            var ownedSharedGroupIds = await GetOwnedSharedGroupIdsAsync(context, userId);
+            var ownedSharedGroupIds = await context.OwnedGroupIds(userId, GroupType.Shared).ToListAsync();
             var refusal = await FindRefusalAsync(context, userId, ownedSharedGroupIds);
             if (refusal is not null)
             {
@@ -91,20 +92,6 @@ public class AccountDeletionService(TimeProvider timeProvider)
             await transaction.CommitAsync();
             return null;
         });
-    }
-
-    /// <summary>
-    /// Get the ids of the shared groups the user owns.
-    /// </summary>
-    /// <param name="context">The database context.</param>
-    /// <param name="userId">The user id.</param>
-    /// <returns>The group ids.</returns>
-    private static async Task<List<Guid>> GetOwnedSharedGroupIdsAsync(AliasServerDbContext context, string userId)
-    {
-        return await context.GroupMembers
-            .Where(m => m.UserId == userId && m.Role == GroupRole.Owner && m.Group.Type == GroupType.Shared)
-            .Select(m => m.GroupId)
-            .ToListAsync();
     }
 
     /// <summary>

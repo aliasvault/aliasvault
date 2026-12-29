@@ -113,44 +113,4 @@ public static class GrantHelper
     {
         await context.Database.AdvisoryLockAsync($"user-certifications:{userId}");
     }
-
-    /// <summary>
-    /// Take a user's access to a shared manifest away.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="manifestId">The shared manifest.</param>
-    /// <param name="userId">The user losing access.</param>
-    /// <returns>True when the user actually held a grant, i.e. when something was revoked.</returns>
-    public static async Task<bool> RevokeAccessAsync(AliasServerDbContext context, Guid manifestId, string userId)
-    {
-        var grants = await context.VaultManifestAccessKeys
-            .Where(k => k.VaultManifestId == manifestId && k.UserId == userId && k.Type == ManifestKeyType.GrantKey)
-            .ToListAsync();
-
-        if (grants.Count == 0)
-        {
-            return false;
-        }
-
-        context.VaultManifestAccessKeys.RemoveRange(grants);
-        return true;
-    }
-
-    /// <summary>
-    /// Whether taking this user's access away would leave nobody able to open the manifest.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="manifestId">The shared manifest.</param>
-    /// <param name="userId">The user about to lose access.</param>
-    /// <returns>True when the user holds the only grant on it.</returns>
-    public static async Task<bool> IsLastGrantHolderAsync(AliasServerDbContext context, Guid manifestId, string userId)
-    {
-        var holders = await context.VaultManifestAccessKeys
-            .Where(k => k.VaultManifestId == manifestId && k.Type == ManifestKeyType.GrantKey)
-            .Select(k => k.UserId)
-            .Distinct()
-            .ToListAsync();
-
-        return holders.Count == 1 && holders.Contains(userId, StringComparer.Ordinal);
-    }
 }

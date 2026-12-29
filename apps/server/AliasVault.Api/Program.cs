@@ -96,6 +96,7 @@ builder.Services.AddScoped<TimeValidationJwtBearerEvents>();
 builder.Services.AddScoped<AuthLoggingService>();
 builder.Services.AddScoped<UsernameChangeService>();
 builder.Services.AddScoped<AccountDeletionService>();
+builder.Services.AddScoped<SharedManifestService>();
 builder.Services.AddScoped<ServerSettingsService>();
 builder.Services.AddSingleton<KeyedAsyncLock>();
 builder.Services.AddScoped<RegistrationRateLimitService>();
