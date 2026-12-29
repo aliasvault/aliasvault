@@ -77,7 +77,7 @@
         <mxCell id="kh-group-rsa" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=-2;fontSize=11;fontStyle=1;fillColor=none;dashed=1;strokeColor=light-dark(#888888,#888888);absoluteArcSize=1;" value="Account encryption keypair (RSA-2048)" vertex="1">
           <mxGeometry height="225" width="235" x="770" y="570" as="geometry" />
         </mxCell>
-        <mxCell id="kh-group-shared" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=-2;fontSize=11;fontStyle=1;fillColor=none;dashed=1;strokeColor=light-dark(#888888,#888888);absoluteArcSize=1;" value="Shared vaults: one grant per vault" vertex="1">
+        <mxCell id="kh-group-shared" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;spacingTop=-2;fontSize=11;fontStyle=1;fillColor=none;dashed=1;strokeColor=light-dark(#888888,#888888);absoluteArcSize=1;" value="Shared folders: one grant per folder" vertex="1">
           <mxGeometry height="135" width="490" x="515" y="820" as="geometry" />
         </mxCell>
         <mxCell id="key-hierarchy-21" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="AES-256-GCM aad = &amp;quot;aliasvault/v1/account-key&amp;quot;" vertex="1">
@@ -311,16 +311,16 @@
         <mxCell id="aDk-n_Pre-Fjtsm59q7s-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#60a917,#60a917);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#2D7600,#2D7600);" value="Optional TOTP 2FA" vertex="1">
           <mxGeometry height="70" width="170" x="530" y="1147" as="geometry" />
         </mxCell>
-        <mxCell id="kh-grant-store" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=light-dark(#1ba1e2,#1ba1e2);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#006EAF,#006EAF);container=0;" value="Grant per shared vault: VEK encrypted with the account RSA public key (server: VaultManifestAccessKey)" vertex="1">
+        <mxCell id="kh-grant-store" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=light-dark(#1ba1e2,#1ba1e2);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#006EAF,#006EAF);container=0;" value="Grant per shared folder: VEK encrypted with the account RSA public key (server: VaultManifestAccessKey)" vertex="1">
           <mxGeometry height="104" width="160" x="525" y="841" as="geometry" />
         </mxCell>
         <mxCell id="kh-grant-decrypt" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="RSA-OAEP-SHA256 decrypt, label &quot;aliasvault/v1/grant/ {manifestId}&quot;" vertex="1">
           <mxGeometry height="80" width="145" x="705" y="850" as="geometry" />
         </mxCell>
-        <mxCell id="kh-shared-vek" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="Shared vault VEK &lt;br&gt;(one per shared vault)" vertex="1">
+        <mxCell id="kh-shared-vek" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="Shared folder VEK &lt;br&gt;(one per shared folder)" vertex="1">
           <mxGeometry height="50" width="145" x="855" y="865" as="geometry" />
         </mxCell>
-        <mxCell id="kh-vek-protects" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;" value="&lt;b&gt;Each VEK&lt;/b&gt; (the personal VEK above, or a shared vault VEK) protects its own vault: the manifest and data buckets, every blob key, and the vault&#39;s delivery private key, which is stored inside the vault. See diagrams 3 and 4." vertex="1">
+        <mxCell id="kh-vek-protects" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;" value="&lt;b&gt;Each VEK&lt;/b&gt; (the personal VEK above, or a shared folder VEK) protects its own vault: the manifest and data buckets, every blob key, and the vault&#39;s delivery private key, which is stored inside the vault. See sections 6 and 7." vertex="1">
           <mxGeometry height="65" width="490" x="515" y="967" as="geometry" />
         </mxCell>
         <mxCell id="kh-e-shared" edge="1" parent="1" source="kh-grant-decrypt" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="kh-shared-vek" value="">

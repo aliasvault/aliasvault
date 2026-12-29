@@ -1,5 +1,5 @@
 <mxfile host="Electron" agent="drawio_gen.py">
-  <diagram name="10-vault-sharing" id="10-vault-sharing">
+  <diagram name="10-folder-sharing" id="10-folder-sharing">
     <mxGraphModel dx="1681" dy="1208" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="50" pageHeight="50" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -24,13 +24,13 @@
             <mxPoint x="22" y="-23" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="vault-sharing-5" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="New shared vault VEK + &lt;br&gt;Vault Delivery Keypair" vertex="1">
+        <mxCell id="vault-sharing-5" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="New shared folder VEK + &lt;br&gt;Vault Delivery Keypair" vertex="1">
           <mxGeometry height="70" width="210" x="60" y="130" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-6" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Own grant: VEK encrypted to own account public key (RSA-OAEP), &lt;br&gt;signed (Ed25519)" vertex="1">
           <mxGeometry height="80" width="220" x="300" y="80" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-7" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Vault name encrypted with the VEK" vertex="1">
+        <mxCell id="vault-sharing-7" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Folder name encrypted with the VEK" vertex="1">
           <mxGeometry height="55" width="220" x="300" y="183" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-8" edge="1" parent="1" source="vault-sharing-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="vault-sharing-6" value="">
@@ -72,7 +72,7 @@
         <mxCell id="vault-sharing-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Requires account fingerprint out-of-band, fetch their account public key and check it matches" vertex="1">
           <mxGeometry height="80" width="210" x="300" y="275" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-17" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Encrypt the VEK and vault name to the invitee&#39;s public key; sign the grant" vertex="1">
+        <mxCell id="vault-sharing-17" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Encrypt the VEK and folder name to the invitee&#39;s public key; sign the grant" vertex="1">
           <mxGeometry height="80" width="220" x="70" y="354" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-18" edge="1" parent="1" source="vault-sharing-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.003;entryY=0.321;entryDx=0;entryDy=0;entryPerimeter=0;" target="vault-sharing-16" value="invitee&#39;s public key">
@@ -111,18 +111,18 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="vault-sharing-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Next sync: receive the grant and the encrypted shared vault" vertex="1">
+        <mxCell id="vault-sharing-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Next sync: receive the grant and the encrypted shared folder" vertex="1">
           <mxGeometry height="58" width="200" x="1234" y="362" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-27" edge="1" parent="1" source="vault-sharing-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0;exitDx=0;exitDy=27.5;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="vault-sharing-26" value="grant + shared vault">
+        <mxCell id="vault-sharing-27" edge="1" parent="1" source="vault-sharing-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0;exitDx=0;exitDy=27.5;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="vault-sharing-26" value="grant + shared folder">
           <mxGeometry relative="1" x="-0.1187" y="13" as="geometry">
             <mxPoint y="1" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="vault-sharing-28" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Check the grant is signed by own account; decrypt the VEK with own account private key, then the shared vault" vertex="1">
+        <mxCell id="vault-sharing-28" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Check the grant is signed by own account; decrypt the VEK with own account private key, then the shared folder" vertex="1">
           <mxGeometry height="70" width="210" x="1229" y="442" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-29" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="Shared vault VEK: read and write&lt;br&gt;the shared vault" vertex="1">
+        <mxCell id="vault-sharing-29" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fillColor=light-dark(#e3c800,#e3c800);fontColor=light-dark(#000000,#000000);strokeColor=light-dark(#B09500,#B09500);" value="Shared folder VEK: read and write&lt;br&gt;the shared folder" vertex="1">
           <mxGeometry height="60" width="210" x="1229" y="535" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-30" edge="1" parent="1" source="vault-sharing-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="vault-sharing-28" value="">
@@ -134,7 +134,7 @@
         <mxCell id="vault-sharing-32" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;" value="4. Revocation" vertex="1">
           <mxGeometry height="25" width="200" x="620" y="441" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Remove a member: delete their grant, stop serving them the shared vault, and ask an admin&#39;s client to replace the delivery keypair. The VEK stays the same, so other &lt;br&gt;members are not affected." vertex="1">
+        <mxCell id="vault-sharing-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Remove a member: delete their grant, and stop serving them the shared folder and its email. The VEK and delivery keypair stay the same, so other members are not affected." vertex="1">
           <mxGeometry height="97" width="260" x="625" y="478" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-34" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="Group membership alone gives no access: a group holds no keys. A user gets access only after being invited and accepting, which gives them their own grant." vertex="1">
@@ -152,7 +152,7 @@
         <mxCell id="vault-sharing-38" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" value="AliasVault" vertex="1">
           <mxGeometry height="40" width="240" x="120" y="662" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Vault sharing 0.31.2" vertex="1">
+        <mxCell id="vault-sharing-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Folder sharing 0.31.2" vertex="1">
           <mxGeometry height="30" width="240" x="120" y="690" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-40" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=16;align=left;verticalAlign=top;fillColor=light-dark(#0050ef,#0050ef);strokeColor=light-dark(#001DBC,#001DBC);fontColor=light-dark(#ffffff,#ffffff);fontStyle=1;spacingLeft=6;spacing=0;resizable=0;" value="Legend" vertex="1">
