@@ -10,7 +10,7 @@ namespace AliasVault.Shared.Models.WebApi.V2.KeyRotation;
 using System.ComponentModel.DataAnnotations;
 
 /// <summary>
-/// One shared-vault grant the caller holds, encrypted for the new account public key and signed by the caller.
+/// One shared manifest grant the caller holds, encrypted for the new account public key and signed by the caller.
 /// </summary>
 public class GrantRewrap
 {

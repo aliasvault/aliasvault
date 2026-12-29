@@ -70,32 +70,32 @@ export enum AuthEventType {
   /**
    * Represents creation of a shared manifest.
    */
-  SharedVaultCreation = 'shared-vault-creation',
+  SharedManifestCreation = 'shared-manifest-creation',
 
   /**
    * Represents deletion of a shared manifest, confirmed with the master password.
    */
-  SharedVaultDeletion = 'shared-vault-deletion',
+  SharedManifestDeletion = 'shared-manifest-deletion',
 
   /**
    * Represents an owner taking a member's access to a shared manifest away, confirmed with the master password.
    */
-  SharedVaultAccessRevocation = 'shared-vault-access-revocation',
+  SharedManifestAccessRevocation = 'shared-manifest-access-revocation',
 
   /**
    * Represents a member giving up their own access to a shared manifest, confirmed with the master password.
    */
-  SharedVaultLeave = 'shared-vault-leave',
+  SharedManifestLeave = 'shared-manifest-leave',
 
   /**
    * Represents an owner inviting an account to a shared manifest.
    */
-  SharedVaultInvitation = 'shared-vault-invitation',
+  SharedManifestInvitation = 'shared-manifest-invitation',
 
   /**
    * Represents accepting an invitation to a shared manifest, which gives the account its own grant.
    */
-  SharedVaultJoin = 'shared-vault-join',
+  SharedManifestJoin = 'shared-manifest-join',
 
   /**
    * Represents certifying another account's signing key after checking its account fingerprint.

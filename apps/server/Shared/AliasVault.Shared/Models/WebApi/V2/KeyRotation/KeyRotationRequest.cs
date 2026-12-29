@@ -60,7 +60,7 @@ public class KeyRotationRequest : IFrameBody
     public List<BlobKeyRewrap> BlobKeys { get; set; } = [];
 
     /// <summary>
-    /// Gets or sets every shared-vault grant the caller holds, encrypted for the new account public key.
+    /// Gets or sets every shared manifest grant the caller holds, encrypted for the new account public key.
     /// </summary>
     public List<GrantRewrap> Grants { get; set; } = [];
 

@@ -456,7 +456,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return result;
         }
 
-        await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedVaultCreation);
+        await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedManifestCreation);
 
         return Ok(new CreateSharedManifestResponse { GroupId = group.Id, ManifestId = manifest.ManifestId, RevisionNumber = manifest.RevisionNumber });
     }
@@ -607,7 +607,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             }
 
             await transaction.CommitAsync();
-            await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedVaultInvitation);
+            await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedManifestInvitation);
             return Ok(new GrantManifestAccessResponse { InvitationId = invitation.Id });
         });
     }
@@ -662,7 +662,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return refusal;
         }
 
-        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestLeave, AuthEventType.SharedVaultLeave, model);
+        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestLeave, AuthEventType.SharedManifestLeave, model);
         if (stepUpFailure is not null)
         {
             return stepUpFailure;
@@ -722,7 +722,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return refusal;
         }
 
-        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestAccessRevocation, AuthEventType.SharedVaultAccessRevocation, model);
+        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestAccessRevocation, AuthEventType.SharedManifestAccessRevocation, model);
         if (stepUpFailure is not null)
         {
             return stepUpFailure;
@@ -733,7 +733,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
     /// <summary>
     /// Change the details of one of the group's shared manifests. Metadata that can contain sensitive information is encrypted
-    /// like the name of the manifest / shared vault.
+    /// like the name of the shared manifest.
     /// </summary>
     /// <param name="groupId">The group ID.</param>
     /// <param name="manifestId">The shared manifest to change.</param>
@@ -838,7 +838,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.SHARED_MANIFEST_NOT_FOUND, 404);
         }
 
-        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestDeletion, AuthEventType.SharedVaultDeletion, model);
+        var stepUpFailure = await ValidateStepUpAsync(context, me, SrpPurpose.SharedManifestDeletion, AuthEventType.SharedManifestDeletion, model);
         if (stepUpFailure is not null)
         {
             return stepUpFailure;
@@ -992,7 +992,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
-            await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedVaultJoin);
+            await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedManifestJoin);
             return Ok();
         });
     }

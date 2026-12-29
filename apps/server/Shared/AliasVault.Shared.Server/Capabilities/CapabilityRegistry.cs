@@ -22,18 +22,18 @@ public static class CapabilityRegistry
             CapabilityKeys.VaultSharing,
             CapabilityRuleKind.Entitlement,
             CapabilityValue.On,
-            "Shared vaults: creating a shared vault, giving other people access to it and accepting such access. Currently in beta.",
+            "Shared folders: creating a shared folder, giving other people access to it and accepting such access. Currently in beta.",
             new Version(0, 34, 0)),
         new(
             CapabilityKeys.VaultSharingMaxFolders,
             CapabilityRuleKind.Entitlement,
             "2",
-            "Shared vaults: the number of shared vaults an account can own."),
+            "Shared folders: the number of shared folders an account can own."),
         new(
             CapabilityKeys.VaultSharingMaxPeople,
             CapabilityRuleKind.Entitlement,
             "1",
-            "Shared vaults: the number of other people an account can share with, counted once across all the shared vaults it owns."),
+            "Shared folders: the number of other people an account can share with, counted once across all the shared folders it owns."),
         new(
             CapabilityKeys.AccountDeletionFeedback,
             CapabilityRuleKind.Entitlement,

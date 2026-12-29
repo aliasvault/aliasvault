@@ -182,7 +182,7 @@ export type VaultSyncMigrateManifestResult = VaultSyncEngineResultBase & {
 };
 
 /** Why a key rotation did not run (the Rust `KeyRotationRefusal`). */
-export type VaultSyncKeyRotationRefusal = 'vaultOutOfDate' | 'serverStateChanged' | 'sharedVaultKeyUnavailable' | 'vaultUpgradeRequired';
+export type VaultSyncKeyRotationRefusal = 'vaultOutOfDate' | 'serverStateChanged' | 'sharedManifestKeyUnavailable' | 'vaultUpgradeRequired';
 
 /** Outcome of a key rotation (the Rust `KeyRotationResult`). */
 export type VaultSyncKeyRotationResult = VaultSyncEngineResultBase & {

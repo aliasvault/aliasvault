@@ -53,7 +53,7 @@ The boundary above holds under the following assumptions.
 - **Authentic client code.** The user runs an unmodified AliasVault client from an official channel. The browser extensions and mobile apps are installed once (extension and app stores, F-Droid, GitHub releases) and load no code from the server. The web app is delivered by the server on every load, so for the web app the server operator and the TLS connection are trusted to deliver the published code.
 - **A strong, secret master password.** Argon2id makes guessing expensive, not impossible; anyone holding a copy of the encrypted data can run an offline guessing attack, and no second secret is mixed in.
 - **Sound standard cryptography.** Argon2id, AES-256-GCM, RSA-OAEP, Ed25519, SRP-6a, HKDF and HMAC with SHA-256, and the platform random number generator.
-- **Shared vault members are trusted with that vault.** Removal stops future access through the server; it cannot take back what a member already synced.
+- **Shared folder members are trusted with that folder.** Removal stops future access through the server; it cannot take back what a member already synced.
 - **TLS protects the transport, but vault confidentiality does not depend on it.** A broken TLS connection exposes session tokens and metadata, not vault contents.
 - **The server operator is trusted at the moment an email arrives.** Incoming email reaches the SMTP service in plaintext and is encrypted in memory before storage; email encryption protects stored email, not email as it arrives.
 
@@ -64,7 +64,7 @@ The boundary above holds under the following assumptions.
 - A malicious or compromised server, including the operator, an insider, an intruder, or a leaked database or backup: it may read and modify everything it stores and control every API response.
 - A network attacker between client and server.
 - A malicious website visited while the browser extension is installed.
-- Another AliasVault user, including a current or former member of a shared vault.
+- Another AliasVault user, including a current or former member of a shared folder.
 - An attacker holding a stolen API session token.
 - An attacker holding a copy of the encrypted data (server database, device storage, backup or export file).
 - A sender of crafted email to an alias.
