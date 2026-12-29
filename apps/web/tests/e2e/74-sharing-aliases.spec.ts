@@ -46,6 +46,14 @@ async function openItem(app: WebApp, name: string, inFolder: boolean): Promise<v
   });
 }
 
+/** Move an item of the open list to the recently deleted items. */
+async function deleteItem(app: WebApp, name: string): Promise<void> {
+  await app.page.locator('.credential-card', { hasText: name }).click({ button: 'right' });
+  await app.page.locator('#item-menu-delete').click();
+  await app.page.getByRole('button', { name: "Yes, I'm sure" }).click();
+  await expect(app.page.locator('.credential-card', { hasText: name })).toHaveCount(0);
+}
+
 /** Move an item of the open list to a folder, ticking what sharing means when the folder is a shared one. */
 async function moveItem(app: WebApp, name: string, folder: string, toShared: boolean): Promise<void> {
   await app.page.locator('.credential-card', { hasText: name }).click({ button: 'right' });
@@ -149,9 +157,7 @@ test.describe('74. Sharing: email aliases', () => {
     await owner.openVault();
     await createAliasItem(owner, 'Old', deleted.address);
     await owner.openVault();
-    await owner.page.locator('.credential-card', { hasText: 'Old' }).click({ button: 'right' });
-    await owner.page.locator('#item-menu-delete').click();
-    await owner.page.getByRole('button', { name: "Yes, I'm sure" }).click();
+    await deleteItem(owner, 'Old');
     await expect(sendMailRefused(deleted)).resolves.toBe(true);
     await createSharedFolder(pair, FOLDER);
 
@@ -171,6 +177,15 @@ test.describe('74. Sharing: email aliases', () => {
       await openItem(member, 'Typed active', true);
       await expect(member.page.getByText(/already used by another account/)).toBeVisible();
       await expect(member.page.getByText('Mine', { exact: true })).toHaveCount(0);
+    });
+
+    await test.step('the alias keeps working after the owner deletes their own item, until no item uses it', async () => {
+      await owner.openVault();
+      await deleteItem(owner, 'Private');
+      await active.mail('Still mine');
+      await owner.openFolder(FOLDER);
+      await deleteItem(owner, 'Typed active');
+      await expect(sendMailRefused(active)).resolves.toBe(true);
     });
   });
 

@@ -754,6 +754,37 @@ public class VaultController(
     }
 
     /// <summary>
+    /// Gets the state a claim gets from a push.
+    /// </summary>
+    /// <param name="claim">The claim, owned by a manifest the push speaks for.</param>
+    /// <param name="stateByManifest">The manifests with an item that uses the address and the state it has there, or null when there are none.</param>
+    /// <param name="personalManifestId">The caller's personal manifest.</param>
+    /// <returns>The new state.</returns>
+    private static EmailClaimState ResolveClaimState(EmailClaim claim, Dictionary<Guid, EmailClaimState>? stateByManifest, Guid personalManifestId)
+    {
+        // No item uses the address anymore. The claim keeps its owner, so nobody else can take the address.
+        if (stateByManifest is null)
+        {
+            return EmailClaimState.Removed;
+        }
+
+        // An item in the manifest that owns the claim uses the address, so that manifest decides.
+        if (stateByManifest.TryGetValue(claim.VaultManifestId!.Value, out var stateInOwner))
+        {
+            return stateInOwner;
+        }
+
+        // Only items in other manifests still use the address. A personal alias that was not removed yet keeps working for them.
+        var isLivePersonalAlias = claim.VaultManifestId == personalManifestId && claim.State != EmailClaimState.Removed;
+        if (!isLivePersonalAlias)
+        {
+            return EmailClaimState.Removed;
+        }
+
+        return stateByManifest.ContainsValue(EmailClaimState.Active) ? EmailClaimState.Active : EmailClaimState.Paused;
+    }
+
+    /// <summary>
     /// Takes a transaction-scoped lock per alias quota group, so alias counting and claiming for a group run one at a time.
     /// Locks are taken in a fixed order to rule out deadlocks between callers locking several groups.
     /// </summary>
@@ -1208,11 +1239,10 @@ public class VaultController(
             });
         }
 
-        // Claims owned by a manifest this push speaks for take the state the push gives them there, or Removed when that
-        // manifest no longer carries the address. A Removed claim stays owned, so only this manifest can claim it back.
+        // Update the state of every claim owned by a manifest this push speaks for.
         foreach (var claim in claims.Where(c => c.VaultManifestId is Guid owner && updateScope.Contains(owner)))
         {
-            var state = desiredByAddress.TryGetValue(claim.Address, out var desired) && desired.TryGetValue(claim.VaultManifestId!.Value, out var pushed) ? pushed : EmailClaimState.Removed;
+            var state = ResolveClaimState(claim, desiredByAddress.GetValueOrDefault(claim.Address), personalManifestId.Value);
             if (claim.State != state)
             {
                 claim.State = state;
