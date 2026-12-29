@@ -191,7 +191,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The account fingerprint.</param>
     /// <returns>The account and its signing public key.</returns>
     [HttpPost("lookup")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> LookupAccountFingerprint([FromBody] AccountFingerprintLookupRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -240,7 +240,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The certification.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("certifications")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> CertifyKey([FromBody] CertifyKeyRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -338,7 +338,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The create manifest request.</param>
     /// <returns>The created manifest id, its group and its revision.</returns>
     [HttpPost("manifests")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> CreateManifest([FromBody] CreateSharedManifestRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -423,7 +423,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             // Counted under a lock, so concurrent creations cannot pass the limit together.
             await LockSharingLimitsAsync(context, me.Id);
-            var maxFolders = Math.Min(await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxFolders, ClientHeader), MaxOwnedSharedManifests);
+            var maxFolders = Math.Min(await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.FolderSharingMaxFolders, ClientHeader), MaxOwnedSharedManifests);
             if (await context.OwnedGroupIds(me.Id, GroupType.Shared).CountAsync() >= maxFolders)
             {
                 return ApiError.Result(ApiErrorCode.SHARED_FOLDER_LIMIT_REACHED, 400);
@@ -469,7 +469,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The grant request.</param>
     /// <returns>The created invitation id.</returns>
     [HttpPost("{groupId:guid}/manifests/{manifestId:guid}/access")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> GrantAccess(Guid groupId, Guid manifestId, [FromBody] GrantManifestAccessRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -568,7 +568,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             // The people limit counts each other person once across everything the caller owns, open invitations included.
             await LockSharingLimitsAsync(context, me.Id);
             var sharedWith = await GetPeopleSharedWithAsync(context, me.Id);
-            var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.VaultSharingMaxPeople, ClientHeader);
+            var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.FolderSharingMaxPeople, ClientHeader);
             if (!sharedWith.Contains(model.UserId) && sharedWith.Count >= maxPeople)
             {
                 return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
@@ -741,7 +741,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The details to change.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("{groupId:guid}/manifests/{manifestId:guid}")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> UpdateManifest(Guid groupId, Guid manifestId, [FromBody] UpdateSharedManifestRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
@@ -856,7 +856,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     /// <param name="model">The invitee's signature over the offered grant; absent for an invitation to join a group.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("invitations/{invitationId:guid}/accept")]
-    [RequireCapability(CapabilityKeys.VaultSharing)]
+    [RequireCapability(CapabilityKeys.FolderSharing)]
     public async Task<IActionResult> AcceptInvitation(Guid invitationId, [FromBody] AcceptInvitationRequest model)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();

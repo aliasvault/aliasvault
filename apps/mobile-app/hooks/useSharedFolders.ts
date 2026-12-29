@@ -59,7 +59,7 @@ type FolderRemoval = {
 };
 
 /**
- * Load the sharing overview while vault sharing is enabled: when the screen gains focus, after every sync, and on request.
+ * Load the sharing overview while folder sharing is enabled: when the screen gains focus, after every sync, and on request.
  */
 export function useSharedFolders(): SharedFolders {
   const { t } = useTranslation();
@@ -70,7 +70,7 @@ export function useSharedFolders(): SharedFolders {
   const runWithPassword = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
   const isScreenOpenRef = useRef(false);
-  const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
+  const isEnabled = useCapabilities()(CapabilityKeys.FolderSharing);
   const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});

@@ -250,7 +250,7 @@ const Settings: React.FC = () => {
         </SettingsGroup>
 
         <SettingsGroup title={t('navigation.vault')}>
-          {hasCapability(CapabilityKeys.VaultSharing) && (
+          {hasCapability(CapabilityKeys.FolderSharing) && (
             <SettingsRow
               id="folder-sharing-settings-button"
               label={t('sharing.folderSharingTitle')}

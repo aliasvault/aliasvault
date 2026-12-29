@@ -44,7 +44,7 @@ export type SharedFolders = {
 };
 
 /**
- * Load the sharing overview while vault sharing is enabled, again whenever a sync reports a different number of open
+ * Load the sharing overview while folder sharing is enabled, again whenever a sync reports a different number of open
  * invitations or goes offline or back online, whenever another shared folder is opened, and on request.
  * @param openManifestId - the shared folder that is open, if any.
  */
@@ -57,7 +57,7 @@ export function useSharedFolders(openManifestId: string | null = null): SharedFo
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
   const isPageOpenRef = useRef(false);
-  const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
+  const isEnabled = useCapabilities()(CapabilityKeys.FolderSharing);
   const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});

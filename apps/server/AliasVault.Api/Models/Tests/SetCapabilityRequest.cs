@@ -16,7 +16,7 @@ namespace AliasVault.Api.Models.Tests;
 public class SetCapabilityRequest
 {
     /// <summary>
-    /// Gets the capability key (e.g. "vault-sharing").
+    /// Gets the capability key (e.g. "folder-sharing").
     /// </summary>
     public required string Key { get; init; }
 

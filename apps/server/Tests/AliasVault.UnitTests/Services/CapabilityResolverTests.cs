@@ -41,14 +41,14 @@ public class CapabilityResolverTests
     public void SharingLimitsDefaultAndPerUserRuleTest()
     {
         static int Limit(IEnumerable<CapabilityRule> rules, string key, string userId) => CapabilityValue.AsLimit(CapabilityResolver.Resolve(rules, Subject(userId), key, Now));
-        var rules = new[] { Rule("5", CapabilityKeys.VaultSharingMaxPeople, userId: UserId) };
+        var rules = new[] { Rule("5", CapabilityKeys.FolderSharingMaxPeople, userId: UserId) };
 
         Assert.Multiple(() =>
         {
-            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxFolders, UserId), Is.EqualTo(2));
-            Assert.That(Limit([], CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(1));
-            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, UserId), Is.EqualTo(5));
-            Assert.That(Limit(rules, CapabilityKeys.VaultSharingMaxPeople, OtherUserId), Is.EqualTo(1));
+            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxFolders, UserId), Is.EqualTo(2));
+            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxPeople, UserId), Is.EqualTo(1));
+            Assert.That(Limit(rules, CapabilityKeys.FolderSharingMaxPeople, UserId), Is.EqualTo(5));
+            Assert.That(Limit(rules, CapabilityKeys.FolderSharingMaxPeople, OtherUserId), Is.EqualTo(1));
             Assert.That(CapabilityValue.AsLimit("unlimited"), Is.Zero);
             Assert.That(CapabilityValue.AsLimit("-1"), Is.Zero);
         });
@@ -237,10 +237,10 @@ public class CapabilityResolverTests
     }
 
     /// <summary>
-    /// Vault sharing is on by default for clients from 0.34.0 on.
+    /// Folder sharing is on by default for clients from 0.34.0 on.
     /// </summary>
     [Test]
-    public void VaultSharingIsOnByDefaultFromMinimumClientVersionTest()
+    public void FolderSharingIsOnByDefaultFromMinimumClientVersionTest()
     {
         Assert.Multiple(() =>
         {
@@ -256,13 +256,13 @@ public class CapabilityResolverTests
     [Test]
     public void ClientBelowMinimumVersionGetsCapabilityOffWhateverTheRulesSayTest()
     {
-        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing), Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing, userId: UserId) };
+        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.FolderSharing), Rule(CapabilityValue.On, key: CapabilityKeys.FolderSharing, userId: UserId) };
         var subject = Subject(clientVersion: "0.33.9");
 
         Assert.Multiple(() =>
         {
             Assert.That(ResolveSharing(rules, subject), Is.EqualTo(CapabilityValue.Off));
-            Assert.That(CapabilityResolver.ResolveAll(rules, subject, Now)[CapabilityKeys.VaultSharing], Is.EqualTo(CapabilityValue.Off));
+            Assert.That(CapabilityResolver.ResolveAll(rules, subject, Now)[CapabilityKeys.FolderSharing], Is.EqualTo(CapabilityValue.Off));
             Assert.That(ResolveSharing(rules, Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.On));
         });
     }
@@ -273,7 +273,7 @@ public class CapabilityResolverTests
     [Test]
     public void MissingClientVersionFailsClosedTest()
     {
-        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.VaultSharing, userId: UserId) };
+        var rules = new[] { Rule(CapabilityValue.On, key: CapabilityKeys.FolderSharing, userId: UserId) };
 
         Assert.Multiple(() =>
         {
@@ -289,7 +289,7 @@ public class CapabilityResolverTests
     [Test]
     public void RuleCanSwitchOffDefaultOnCapabilityTest()
     {
-        Assert.That(ResolveSharing([Rule(CapabilityValue.Off, key: CapabilityKeys.VaultSharing)], Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.Off));
+        Assert.That(ResolveSharing([Rule(CapabilityValue.Off, key: CapabilityKeys.FolderSharing)], Subject(clientVersion: "0.34.0")), Is.EqualTo(CapabilityValue.Off));
     }
 
     /// <summary>
@@ -308,7 +308,7 @@ public class CapabilityResolverTests
     }
 
     private static string ResolveSharing(IEnumerable<CapabilityRule> rules, CapabilitySubject subject)
-        => CapabilityResolver.Resolve(rules, subject, CapabilityKeys.VaultSharing, Now);
+        => CapabilityResolver.Resolve(rules, subject, CapabilityKeys.FolderSharing, Now);
 
     private static string Resolve(IEnumerable<CapabilityRule> rules, CapabilitySubject? subject = null)
         => CapabilityResolver.Resolve(rules, subject ?? Subject(), Key, Now);

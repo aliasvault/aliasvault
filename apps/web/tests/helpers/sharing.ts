@@ -28,7 +28,7 @@ export type SharingPair = {
  */
 export async function openSharingPair(owner: WebApp, newApp: () => Promise<WebApp>, apiUrl: string): Promise<SharingPair> {
   const [ownerUser, memberUser] = await Promise.all([createTestUser(apiUrl), createTestUser(apiUrl)]);
-  await Promise.all([ownerUser, memberUser].map(user => setCapability(apiUrl, user.username, 'vault-sharing', true)));
+  await Promise.all([ownerUser, memberUser].map(user => setCapability(apiUrl, user.username, 'folder-sharing', true)));
   const member = await newApp();
   await Promise.all([owner.login(ownerUser.username, ownerUser.password), member.login(memberUser.username, memberUser.password)]);
   return { owner, member, ownerUser, memberUser };
