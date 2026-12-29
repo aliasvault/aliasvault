@@ -547,7 +547,7 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
             builder.HasIndex(e => new { e.CertifierUserId, e.SubjectUserId }).IsUnique().HasDatabaseName("UX_UserKeyCertifications_Certifier_Subject");
         });
 
-        // Sharing events are looked up by the ids in their metadata, which few entries have.
+        // Sharing events are looked up by the ids in their metadata.
         modelBuilder.Entity<AuthLog>().HasIndex(l => l.Metadata).HasMethod("gin").HasOperators("jsonb_path_ops").HasFilter("\"Metadata\" IS NOT NULL");
 
         /*

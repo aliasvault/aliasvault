@@ -12,6 +12,7 @@
             <SortableTableColumn>@entry.CredentialsCount</SortableTableColumn>
             <SortableTableColumn>@entry.EmailClaimsCount</SortableTableColumn>
             <SortableTableColumn>@(entry.Client ?? "-")</SortableTableColumn>
+            <SortableTableColumn>@(entry.UpdatedBy ?? "-")</SortableTableColumn>
             <SortableTableColumn>
                 @if (entry.IsCurrent)
                 {
@@ -77,6 +78,7 @@
         new TableColumn { Title = "Credentials", PropertyName = "CredentialsCount" },
         new TableColumn { Title = "Aliases", PropertyName = "EmailClaimsCount" },
         new TableColumn { Title = "Client", PropertyName = "Client" },
+        new TableColumn { Title = "Written by", PropertyName = "UpdatedBy" },
         new TableColumn { Title = "Status", Sortable = false },
         new TableColumn { Title = "Actions", Sortable = false },
     ];
@@ -102,6 +104,7 @@
             "CredentialsCount" => SortableTable.SortListByProperty(revisions, v => v.CredentialsCount, sortDirection),
             "EmailClaimsCount" => SortableTable.SortListByProperty(revisions, v => v.EmailClaimsCount, sortDirection),
             "Client" => SortableTable.SortListByProperty(revisions, v => v.Client, sortDirection),
+            "UpdatedBy" => SortableTable.SortListByProperty(revisions, v => v.UpdatedBy, sortDirection),
             _ => revisions
         };
     }

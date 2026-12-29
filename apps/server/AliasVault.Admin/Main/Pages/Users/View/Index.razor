@@ -88,16 +88,28 @@ else
                                 <h4 class="text-lg font-semibold text-gray-900 dark:text-white text-center mb-3">Usage Statistics</h4>
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div>
-                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@UserUsageStats.TotalCredentials.ToString("N0")</div>
+                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@((UserUsageStats.Personal.Credentials + UserUsageStats.SharedFolders.Credentials).ToString("N0"))</div>
                                         <div class="text-sm text-center text-gray-600 dark:text-gray-400">Credentials</div>
+                                        @if (UserUsageStats.SharedFolders.Credentials > 0)
+                                        {
+                                            <div class="text-xs text-center text-gray-600 dark:text-gray-400">of which @UserUsageStats.SharedFolders.Credentials.ToString("N0") in shared folders</div>
+                                        }
                                     </div>
                                     <div>
-                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@UserUsageStats.ActiveEmailClaims.ToString("N0")</div>
+                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@((UserUsageStats.Personal.Aliases + UserUsageStats.SharedFolders.Aliases).ToString("N0"))</div>
                                         <div class="text-sm text-center text-gray-600 dark:text-gray-400">Active email aliases</div>
+                                        @if (UserUsageStats.SharedFolders.Aliases > 0)
+                                        {
+                                            <div class="text-xs text-center text-gray-600 dark:text-gray-400">of which @UserUsageStats.SharedFolders.Aliases.ToString("N0") in shared folders</div>
+                                        }
                                     </div>
                                     <div>
-                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@UserUsageStats.TotalReceivedEmails.ToString("N0")</div>
+                                        <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@((UserUsageStats.Personal.Emails + UserUsageStats.SharedFolders.Emails).ToString("N0"))</div>
                                         <div class="text-sm text-center text-gray-600 dark:text-gray-400">Emails received</div>
+                                        @if (UserUsageStats.SharedFolders.Emails > 0)
+                                        {
+                                            <div class="text-xs text-center text-gray-600 dark:text-gray-400">of which @UserUsageStats.SharedFolders.Emails.ToString("N0") in shared folders</div>
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -166,6 +178,7 @@ else
                                                             <strong>Max Age:</strong> @(User.PersonalGroup.MaxEmailAgeDays == 0 ? "Unlimited" : User.PersonalGroup.MaxEmailAgeDays + " days")
                                                         </span>
                                                     </div>
+                                                    <span class="text-sm text-gray-500 dark:text-gray-400">These limits apply to all emails in the personal vault and the shared folders this user owns together.</span>
                                                     <div class="mt-2">
                                                         <Button Color="primary" OnClick="@(() => StartEditingEmailLimits())">Edit Limits</Button>
                                                     </div>
@@ -407,7 +420,7 @@ else
             .ToListAsync();
 
         // Load the storage breakdown of the user's personal vault: manifest and bucket revisions plus blob usage.
-        StorageOverview = await VaultStorageQueries.GetPersonalVaultStorageAsync(dbContext, User.PersonalGroupId);
+        StorageOverview = await VaultStorageQueries.GetVaultStorageAsync(dbContext, User.PersonalGroupId);
 
         // Whether the user is on the key model where the vault manifest no longer carries the login credentials.
         HasManifestAccessKeys = await dbContext.VaultManifestAccessKeys.AnyAsync(x => x.UserId == User.Id);

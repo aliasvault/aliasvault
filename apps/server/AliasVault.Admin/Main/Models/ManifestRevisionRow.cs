@@ -71,6 +71,11 @@ public sealed class ManifestRevisionRow
     public string? Client { get; init; }
 
     /// <summary>
+    /// Gets the username of whoever wrote this revision, or null when it was not recorded.
+    /// </summary>
+    public string? UpdatedBy { get; init; }
+
+    /// <summary>
     /// Gets the SRP salt carried by this revision. Only legacy revisions carry one.
     /// </summary>
     public string? Salt { get; init; }

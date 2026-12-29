@@ -8,22 +8,17 @@
 namespace AliasVault.Admin.Main.Models;
 
 /// <summary>
-/// Usage of a single user's personal vault.
+/// What counts towards a single user: their personal vault and the shared folders they own.
 /// </summary>
 public class UserUsageStatistics
 {
     /// <summary>
-    /// Gets or sets the number of credentials in the current vault revision.
+    /// Gets or sets the usage of the personal vault.
     /// </summary>
-    public int TotalCredentials { get; set; }
+    public VaultUsage Personal { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets the number of email aliases the vault still carries.
+    /// Gets or sets the usage of the shared folders the user owns.
     /// </summary>
-    public int ActiveEmailClaims { get; set; }
-
-    /// <summary>
-    /// Gets or sets the number of stored emails the vault can decrypt.
-    /// </summary>
-    public int TotalReceivedEmails { get; set; }
+    public VaultUsage SharedFolders { get; set; } = new();
 }

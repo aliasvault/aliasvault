@@ -28,7 +28,7 @@ public class ServerStatistics
     public int TotalEmails { get; set; }
 
     /// <summary>
-    /// Gets or sets the total kilobytes occupied by all personal vaults.
+    /// Gets or sets the total kilobytes occupied by all vaults, personal and shared.
     /// </summary>
     public long TotalVaultStorageKb { get; set; }
 }

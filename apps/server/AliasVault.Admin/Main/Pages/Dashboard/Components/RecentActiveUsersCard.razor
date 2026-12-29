@@ -62,22 +62,24 @@
             .Where(u => u.LastActivityDate != null)
             .OrderByDescending(u => u.LastActivityDate)
             .Take(UserCount)
-            .Select(u => new
+            .WithVaultStorage(dbContext)
+            .OrderByDescending(x => x.User.LastActivityDate)
+            .Select(x => new
             {
-                u.Id,
-                u.UserName,
-                u.Blocked,
-                u.TwoFactorEnabled,
-                LastActivityDate = u.LastActivityDate!.Value,
-                CredentialCount = dbContext.VaultManifests.Where(m => m.OwnerGroupId == u.PersonalGroupId).Sum(m => m.CredentialsCount),
-                EmailClaimCount = dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == u.PersonalGroupId),
+                x.User.Id,
+                x.User.UserName,
+                x.User.Blocked,
+                x.User.TwoFactorEnabled,
+                LastActivityDate = x.User.LastActivityDate!.Value,
+                x.CredentialCount,
+                x.AliasCount,
             })
             .ToListAsync();
 
         Users = users.Select(u => new RecentUser(
             new UserDisplay { UserId = u.Id, UserName = u.UserName?.ToLower(), Blocked = u.Blocked, TwoFactorEnabled = u.TwoFactorEnabled },
             u.CredentialCount,
-            u.EmailClaimCount,
+            u.AliasCount,
             u.LastActivityDate)).ToList();
 
         IsLoading = false;

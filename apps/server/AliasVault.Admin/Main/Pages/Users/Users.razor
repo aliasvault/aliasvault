@@ -11,7 +11,7 @@
 <PageHeader
     BreadcrumbItems="@BreadcrumbItems"
     Title="@(TotalRecords > 0 ? $"Users ({TotalRecords:N0})" : "Users")"
-    Description="This page shows an overview of all registered users and the associated vaults.">
+    Description="This page shows an overview of all registered users. The numbers include the shared folders a user owns, not the ones they are a member of.">
     <CustomActions>
         <RefreshButton OnClick="() => RefreshData()" ButtonText="Refresh" />
         <LinkButton Href="users/invites" Text="+ Invite" />
@@ -64,6 +64,7 @@ else
                     <SortableTableColumn>@RelativeTimeFormatter.Format(user.LastActivityDate)</SortableTableColumn>
                     <SortableTableColumn>@user.CredentialCount</SortableTableColumn>
                     <SortableTableColumn>@user.EmailClaimCount</SortableTableColumn>
+                    <SortableTableColumn>@user.SharedFolderCount</SortableTableColumn>
                     <SortableTableColumn>@StatisticsService.FormatKilobytes(user.VaultStorageInKb)</SortableTableColumn>
                 </SortableTableRow>
             }
@@ -78,6 +79,7 @@ else
         new TableColumn { Title = "Last Activity", PropertyName = "LastActivityDate" },
         new TableColumn { Title = "# Credentials", PropertyName = "CredentialCount" },
         new TableColumn { Title = "# Email aliases", PropertyName = "EmailClaimCount" },
+        new TableColumn { Title = "# Shared folders", PropertyName = "SharedFolderCount" },
         new TableColumn { Title = "Storage", PropertyName = "VaultStorageInKb" },
     ];
 
@@ -180,7 +182,7 @@ else
 
             query = ApplySearchFilter(query, dbContext);
             query = ApplyUserFilter(query, inactivityCutoffDate);
-            query = ApplySort(query, dbContext);
+            query = ApplySort(query);
 
             TotalRecords = await query.CountAsync(cancellationToken);
             var users = await query
@@ -195,8 +197,9 @@ else
                     x.User.Blocked,
                     x.User.LastActivityDate,
                     x.VaultStorageKb,
-                    CredentialCount = dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount),
-                    EmailClaimCount = dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId),
+                    x.CredentialCount,
+                    EmailClaimCount = x.AliasCount,
+                    x.SharedFolderCount,
                 })
                 .ToListAsync(cancellationToken);
 
@@ -238,6 +241,7 @@ else
                     LastActivityDate = user.LastActivityDate,
                     CredentialCount = user.CredentialCount,
                     EmailClaimCount = user.EmailClaimCount,
+                    SharedFolderCount = user.SharedFolderCount,
                     VaultStorageInKb = user.VaultStorageKb,
                     MatchedPreviousUsernames = previousUsernames.GetValueOrDefault(user.Id) ?? [],
                 };
@@ -333,23 +337,21 @@ else
     /// <summary>
     /// Apply sort to the query.
     /// </summary>
-    private IQueryable<UserWithVaultStorage> ApplySort(IQueryable<UserWithVaultStorage> query, AliasServerDbContext dbContext)
+    private IQueryable<UserWithVaultStorage> ApplySort(IQueryable<UserWithVaultStorage> query)
     {
         var ascending = SortDirection == SortDirection.Ascending;
-        return SortColumn switch
+        var sorted = SortColumn switch
         {
             "CreatedAt" => ascending ? query.OrderBy(x => x.User.CreatedAt) : query.OrderByDescending(x => x.User.CreatedAt),
             "UserName" => ascending ? query.OrderBy(x => x.User.UserName) : query.OrderByDescending(x => x.User.UserName),
             "LastActivityDate" => ascending ? query.OrderBy(x => x.User.LastActivityDate ?? x.User.CreatedAt) : query.OrderByDescending(x => x.User.LastActivityDate ?? x.User.CreatedAt),
-            "CredentialCount" => ascending
-                ? query.OrderBy(x => dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount))
-                : query.OrderByDescending(x => dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount)),
-            "EmailClaimCount" => ascending
-                ? query.OrderBy(x => dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId))
-                : query.OrderByDescending(x => dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId)),
+            "CredentialCount" => ascending ? query.OrderBy(x => x.CredentialCount) : query.OrderByDescending(x => x.CredentialCount),
+            "EmailClaimCount" => ascending ? query.OrderBy(x => x.AliasCount) : query.OrderByDescending(x => x.AliasCount),
+            "SharedFolderCount" => ascending ? query.OrderBy(x => x.SharedFolderCount) : query.OrderByDescending(x => x.SharedFolderCount),
             "VaultStorageInKb" => ascending ? query.OrderBy(x => x.VaultStorageKb) : query.OrderByDescending(x => x.VaultStorageKb),
             _ => ascending ? query.OrderBy(x => x.User.Id) : query.OrderByDescending(x => x.User.Id),
         };
+        return sorted.ThenBy(x => x.User.Id);
     }
 
     protected override void Dispose(bool disposing)
