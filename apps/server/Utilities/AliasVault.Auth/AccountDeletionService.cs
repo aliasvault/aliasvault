@@ -20,7 +20,8 @@ using Microsoft.EntityFrameworkCore;
 /// An account is never allowed to be deleted while that would take data away from someone else (e.g. has an active shared folder).
 /// </remarks>
 /// <param name="timeProvider">Time provider.</param>
-public class AccountDeletionService(TimeProvider timeProvider)
+/// <param name="authLoggingService">Auth logging service.</param>
+public class AccountDeletionService(TimeProvider timeProvider, AuthLoggingService authLoggingService)
 {
     /// <summary>
     /// Checks whether the account may be deleted right now.
@@ -39,8 +40,9 @@ public class AccountDeletionService(TimeProvider timeProvider)
     /// </summary>
     /// <param name="context">The database context.</param>
     /// <param name="userId">The user id.</param>
+    /// <param name="byAdmin">Whether an admin does this instead of the user.</param>
     /// <returns>The error code the deletion was refused with, or null once the account is deleted.</returns>
-    public async Task<ApiErrorCode?> DeleteAsync(AliasServerDbContext context, string userId)
+    public async Task<ApiErrorCode?> DeleteAsync(AliasServerDbContext context, string userId, bool byAdmin = false)
     {
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync(async () =>
@@ -79,6 +81,14 @@ public class AccountDeletionService(TimeProvider timeProvider)
                     .Where(m => ownedSharedGroupIds.Contains(m.OwnerGroupId))
                     .Select(m => m.ManifestId)
                     .ToListAsync();
+
+                // Former members may have brought in aliases, so record what the folders held.
+                foreach (var manifestId in ownedManifestIds)
+                {
+                    var metadata = await EmailAliasOwnershipService.DescribeSharedManifestAsync(context, manifestId);
+                    authLoggingService.AddSharingEvent(context, user, AuthEventType.SharedManifestDeletion, metadata with { ByAdmin = byAdmin });
+                }
+
                 await context.VaultManifestAccessKeys.Where(k => ownedManifestIds.Contains(k.VaultManifestId)).ExecuteDeleteAsync();
                 await context.Groups.Where(g => ownedSharedGroupIds.Contains(g.Id) && g.Type == GroupType.Shared).ExecuteDeleteAsync();
             }

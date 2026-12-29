@@ -17,8 +17,9 @@ using Microsoft.EntityFrameworkCore;
 /// <summary>
 /// Deletes shared manifests and takes people out of them, for their owner and for an admin.
 /// </summary>
+/// <param name="authLoggingService">Auth logging service.</param>
 /// <param name="timeProvider">Time provider.</param>
-public class SharedManifestService(TimeProvider timeProvider)
+public class SharedManifestService(AuthLoggingService authLoggingService, TimeProvider timeProvider)
 {
     /// <summary>
     /// Take a transaction-scoped lock on a group's roster.
@@ -42,8 +43,9 @@ public class SharedManifestService(TimeProvider timeProvider)
     /// <param name="context">The database context.</param>
     /// <param name="manifestId">The shared manifest.</param>
     /// <param name="contentsMoved">Whether the contents moved to the owner's personal manifest, which is refused while anybody else is in it or invited.</param>
+    /// <param name="byAdmin">Whether an admin does this instead of the owner.</param>
     /// <returns>The error code, or null once deleted.</returns>
-    public async Task<ApiErrorCode?> DeleteAsync(AliasServerDbContext context, Guid manifestId, bool contentsMoved = false)
+    public async Task<ApiErrorCode?> DeleteAsync(AliasServerDbContext context, Guid manifestId, bool contentsMoved = false, bool byAdmin = false)
     {
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<ApiErrorCode?>(async () =>
@@ -69,7 +71,7 @@ public class SharedManifestService(TimeProvider timeProvider)
                 return ApiErrorCode.SHARED_MANIFEST_IN_USE;
             }
 
-            if (!await HandAliasesToOwnerAsync(context, groupId, manifestId, contentsMoved))
+            if (!await HandAliasesToOwnerAsync(context, groupId, manifestId, contentsMoved, byAdmin))
             {
                 return ApiErrorCode.VAULT_KEY_NOT_FOUND;
             }
@@ -103,8 +105,9 @@ public class SharedManifestService(TimeProvider timeProvider)
     /// <param name="context">The database context.</param>
     /// <param name="manifestId">The shared manifest.</param>
     /// <param name="userId">The member losing access, never the owner.</param>
+    /// <param name="actor">The user who does this, or null for an admin.</param>
     /// <returns>The error code, or null once removed.</returns>
-    public async Task<ApiErrorCode?> RemoveMemberAsync(AliasServerDbContext context, Guid manifestId, string userId)
+    public async Task<ApiErrorCode?> RemoveMemberAsync(AliasServerDbContext context, Guid manifestId, string userId, AliasVaultUser? actor)
     {
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<ApiErrorCode?>(async () =>
@@ -137,11 +140,19 @@ public class SharedManifestService(TimeProvider timeProvider)
             }
 
             // The group is the people the shared manifest is shared with, so losing access to it is leaving the group.
-            await grants.Where(k => k.UserId == userId).ExecuteDeleteAsync();
-            await context.GroupMembers
+            var removed = await grants.Where(k => k.UserId == userId).ExecuteDeleteAsync();
+            removed += await context.GroupMembers
                 .Where(m => m.GroupId == groupId && m.UserId == userId && m.Role != GroupRole.Owner)
                 .Where(m => !context.VaultManifestAccessKeys.Any(k => k.UserId == userId && k.Type == ManifestKeyType.GrantKey && context.VaultManifests.Any(v => v.ManifestId == k.VaultManifestId && v.OwnerGroupId == groupId)))
                 .ExecuteDeleteAsync();
+
+            // Only somebody who was in it is logged: the history decides who may get an alias back, and an invitee never had access.
+            if (removed > 0)
+            {
+                var eventType = actor?.Id == userId ? AuthEventType.SharedManifestLeave : AuthEventType.SharedManifestAccessRevocation;
+                var claimIds = await context.EmailClaims.Where(c => c.VaultManifestId == manifestId).Select(c => c.Id).ToListAsync();
+                authLoggingService.AddSharingEvent(context, actor ?? owner, eventType, new SharingLogMetadata { ManifestId = manifestId, OwnerUserId = owner?.Id, MemberUserIds = [userId], EmailClaimIds = claimIds, ByAdmin = actor is null });
+            }
 
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -213,14 +224,15 @@ public class SharedManifestService(TimeProvider timeProvider)
     }
 
     /// <summary>
-    /// Hand the aliases of a shared manifest that is about to be deleted to its owner.
+    /// Hand the aliases of a shared manifest that is about to be deleted to its owner, and log who was in it.
     /// </summary>
     /// <param name="context">The database context, inside the open transaction.</param>
     /// <param name="groupId">The group of the shared manifest.</param>
     /// <param name="manifestId">The shared manifest.</param>
     /// <param name="contentsMoved">Whether the contents moved to the owner's personal manifest; when false they are deleted.</param>
+    /// <param name="byAdmin">Whether an admin does this.</param>
     /// <returns>False when the owner has no personal manifest, and nothing moved.</returns>
-    private async Task<bool> HandAliasesToOwnerAsync(AliasServerDbContext context, Guid groupId, Guid manifestId, bool contentsMoved)
+    private async Task<bool> HandAliasesToOwnerAsync(AliasServerDbContext context, Guid groupId, Guid manifestId, bool contentsMoved, bool byAdmin)
     {
         var owner = await GetOwnerAsync(context, groupId);
         var personalManifestId = owner is null ? null : await context.VaultManifests.Where(m => m.OwnerGroupId == owner.PersonalGroupId).Select(m => (Guid?)m.ManifestId).FirstOrDefaultAsync();
@@ -234,6 +246,9 @@ public class SharedManifestService(TimeProvider timeProvider)
         {
             await context.Database.LockManifestRevisionsAsync(id);
         }
+
+        var metadata = await EmailAliasOwnershipService.DescribeSharedManifestAsync(context, manifestId);
+        authLoggingService.AddSharingEvent(context, owner, contentsMoved ? AuthEventType.SharedManifestUnshare : AuthEventType.SharedManifestDeletion, metadata with { TargetManifestId = personalManifestId, TargetOwnerUserId = owner?.Id, ByAdmin = byAdmin });
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var claims = context.EmailClaims.Where(c => c.VaultManifestId == manifestId);

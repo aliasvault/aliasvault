@@ -118,6 +118,35 @@ public class AuthLoggingService(IServiceProvider serviceProvider, IHttpContextAc
     }
 
     /// <summary>
+    /// Adds a successful sharing event to the caller's context, so it is saved together with the change it describes.
+    /// </summary>
+    /// <param name="context">The database context, saved by the caller.</param>
+    /// <param name="user">The user who did it, or whom it concerns when an admin did. Null when a folder has no owner anymore.</param>
+    /// <param name="eventType">The event type.</param>
+    /// <param name="metadata">What the event is about. For an admin only the username is kept, so it does not look like the user's own action or activity.</param>
+    public void AddSharingEvent(AliasServerDbContext context, AliasVaultUser? user, AuthEventType eventType, SharingLogMetadata metadata)
+    {
+        var httpContext = metadata.ByAdmin ? null : httpContextAccessor.HttpContext;
+        var config = serviceProvider.GetRequiredService<SharedConfig>();
+        context.AuthLogs.Add(new AuthLog
+        {
+            Timestamp = DateTime.UtcNow,
+            Username = Truncate(user?.UserName, AuthLog.UsernameMaxLength) ?? string.Empty,
+            UserId = metadata.ByAdmin ? null : user?.Id,
+            EventType = eventType,
+            IsSuccess = true,
+            IpAddress = metadata.ByAdmin ? null : IpAddressUtility.GetAnonymizedIpFromContext(httpContext, config.IpLoggingEnabled),
+            Client = Truncate(httpContext?.Request.Headers["X-AliasVault-Client"].FirstOrDefault(), AuthLog.ClientMaxLength),
+            RequestPath = Truncate(httpContext?.Request.Path.Value, AuthLog.RequestPathMaxLength),
+            DeviceType = RequestClientInfo.DetermineDeviceType(httpContext),
+            OperatingSystem = RequestClientInfo.DetermineOperatingSystem(httpContext),
+            Browser = RequestClientInfo.DetermineBrowser(httpContext),
+            Country = RequestClientInfo.DetermineCountry(),
+            Metadata = metadata.ToJson(),
+        });
+    }
+
+    /// <summary>
     /// Truncates a request-supplied value to its column's maximum length, so an oversized value never breaks the operation being logged.
     /// </summary>
     /// <param name="value">The value to store.</param>

@@ -103,6 +103,21 @@ export enum AuthEventType {
   KeyCertification = 'key-certification',
 
   /**
+   * Represents an owner turning a shared manifest back into a personal one.
+   */
+  SharedManifestUnshare = 'shared-manifest-unshare',
+
+  /**
+   * Represents a user moving email aliases to another manifest, or adding new ones to a shared manifest.
+   */
+  EmailAliasTransfer = 'email-alias-transfer',
+
+  /**
+   * Represents an admin moving email aliases to another account.
+   */
+  EmailAliasAdminTransfer = 'email-alias-admin-transfer',
+
+  /**
    * Represents a user account deletion event.
    */
   AccountDeletion = 'account-deletion',

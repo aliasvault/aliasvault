@@ -113,6 +113,21 @@ public enum AuthEventType
     KeyCertification = 58,
 
     /// <summary>
+    /// Represents an owner turning a shared manifest back into a personal one.
+    /// </summary>
+    SharedManifestUnshare = 59,
+
+    /// <summary>
+    /// Represents a user moving email aliases to another manifest, or adding new ones to a shared manifest.
+    /// </summary>
+    EmailAliasTransfer = 60,
+
+    /// <summary>
+    /// Represents an admin moving email aliases to another account.
+    /// </summary>
+    EmailAliasAdminTransfer = 61,
+
+    /// <summary>
     /// Represents a user account deletion event.
     /// </summary>
     AccountDeletion = 99,

@@ -255,6 +255,9 @@ namespace AliasServerDb.Migrations
                     b.Property<bool>("IsSuspiciousActivity")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
+
                     b.Property<string>("OperatingSystem")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -276,6 +279,12 @@ namespace AliasServerDb.Migrations
                         .HasColumnType("character varying(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Metadata")
+                        .HasFilter("\"Metadata\" IS NOT NULL");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Metadata"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Metadata"), new[] { "jsonb_path_ops" });
 
                     b.HasIndex(new[] { "UserId" }, "IX_AuthLogs_UserId");
 

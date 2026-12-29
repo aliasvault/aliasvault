@@ -41,7 +41,7 @@ using Microsoft.Extensions.Caching.Memory;
 /// <param name="userManager">The user manager.</param>
 /// <param name="timeProvider">Time provider.</param>
 /// <param name="cache">Memory cache holding the server's SRP ephemeral between the delete initiate and confirm calls.</param>
-/// <param name="authLoggingService">Auth logging service, recording shared manifest creation and the master password checks guarding deletion.</param>
+/// <param name="authLoggingService">Auth logging service, recording sharing events and the master password checks guarding deletion.</param>
 /// <param name="accountLookupRateLimit">Limits how many accounts a caller may look up, shared with the username checks.</param>
 /// <param name="capabilityService">Resolves the caller's capabilities.</param>
 /// <param name="sharedManifestService">Deletes shared manifests and takes people out of them.</param>
@@ -436,6 +436,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             context.VaultManifestShareDetails.Add(shareDetails);
             context.VaultManifestAccessKeys.Add(selfGrant);
             context.VaultManifestDeliveryKeys.Add(deliveryKey);
+            authLoggingService.AddSharingEvent(context, me, AuthEventType.SharedManifestCreation, new SharingLogMetadata { ManifestId = manifest.ManifestId, OwnerUserId = me.Id });
 
             try
             {
@@ -455,8 +456,6 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         {
             return result;
         }
-
-        await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedManifestCreation);
 
         return Ok(new CreateSharedManifestResponse { GroupId = group.Id, ManifestId = manifest.ManifestId, RevisionNumber = manifest.RevisionNumber });
     }
@@ -668,7 +667,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return stepUpFailure;
         }
 
-        var error = await sharedManifestService.RemoveMemberAsync(context, manifestId, me.Id);
+        var error = await sharedManifestService.RemoveMemberAsync(context, manifestId, me.Id, me);
         return error is null ? Ok() : ApiError.Result(error.Value, error == ApiErrorCode.SHARED_MANIFEST_NOT_FOUND ? 404 : 400);
     }
 
@@ -729,7 +728,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return stepUpFailure;
         }
 
-        var error = await sharedManifestService.RemoveMemberAsync(context, manifestId, userId);
+        var error = await sharedManifestService.RemoveMemberAsync(context, manifestId, userId, me);
         return error is null ? Ok() : ApiError.Result(error.Value, error == ApiErrorCode.SHARED_MANIFEST_NOT_FOUND ? 404 : 400);
     }
 
@@ -971,9 +970,9 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             invitation.GrantSignature = null;
             invitation.GrantSignerPublicKey = null;
 
+            authLoggingService.AddSharingEvent(context, me, AuthEventType.SharedManifestJoin, new SharingLogMetadata { ManifestId = offeredManifestId, OwnerUserId = await EmailAliasOwnershipService.GetManifestOwnerIdAsync(context, offeredManifestId), MemberUserIds = [me.Id] });
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
-            await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, AuthEventType.SharedManifestJoin);
             return Ok();
         });
     }
@@ -1310,7 +1309,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Check the SRP proof of the caller's master password for a password confirmed action, and log the outcome.
+    /// Check the SRP proof of the caller's master password for a password confirmed action, and log a refusal; the action logs its own success.
     /// </summary>
     /// <param name="context">The database context.</param>
     /// <param name="me">The caller.</param>
@@ -1327,7 +1326,6 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
         }
 
-        await authLoggingService.LogAuthEventSuccessAsync(me.UserName!, eventType);
         return null;
     }
 

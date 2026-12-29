@@ -17,6 +17,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
 using AliasVault.Api.Services.RateLimiting;
+using AliasVault.Auth;
 using AliasVault.Cryptography;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi;
@@ -36,6 +37,7 @@ using Microsoft.EntityFrameworkCore;
 /// <param name="timeProvider">Time provider.</param>
 /// <param name="config">Server config.</param>
 /// <param name="rateLimitService">RateLimitService instance.</param>
+/// <param name="aliasOwnershipService">Records alias moves.</param>
 [ApiVersion("2")]
 
 public class VaultController(
@@ -44,7 +46,8 @@ public class VaultController(
     UserManager<AliasVaultUser> userManager,
     TimeProvider timeProvider,
     Config config,
-    RateLimitService rateLimitService) : AuthenticatedRequestController(userManager)
+    RateLimitService rateLimitService,
+    EmailAliasOwnershipService aliasOwnershipService) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
     /// Atomic snapshot. Returns the latest encrypted manifest + metadata + blob refs + email routing as a <see cref="BinaryFrame"/>.
@@ -1068,6 +1071,7 @@ public class VaultController(
         foreach (var transfer in transfers)
         {
             var targetGroupId = quotaGroups[transfer.TargetManifestId];
+            var moved = new List<(Guid ClaimId, Guid? SourceManifestId)>();
             foreach (var requested in transfer.Claims)
             {
                 var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(requested.Address));
@@ -1093,6 +1097,7 @@ public class VaultController(
                 }
 
                 // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
+                moved.Add((claim.Id, claim.VaultManifestId));
                 claim.VaultManifestId = transfer.TargetManifestId;
                 claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
                 claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
@@ -1102,6 +1107,8 @@ public class VaultController(
             {
                 logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, transfer.Claims.Count, transfer.TargetManifestId);
             }
+
+            await aliasOwnershipService.LogMovedAsync(context, user, AuthEventType.EmailAliasTransfer, moved, transfer.TargetManifestId);
         }
 
         await context.SaveChangesAsync();
@@ -1206,6 +1213,8 @@ public class VaultController(
             return true;
         }
 
+        var addedToShared = new List<EmailClaim>();
+
         // New addresses: the first manifest to claim one owns it, preferring the caller's personal manifest when the push files it there.
         foreach (var (address, desiredManifests) in desiredByAddress.Where(d => !claimedAddresses.Contains(d.Key)))
         {
@@ -1228,8 +1237,9 @@ public class VaultController(
                 continue;
             }
 
-            context.EmailClaims.Add(new EmailClaim
+            var created = new EmailClaim
             {
+                Id = Guid.NewGuid(),
                 VaultManifestId = ownerManifestId,
                 State = desiredManifests[ownerManifestId],
                 Address = address,
@@ -1237,7 +1247,18 @@ public class VaultController(
                 AddressDomain = domain,
                 CreatedAt = now,
                 UpdatedAt = now,
-            });
+            };
+            context.EmailClaims.Add(created);
+            if (ownerManifestId != personalManifestId.Value)
+            {
+                addedToShared.Add(created);
+            }
+        }
+
+        // The claim only names the folder, so the history is the one place that says which member created the alias.
+        foreach (var added in addedToShared.GroupBy(c => c.VaultManifestId!.Value))
+        {
+            await aliasOwnershipService.LogMovedAsync(context, user, AuthEventType.EmailAliasTransfer, added.Select(c => (c.Id, (Guid?)null)), added.Key);
         }
 
         // Update the state of every claim owned by a manifest this push speaks for.
