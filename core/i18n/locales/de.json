@@ -1716,27 +1716,27 @@
     "acceptFullAccess": "Ich verstehe, dass jeder in \"{{folder}}\" dessen Elemente sehen, ändern, verschieben und löschen kann.",
     "fullAccessAliases": "E-Mails die von den E-Mail-Aliasen in diesem Ordner empfangen werden, werden ebenfalls freigegeben.",
     "yourFingerprint": "Bestätigungsnummer des Kontos",
-    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "yourFingerprintDescription": "Personen, mit denen Du Ordner teilst, brauchen diese Nummer, um zu überprüfen, ob Du es wirklich sind.",
     "sharedFolder": "Freigegebener Ordner",
-    "leaveSharedFolder": "Ordner verlassen",
-    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
-    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
-    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
-    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
-    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
-    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "leaveSharedFolder": "Freigegebenen Ordner verlassen",
+    "leaveSharedFolderConfirm": "Du verlierst den Zugriff auf alles in diesem Ordner.",
+    "withdrawInvitationConfirm": "Einladung für {{username}} zurückziehen?",
+    "revokeAccessConfirm": "{{username}} wird keinen Zugriff mehr auf diesen Ordner haben.",
+    "deleteSharedFolderConfirm": "Lösche \"{{folder}}\" und alle dort enthaltenen Elemente? Der Ordner wird auch für alle gelöscht, mit denen Du diesen geteilt hast. Dies kann nicht rückgängig gemacht werden.",
+    "deleteSharedFolderWithAliasesConfirm": "Lösche \"{{folder}}\", alle dort enthaltenen Elemente und E-Mail-Aliase? Der Ordner wird auch für alle gelöscht, mit denen Du diesen geteilt hast. Dies kann nicht rückgängig gemacht werden.",
+    "turnOffSharingPasswordPrompt": "Gebe Dein Master-Passwort ein, um alles in diesem Ordner in Deinen persönlichen Tresor zu verschieben.",
     "aliasOwner": {
-      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
-      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
-      "moveAlong": "These email aliases will move too:",
-      "moveHere": "Move alias here",
-      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
-      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+      "inPersonalVault": "Dieser E-Mail-Alias gehört zu Deinem persönlichen Tresor, sodass andere in diesem Ordner dessen E-Mails nicht lesen können.",
+      "inSharedFolder": "Dieser E-Mail-Alias gehört zum freigegebenen Ordner \"{{folder}}\".",
+      "moveAlong": "Diese E-Mail-Aliase werden auch verschoben:",
+      "moveHere": "Alias hierher verschieben",
+      "moveToSharedFolderConfirm": "Neue E-Mails für {{email}} landen im Ordner „{{folder}}“, wo jeder sie darin lesen kann.",
+      "moveToPersonalVaultConfirm": "E-Mails für {{email}} können nur von Dir gelesen werden."
     },
     "errors": {
-      "alreadyHasAccess": "This person already has access or has already been invited.",
-      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
-      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+      "alreadyHasAccess": "Diese Person hat bereits Zugriff oder wurde bereits eingeladen.",
+      "fingerprintIncorrect": "Diese Verifizierungsnummer ist nicht korrekt. Überprüfe Sie und versuche es erneut.",
+      "fingerprintIsOwn": "Dies ist Deine eigene Verifizierungsnummer. Gebe die Nummer der anderen Person ein."
     }
   },
   "sync": {
