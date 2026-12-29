@@ -209,6 +209,7 @@
     "verifyingAuthCode": "Hitelesítő kód ellenőrzése"
   },
   "common": {
+    "accept": "Accept",
     "add": "Hozzáadás",
     "added": "Added",
     "alias": "Alias",
@@ -233,6 +234,7 @@
     "createAsNewItem": "Create as new item",
     "customFields": "Egyedi mezők",
     "datePlaceholder": "ÉÉÉÉ-HH-NN",
+    "decline": "Decline",
     "delete": "Törlés",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Biztosan ki akarja törölni az elemet?",
@@ -269,6 +271,7 @@
       "serverOutdated": "The AliasVault server needs to be updated to work with this version of AliasVault. Please try again later. If you use a self-hosted server, please contact your server administrator.",
       "sessionExpired": "A munkamenete lejárt. Kérem, jelentkezzen be újra.",
       "syncConflictMaxRetries": "Többszöri próbálkozást követően sem szinkronizálható a széf. Kérem, próbálja meg később újra.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "An unexpected error occurred. Please try again, and contact support if the problem persists.",
       "unknownError": "Ismeretlen hiba lépett fel.",
       "unknownErrorTryAgain": "Egy ismeretlen hiba lépett fel. Próbálkozzon újra.",
@@ -291,6 +294,9 @@
     "hidePassword": "Jelszó elrejtése",
     "highRiskAction": "This is a high-risk action.",
     "home": "Kezdőlap",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Changed: {{time}}",
     "lastUsed": "Used: {{time}}",
     "loadMore": "Továbbiak betöltése",
@@ -302,7 +308,9 @@
     "lockVault": "Széf zárása",
     "loggedIn": "Bejelentkezve",
     "logout": "Kijelentkezés",
+    "member": "Member",
     "more": "More",
+    "moreCount": "+{{count}} more",
     "moreOptions": "More options",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -312,11 +320,13 @@
     "none": "Nincs",
     "notes": "Jegyzetek",
     "notice": "Megjegyzés",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Kapcsolat nélküli működés",
     "ok": "Rendben",
     "open": "Open",
     "openInNewWindow": "Megnyitás új ablakban",
     "or": "vagy",
+    "owner": "Owner",
     "pageNavigation": "Page navigation",
     "passkeys": "Azonosítókulcsok",
     "password": "Jelszó",
@@ -379,7 +389,9 @@
     "username": "Felhasználónév",
     "vaultSaveError": "Nem sikerült a széf módosítások mentése. Kérem, próbálja újra.",
     "verifyingPassword": "Jelszó ellenőrzése...",
-    "yes": "Igen"
+    "withdraw": "Withdraw",
+    "yes": "Igen",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -450,7 +462,6 @@
       "noEmailBody": "[Az e-mailnek nincs szövegtörzse.]"
     },
     "noEmails": "Nem található e-mail",
-    "offlineMessage": "Jelenleg offline. Kapcsolódjon az internethez az e-mailek betöltéséhez.",
     "preview": {
       "selectEmailMessage": "Az e-mail tartalmának megtekintéséhez jelölje ki"
     },
@@ -514,6 +525,7 @@
       "exportPasswordLabel": "Kódoló jelszó"
     },
     "exportSectionDescription": "Exportálja a széfét ha más AliasVault szerverre költöztetné jelszavait, vagy áttérne egy másik jelszókezelőre.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Széfje sikeresen exportálásra került.",
     "exportWarningMessage": "Figyelem: Ha titkosítatlan fájlba exportálja a széfjét, akkor minden jelszava és szenzitív információja elérhető lesz egy szimpla szöveg formátumban. Csak megbízható eszközökön tegye ezt meg, és legyen abban biztos, hogy:\n\n• Biztonságos helyre menti\n• Törölje a fájlt ha már nincs rá szüksége\n• Ne ossza meg mással az exportált fájlt\n\nBiztosan folytatni akarja az exportálást?",
     "exportingVaultMessage": "Széf exportálása...",
@@ -943,7 +955,6 @@
       "move": "Move",
       "moveTitle_one": "Move {{count}} item?",
       "moveTitle_other": "Move {{count}} items?",
-      "moveIntoShared": "Everyone with access to the shared folder will be able to see, edit and delete the moved items.",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
       "deleteTitle_one": "Delete {{count}} item?",
       "deleteTitle_other": "Delete {{count}} items?",
@@ -1530,7 +1541,8 @@
         "verifyingWithServer": "Szerverrel való hitelesítés",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "A fiókja nem állítható vissza törlést követően",
-        "warningVaults": "Minden bejegyzése ami a titkosított széfekben található véglegesen törlésre kerül"
+        "warningVaults": "Minden bejegyzése ami a titkosított széfekben található véglegesen törlésre kerül",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Törölje véglegesen fiókját és az ahhoz tartozó összes adatot. Ez a művelet visszavonhatatlan."
@@ -1672,6 +1684,60 @@
       "touchId": "Érintés ID"
     },
     "version": "Verzió"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+    }
   },
   "sync": {
     "backOnline": "Újra Online",
