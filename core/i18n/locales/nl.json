@@ -209,7 +209,7 @@
     "verifyingAuthCode": "Authenticatiecode verifiëren"
   },
   "common": {
-    "accept": "Accept",
+    "accept": "Accepteer",
     "add": "Toevoegen",
     "added": "Toegevoegd",
     "alias": "Alias",
@@ -234,7 +234,7 @@
     "createAsNewItem": "Als nieuw item aanmaken",
     "customFields": "Extra velden",
     "datePlaceholder": "jjjj-mm-dd",
-    "decline": "Decline",
+    "decline": "Weiger",
     "delete": "Verwijderen",
     "deleteAll": "Alles verwijderen",
     "deleteItemConfirmDescription": "Weet je zeker dat je dit item wilt verwijderen?",
@@ -271,7 +271,7 @@
       "serverOutdated": "De AliasVault-server moet worden bijgewerkt om met deze versie van AliasVault te werken. Probeer het later opnieuw. Als je een self-hosted server gebruikt, neem dan contact op met je serverbeheerder.",
       "sessionExpired": "Je sessie is verlopen. Log opnieuw in.",
       "syncConflictMaxRetries": "Meerdere pogingen om de vault te synchroniseren zijn mislukt. Probeer het later opnieuw.",
-      "tooManyAttempts": "Too many attempts. Please try again later.",
+      "tooManyAttempts": "Teveel pogingen. Probeer het later nog eens.",
       "unexpectedErrorContactSupport": "Er is een onverwachte fout opgetreden. Probeer het opnieuw of neem contact op met support als het probleem aanhoudt.",
       "unknownError": "Er is een onbekende fout opgetreden.",
       "unknownErrorTryAgain": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
@@ -294,9 +294,9 @@
     "hidePassword": "Wachtwoord verbergen",
     "highRiskAction": "Dit is een zeer riskante actie.",
     "home": "Home",
-    "invitation": "Invitation",
-    "invite": "Invite",
-    "invited": "Invited",
+    "invitation": "Uitnodiging",
+    "invite": "Nodig uit",
+    "invited": "Uitgenodigd",
     "lastChanged": "Gewijzigd: {{time}}",
     "lastUsed": "Gebruikt: {{time}}",
     "loadMore": "Laad meer",
@@ -308,9 +308,9 @@
     "lockVault": "Kluis vergrendelen",
     "loggedIn": "Ingelogd",
     "logout": "Uitloggen",
-    "member": "Member",
+    "member": "Lid",
     "more": "Meer",
-    "moreCount": "+{{count}} more",
+    "moreCount": "+{{count}} meer",
     "moreOptions": "Meer opties",
     "moveDown": "Omlaag verplaatsen",
     "moveUp": "Omhoog verplaatsen",
@@ -320,13 +320,13 @@
     "none": "Geen",
     "notes": "Notities",
     "notice": "Kennisgeving",
-    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
+    "offlineMessage": "Je bent offline. Maak verbinding met het internet om deze functie te gebruiken.",
     "offlineMode": "Offline modus",
     "ok": "Ok",
     "open": "Openen",
     "openInNewWindow": "Openen in nieuw venster",
     "or": "of",
-    "owner": "Owner",
+    "owner": "Eigenaar",
     "pageNavigation": "Paginanavigatie",
     "passkeys": "Passkeys",
     "password": "Wachtwoord",
@@ -389,9 +389,9 @@
     "username": "Gebruikersnaam",
     "vaultSaveError": "Wijzigingen opslaan in de vault mislukt. Probeer het opnieuw.",
     "verifyingPassword": "Wachtwoord verifiëren...",
-    "withdraw": "Withdraw",
+    "withdraw": "Trek in",
     "yes": "Ja",
-    "you": "You"
+    "you": "Jij"
   },
   "content": {
     "autofillCard": "Kaart automatisch invullen",
@@ -525,7 +525,7 @@
       "exportPasswordLabel": "Encryptie wachtwoord"
     },
     "exportSectionDescription": "Exporteer je vault om inloggegevens te verhuizen naar een andere AliasVault server of een andere wachtwoordmanager.",
-    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
+    "exportSharedFoldersNotice": "Mappen die anderen met je delen zijn niet inbegrepen.",
     "exportSuccessMessage": "Je vault is met succes geëxporteerd.",
     "exportWarningMessage": "Waarschuwing: Het exporteren van je vault naar een onversleuteld bestand zal al je wachtwoorden en gevoelige informatie in platte tekst beschikbaar maken. Doe dit alleen op vertrouwde computers en zorg ervoor dat je:\n\n• Het geëxporteerde bestand op een veilige locatie opslaat\n• Het bestand verwijdert wanneer je het niet meer nodig hebt\n• Het geëxporteerde bestand nooit met anderen deelt\n\nWeet je zeker dat je wilt doorgaan met de export?",
     "exportingVaultMessage": "Vault exporteren...",
@@ -1542,7 +1542,7 @@
         "warningAliasesUnusable": "Alle e-mailaliassen die je hebt aangemaakt kunnen nooit meer door iemand worden gebruikt, inclusief een nieuw eigen account",
         "warningRecovery": "Je account kan niet worden hersteld na verwijdering",
         "warningVaults": "Alle versleutelde vaults inclusief al je credentials zullen permanent verwijderd worden",
-        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
+        "deleteSharedFoldersFirst": "Verwijder je gedeelde mappen voordat je je account verwijdert."
       },
       "deleteAccountSection": {
         "description": "Verwijder je account en alle bijbehorende gegevens permanent. Deze actie kan niet ongedaan worden gemaakt."
@@ -1686,22 +1686,22 @@
     "version": "Versie"
   },
   "sharing": {
-    "peopleTitle": "People with access",
-    "shareFolderHint": "Invite people to share this folder with them.",
-    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
-    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
-    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
-    "folderSharingTitle": "Folder sharing",
-    "folderSharingIntro": "Share folders with other people.",
-    "shareFolderStepsTitle": "Share a folder",
+    "peopleTitle": "Personen met toegang",
+    "shareFolderHint": "Nodig personen uit om deze map met hen te delen.",
+    "unavailableHint": "Deze gedeelde map kon niet worden geopend. Log uit en log opnieuw in, of neem contact op met support als dat niet helpt.",
+    "unavailableUpdateHint": "Werk AliasVault bij om deze gedeelde map te openen.",
+    "sharedWithYou": "{{username}} heeft \"{{folder}}\" met je gedeeld",
+    "folderSharingTitle": "Delen van mappen",
+    "folderSharingIntro": "Mappen delen met andere personen.",
+    "shareFolderStepsTitle": "Deel een map",
     "shareFolderSteps": {
-      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
-      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+      "step1CreateFolder": "Maak een map in uw kluis aan of open een bestaande map.",
+      "step2InviteSomeone": "Druk op het persoonspictogram bovenaan de map en kies Nodig iemand uit."
     },
-    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderStepsTitle": "Neem deel aan een map die met jou gedeeld wordt",
     "joinFolderSteps": {
-      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
-      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+      "step1SendFingerprint": "Stuur je verificatienummer (hierboven) naar de persoon die een map met je wil delen.",
+      "step2Accept": "Hun uitnodiging verschijnt in uw kluis. Open het en voer hun verificatienummer in om het te accepteren."
     },
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
