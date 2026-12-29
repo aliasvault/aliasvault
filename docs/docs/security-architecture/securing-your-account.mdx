@@ -34,7 +34,7 @@ Each device keeps an encrypted copy of your vault, so you can unlock it offline.
 
 ## Sessions and the authentication log
 
-- **Review your active sessions and authentication log** in the security settings. The log shows every login attempt and security-relevant action with its time, IP address, country and device. <WhitepaperRefs refs={[{section: '5.3', label: 'Session tokens', anchor: '53-session-tokens'}]} />
+- **Review your active sessions and authentication log** in the security settings. The log shows every login attempt and security-relevant action with its time, anonymized IP address and device. <WhitepaperRefs refs={[{section: '5.3', label: 'Session tokens', anchor: '53-session-tokens'}]} />
 - **Revoke any session you do not recognize**, and revoke the sessions of a lost or stolen device. If you suspect someone knows your master password, or a device was lost or compromised while it held your vault, change your master password and rotate your encryption keys (see [Master password](#master-password)). <WhitepaperRefs refs={[{section: '4.2', label: 'Key rotation', anchor: '42-key-rotation'}]} />
 
 ## Which client you use
@@ -42,11 +42,11 @@ Each device keeps an encrypted copy of your vault, so you can unlock it offline.
 - **For the strongest guarantees, use the browser extension or the mobile apps.** They are installed from an official store and do not load code from the server. The web app is loaded from the server each time you open it, like any website, so it relies on the server delivering the published code. <WhitepaperRefs refs={[{section: '2.2', label: 'Trust assumptions', anchor: '22-trust-assumptions'}]} />
 - **Install AliasVault only from official channels:** the browser extension stores, the App Store, Google Play, F-Droid, the [GitHub releases](https://github.com/aliasvault/aliasvault/releases) or the [official downloads website](https://downloads.aliasvault.com/).
 
-## Shared vaults
+## Shared folders
 
-- **Only invite people you trust with everything in that vault.** A member can read, change, delete and copy all of its contents, and move its aliases to their personal vault. <WhitepaperRefs refs={[{section: '10', label: 'Vault sharing', anchor: '10-vault-sharing'}]} />
-- **Removing a member does not take back what they already synced.** Change the passwords the member had access to. To also move the vault to new keys, create a new shared vault, move the items and aliases into it, and delete the old one; emails received before the move are deleted with the old vault. <WhitepaperRefs refs={[{section: '13', label: 'Known limitations', anchor: 'limitation-shared-member-removal'}]} />
-- Your personal vault is never part of a shared vault, so sharing does not expose it.
+- **Only invite people you trust with everything in that folder.** A member can read, change, delete and copy all of its contents, including its emails, and move its items and aliases to their personal vault. <WhitepaperRefs refs={[{section: '10', label: 'Folder sharing', anchor: '10-folder-sharing'}]} />
+- **Removing a member does not take back what they already synced.** Change the passwords the member had access to. To also move the folder to new keys, create a new shared folder, move the items into it (their aliases move along), and delete the old one; emails received before the move are deleted with the old folder. <WhitepaperRefs refs={[{section: '13', label: 'Known limitations', anchor: 'limitation-shared-member-removal'}]} />
+- Your personal vault has its own key, so sharing a folder does not expose it.
 
 ## Exports
 

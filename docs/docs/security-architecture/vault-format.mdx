@@ -69,7 +69,7 @@ The envelope is compressed with gzip and then encrypted with AES-256-GCM, with t
 
 When a vault is pushed, *canonicalize* turns the local projection into manifests, data buckets and blobs:
 
-- **Each vault is self-contained.** Every piece of data goes into the manifest of the vault it belongs to. A shared vault gets its own copy of any tag, custom field definition or logo its items use, so members of a shared vault never need, or see, anything from someone's personal vault.
+- **Each vault is self-contained.** Every piece of data goes into the manifest of the vault it belongs to. A shared folder gets its own copy of any tag, custom field definition or logo its items use, so members of a shared folder never need, or see, anything from someone's personal vault.
 - **The output is normalized.** Two devices holding the same data write exactly the same bytes.
 - **Attachments and logos become blobs.** Each blob is referenced by a hash keyed per vault, so members of a vault compute the same reference while the server cannot recognize the same file across vaults.
 
