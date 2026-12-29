@@ -296,7 +296,7 @@ export class ItemQueries {
    * Get every login email with the item that carries it, items in the trash included.
    */
   public static readonly GET_LOGIN_EMAILS = `
-    SELECT fv.Value as Address, i.Id as ItemId, i.FolderId, i.ManifestId
+    SELECT fv.Value as Address, i.Id as ItemId, i.FolderId, i.ManifestId, i.DeletedAt
     FROM FieldValues fv
     INNER JOIN Items i ON fv.ItemId = i.Id AND fv.ManifestId = i.ManifestId
     WHERE fv.FieldKey = ? AND fv.Value IS NOT NULL AND fv.IsDeleted = 0 AND i.IsDeleted = 0`;

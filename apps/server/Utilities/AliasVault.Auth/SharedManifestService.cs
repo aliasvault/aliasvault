@@ -257,12 +257,8 @@ public class SharedManifestService(AuthLoggingService authLoggingService, TimePr
             // The owner's client copied the private halves of the mail keys, so the mail received while it was shared stays readable.
             await context.VaultManifestDeliveryKeys.Where(k => k.VaultManifestId == manifestId).ExecuteUpdateAsync(s => s.SetProperty(k => k.VaultManifestId, personalManifestId!.Value).SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
         }
-        else
-        {
-            // The aliases stop with their items. The owner gets one back by using it on an item.
-            await claims.ExecuteUpdateAsync(s => s.SetProperty(c => c.State, EmailClaimState.Removed));
-        }
 
+        // The aliases keep their state, as a personal item of the owner may use one. The owner's next vault write switches off the rest.
         await claims.ExecuteUpdateAsync(s => s.SetProperty(c => c.VaultManifestId, personalManifestId).SetProperty(c => c.UpdatedAt, now));
         return true;
     }

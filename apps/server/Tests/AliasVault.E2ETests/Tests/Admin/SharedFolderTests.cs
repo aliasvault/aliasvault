@@ -87,7 +87,7 @@ public class SharedFolderTests : AdminPlaywrightTest
         Assert.Multiple(() =>
         {
             Assert.That(stored.VaultManifestId, Is.EqualTo(ownerManifest.ManifestId), "The alias should belong to the owner's personal vault");
-            Assert.That(stored.State, Is.EqualTo(EmailClaimState.Removed), "The alias should no longer receive emails");
+            Assert.That(stored.State, Is.EqualTo(EmailClaimState.Active), "The alias should keep working until the owner's next vault write");
             Assert.That(folderLeft, Is.False, "Nothing of the folder should be left");
         });
     }

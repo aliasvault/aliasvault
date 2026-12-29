@@ -720,18 +720,26 @@ export class ItemRepository extends BaseRepository {
   }
 
   /**
-   * The login emails several items take along when they leave their manifest.
+   * The login emails several items take along when they leave their manifest. An email that another item in the same shared
+   * manifest still uses stays there, as the others in it would lose its alias.
    * @param refs - The items, each named by its manifest and id
    */
   public *getLoginEmails(refs: ItemRef[]): DbOp<LeavingEmail[]> {
     const leaving = new Set(refs.map(ref => scopedKey(ref.ManifestId, ref.Id)));
-    const rows = yield* this.query<{ Address: string; ItemId: string; ManifestId: string }>(ItemQueries.GET_LOGIN_EMAILS, [FieldKey.LoginEmail]);
+    const personalManifestId = (yield* this.personalManifestId())?.toLowerCase();
+    const rows = yield* this.query<{ Address: string; ItemId: string; ManifestId: string; DeletedAt: string | null }>(ItemQueries.GET_LOGIN_EMAILS, [FieldKey.LoginEmail]);
     const emails = new Map<string, LeavingEmail>();
-    for (const row of rows.filter(row => leaving.has(scopedKey(row.ManifestId, row.ItemId)))) {
+    const staying = new Set<string>();
+    for (const row of rows) {
       const address = row.Address.trim().toLowerCase();
-      emails.set(scopedKey(row.ManifestId, address), { address, sourceManifestId: row.ManifestId });
+      const key = scopedKey(row.ManifestId, address);
+      if (leaving.has(scopedKey(row.ManifestId, row.ItemId))) {
+        emails.set(key, { address, sourceManifestId: row.ManifestId });
+      } else if (row.DeletedAt === null && row.ManifestId.toLowerCase() !== personalManifestId) {
+        staying.add(key);
+      }
     }
-    return [...emails.values()];
+    return [...emails].filter(([key]) => !staying.has(key)).map(([, email]) => email);
   }
 
   /**
