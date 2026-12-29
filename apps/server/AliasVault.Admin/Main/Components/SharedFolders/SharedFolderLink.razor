@@ -1,0 +1,16 @@
+@inherits ComponentBase
+<a href="shared-folders/@ManifestId" class="px-2 py-1 text-xs font-medium whitespace-nowrap rounded-full bg-primary-100 text-primary-900 dark:bg-primary-900 dark:text-primary-100">@(Name ?? "Shared folder")</a>
+
+@code {
+    /// <summary>
+    /// Gets or sets the shared manifest to link to.
+    /// </summary>
+    [Parameter]
+    public Guid ManifestId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the folder.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+}

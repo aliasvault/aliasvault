@@ -25,6 +25,16 @@ else
                 <SortableTableColumn IsPrimary="true">@entry.Id</SortableTableColumn>
                 <SortableTableColumn>@TimeZoneService.FormatDateTime(entry.CreatedAt)</SortableTableColumn>
                 <SortableTableColumn><a href="emails?search=@entry.Address">@entry.Address</a></SortableTableColumn>
+                <SortableTableColumn>
+                    @if (entry.SharedFolderId is Guid folderId)
+                    {
+                        <SharedFolderLink ManifestId="@folderId" Name="@entry.SharedFolderName" />
+                    }
+                    else
+                    {
+                        <text>Personal vault</text>
+                    }
+                </SortableTableColumn>
                 <SortableTableColumn>@entry.EmailCount</SortableTableColumn>
                 <SortableTableColumn>
                     @switch (entry.State)
@@ -57,10 +67,10 @@ else
 
 @code {
     /// <summary>
-    /// Gets or sets the user.
+    /// Gets or sets the groups that own the vaults to show the aliases of.
     /// </summary>
     [Parameter]
-    public AliasVaultUser User { get; set; } = new();
+    public List<Guid> GroupIds { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the event callback for when the count changes.
@@ -83,6 +93,7 @@ else
         new TableColumn { Title = "ID", PropertyName = "Id" },
         new TableColumn { Title = "Created", PropertyName = "CreatedAt" },
         new TableColumn { Title = "Email", PropertyName = "Address" },
+        new TableColumn { Title = "Vault", PropertyName = "SharedFolderName" },
         new TableColumn { Title = "Email Count", PropertyName = "EmailCount" },
         new TableColumn { Title = "Status", PropertyName = "State" },
         new TableColumn { Title = "Actions", PropertyName = "" },
@@ -104,21 +115,15 @@ else
     }
 
     /// <summary>
-    /// Loads the claims owned by the user's personal manifest, in any state, with the number of stored emails per address.
+    /// Loads the claims owned by the given groups, in any state, with the number of stored emails per address.
     /// </summary>
     private async Task RefreshData()
     {
         await using var dbContext = await DbContextFactory.CreateDbContextAsync();
 
-        if (string.IsNullOrEmpty(User.Id))
-        {
-            EmailClaimList = [];
-            return;
-        }
-
         var claims = await dbContext.EmailClaims
-            .Where(c => c.VaultManifest!.OwnerGroupId == User.PersonalGroupId)
-            .Select(c => new { c.Id, c.Address, c.CreatedAt, c.UpdatedAt, c.State })
+            .Where(c => GroupIds.Contains(c.VaultManifest!.OwnerGroupId))
+            .Select(c => new { c.Id, c.Address, c.CreatedAt, c.UpdatedAt, c.State, SharedFolderId = c.VaultManifest!.OwnerGroup.Type == GroupType.Shared ? c.VaultManifestId : null })
             .OrderBy(x => x.CreatedAt)
             .ToListAsync();
 
@@ -129,6 +134,8 @@ else
             .Select(g => new { Address = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Address, x => x.Count);
 
+        var folderNames = await SharedFolderQueries.GetNamesAsync(dbContext, claims.Select(c => c.SharedFolderId));
+
         EmailClaimList = claims.Select(x => new EmailClaimWithCount
         {
             Id = x.Id,
@@ -136,6 +143,8 @@ else
             CreatedAt = x.CreatedAt,
             UpdatedAt = x.UpdatedAt,
             State = x.State,
+            SharedFolderId = x.SharedFolderId,
+            SharedFolderName = folderNames.GetValueOrDefault(x.SharedFolderId ?? Guid.Empty),
             EmailCount = emailCounts.GetValueOrDefault(x.Address),
         }).ToList();
 
@@ -157,9 +166,9 @@ else
     }
 
     /// <summary>
-    /// Sets the state of a claim owned by the personal manifest. Disabling marks it Removed, after which the
-    /// server rejects mail for the address; enabling puts it back to Active. The user's next vault sync recomputes
-    /// the state from their vault contents, so either change is undone as soon as the vault says otherwise.
+    /// Sets the state of a claim. Disabling marks it Removed, after which the
+    /// server rejects mail for the address; enabling puts it back to Active. Note: the next vault write recomputes
+    /// the state from the vault contents, so state can be overwritten by user on next vault push.
     /// </summary>
     private async Task SetClaimStateAsync(EmailClaimWithCount entry, EmailClaimState state)
     {
@@ -178,7 +187,7 @@ Do you want to proceed with disabling this alias?"))
 
         await using var dbContext = await DbContextFactory.CreateDbContextAsync();
         await dbContext.EmailClaims
-            .Where(c => c.Id == entry.Id && c.VaultManifest!.OwnerGroupId == User.PersonalGroupId)
+            .Where(c => c.Id == entry.Id && GroupIds.Contains(c.VaultManifest!.OwnerGroupId))
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.State, state).SetProperty(c => c.UpdatedAt, DateTime.UtcNow));
 
         await RefreshData();
@@ -188,7 +197,7 @@ Do you want to proceed with disabling this alias?"))
     {
         if (await ConfirmModalService.ShowConfirmation(
             title: "Confirm Email Alias Disable",
-            message: @"Are you sure you want to disable all email aliases of this user?
+            message: @"Are you sure you want to disable all email aliases in this list, including those in shared folders?
 
 Important notes:
 • Disabling an email alias means that emails will no longer be received for this address and will be rejected by the server.
@@ -198,7 +207,7 @@ Do you want to proceed with disabling all email aliases?"))
         {
             await using var dbContext = await DbContextFactory.CreateDbContextAsync();
             await dbContext.EmailClaims
-                .Where(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == User.PersonalGroupId)
+                .Where(c => c.State != EmailClaimState.Removed && GroupIds.Contains(c.VaultManifest!.OwnerGroupId))
                 .ExecuteUpdateAsync(s => s.SetProperty(c => c.State, EmailClaimState.Removed));
 
             await RefreshData();
@@ -212,6 +221,7 @@ Do you want to proceed with disabling all email aliases?"))
             "Id" => SortableTable.SortListByProperty(emailClaims, e => e.Id, sortDirection),
             "CreatedAt" => SortableTable.SortListByProperty(emailClaims, e => e.CreatedAt, sortDirection),
             "Address" => SortableTable.SortListByProperty(emailClaims, e => e.Address, sortDirection),
+            "SharedFolderName" => SortableTable.SortListByProperty(emailClaims, e => e.SharedFolderName, sortDirection),
             "EmailCount" => SortableTable.SortListByProperty(emailClaims, e => e.EmailCount, sortDirection),
             "State" => SortableTable.SortListByProperty(emailClaims, e => e.State, sortDirection),
             _ => emailClaims

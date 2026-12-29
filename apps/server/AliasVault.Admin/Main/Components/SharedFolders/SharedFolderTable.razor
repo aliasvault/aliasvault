@@ -1,0 +1,48 @@
+@using AliasVault.Admin.Main.Components.Tables
+
+<SortableTable Columns="@_columns">
+    @foreach (var folder in Folders)
+    {
+        <SortableTableRow>
+            <SortableTableColumn IsPrimary="true"><SharedFolderLink ManifestId="@folder.ManifestId" Name="@folder.Name" /></SortableTableColumn>
+            <SortableTableColumn><UserNameDisplay User="@folder.Owner" EmptyText="No owner" /></SortableTableColumn>
+            <SortableTableColumn>
+                @folder.MemberCount
+                @if (folder.OpenInvitationCount > 0)
+                {
+                    <div class="text-xs">(+@folder.OpenInvitationCount invited)</div>
+                }
+            </SortableTableColumn>
+            <SortableTableColumn>@folder.CredentialCount.ToString("N0")</SortableTableColumn>
+            <SortableTableColumn>@folder.AliasCount.ToString("N0")</SortableTableColumn>
+            <SortableTableColumn>@StatisticsService.FormatKilobytes(folder.StorageKb)</SortableTableColumn>
+            <SortableTableColumn>@TimeZoneService.FormatDateTime(folder.CreatedAt)</SortableTableColumn>
+            <SortableTableColumn>
+                @TimeZoneService.FormatDateTime(folder.UpdatedAt)
+                @if (folder.UpdatedBy is not null)
+                {
+                    <div class="text-xs">by @folder.UpdatedBy</div>
+                }
+            </SortableTableColumn>
+        </SortableTableRow>
+    }
+</SortableTable>
+
+@code {
+    private readonly List<TableColumn> _columns = [
+        new TableColumn { Title = "Folder", Sortable = false },
+        new TableColumn { Title = "Owner", Sortable = false },
+        new TableColumn { Title = "Other people", Sortable = false },
+        new TableColumn { Title = "Credentials", Sortable = false },
+        new TableColumn { Title = "Email aliases", Sortable = false },
+        new TableColumn { Title = "Storage", Sortable = false },
+        new TableColumn { Title = "Shared since", Sortable = false },
+        new TableColumn { Title = "Last change", Sortable = false },
+    ];
+
+    /// <summary>
+    /// Gets or sets the shared folders to display.
+    /// </summary>
+    [Parameter]
+    public List<SharedFolderRow> Folders { get; set; } = [];
+}

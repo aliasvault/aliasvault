@@ -79,6 +79,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuthLoggingService>();
 builder.Services.AddScoped<UsernameChangeService>();
 builder.Services.AddScoped<AccountDeletionService>();
+builder.Services.AddScoped<EmailAliasOwnershipService>();
+builder.Services.AddScoped<SharedManifestService>();
 builder.Services.AddScoped<ConfirmModalService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ServerSettingsService>();

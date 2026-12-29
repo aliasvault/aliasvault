@@ -26,6 +26,12 @@ else
         {
             <AlertMessageError Message="@RefusalMessage(Refusal.Value)" />
         }
+        @if (FoldersInUse.Count > 0)
+        {
+            <h3 class="mt-4 mb-1 text-xl font-semibold dark:text-white">Shared folders in use (@FoldersInUse.Count)</h3>
+            <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">Open each folder to remove the other people from it, or to delete it. After that this user can be deleted.</p>
+            <SharedFolderTable Folders="@FoldersInUse" />
+        }
         <h3 class="mb-4 text-xl font-semibold dark:text-white mt-4">User</h3>
         <div class="mb-4">
             <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Id</label>
@@ -52,6 +58,7 @@ else
     private bool IsLoading { get; set; } = true;
     private AliasVaultUser? Obj { get; set; }
     private ApiErrorCode? Refusal { get; set; }
+    private List<SharedFolderRow> FoldersInUse { get; set; } = [];
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
@@ -71,7 +78,7 @@ else
             // Load existing Obj.
             await using var dbContext = await DbContextFactory.CreateDbContextAsync();
             Obj = await dbContext.AliasVaultUsers.FindAsync(Id);
-            Refusal = Obj is null ? null : await AccountDeletionService.CheckUserMayDeleteAsync(dbContext, Obj.Id);
+            await CheckRefusalAsync(dbContext);
 
             // Hide loading spinner
             IsLoading = false;
@@ -79,6 +86,16 @@ else
             // Force re-render invoke so the charts can be rendered
             StateHasChanged();
         }
+    }
+
+    /// <summary>
+    /// Checks whether the user can be deleted, and loads the shared folders that prevent it.
+    /// </summary>
+    /// <param name="dbContext">The database context.</param>
+    private async Task CheckRefusalAsync(AliasServerDbContext dbContext)
+    {
+        Refusal = Obj is null ? null : await AccountDeletionService.CheckUserMayDeleteAsync(dbContext, Obj.Id);
+        FoldersInUse = Refusal is null ? [] : await dbContext.SharedFolders().Where(f => f.Owner!.UserId == Obj!.Id && (f.MemberCount > 0 || f.OpenInvitationCount > 0)).ToNamedListAsync(dbContext);
     }
 
     private async void DeleteConfirm()
@@ -92,9 +109,10 @@ else
         GlobalLoadingSpinner.Show();
 
         await using var dbContext = await DbContextFactory.CreateDbContextAsync();
-        Refusal = await AccountDeletionService.DeleteAsync(dbContext, Obj.Id);
+        Refusal = await AccountDeletionService.DeleteAsync(dbContext, Obj.Id, byAdmin: true);
         if (Refusal is not null)
         {
+            await CheckRefusalAsync(dbContext);
             GlobalLoadingSpinner.Hide();
             StateHasChanged();
             return;

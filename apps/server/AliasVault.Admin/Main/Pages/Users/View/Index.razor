@@ -1,4 +1,5 @@
 ﻿@page "/users/{Id}"
+@using AliasServerDb.Extensions
 @using AliasServerDb.Legacy
 @using AliasServerDb.Retention
 @using AliasVault.Admin.Main.Pages.Users.View.Components
@@ -216,66 +217,60 @@ else
                 </div>
             </div>
 
-            <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-                <div class="items-center">
-                    <div>
-                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Vault storage</h3>
-                        <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">
-                            A vault is stored as a manifest, one or more data buckets and optional blob objects (attachments).
-                        </p>
+            <details id="personal-vault" class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <summary class="cursor-pointer text-xl font-bold text-gray-900 dark:text-white">Personal vault</summary>
+                <p class="mt-1 mb-3 text-sm text-gray-500 dark:text-gray-400">
+                    A vault is stored as a manifest, one or more data buckets and optional blob objects (attachments).
+                </p>
 
-                        <div class="mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                <div>
-                                    <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.ManifestBytes)</div>
-                                    <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.ManifestRevisions.Count manifest revisions</div>
-                                </div>
-                                <div>
-                                    <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.BucketBytes)</div>
-                                    <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.BucketRevisions.Count bucket revisions</div>
-                                </div>
-                                <div>
-                                    <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.BlobBytes)</div>
-                                    <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.BlobCount.ToString("N0") blob objects</div>
-                                </div>
-                                <div>
-                                    <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.TotalBytes)</div>
-                                    <div class="text-sm text-center text-gray-600 dark:text-gray-400">Total</div>
-                                </div>
-                            </div>
-                            @if (StorageOverview.UnreferencedBlobCount > 0)
-                            {
-                                <p class="mt-4 text-sm text-center text-gray-600 dark:text-gray-400">
-                                    @StorageOverview.UnreferencedBlobCount.ToString("N0") blob objects (@StatisticsService.FormatBytes(StorageOverview.UnreferencedBlobBytes))
-                                    are no longer referenced by any manifest revision and become reclaimable once the revisions that used them age out.
-                                </p>
-                            }
+                <div class="mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg p-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div>
+                            <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.ManifestBytes)</div>
+                            <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.ManifestRevisions.Count manifest revisions</div>
                         </div>
-
-                        <h4 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Manifest revisions (@StorageOverview.ManifestRevisions.Count)</h4>
-                        <ManifestTable Revisions="@StorageOverview.ManifestRevisions" AllowRevertToLegacy="@(!TakesPartInSharing)" OnMakeCurrent="@MakeCurrentAsync" OnRevertToLegacy="@RevertToLegacyAsync" />
-
-                        <h4 class="mt-6 mb-2 text-lg font-semibold text-gray-900 dark:text-white">Data bucket revisions</h4>
-                        <DataBucketTable Revisions="@StorageOverview.BucketRevisions" OnRestore="@RestoreBucketAsync" />
-
-                        <h4 class="mt-6 mb-2 text-lg font-semibold text-gray-900 dark:text-white">Blob objects (@StorageOverview.BlobCount.ToString("N0"))</h4>
-                        <BlobUsageTable Categories="@StorageOverview.BlobCategories" />
+                        <div>
+                            <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.BucketBytes)</div>
+                            <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.BucketRevisions.Count bucket revisions</div>
+                        </div>
+                        <div>
+                            <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.BlobBytes)</div>
+                            <div class="text-sm text-center text-gray-600 dark:text-gray-400">@StorageOverview.BlobCount.ToString("N0") blob objects</div>
+                        </div>
+                        <div>
+                            <div class="text-xl text-center font-semibold text-gray-900 dark:text-white">@StatisticsService.FormatBytes(StorageOverview.TotalBytes)</div>
+                            <div class="text-sm text-center text-gray-600 dark:text-gray-400">Total</div>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
-                <div class="items-center">
-                    <div>
-                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Previous master passwords (@PasswordHistoryList.Count)</h3>
-                        <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">
-                            Allows to revert a password change in case of a failure. Historic records are automatically deleted after the configured Password Revert Window.
+                    @if (StorageOverview.UnreferencedBlobCount > 0)
+                    {
+                        <p class="mt-4 text-sm text-center text-gray-600 dark:text-gray-400">
+                            @StorageOverview.UnreferencedBlobCount.ToString("N0") blob objects (@StatisticsService.FormatBytes(StorageOverview.UnreferencedBlobBytes))
+                            are no longer referenced by any manifest revision and become reclaimable once the revisions that used them age out.
                         </p>
-
-                        <PasswordHistoryTable PasswordHistoryList="@PasswordHistoryList" RetentionDays="@UnlockMethodHistoryRetentionDays" OnRevert="@RevertPasswordChangeAsync" />
-                    </div>
+                    }
                 </div>
-            </div>
+
+                <h4 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Manifest revisions (@StorageOverview.ManifestRevisions.Count)</h4>
+                <ManifestTable Revisions="@StorageOverview.ManifestRevisions" AllowRevertToLegacy="@(!TakesPartInSharing)" OnMakeCurrent="@MakeCurrentAsync" OnRevertToLegacy="@RevertToLegacyAsync" />
+
+                <h4 class="mt-6 mb-2 text-lg font-semibold text-gray-900 dark:text-white">Data bucket revisions</h4>
+                <DataBucketTable Revisions="@StorageOverview.BucketRevisions" OnRestore="@RestoreBucketAsync" />
+
+                <h4 class="mt-6 mb-2 text-lg font-semibold text-gray-900 dark:text-white">Blob objects (@StorageOverview.BlobCount.ToString("N0"))</h4>
+                <BlobUsageTable Categories="@StorageOverview.BlobCategories" />
+            </details>
+
+            <details id="shared-folders" class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <summary class="cursor-pointer text-xl font-bold text-gray-900 dark:text-white">Shared folders (@SharedFolders.Count)</summary>
+                <p class="mt-1 mb-3 text-sm text-gray-500 dark:text-gray-400">
+                    Folders this user owns or is a member of. Only the ones they own count towards their usage.
+                </p>
+                @if (SharedFolders.Count > 0)
+                {
+                    <SharedFolderTable Folders="@SharedFolders" />
+                }
+            </details>
 
             <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
                 <div class="items-center">
@@ -304,9 +299,22 @@ else
                     <div>
                         <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Email aliases (@EmailClaimsCount)</h3>
                         <p class="text-sm text-gray-500 dark:text-gray-400">
-                            Every email address this user's vault has ever claimed.
+                            Every email address that belongs to this user, in their personal vault or a shared folder they own.
                         </p>
-                        <EmailClaimTable User="@User" @ref="EmailClaimTableRef" OnCountChanged="HandleCountChanged" />
+                        <EmailClaimTable GroupIds="@OwnedGroupIds" @ref="EmailClaimTableRef" OnCountChanged="HandleCountChanged" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 mb-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <div class="items-center">
+                    <div>
+                        <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Previous master passwords (@PasswordHistoryList.Count)</h3>
+                        <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">
+                            Allows to revert a password change in case of a failure. Historic records are automatically deleted after the configured Password Revert Window.
+                        </p>
+
+                        <PasswordHistoryTable PasswordHistoryList="@PasswordHistoryList" RetentionDays="@UnlockMethodHistoryRetentionDays" OnRevert="@RevertPasswordChangeAsync" />
                     </div>
                 </div>
             </div>
@@ -344,6 +352,8 @@ else
     private bool TakesPartInSharing { get; set; }
     private List<AuthLog> AuthLogList { get; set; } = [];
     private List<UserNameChangeHistory> UsernameChanges { get; set; } = [];
+    private List<Guid> OwnedGroupIds { get; set; } = [];
+    private List<SharedFolderRow> SharedFolders { get; set; } = [];
     private UserUsageStatistics? UserUsageStats { get; set; }
     private bool IsEditingEmailLimits { get; set; }
     private int EditMaxEmails { get; set; }
@@ -421,6 +431,11 @@ else
 
         // Load the storage breakdown of the user's personal vault: manifest and bucket revisions plus blob usage.
         StorageOverview = await VaultStorageQueries.GetVaultStorageAsync(dbContext, User.PersonalGroupId);
+
+        // Load the shared folders the user is in, the ones they own first.
+        OwnedGroupIds = await dbContext.OwnedGroupIds(User.Id).ToListAsync();
+        SharedFolders = (await dbContext.SharedFolders().Where(f => dbContext.GroupMembers.Any(m => m.GroupId == f.GroupId && m.UserId == User.Id)).ToNamedListAsync(dbContext))
+            .OrderBy(f => f.Owner?.UserId == User.Id ? 0 : 1).ThenByDescending(f => f.CreatedAt).ToList();
 
         // Whether the user is on the key model where the vault manifest no longer carries the login credentials.
         HasManifestAccessKeys = await dbContext.VaultManifestAccessKeys.AnyAsync(x => x.UserId == User.Id);
@@ -536,9 +551,7 @@ else
     }
 
     /// <summary>
-    /// Handles the action of restoring a manifest history revision as the current one. The current revision is
-    /// archived into history first, then the chosen history revision's payload is copied onto the current row with a
-    /// new (higher) revision number so the monotonic revision sequence is preserved for client concurrency checks.
+    /// Handles the action of restoring a manifest history revision as the current one.
     /// </summary>
     /// <param name="revision">The manifest revision to make current.</param>
     private async Task MakeCurrentAsync(ManifestRevisionRow revision)
@@ -565,42 +578,18 @@ Important notes:
 • All active sessions will be revoked and the user will need to login again on all devices.
 
 Do you want to proceed with the restoration?")) {
-            // Load the current row and the full history revision (including its blob payload).
-            var currentVault = await dbContext.VaultManifests.FindAsync(revision.ManifestId);
-            var revisionToRestore = await dbContext.VaultManifestsHistory.FindAsync(revision.ManifestId, revision.RevisionNumber);
-            if (currentVault == null || revisionToRestore == null)
+            var (newRevisionNumber, error) = await ManifestRestoreService.RestoreAsync(dbContext, revision.ManifestId, revision.RevisionNumber);
+            if (error is not null)
             {
+                GlobalNotificationService.AddErrorMessage(error, true);
+                await RefreshData();
                 return;
             }
-
-            // Crossing storage formats leaves the account with a vault its keys cannot open, so it only ever happens
-            // through the deliberate revert action below.
-            if (currentVault.StorageFormat != revisionToRestore.StorageFormat)
-            {
-                GlobalNotificationService.AddErrorMessage("This revision is in a different vault storage format than the one the account is on and cannot be restored. Restoring it would leave the account unable to open its vault.", true);
-                return;
-            }
-
-            // Archive the current revision into history first, then copy the restored payload onto the current row
-            // with a new revision number one above the previous current.
-            var newRevisionNumber = currentVault.RevisionNumber + 1;
-            dbContext.VaultManifestsHistory.Add(VaultManifestsHistory.CreateFrom(currentVault));
-            currentVault.CopyPayloadFrom(revisionToRestore);
-            currentVault.RevisionNumber = newRevisionNumber;
-
-            // The restored revision moves out of history; re-key its blob references to the new revision number.
-            dbContext.VaultManifestsHistory.Remove(revisionToRestore);
-            await dbContext.VaultBlobReferences
-                .Where(r => r.ManifestId == currentVault.ManifestId && r.RevisionNumber == revision.RevisionNumber)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevisionNumber, newRevisionNumber));
-
-            // Save it.
-            await dbContext.SaveChangesAsync();
 
             // Revoke all user sessions to force re-authentication with potentially reverted password
             await RevokeAllTokens();
             Logger.LogInformation("Revoked all sessions for user {UserName} ({UserId}) after vault restoration to revision {RevisionNumber}.",
-                User!.UserName, User.Id, currentVault.RevisionNumber);
+                User!.UserName, User.Id, newRevisionNumber);
 
             // Reload the page.
             await RefreshData();
