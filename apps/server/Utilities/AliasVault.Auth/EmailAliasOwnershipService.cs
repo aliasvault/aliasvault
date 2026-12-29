@@ -8,15 +8,17 @@
 namespace AliasVault.Auth;
 
 using AliasServerDb;
+using AliasServerDb.Extensions;
 using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// Records which manifest email aliases move to, and who had them before.
+/// Moves email aliases outside of a client's own transfer, and records who had them before.
 /// </summary>
 /// <param name="authLoggingService">Auth logging service.</param>
-public class EmailAliasOwnershipService(AuthLoggingService authLoggingService)
+/// <param name="timeProvider">Time provider.</param>
+public class EmailAliasOwnershipService(AuthLoggingService authLoggingService, TimeProvider timeProvider)
 {
     /// <summary>
     /// Gets the user behind a manifest: the account of a personal one, the owner of a shared one.
@@ -76,6 +78,57 @@ public class EmailAliasOwnershipService(AuthLoggingService authLoggingService)
                 ByAdmin = eventType == AuthEventType.EmailAliasAdminTransfer,
             });
         }
+    }
+
+    /// <summary>
+    /// Moves aliases to an account's personal vault on behalf of an admin.
+    /// </summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="expectedOwners">The email claims, which all move or none, with the manifest each was in when the admin confirmed.</param>
+    /// <param name="targetUserId">The account to move them to.</param>
+    /// <returns>The error code, or null once moved.</returns>
+    public async Task<ApiErrorCode?> TransferByAdminAsync(AliasServerDbContext context, IReadOnlyDictionary<Guid, Guid?> expectedOwners, string targetUserId)
+    {
+        var strategy = context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync<ApiErrorCode?>(async () =>
+        {
+            context.ChangeTracker.Clear();
+            await using var transaction = await context.Database.BeginTransactionAsync();
+
+            var user = await context.AliasVaultUsers.FirstOrDefaultAsync(u => u.Id == targetUserId);
+            var target = user is null ? null : await context.VaultManifests.Where(m => m.OwnerGroupId == user.PersonalGroupId).Select(m => (Guid?)m.ManifestId).FirstOrDefaultAsync();
+            if (user is null || target is not Guid targetManifestId)
+            {
+                return ApiErrorCode.USER_NOT_FOUND;
+            }
+
+            // Vault writes and client transfers take the same manifest locks.
+            foreach (var manifestId in expectedOwners.Values.OfType<Guid>().Append(targetManifestId).Distinct().Order())
+            {
+                await context.Database.LockManifestRevisionsAsync(manifestId);
+            }
+
+            var moving = expectedOwners.Where(o => o.Value != targetManifestId).Select(o => (ClaimId: o.Key, SourceManifestId: o.Value)).ToList();
+            await LogMovedAsync(context, user, AuthEventType.EmailAliasAdminTransfer, moving, targetManifestId);
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+            foreach (var source in moving.GroupBy(m => m.SourceManifestId))
+            {
+                // Only matches claims that are still where the admin saw them, so one that moved meanwhile cancels the whole transfer.
+                var ids = source.Select(m => m.ClaimId).ToList();
+                var updated = await context.EmailClaims.Where(c => ids.Contains(c.Id) && c.VaultManifestId == source.Key).ExecuteUpdateAsync(s => s
+                    .SetProperty(c => c.VaultManifestId, targetManifestId)
+                    .SetProperty(c => c.State, c => c.State == EmailClaimState.Removed ? EmailClaimState.Active : c.State)
+                    .SetProperty(c => c.UpdatedAt, now));
+                if (updated != ids.Count)
+                {
+                    return ApiErrorCode.EMAIL_CLAIM_MOVED;
+                }
+            }
+
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return null;
+        });
     }
 
     /// <summary>

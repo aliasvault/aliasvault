@@ -1,0 +1,96 @@
+@inherits MainBase
+
+<div class="relative w-full" @onfocusout="() => _suggestions = []">
+    <input type="text" id="@Id" value="@Value" @oninput="HandleInputAsync" placeholder="@Placeholder" autocomplete="off" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+    @if (_suggestions.Count > 0)
+    {
+        <ul class="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg text-sm dark:border-gray-600 dark:bg-gray-800">
+            @foreach (var username in _suggestions)
+            {
+                @* On mousedown, as the input losing focus closes the list before a click arrives. *@
+                <li @onmousedown="() => SelectAsync(username)" @onmousedown:preventDefault="true" class="px-4 py-2 cursor-pointer text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700">@username</li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const int MinimumSearchLength = 2;
+    private const int MaximumSuggestions = 8;
+
+    /// <summary>
+    /// Gets or sets the id of the input.
+    /// </summary>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>
+    /// Gets or sets the username, as typed or as picked from the suggestions.
+    /// </summary>
+    [Parameter]
+    public string Value { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the callback for a changed username.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the placeholder.
+    /// </summary>
+    [Parameter]
+    public string Placeholder { get; set; } = string.Empty;
+
+    private List<string> _suggestions = [];
+    private CancellationTokenSource? _searchCancellationTokenSource;
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _searchCancellationTokenSource?.Cancel();
+            _searchCancellationTokenSource?.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private async Task HandleInputAsync(ChangeEventArgs e)
+    {
+        // A slower earlier search must not overwrite this one.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = _searchCancellationTokenSource.Token;
+
+        var username = e.Value?.ToString() ?? string.Empty;
+        await ValueChanged.InvokeAsync(username);
+
+        var term = username.Trim().ToUpperInvariant();
+        if (term.Length < MinimumSearchLength)
+        {
+            _suggestions = [];
+            return;
+        }
+
+        try
+        {
+            await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+            _suggestions = await dbContext.AliasVaultUsers.Where(u => u.NormalizedUserName!.Contains(term))
+                .OrderByDescending(u => u.NormalizedUserName!.StartsWith(term)).ThenBy(u => u.NormalizedUserName)
+                .Select(u => u.UserName!).Take(MaximumSuggestions).ToListAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when the text changes while searching.
+        }
+    }
+
+    private async Task SelectAsync(string username)
+    {
+        _searchCancellationTokenSource?.Cancel();
+        _suggestions = [];
+        await ValueChanged.InvokeAsync(username);
+    }
+}
