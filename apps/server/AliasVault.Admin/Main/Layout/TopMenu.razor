@@ -13,22 +13,22 @@
 
                 <div class="hidden justify-between items-center w-full lg:flex lg:w-auto lg:order-1">
                     <ul class="flex flex-col mt-4 space-x-6 text-sm font-medium lg:flex-row xl:space-x-8 lg:mt-0">
-                        <NavLink href="users" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="users" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             Users
                         </NavLink>
-                        <NavLink href="emails" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="emails" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             Emails
                         </NavLink>
-                        <NavLink href="logging/general" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="logging/general" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             General logs
                         </NavLink>
-                        <NavLink href="logging/auth" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="logging/auth" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             Auth logs
                         </NavLink>
-                        <NavLink href="maintenance" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="maintenance" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             Maintenance
                         </NavLink>
-                        <NavLink href="settings/server" class="block text-gray-700 hover:text-primary-700 dark:text-gray-400 dark:hover:text-white" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                        <NavLink href="settings/server" class="@NavLinkClasses" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                             Server settings
                         </NavLink>
                     </ul>
@@ -44,29 +44,32 @@
                     <div class="tooltip-arrow" data-popper-arrow="" style="position: absolute; left: 0px; transform: translate3d(68.5px, 0px, 0px);"></div>
                 </div>
 
-                <button @onclick="ToggleMenu" type="button" class="flex mx-3 text-sm rounded-full md:mr-0 flex-shrink-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600" id="userMenuDropdownButton" aria-expanded="false" data-dropdown-toggle="userMenuDropdown">
+                <button @onclick="ToggleMenu" type="button" class="flex items-center gap-2 h-9 mx-3 md:mr-0 md:pl-0.5 md:pr-2.5 flex-shrink-0 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-colors @(isMenuOpen ? "bg-gray-100 dark:bg-gray-700" : "")" id="userMenuDropdownButton" aria-expanded="@(isMenuOpen ? "true" : "false")">
                     <span class="sr-only">Open user menu</span>
-                      <div class="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
-                             <span class="text-primary-600 dark:text-primary-300 text-lg font-medium">A</span>
-                    </div>
+                    <span class="flex items-center justify-center w-9 h-9 md:w-8 md:h-8 rounded-full text-sm font-semibold bg-primary-500/20 text-primary-900 dark:bg-primary-900/50 dark:text-primary-300">@(_username.Length > 0 ? _username[..1].ToUpperInvariant() : "?")</span>
+                    <span class="hidden md:block max-w-[8rem] truncate text-sm font-medium text-gray-700 dark:text-gray-200">@_username</span>
+                    <UiIcon Icon="UiIcons.ChevronDown" class="@($"hidden md:block w-4 h-4 text-gray-400 transition-transform {(isMenuOpen ? "rotate-180" : string.Empty)}")" />
                 </button>
 
                 @if (isMenuOpen)
                 {
-                    <div class="absolute top-[38px] right-0 z-50 my-4 w-56 text-base list-none bg-white rounded-b-lg divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600" id="userMenuDropdown" data-popper-placement="bottom">
-                        <div class="py-3 px-4">
-                            <span class="block text-sm font-semibold text-gray-900 dark:text-white">@_username</span>
+                    <div class="absolute right-0 top-full mt-3 w-64 z-50 overflow-hidden bg-white rounded-lg shadow-lg border border-gray-200 dark:bg-gray-800 dark:border-gray-600 dark:shadow-xl dark:shadow-black/40" id="userMenuDropdown">
+                        <div class="px-4 py-3">
+                            <span class="block text-xs text-gray-500 dark:text-gray-400">Logged in as</span>
+                            <span class="block text-sm font-semibold text-gray-900 dark:text-white break-all">@_username</span>
                         </div>
-                        <ul class="py-1 text-gray-700 dark:text-gray-400" aria-labelledby="userMenuDropdownButton">
-                            <li>
-                                <a href="account/manage/change-password" class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-400 dark:hover:text-white">Account settings</a>
-                            </li>
-                        </ul>
-                        <ul class="py-1 text-gray-700 dark:text-gray-400" aria-labelledby="dropdown">
-                            <li>
-                                <a href="user/logout" class="block py-2 px-4 font-bold text-sm text-primary-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-primary-200 dark:hover:text-white">Sign out</a>
-                            </li>
-                        </ul>
+                        <div class="border-t border-gray-200 dark:border-gray-700">
+                            <a href="account/manage/change-password" class="@MenuItemClasses text-gray-700 dark:text-gray-200">
+                                <UiIcon Icon="UiIcons.Cog" class="flex-shrink-0 w-5 h-5 text-gray-500 dark:text-gray-400" />
+                                Account settings
+                            </a>
+                        </div>
+                        <div class="border-t border-gray-200 dark:border-gray-700">
+                            <a href="user/logout" class="@MenuItemClasses text-red-600 dark:text-red-400">
+                                <UiIcon Icon="UiIcons.Logout" class="flex-shrink-0 w-5 h-5" />
+                                Sign out
+                            </a>
+                        </div>
                     </div>
                 }
 
@@ -82,37 +85,37 @@
         <nav class="bg-white dark:bg-gray-900">
             <ul id="mobileMenu" class="flex-col mt-0 pt-16 w-full text-sm font-medium lg:hidden">
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="./" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="./" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Home
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="users" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="users" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Users
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="emails" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="emails" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Emails
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="logging/general" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="logging/general" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         General logs
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="logging/auth" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="logging/auth" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Auth logs
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="maintenance" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="maintenance" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Maintenance
                     </NavLink>
                 </li>
                 <li class="block border-b dark:border-gray-700">
-                    <NavLink href="settings/server" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="text-primary-700 dark:text-primary-500" Match="NavLinkMatch.All">
+                    <NavLink href="settings/server" class="block py-3 px-4 text-gray-900 lg:py-0 dark:text-white lg:hover:underline lg:px-0" ActiveClass="!text-primary-500" Match="NavLinkMatch.All">
                         Server settings
                     </NavLink>
                 </li>
@@ -122,6 +125,9 @@
 </header>
 
 @code {
+    private const string NavLinkClasses = "block text-gray-700 hover:text-primary-500 dark:text-gray-400 dark:hover:text-white";
+    private const string MenuItemClasses = "flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100 dark:hover:bg-gray-700";
+
     private bool isMenuOpen = false;
     private bool isMobileMenuOpen = false;
     private string _username { get; set; } = "";

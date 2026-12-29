@@ -1,6 +1,6 @@
 ﻿@inherits ComponentBase
 <nav class="flex mb-4">
-    <ol class="inline-flex items-center space-x-1 text-sm font-medium md:space-x-2">
+    <ol class="inline-flex items-center -ml-1.5 space-x-0.5 text-sm font-medium md:space-x-1">
         @for (var i = 0; i < BreadcrumbItems.Count; i++)
         {
             var item = BreadcrumbItems[i];
@@ -13,10 +13,10 @@
                     {
                         <UiIcon Icon="UiIcons.ChevronRight" class="w-6 h-6 text-gray-400 dark:text-gray-400" />
                     }
-                    <a href="@item.Url" class="inline-flex items-center text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-500">
+                    <a href="@item.Url" class="inline-flex items-center px-1.5 py-1 rounded-md text-gray-700 hover:text-gray-900 hover:bg-gray-200 focus-visible:outline-none focus-visible:text-gray-900 focus-visible:bg-gray-200 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700 dark:focus-visible:text-white dark:focus-visible:bg-gray-700 transition-colors">
                         @if (isFirst && item.ShowHomeIcon)
                         {
-                            <UiIcon Icon="UiIcons.Home" class="w-5 h-5 mr-2.5" />
+                            <UiIcon Icon="UiIcons.Home" class="w-5 h-5 mr-2" />
                         }
                         @item.DisplayName
                     </a>
@@ -29,10 +29,10 @@
                     {
                         <UiIcon Icon="UiIcons.ChevronRight" class="w-6 h-6 text-gray-400 dark:text-gray-400" />
                     }
-                    <span class="text-gray-400 dark:text-gray-400">
+                    <span class="px-1.5 py-1 text-gray-400 dark:text-gray-400">
                         @if (isFirst && item.ShowHomeIcon)
                         {
-                            <UiIcon Icon="UiIcons.Home" class="w-5 h-5 mr-2.5 inline" />
+                            <UiIcon Icon="UiIcons.Home" class="w-5 h-5 mr-2 inline" />
                         }
                         @item.DisplayName
                     </span>

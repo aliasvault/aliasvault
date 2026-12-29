@@ -26,7 +26,7 @@
                 </div>
             }
         </div>
-        <a href="maintenance" class="@TileClasses(Maintenance.Level) block p-4 mt-4 rounded-lg hover:opacity-90 transition-opacity">
+        <a href="maintenance" class="@TileClasses(Maintenance.Level) block p-4 mt-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/60 transition-colors">
             <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Last maintenance run</p>
             <div class="flex items-center gap-2">
                 @StatusIcon(Maintenance.Level)
@@ -161,15 +161,15 @@
     }
 
     /// <summary>
-    /// Tinted tile background for a status level.
+    /// Tile border and dark mode background for a status level.
     /// </summary>
     private static string TileClasses(StatusLevel level) => level switch
     {
-        StatusLevel.Ok => "bg-green-50 dark:bg-green-900/20",
-        StatusLevel.Warning => "bg-yellow-50 dark:bg-yellow-900/20",
-        StatusLevel.Error => "bg-red-50 dark:bg-red-900/20",
-        StatusLevel.Info => "bg-primary-500/10",
-        _ => "bg-gray-50 dark:bg-gray-700/50",
+        StatusLevel.Ok => "border border-gray-200 dark:border-transparent dark:bg-green-900/20",
+        StatusLevel.Warning => "border border-amber-300 dark:border-transparent dark:bg-amber-900/20",
+        StatusLevel.Error => "border border-red-300 dark:border-transparent dark:bg-red-900/20",
+        StatusLevel.Info => "border border-gray-200 dark:border-transparent dark:bg-primary-500/10",
+        _ => "border border-gray-200 dark:border-transparent dark:bg-gray-700/50",
     };
 
     /// <summary>
@@ -183,7 +183,7 @@
                 <UiIcon Icon="UiIcons.Check" class="w-6 h-6 shrink-0 text-green-600 dark:text-green-400" />
                 break;
             case StatusLevel.Warning:
-                <UiIcon Icon="UiIcons.Exclamation" class="w-6 h-6 shrink-0 text-yellow-600 dark:text-yellow-400" />
+                <UiIcon Icon="UiIcons.Exclamation" class="w-6 h-6 shrink-0 text-amber-600 dark:text-amber-400" />
                 break;
             case StatusLevel.Error:
                 <UiIcon Icon="UiIcons.X" class="w-6 h-6 shrink-0 text-red-600 dark:text-red-400" />
@@ -217,7 +217,7 @@
     }
 
     /// <summary>
-    /// Severity of a status, drives the tile color and icon.
+    /// Severity of a status, drives the tile border and icon.
     /// </summary>
     private enum StatusLevel
     {

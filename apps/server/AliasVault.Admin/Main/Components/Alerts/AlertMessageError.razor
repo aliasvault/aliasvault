@@ -2,8 +2,9 @@
 
 @if (!string.IsNullOrEmpty(Message))
 {
-    <div class="p-4 @(HasTopMargin ? "mt-4" : "") text-sm text-red-800 rounded-lg bg-red-50 border-2 dark:bg-red-800 dark:text-white dark:border-red-500 dark:border" role="alert">
-        @Message
+    <div class="flex items-start gap-3 p-4 @(HasTopMargin ? "mt-4" : "") text-sm text-red-800 rounded-lg bg-red-50 border border-red-300 dark:bg-red-900 dark:text-white dark:border-red-600" role="alert">
+        <UiIcon Icon="UiIcons.XCircle" class="shrink-0 w-5 h-5 text-red-600 dark:text-red-300" />
+        <div class="flex-1 min-w-0">@Message</div>
     </div>
 }
 

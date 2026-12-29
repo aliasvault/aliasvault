@@ -51,6 +51,7 @@
     <ItemGroup>
       <ProjectReference Include="..\..\AliasVault.SmtpService\AliasVault.SmtpService.csproj" />
       <ProjectReference Include="..\..\AliasVault.TaskRunner\AliasVault.TaskRunner.csproj" />
+      <ProjectReference Include="..\..\Utilities\AliasVault.Auth\AliasVault.Auth.csproj" />
       <ProjectReference Include="..\..\Utilities\AliasVault.Cryptography\AliasVault.Cryptography.csproj" />
     </ItemGroup>
 

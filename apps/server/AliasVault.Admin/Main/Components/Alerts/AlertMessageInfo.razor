@@ -2,8 +2,9 @@
 
 @if (!string.IsNullOrEmpty(Message))
 {
-    <div class="p-4 mb-4 text-sm text-gray-800 rounded-lg bg-primary-500/10 border-2 border-primary-500/30 dark:text-gray-200 dark:border" role="alert">
-        @Message
+    <div class="flex items-start gap-3 p-4 mb-4 text-sm text-gray-800 rounded-lg bg-primary-500/10 border border-primary-500/30 dark:text-gray-200" role="alert">
+        <UiIcon Icon="UiIcons.InformationCircle" class="shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
+        <div class="flex-1 min-w-0">@Message</div>
     </div>
 }
 

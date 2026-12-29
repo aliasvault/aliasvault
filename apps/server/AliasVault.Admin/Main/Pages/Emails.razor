@@ -9,7 +9,7 @@
     Title="@(TotalRecords > 0 ? $"Emails ({TotalRecords:N0})" : "Emails")"
     Description="This page shows all received mails by this AliasVault server. All email fields except 'To' are encrypted with the public key of the receiving vault and are unreadable by the server.">
     <CustomActions>
-        <LinkButton Color="light" Href="aliases" Text="Email aliases" />
+        <LinkButton Color="secondary" Href="aliases" Text="Email aliases" />
         <RefreshButton OnClick="() => RefreshData(CancellationToken.None)" ButtonText="Refresh" />
     </CustomActions>
 </PageHeader>
@@ -21,7 +21,7 @@
         <div class="mb-3">
             <div class="relative">
                 <SearchIcon />
-                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search emails..." class="w-full px-4 ps-10 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search emails..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
             </div>
         </div>
     </div>

@@ -7,6 +7,7 @@
 
 namespace AliasVault.TaskRunner.Tasks;
 
+using AliasServerDb.Extensions;
 using AliasServerDb.Factories;
 using AliasServerDb.Models;
 using AliasVault.Shared.Server.Services;
@@ -101,10 +102,13 @@ public class EmailQuotaCleanupTask : IMaintenanceTask
 
             var userAddresses = userGroup.Select(x => x.Address).ToList();
 
-            // Get total email count for this user
-            var emailCount = await dbContext.Emails
-                .Where(e => userAddresses.Contains(e.To))
-                .CountAsync(cancellationToken);
+            // Only count emails the user's vaults can decrypt: mail a transferred alias received before the transfer is encrypted
+            // for its previous owner, and must not push out the user's own mail.
+            var ownedGroupIds = dbContext.OwnedGroupIds(userGroup.Key.Id);
+            var userEmails = dbContext.Emails
+                .Where(e => userAddresses.Contains(e.To) && e.DecryptionKeys.Any(d => ownedGroupIds.Contains(d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId)));
+
+            var emailCount = await userEmails.CountAsync(cancellationToken);
 
             if (emailCount > effectiveLimit)
             {
@@ -112,8 +116,7 @@ public class EmailQuotaCleanupTask : IMaintenanceTask
                 var deleteCount = emailCount - effectiveLimit;
 
                 // Delete the oldest emails - attachments will be cascade deleted
-                var emailsDeleted = await dbContext.Emails
-                    .Where(e => userAddresses.Contains(e.To))
+                var emailsDeleted = await userEmails
                     .OrderBy(e => e.DateSystem)
                     .Take(deleteCount)
                     .ExecuteDeleteAsync(cancellationToken);

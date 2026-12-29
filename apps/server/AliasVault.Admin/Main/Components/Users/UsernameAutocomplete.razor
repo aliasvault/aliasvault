@@ -1,7 +1,7 @@
 @inherits MainBase
 
 <div class="relative w-full" @onfocusout="() => _suggestions = []">
-    <input type="text" id="@Id" value="@Value" @oninput="HandleInputAsync" placeholder="@Placeholder" autocomplete="off" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+    <input type="text" id="@Id" value="@Value" @oninput="HandleInputAsync" placeholder="@Placeholder" autocomplete="off" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
     @if (_suggestions.Count > 0)
     {
         <ul class="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-lg text-sm dark:border-gray-600 dark:bg-gray-800">

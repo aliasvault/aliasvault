@@ -8,16 +8,12 @@
 <LayoutPageTitle>Reset authenticator key</LayoutPageTitle>
 
 <h3 class="text-xl font-bold mb-4 dark:text-white">Reset authenticator key</h3>
-<div class="bg-primary-100 border-l-4 border-primary-500 text-primary-700 p-4 mb-4" role="alert">
-    <p class="mb-2">
-        <UiIcon Icon="UiIcons.Exclamation" class="inline w-5 h-5 mr-2" />
-        <strong>If you reset your authenticator key your authenticator app will not work until you reconfigure it.</strong>
-    </p>
+<AlertMessageWarning Title="If you reset your authenticator key your authenticator app will not work until you reconfigure it.">
     <p>
         This process disables 2FA until you verify your authenticator app.
         If you do not complete your authenticator app configuration you may lose access to your account.
     </p>
-</div>
+</AlertMessageWarning>
 <div>
     <form @formname="reset-authenticator" @onsubmit="OnSubmitAsync" method="post">
         <AntiforgeryToken/>

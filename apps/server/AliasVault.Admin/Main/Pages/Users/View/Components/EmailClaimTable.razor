@@ -43,7 +43,7 @@ else
                             <StatusPill Enabled="true" TextTrue="Active" />
                             break;
                         case EmailClaimState.Paused:
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300" title="The user switched this alias off. Stored mail stays readable, new mail is rejected.">Paused</span>
+                            <span title="The user switched this alias off. Stored mail stays readable, new mail is rejected."><StatusPill TextFalse="Paused" Color="amber" /></span>
                             break;
                         default:
                             <StatusPill Enabled="false" TextFalse="Removed" />

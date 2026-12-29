@@ -23,7 +23,7 @@
         <div class="mb-3">
             <div class="relative">
                 <SearchIcon />
-                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search by email address or username..." class="w-full px-4 ps-10 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search by email address or username..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
             </div>
         </div>
     </div>
@@ -65,7 +65,7 @@ else
                             <div class="mt-1"><SharedFolderLink ManifestId="@folderId" Name="@alias.SharedFolderName" /></div>
                         }
                     </SortableTableColumn>
-                    <SortableTableColumn><StatusPill Enabled="@(alias.State != EmailClaimState.Removed)" TextTrue="@alias.State.ToString()" TextFalse="Removed" /></SortableTableColumn>
+                    <SortableTableColumn><StatusPill Enabled="@(alias.State != EmailClaimState.Removed)" TextTrue="@alias.State.ToString()" TextFalse="Removed" Color="@(alias.State == EmailClaimState.Paused ? "amber" : null)" /></SortableTableColumn>
                     <SortableTableColumn>@alias.EmailCount.ToString("N0")</SortableTableColumn>
                     <SortableTableColumn>@(alias.LastEmailAt is DateTime lastEmailAt ? TimeZoneService.FormatDateTime(lastEmailAt) : "-")</SortableTableColumn>
                     <SortableTableColumn>@TimeZoneService.FormatDateTime(alias.CreatedAt)</SortableTableColumn>

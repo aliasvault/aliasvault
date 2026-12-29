@@ -1,17 +1,14 @@
-﻿<h3 class="text-lg font-medium">Recovery codes</h3>
-<div class="bg-primary-100 border-l-4 border-primary-500 text-primary-700 p-4" role="alert">
-    <p class="font-semibold">
-        Put these codes in a safe place.
-    </p>
+﻿<h3 class="mb-4 text-lg font-medium dark:text-white">Recovery codes</h3>
+<AlertMessageWarning Title="Put these codes in a safe place.">
     <p>
         If you lose your device and don't have the recovery codes you will lose access to your account.
     </p>
-</div>
+</AlertMessageWarning>
 <div class="grid grid-cols-1">
     @foreach (var recoveryCode in RecoveryCodes)
     {
     <div>
-        <code class="block p-2 bg-primary-200 rounded">@recoveryCode</code>
+        <code class="block p-2 mb-1 bg-gray-100 text-gray-900 rounded dark:bg-gray-700 dark:text-white">@recoveryCode</code>
     </div>
     }
 </div>

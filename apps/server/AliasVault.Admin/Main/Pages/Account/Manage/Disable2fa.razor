@@ -8,22 +8,19 @@
 
 <LayoutPageTitle>Disable two-factor authentication (2FA)</LayoutPageTitle>
 
-<h3 class="text-xl font-bold mb-4">Disable two-factor authentication (2FA)</h3>
+<h3 class="text-xl font-bold mb-4 dark:text-white">Disable two-factor authentication (2FA)</h3>
 
-<div class="bg-primary-100 border-l-4 border-primary-500 text-primary-700 p-4 mb-4" role="alert">
-    <p class="font-bold mb-2">
-        This action only disables 2FA.
-    </p>
+<AlertMessageWarning Title="This action only disables 2FA.">
     <p>
         Disabling 2FA does not change the keys used in authenticator apps. If you wish to change the key
-        used in an authenticator app you should <a href="account/manage/reset-authenticator" class="text-primary-600 hover:text-primary-800 underline">reset your authenticator keys.</a>
+        used in an authenticator app you should <a href="account/manage/reset-authenticator" class="underline">reset your authenticator keys.</a>
     </p>
-</div>
+</AlertMessageWarning>
 
 <div>
     <form @formname="disable-2fa" @onsubmit="OnSubmitAsync" method="post">
         <AntiforgeryToken/>
-        <button class="bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded" type="submit">Disable 2FA</button>
+        <Button Type="submit">Disable 2FA</Button>
     </form>
 </div>
 

@@ -1,6 +1,6 @@
 ﻿@inherits ComponentBase
 
-<span class="@PillClass px-2 py-1 text-xs font-medium rounded-full">
+<span class="inline-flex items-center rounded-full ring-1 ring-inset px-2 py-0.5 text-xs font-medium whitespace-nowrap @PillClass">
     @StatusText
 </span>
 
@@ -23,7 +23,19 @@
     [Parameter]
     public string TextFalse { get; set; } = "Disabled";
 
-    private string PillClass => Enabled ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
+    /// <summary>
+    /// The color (green, amber, red or gray); by default green when enabled and red when not.
+    /// </summary>
+    [Parameter]
+    public string? Color { get; set; }
+
+    private string PillClass => (Color ?? (Enabled ? "green" : "red")) switch
+    {
+        "green" => "bg-green-100 text-green-800 ring-green-300 dark:bg-green-500/15 dark:text-green-100 dark:ring-green-500/40",
+        "amber" => "bg-amber-100 text-amber-900 ring-amber-300 dark:bg-amber-500/15 dark:text-amber-100 dark:ring-amber-500/40",
+        "red" => "bg-red-100 text-red-800 ring-red-300 dark:bg-red-500/15 dark:text-red-100 dark:ring-red-500/40",
+        _ => "bg-gray-100 text-gray-800 ring-gray-300 dark:bg-gray-500/15 dark:text-gray-100 dark:ring-gray-500/40",
+    };
 
     private string StatusText => Enabled ? TextTrue : TextFalse;
 }

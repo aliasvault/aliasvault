@@ -44,7 +44,7 @@ else
                                 @if (!IsEditingUsername)
                                 {
                                     <button type="button" id="edit-username-button" @onclick="StartEditingUsername"
-                                            class="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-white rounded-lg focus:outline-none focus:ring-4 bg-gray-700 hover:bg-gray-800 focus:ring-gray-300 dark:bg-gray-600 dark:hover:bg-gray-700 dark:focus:ring-gray-800"
+                                            class="@($"inline-flex {ButtonStyles.BaseClasses} {ButtonStyles.GetColorClasses("secondary")}")"
                                             title="Change username">
                                         <UiIcon Icon="UiIcons.PencilAlt" class="w-4 h-4" />
                                     </button>

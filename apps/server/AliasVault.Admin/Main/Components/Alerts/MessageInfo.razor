@@ -2,18 +2,14 @@
 
 @if (ChildContent != null)
 {
-        <div class="bg-primary-500/15 border-l-4 border-primary-500 text-gray-900 dark:text-white p-4 mb-6" role="alert">
-        <div class="flex">
-            <div class="py-1">
-                <UiIcon Icon="UiIcons.InformationCircle" class="h-6 w-6 text-primary-600 dark:text-primary-400 mr-4" />
-            </div>
-            <div>
-                @if (!string.IsNullOrEmpty(Title))
-                {
-                    <p class="font-bold">@Title</p>
-                }
-                <div class="text-sm">@ChildContent</div>
-            </div>
+    <div class="flex items-start gap-3 p-4 mb-6 text-sm rounded-lg bg-primary-500/10 border border-primary-500/30 text-gray-900 dark:text-white" role="alert">
+        <UiIcon Icon="UiIcons.InformationCircle" class="shrink-0 w-5 h-5 text-primary-600 dark:text-primary-400" />
+        <div class="flex-1 min-w-0">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <p class="font-semibold">@Title</p>
+            }
+            @ChildContent
         </div>
     </div>
 }
