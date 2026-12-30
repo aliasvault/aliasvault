@@ -6,7 +6,6 @@ import { EML_MIME_TYPE, getEmailEmlBytes, getEmlFileName } from '@aliasvault/cli
 import { getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
 import { decodeEmailSource, extractEmailAttachment, type ParsedEmailAttachment } from '@aliasvault/client/rust/RustCore';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { Paths } from 'expo-file-system';
 import { useLocalSearchParams, useRouter, useNavigation, Stack } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
@@ -218,24 +217,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
       const detachedBody = encryptedPart ? await decryptEmailAttachment(encryptedPart, email, encryptionKeys) : undefined;
       const decryptedBytes = await extractEmailAttachment(sourceBytes, index, detachedBody);
 
-      const tempFile = getFileForFilename(Paths.cache, attachment.filename);
-      if (tempFile.exists) {
-        tempFile.delete();
-      }
-      tempFile.create();
-      await tempFile.write(decryptedBytes);
-
-      try {
-        await openAttachment({
-          filePath: tempFile.uri,
-          fileName: attachment.filename,
-          mimeType: attachment.mimeType,
-        });
-      } finally {
-        if (tempFile.exists) {
-          tempFile.delete();
-        }
-      }
+      await openAttachment({ fileName: attachment.filename, mimeType: attachment.mimeType, data: decryptedBytes });
     } catch (err) {
       console.error('handleDownloadAttachment error', err);
       setError(err instanceof Error ? err.message : t('common.errors.unknownError'));

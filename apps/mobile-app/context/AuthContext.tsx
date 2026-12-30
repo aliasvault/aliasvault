@@ -2,6 +2,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import type { AuthMethod } from '@/utils/AppUnlockUtility';
+import { clearTempDirectories } from '@/utils/FileUtility';
 
 import { useDb } from '@/context/DbContext';
 import { dialogEventEmitter } from '@/events/DialogEventEmitter';
@@ -151,6 +152,9 @@ export const AuthProvider: React.FC<{
    * This is the base logout function. clearAuthUserInitiated builds on top of this.
    */
   const clearAuthForced = useCallback(async (errorMessage?: string): Promise<void> => {
+    // Remove decrypted attachments, exports and imports from disk
+    clearTempDirectories();
+
     // Clear credential identity store (password and passkey autofill metadata)
     try {
       await NativeVaultManager.removeCredentialIdentities();

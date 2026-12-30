@@ -1,11 +1,9 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Directory, Paths } from 'expo-file-system';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 
 import type { Item, Attachment } from '@aliasvault/models/vault';
-import { getFileForFilename } from '@/utils/FileUtility';
 
 import { useAttachmentViewer } from '@/hooks/useAttachmentViewer';
 import { useColors } from '@/hooks/useColorScheme';
@@ -38,25 +36,8 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({ item }): R
    */
   const handleAttachment = async (attachment: Omit<Attachment, 'Blob'>): Promise<void> => {
     try {
-      const downloadsDir = new Directory(Paths.document, 'Downloads');
-      if (!downloadsDir.exists) {
-        downloadsDir.create({ intermediates: true });
-      }
-
-      const file = getFileForFilename(downloadsDir, attachment.Filename);
-      if (file.exists) {
-        file.delete();
-      }
-      file.create();
-
       const blob = blobsRef.current.get(attachment.Id);
-      if (typeof blob === 'string') {
-        await file.write(blob, { encoding: 'base64' });
-      } else {
-        await file.write((blob ?? new Uint8Array(0)) as unknown as Uint8Array);
-      }
-
-      await openAttachment({ filePath: file.uri, fileName: attachment.Filename });
+      await openAttachment({ fileName: attachment.Filename, data: typeof blob === 'string' ? blob : (blob ?? new Uint8Array(0)) as unknown as Uint8Array });
     } catch (error) {
       console.error('Error handling attachment:', error);
       showAlert(t('common.error'), t('items.attachmentReadError'));

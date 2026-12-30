@@ -2,6 +2,8 @@ import { Href, useRouter, usePathname, useGlobalSearchParams } from 'expo-router
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { clearOldAttachments, clearTempDirectories } from '@/utils/FileUtility';
+
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
 type NavigationContextType = {
@@ -197,6 +199,9 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             // Check if vault is unlocked.
             const isUnlocked = await isVaultUnlocked();
             if (!isUnlocked) {
+              // Remove plaintext files that were still open when the vault locked.
+              clearTempDirectories();
+
               // Get current full URL including query params
               const currentRoute = lastRouteRef.current;
               if (currentRoute?.path) {
@@ -208,6 +213,8 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
               // Database connection failed, navigate to reinitialize flow
               router.replace('/reinitialize');
+            } else {
+              clearOldAttachments();
             }
           } catch {
             // Database query failed, navigate to reinitialize flow

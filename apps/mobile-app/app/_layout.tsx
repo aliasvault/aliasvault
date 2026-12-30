@@ -71,7 +71,7 @@ function RootLayoutNav() : React.ReactNode {
     }
     hasBooted.current = true;
 
-    // Remove plaintext files an interrupted export or import left behind.
+    // Remove plaintext files an earlier export, import or opened attachment left behind.
     clearTempDirectories();
 
     /**

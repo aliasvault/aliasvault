@@ -42,21 +42,71 @@ export const getFileForFilename = (directory: Directory, filename: string): File
 export const getExportDirectory = (): Directory => new Directory(Paths.cache, 'Exports');
 
 /**
+ * The directory decrypted attachments are written to while a viewer shows them.
+ */
+const getAttachmentsDirectory = (): Directory => new Directory(Paths.cache, 'Attachments');
+
+/** How long an attachment opened in another app is kept, since Android does not tell when that app is done with it. */
+const ATTACHMENT_MAX_AGE_MS = 10 * 60 * 1000;
+
+/**
+ * Deletes a directory with everything in it, if it exists.
+ */
+export const deleteDirectory = (directory: Directory): void => {
+  try {
+    if (directory.exists) {
+      directory.delete();
+    }
+  } catch (error) {
+    console.error('Error deleting temp directory:', error);
+  }
+};
+
+/**
+ * Creates a directory for one opened attachment, named after the current time so clearOldAttachments knows its age.
+ */
+export const createAttachmentDirectory = (): Directory => {
+  const directory = new Directory(getAttachmentsDirectory(), `${Date.now()}`);
+  directory.create({ intermediates: true });
+  return directory;
+};
+
+/**
+ * Deletes the opened attachments that are older than the maximum age.
+ */
+export const clearOldAttachments = (): void => {
+  try {
+    const attachments = getAttachmentsDirectory();
+    for (const entry of attachments.exists ? attachments.list() : []) {
+      const age = Date.now() - Number(entry.name);
+      const isRecent = age >= 0 && age < ATTACHMENT_MAX_AGE_MS;
+      if (!isRecent) {
+        entry.delete();
+      }
+    }
+  } catch (error) {
+    console.error('Error clearing old attachments:', error);
+  }
+};
+
+/**
+ * Cache folder where expo-sharing on iOS links a shared file under another extension. Check this name when updating that library.
+ */
+const IOS_SHARING_TEMP_DIRECTORY = 'expo-sharing-tmp';
+
+/**
  * Cache folder of the androidx.credentials.providerevents library's temp file during an import from another app (Android). Check this name when updating that library.
  */
 const ANDROID_IMPORT_TEMP_DIRECTORY = 'import_export_temp';
 
 /**
- * Deletes plaintext files left behind by an interrupted export or import, including the Documents folder older builds wrote to.
+ * Deletes all plaintext files of exports, imports and opened attachments, including the Documents folders older builds wrote to.
  */
 export const clearTempDirectories = (): void => {
-  for (const directory of [getExportDirectory(), new Directory(Paths.document, 'Exports'), new Directory(Paths.cache, ANDROID_IMPORT_TEMP_DIRECTORY)]) {
-    try {
-      if (directory.exists) {
-        directory.delete();
-      }
-    } catch (error) {
-      console.error('Error clearing export directory:', error);
-    }
-  }
+  deleteDirectory(getExportDirectory());
+  deleteDirectory(getAttachmentsDirectory());
+  deleteDirectory(new Directory(Paths.cache, IOS_SHARING_TEMP_DIRECTORY));
+  deleteDirectory(new Directory(Paths.cache, ANDROID_IMPORT_TEMP_DIRECTORY));
+  deleteDirectory(new Directory(Paths.document, 'Exports'));
+  deleteDirectory(new Directory(Paths.document, 'Downloads'));
 };
