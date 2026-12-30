@@ -16,7 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Registratie van nieuwe accounts is momenteel uitgeschakeld op deze server. Neem contact op met de beheerder.",
     "REFRESH_TOKEN_REQUIRED": "Refreshtoken is vereist.",
     "REGISTRATION_FAILED": "Kon het account niet aanmaken. Probeer het over een paar minuten opnieuw. Als dit probleem zich blijft voordoen, neem dan contact op met support.",
-    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "De eigenaar van deze gedeelde map heeft zijn limiet voor e-mailaliassen bereikt. Probeer het later opnieuw.",
     "UNKNOWN_ERROR": "Er is een onbekende fout opgetreden. Probeer het opnieuw.",
     "USERNAME_ALREADY_IN_USE": "Gebruikersnaam is al in gebruik.",
     "USERNAME_AVAILABLE": "Gebruikersnaam is beschikbaar.",
@@ -1703,8 +1703,8 @@
       "step1SendFingerprint": "Stuur je verificatienummer (hierboven) naar de persoon die een map met je wil delen.",
       "step2Accept": "Hun uitnodiging verschijnt in jouw vault. Open deze en voer hun verificatienummer in om het te accepteren."
     },
-    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
-    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "invitationSummary": "<bold>{{username}}</bold> wil de map <bold>{{folder}}</bold> met jou delen.",
+    "invitationExplanation": "Iedereen met toegang tot deze map kan zien, wijzigen, verplaatsen en verwijderen, ook alle items die je toevoegt. De eigenaar bepaalt wie toegang heeft.",
     "inviterFingerprintExplanation": "Om te accepteren, vraag <bold>{{username}}</bold> naar het verificatienummer en voer dit hieronder in. Ze kunnen het vinden in Instellingen > Delen van mappen.",
     "invitationAccepted": "Je hebt nu toegang tot \"{{folder}}\".",
     "invitationSent": "Uitnodiging verzonden.",
@@ -1717,9 +1717,9 @@
     "inviteWizardAccept": "Ik begrijp dat deze persoon alles in \"{{folder}}\" kan zien, bewerken, verplaatsen en verwijderen.",
     "acceptFullAccess": "Ik begrijp dat iedereen de items in \"{{folder}}\" kan zien, wijzigen, verplaatsen en verwijderen.",
     "fullAccessAliases": "E-mails ontvangen door de e-mail aliassen in deze map worden ook gedeeld.",
-    "sharedFolders": "Shared folders",
-    "limitInUse": "Limit: {{usage}}",
-    "limitReached": "Limit reached",
+    "sharedFolders": "Gedeelde mappen",
+    "limitInUse": "Limiet: {{usage}}",
+    "limitReached": "Limiet bereikt",
     "yourFingerprint": "Account verificatienummer",
     "yourFingerprintDescription": "Personen waarmee je mappen deelt hebben dit nummer nodig om te controleren of jij het echt bent.",
     "sharedFolder": "Gedeelde map",
@@ -1742,8 +1742,8 @@
       "alreadyHasAccess": "Deze persoon heeft al toegang of is al uitgenodigd.",
       "fingerprintIncorrect": "Dit verificatienummer is niet correct. Controleer het en probeer het opnieuw.",
       "fingerprintIsOwn": "Dit is je eigen verificatienummer. Voer het nummer van de andere persoon in.",
-      "folderLimitReached": "You have reached the maximum number of folders you can share.",
-      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+      "folderLimitReached": "Je hebt het maximum aantal mappen bereikt dat je kunt delen.",
+      "peopleLimitReached": "Je hebt het maximum aantal personen bereikt waarmee je een map kunt delen."
     }
   },
   "sync": {
