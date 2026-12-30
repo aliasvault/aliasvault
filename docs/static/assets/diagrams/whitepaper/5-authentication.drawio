@@ -140,7 +140,7 @@
         <mxCell id="authentication-37" edge="1" parent="1" source="authentication-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="authentication-36" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="authentication-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Rotate: the used refresh token stops working, a new pair is issued" vertex="1">
+        <mxCell id="authentication-38" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Rotate: a new pair is issued, the used refresh token stops working after 30 seconds" vertex="1">
           <mxGeometry height="65" width="260" x="818" y="780" as="geometry" />
         </mxCell>
         <mxCell id="authentication-39" edge="1" parent="1" source="authentication-36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="authentication-38" value="5. Refresh, POST refresh: refresh token">
@@ -167,7 +167,7 @@
         <mxCell id="authentication-44" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" value="AliasVault" vertex="1">
           <mxGeometry x="120" y="942" height="40" width="240" as="geometry" />
         </mxCell>
-        <mxCell id="authentication-45" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Authentication 0.31.2" vertex="1">
+        <mxCell id="authentication-45" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Authentication 0.34.0" vertex="1">
           <mxGeometry x="120" y="970" height="30" width="240" as="geometry" />
         </mxCell>
         <mxCell id="authentication-46" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=16;align=left;verticalAlign=top;fillColor=light-dark(#0050ef,#0050ef);strokeColor=light-dark(#001DBC,#001DBC);fontColor=light-dark(#ffffff,#ffffff);fontStyle=1;spacingLeft=6;spacing=0;resizable=0;" value="Legend" vertex="1">

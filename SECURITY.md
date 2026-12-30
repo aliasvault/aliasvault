@@ -50,10 +50,11 @@ A vulnerability is considered a Class 1 security boundary failure if it allows c
 The boundary above holds under the following assumptions.
 
 - **Trusted device and operating system.** The device on which a vault is unlocked is not compromised: no malware with the user's privileges, no hostile root or jailbreak tooling, and the OS keychain, keystore, process isolation and screen lock work as documented. Everything AliasVault decrypts exists on that device, so a compromised device sees what the user sees.
-- **Authentic client code.** The user runs an unmodified AliasVault client from an official channel. The browser extensions and mobile apps are installed once (extension and app stores, F-Droid, GitHub releases) and load no code from the server. The web app is delivered by the server on every load, so for the web app the server operator and the TLS connection are trusted to deliver the published code.
+- **Authentic client code.** The user runs an unmodified AliasVault client from an official channel. The browser extensions and mobile apps are installed once (extension and app stores, F-Droid, GitHub releases, downloads.aliasvault.com) and load no code from the server. The web app is delivered by the server on every load, so for the web app the server operator and the TLS connection are trusted to deliver the published code.
 - **A strong, secret master password.** Argon2id makes guessing expensive, not impossible; anyone holding a copy of the encrypted data can run an offline guessing attack, and no second secret is mixed in.
 - **Sound standard cryptography.** Argon2id, AES-256-GCM, RSA-OAEP, Ed25519, SRP-6a, HKDF and HMAC with SHA-256, and the platform random number generator.
 - **Shared folder members are trusted with that folder.** Removal stops future access through the server; it cannot take back what a member already synced.
+- **Account fingerprints are exchanged outside AliasVault.** A client accepts another user's key only against the account fingerprint its user typed, which protects only when that fingerprint came from the other person over a channel the server does not control.
 - **TLS protects the transport, but vault confidentiality does not depend on it.** A broken TLS connection exposes session tokens and metadata, not vault contents.
 - **The server operator is trusted at the moment an email arrives.** Incoming email reaches the SMTP service in plaintext and is encrypted in memory before storage; email encryption protects stored email, not email as it arrives.
 

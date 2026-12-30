@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="vault-sharing-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;spacingTop=2;absoluteArcSize=1;arcSize=36;" value="Inviter client" vertex="1">
+        <mxCell id="vault-sharing-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;spacingTop=2;absoluteArcSize=1;arcSize=36;" value="Inviter&#39;s client" vertex="1">
           <mxGeometry height="590" width="500" x="40" y="30" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;spacingTop=2;absoluteArcSize=1;arcSize=36;" value="AliasVault server" vertex="1">
@@ -66,16 +66,16 @@
         <mxCell id="vault-sharing-14" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;" value="2. Invitation" vertex="1">
           <mxGeometry height="25" width="200" x="60" y="307" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-15" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=light-dark(#1ba1e2,#1ba1e2);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#006EAF,#006EAF);container=0;" value="&lt;b&gt;UserGrantKeys&lt;/b&gt;" vertex="1">
+        <mxCell id="vault-sharing-15" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=light-dark(#1ba1e2,#1ba1e2);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#006EAF,#006EAF);container=0;" value="&lt;b&gt;UserGrantKeys, UserSigningKeys&lt;/b&gt;" vertex="1">
           <mxGeometry height="70" width="260" x="620" y="265" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="Requires account fingerprint out-of-band, fetch their account public key and check it matches" vertex="1">
+        <mxCell id="vault-sharing-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#a0522d,#a0522d);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#6D1F00,#6D1F00);" value="First time: check their signing key against the account fingerprint they gave you. Always: check it signed their account public key" vertex="1">
           <mxGeometry height="80" width="210" x="300" y="275" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-17" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Encrypt the VEK and folder name to the invitee&#39;s public key; sign the grant" vertex="1">
+        <mxCell id="vault-sharing-17" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fillColor=light-dark(#76608a,#76608a);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#432D57,#432D57);" value="Encrypt the VEK and folder name to the invitee&#39;s public key; sign both" vertex="1">
           <mxGeometry height="80" width="220" x="70" y="354" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-18" edge="1" parent="1" source="vault-sharing-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.003;entryY=0.321;entryDx=0;entryDy=0;entryPerimeter=0;" target="vault-sharing-16" value="invitee&#39;s public key">
+        <mxCell id="vault-sharing-18" edge="1" parent="1" source="vault-sharing-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.003;entryY=0.321;entryDx=0;entryDy=0;entryPerimeter=0;" target="vault-sharing-16" value="invitee&#39;s public keys">
           <mxGeometry relative="1" x="-0.0551" y="20" as="geometry">
             <mxPoint as="offset" />
           </mxGeometry>
@@ -94,7 +94,7 @@
         <mxCell id="vault-sharing-22" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;" value="3. Acceptance" vertex="1">
           <mxGeometry height="25" width="200" x="989" y="310" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#60a917,#60a917);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#2D7600,#2D7600);" value="Verify the inviter&#39;s account fingerprint out-of-band; sign the grant with own signing key" vertex="1">
+        <mxCell id="vault-sharing-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=light-dark(#60a917,#60a917);fontColor=light-dark(#ffffff,#ffffff);strokeColor=light-dark(#2D7600,#2D7600);" value="First time: check the inviter&#39;s signing key against their account fingerprint. Then sign the grant with own signing key" vertex="1">
           <mxGeometry height="80" width="200" x="994" y="354" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-24" edge="1" parent="1" source="vault-sharing-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="vault-sharing-23" value="invitation">
@@ -152,7 +152,7 @@
         <mxCell id="vault-sharing-38" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" value="AliasVault" vertex="1">
           <mxGeometry height="40" width="240" x="120" y="662" as="geometry" />
         </mxCell>
-        <mxCell id="vault-sharing-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Folder sharing 0.31.2" vertex="1">
+        <mxCell id="vault-sharing-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Folder sharing 0.34.0" vertex="1">
           <mxGeometry height="30" width="240" x="120" y="690" as="geometry" />
         </mxCell>
         <mxCell id="vault-sharing-40" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=16;align=left;verticalAlign=top;fillColor=light-dark(#0050ef,#0050ef);strokeColor=light-dark(#001DBC,#001DBC);fontColor=light-dark(#ffffff,#ffffff);fontStyle=1;spacingLeft=6;spacing=0;resizable=0;" value="Legend" vertex="1">

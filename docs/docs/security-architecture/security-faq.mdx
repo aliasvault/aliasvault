@@ -15,7 +15,7 @@ No. Your vaults are encrypted on your device before they are uploaded, with keys
 ---
 
 ### Can AliasVault read my emails?
-No. Each email is encrypted the moment it arrives, with the public key of the vault the alias belongs to, and only members of that vault hold the private key. The server does handle the email in plaintext for the moment it takes to encrypt it, and some metadata (the recipient alias, the time received and the size) stays readable, but email subjects, bodies and attachments are unreadable. <WhitepaperRefs refs={[{section: '7', label: 'Email', anchor: '7-email'}]} />
+No. Each email is encrypted the moment it arrives, with the public key of the vault the alias belongs to, and only members of that vault hold the private key. The server does handle the email in plaintext for the moment it takes to encrypt it, and some metadata (such as the recipient alias, the time received and the size) stays readable, but email subjects, bodies and attachments are unreadable. <WhitepaperRefs refs={[{section: '7', label: 'Email', anchor: '7-email'}]} />
 
 ---
 
@@ -35,7 +35,7 @@ Your vault cannot be recovered. Because the master password never leaves your de
 ---
 
 ### What should I do if one of my devices was lost or compromised?
-Sign out that device by revoking its session in the security settings, then change your master password and choose to also rotate your encryption keys (under advanced settings). The rotation replaces the keys that device held, so they no longer open anything written to your vault afterwards. <WhitepaperRefs refs={[{section: '4.2', label: 'Key rotation', anchor: '42-key-rotation'}]} />
+Sign out that device by revoking its session in the security settings, then change your master password in the web app and choose to also rotate your encryption keys (under advanced settings). The rotation replaces the keys that device held, so they no longer open anything written to your vault afterwards. <WhitepaperRefs refs={[{section: '4.2', label: 'Key rotation', anchor: '42-key-rotation'}]} />
 
 ---
 

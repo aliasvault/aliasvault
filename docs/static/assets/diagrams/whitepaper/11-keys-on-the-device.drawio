@@ -13,7 +13,7 @@
         <mxCell id="device-keys-3" parent="1" style="rounded=1;arcSize=36;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;spacingTop=4;absoluteArcSize=1;" value="Locked (Logged in)" vertex="1">
           <mxGeometry height="450" width="370" x="860" y="45" as="geometry" />
         </mxCell>
-        <mxCell id="device-keys-4" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="Nothing on the device" vertex="1">
+        <mxCell id="device-keys-4" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="No vault or keys on the device" vertex="1">
           <mxGeometry height="40" width="110" x="60" y="185" as="geometry" />
         </mxCell>
         <mxCell id="device-keys-5" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=2;fontSize=11;" value="In memory" vertex="1">
@@ -78,7 +78,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="device-keys-24" edge="1" parent="1" source="device-keys-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="device-keys-1" value="Log out: remove all data from the device">
+        <mxCell id="device-keys-24" edge="1" parent="1" source="device-keys-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="device-keys-1" value="Log out: remove the vault, keys and session">
           <mxGeometry relative="1" x="-0.7013" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -104,7 +104,7 @@
         <mxCell id="device-keys-28" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" value="AliasVault" vertex="1">
           <mxGeometry height="40" width="240" x="120" y="652" as="geometry" />
         </mxCell>
-        <mxCell id="device-keys-29" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Keys on the device 0.31.2" vertex="1">
+        <mxCell id="device-keys-29" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Keys on the device 0.34.0" vertex="1">
           <mxGeometry height="30" width="240" x="120" y="680" as="geometry" />
         </mxCell>
         <mxCell id="device-keys-30" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=16;align=left;verticalAlign=top;fillColor=light-dark(#0050ef,#0050ef);strokeColor=light-dark(#001DBC,#001DBC);fontColor=light-dark(#ffffff,#ffffff);fontStyle=1;spacingLeft=6;spacing=0;resizable=0;" value="Legend" vertex="1">
