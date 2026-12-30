@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Tá clárú cuntais nua díchumasaithe ar an bhfreastalaí seo faoi láthair. Téigh i dteagmháil leis an riarthóir le do thoil.",
     "REFRESH_TOKEN_REQUIRED": "Tá comhartha athnuachana ag teastáil.",
     "REGISTRATION_FAILED": "Níorbh fhéidir an cuntas a chruthú. Déan iarracht arís i gceann cúpla nóiméad. Má leanann an fhadhb seo, déan teagmháil leis an bhfoireann tacaíochta.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Tharla earráid anaithnid. Déan iarracht arís.",
     "USERNAME_ALREADY_IN_USE": "Tá an t-ainm úsáideora in úsáid cheana féin.",
     "USERNAME_AVAILABLE": "Tá ainm úsáideora ar fáil.",
@@ -1690,7 +1691,6 @@
     "shareFolderHint": "Invite people to share this folder with them.",
     "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
     "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
-    "sharedWithYou": "{{username}} shared “{{folder}}” with you",
     "folderSharingTitle": "Folder sharing",
     "folderSharingIntro": "Share folders with other people.",
     "shareFolderStepsTitle": "Share a folder",
@@ -1703,6 +1703,8 @@
       "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
       "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
     },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
     "invitationSent": "Invitation sent.",
@@ -1715,6 +1717,9 @@
     "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
     "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
     "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
     "yourFingerprint": "Account verification number",
     "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
     "sharedFolder": "Shared folder",
@@ -1736,7 +1741,9 @@
     "errors": {
       "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
-      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
     }
   },
   "sync": {
