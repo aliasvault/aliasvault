@@ -153,9 +153,9 @@ public class VaultController(
         // A routing push names the revision it was built from for every manifest it speaks for, once each.
         if (model.EmailRouting is { } routing)
         {
-            var baseIds = routing.BaseRevisions.Select(r => r.ManifestId).ToList();
+            var baseIds = routing.BaseRevisions.Select(r => r.ManifestId).ToHashSet();
             var spokenFor = routing.CoveredManifestIds.Concat(routing.EmailAddressList.Select(a => a.ManifestId));
-            if (baseIds.Distinct().Count() != baseIds.Count || spokenFor.Any(id => !baseIds.Contains(id)))
+            if (baseIds.Count != routing.BaseRevisions.Count || spokenFor.Any(id => !baseIds.Contains(id)))
             {
                 return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
             }
@@ -271,7 +271,10 @@ public class VaultController(
             List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
             var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
             List<EmailClaimTransferRequest> transfers = model.EmailRouting?.Transfers ?? [];
-            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().Order())
+            var namedManifestIds = model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().ToList();
+
+            var lockManifestIds = await ManifestAccessHelper.AccessibleManifests(context, accessScope).Where(x => namedManifestIds.Contains(x.ManifestId)).Select(x => x.ManifestId).ToListAsync();
+            foreach (var manifestId in lockManifestIds.Order())
             {
                 await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
             }

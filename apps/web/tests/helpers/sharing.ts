@@ -84,6 +84,21 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
 }
 
 /**
+ * Invite someone verified before to a folder, which shares the folder, and close the people dialog.
+ */
+export async function inviteVerifiedPerson(owner: WebApp, folderName: string, username: string): Promise<void> {
+  await owner.openFolder(folderName);
+  await owner.page.locator('#folder-people').click();
+  await owner.page.locator('#invite-someone-new').click();
+  await owner.page.locator(`[data-person-option="${username}"]`).click();
+  await owner.page.locator('#invite-wizard-next').click();
+  await acceptInviteAccess(owner, folderName);
+  await owner.page.locator('#invite-wizard-confirm').click();
+  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
+  await owner.page.getByRole('button', { name: 'Close' }).click();
+}
+
+/**
  * Refresh the vault list until the check passes: what the other client pushed arrives with a sync.
  */
 export async function refreshVaultUntil(app: WebApp, check: () => Promise<void>): Promise<void> {
