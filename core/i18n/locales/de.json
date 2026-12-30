@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Die Registrierung eines neuen Kontos ist auf diesem Server derzeit deaktiviert. Bitte kontaktiere den Administrator.",
     "REFRESH_TOKEN_REQUIRED": "Aktualisierungstoken ist erforderlich.",
     "REGISTRATION_FAILED": "Das Konto konnte nicht erstellt werden. Bitte versuche es in ein paar Minuten erneut. Wenn dieses Problem weiterhin besteht, kontaktiere bitte den Support.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Ein unbekannter Fehler ist aufgetreten. Bitte versuche es erneut.",
     "USERNAME_ALREADY_IN_USE": "Dieser Benutzername ist bereits vergeben.",
     "USERNAME_AVAILABLE": "Der Benutzername ist verfügbar.",
@@ -1690,7 +1691,6 @@
     "shareFolderHint": "Lade Personen ein, diesen Ordner mit ihnen zu teilen.",
     "unavailableHint": "Dieser freigegebene Ordner konnte nicht geöffnet werden. Melde Dich ab und wieder an, oder wende Dich an den Support, wenn dies nicht hilft.",
     "unavailableUpdateHint": "Aktualisiere AliasVault, um diesen freigegebenen Ordner zu öffnen.",
-    "sharedWithYou": "{{username}} Hat \"{{folder}}\" mit Dir geteilt",
     "folderSharingTitle": "Ordnerfreigabe",
     "folderSharingIntro": "Teile Ordner mit anderen Personen.",
     "shareFolderStepsTitle": "Ordner freigeben",
@@ -1703,6 +1703,8 @@
       "step1SendFingerprint": "Senden Deine Verifizierungsnummer (oben) an die Person, die einen Ordner mit Dir teilen möchte.",
       "step2Accept": "Ihre Einladung erscheint in Deinem Tresor. Öffne sie und gebe ihre Bestätigungsnummer ein, um sie zu akzeptieren."
     },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
     "inviterFingerprintExplanation": "Um zu akzeptieren, fragen <bold>{{username}}</bold> nach ihrer Verifizierungsnummer und gebe sie unten ein. Sie finden diese unter Einstellungen > Ordnerfreigaben.",
     "invitationAccepted": "Du hast nun Zugriff auf „{{folder}}“.",
     "invitationSent": "Einladung gesendet.",
@@ -1715,6 +1717,9 @@
     "inviteWizardAccept": "Ich verstehe, dass diese Person alles in \"{{folder}}\" sehen, ändern, verschieben und löschen kann.",
     "acceptFullAccess": "Ich verstehe, dass jeder in \"{{folder}}\" dessen Elemente sehen, ändern, verschieben und löschen kann.",
     "fullAccessAliases": "E-Mails die von den E-Mail-Aliasen in diesem Ordner empfangen werden, werden ebenfalls freigegeben.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
     "yourFingerprint": "Bestätigungsnummer des Kontos",
     "yourFingerprintDescription": "Personen, mit denen Du Ordner teilst, brauchen diese Nummer, um zu überprüfen, ob Du es wirklich sind.",
     "sharedFolder": "Freigegebener Ordner",
@@ -1736,7 +1741,9 @@
     "errors": {
       "alreadyHasAccess": "Diese Person hat bereits Zugriff oder wurde bereits eingeladen.",
       "fingerprintIncorrect": "Diese Verifizierungsnummer ist nicht korrekt. Überprüfe Sie und versuche es erneut.",
-      "fingerprintIsOwn": "Dies ist Deine eigene Verifizierungsnummer. Gebe die Nummer der anderen Person ein."
+      "fingerprintIsOwn": "Dies ist Deine eigene Verifizierungsnummer. Gebe die Nummer der anderen Person ein.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
     }
   },
   "sync": {
