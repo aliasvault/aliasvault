@@ -4,7 +4,8 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteVerifiedPerson, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { setCapability } from '../helpers/test-api';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -34,7 +35,7 @@ test.describe('70. Sharing: invitations', () => {
       await folderPill.click({ button: 'right' });
       await expect(page.locator('#folder-menu-share')).toHaveText(`${en.common.share} (2)`);
       await page.locator('#folder-menu-share').click();
-      await expect(page.getByText(`${en.sharing.peopleTitle} (2)`)).toBeVisible();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2/10)`)).toBeVisible();
       await owner.pause();
       await page.getByRole('button', { name: 'Close' }).click();
       await folderPill.click({ button: 'right' });
@@ -77,7 +78,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.openFolder('Household');
       await expect(page.locator('#folder-people')).toHaveText('2');
       await page.locator('#folder-people').click();
-      await expect(page.getByText(`${en.sharing.peopleTitle} (2)`)).toBeVisible();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2/10)`)).toBeVisible();
       await expect(page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invited);
       await page.getByRole('button', { name: 'Close' }).click();
     });
@@ -268,5 +269,43 @@ test.describe('70. Sharing: invitations', () => {
     await member.pause();
     await member.page.locator('#accept-invitation').click();
     await expect(member.page).toHaveURL(SHARED_FOLDER_URL);
+  });
+
+  test('70.6 should stop offering invitations once a sharing limit is reached', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const { page } = owner;
+    const invite = page.locator('#invite-someone-new');
+    const limitReached = page.locator('#sharing-limit-reached');
+    await setCapability(apiUrl, ownerUser.username, 'folder-sharing-max-folders', 1);
+    await setCapability(apiUrl, ownerUser.username, 'folder-sharing-max-people', 2);
+    const memberFingerprint = await ownAccountFingerprint(member);
+
+    await test.step('a shared folder with one other person is full', async () => {
+      await createFolder(owner, 'Household');
+      await inviteWithFingerprint(owner, 'Household', memberFingerprint, memberUser.username);
+      await page.locator('#folder-people').click();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2/2)`)).toBeVisible();
+      await expect(limitReached).toBeVisible();
+      await expect(invite).toBeHidden();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('a second folder cannot be shared', async () => {
+      await createFolder(owner, 'Travel');
+      await page.locator('#folder-people').click();
+      await expect(limitReached).toBeVisible();
+      await expect(invite).toBeHidden();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('with one more folder allowed, the same person can be invited to it', async () => {
+      await setCapability(apiUrl, ownerUser.username, 'folder-sharing-max-folders', 2);
+      await owner.openVault();
+      await page.getByRole('button', { name: 'Refresh' }).click();
+      await inviteVerifiedPerson(owner, 'Travel', memberUser.username);
+    });
   });
 });

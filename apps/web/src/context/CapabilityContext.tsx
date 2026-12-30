@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { Navigate } from 'react-router-dom';
 
 type CapabilityContextType = {
+  capabilities: Capabilities;
   isEnabled: (key: CapabilityKey) => boolean;
   isLoaded: boolean;
 }
@@ -28,7 +29,7 @@ export const CapabilityProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const isEnabled = useCallback((key: CapabilityKey): boolean => isCapabilityEnabled(capabilities[key]), [capabilities]);
 
-  const value = useMemo(() => ({ isEnabled, isLoaded }), [isEnabled, isLoaded]);
+  const value = useMemo(() => ({ capabilities, isEnabled, isLoaded }), [capabilities, isEnabled, isLoaded]);
 
   return (
     <CapabilityContext.Provider value={value}>
@@ -42,6 +43,13 @@ export const CapabilityProvider: React.FC<{ children: React.ReactNode }> = ({ ch
  */
 export const useCapabilities = (): CapabilityContextType['isEnabled'] => {
   return useCapabilityContext().isEnabled;
+};
+
+/**
+ * The capabilities of this account with their values, for shared code that reads them itself.
+ */
+export const useCapabilityValues = (): Capabilities => {
+  return useCapabilityContext().capabilities;
 };
 
 /**

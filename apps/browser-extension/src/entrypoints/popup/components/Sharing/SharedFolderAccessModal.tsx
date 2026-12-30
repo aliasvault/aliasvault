@@ -1,7 +1,7 @@
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,6 +12,7 @@ import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
 import InviteMemberWizard, { type AccountLookupResult } from '@/entrypoints/popup/components/Sharing/InviteMemberWizard';
+import { useCapabilityValues } from '@/entrypoints/popup/context/CapabilityContext';
 import { useDb } from '@/entrypoints/popup/context/DbContext';
 import { useWebApi } from '@/entrypoints/popup/context/WebApiContext';
 import { usePasswordConfirmedAction } from '@/entrypoints/popup/hooks/usePasswordConfirmedAction';
@@ -46,6 +47,7 @@ type SharedFolderAccessModalProps = {
 const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folder, shared, onMoved, onLeft, onClose }) => {
   const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
+  const capabilities = useCapabilityValues();
   const webApi = useWebApi();
   const { loadStoredDatabase, isOffline } = useDb();
   const { askPassword, passwordModal } = usePasswordConfirmedAction();
@@ -80,7 +82,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const showInvitationSent = !error && current !== null && pendingInvitees(current).some(invitation => invitation.inviteeUsername === invitedUsername);
   const canTurnOff = current !== null && isGroupOwner(current.group) && !hasOthers;
   // A personal folder can always be shared; a shared folder takes an admin holding its key (and its overview loaded).
-  const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const mayInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const limitMessage = mayInvite ? inviteLimitMessage(current, shared.folders, capabilities, t) : null;
+  const canInvite = mayInvite && !limitMessage;
 
   /**
    * Sync with the server, throwing when the sync failed.
@@ -306,13 +310,13 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           {error && <AlertMessage type="error" message={error} />}
           {showInvitationSent && <AlertMessage type="success" message={t('sharing.invitationSent')} />}
 
-          {(!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
+          {!limitMessage && (!isShared || (current && !hasOthers)) && <p className="text-sm text-gray-600 dark:text-gray-400">{t('sharing.shareFolderHint')}</p>}
 
           {/* The people with access, with a + to invite more; only listed once anybody besides this account is in. */}
           {current && hasOthers && (
             <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600">
               <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-600 dark:bg-gray-700">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{`${t('sharing.peopleTitle')} (${peopleCount(current)})`}</h4>
+                <h4 className="text-sm font-medium text-gray-900 dark:text-white">{peopleHeading(current, capabilities, t)}</h4>
                 {canInvite && (
                   <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-primary-500/10 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
                     <Icon name="plus" className="w-4 h-4" />
@@ -352,6 +356,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
             </div>
           )}
 
+          {limitMessage && <p id="sharing-limit-reached" className="text-sm text-gray-600 dark:text-gray-400">{limitMessage}</p>}
+
           {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
           {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
             <div className="space-y-1.5">
@@ -361,12 +367,14 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           )}
 
           {/* Nobody else in yet (or still a personal folder): inviting is the one thing to do, so it is shown prominently. */}
-          {canInvite && !hasOthers && (
+          {mayInvite && !hasOthers && (canInvite || canTurnOff) && (
             <div className="flex flex-wrap items-center gap-2">
-              <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} className={`${PRIMARY_BUTTON_CLASS} inline-flex items-center gap-1.5`}>
-                <Icon name="plus" className="w-4 h-4" />
-                {t('sharing.invitePeople')}
-              </button>
+              {canInvite && (
+                <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} className={`${PRIMARY_BUTTON_CLASS} inline-flex items-center gap-1.5`}>
+                  <Icon name="plus" className="w-4 h-4" />
+                  {t('sharing.invitePeople')}
+                </button>
+              )}
               {current && canTurnOff && <button id="turn-off-sharing" disabled={busy} onClick={() => turnOffSharing(current)} className={SECONDARY_BUTTON_CLASS}>{t('sharing.turnOffSharing')}</button>}
             </div>
           )}

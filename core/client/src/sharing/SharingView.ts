@@ -1,5 +1,8 @@
+import { capabilityLimit, CapabilityKeys } from '@aliasvault/models/webapi';
+
 import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
 
+import type { Capabilities } from '../api/CapabilityService';
 import type { UnavailableManifest } from '../sync/VaultSyncEngine';
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation, SentManifestInvitation, SharedManifestInfo } from '@aliasvault/models/webapi';
@@ -191,6 +194,38 @@ export function pendingInvitees(folder: SharedFolder): SentManifestInvitation[] 
  */
 export function peopleCount(folder: SharedFolder): number {
   return folder.group.members.length + pendingInvitees(folder).length;
+}
+
+/**
+ * The message for the limit that keeps this account from inviting anybody (else) to a folder, or null when it can.
+ * @param folder - the shared folder, or null for a personal one, which is shared on its first invitation.
+ * @param folders - all shared folders this account is in.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function inviteLimitMessage(folder: SharedFolder | null, folders: SharedFolder[], capabilities: Capabilities, t: SharingTranslate): string | null {
+  const maxFolders = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxFolders);
+  const maxPeople = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxPeople);
+
+  if (!folder && maxFolders !== null && folders.filter(({ group }) => isGroupOwner(group)).length >= maxFolders) {
+    return sharingErrorMessage('SHARED_FOLDER_LIMIT_REACHED', t);
+  }
+  if (maxPeople !== null && (folder ? peopleCount(folder) : 1) >= maxPeople) {
+    return sharingErrorMessage('SHARED_PERSON_LIMIT_REACHED', t);
+  }
+  return null;
+}
+
+/**
+ * The heading above the people of a shared folder with their number, and for its owner how many are allowed.
+ * @param folder - the shared folder.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function peopleHeading(folder: SharedFolder, capabilities: Capabilities, t: SharingTranslate): string {
+  const maxPeople = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxPeople);
+  const maximum = isGroupOwner(folder.group) && maxPeople !== null ? `/${maxPeople}` : '';
+  return `${t('sharing.peopleTitle')} (${peopleCount(folder)}${maximum})`;
 }
 
 /**

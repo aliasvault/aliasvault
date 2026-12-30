@@ -1,5 +1,5 @@
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, isGroupOwner, pendingInvitees, peopleCount, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { moveToPersonalFolder, shareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
@@ -21,6 +21,7 @@ import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
 import { ThemedButton } from '@/components/themed/ThemedButton';
 import { ThemedText } from '@/components/themed/ThemedText';
+import { useCapabilityValues } from '@/context/CapabilityContext';
 import { useDb } from '@/context/DbContext';
 import { useDialog } from '@/context/DialogContext';
 import { useWebApi } from '@/context/WebApiContext';
@@ -45,6 +46,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const isShared = multiManifestRendering.isVirtualFolder(folder);
   const { t } = useTranslation();
   const colors = useColors();
+  const capabilities = useCapabilityValues();
   const webApi = useWebApi();
   const dbContext = useDb();
   const { syncVault, getSyncState } = useVaultSync();
@@ -78,7 +80,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const hasOthers = current !== null && hasOtherPeople(current, shared.myUserId);
   const showInvitationSent = !error && current !== null && pendingInvitees(current).some(invitation => invitation.inviteeUsername === invitedUsername);
   const canTurnOff = current !== null && isGroupOwner(current.group) && !hasOthers;
-  const canInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const mayInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
+  const limitMessage = mayInvite ? inviteLimitMessage(current, shared.folders, capabilities, t) : null;
+  const canInvite = mayInvite && !limitMessage;
 
   /** What the shared folder flow needs from the mobile app. */
   const sharedFolderHost: ISharedFolderHost = {
@@ -376,6 +380,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       flex: 1,
       fontSize: 16,
     },
+    limitText: {
+      marginTop: 8,
+    },
     memberName: {
       color: colors.text,
       fontSize: 16,
@@ -444,7 +451,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
    */
   const renderPeople = (target: SharedFolder): React.ReactNode => (
     <View>
-      <ThemedText style={styles.peopleTitle}>{`${t('sharing.peopleTitle')} (${peopleCount(target)})`}</ThemedText>
+      <ThemedText style={styles.peopleTitle}>{peopleHeading(target, capabilities, t)}</ThemedText>
       <View style={styles.peopleList}>
         {target.group.members.map((member, index) => {
           const access = describeMemberAccess(target.group, target.manifest, member, shared.myUserId);
@@ -499,10 +506,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
               </View>
             )}
 
-            {(!isShared || (current && !hasOthers)) && <ThemedText style={styles.hintText}>{t('sharing.shareFolderHint')}</ThemedText>}
+            {!limitMessage && (!isShared || (current && !hasOthers)) && <ThemedText style={styles.hintText}>{t('sharing.shareFolderHint')}</ThemedText>}
 
             {/* The people with access; only listed once anybody besides this account is in. */}
             {current && hasOthers && renderPeople(current)}
+
+            {limitMessage && <ThemedText style={[styles.hintText, styles.limitText]}>{limitMessage}</ThemedText>}
 
             {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
             {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
