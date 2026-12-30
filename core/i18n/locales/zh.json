@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "此服务器目前已禁用新账户注册，请联系管理员。",
     "REFRESH_TOKEN_REQUIRED": "刷新令牌为必填项。",
     "REGISTRATION_FAILED": "无法创建账户，请稍后再试。如果问题仍然存在，请联系支持人员。",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "发生未知错误，请重试。",
     "USERNAME_ALREADY_IN_USE": "用户名已被使用。",
     "USERNAME_AVAILABLE": "用户名可用。",
@@ -1690,7 +1691,6 @@
     "shareFolderHint": "邀请其他人与他们共享此文件夹。",
     "unavailableHint": "无法打开此共享文件夹。请退出并重新登录，如果问题仍然存在，请联系支持人员。",
     "unavailableUpdateHint": "更新 AliasVault 以打开此共享文件夹。",
-    "sharedWithYou": "{{username}} 与您共享了“{{folder}}”",
     "folderSharingTitle": "文件夹共享",
     "folderSharingIntro": "与他人共享文件夹。",
     "shareFolderStepsTitle": "共享文件夹",
@@ -1703,6 +1703,8 @@
       "step1SendFingerprint": "请将您的验证码（如上所示）发送给想要与您共享文件夹的人。",
       "step2Accept": "他们的邀请已显示在您的保管库中。打开邀请并输入他们的验证码即可接受。"
     },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
     "inviterFingerprintExplanation": "要接受此请求，请向 <bold>{{username}}</bold> 索取验证码，并在下方输入。他们可以在“设置 > 文件夹共享”中找到该验证码。",
     "invitationAccepted": "您现在有权访问“{{folder}}”。",
     "invitationSent": "邀请已发送。",
@@ -1715,6 +1717,9 @@
     "inviteWizardAccept": "我知晓此人可以查看、更改、移动和删除“{{folder}}”中的所有内容。",
     "acceptFullAccess": "我知晓“{{folder}}”中的所有人都可以查看、更改、移动和删除其中的项目。",
     "fullAccessAliases": "此文件夹中电子邮件别名收到的电子邮件也会被共享。",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
     "yourFingerprint": "账户验证码",
     "yourFingerprintDescription": "与您共享文件夹的人需要这个号码来验证您的身份。",
     "sharedFolder": "共享文件夹",
@@ -1736,7 +1741,9 @@
     "errors": {
       "alreadyHasAccess": "此人已拥有访问权限或已被邀请。",
       "fingerprintIncorrect": "此验证码不正确。请检查并重试。",
-      "fingerprintIsOwn": "这是您自己的验证码。请输入对方的号码。"
+      "fingerprintIsOwn": "这是您自己的验证码。请输入对方的号码。",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
     }
   },
   "sync": {
