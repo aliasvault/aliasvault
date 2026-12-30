@@ -540,6 +540,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         var strategy = context.Database.CreateExecutionStrategy();
         return await strategy.ExecuteAsync<IActionResult>(async () =>
         {
+            context.ChangeTracker.Clear();
             await using var transaction = await context.Database.BeginTransactionAsync();
             await SharedManifestService.LockGroupMembersAsync(context, groupId);
 
@@ -553,8 +554,12 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             await CloseStaleInvitationsAsync(context, manifestId, manifestKeyVersion.Value);
             await CloseExpiredInvitationsAsync(context, manifestId);
 
+            // Saved before the checks below, which query the database, and committed on their refusals too so the closed offers stay closed.
+            await context.SaveChangesAsync();
+
             if (await context.VaultManifestInvitations.AnyAsync(i => i.VaultManifestId == manifestId && i.InviteeUserId == model.UserId && i.State == VaultManifestInvitationState.Pending))
             {
+                await transaction.CommitAsync();
                 return ApiError.Result(ApiErrorCode.INVITATION_ALREADY_EXISTS, 400);
             }
 
@@ -562,6 +567,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
                 + await context.VaultManifestInvitations.CountAsync(i => i.VaultManifestId == manifestId && i.State == VaultManifestInvitationState.Pending);
             if (people >= MaxPeoplePerSharedManifest)
             {
+                await transaction.CommitAsync();
                 return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
             }
 
@@ -571,6 +577,7 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.FolderSharingMaxPeople, ClientHeader);
             if (!sharedWith.Contains(model.UserId) && sharedWith.Count >= maxPeople)
             {
+                await transaction.CommitAsync();
                 return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
             }
 
