@@ -1,5 +1,5 @@
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, sharingUsageLine, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { moveToPersonalFolder, shareFolder, type ISharedFolderHost } from '@aliasvault/client/sharing/SharedFolderFlow';
 import { sharingFailureMessage, SharingOperationError, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
@@ -17,6 +17,7 @@ import { type SharedFolders } from '@/hooks/useSharedFolders';
 import { useVaultSync } from '@/hooks/useVaultSync';
 
 import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { FolderIcon } from '@/components/folders/FolderIcon';
 import { AccountFingerprint } from '@/components/sharing/AccountFingerprint';
 import { InviteMemberWizard, type AccountLookupResult } from '@/components/sharing/InviteMemberWizard';
 import { ThemedButton } from '@/components/themed/ThemedButton';
@@ -50,7 +51,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const webApi = useWebApi();
   const dbContext = useDb();
   const { syncVault, getSyncState } = useVaultSync();
-  const { showConfirm, showDialog } = useDialog();
+  const { showAlert, showConfirm, showDialog } = useDialog();
   const runWithPassword = usePasswordConfirmedAction();
   const [isRunning, setBusy] = useState(false);
   const busy = isRunning || shared.isRemoving;
@@ -83,6 +84,7 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
   const mayInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
   const limitMessage = mayInvite ? inviteLimitMessage(current, shared.folders, capabilities, t) : null;
   const canInvite = mayInvite && !limitMessage;
+  const usageLine = mayInvite && !hasOthers ? sharingUsageLine(current, shared.folders, capabilities, t) : '';
 
   /** What the shared folder flow needs from the mobile app. */
   const sharedFolderHost: ISharedFolderHost = {
@@ -361,6 +363,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     disabled: {
       opacity: 0.5,
     },
+    folderRow: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 12,
+    },
     hintText: {
       color: colors.textMuted,
       fontSize: 14,
@@ -379,6 +387,9 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
       color: colors.primary,
       flex: 1,
       fontSize: 16,
+    },
+    inviteTextDisabled: {
+      color: colors.textMuted,
     },
     limitText: {
       marginTop: 8,
@@ -420,7 +431,10 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
     },
     tipText: {
       color: colors.textMuted,
-      fontSize: 12,
+      fontSize: 14,
+    },
+    usageLine: {
+      marginTop: 12,
     },
   });
 
@@ -463,11 +477,12 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
           ));
         })}
         {isGroupOwner(target.group) && pendingInvitees(target).map(invitation => renderRow(invitation.id, invitation.inviteeUsername, inviteeLabel(t), false, renderAction(t('common.withdraw'), () => withdrawInvitation(invitation), true)))}
-        {canInvite && (
-          <Pressable style={({ pressed }) => Platform.OS === 'ios' && pressed && { backgroundColor: colors.accentBorder }} android_ripple={{ color: colors.accentBorder }} onPress={openInviteWizard} disabled={busy} accessibilityRole="button">
+        {/* Grey once a limit is reached, when it explains the limit instead. */}
+        {mayInvite && (
+          <Pressable style={({ pressed }) => Platform.OS === 'ios' && pressed && { backgroundColor: colors.accentBorder }} android_ripple={{ color: colors.accentBorder }} onPress={() => limitMessage ? showAlert(t('sharing.limitReached'), limitMessage) : openInviteWizard()} disabled={busy} accessibilityRole="button">
             <View style={styles.inviteRow}>
-              <Ionicons name="add" size={22} color={colors.primary} />
-              <ThemedText style={styles.inviteText}>{t('sharing.invitePeople')}</ThemedText>
+              <Ionicons name="add" size={22} color={limitMessage ? colors.textMuted : colors.primary} />
+              <ThemedText style={[styles.inviteText, limitMessage && styles.inviteTextDisabled]}>{t('sharing.invitePeople')}</ThemedText>
             </View>
           </Pressable>
         )}
@@ -477,7 +492,11 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
 
   return (
     <>
-      <TaskSheet isOpen onClose={onClose} busy={busy} title={folder.Name} scrollable testID="folder-people-sheet">
+      <TaskSheet isOpen onClose={onClose} busy={busy} title={t('sharing.folderSharingTitle')} scrollable testID="folder-people-sheet">
+        <View style={styles.folderRow}>
+          <FolderIcon isShared={isShared} size={20} color={colors.tint} />
+          <ThemedText style={[styles.memberName, styles.memberText]} numberOfLines={1}>{folder.Name}</ThemedText>
+        </View>
         {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner, as it does until the people load. */}
         {showSpinner ? (
           <View style={styles.busyBox}>
@@ -511,7 +530,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             {/* The people with access; only listed once anybody besides this account is in. */}
             {current && hasOthers && renderPeople(current)}
 
-            {limitMessage && <ThemedText style={[styles.hintText, styles.limitText]}>{limitMessage}</ThemedText>}
+            {/* Next to a list of people the message opens from the invite row. */}
+            {limitMessage && !hasOthers && <ThemedText style={[styles.hintText, styles.limitText]}>{limitMessage}</ThemedText>}
 
             {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
             {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
@@ -528,6 +548,8 @@ export const SharedFolderAccessModal: React.FC<ISharedFolderAccessModalProps> = 
             {current && canTurnOff && (
               <ThemedButton title={t('sharing.turnOffSharing')} variant="secondary" onPress={() => void turnOffSharing(current)} style={styles.button} />
             )}
+
+            {usageLine !== '' && <ThemedText style={[styles.tipText, styles.usageLine]}>{usageLine}</ThemedText>}
           </View>
         )}
       </TaskSheet>

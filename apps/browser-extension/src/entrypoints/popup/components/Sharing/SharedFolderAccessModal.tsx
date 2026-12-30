@@ -1,13 +1,15 @@
 import { multiManifestRendering } from '@aliasvault/client/sharing/MultiManifestRendering';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '@aliasvault/client/sharing/SharingErrors';
 import { SharingService } from '@aliasvault/client/sharing/SharingService';
-import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
+import { describeMemberAccess, hasOtherPeople, holdsManifestKey, invitablePeople, inviteeLabel, inviteLimitMessage, isGroupOwner, pendingInvitees, peopleHeading, roleLabel, sharingUsageLine, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import AlertMessage from '@/entrypoints/popup/components/AlertMessage';
 import ConfirmDeleteModal from '@/entrypoints/popup/components/Dialogs/ConfirmDeleteModal';
+import Modal from '@/entrypoints/popup/components/Dialogs/Modal';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import FolderIcon from '@/entrypoints/popup/components/Folders/FolderIcon';
 import Icon from '@/entrypoints/popup/components/Icons/Icon';
 import InlineSpinner from '@/entrypoints/popup/components/InlineSpinner';
 import AccountFingerprint from '@/entrypoints/popup/components/Sharing/AccountFingerprint';
@@ -56,6 +58,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [isLimitShown, setIsLimitShown] = useState(false);
   /** The open invitation whose withdrawal waits for a confirmation. */
   const [invitationToWithdraw, setInvitationToWithdraw] = useState<SentManifestInvitation | null>(null);
   const [hasAliases, setHasAliases] = useState(true);
@@ -85,6 +88,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
   const mayInvite = isShared ? current !== null && isGroupOwner(current.group) && holdsManifestKey(current.manifest, shared.myUserId) : true;
   const limitMessage = mayInvite ? inviteLimitMessage(current, shared.folders, capabilities, t) : null;
   const canInvite = mayInvite && !limitMessage;
+  const usageLine = mayInvite && !hasOthers ? sharingUsageLine(current, shared.folders, capabilities, t) : '';
 
   /**
    * Sync with the server, throwing when the sync failed.
@@ -300,7 +304,11 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
 
   return (
     <>
-      <ModalWrapper isOpen onClose={() => (isInviteOpen || busy ? undefined : onClose())} title={folder.Name} showCloseButton>
+      <ModalWrapper isOpen onClose={() => (isInviteOpen || isLimitShown || busy ? undefined : onClose())} title={t('sharing.folderSharingTitle')} showCloseButton>
+        <p className="mb-3 flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+          <FolderIcon isShared={isShared} className="w-5 h-5 text-primary-500" />
+          <span className="truncate">{folder.Name}</span>
+        </p>
         {/* While something runs (sharing, inviting, taking access away, turning sharing off) the content makes way for a spinner, as it does until the people load. */}
         {showSpinner && <InlineSpinner text={t('common.loading')} />}
         {/* Everything here needs the server, so without it only that is said: offline is a normal state, a server that does not answer is an error. */}
@@ -317,8 +325,9 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
             <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-600">
               <div className="flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-600 dark:bg-gray-700">
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white">{peopleHeading(current, capabilities, t)}</h4>
-                {canInvite && (
-                  <button id="invite-someone-new" disabled={busy} onClick={() => setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className="p-1.5 rounded-md text-primary-600 hover:bg-primary-500/10 dark:text-primary-400 dark:hover:bg-primary-900/30 disabled:opacity-50">
+                {/* Grey once a limit is reached, when it explains the limit instead. */}
+                {mayInvite && (
+                  <button id="invite-someone-new" disabled={busy} onClick={() => limitMessage ? setIsLimitShown(true) : setIsInviteOpen(true)} title={t('sharing.invitePeople')} aria-label={t('sharing.invitePeople')} className={`p-1.5 rounded-md hover:bg-primary-500/10 dark:hover:bg-primary-900/30 disabled:opacity-50 ${limitMessage ? 'text-gray-400 dark:text-gray-500' : 'text-primary-600 dark:text-primary-400'}`}>
                     <Icon name="plus" className="w-4 h-4" />
                   </button>
                 )}
@@ -356,7 +365,7 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
             </div>
           )}
 
-          {limitMessage && <p id="sharing-limit-reached" className="text-sm text-gray-600 dark:text-gray-400">{limitMessage}</p>}
+          {limitMessage && !hasOthers && <p id="sharing-limit-reached" className="text-sm text-gray-600 dark:text-gray-400">{limitMessage}</p>}
 
           {/* While an invitation waits, the fingerprint the invitee types to accept it is at hand here too. */}
           {current && isGroupOwner(current.group) && pendingInvitees(current).length > 0 && shared.ownFingerprint && (
@@ -378,6 +387,8 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
               {current && canTurnOff && <button id="turn-off-sharing" disabled={busy} onClick={() => turnOffSharing(current)} className={SECONDARY_BUTTON_CLASS}>{t('sharing.turnOffSharing')}</button>}
             </div>
           )}
+
+          {usageLine && <p id="sharing-usage" className="text-sm text-gray-500 dark:text-gray-400">{usageLine}</p>}
         </div>
       </ModalWrapper>
 
@@ -404,6 +415,18 @@ const SharedFolderAccessModal: React.FC<SharedFolderAccessModalProps> = ({ folde
           title={t('common.withdraw')}
           message={t('sharing.withdrawInvitationConfirm', { username: invitationToWithdraw.inviteeUsername })}
           confirmText={t('common.withdraw')}
+        />
+      )}
+
+      {limitMessage && (
+        <Modal
+          isOpen={isLimitShown}
+          onClose={() => setIsLimitShown(false)}
+          onConfirm={() => setIsLimitShown(false)}
+          title={t('sharing.limitReached')}
+          message={limitMessage}
+          confirmText={t('common.ok')}
+          variant="warning"
         />
       )}
 

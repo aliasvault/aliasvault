@@ -1717,6 +1717,9 @@
     "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
     "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
     "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
     "yourFingerprint": "Account verification number",
     "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
     "sharedFolder": "Shared folder",
@@ -1738,7 +1741,9 @@
     "errors": {
       "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
-      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person."
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
     }
   },
   "sync": {

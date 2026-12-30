@@ -197,6 +197,30 @@ export function peopleCount(folder: SharedFolder): number {
 }
 
 /**
+ * How many shared folders this account owns, which are the ones that count towards its limit.
+ * @param folders - all shared folders this account is in.
+ */
+function ownedFolderCount(folders: SharedFolder[]): number {
+  return folders.filter(({ group }) => isGroupOwner(group)).length;
+}
+
+/**
+ * How much of the limit that inviting somebody counts towards is in use, empty when that limit is not known.
+ * @param folder - the shared folder, limited in people, or null for a personal one, limited by the number of shared folders.
+ * @param folders - all shared folders this account is in.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function sharingUsageLine(folder: SharedFolder | null, folders: SharedFolder[], capabilities: Capabilities, t: SharingTranslate): string {
+  const limit = capabilityLimit(capabilities, folder ? CapabilityKeys.FolderSharingMaxPeople : CapabilityKeys.FolderSharingMaxFolders);
+  if (limit === null) {
+    return '';
+  }
+  const usage = folder ? `${t('sharing.peopleTitle')} ${peopleCount(folder)}/${limit}` : `${t('sharing.sharedFolders')} ${ownedFolderCount(folders)}/${limit}`;
+  return t('sharing.limitInUse', { usage });
+}
+
+/**
  * The message for the limit that keeps this account from inviting anybody (else) to a folder, or null when it can.
  * @param folder - the shared folder, or null for a personal one, which is shared on its first invitation.
  * @param folders - all shared folders this account is in.
@@ -207,7 +231,7 @@ export function inviteLimitMessage(folder: SharedFolder | null, folders: SharedF
   const maxFolders = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxFolders);
   const maxPeople = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxPeople);
 
-  if (!folder && maxFolders !== null && folders.filter(({ group }) => isGroupOwner(group)).length >= maxFolders) {
+  if (!folder && maxFolders !== null && ownedFolderCount(folders) >= maxFolders) {
     return sharingErrorMessage('SHARED_FOLDER_LIMIT_REACHED', t);
   }
   if (maxPeople !== null && (folder ? peopleCount(folder) : 1) >= maxPeople) {
@@ -283,12 +307,8 @@ const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
   ACCOUNT_FINGERPRINT_MISMATCH: 'sharing.errors.fingerprintIncorrect',
   ACCOUNT_FINGERPRINT_IS_OWN: 'sharing.errors.fingerprintIsOwn',
   ACCOUNT_LOCKED: 'apiErrors.ACCOUNT_LOCKED',
-};
-
-/** The messages for the sharing limits, in English only. TODO: move to en.json, with the limit itself, once the sharing limits are final. */
-const SHARING_LIMIT_MESSAGES: Partial<Record<string, string>> = {
-  SHARED_FOLDER_LIMIT_REACHED: 'You can\'t share any more folders. Folder sharing is in beta and the number of shared folders is limited.',
-  SHARED_PERSON_LIMIT_REACHED: 'You can\'t invite any more people. Folder sharing is in beta and the number of people you can share with is limited.',
+  SHARED_FOLDER_LIMIT_REACHED: 'sharing.errors.folderLimitReached',
+  SHARED_PERSON_LIMIT_REACHED: 'sharing.errors.peopleLimitReached',
 };
 
 /**
@@ -302,5 +322,5 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined, t: 
     return null;
   }
   const key = SHARING_ERROR_KEYS[apiErrorCode];
-  return key ? t(key) : SHARING_LIMIT_MESSAGES[apiErrorCode] ?? null;
+  return key ? t(key) : null;
 }
