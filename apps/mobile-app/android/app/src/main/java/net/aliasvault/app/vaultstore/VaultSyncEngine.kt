@@ -102,7 +102,6 @@ class VaultSyncEngine(
             put("privateEmailDomains", JSONArray(metadata?.privateEmailDomains ?: emptyList<String>()))
             put("forcePull", forcePull)
             put("minServerVersion", AppInfo.MIN_SERVER_VERSION)
-            put("isOfflineMode", vaultStore.getOfflineMode())
         }
         (encryptionKey ?: vaultStore.getEncryptionKeyBase64())?.let { request.put("encryptionKey", it) }
         (state("accountPublicKey") as? String)?.let { request.put("accountPublicKey", it) }

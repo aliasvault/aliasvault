@@ -4,13 +4,13 @@ import { ApiRequestError } from '../../api/errors/ApiRequestError';
 import { AppErrorCode, formatErrorWithCode } from '../../api/errors/AppErrorCodes';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '../SharingErrors';
 
-import type { SharingResultBase } from '../../sync/VaultSync';
+import type { EngineOperationResultBase } from '../../sync/VaultSync';
 
 /**
  * The message a failed result is shown with.
  * @param result - the fields that differ from a plain failure.
  */
-function messageOf(result: Partial<SharingResultBase>): string {
+function messageOf(result: Partial<EngineOperationResultBase>): string {
   try {
     unwrapSharingResult({ success: false, vaultUpgradeRequired: false, ...result }, key => key);
   } catch (error) {

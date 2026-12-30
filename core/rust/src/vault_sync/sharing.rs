@@ -1,4 +1,4 @@
-//! The sharing operations that take vault keys or sign something: creating, updating and unsharing a shared manifest,
+//! The sharing operations that take vault keys or sign something: creating and updating a shared manifest,
 //! inviting to one, accepting an invitation and loading the verified sharing overview.
 
 use std::collections::{BTreeMap, HashMap};
@@ -382,8 +382,7 @@ struct OwnIdentity {
 impl OwnIdentity {
     /// `None` until the account's key hierarchy has reached this device.
     async fn open(ctx: &mut Ctx, user_id: &str) -> SyncResult<Option<Self>> {
-        let Some(signing_key) = keys::signing_private_key(ctx).await? else { return Ok(None) };
-        let signing_public_key = crypto::signing::signing_public_key_of(signing_key.expose_secret())?;
+        let (Some(signing_key), Some(signing_public_key)) = (keys::signing_private_key(ctx).await?, keys::own_signing_public_key(ctx).await?) else { return Ok(None) };
         Ok(Some(OwnIdentity { user_id: user_id.to_string(), signing_key, signing_public_key }))
     }
 
@@ -652,10 +651,7 @@ async fn lookup_account_fingerprint(ctx: &mut Ctx, input: LookupAccountFingerpri
 async fn get_sharing_overview(ctx: &mut Ctx, _input: NoInput) -> Outcome<GetSharingOverviewOutput> {
     let mut overview: Value = http::get(&ctx.host, "groups", false).await?;
     let own_user_id = overview["userId"].as_str().unwrap_or_default().to_string();
-    let signing_public_key = match keys::signing_private_key(ctx).await? {
-        Some(signing_key) => Some(crypto::signing::signing_public_key_of(signing_key.expose_secret())?),
-        None => None,
-    };
+    let signing_public_key = keys::own_signing_public_key(ctx).await?;
     prune_unverified_certifications(&mut overview, &own_user_id, signing_public_key.as_deref());
     let own_public_key = keys::own_account_public_key(ctx).await.ok().flatten();
     let private_key = ctx.account_private_key.clone();

@@ -113,7 +113,6 @@ export type VaultSyncEngineRequest = {
   privateEmailDomains: string[];
   forcePull: boolean;
   minServerVersion: string;
-  isOfflineMode: boolean;
   input?: VaultSyncOperationInput;
   keyRotation?: VaultSyncKeyRotationParams;
 };
@@ -570,14 +569,13 @@ export type VaultSyncOptions = {
  */
 export async function buildVaultSyncRequest(operation: VaultSyncOperation, options: VaultSyncOptions = {}): Promise<VaultSyncEngineRequest> {
   const storage = getPlatform().storage;
-  const [username, sessionKeys, accountPublicKey, isDirty, mutationSequence, privateEmailDomains, isOfflineMode] = await Promise.all([
+  const [username, sessionKeys, accountPublicKey, isDirty, mutationSequence, privateEmailDomains] = await Promise.all([
     storage.get<string>(StorageKeys.USERNAME),
     VaultKeyService.getSessionKeys(),
     storage.get<string>(StorageKeys.ACCOUNT_PUBLIC_KEY),
     storage.get<boolean>(StorageKeys.IS_DIRTY),
     storage.get<number>(StorageKeys.MUTATION_SEQUENCE),
     storage.get<string[]>(StorageKeys.PRIVATE_EMAIL_DOMAINS),
-    storage.get<boolean>(StorageKeys.IS_OFFLINE_MODE),
   ]);
 
   return {
@@ -593,6 +591,5 @@ export async function buildVaultSyncRequest(operation: VaultSyncOperation, optio
     privateEmailDomains: privateEmailDomains ?? [],
     forcePull: options.forcePull === true,
     minServerVersion: AppInfo.MIN_SERVER_VERSION,
-    isOfflineMode: isOfflineMode ?? false,
   };
 }

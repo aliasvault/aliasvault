@@ -2,7 +2,7 @@ import { manifestIdsWithPermission } from '@aliasvault/client/sharing/ManifestPe
 
 import NativeVaultManager from '@/specs/NativeVaultManager';
 
-import type { ApproveMobileLoginResult, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult, SharingResultBase } from '@aliasvault/client/sync/VaultSync';
+import type { ApproveMobileLoginResult, EngineOperationResultBase, InviteToSharedManifestResult, LookupAccountFingerprintResult, SharedManifestResult } from '@aliasvault/client/sync/VaultSync';
 import type { AcceptSharedManifestInvitationInput, ApproveMobileLoginInput, CreateSharedManifestInput, EmailClaimTransfer, GetLocalManifestMetadataOutput, GetSharingOverviewOutput, InviteToSharedManifestInput, InviteToSharedManifestOutput, LookupAccountFingerprintInput, LookupAccountFingerprintOutput, SharedManifestOutput, UpdateSharedManifestInput, VaultSyncOperationInput, VaultSyncOutputOperation } from '@aliasvault/client/sync/VaultSyncEngine';
 
 /** What the native sync engine answers for any operation. */
@@ -118,7 +118,7 @@ export class EngineOperations {
    * Whether the operation succeeded and, if not, why: the part every result has.
    * @param result - what the native engine answered.
    */
-  private static outcome(result: NativeOperationResult): SharingResultBase {
+  private static outcome(result: NativeOperationResult): EngineOperationResultBase {
     return { success: result.success, apiErrorCode: result.apiErrorCode ?? undefined, vaultUpgradeRequired: result.vaultUpgradeRequired, errorCode: result.errorCode ?? undefined };
   }
 

@@ -133,15 +133,12 @@ export function sharingView(overview: GroupOverviewResponse | null): { myUserId:
   };
 }
 
-/** The order roles are listed in: the owner first, then members. */
-const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, member: 1 };
-
 /**
- * Members sorted by role (owner, members), then alphabetically by username within each role.
+ * Members sorted with the owner first, then alphabetically by username.
  * @param members - the members as served by the API.
  */
 function sortMembers<T extends Pick<GroupMemberInfo, 'role' | 'username'>>(members: T[]): T[] {
-  return [...members].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+  return [...members].sort((a, b) => Number(isGroupOwner(b)) - Number(isGroupOwner(a)) || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
 }
 
 /**
@@ -218,7 +215,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
 
   return {
     isSelf,
-    canLeave: hasAccess && isSelf && group.role === 'member',
+    canLeave: hasAccess && isSelf && !isGroupOwner(group),
     canRevoke: hasAccess && !isSelf && isGroupOwner(group),
   };
 }
@@ -229,10 +226,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
  * @param t - the host's translation function.
  */
 export function roleLabel(member: Pick<GroupMemberInfo, 'role'>, t: SharingTranslate): string {
-  switch (member.role) {
-    case 'owner': return t('common.owner');
-    case 'member': return t('common.member');
-  }
+  return isGroupOwner(member) ? t('common.owner') : t('common.member');
 }
 
 /**

@@ -1,11 +1,9 @@
-import type { VaultKeyAlgorithmValue } from './VaultKeyAlgorithm';
-
 /**
  * The messages of the /v2/Groups API: the sharing half of vault sharing.
  */
 
 /**
- * A member's role in a group.
+ * A member's role in a group. A newer server may send other (newer) roles, which always count as member to this app (lowest privilege role).
  */
 export type GroupRole = 'owner' | 'member';
 
@@ -87,51 +85,6 @@ export type GroupOverviewResponse = {
   receivedInvitations: ReceivedManifestInvitation[];
   /** The people whose current signing key this user certified, who can be invited without their account fingerprint. */
   verifiedPeople: GroupMemberInfo[];
-}
-
-/**
- * Change the details of one of a group's shared manifests (POST /v2/Groups/{groupId}/manifests/{manifestId}).
- */
-export type UpdateSharedManifestRequest = {
-  /** The new name of the manifest, encrypted with the manifest's own key (base64). */
-  encryptedName?: string | null;
-}
-
-/**
- * The created manifest and its group, as served by POST /v2/Groups/manifests.
- */
-export type CreateSharedManifestResponse = {
-  groupId: string;
-  manifestId: string;
-  revisionNumber: number;
-}
-
-/**
- * One recipient's copy of a shared manifest's VEK, encrypted for a public key of theirs.
- */
-export type ManifestGrant = {
-  recipientUserId: string;
-  recipientAccountPublicKeyId: string;
-  encryptedVek: string;
-  encryptedName?: string | null;
-  encryptedNameSignature?: string | null;
-  signature: string;
-}
-
-/**
- * Give a member of the group access to one of its shared manifests.
- */
-export type GrantManifestAccessRequest = {
-  userId: string;
-  grant: ManifestGrant;
-  algorithm: VaultKeyAlgorithmValue;
-}
-
-/**
- * The created offer, as served by POST /v2/Groups/{groupId}/manifests/{manifestId}/access.
- */
-export type GrantManifestAccessResponse = {
-  invitationId: string;
 }
 
 /**

@@ -855,11 +855,11 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Accept an invitation addressed to the current user: to join a group, or to open a shared manifest, whose offered key
-    /// becomes the invitee's grant once signed by them.
+    /// Accept an invitation to a shared manifest addressed to the current user: the offered key becomes their grant once signed
+    /// by them, and they join the manifest's group.
     /// </summary>
     /// <param name="invitationId">The invitation ID.</param>
-    /// <param name="model">The invitee's signature over the offered grant; absent for an invitation to join a group.</param>
+    /// <param name="model">The invitee's signature over the offered grant.</param>
     /// <returns>Ok on success.</returns>
     [HttpPost("invitations/{invitationId:guid}/accept")]
     [RequireCapability(CapabilityKeys.FolderSharing)]
