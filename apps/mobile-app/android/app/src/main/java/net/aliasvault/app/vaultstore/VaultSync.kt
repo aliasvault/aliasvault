@@ -322,6 +322,7 @@ class VaultSync(
             "E-206" -> AppError.UnlockKeyRejected()
             "E-207" -> AppError.KeyChainUnreadable(message)
             "E-208" -> AppError.KeyOutOfSync()
+            "E-217" -> AppError.AccountKeyMismatch()
             "E-503" -> AppError.ServerVaultDecryptFailed(message)
             "E-510" -> AppError.ServerVaultHashMismatch(message)
             "E-601" -> AppError.StorageReadFailed(message)

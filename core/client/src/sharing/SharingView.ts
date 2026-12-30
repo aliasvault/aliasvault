@@ -253,6 +253,7 @@ const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
   RATE_LIMIT_EXCEEDED: 'common.errors.tooManyAttempts',
   ACCOUNT_FINGERPRINT_MISMATCH: 'sharing.errors.fingerprintIncorrect',
   ACCOUNT_FINGERPRINT_IS_OWN: 'sharing.errors.fingerprintIsOwn',
+  ACCOUNT_LOCKED: 'apiErrors.ACCOUNT_LOCKED',
 };
 
 /** The messages for the sharing limits, in English only. TODO: move to en.json, with the limit itself, once the sharing limits are final. */

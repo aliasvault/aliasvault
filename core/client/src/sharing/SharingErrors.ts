@@ -52,6 +52,6 @@ export function unwrapSharingResult(result: SharingResultBase, t: SharingTransla
     throw new SharingOperationError(formatErrorWithCode(t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
   }
 
-  const code = result.apiErrorCode ?? result.error ?? result.errorCode;
+  const code = result.apiErrorCode ?? result.errorCode;
   throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode, t) ?? unknownErrorMessage(code, t));
 }

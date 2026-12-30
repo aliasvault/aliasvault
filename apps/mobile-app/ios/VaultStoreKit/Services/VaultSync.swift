@@ -290,6 +290,7 @@ internal final class VaultSync {
         "E-206": { _ in .unlockKeyRejected },
         "E-207": { .keyChainUnreadable(message: $0) },
         "E-208": { _ in .keyOutOfSync },
+        "E-217": { _ in .accountKeyMismatch },
         "E-502": { .syncVaultFetchFailed(message: $0) },
         "E-503": { .serverVaultDecryptFailed(message: $0) },
         "E-505": { _ in .serverUnavailable(statusCode: 0) },
