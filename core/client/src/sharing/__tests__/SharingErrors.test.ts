@@ -4,13 +4,13 @@ import { ApiRequestError } from '../../api/errors/ApiRequestError';
 import { AppErrorCode, formatErrorWithCode } from '../../api/errors/AppErrorCodes';
 import { SharingOperationError, sharingFailureMessage, unwrapSharingResult } from '../SharingErrors';
 
-import type { SharingResultBase } from '../../sync/VaultSync';
+import type { EngineOperationResultBase } from '../../sync/VaultSync';
 
 /**
  * The message a failed result is shown with.
  * @param result - the fields that differ from a plain failure.
  */
-function messageOf(result: Partial<SharingResultBase>): string {
+function messageOf(result: Partial<EngineOperationResultBase>): string {
   try {
     unwrapSharingResult({ success: false, vaultUpgradeRequired: false, ...result }, key => key);
   } catch (error) {
@@ -37,10 +37,10 @@ describe('unwrapSharingResult', () => {
     expect(messageOf({ apiErrorCode: 'INVITATION_ALREADY_EXISTS' })).toBe('sharing.errors.alreadyHasAccess');
   });
 
-  it('appends an unknown API error code, else the cause, else the error code to the fallback', () => {
+  it('appends an unknown API error code, else the error code to the fallback, never the raw cause', () => {
     expect(messageOf({ apiErrorCode: 'NEW_CODE', error: 'cause' })).toBe('common.errors.unknownErrorTryAgain [NEW_CODE]');
-    expect(messageOf({ error: 'cause', errorCode: AppErrorCode.UNKNOWN_ERROR })).toBe('common.errors.unknownErrorTryAgain [cause]');
-    expect(messageOf({ errorCode: AppErrorCode.UNKNOWN_ERROR })).toBe(`common.errors.unknownErrorTryAgain [${AppErrorCode.UNKNOWN_ERROR}]`);
+    expect(messageOf({ error: 'cause', errorCode: AppErrorCode.UNKNOWN_ERROR })).toBe(`common.errors.unknownErrorTryAgain [${AppErrorCode.UNKNOWN_ERROR}]`);
+    expect(messageOf({ error: 'cause' })).toBe('common.errors.unknownErrorTryAgain');
     expect(messageOf({})).toBe('common.errors.unknownErrorTryAgain');
   });
 });

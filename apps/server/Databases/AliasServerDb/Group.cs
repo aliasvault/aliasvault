@@ -50,12 +50,14 @@ public class Group
     public DateTime? ShadowBlockedAt { get; set; }
 
     /// <summary>
-    /// Gets or sets the maximum number of emails for all aliases owned by this group. 0 means unlimited.
+    /// Gets or sets the maximum number of emails for all aliases of the account, shared groups it owns included. 0 means
+    /// unlimited. Only read on a personal group.
     /// </summary>
     public int MaxEmails { get; set; } = 0;
 
     /// <summary>
-    /// Gets or sets the maximum age of emails in days. Emails older than this will be deleted. 0 means unlimited.
+    /// Gets or sets the maximum age of emails in days, shared groups the account owns included. Emails older than this will be
+    /// deleted. 0 means unlimited. Only read on a personal group.
     /// </summary>
     public int MaxEmailAgeDays { get; set; } = 0;
 

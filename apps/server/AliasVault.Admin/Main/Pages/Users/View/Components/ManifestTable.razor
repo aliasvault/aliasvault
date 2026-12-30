@@ -12,10 +12,11 @@
             <SortableTableColumn>@entry.CredentialsCount</SortableTableColumn>
             <SortableTableColumn>@entry.EmailClaimsCount</SortableTableColumn>
             <SortableTableColumn>@(entry.Client ?? "-")</SortableTableColumn>
+            <SortableTableColumn>@(entry.UpdatedBy ?? "-")</SortableTableColumn>
             <SortableTableColumn>
                 @if (entry.IsCurrent)
                 {
-                    <span class="bg-blue-100 text-blue-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">Current</span>
+                    <StatusPill Enabled="true" TextTrue="Current" />
                 }
             </SortableTableColumn>
             <SortableTableColumn>
@@ -77,6 +78,7 @@
         new TableColumn { Title = "Credentials", PropertyName = "CredentialsCount" },
         new TableColumn { Title = "Aliases", PropertyName = "EmailClaimsCount" },
         new TableColumn { Title = "Client", PropertyName = "Client" },
+        new TableColumn { Title = "Written by", PropertyName = "UpdatedBy" },
         new TableColumn { Title = "Status", Sortable = false },
         new TableColumn { Title = "Actions", Sortable = false },
     ];
@@ -102,6 +104,7 @@
             "CredentialsCount" => SortableTable.SortListByProperty(revisions, v => v.CredentialsCount, sortDirection),
             "EmailClaimsCount" => SortableTable.SortListByProperty(revisions, v => v.EmailClaimsCount, sortDirection),
             "Client" => SortableTable.SortListByProperty(revisions, v => v.Client, sortDirection),
+            "UpdatedBy" => SortableTable.SortListByProperty(revisions, v => v.UpdatedBy, sortDirection),
             _ => revisions
         };
     }

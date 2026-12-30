@@ -40,6 +40,16 @@ public class EmailClaimWithCount
     public DateTime UpdatedAt { get; set; }
 
     /// <summary>
+    /// Gets or sets the shared folder the alias is in, or null for a personal vault.
+    /// </summary>
+    public Guid? SharedFolderId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the shared folder, or null for a personal vault.
+    /// </summary>
+    public string? SharedFolderName { get; set; }
+
+    /// <summary>
     /// Gets or sets the email count.
     /// </summary>
     public int EmailCount { get; set; }

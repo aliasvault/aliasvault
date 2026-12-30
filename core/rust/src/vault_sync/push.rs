@@ -21,7 +21,7 @@ use crate::vault_codec::{self, BlobEntry, CanonicalizeInput, CanonicalizedVault,
 const BLOBS_ENDPOINT: &str = "vault/blobs";
 const BLOBS_MISSING_ENDPOINT: &str = "vault/blobs/missing";
 /// The API error codes with which the server refuses the alias moves of a write.
-const ALIAS_MOVE_REFUSALS: [&str; 3] = ["ALIAS_LIMIT_REACHED", "EMAIL_CLAIM_MOVED", "EMAIL_CLAIM_NOT_FOUND"];
+const ALIAS_MOVE_REFUSALS: [&str; 4] = ["ALIAS_LIMIT_REACHED", "SHARED_FOLDER_ALIAS_LIMIT_REACHED", "EMAIL_CLAIM_MOVED", "EMAIL_CLAIM_NOT_FOUND"];
 
 /// The mutation scope that requires a full manifest push.
 const MANIFEST_SCOPE: &str = "Main";

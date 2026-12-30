@@ -23,7 +23,7 @@ let currentKey: string | null = null;
  * Identify a prompt by what it shows.
  */
 function promptKey(prompt: PendingLoginPrompt): string {
-  return [prompt.kind, prompt.domain, prompt.username, prompt.name].join('\n');
+  return [prompt.kind, prompt.domain, prompt.username, prompt.name, prompt.sharedFolder].join('\n');
 }
 
 /**
@@ -105,6 +105,17 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
     ? `<span class="av-save-prompt__meta-text">${escapeHtml(prompt.username)}</span><span aria-hidden="true">·</span>`
     : '';
 
+  const meta = `
+    <div class="av-save-prompt__meta">
+      ${username}
+      <span class="av-save-prompt__meta-text av-save-prompt__domain"><bdi>${escapeHtml(prompt.domain)}</bdi></span>
+    </div>`;
+
+  // Everyone in a shared folder can read the password saved into it, so we show the folder explicitly.
+  const sharedFolder = prompt.sharedFolder
+    ? `<div class="av-save-prompt__shared-folder"><span class="av-save-prompt__shared-folder-icon">${uiIconSvg('folder-filled', { width: '20', height: '20' })}<span class="av-save-prompt__shared-folder-badge">${uiIconSvg('users', { width: '10', height: '10' })}</span></span><bdi class="av-save-prompt__shared-folder-name">${escapeHtml(prompt.sharedFolder)}</bdi></div>`
+    : '';
+
   // Only a logo the vault already holds, which is the one saving attaches; a new domain gets its favicon from the server on save.
   const logo = prompt.logo ? `<img src="${escapeHtml(prompt.logo)}" alt="">` : ItemTypeIconSvgs.placeholder;
 
@@ -123,12 +134,10 @@ async function createPromptHTML(prompt: PendingLoginPrompt): Promise<string> {
         ${isStoredItem ? '' : `<label class="av-save-prompt__label" for="av-save-prompt-name">${escapeHtml(nameLabel)}</label>`}
         <div class="av-save-prompt__name-row">
           <div class="av-save-prompt__logo">${logo}</div>
-          ${name}
+          ${isStoredItem ? `<div class="av-save-prompt__item">${name}${meta}</div>` : name}
         </div>
-        <div class="av-save-prompt__meta">
-          ${username}
-          <span class="av-save-prompt__meta-text av-save-prompt__domain"><bdi>${escapeHtml(prompt.domain)}</bdi></span>
-        </div>
+        ${isStoredItem ? '' : meta}
+        ${sharedFolder}
       </div>
       <span class="av-save-prompt__error" role="alert"></span>
       <div class="av-save-prompt__actions">

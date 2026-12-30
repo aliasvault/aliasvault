@@ -1,5 +1,6 @@
 import { Buffer } from 'buffer';
 
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { decryptEmail, decryptEmailAttachment, type DecryptedEmail } from '@aliasvault/client/email/EmailDecryption';
 import { EML_MIME_TYPE, getEmailEmlBytes, getEmlFileName } from '@aliasvault/client/email/EmailExport';
 import { getItemTypeInfo } from '@aliasvault/client/items/ItemTypeRegistry';
@@ -20,7 +21,6 @@ import type { DisplayItem } from '@/utils/DisplayItem';
 import emitter from '@/utils/EventEmitter';
 import { getExportDirectory, getFileForFilename } from '@/utils/FileUtility';
 import { itemRoute } from '@/utils/ItemRoute';
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { useAttachmentViewer } from '@/hooks/useAttachmentViewer';
 import { useColors } from '@/hooks/useColorScheme';
@@ -129,7 +129,7 @@ function EmailDetails({ id }: { id: string | string[] | undefined }) : React.Rea
         setViewMode('source');
       }
     } catch (err) {
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(err)) {
         await dbContext.setIsOffline(true);
         setError(t('common.offlineMessage'));
         return;

@@ -1,0 +1,246 @@
+@page "/shared-folders/{ManifestId:guid}"
+@using AliasVault.Admin.Main.Components.Tables
+@using AliasVault.Admin.Main.Pages.Users.View.Components
+@using AliasVault.Auth
+@using AliasVault.Shared.Models.Enums
+@inherits MainBase
+@inject SharedManifestService SharedManifestService
+@inject ILogger<View> Logger
+
+<LayoutPageTitle>Shared folder</LayoutPageTitle>
+
+<PageHeader
+    BreadcrumbItems="@BreadcrumbItems"
+    Title="@(Folder?.Name ?? (IsLoading ? "Shared folder" : "Deleted shared folder"))"
+    Description="Who is in this folder, and what it holds. Everything in it counts towards the owner.">
+    <CustomActions>
+        <RefreshButton OnClick="RefreshData" ButtonText="Refresh" />
+        @if (Folder is not null)
+        {
+            <Button Color="danger" OnClick="DeleteFolderAsync">Delete folder</Button>
+        }
+    </CustomActions>
+</PageHeader>
+
+@if (IsLoading)
+{
+    <LoadingIndicator />
+}
+else
+{
+    <div class="px-4 space-y-4">
+        @if (Folder is null)
+        {
+            <AlertMessageInfo Message="This folder does not exist (anymore)." />
+        }
+        else
+        {
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <div class="overflow-x-auto"><SharedFolderTable Folders="@([Folder])" /></div>
+                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">Folder id: @Folder.ManifestId</p>
+            </div>
+
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <h3 class="mb-3 text-xl font-bold text-gray-900 dark:text-white">People (@People.Count)</h3>
+                <SortableTable Columns="@_peopleColumns">
+                    @foreach (var person in People)
+                    {
+                        <SortableTableRow>
+                            <SortableTableColumn IsPrimary="true"><UserNameDisplay User="@person.User" /></SortableTableColumn>
+                            <SortableTableColumn>@person.Role</SortableTableColumn>
+                            <SortableTableColumn>@TimeZoneService.FormatDateTime(person.Since)</SortableTableColumn>
+                            <SortableTableColumn>
+                                @if (person.CanBeRemoved)
+                                {
+                                    <Button Color="danger" OnClick="() => RemovePersonAsync(person)">Remove</Button>
+                                }
+                            </SortableTableColumn>
+                        </SortableTableRow>
+                    }
+                </SortableTable>
+            </div>
+
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <h3 class="mb-1 text-xl font-bold text-gray-900 dark:text-white">Email aliases (@(EmailClaimTableRef?.GetTotalEmailClaimsCount() ?? 0))</h3>
+                <EmailClaimTable GroupIds="@([Folder.GroupId])" @ref="EmailClaimTableRef" OnCountChanged="StateHasChanged" />
+            </div>
+
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 sm:p-6 dark:bg-gray-800">
+                <h3 class="mb-3 text-xl font-bold text-gray-900 dark:text-white">Manifest revisions (@StorageOverview.ManifestRevisions.Count)</h3>
+                <ManifestTable Revisions="@StorageOverview.ManifestRevisions" OnMakeCurrent="RestoreRevisionAsync" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the shared manifest to show.
+    /// </summary>
+    [Parameter]
+    public Guid ManifestId { get; set; }
+
+    private readonly List<TableColumn> _peopleColumns = [
+        new TableColumn { Title = "Username", Sortable = false },
+        new TableColumn { Title = "Role", Sortable = false },
+        new TableColumn { Title = "Since", Sortable = false },
+        new TableColumn { Title = "Actions", Sortable = false },
+    ];
+
+    private Guid _loadedManifestId;
+    private BreadcrumbItem? _ownerBreadcrumb;
+
+    private bool IsLoading { get; set; } = true;
+    private SharedFolderRow? Folder { get; set; }
+    private List<SharedFolderMemberRow> People { get; set; } = [];
+    private VaultStorageOverview StorageOverview { get; set; } = new();
+    private EmailClaimTable? EmailClaimTableRef { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "Users", Url = "users" });
+        BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "View shared folder" });
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+
+        // Going from one folder straight to another only changes the parameter.
+        if (_loadedManifestId != ManifestId)
+        {
+            await RefreshData();
+        }
+    }
+
+    private async Task RefreshData()
+    {
+        var manifestId = ManifestId;
+        _loadedManifestId = manifestId;
+        IsLoading = true;
+        StateHasChanged();
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        var folder = (await dbContext.SharedFolders().Where(f => f.ManifestId == manifestId).ToNamedListAsync(dbContext)).FirstOrDefault();
+        var people = folder is null ? [] : await SharedFolderQueries.GetPeopleAsync(dbContext, folder);
+        var storage = folder is null ? new() : await VaultStorageQueries.GetVaultStorageAsync(dbContext, folder.GroupId);
+        if (manifestId != ManifestId)
+        {
+            // Another folder was opened meanwhile, which has its own load.
+            return;
+        }
+
+        (Folder, People, StorageOverview) = (folder, people, storage);
+        BreadcrumbItems.RemoveAll(b => b == _ownerBreadcrumb);
+        if (folder?.Owner is { } owner)
+        {
+            _ownerBreadcrumb = new BreadcrumbItem { DisplayName = owner.UserName, Url = $"users/{owner.UserId}" };
+            BreadcrumbItems.Insert(BreadcrumbItems.Count - 1, _ownerBreadcrumb);
+        }
+
+        IsLoading = false;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Takes a member out of the folder, or withdraws their invitation, after a confirmation.
+    /// </summary>
+    /// <param name="person">The member or invitee.</param>
+    private async Task RemovePersonAsync(SharedFolderMemberRow person)
+    {
+        var isInvitation = person.Role == "Invited";
+        var message = isInvitation
+            ? $"Withdraw the invitation of {person.User.UserName}?"
+            : $"Remove {person.User.UserName} from this shared folder? They lose access to everything in it. Email aliases they added stay in the folder.";
+        if (!await ConfirmModalService.ShowConfirmation("Remove from shared folder", message, "Remove", "Cancel", isDanger: true))
+        {
+            return;
+        }
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        var error = isInvitation
+            ? await SharedManifestService.CloseInvitationAsync(dbContext, i => i.VaultManifestId == ManifestId && i.InviteeUserId == person.User.UserId, VaultManifestInvitationState.Revoked)
+            : await SharedManifestService.RemoveMemberAsync(dbContext, ManifestId, person.User.UserId!, actor: null);
+        if (error is null)
+        {
+            Logger.LogInformation("Removed user {UserName} ({UserId}) from shared folder {ManifestId}.", person.User.UserName, person.User.UserId, ManifestId);
+            GlobalNotificationService.AddSuccessMessage(isInvitation ? "Invitation withdrawn." : $"Removed {person.User.UserName} from the shared folder.", true);
+        }
+        else if (isInvitation)
+        {
+            GlobalNotificationService.AddErrorMessage($"The invitation of {person.User.UserName} was already answered or withdrawn.", true);
+        }
+        else
+        {
+            GlobalNotificationService.AddErrorMessage($"{person.User.UserName} could not be removed ({error}).", true);
+        }
+
+        await RefreshData();
+    }
+
+    /// <summary>
+    /// Makes an earlier revision of the folder the current one for everybody in it, after a confirmation.
+    /// </summary>
+    /// <param name="revision">The revision to restore.</param>
+    private async Task RestoreRevisionAsync(ManifestRevisionRow revision)
+    {
+        var message = $@"Are you sure you want to restore revision {revision.RevisionNumber} of this shared folder?
+
+Important notes:
+• Everybody in the folder gets this version on their next sync. Changes made after it are undone for all of them.";
+        if (!await ConfirmModalService.ShowConfirmation("Restore shared folder", message, "Restore", "Cancel"))
+        {
+            return;
+        }
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        var (newRevisionNumber, error) = await ManifestRestoreService.RestoreAsync(dbContext, ManifestId, revision.RevisionNumber);
+        if (error is null)
+        {
+            Logger.LogInformation("Restored revision {RevisionNumber} of shared folder {ManifestId}, now current as revision {NewRevisionNumber}.", revision.RevisionNumber, ManifestId, newRevisionNumber);
+            GlobalNotificationService.AddSuccessMessage($"Revision {revision.RevisionNumber} restored.", true);
+        }
+        else
+        {
+            GlobalNotificationService.AddErrorMessage(error, true);
+        }
+
+        await RefreshData();
+    }
+
+    /// <summary>
+    /// Deletes the folder for everybody in it, after a confirmation.
+    /// </summary>
+    private async Task DeleteFolderAsync()
+    {
+        var others = People.Count(p => p.CanBeRemoved && p.Role == "Member");
+        var message = $@"Are you sure you want to delete this shared folder?
+
+Important notes:
+• All {Folder!.CredentialCount} credentials and the emails received in it are permanently deleted, for the owner and the {others} other people in it.
+• Its email aliases stop receiving emails. They stay reserved for the owner.
+
+This cannot be undone.";
+        if (!await ConfirmModalService.ShowConfirmation("Delete shared folder", message, "Delete", "Cancel", isDanger: true))
+        {
+            return;
+        }
+
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        var error = await SharedManifestService.DeleteAsync(dbContext, ManifestId, byAdmin: true);
+        if (error is null)
+        {
+            Logger.LogInformation("Deleted shared folder {ManifestId} owned by {UserName} ({UserId}).", ManifestId, Folder.Owner?.UserName, Folder.Owner?.UserId);
+            GlobalNotificationService.AddSuccessMessage("Shared folder deleted.", true);
+        }
+        else
+        {
+            GlobalNotificationService.AddErrorMessage($"The shared folder could not be deleted ({error}).", true);
+        }
+
+        await RefreshData();
+    }
+}

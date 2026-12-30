@@ -15,7 +15,7 @@ No. Your vaults are encrypted on your device before they are uploaded, with keys
 ---
 
 ### Can AliasVault read my emails?
-No. Each email is encrypted the moment it arrives, with the public key of the vault the alias belongs to, and only members of that vault hold the private key. The server does handle the email in plaintext for the moment it takes to encrypt it, and some metadata (the recipient alias, the time received and the size) stays readable, but email subjects, bodies and attachments are unreadable. <WhitepaperRefs refs={[{section: '7', label: 'Email', anchor: '7-email'}]} />
+No. Each email is encrypted the moment it arrives, with the public key of the vault the alias belongs to, and only members of that vault hold the private key. The server does handle the email in plaintext for the moment it takes to encrypt it, and some metadata (such as the recipient alias, the time received and the size) stays readable, but email subjects, bodies and attachments are unreadable. <WhitepaperRefs refs={[{section: '7', label: 'Email', anchor: '7-email'}]} />
 
 ---
 
@@ -35,7 +35,7 @@ Your vault cannot be recovered. Because the master password never leaves your de
 ---
 
 ### What should I do if one of my devices was lost or compromised?
-Sign out that device by revoking its session in the security settings, then change your master password and choose to also rotate your encryption keys (under advanced settings). The rotation replaces the keys that device held, so they no longer open anything written to your vault afterwards. <WhitepaperRefs refs={[{section: '4.2', label: 'Key rotation', anchor: '42-key-rotation'}]} />
+Sign out that device by revoking its session in the security settings, then change your master password in the web app and choose to also rotate your encryption keys (under advanced settings). The rotation replaces the keys that device held, so they no longer open anything written to your vault afterwards. <WhitepaperRefs refs={[{section: '4.2', label: 'Key rotation', anchor: '42-key-rotation'}]} />
 
 ---
 
@@ -44,13 +44,13 @@ No. It protects logging in to your account on the server; your vault is encrypte
 
 ---
 
-### Can people in my shared vault see my personal vault?
-No. Every vault has its own encryption key, and members of a shared vault only receive the key of that vault. Your personal vault is never shared. <WhitepaperRefs refs={[{section: '10', label: 'Vault sharing', anchor: '10-vault-sharing'}]} />
+### Can people in my shared folder see my personal vault?
+No. A shared folder has its own encryption key, and its members only receive that key. Your personal vault is never shared. <WhitepaperRefs refs={[{section: '10', label: 'Folder sharing', anchor: '10-folder-sharing'}]} />
 
 ---
 
-### If I remove someone from a shared vault, do they lose access?
-Yes. They immediately lose the ability to retrieve the shared vault and its emails from the server, and the next time they sync, the shared vault is removed locally from their devices. Keep in mind that, as with any sharing, they may already have seen or copied the passwords while they were a member, so change the passwords of important accounts if needed. <WhitepaperRefs title="Securing your account" path="/security-architecture/securing-your-account/" refs={[{label: 'Shared vaults', anchor: 'shared-vaults'}]} />
+### If I remove someone from a shared folder, do they lose access?
+Yes. They immediately lose the ability to retrieve the shared folder and its emails from the server, and the next time they sync, the shared folder is removed locally from their devices. Keep in mind that, as with any sharing, they may already have seen or copied the passwords while they were a member, so change the passwords of important accounts if needed. <WhitepaperRefs title="Securing your account" path="/security-architecture/securing-your-account/" refs={[{label: 'Shared folders', anchor: 'shared-folders'}]} />
 
 ---
 

@@ -15,8 +15,7 @@ using System.ComponentModel.DataAnnotations;
 public class AcceptInvitationRequest
 {
     /// <summary>
-    /// Gets or sets the invitee's own signature over the offered grant, which turns it into their grant. Required for an
-    /// invitation to a shared manifest, absent for one to join a group.
+    /// Gets or sets the invitee's own signature over the offered grant, which turns it into their grant.
     /// </summary>
     [StringLength(255)]
     public string? GrantSignature { get; set; }

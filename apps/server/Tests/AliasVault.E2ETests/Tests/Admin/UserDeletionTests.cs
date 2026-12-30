@@ -7,9 +7,6 @@
 
 namespace AliasVault.E2ETests.Tests.Admin;
 
-using AliasServerDb;
-using AliasServerDb.Abstracts;
-using AliasServerDb.Models;
 using AliasVault.IntegrationTests;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,14 +28,7 @@ public class UserDeletionTests : AdminPlaywrightTest
         var (owner, _, _, _) = await TestUserSeeder.CreateTestUserAsync(DbContext, "deletion-owner@example.tld", "deletion-owner@example.tld");
         var (member, _, _, _) = await TestUserSeeder.CreateTestUserAsync(DbContext, "deletion-member@example.tld", "deletion-member@example.tld");
 
-        var now = DateTime.UtcNow;
-        var sharedGroup = new Group { Id = Guid.NewGuid(), Name = "Shared", Type = GroupType.Shared, CreatedAt = now, UpdatedAt = now };
-        var memberMembership = new GroupMember { Id = Guid.NewGuid(), GroupId = sharedGroup.Id, UserId = member.Id, Role = GroupRole.Member, CreatedAt = now, UpdatedAt = now };
-        DbContext.Groups.Add(sharedGroup);
-        DbContext.GroupMembers.Add(new GroupMember { Id = Guid.NewGuid(), GroupId = sharedGroup.Id, UserId = owner.Id, Role = GroupRole.Owner, CreatedAt = now, UpdatedAt = now });
-        DbContext.GroupMembers.Add(memberMembership);
-        DbContext.VaultManifests.Add(new VaultManifest { ManifestId = Guid.NewGuid(), OwnerGroupId = sharedGroup.Id, StorageFormat = VaultManifestBase.LegacyStorageFormat, RevisionNumber = 1, CreatedAt = now, UpdatedAt = now });
-        await DbContext.SaveChangesAsync();
+        var (folder, _) = await TestUserSeeder.CreateSharedFolderAsync(DbContext, owner, member);
 
         var deleteButton = Page.GetByRole(AriaRole.Button, new() { Name = "Yes, I'm sure" });
         var refusal = Page.GetByText("cannot be deleted because it owns shared folders");
@@ -49,9 +39,12 @@ public class UserDeletionTests : AdminPlaywrightTest
         await Assertions.Expect(refusal).ToBeVisibleAsync();
         await Assertions.Expect(deleteButton).ToBeDisabledAsync();
 
-        // The member leaves the folder.
-        DbContext.GroupMembers.Remove(memberMembership);
-        await DbContext.SaveChangesAsync();
+        // The page links to the folder in use, where the admin takes the member out.
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Shared folder 1" }).ClickAsync();
+        await WaitForUrlAsync($"shared-folders/{folder.ManifestId}", "deletion-member@example.tld");
+        await Page.GetByRole(AriaRole.Row, new() { Name = "deletion-member@example.tld Member" }).GetByRole(AriaRole.Button, new() { Name = "Remove" }).ClickAsync();
+        await Page.Locator("#confirmButton").ClickAsync();
+        await Assertions.Expect(Page.GetByText("Removed deletion-member@example.tld from the shared folder.").First).ToBeVisibleAsync();
 
         await NavigateBrowser($"users/{owner.Id}/delete");
         await WaitForUrlAsync($"users/{owner.Id}/delete", "deletion-owner@example.tld");
@@ -62,7 +55,7 @@ public class UserDeletionTests : AdminPlaywrightTest
         await WaitForUrlAsync("users", "User successfully deleted");
 
         var ownerExists = await DbContext.AliasVaultUsers.AnyAsync(u => u.Id == owner.Id);
-        var sharedGroupExists = await DbContext.Groups.AnyAsync(g => g.Id == sharedGroup.Id);
+        var sharedGroupExists = await DbContext.Groups.AnyAsync(g => g.Id == folder.OwnerGroupId);
         var memberExists = await DbContext.AliasVaultUsers.AnyAsync(u => u.Id == member.Id);
         Assert.Multiple(() =>
         {

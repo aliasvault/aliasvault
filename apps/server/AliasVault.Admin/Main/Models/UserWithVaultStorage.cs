@@ -10,7 +10,7 @@ namespace AliasVault.Admin.Main.Models;
 using AliasServerDb;
 
 /// <summary>
-/// A user together with the server-side storage their personal vault occupies.
+/// A user together with the usage that counts towards them.
 /// </summary>
 public sealed class UserWithVaultStorage
 {
@@ -20,7 +20,22 @@ public sealed class UserWithVaultStorage
     public AliasVaultUser User { get; init; } = null!;
 
     /// <summary>
-    /// Gets the kilobytes occupied by the user's personal vault: every manifest, bucket and blob revision it owns.
+    /// Gets the kilobytes that count towards the user: their personal vault and the shared folders they own, all revisions included.
     /// </summary>
     public long VaultStorageKb { get; init; }
+
+    /// <summary>
+    /// Gets the number of credentials in their personal vault and the shared folders they own.
+    /// </summary>
+    public int CredentialCount { get; init; }
+
+    /// <summary>
+    /// Gets the number of email aliases still carried by their personal vault and the shared folders they own.
+    /// </summary>
+    public int AliasCount { get; init; }
+
+    /// <summary>
+    /// Gets the number of shared folders they own.
+    /// </summary>
+    public int SharedFolderCount { get; init; }
 }

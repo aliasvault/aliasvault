@@ -5,6 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import AlertMessageError from '@/components/alerts/AlertMessageError';
+import FolderIcon from '@/components/folders/FolderIcon';
 import AccountFingerprintInput from '@/components/settings/AccountFingerprintInput';
 import FormModal from '@/components/shared/FormModal';
 import InlineValue from '@/components/shared/InlineValue';
@@ -45,12 +46,13 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
 
   // Also asked when accepting shows the engine holds no certification of an inviter the invitation marks as verified.
   const needsFingerprint = askFingerprint || !isInviterVerified(invitation);
+  const canAccept = !busy && (!needsFingerprint || isCompleteAccountFingerprint(code));
 
   /**
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
+    if (!canAccept) {
       return;
     }
 
@@ -90,20 +92,27 @@ const SharedFolderInvitationModal: React.FC<SharedFolderInvitationModalProps> = 
   const footer = (
     <>
       <ModalButton id="decline-invitation" variant="danger" disabled={busy} onClick={() => void decline()}>{t('common.decline')}</ModalButton>
-      <ModalButton id="accept-invitation" disabled={busy || (needsFingerprint && !isCompleteAccountFingerprint(code))} onClick={() => void accept()}>{t('common.accept')}</ModalButton>
+      <ModalButton id="accept-invitation" disabled={!canAccept} onClick={() => void accept()}>{t('common.accept')}</ModalButton>
     </>
   );
 
   return (
     <FormModal
       isOpen
-      title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })}
+      title={t('common.invitation')}
       footerContent={footer}
       showCloseButton
       onClose={onClose}
       onConfirm={() => void accept()}
     >
-      <div className="space-y-3">
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-lg border border-gray-300 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700/50">
+          <FolderIcon isShared className="w-8 h-8 text-primary-500 dark:text-primary-400" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <p id="invitation-summary" className="text-gray-900 break-words dark:text-white"><Trans i18nKey="sharing.invitationSummary" values={{ username: invitation.inviterUsername, folder: folderName }} components={{ bold: <strong className="font-semibold" /> }} /></p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">{t('sharing.invitationExplanation')}</p>
+          </div>
+        </div>
         {needsFingerprint && (
           <>
             <p className="text-sm text-gray-600 dark:text-gray-300"><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></p>

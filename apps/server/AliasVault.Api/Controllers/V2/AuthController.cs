@@ -454,6 +454,14 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(accountKeysError.Value, 400);
         }
 
+        await using (var context = await dbContextFactory.CreateDbContextAsync())
+        {
+            if (await AccountKeyHierarchyHelper.IsSigningKeyTakenAsync(context, accountKeys.SigningPublicKey))
+            {
+                return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
+            }
+        }
+
         if (!UnlockMethodParameterValidator.IsValidKekDerivationParams(model.EncryptionType, model.EncryptionSettings) || !UnlockMethodParameterValidator.WithinSrpCredentialLimits(model.Salt, model.Verifier) || !UnlockMethodParameterValidator.IsValidSrpIdentity(model.SrpIdentity))
         {
             return ApiError.Result(ApiErrorCode.INVALID_ENCRYPTION_PARAMETERS, 400);
@@ -1341,16 +1349,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400);
         }
 
-        // Checked before the deletion is logged; the deletion itself checks again under its lock.
-        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
-        if (refusal is not null)
-        {
-            return ApiError.Result(refusal.Value, 400);
-        }
-
-        // Log the successful account deletion.
-        await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.AccountDeletion);
-
         // Optional feedback, saved with the deletion.
         var feedbackReason = string.IsNullOrWhiteSpace(model.FeedbackReason) ? null : model.FeedbackReason.Trim();
         var feedbackComment = string.IsNullOrWhiteSpace(model.FeedbackComment) ? null : model.FeedbackComment.Trim();
@@ -1359,7 +1357,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             context.UserFeedback.Add(new UserFeedback { Id = Guid.NewGuid(), Type = UserFeedback.AccountDeletionType, Reason = feedbackReason, Comment = feedbackComment, CreatedAt = timeProvider.GetUtcNow().UtcDateTime.Date });
         }
 
-        refusal = await accountDeletionService.DeleteAsync(context, user.Id);
+        var refusal = await accountDeletionService.DeleteAsync(context, user.Id);
         return refusal is null ? Ok() : ApiError.Result(refusal.Value, 400);
     }
 

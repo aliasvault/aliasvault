@@ -8,15 +8,15 @@ export const CapabilityKeys = {
    * Shared manifests: creating one, inviting people to it, and accepting an invitation to one. The capability
    * behind the sharing screens, and behind anything else built on a vault more than one account holds.
    */
-  VaultSharing: 'vault-sharing',
+  FolderSharing: 'folder-sharing',
   /**
    * The most shared manifests an account can own, as a number.
    */
-  VaultSharingMaxFolders: 'vault-sharing-max-folders',
+  FolderSharingMaxFolders: 'folder-sharing-max-folders',
   /**
-   * The most other people an account can share with, counted once across all the shared manifests it owns, as a number.
+   * The maximum number of people that can be part of a shared folder, as a number.
    */
-  VaultSharingMaxPeople: 'vault-sharing-max-people',
+  FolderSharingMaxPeople: 'folder-sharing-max-people',
 
   /**
    * The optional feedback question on the delete account screen.
@@ -41,4 +41,18 @@ export type CapabilityKey = typeof CapabilityKeys[keyof typeof CapabilityKeys];
  */
 export function isCapabilityEnabled(value: string | undefined): boolean {
   return value?.toLowerCase() === 'true';
+}
+
+/**
+ * The limit a numeric capability sets, 0 when its value is not a whole number.
+ * @param capabilities - the capabilities the server resolved.
+ * @param key - the numeric capability.
+ * @returns The limit, or null when the server did not mention the key.
+ */
+export function capabilityLimit(capabilities: Record<string, string | undefined>, key: CapabilityKey): number | null {
+  const value = capabilities[key];
+  if (value === undefined) {
+    return null;
+  }
+  return /^\d+$/.test(value) ? Number(value) : 0;
 }

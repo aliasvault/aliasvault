@@ -15,17 +15,17 @@ public static class CapabilityKeys
     /// <summary>
     /// Shared manifests.
     /// </summary>
-    public const string VaultSharing = "vault-sharing";
+    public const string FolderSharing = "folder-sharing";
 
     /// <summary>
     /// The most shared manifests an account can own.
     /// </summary>
-    public const string VaultSharingMaxFolders = "vault-sharing-max-folders";
+    public const string FolderSharingMaxFolders = "folder-sharing-max-folders";
 
     /// <summary>
-    /// The most other people an account can share with, counted once across all the shared manifests it owns.
+    /// The maximum number of people that can be part of a shared folder.
     /// </summary>
-    public const string VaultSharingMaxPeople = "vault-sharing-max-people";
+    public const string FolderSharingMaxPeople = "folder-sharing-max-people";
 
     /// <summary>
     /// The optional feedback question on the delete account screen.

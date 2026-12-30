@@ -7,6 +7,8 @@
 
 namespace AliasVault.Admin.Services;
 
+using AliasServerDb;
+using AliasServerDb.Extensions;
 using AliasServerDb.Factories;
 using AliasServerDb.Models;
 using AliasVault.Admin.Main.Models;
@@ -14,7 +16,7 @@ using AliasVault.Auth.IpAddress;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
-/// Server-wide and per-user usage statistics. Scoped to personal vaults only.
+/// Server-wide and per-user usage statistics. A shared folder counts towards its owner.
 /// </summary>
 /// <param name="contextFactory">Database context factory.</param>
 public class StatisticsService(IAliasServerDbContextFactory contextFactory)
@@ -77,7 +79,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
             TotalUsers = await context.AliasVaultUsers.CountAsync(),
             TotalAliases = await context.EmailClaims.CountAsync(c => c.State != EmailClaimState.Removed && c.VaultManifestId != null),
             TotalEmails = await context.Emails.CountAsync(),
-            TotalVaultStorageKb = await context.AliasVaultUsers.WithVaultStorage(context).SumAsync(x => x.VaultStorageKb),
+            TotalVaultStorageKb = await context.ManifestStorage().SumAsync(x => x.StorageKb),
         };
     }
 
@@ -112,7 +114,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     }
 
     /// <summary>
-    /// Gets paginated top users by number of live email aliases in their personal vault.
+    /// Gets paginated top users by number of live email aliases in their personal vault and the shared folders they own.
     /// </summary>
     /// <param name="page">Page number (1-based).</param>
     /// <param name="pageSize">Number of items per page.</param>
@@ -124,7 +126,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
         // Only claims that are not Removed are still carried by their owning manifest.
         var liveLinksPerUser = context.EmailClaims
             .Where(c => c.State != EmailClaimState.Removed)
-            .Join(context.AliasVaultUsers, c => c.VaultManifest!.OwnerGroupId, u => u.PersonalGroupId, (c, u) => new { u.Id, u.UserName, u.Blocked })
+            .Join(context.GroupMembers.Where(g => g.Role == GroupRole.Owner), c => c.VaultManifest!.OwnerGroupId, g => g.GroupId, (c, g) => new { g.User.Id, g.User.UserName, g.User.Blocked })
             .GroupBy(x => new { x.Id, x.UserName, x.Blocked })
             .Select(g => new { UserId = g.Key.Id, Username = g.Key.UserName, g.Key.Blocked, AliasCount = g.Count() });
 
@@ -146,7 +148,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     }
 
     /// <summary>
-    /// Gets paginated top users by number of stored emails their personal vault can decrypt.
+    /// Gets paginated top users by number of stored emails their personal vault and the shared folders they own can decrypt.
     /// </summary>
     /// <param name="page">Page number (1-based).</param>
     /// <param name="pageSize">Number of items per page.</param>
@@ -155,10 +157,9 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
 
-        // An email belongs to a user when its symmetric key was wrapped for a delivery key of the user's personal
-        // manifest. Emails are counted once per user even if several of their delivery keys wrapped it.
+        // An email belongs to a user when its symmetric key was wrapped for a delivery key of a manifest they own. Emails are counted once per user even if several of their delivery keys wrapped it.
         var emailsPerUser = context.EmailDecryptionKeys
-            .Join(context.AliasVaultUsers, d => d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId, u => u.PersonalGroupId, (d, u) => new { d.EmailId, u.Id, u.UserName, u.Blocked })
+            .Join(context.GroupMembers.Where(g => g.Role == GroupRole.Owner), d => d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId, g => g.GroupId, (d, g) => new { d.EmailId, g.User.Id, g.User.UserName, g.User.Blocked })
             .GroupBy(x => new { x.Id, x.UserName, x.Blocked })
             .Select(g => new { UserId = g.Key.Id, Username = g.Key.UserName, g.Key.Blocked, EmailCount = g.Select(x => x.EmailId).Distinct().Count() });
 
@@ -180,7 +181,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     }
 
     /// <summary>
-    /// Gets paginated top users by number of credentials in their personal vault.
+    /// Gets paginated top users by number of credentials in their personal vault and the shared folders they own.
     /// </summary>
     /// <param name="page">Page number (1-based).</param>
     /// <param name="pageSize">Number of items per page.</param>
@@ -190,7 +191,9 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
         await using var context = await contextFactory.CreateDbContextAsync();
 
         var credentialsPerUser = context.VaultManifests
-            .Join(context.AliasVaultUsers, m => m.OwnerGroupId, u => u.PersonalGroupId, (m, u) => new { UserId = u.Id, Username = u.UserName, u.Blocked, CredentialCount = m.CredentialsCount });
+            .Join(context.GroupMembers.Where(g => g.Role == GroupRole.Owner), m => m.OwnerGroupId, g => g.GroupId, (m, g) => new { g.User.Id, g.User.UserName, g.User.Blocked, m.CredentialsCount })
+            .GroupBy(x => new { x.Id, x.UserName, x.Blocked })
+            .Select(g => new { UserId = g.Key.Id, Username = g.Key.UserName, g.Key.Blocked, CredentialCount = g.Sum(x => x.CredentialsCount) });
 
         var totalCount = await credentialsPerUser.CountAsync();
         var topUsers = await credentialsPerUser
@@ -210,7 +213,7 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     }
 
     /// <summary>
-    /// Gets the usage of a single user's personal vault.
+    /// Gets what counts towards a single user.
     /// </summary>
     /// <param name="userId">The user ID to get statistics for.</param>
     /// <returns>User usage statistics.</returns>
@@ -218,17 +221,10 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
     {
         await using var context = await contextFactory.CreateDbContextAsync();
 
-        var personalGroupId = await context.AliasVaultUsers.Where(u => u.Id == userId).Select(u => (Guid?)u.PersonalGroupId).FirstOrDefaultAsync();
-        if (personalGroupId == null)
-        {
-            return new UserUsageStatistics();
-        }
-
         return new UserUsageStatistics
         {
-            TotalCredentials = await context.VaultManifests.Where(m => m.OwnerGroupId == personalGroupId).SumAsync(m => m.CredentialsCount),
-            ActiveEmailClaims = await context.EmailClaims.CountAsync(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == personalGroupId),
-            TotalReceivedEmails = await context.Emails.CountAsync(e => e.DecryptionKeys.Any(d => d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId == personalGroupId)),
+            Personal = await GetVaultUsageAsync(context, context.OwnedGroupIds(userId, GroupType.Personal)),
+            SharedFolders = await GetVaultUsageAsync(context, context.OwnedGroupIds(userId, GroupType.Shared)),
         };
     }
 
@@ -255,6 +251,22 @@ public class StatisticsService(IAliasServerDbContextFactory contextFactory)
             UniqueUserCount = ip.UniqueUsernames,
             LastActivity = ip.LastActivity,
         }).ToList();
+    }
+
+    /// <summary>
+    /// Gets the usage of every vault owned by the given groups.
+    /// </summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="groupIds">The owning groups.</param>
+    /// <returns>The usage.</returns>
+    private static async Task<VaultUsage> GetVaultUsageAsync(AliasServerDbContext context, IQueryable<Guid> groupIds)
+    {
+        return new VaultUsage
+        {
+            Credentials = await context.VaultManifests.Where(m => groupIds.Contains(m.OwnerGroupId)).SumAsync(m => m.CredentialsCount),
+            Aliases = await context.EmailClaims.CountAsync(c => c.State != EmailClaimState.Removed && groupIds.Contains(c.VaultManifest!.OwnerGroupId)),
+            Emails = await context.Emails.CountAsync(e => e.DecryptionKeys.Any(d => groupIds.Contains(d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId))),
+        };
     }
 
     /// <summary>

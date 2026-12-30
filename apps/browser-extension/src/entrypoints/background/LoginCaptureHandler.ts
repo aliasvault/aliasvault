@@ -157,6 +157,7 @@ async function commit(login: PendingLogin, tabId: number): Promise<PendingLogin 
       name: match.kind === 'new' ? login.suggestedName : match.itemName,
       domain: login.domain,
       logo: match.logo,
+      sharedFolder: match.kind === 'new' ? null : match.sharedFolder,
       dismissAt: Date.now() + PROMPT_DISMISS_MS,
       dismissAfterMs: PROMPT_DISMISS_MS,
     },

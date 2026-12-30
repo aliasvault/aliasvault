@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 
 import { test, expect } from '../fixtures';
-import { acceptFullAccess, createSharedFolder, openSharingPair, refreshVaultUntil } from '../helpers/sharing';
+import { acceptFullAccess, createFolder, createSharedFolder, inviteVerifiedPerson, openSharingPair, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { setCapability } from '../helpers/test-api';
 
 import type { WebApp } from '../fixtures/WebApp';
 import type { Locator } from '@playwright/test';
@@ -186,6 +187,73 @@ test.describe('71. Sharing: content', () => {
       await expect(member.page.locator('#export-left-out-notice')).toBeVisible();
       expect(await exportCsv(member, memberUser.password)).not.toContain('Shared item');
       await member.pause();
+    });
+  });
+
+  test('71.4 should keep saving changes for someone in more than 32 shared folders', async ({ app, newApp, apiUrl }) => {
+    test.setTimeout(300_000);
+    const ownedCount = 20;
+    const joinedCount = 12;
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    const secondClient = await newApp();
+    await Promise.all([ownerUser, memberUser].map(user => setCapability(apiUrl, user.username, 'folder-sharing-max-folders', ownedCount)));
+
+    /**
+     * Create folders with an item in each and share them with the other person, who was verified before.
+     */
+    const shareFolders = async (from: WebApp, names: string[], username: string): Promise<void> => {
+      for (const name of names) {
+        await createFolder(from, name);
+        await from.createItem(`Item in ${name}`);
+        await inviteVerifiedPerson(from, name, username);
+      }
+    };
+
+    await test.step('the member owns 20 shared folders and is invited to 12 of the owner', async () => {
+      await createSharedFolder(pair, 'Joined 01');
+      const joined = Array.from({ length: joinedCount - 1 }, (_, i) => `Joined ${String(i + 2).padStart(2, '0')}`);
+      const owned = Array.from({ length: ownedCount }, (_, i) => `Owned ${String(i + 1).padStart(2, '0')}`);
+      await Promise.all([shareFolders(owner, joined, memberUser.username), shareFolders(member, owned, ownerUser.username)]);
+    });
+
+    await test.step('the member accepts every invitation', async () => {
+      const invitations = member.page.locator('[data-invitation]');
+      for (let remaining = joinedCount - 1; remaining > 0; remaining--) {
+        await refreshVaultUntil(member, () => expect(invitations).toHaveCount(remaining, { timeout: 2000 }));
+        await invitations.first().click();
+        await member.page.locator('#accept-invitation').click();
+        await expect(member.page).toHaveURL(SHARED_FOLDER_URL);
+      }
+    });
+
+    await test.step('a new item in the personal vault and one in a shared folder reach the server', async () => {
+      await member.openVault();
+      await member.createItem('Personal item');
+      await member.openFolder('Joined 01');
+      await member.createItem('Shared item');
+      await refreshFolderUntil(owner, 'Joined 01', () => expect(card(owner, 'Shared item')).toBeVisible({ timeout: 2000 }));
+
+      await secondClient.login(memberUser.username, memberUser.password);
+      await expect(card(secondClient, 'Personal item')).toBeVisible();
+      await secondClient.pause();
+    });
+
+    await test.step('deleting an item from every folder at once reaches the server', async () => {
+      const { page } = member;
+      const itemCount = ownedCount + joinedCount + 1;
+      await member.openVault();
+      await page.locator('#items-list-menu').click();
+      await page.locator('#list-show-folders').click();
+      await page.keyboard.press('Escape');
+      await card(member, 'Personal item').click({ modifiers: ['ControlOrMeta'] });
+      await page.locator('#selection-action-bar').getByRole('button', { name: 'Select all' }).click();
+      await page.locator('#selection-delete').click();
+      await page.getByRole('button', { name: 'Delete', exact: true }).last().click();
+      await expect(page.getByText(`Deleted ${itemCount} items`)).toBeVisible({ timeout: 20000 });
+
+      await refreshVaultUntil(secondClient, () => expect(card(secondClient, 'Personal item')).toHaveCount(0, { timeout: 2000 }));
+      await refreshFolderUntil(owner, 'Joined 01', () => expect(card(owner, 'Shared item')).toHaveCount(0, { timeout: 2000 }));
     });
   });
 });

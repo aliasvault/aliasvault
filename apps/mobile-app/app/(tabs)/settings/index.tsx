@@ -53,7 +53,7 @@ export function SettingsScreen() : React.ReactNode {
   const [autoLockDisplay, setAutoLockDisplay] = useState<string>('');
   const [clipboardClearDisplay, setClipboardClearDisplay] = useState<string>('');
   const [authMethodDisplay, setAuthMethodDisplay] = useState<string>('');
-  const isSharingEnabled = hasCapability(CapabilityKeys.VaultSharing);
+  const isSharingEnabled = hasCapability(CapabilityKeys.FolderSharing);
   const [isFirstLoad, setIsFirstLoad] = useMinDurationLoading(true, 100);
   const { isEnabled: isDeveloperToolsEnabled, refresh: refreshDeveloperTools } = useDeveloperToolsUnlock();
 

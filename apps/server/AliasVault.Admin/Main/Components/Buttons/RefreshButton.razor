@@ -6,7 +6,7 @@
         Color="@Color"
         AdditionalClasses="@AdditionalClasses">
     <UiIcon Icon="UiIcons.Refresh" class="@GetIconClasses()" />
-    <span class="ml-2">@ButtonText</span>
+    <span>@ButtonText</span>
 </Button>
 
 @code {
@@ -26,7 +26,7 @@
     /// The color theme of the button.
     /// </summary>
     [Parameter]
-    public string Color { get; set; } = "light";
+    public string Color { get; set; } = "secondary";
 
     /// <summary>
     /// Additional CSS classes to apply to the button.
@@ -70,6 +70,6 @@
     /// <returns>A string containing the CSS classes for the icon.</returns>
     private string GetIconClasses()
     {
-        return $"w-4 h-4 {(IsRefreshing ? "animate-spin" : "")}";
+        return $"w-[18px] h-[18px] {(IsRefreshing ? "animate-spin" : "")}";
     }
 }

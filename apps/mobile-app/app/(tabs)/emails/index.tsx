@@ -1,3 +1,4 @@
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { decryptEmailList } from '@aliasvault/client/email/EmailDecryption';
 import { deleteEmails } from '@aliasvault/client/email/EmailDeletion';
 import { hasPrivateEmailAddress } from '@aliasvault/client/email/PrivateEmailAddresses';
@@ -11,7 +12,6 @@ import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
 import { HapticsUtility } from '@/utils/HapticsUtility';
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { useLayoutChangeCache } from '@/hooks/layout/useLayoutChangeCache';
 import { useRailSideBleed } from '@/hooks/layout/useRailSideFlush';
@@ -143,9 +143,9 @@ export function EmailsScreen() : React.ReactNode {
           setTotalRecords(data.totalRecords);
         }
         setIsLoading(false);
-      } catch {
+      } catch (error) {
         // An unreachable server puts the app in offline mode, like a vault sync does.
-        if (await isServerUnreachable()) {
+        if (isServerUnreachable(error)) {
           await dbContext.setIsOffline(true);
           return;
         }
@@ -195,7 +195,7 @@ export function EmailsScreen() : React.ReactNode {
       setCurrentPage(data.currentPage);
       setTotalRecords(data.totalRecords);
     } catch (err) {
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(err)) {
         await dbContext.setIsOffline(true);
         return;
       }

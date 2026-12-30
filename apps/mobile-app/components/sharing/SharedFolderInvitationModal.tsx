@@ -10,7 +10,8 @@ import { EngineOperations } from '@/utils/EngineOperations';
 import { useColors } from '@/hooks/useColorScheme';
 
 import { InlineValue } from '@/components/common/InlineValue';
-import { TaskSheet } from '@/components/common/TaskSheet';
+import { TaskSheet, taskSheetRaisedColor } from '@/components/common/TaskSheet';
+import { FolderIcon } from '@/components/folders/FolderIcon';
 import { AccountFingerprintInput } from '@/components/sharing/AccountFingerprintInput';
 import { useWebApi } from '@/context/WebApiContext';
 
@@ -49,6 +50,7 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     bodyText: {
       color: colors.text,
       fontSize: 15,
+      marginTop: 16,
     },
     buttonRow: {
       flexDirection: 'row',
@@ -62,6 +64,10 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       color: colors.destructive,
       fontSize: 14,
       marginTop: 8,
+    },
+    explanationText: {
+      color: colors.textMuted,
+      fontSize: 14,
     },
     modalButton: {
       alignItems: 'center',
@@ -84,6 +90,24 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
       fontSize: 16,
       fontWeight: '600',
     },
+    summary: {
+      alignItems: 'flex-start',
+      backgroundColor: taskSheetRaisedColor(colors),
+      borderColor: colors.accentBorder,
+      borderRadius: 10,
+      borderWidth: 1,
+      flexDirection: 'row',
+      gap: 12,
+      padding: 14,
+    },
+    summaryText: {
+      color: colors.text,
+      fontSize: 16,
+    },
+    summaryTexts: {
+      flex: 1,
+      gap: 4,
+    },
   });
 
   if (!invitation) {
@@ -92,12 +116,13 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
 
   // Also asked when accepting shows the engine holds no certification of an inviter the invitation marks as verified.
   const needsFingerprint = askFingerprint || !isInviterVerified(invitation);
+  const canAccept = !busy && (!needsFingerprint || isCompleteAccountFingerprint(code));
 
   /**
    * Accept, with the inviter's account fingerprint when it is needed.
    */
   const accept = async (): Promise<void> => {
-    if (needsFingerprint && !isCompleteAccountFingerprint(code)) {
+    if (!canAccept) {
       return;
     }
 
@@ -134,10 +159,15 @@ export const SharedFolderInvitationModal: React.FC<ISharedFolderInvitationModalP
     }
   };
 
-  const canAccept = !busy && !(needsFingerprint && !isCompleteAccountFingerprint(code));
-
   return (
-    <TaskSheet isOpen onClose={onClose} busy={busy} title={t('sharing.sharedWithYou', { username: invitation.inviterUsername, folder: folderName })} scrollable testID="folder-invitation-sheet">
+    <TaskSheet isOpen onClose={onClose} busy={busy} title={t('common.invitation')} scrollable testID="folder-invitation-sheet">
+      <View style={styles.summary}>
+        <FolderIcon isShared size={32} color={colors.tint} />
+        <View style={styles.summaryTexts}>
+          <Text style={styles.summaryText} testID="invitation-summary"><Trans i18nKey="sharing.invitationSummary" values={{ username: invitation.inviterUsername, folder: folderName }} components={{ bold: <InlineValue /> }} /></Text>
+          <Text style={styles.explanationText}>{t('sharing.invitationExplanation')}</Text>
+        </View>
+      </View>
       {needsFingerprint && (
         <>
           <Text style={styles.bodyText}><Trans i18nKey="sharing.inviterFingerprintExplanation" values={{ username: invitation.inviterUsername }} components={{ bold: <InlineValue /> }} /></Text>

@@ -36,6 +36,8 @@ export type PendingLoginPrompt = {
   name: string;
   domain: string;
   logo: string | null;
+  /** The shared folder the login is saved into, or null for the personal vault. */
+  sharedFolder: string | null;
   dismissAt: number;
   dismissAfterMs: number;
 };

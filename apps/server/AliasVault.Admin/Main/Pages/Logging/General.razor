@@ -24,11 +24,11 @@
                 <div class="w-1/2 pr-2">
                     <div class="relative">
                         <SearchIcon />
-                        <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search logs..." class="w-full px-4 ps-10 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                        <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search logs..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     </div>
                 </div>
                 <div class="w-1/4 px-2">
-                    <select @bind="SelectedServiceName" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                    <select @bind="SelectedServiceName" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                         <option value="">All Services</option>
                         @foreach (var service in ServiceNames)
                         {
@@ -37,7 +37,7 @@
                     </select>
                 </div>
                 <div class="w-1/4 pl-2">
-                    <select @bind="SelectedLogLevel" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                    <select @bind="SelectedLogLevel" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                         <option value="">All Levels</option>
                         @foreach (var level in LogLevels)
                         {
@@ -65,21 +65,7 @@ else
                     <SortableTableColumn>@TimeZoneService.FormatDateTime(log.TimeStamp)</SortableTableColumn>
                     <SortableTableColumn>@log.Application</SortableTableColumn>
                     <SortableTableColumn>
-                        @{
-                            string bgColor = log.Level switch
-                            {
-                                "Verbose" => "bg-gray-500",
-                                "Debug" => "bg-green-500",
-                                "Information" => "bg-blue-500",
-                                "Warning" => "bg-yellow-500",
-                                "Error" => "bg-red-500",
-                                "Fatal" => "bg-red-700",
-                                _ => "bg-gray-500"
-                            };
-                        }
-                        <span class="px-2 py-1 rounded-full text-white @bgColor">
-                            @log.Level
-                        </span>
+                        <StatusPill Enabled="true" TextTrue="@log.Level" Color="@GetLevelColor(log.Level)" />
                     </SortableTableColumn>
                     <SortableTableColumn Title="@log.Exception">
                         @if (log.SourceContext.Length > 0)
@@ -408,4 +394,14 @@ else
         }
         base.Dispose(disposing);
     }
+
+    /// <summary>
+    /// Gets the pill color for a log level.
+    /// </summary>
+    private static string GetLevelColor(string level) => level switch
+    {
+        "Warning" => "amber",
+        "Error" or "Fatal" => "red",
+        _ => "gray",
+    };
 }

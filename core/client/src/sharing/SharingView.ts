@@ -1,5 +1,8 @@
+import { capabilityLimit, CapabilityKeys } from '@aliasvault/models/webapi';
+
 import { AppErrorCode, formatErrorWithCode, isErrorCode } from '../api/errors/AppErrorCodes';
 
+import type { Capabilities } from '../api/CapabilityService';
 import type { UnavailableManifest } from '../sync/VaultSyncEngine';
 import type { TranslationKey } from '@aliasvault/i18n';
 import type { GroupInfo, GroupMemberInfo, GroupOverviewResponse, ReceivedManifestInvitation, SentManifestInvitation, SharedManifestInfo } from '@aliasvault/models/webapi';
@@ -133,15 +136,12 @@ export function sharingView(overview: GroupOverviewResponse | null): { myUserId:
   };
 }
 
-/** The order roles are listed in: the owner first, then members. */
-const ROLE_ORDER: Record<GroupMemberInfo['role'], number> = { owner: 0, member: 1 };
-
 /**
- * Members sorted by role (owner, members), then alphabetically by username within each role.
+ * Members sorted with the owner first, then alphabetically by username.
  * @param members - the members as served by the API.
  */
 function sortMembers<T extends Pick<GroupMemberInfo, 'role' | 'username'>>(members: T[]): T[] {
-  return [...members].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+  return [...members].sort((a, b) => Number(isGroupOwner(b)) - Number(isGroupOwner(a)) || a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
 }
 
 /**
@@ -197,6 +197,62 @@ export function peopleCount(folder: SharedFolder): number {
 }
 
 /**
+ * How many shared folders this account owns, which are the ones that count towards its limit.
+ * @param folders - all shared folders this account is in.
+ */
+function ownedFolderCount(folders: SharedFolder[]): number {
+  return folders.filter(({ group }) => isGroupOwner(group)).length;
+}
+
+/**
+ * How much of the limit that inviting somebody counts towards is in use, empty when that limit is not known.
+ * @param folder - the shared folder, limited in people, or null for a personal one, limited by the number of shared folders.
+ * @param folders - all shared folders this account is in.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function sharingUsageLine(folder: SharedFolder | null, folders: SharedFolder[], capabilities: Capabilities, t: SharingTranslate): string {
+  const limit = capabilityLimit(capabilities, folder ? CapabilityKeys.FolderSharingMaxPeople : CapabilityKeys.FolderSharingMaxFolders);
+  if (limit === null) {
+    return '';
+  }
+  const usage = folder ? `${t('sharing.peopleTitle')} ${peopleCount(folder)}/${limit}` : `${t('sharing.sharedFolders')} ${ownedFolderCount(folders)}/${limit}`;
+  return t('sharing.limitInUse', { usage });
+}
+
+/**
+ * The message for the limit that keeps this account from inviting anybody (else) to a folder, or null when it can.
+ * @param folder - the shared folder, or null for a personal one, which is shared on its first invitation.
+ * @param folders - all shared folders this account is in.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function inviteLimitMessage(folder: SharedFolder | null, folders: SharedFolder[], capabilities: Capabilities, t: SharingTranslate): string | null {
+  const maxFolders = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxFolders);
+  const maxPeople = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxPeople);
+
+  if (!folder && maxFolders !== null && ownedFolderCount(folders) >= maxFolders) {
+    return sharingErrorMessage('SHARED_FOLDER_LIMIT_REACHED', t);
+  }
+  if (maxPeople !== null && (folder ? peopleCount(folder) : 1) >= maxPeople) {
+    return sharingErrorMessage('SHARED_PERSON_LIMIT_REACHED', t);
+  }
+  return null;
+}
+
+/**
+ * The heading above the people of a shared folder with their number, and for its owner how many are allowed.
+ * @param folder - the shared folder.
+ * @param capabilities - the capabilities of this account.
+ * @param t - the host's translation function.
+ */
+export function peopleHeading(folder: SharedFolder, capabilities: Capabilities, t: SharingTranslate): string {
+  const maxPeople = capabilityLimit(capabilities, CapabilityKeys.FolderSharingMaxPeople);
+  const maximum = isGroupOwner(folder.group) && maxPeople !== null ? `/${maxPeople}` : '';
+  return `${t('sharing.peopleTitle')} (${peopleCount(folder)}${maximum})`;
+}
+
+/**
  * The label of a folder's share action, with the number of people once it is shared.
  * @param folder - the shared folder, or null for a personal one.
  * @param t - the host's translation function.
@@ -218,7 +274,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
 
   return {
     isSelf,
-    canLeave: hasAccess && isSelf && group.role === 'member',
+    canLeave: hasAccess && isSelf && !isGroupOwner(group),
     canRevoke: hasAccess && !isSelf && isGroupOwner(group),
   };
 }
@@ -229,10 +285,7 @@ export function describeMemberAccess(group: Pick<GroupInfo, 'role'>, manifest: P
  * @param t - the host's translation function.
  */
 export function roleLabel(member: Pick<GroupMemberInfo, 'role'>, t: SharingTranslate): string {
-  switch (member.role) {
-    case 'owner': return t('common.owner');
-    case 'member': return t('common.member');
-  }
+  return isGroupOwner(member) ? t('common.owner') : t('common.member');
 }
 
 /**
@@ -248,16 +301,14 @@ const SHARING_ERROR_KEYS: Partial<Record<string, TranslationKey>> = {
   ACCESS_ALREADY_GRANTED: 'sharing.errors.alreadyHasAccess',
   INVITATION_ALREADY_EXISTS: 'sharing.errors.alreadyHasAccess',
   ALIAS_LIMIT_REACHED: 'apiErrors.ALIAS_LIMIT_REACHED',
+  SHARED_FOLDER_ALIAS_LIMIT_REACHED: 'apiErrors.SHARED_FOLDER_ALIAS_LIMIT_REACHED',
   ACCOUNT_FINGERPRINT_NOT_FOUND: 'sharing.errors.fingerprintIncorrect',
   RATE_LIMIT_EXCEEDED: 'common.errors.tooManyAttempts',
   ACCOUNT_FINGERPRINT_MISMATCH: 'sharing.errors.fingerprintIncorrect',
   ACCOUNT_FINGERPRINT_IS_OWN: 'sharing.errors.fingerprintIsOwn',
-};
-
-/** The messages for the sharing limits, in English only. TODO: move to en.json, with the limit itself, once the sharing limits are final. */
-const SHARING_LIMIT_MESSAGES: Partial<Record<string, string>> = {
-  SHARED_FOLDER_LIMIT_REACHED: 'You can\'t share any more folders. Folder sharing is in beta and the number of shared folders is limited.',
-  SHARED_PERSON_LIMIT_REACHED: 'You can\'t invite any more people. Folder sharing is in beta and the number of people you can share with is limited.',
+  ACCOUNT_LOCKED: 'apiErrors.ACCOUNT_LOCKED',
+  SHARED_FOLDER_LIMIT_REACHED: 'sharing.errors.folderLimitReached',
+  SHARED_PERSON_LIMIT_REACHED: 'sharing.errors.peopleLimitReached',
 };
 
 /**
@@ -271,5 +322,5 @@ export function sharingErrorMessage(apiErrorCode: string | null | undefined, t: 
     return null;
   }
   const key = SHARING_ERROR_KEYS[apiErrorCode];
-  return key ? t(key) : SHARING_LIMIT_MESSAGES[apiErrorCode] ?? null;
+  return key ? t(key) : null;
 }

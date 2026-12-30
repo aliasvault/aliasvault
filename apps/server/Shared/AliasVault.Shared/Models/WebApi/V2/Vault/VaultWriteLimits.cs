@@ -13,17 +13,20 @@ namespace AliasVault.Shared.Models.WebApi.V2.Vault;
 /// </summary>
 public static class VaultWriteLimits
 {
-    /// <summary>The most manifests one write may touch, and the most a routing push may cover or name a base revision for.</summary>
-    public const int MaxManifestsPerWrite = 32;
+    /// <summary>Max manifests in one write, as a sanity check.</summary>
+    public const int MaxManifestsPerWrite = 1000;
 
-    /// <summary>The most data buckets one write may touch (every bucket kind of every manifest).</summary>
-    public const int MaxBucketsPerWrite = 64;
+    /// <summary>Max data buckets in one write, as a sanity check: two (settings and stats) per manifest.</summary>
+    public const int MaxBucketsPerWrite = 2 * MaxManifestsPerWrite;
 
     /// <summary>The most blobs one manifest revision may reference. A sanity bound, not a batching cap: the list is complete per revision.</summary>
     public const int MaxBlobReferencesPerManifest = 25_000;
 
     /// <summary>The most claimed addresses one routing push may carry. A sanity bound, not a batching cap: the list is complete per covered manifest.</summary>
     public const int MaxClaimedAddressesPerPush = 10_000;
+
+    /// <summary>The most grants, and the most key certifications, one key rotation may carry.</summary>
+    public const int MaxRewrapsPerRotation = 10_000;
 
     /// <summary>The most blobs one upload request may carry; clients split larger sets into several requests.</summary>
     public const int MaxBlobsPerUpload = 100;

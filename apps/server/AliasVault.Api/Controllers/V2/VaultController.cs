@@ -17,6 +17,7 @@ using AliasVault.Api.Controllers.Abstracts;
 using AliasVault.Api.Helpers;
 using AliasVault.Api.Models;
 using AliasVault.Api.Services.RateLimiting;
+using AliasVault.Auth;
 using AliasVault.Cryptography;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi;
@@ -36,6 +37,7 @@ using Microsoft.EntityFrameworkCore;
 /// <param name="timeProvider">Time provider.</param>
 /// <param name="config">Server config.</param>
 /// <param name="rateLimitService">RateLimitService instance.</param>
+/// <param name="aliasOwnershipService">Records alias moves.</param>
 [ApiVersion("2")]
 
 public class VaultController(
@@ -44,7 +46,8 @@ public class VaultController(
     UserManager<AliasVaultUser> userManager,
     TimeProvider timeProvider,
     Config config,
-    RateLimitService rateLimitService) : AuthenticatedRequestController(userManager)
+    RateLimitService rateLimitService,
+    EmailAliasOwnershipService aliasOwnershipService) : AuthenticatedRequestController(userManager)
 {
     /// <summary>
     /// Atomic snapshot. Returns the latest encrypted manifest + metadata + blob refs + email routing as a <see cref="BinaryFrame"/>.
@@ -150,9 +153,9 @@ public class VaultController(
         // A routing push names the revision it was built from for every manifest it speaks for, once each.
         if (model.EmailRouting is { } routing)
         {
-            var baseIds = routing.BaseRevisions.Select(r => r.ManifestId).ToList();
+            var baseIds = routing.BaseRevisions.Select(r => r.ManifestId).ToHashSet();
             var spokenFor = routing.CoveredManifestIds.Concat(routing.EmailAddressList.Select(a => a.ManifestId));
-            if (baseIds.Distinct().Count() != baseIds.Count || spokenFor.Any(id => !baseIds.Contains(id)))
+            if (baseIds.Count != routing.BaseRevisions.Count || spokenFor.Any(id => !baseIds.Contains(id)))
             {
                 return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
             }
@@ -268,7 +271,10 @@ public class VaultController(
             List<ManifestRevision> routingBaseRevisions = model.EmailRouting?.BaseRevisions ?? [];
             var routingBaseIds = routingBaseRevisions.Select(r => r.ManifestId).Distinct().ToList();
             List<EmailClaimTransferRequest> transfers = model.EmailRouting?.Transfers ?? [];
-            foreach (var manifestId in model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().Order())
+            var namedManifestIds = model.Manifests.Select(m => m.ManifestId).Concat(model.Buckets.Select(b => b.ManifestId)).Concat(routingBaseIds).Concat(transfers.SelectMany(TransferManifestIds)).Distinct().ToList();
+
+            var lockManifestIds = await ManifestAccessHelper.AccessibleManifests(context, accessScope).Where(x => namedManifestIds.Contains(x.ManifestId)).Select(x => x.ManifestId).ToListAsync();
+            foreach (var manifestId in lockManifestIds.Order())
             {
                 await VaultRevisionWriter.LockManifestRevisionsAsync(context, manifestId);
             }
@@ -754,6 +760,37 @@ public class VaultController(
     }
 
     /// <summary>
+    /// Gets the state a claim gets from a push.
+    /// </summary>
+    /// <param name="claim">The claim, owned by a manifest the push speaks for.</param>
+    /// <param name="stateByManifest">The manifests with an item that uses the address and the state it has there, or null when there are none.</param>
+    /// <param name="personalManifestId">The caller's personal manifest.</param>
+    /// <returns>The new state.</returns>
+    private static EmailClaimState ResolveClaimState(EmailClaim claim, Dictionary<Guid, EmailClaimState>? stateByManifest, Guid personalManifestId)
+    {
+        // No item uses the address anymore. The claim keeps its owner, so nobody else can take the address.
+        if (stateByManifest is null)
+        {
+            return EmailClaimState.Removed;
+        }
+
+        // An item in the manifest that owns the claim uses the address, so that manifest decides.
+        if (stateByManifest.TryGetValue(claim.VaultManifestId!.Value, out var stateInOwner))
+        {
+            return stateInOwner;
+        }
+
+        // Only items in other manifests still use the address. A personal alias that was not removed yet keeps working for them.
+        var isLivePersonalAlias = claim.VaultManifestId == personalManifestId && claim.State != EmailClaimState.Removed;
+        if (!isLivePersonalAlias)
+        {
+            return EmailClaimState.Removed;
+        }
+
+        return stateByManifest.ContainsValue(EmailClaimState.Active) ? EmailClaimState.Active : EmailClaimState.Paused;
+    }
+
+    /// <summary>
     /// Takes a transaction-scoped lock per alias quota group, so alias counting and claiming for a group run one at a time.
     /// Locks are taken in a fixed order to rule out deadlocks between callers locking several groups.
     /// </summary>
@@ -934,7 +971,6 @@ public class VaultController(
                 AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
                 GrantSignature = grant?.GrantSignature,
                 GrantSignerUserId = grant?.GrantSignerUserId,
-                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
                 KeyVersion = accessKey?.KeyVersion ?? 0,
             };
         }).ToList();
@@ -1027,16 +1063,17 @@ public class VaultController(
         }
 
         // Every group whose quota this write may charge is locked in one go, so two writes never wait for each other.
-        var ownerGroups = await GroupHelper.GetOwnerGroupsAsync(context, accessible);
-        await LockAliasQuotaGroupsAsync(context, ownerGroups.Values.Append(user.PersonalGroupId));
-        var allowances = await GetRemainingAliasAllowancesAsync(context, user, targetIds.Select(id => ownerGroups[id]));
+        var quotaGroups = await GroupHelper.GetQuotaGroupsAsync(context, accessible);
+        await LockAliasQuotaGroupsAsync(context, quotaGroups.Values.Append(user.PersonalGroupId));
+        var allowances = await GetRemainingAliasAllowancesAsync(context, user, targetIds.Select(id => quotaGroups[id]));
 
         var signingKey = await GrantHelper.GetPrimarySigningKeyAsync(context, user.Id);
         var addresses = transfers.SelectMany(t => t.Claims).Select(c => EmailHelper.SanitizeEmail(c.Address)).Distinct().ToList();
         var claims = await context.EmailClaims.Where(c => addresses.Contains(c.Address)).ToDictionaryAsync(c => c.Address);
         foreach (var transfer in transfers)
         {
-            var targetGroupId = ownerGroups[transfer.TargetManifestId];
+            var targetGroupId = quotaGroups[transfer.TargetManifestId];
+            var moved = new List<(Guid ClaimId, Guid? SourceManifestId)>();
             foreach (var requested in transfer.Claims)
             {
                 var claim = claims.GetValueOrDefault(EmailHelper.SanitizeEmail(requested.Address));
@@ -1050,18 +1087,20 @@ public class VaultController(
                     return refusal;
                 }
 
-                if (allowances.TryGetValue(targetGroupId, out var remaining))
+                // Moving between two manifests of the same owner changes nothing for that owner, so it always goes through.
+                if (quotaGroups[claim!.VaultManifestId!.Value] != targetGroupId && allowances.TryGetValue(targetGroupId, out var remaining))
                 {
                     if (remaining <= 0)
                     {
-                        return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
+                        return ApiError.Result(targetGroupId == user.PersonalGroupId ? ApiErrorCode.ALIAS_LIMIT_REACHED : ApiErrorCode.SHARED_FOLDER_ALIAS_LIMIT_REACHED, 400);
                     }
 
                     allowances[targetGroupId] = remaining - 1;
                 }
 
                 // A Removed claim comes back Active: moving an alias to the item that now carries it is how it is restored.
-                claim!.VaultManifestId = transfer.TargetManifestId;
+                moved.Add((claim.Id, claim.VaultManifestId));
+                claim.VaultManifestId = transfer.TargetManifestId;
                 claim.State = claim.State == EmailClaimState.Removed ? EmailClaimState.Active : claim.State;
                 claim.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
             }
@@ -1070,6 +1109,8 @@ public class VaultController(
             {
                 logger.LogInformation("{User} transferred {Count} alias(es) to manifest {Target}.", user.UserName, transfer.Claims.Count, transfer.TargetManifestId);
             }
+
+            await aliasOwnershipService.LogMovedAsync(context, user, AuthEventType.EmailAliasTransfer, moved, transfer.TargetManifestId);
         }
 
         await context.SaveChangesAsync();
@@ -1116,7 +1157,7 @@ public class VaultController(
         }
 
         var assertedManifestIds = assertedPairs.Select(p => p.ManifestId).Distinct().ToList();
-        var ownerGroupByManifest = await GroupHelper.GetOwnerGroupsAsync(context, assertedManifestIds);
+        var quotaGroupByManifest = await GroupHelper.GetQuotaGroupsAsync(context, assertedManifestIds);
 
         // The manifests this push speaks for: the ones the client says it opened, plus any it named an address for.
         var coveredManifestIds = routing.CoveredManifestIds.ToHashSet();
@@ -1146,15 +1187,15 @@ public class VaultController(
         var supportedDomains = config.PrivateEmailDomains;
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
-        // Max-alias check: how many new aliases each quota subject (the group owning the manifest) may still create.
-        await LockAliasQuotaGroupsAsync(context, ownerGroupByManifest.Values.Append(user.PersonalGroupId));
-        var remainingAliases = await GetRemainingAliasAllowancesAsync(context, user, ownerGroupByManifest.Values);
+        // Max-alias check: how many new aliases the owner of each manifest may still create.
+        await LockAliasQuotaGroupsAsync(context, quotaGroupByManifest.Values.Append(user.PersonalGroupId));
+        var remainingAliases = await GetRemainingAliasAllowancesAsync(context, user, quotaGroupByManifest.Values);
         var limitLoggedFor = new HashSet<Guid>();
 
-        // Check if the caller has enough quota to create a new claim for the given manifest.
+        // Check if the owner of the manifest has enough quota left to create a new claim for the given manifest.
         bool TryChargeQuota(Guid manifestId)
         {
-            var quotaGroupId = ownerGroupByManifest.TryGetValue(manifestId, out var ownerGroupId) ? ownerGroupId : user.PersonalGroupId;
+            var quotaGroupId = quotaGroupByManifest.GetValueOrDefault(manifestId, user.PersonalGroupId);
             if (!remainingAliases.TryGetValue(quotaGroupId, out var remaining))
             {
                 return true;
@@ -1173,6 +1214,8 @@ public class VaultController(
             remainingAliases[quotaGroupId] = remaining - 1;
             return true;
         }
+
+        var addedToShared = new List<EmailClaim>();
 
         // New addresses: the first manifest to claim one owns it, preferring the caller's personal manifest when the push files it there.
         foreach (var (address, desiredManifests) in desiredByAddress.Where(d => !claimedAddresses.Contains(d.Key)))
@@ -1196,8 +1239,9 @@ public class VaultController(
                 continue;
             }
 
-            context.EmailClaims.Add(new EmailClaim
+            var created = new EmailClaim
             {
+                Id = Guid.NewGuid(),
                 VaultManifestId = ownerManifestId,
                 State = desiredManifests[ownerManifestId],
                 Address = address,
@@ -1205,14 +1249,24 @@ public class VaultController(
                 AddressDomain = domain,
                 CreatedAt = now,
                 UpdatedAt = now,
-            });
+            };
+            context.EmailClaims.Add(created);
+            if (ownerManifestId != personalManifestId.Value)
+            {
+                addedToShared.Add(created);
+            }
         }
 
-        // Claims owned by a manifest this push speaks for take the state the push gives them there, or Removed when that
-        // manifest no longer carries the address. A Removed claim stays owned, so only this manifest can claim it back.
+        // The claim only names the folder, so the history is the one place that says which member created the alias.
+        foreach (var added in addedToShared.GroupBy(c => c.VaultManifestId!.Value))
+        {
+            await aliasOwnershipService.LogMovedAsync(context, user, AuthEventType.EmailAliasTransfer, added.Select(c => (c.Id, (Guid?)null)), added.Key);
+        }
+
+        // Update the state of every claim owned by a manifest this push speaks for.
         foreach (var claim in claims.Where(c => c.VaultManifestId is Guid owner && updateScope.Contains(owner)))
         {
-            var state = desiredByAddress.TryGetValue(claim.Address, out var desired) && desired.TryGetValue(claim.VaultManifestId!.Value, out var pushed) ? pushed : EmailClaimState.Removed;
+            var state = ResolveClaimState(claim, desiredByAddress.GetValueOrDefault(claim.Address), personalManifestId.Value);
             if (claim.State != state)
             {
                 claim.State = state;
@@ -1222,20 +1276,15 @@ public class VaultController(
     }
 
     /// <summary>
-    /// Gets how many new aliases each quota subject may still create. The subject is the group that owns the manifest
-    /// the alias is filed under: the caller's personal group for personal aliases, and the owning group of each shared
-    /// manifest this push adds aliases to. Both the rules (see <see cref="RateLimit"/>) and the consumption they are
-    /// measured against are scoped to that group, so a shared group's aliases never drain the caller's personal
-    /// allowance. When multiple limits apply to a group the strictest one wins. Groups without any configured limit
-    /// are absent from the result (unlimited).
+    /// Gets how many aliases the caller and the owners of the manifests in this write may still add. An alias in a shared
+    /// manifest is charged to its owner, not to the member who adds it. Accounts without a limit are absent (unlimited).
     /// </summary>
     /// <param name="context">Database context.</param>
-    /// <param name="caller">The pushing user; their personal group is always a subject via their personal aliases.</param>
-    /// <param name="sharedGroupIds">The owning group of each shared manifest in this push.</param>
+    /// <param name="caller">The pushing user.</param>
+    /// <param name="quotaGroupIds">The quota group of each manifest in this write.</param>
     /// <returns>Remaining alias amount per quota group, for the groups that have limits at all.</returns>
-    private Task<Dictionary<Guid, int>> GetRemainingAliasAllowancesAsync(AliasServerDbContext context, AliasVaultUser caller, IEnumerable<Guid> sharedGroupIds)
+    private Task<Dictionary<Guid, int>> GetRemainingAliasAllowancesAsync(AliasServerDbContext context, AliasVaultUser caller, IEnumerable<Guid> quotaGroupIds)
     {
-        // The caller's personal group is always in play; the shared manifests add their owning groups on top.
-        return rateLimitService.GetRemainingAliasAllowancesAsync(context, sharedGroupIds.Append(caller.PersonalGroupId));
+        return rateLimitService.GetRemainingAliasAllowancesAsync(context, quotaGroupIds.Append(caller.PersonalGroupId));
     }
 }

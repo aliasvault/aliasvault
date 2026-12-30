@@ -66,27 +66,27 @@ export type KeyRotationOperationResult = SyncErrorDetail & {
 };
 
 /**
- * What every sharing result carries, whichever operation ran.
+ * What the result of every engine operation with its own output carries.
  */
-export type SharingResultBase = SyncErrorDetail & {
+export type EngineOperationResultBase = SyncErrorDetail & {
   success: boolean;
-  /** The API error code the server refused with, which the sharing screen has words for. */
+  /** The API error code the server refused with, if it did. */
   apiErrorCode?: string;
-  /** The vault (or the account's key hierarchy) has to finish upgrading before it can be shared. */
+  /** The vault (or the account's key hierarchy) has to finish upgrading before the operation can run. */
   vaultUpgradeRequired: boolean;
 };
 
 /** Result of creating, renaming or joining a shared manifest, or of moving an alias to one. */
-export type SharedManifestResult = SharingResultBase & Partial<SharedManifestOutput>;
+export type SharedManifestResult = EngineOperationResultBase & Partial<SharedManifestOutput>;
 
 /** Result of inviting somebody to a shared manifest. */
-export type InviteToSharedManifestResult = SharingResultBase & Partial<InviteToSharedManifestOutput>;
+export type InviteToSharedManifestResult = EngineOperationResultBase & Partial<InviteToSharedManifestOutput>;
 
 /** Result of looking up an account fingerprint. */
-export type LookupAccountFingerprintResult = SharingResultBase & Partial<LookupAccountFingerprintOutput>;
+export type LookupAccountFingerprintResult = EngineOperationResultBase & Partial<LookupAccountFingerprintOutput>;
 
 /** Result of approving a Login with Mobile request, which reports nothing but success. */
-export type ApproveMobileLoginResult = SharingResultBase;
+export type ApproveMobileLoginResult = EngineOperationResultBase;
 
 /** Result of any sharing operation, for code that handles them all. */
 export type SharingOperationResult = SharedManifestResult & InviteToSharedManifestResult & LookupAccountFingerprintResult;

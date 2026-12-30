@@ -4,8 +4,7 @@ import Icon from '@/components/shared/Icon';
 import Modal from '@/components/shared/Modal';
 import ModalActions, { ModalButton } from '@/components/shared/ModalActions';
 
-/** The look of a confirm dialog: danger adds a warning icon and a red confirm button. */
-export type ConfirmVariant = 'default' | 'danger';
+export type ConfirmVariant = 'default' | 'danger' | 'warning';
 
 type ConfirmModalProps = {
   title: string;
@@ -36,17 +35,18 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({ title, message, confirmText
   }, [onClose]);
 
   const isDanger = variant === 'danger';
+  const hasIcon = variant !== 'default';
 
   return (
     <Modal id="confirm-modal" zIndexClass="z-[1000]" panelClassName="w-full sm:max-w-lg text-left" onBackdropClick={() => onClose(false)}>
       <div className="px-4 pb-4 pt-5 sm:p-6">
         <div className="sm:flex sm:items-start">
-          {isDanger && (
-            <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30 sm:mx-0 sm:h-10 sm:w-10">
-              <Icon name="exclamation" className="h-6 w-6 text-red-600 dark:text-red-400" />
+          {hasIcon && (
+            <div className={`mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full sm:mx-0 sm:h-10 sm:w-10 ${isDanger ? 'bg-red-100 dark:bg-red-900/30' : 'bg-amber-100 dark:bg-amber-500/10'}`}>
+              <Icon name="exclamation" className={`h-6 w-6 ${isDanger ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`} />
             </div>
           )}
-          <div className={`${isDanger ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : ''} flex-1 min-w-0`}>
+          <div className={`${hasIcon ? 'mt-3 text-center sm:ml-4 sm:mt-0 sm:text-left' : ''} flex-1 min-w-0`}>
             <h3 className="text-lg font-semibold leading-6 text-gray-900 dark:text-white break-words">{title}</h3>
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-400 whitespace-pre-line">{message}</p>
           </div>

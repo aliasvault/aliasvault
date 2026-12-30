@@ -16,9 +16,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 /// <summary>
-/// Resolves the rate-limit rules that apply to a given group, the subject every quota is charged to. Rules are read
-/// from the RateLimits table and cached in memory briefly so the vault-sync hot path does not hit the database on
-/// every request.
+/// Resolves the rate-limit rules that apply to an account, identified by its personal group. Rules are read from the
+/// RateLimits table and cached in memory briefly so the vault-sync hot path does not hit the database on every request.
 /// </summary>
 /// <param name="dbContextFactory">IDbContextFactory instance.</param>
 /// <param name="cache">IMemoryCache instance used to cache the enabled rules.</param>
@@ -42,11 +41,11 @@ public class RateLimitService(IAliasServerDbContextFactory dbContextFactory, IMe
     }
 
     /// <summary>
-    /// Gets how many new aliases each group may still create; groups without an alias limit are absent (unlimited).
-    /// When multiple limits apply to a group the strictest one wins.
+    /// Gets how many aliases each account may still add across its personal manifest and the shared manifests it owns. Accounts
+    /// without an alias limit are absent (unlimited), and the strictest of several limits wins.
     /// </summary>
     /// <param name="context">Database context.</param>
-    /// <param name="groupIds">The quota groups to check.</param>
+    /// <param name="groupIds">The personal groups of the accounts to check.</param>
     /// <returns>Remaining alias amount per group, for the groups that have limits at all.</returns>
     public async Task<Dictionary<Guid, int>> GetRemainingAliasAllowancesAsync(AliasServerDbContext context, IEnumerable<Guid> groupIds)
     {
@@ -57,19 +56,27 @@ public class RateLimitService(IAliasServerDbContextFactory dbContextFactory, IMe
         foreach (var group in subjects)
         {
             var groupId = group.Id;
-            foreach (var limit in await GetLimitsAsync(group, RateLimitType.AliasCreation))
+            var limits = await GetLimitsAsync(group, RateLimitType.AliasCreation);
+            if (limits.Count == 0)
+            {
+                continue;
+            }
+
+            var countedGroupIds = await context.GroupMembers.Where(m => m.Role == GroupRole.Owner && m.User.PersonalGroupId == groupId).Select(m => m.GroupId).ToListAsync();
+            countedGroupIds.Add(groupId);
+            foreach (var limit in limits)
             {
                 int currentCount;
                 if (limit.WindowSeconds == 0)
                 {
-                    // Global absolute cap: every claim owned by one of this group's manifests, removed ones included.
-                    currentCount = await context.EmailClaims.CountAsync(c => c.VaultManifest!.OwnerGroupId == groupId);
+                    // Global absolute cap: every claim in a manifest the account owns, removed ones included.
+                    currentCount = await context.EmailClaims.CountAsync(c => countedGroupIds.Contains(c.VaultManifest!.OwnerGroupId));
                 }
                 else
                 {
                     // Time-based cap: aliases created within the rolling window (create-then-delete still counts).
                     var windowStart = timeProvider.GetUtcNow().UtcDateTime.AddSeconds(-limit.WindowSeconds);
-                    currentCount = await context.EmailClaims.CountAsync(c => c.CreatedAt >= windowStart && c.VaultManifest!.OwnerGroupId == groupId);
+                    currentCount = await context.EmailClaims.CountAsync(c => c.CreatedAt >= windowStart && countedGroupIds.Contains(c.VaultManifest!.OwnerGroupId));
                 }
 
                 var allowed = limit.MaxCount - currentCount;
@@ -79,6 +86,11 @@ public class RateLimitService(IAliasServerDbContextFactory dbContextFactory, IMe
 
         return remaining;
     }
+
+    /// <summary>
+    /// Drops the cached rules, so a changed rule applies on the next request.
+    /// </summary>
+    public void ClearCache() => cache.Remove(EnabledRulesCacheKey);
 
     /// <summary>
     /// Returns the enabled rules from cache, refreshing at most once every <see cref="CacheDurationSeconds"/>.

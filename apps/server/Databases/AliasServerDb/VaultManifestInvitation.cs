@@ -144,4 +144,22 @@ public class VaultManifestInvitation
     /// Gets or sets the time the invitation was handled/answered.
     /// </summary>
     public DateTime? RespondedAt { get; set; }
+
+    /// <summary>
+    /// Closes the offer, dropping the manifest key encrypted inside it.
+    /// </summary>
+    /// <param name="state">The state it ends in.</param>
+    /// <param name="now">Current time.</param>
+    public void Close(VaultManifestInvitationState state, DateTime now)
+    {
+        State = state;
+        EncryptedVek = null;
+        EncryptedName = null;
+        EncryptedNameSignature = null;
+        UserGrantKeyId = null;
+        GrantSignature = null;
+        GrantSignerPublicKey = null;
+        RespondedAt = now;
+        UpdatedAt = now;
+    }
 }

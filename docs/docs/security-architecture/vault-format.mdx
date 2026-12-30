@@ -32,9 +32,9 @@ Both run on the client, inside the Rust core, so every platform (web app, browse
 The stored data model is the canonical form: the manifests, data buckets and blobs described below. Each app keeps a local *projection* of it, built by materialize when a vault is pulled and read back by canonicalize when it is pushed. The two have different jobs:
 
 - **The canonical model is for storage and sync.** It holds the data once, in one fixed shape, so that every device writes the same bytes for the same vault and a content hash tells whether anything changed.
-- **The projection is for querying and editing.** It has indexes, foreign keys, derived ids and one row per value, whatever makes the apps fast. None of that is stored; materialize computes it again on every pull.
+- **The projection is for querying and editing.** It has indexes, foreign keys, derived ids and one row per value, whatever makes the apps fast. None of that is sent to the server; materialize computes it again on every pull.
 
-Because only the canonical model is stored, the client is free to choose how it materializes a vault. The current apps (the web app, the browser extensions and the mobile apps) all use SQLite, held in memory by the Rust core. A future client-side app may choose a different local format that suits its use case (another database, or plain in-memory data structures). This is fully supported and does not affect the stored format, the sync protocol or the server storage. Changes to the local schema (a new index, a renamed column) also do not change what is stored, and a client that meets tables or columns it does not know keeps them in a local overflow row and writes them back unchanged, so an older client never removes data a newer one added.
+Because only the canonical model is stored on the server, the client is free to choose how it materializes a vault. The current apps (the web app, the browser extensions and the mobile apps) all use SQLite, held in memory by the Rust core. A future client-side app may choose a different local format that suits its use case (another database, or plain in-memory data structures). This is fully supported and does not affect the stored format, the sync protocol or the server storage. Changes to the local schema (a new index, a renamed column) also do not change what is stored, and a client that meets tables or columns it does not know keeps them in a local overflow row and writes them back unchanged, so an older client never removes data a newer one added.
 
 The canonical model is kept compact on purpose:
 
@@ -43,9 +43,9 @@ The canonical model is kept compact on purpose:
 - Data that changes often moves to data buckets with their own revision, so a small, frequent change does not upload the items again. Each bucket is one more document to sync and keep consistent, so data only moves to a bucket when faster syncing of it outweighs this cost.
 - The canonical JSON is gzipped before it is encrypted.
 
-Each manifest, bucket and blob is encrypted as a whole, as one ciphertext, rather than row by row or field by field. The server stores one opaque document per vault and cannot read the items, fields, URLs or folders inside it. The manifest id is part of the associated data of the ciphertext, so a document served under another manifest id is refused.
+Each manifest, bucket and blob is encrypted as a whole, as one ciphertext, rather than row by row or field by field. The server stores only ciphertext and cannot read the items, fields, URLs or folders inside it. The manifest id is part of the associated data of the ciphertext, so a document served under another manifest id is refused.
 
-Alongside the ciphertext, the client sends the server a small amount of metadata: the number of items in the vault, used for operational statistics, and the list of blobs (attachments and logos) the vault references, so the server can store them and clean up blobs that are no longer used. The full list of what the server stores is in the [Security Whitepaper](../security-whitepaper.mdx#24-what-the-server-knows-and-can-do).
+Alongside the ciphertext, the client sends the server a small amount of metadata, such as the number of items in the vault, used for operational statistics, the alias addresses to receive email for, and the list of blobs (attachments and logos) the vault references, so the server can store them and clean up blobs that are no longer used. The full list of what the server stores is in the [Security Whitepaper](../security-whitepaper.mdx#24-what-the-server-knows-and-can-do).
 
 ## The storage format
 
@@ -69,7 +69,7 @@ The envelope is compressed with gzip and then encrypted with AES-256-GCM, with t
 
 When a vault is pushed, *canonicalize* turns the local projection into manifests, data buckets and blobs:
 
-- **Each vault is self-contained.** Every piece of data goes into the manifest of the vault it belongs to. A shared vault gets its own copy of any tag, custom field definition or logo its items use, so members of a shared vault never need, or see, anything from someone's personal vault.
+- **Each vault is self-contained.** Every piece of data goes into the manifest of the vault it belongs to. A shared folder gets its own copy of any tag, custom field definition or logo its items use, so members of a shared folder never need, or see, anything from someone's personal vault.
 - **The output is normalized.** Two devices holding the same data write exactly the same bytes.
 - **Attachments and logos become blobs.** Each blob is referenced by a hash keyed per vault, so members of a vault compute the same reference while the server cannot recognize the same file across vaults.
 

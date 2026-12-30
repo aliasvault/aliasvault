@@ -12,29 +12,28 @@
 
         @if (_recoveryCodesLeft == 0)
         {
-            <div class="mb-4 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 dark:bg-red-900 dark:text-red-100">
+            <div class="mb-4 p-4 text-sm rounded-lg bg-red-50 border border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200">
                 <p class="font-bold">You have no recovery codes left.</p>
-                <p>You must <a href="account/manage/generate-recovery-codes" class="text-red-800 dark:text-red-200 underline">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+                <p>You must <a href="account/manage/generate-recovery-codes" class="underline">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
             </div>
         }
         else if (_recoveryCodesLeft == 1)
         {
-            <div class="mb-4 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 dark:bg-red-900 dark:text-red-100">
+            <div class="mb-4 p-4 text-sm rounded-lg bg-red-50 border border-red-300 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200">
                 <p class="font-bold">You have 1 recovery code left.</p>
-                <p>You can <a href="account/manage/generate-recovery-codes" class="text-red-800 dark:text-red-200 underline">generate a new set of recovery codes</a>.</p>
+                <p>You can <a href="account/manage/generate-recovery-codes" class="underline">generate a new set of recovery codes</a>.</p>
             </div>
         }
         else if (_recoveryCodesLeft <= 3)
         {
-            <div class="mb-4 p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-100">
-                <p class="font-bold">You have @_recoveryCodesLeft recovery codes left.</p>
-                <p>You should <a href="account/manage/generate-recovery-codes" class="text-yellow-800 dark:text-yellow-200 underline">generate a new set of recovery codes</a>.</p>
-            </div>
+            <AlertMessageWarning Title="@($"You have {_recoveryCodesLeft} recovery codes left.")">
+                <p>You should <a href="account/manage/generate-recovery-codes" class="underline">generate a new set of recovery codes</a>.</p>
+            </AlertMessageWarning>
         }
 
         <div class="flex space-x-4">
-            <a href="account/manage/disable-2fa" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg text-sm focus:ring-4 focus:outline-none focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Disable 2FA</a>
-            <a href="account/manage/generate-recovery-codes" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg text-sm focus:ring-4 focus:outline-none focus:ring-primary-300 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">Reset recovery codes</a>
+            <LinkButton Href="account/manage/disable-2fa" Text="Disable 2FA" />
+            <LinkButton Href="account/manage/generate-recovery-codes" Text="Reset recovery codes" />
         </div>
     </div>
 }

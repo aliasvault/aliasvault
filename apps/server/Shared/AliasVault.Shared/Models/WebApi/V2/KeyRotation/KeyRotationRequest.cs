@@ -20,11 +20,13 @@ public class KeyRotationRequest : IFrameBody
     /// <summary>
     /// Gets or sets the client SRP ephemeral proving the current password.
     /// </summary>
+    [StringLength(1000)]
     public required string CurrentClientPublicEphemeral { get; set; }
 
     /// <summary>
     /// Gets or sets the client SRP session proof proving the current password.
     /// </summary>
+    [StringLength(255)]
     public required string CurrentClientSessionProof { get; set; }
 
     /// <summary>
@@ -60,13 +62,15 @@ public class KeyRotationRequest : IFrameBody
     public List<BlobKeyRewrap> BlobKeys { get; set; } = [];
 
     /// <summary>
-    /// Gets or sets every shared-vault grant the caller holds, encrypted for the new account public key.
+    /// Gets or sets every shared manifest grant the caller holds, encrypted for the new account public key.
     /// </summary>
+    [MaxLength(VaultWriteLimits.MaxRewrapsPerRotation)]
     public List<GrantRewrap> Grants { get; set; } = [];
 
     /// <summary>
     /// Gets or sets every key certification the caller made, signed again with the new signing key.
     /// </summary>
+    [MaxLength(VaultWriteLimits.MaxRewrapsPerRotation)]
     public List<CertificationRewrap> Certifications { get; set; } = [];
 
     /// <inheritdoc />

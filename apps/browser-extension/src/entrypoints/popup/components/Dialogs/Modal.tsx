@@ -2,6 +2,7 @@ import React from 'react';
 
 import ModalActions, { ModalButton } from '@/entrypoints/popup/components/Dialogs/ModalActions';
 import ModalWrapper from '@/entrypoints/popup/components/Dialogs/ModalWrapper';
+import Icon from '@/entrypoints/popup/components/Icons/Icon';
 
 interface IModalProps {
   isOpen: boolean;
@@ -11,7 +12,7 @@ interface IModalProps {
   message: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'danger' | 'default';
+  variant?: 'danger' | 'warning' | 'default';
   id?: string;
 }
 
@@ -43,9 +44,12 @@ const Modal: React.FC<IModalProps> = ({
         </ModalActions>
       )}
     >
-      <p className="text-sm text-gray-500 dark:text-gray-400 whitespace-pre-line">
-        {message}
-      </p>
+      <div className="flex gap-3">
+        {variant === 'warning' && <Icon name="exclamation" className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />}
+        <p className="text-sm text-gray-500 dark:text-gray-400 whitespace-pre-line">
+          {message}
+        </p>
+      </div>
     </ModalWrapper>
   );
 };

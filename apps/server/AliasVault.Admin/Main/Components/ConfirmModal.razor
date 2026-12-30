@@ -1,5 +1,6 @@
 @inherits ComponentBase
 @inject ConfirmModalService ModalService
+@inject NavigationManager NavigationManager
 @implements IDisposable
 
 @if (ModalService.IsVisible)
@@ -49,12 +50,25 @@
     protected override void OnInitialized()
     {
         ModalService.OnChange += StateHasChanged;
+        NavigationManager.LocationChanged += OnLocationChanged;
     }
 
     /// <inheritdoc/>
     public void Dispose()
     {
         ModalService.OnChange -= StateHasChanged;
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+
+    /// <summary>
+    /// Cancels an open confirmation when the page changes, as confirming it would then act on what the new page shows.
+    /// </summary>
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (ModalService.IsVisible)
+        {
+            _ = InvokeAsync(() => ModalService.CloseModal(false));
+        }
     }
 
     /// <summary>

@@ -4,7 +4,8 @@
 import en from '@aliasvault/i18n/locales/en.json' with { type: 'json' };
 
 import { test, expect } from '../fixtures';
-import { acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { acceptInvitation, acceptInviteAccess, confirmFolderRemoval, confirmWithPassword, createFolder, createSharedFolder, inviteVerifiedPerson, inviteWithFingerprint, openSharingPair, ownAccountFingerprint, refreshVaultUntil, SHARED_FOLDER_URL } from '../helpers/sharing';
+import { setCapability } from '../helpers/test-api';
 
 test.describe('70. Sharing: invitations', () => {
   test('70.1 should share a folder with someone by exchanging account fingerprints', async ({ app, newApp, apiUrl }) => {
@@ -34,7 +35,7 @@ test.describe('70. Sharing: invitations', () => {
       await folderPill.click({ button: 'right' });
       await expect(page.locator('#folder-menu-share')).toHaveText(`${en.common.share} (2)`);
       await page.locator('#folder-menu-share').click();
-      await expect(page.getByText(`${en.sharing.peopleTitle} (2)`)).toBeVisible();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2/5)`)).toBeVisible();
       await owner.pause();
       await page.getByRole('button', { name: 'Close' }).click();
       await folderPill.click({ button: 'right' });
@@ -77,7 +78,7 @@ test.describe('70. Sharing: invitations', () => {
       await owner.openFolder('Household');
       await expect(page.locator('#folder-people')).toHaveText('2');
       await page.locator('#folder-people').click();
-      await expect(page.getByText(`${en.sharing.peopleTitle} (2)`)).toBeVisible();
+      await expect(page.getByText(`${en.sharing.peopleTitle} (2/5)`)).toBeVisible();
       await expect(page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invited);
       await page.getByRole('button', { name: 'Close' }).click();
     });
@@ -189,6 +190,7 @@ test.describe('70. Sharing: invitations', () => {
       await expect(owner.page.locator('#turn-off-sharing')).toBeVisible({ timeout: 15000 });
       await expect(invitedPerson).toHaveCount(0);
       await expect(owner.page).toHaveURL(SHARED_FOLDER_URL);
+      await expect(owner.page.locator('#sharing-usage')).toHaveText(`Limit: ${en.sharing.peopleTitle} 1/5`);
       await owner.page.locator('#turn-off-sharing').click();
       await confirmWithPassword(owner, 'not-the-password');
       await expect(owner.page.getByText('Incorrect password')).toBeVisible();
@@ -234,6 +236,7 @@ test.describe('70. Sharing: invitations', () => {
     await test.step('the member can no longer accept it, after which it is gone', async () => {
       await invitation.click();
       const accept = member.page.locator('#accept-invitation');
+      await expect(member.page.locator('#invitation-summary')).toHaveText(`${ownerUser.username} wants to share the folder Travel with you.`);
       await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint.slice(0, -1));
       await expect(accept).toBeDisabled();
       await member.page.locator('#inviter-fingerprint').fill(ownerFingerprint);
@@ -243,6 +246,85 @@ test.describe('70. Sharing: invitations', () => {
       await expect(invitation).toHaveCount(0);
       await expect(member.page.locator('[data-folder-pill]')).toHaveCount(0);
       await member.pause();
+    });
+  });
+
+  test('70.5 should accept without a verification number when the inviter is already verified', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const pair = await openSharingPair(app, newApp, apiUrl);
+    const { owner, member, ownerUser, memberUser } = pair;
+    await createSharedFolder(pair, 'Household');
+    await createFolder(owner, 'Travel');
+    await owner.page.locator('#folder-people').click();
+    await owner.page.locator('#invite-someone-new').click();
+    await owner.page.locator(`[data-person-option="${memberUser.username}"]`).click();
+    await owner.page.locator('#invite-wizard-next').click();
+    await acceptInviteAccess(owner, 'Travel');
+    await owner.page.locator('#invite-wizard-confirm').click();
+    await expect(owner.page.locator(`[data-person="${memberUser.username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
+
+    await refreshVaultUntil(member, () => expect(member.page.locator('[data-invitation]')).toBeVisible({ timeout: 2000 }));
+    await member.page.locator('[data-invitation]').click();
+    await expect(member.page.locator('#invitation-summary')).toHaveText(`${ownerUser.username} wants to share the folder Travel with you.`);
+    await expect(member.page.locator('#inviter-fingerprint')).toHaveCount(0);
+    await member.pause();
+    await member.page.locator('#accept-invitation').click();
+    await expect(member.page).toHaveURL(SHARED_FOLDER_URL);
+  });
+
+  test('70.6 should show the sharing limits and stop offering invitations once they are reached', async ({ app, newApp, apiUrl }) => {
+    test.slow();
+    const { owner, member, ownerUser, memberUser } = await openSharingPair(app, newApp, apiUrl);
+    const { page } = owner;
+    const invite = page.locator('#invite-someone-new');
+    const limitReached = page.locator('#sharing-limit-reached');
+    const memberFingerprint = await ownAccountFingerprint(member);
+
+    /**
+     * Set a capability of the owner and wait until the people dialog of a folder shows it. It is set again while it does not,
+     * because a request that was reading the rules meanwhile makes the server cache the old ones for a minute.
+     */
+    const setAndAwait = async (key: string, value: number, folderName: string, text: string): Promise<void> => {
+      await setCapability(apiUrl, ownerUser.username, key, value);
+      await refreshVaultUntil(owner, async () => {
+        await owner.openFolder(folderName);
+        await page.locator('#folder-people').click();
+        const isShown = await page.getByText(text).waitFor({ timeout: 2000 }).then(() => true, () => false);
+        await page.getByRole('button', { name: 'Close' }).click();
+        if (!isShown) {
+          await setCapability(apiUrl, ownerUser.username, key, value);
+        }
+        expect(isShown).toBe(true);
+      });
+    };
+
+    await test.step('a shared folder with one other person is full', async () => {
+      await createFolder(owner, 'Household');
+      await setAndAwait('folder-sharing-max-folders', 1, 'Household', `Limit: ${en.sharing.sharedFolders} 0/1`);
+      await inviteWithFingerprint(owner, 'Household', memberFingerprint, memberUser.username);
+      await setAndAwait('folder-sharing-max-people', 2, 'Household', `${en.sharing.peopleTitle} (2/2)`);
+      await page.locator('#folder-people').click();
+      await expect(limitReached).toBeHidden();
+      await page.locator('#invite-someone-new').click();
+      await expect(page.locator('#confirm-modal')).toContainText(en.sharing.errors.peopleLimitReached);
+      await page.locator('#confirmButton').click();
+      await expect(page.locator('#confirm-modal')).toHaveCount(0);
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('a second folder cannot be shared', async () => {
+      await createFolder(owner, 'Travel');
+      await page.locator('#folder-people').click();
+      await expect(limitReached).toHaveText(en.sharing.errors.folderLimitReached);
+      await expect(invite).toBeHidden();
+      await owner.pause();
+      await page.getByRole('button', { name: 'Close' }).click();
+    });
+
+    await test.step('with one more folder allowed, the same person can be invited to it', async () => {
+      await setAndAwait('folder-sharing-max-folders', 2, 'Travel', `Limit: ${en.sharing.sharedFolders} 1/2`);
+      await inviteVerifiedPerson(owner, 'Travel', memberUser.username);
     });
   });
 });

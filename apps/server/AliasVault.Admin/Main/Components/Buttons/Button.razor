@@ -44,10 +44,10 @@
     public string AdditionalClasses { get; set; } = "";
 
     /// <summary>
-    /// The display class of the button. Defaults to inline.
+    /// The display class of the button. Defaults to inline-block.
     /// </summary>
     [Parameter]
-    public string Display { get; set; } = "inline";
+    public string Display { get; set; } = "inline-block";
 
     /// <summary>
     /// Handles the button click event.
@@ -66,9 +66,8 @@
     /// <returns>A string containing the CSS classes for the button.</returns>
     private string GetButtonClasses()
     {
-        var colorClasses = ButtonStyles.GetColorClasses(Color);
-        var disabledClasses = IsDisabled ? ButtonStyles.DisabledClasses : "";
+        var colorClasses = IsDisabled ? ButtonStyles.DisabledClasses : ButtonStyles.GetColorClasses(Color);
 
-        return $"{Display} {ButtonStyles.BaseClasses} {colorClasses} {disabledClasses} {AdditionalClasses}".Trim();
+        return $"{Display} {ButtonStyles.BaseClasses} {colorClasses} {AdditionalClasses}".Trim();
     }
 }

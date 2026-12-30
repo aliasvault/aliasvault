@@ -9,9 +9,12 @@ namespace AliasVault.IntegrationTests.TaskRunner;
 
 using AliasServerDb;
 using AliasServerDb.Models;
+using AliasVault.Auth;
 using AliasVault.IntegrationTests.TaskRunner.Helpers;
+using AliasVault.Shared.Models.Configuration;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.TaskRunner.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -245,6 +248,126 @@ public class TaskRunnerTests
     }
 
     /// <summary>
+    /// Tests that the DisabledEmailCleanup task only touches aliases no vault carries anymore: a paused alias and the aliases
+    /// in a shared folder keep their old mail.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task DisabledEmailCleanup_KeepsPausedAndSharedAliases()
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var owner = await TestUserSeeder.CreateTestUserAsync(dbContext, "owner", "owner@test.com");
+        var member = await TestUserSeeder.CreateTestUserAsync(dbContext, "member", "member@test.com");
+        var (folder, folderKey) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, owner.User, member.User);
+        foreach (var (manifestId, prefix, key) in new[] { (owner.Manifest.ManifestId, "personal", owner.DeliveryKey), (folder.ManifestId, "shared", folderKey) })
+        {
+            foreach (var state in Enum.GetValues<EmailClaimState>())
+            {
+                var claim = TestUserSeeder.CreateEmailClaim(manifestId, $"{prefix}-{state}@test.com".ToLowerInvariant());
+                claim.State = state;
+                dbContext.EmailClaims.Add(claim);
+                AddOldAndRecentEmail(dbContext, claim.Address, key);
+            }
+        }
+
+        // The account behind this alias is gone.
+        var tombstone = TestUserSeeder.CreateEmailClaim(owner.Manifest.ManifestId, "tombstone@test.com");
+        tombstone.VaultManifestId = null;
+        dbContext.EmailClaims.Add(tombstone);
+        AddOldAndRecentEmail(dbContext, tombstone.Address, owner.DeliveryKey);
+        dbContext.ServerSettings.Add(new ServerSetting { Key = "DisabledEmailRetentionDays", Value = "30" });
+        await dbContext.SaveChangesAsync();
+
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        Assert.That(await CountEmailsPerAddressAsync(dbContext), Is.EquivalentTo(new Dictionary<string, int>
+        {
+            ["personal-active@test.com"] = 2,
+            ["personal-paused@test.com"] = 2,
+            ["personal-removed@test.com"] = 1,
+            ["shared-active@test.com"] = 2,
+            ["shared-paused@test.com"] = 2,
+            ["shared-removed@test.com"] = 1,
+            ["tombstone@test.com"] = 1,
+        }));
+    }
+
+    /// <summary>
+    /// Tests that turning off sharing keeps the mail of the folder, while deleting the folder with its contents cleans it up.
+    /// </summary>
+    /// <param name="contentsMoved">Whether the contents moved to the owner's personal vault.</param>
+    /// <param name="expectedEmails">The number of emails left for the alias of the folder.</param>
+    /// <returns>Task.</returns>
+    [TestCase(true, 2)]
+    [TestCase(false, 0)]
+    public async Task EmailCleanup_AfterSharedFolderIsGone(bool contentsMoved, int expectedEmails)
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var owner = await TestUserSeeder.CreateTestUserAsync(dbContext, "owner", "owner@test.com");
+        var (folder, folderKey) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, owner.User);
+        dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(owner.Manifest.ManifestId, "personal@test.com"));
+        dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(folder.ManifestId, "folder@test.com"));
+        AddOldAndRecentEmail(dbContext, "personal@test.com", owner.DeliveryKey);
+        AddOldAndRecentEmail(dbContext, "folder@test.com", folderKey);
+        dbContext.ServerSettings.Add(new ServerSetting { Key = "DisabledEmailRetentionDays", Value = "30" });
+        await dbContext.SaveChangesAsync();
+
+        await using var services = new ServiceCollection().AddSingleton(new SharedConfig()).BuildServiceProvider();
+        var sharedManifestService = new SharedManifestService(new AuthLoggingService(services, new HttpContextAccessor()), TimeProvider.System);
+        Assert.That(await sharedManifestService.DeleteAsync(dbContext, folder.ManifestId, contentsMoved), Is.Null);
+
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        var left = await CountEmailsPerAddressAsync(dbContext);
+        Assert.Multiple(() =>
+        {
+            Assert.That(left.GetValueOrDefault("folder@test.com"), Is.EqualTo(expectedEmails));
+            Assert.That(left.GetValueOrDefault("personal@test.com"), Is.EqualTo(2), "The mail in the personal vault of the owner should not be touched");
+        });
+    }
+
+    /// <summary>
+    /// Test that the global email limit counts a shared folder once, towards its owner, and leaves other accounts alone.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task GlobalEmailLimit_CountsSharedFoldersTowardsOwnerOnly()
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var owner = await TestUserSeeder.CreateTestUserAsync(dbContext, "owner", "owner@test.com");
+        var member = await TestUserSeeder.CreateTestUserAsync(dbContext, "member", "member@test.com");
+        var (folder1, folder1Key) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, owner.User, member.User);
+        var (folder2, folder2Key) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, owner.User, member.User);
+        var hoursAgo = 0;
+        var vaults = new[]
+        {
+            (folder1.ManifestId, "folder1@test.com", folder1Key),
+            (folder2.ManifestId, "folder2@test.com", folder2Key),
+            (owner.Manifest.ManifestId, "owner@test.com", owner.DeliveryKey),
+            (member.Manifest.ManifestId, "member@test.com", member.DeliveryKey),
+        };
+        foreach (var (manifestId, address, deliveryKey) in vaults)
+        {
+            dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(manifestId, address));
+            for (var i = 0; i < 4; i++)
+            {
+                dbContext.Emails.Add(CreateTestEmail(address, deliveryKey, "Email", DateTime.UtcNow.AddHours(-hoursAgo++)));
+            }
+        }
+
+        dbContext.ServerSettings.Add(new ServerSetting { Key = "MaxEmailsPerUser", Value = "10" });
+        await dbContext.SaveChangesAsync();
+
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        // The owner has 12 emails in three vaults, of which the two oldest go; the member stays below the limit.
+        Assert.That(await CountEmailsPerAddressAsync(dbContext), Is.EquivalentTo(new Dictionary<string, int> { ["folder1@test.com"] = 4, ["folder2@test.com"] = 4, ["owner@test.com"] = 2, ["member@test.com"] = 4 }));
+    }
+
+    /// <summary>
     /// Tests that the TaskRunner does not run tasks before the maintenance time.
     /// </summary>
     /// <returns>Task.</returns>
@@ -391,6 +514,76 @@ public class TaskRunnerTests
             .Where(e => e.To == "user3@test.com" && e.DateSystem < DateTime.UtcNow.AddDays(-50))
             .CountAsync();
         Assert.That(user3OldEmails, Is.GreaterThan(0), "User3 should have old emails (no age limit)");
+    }
+
+    /// <summary>
+    /// Test that the mail in a shared folder counts towards the limits of its owner, and not towards those of a member.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task PerUserEmailLimits_IncludeOwnedSharedFolders()
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var member = await TestUserSeeder.CreateTestUserAsync(dbContext, "member", "member@test.com", configureGroup: g => g.MaxEmails = 4);
+        var countOwner = await TestUserSeeder.CreateTestUserAsync(dbContext, "countowner", "countowner@test.com", configureGroup: g => g.MaxEmails = 5);
+        var ageOwner = await TestUserSeeder.CreateTestUserAsync(dbContext, "ageowner", "ageowner@test.com", configureGroup: g => g.MaxEmailAgeDays = 7);
+        var (countFolder, countFolderKey) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, countOwner.User, member.User);
+        var (ageFolder, ageFolderKey) = await TestUserSeeder.CreateSharedFolderAsync(dbContext, ageOwner.User, member.User);
+        foreach (var (manifestId, address) in new[] { (member.Manifest.ManifestId, "member@test.com"), (countOwner.Manifest.ManifestId, "countowner@test.com"), (countFolder.ManifestId, "countfolder@test.com"), (ageFolder.ManifestId, "agefolder@test.com") })
+        {
+            dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(manifestId, address));
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            // Hours apart, with the folder's mail newer than the owner's own: the oldest go first whatever vault they are in.
+            dbContext.Emails.Add(CreateTestEmail("member@test.com", member.DeliveryKey, $"Member {i}", DateTime.UtcNow.AddHours(-i)));
+            dbContext.Emails.Add(CreateTestEmail("countfolder@test.com", countFolderKey, $"Folder {i}", DateTime.UtcNow.AddHours(-i)));
+            dbContext.Emails.Add(CreateTestEmail("countowner@test.com", countOwner.DeliveryKey, $"Owner {i}", DateTime.UtcNow.AddHours(-10 - i)));
+            dbContext.Emails.Add(CreateTestEmail("agefolder@test.com", ageFolderKey, $"Aged {i}", DateTime.UtcNow.AddDays(-5 * i)));
+        }
+
+        await dbContext.SaveChangesAsync();
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        Assert.That(await CountEmailsPerAddressAsync(dbContext), Is.EquivalentTo(new Dictionary<string, int> { ["member@test.com"] = 4, ["countfolder@test.com"] = 4, ["countowner@test.com"] = 1, ["agefolder@test.com"] = 2 }));
+    }
+
+    /// <summary>
+    /// Test that mail a transferred alias received for its previous owner does not push out the mail of the new owner.
+    /// </summary>
+    /// <returns>Task.</returns>
+    [Test]
+    public async Task PerUserEmailLimits_IgnoreMailOfPreviousAliasOwner()
+    {
+        await using var dbContext = await _testHostBuilder.GetDbContextAsync();
+        var source = await TestUserSeeder.CreateTestUserAsync(dbContext, "source", "source@test.com");
+        var target = await TestUserSeeder.CreateTestUserAsync(dbContext, "target", "target@test.com", configureGroup: g => g.MaxEmails = 5);
+        var moved = TestUserSeeder.CreateEmailClaim(source.Manifest.ManifestId, "moved@test.com");
+        dbContext.EmailClaims.Add(moved);
+        dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(target.Manifest.ManifestId, "target@test.com"));
+        for (var i = 0; i < 5; i++)
+        {
+            dbContext.Emails.Add(CreateTestEmail("moved@test.com", source.DeliveryKey, "Before transfer", DateTime.UtcNow.AddHours(-10 - i)));
+            dbContext.Emails.Add(CreateTestEmail("target@test.com", target.DeliveryKey, "Own", DateTime.UtcNow.AddHours(-20 - i)));
+        }
+
+        await dbContext.SaveChangesAsync();
+        await using var services = new ServiceCollection().AddSingleton(new SharedConfig()).BuildServiceProvider();
+        var ownershipService = new EmailAliasOwnershipService(new AuthLoggingService(services, new HttpContextAccessor()), TimeProvider.System);
+        Assert.That(await ownershipService.TransferByAdminAsync(dbContext, new Dictionary<Guid, Guid?> { [moved.Id] = source.Manifest.ManifestId }, target.User.Id), Is.Null);
+
+        // Mail received after the transfer counts towards the new owner.
+        dbContext.Emails.Add(CreateTestEmail("moved@test.com", target.DeliveryKey, "After transfer", DateTime.UtcNow));
+        dbContext.Emails.Add(CreateTestEmail("moved@test.com", target.DeliveryKey, "After transfer", DateTime.UtcNow));
+        await dbContext.SaveChangesAsync();
+
+        await _testHost.StartAsync();
+        await WaitForMaintenanceJobCompletion();
+
+        var left = await dbContext.Emails.GroupBy(e => e.Subject).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+        Assert.That(left, Is.EquivalentTo(new Dictionary<string, int> { ["Before transfer"] = 5, ["After transfer"] = 2, ["Own"] = 3 }));
     }
 
     /// <summary>
@@ -766,6 +959,28 @@ public class TaskRunnerTests
     }
 
     /// <summary>
+    /// Adds an email of 40 days old and one of 10 days old.
+    /// </summary>
+    /// <param name="dbContext">The database context, saved by the caller.</param>
+    /// <param name="to">The recipient email address.</param>
+    /// <param name="deliveryKey">The delivery key the emails are encrypted for.</param>
+    private static void AddOldAndRecentEmail(AliasServerDbContext dbContext, string to, VaultManifestDeliveryKey deliveryKey)
+    {
+        dbContext.Emails.Add(CreateTestEmail(to, deliveryKey, "Old", DateTime.UtcNow.AddDays(-40)));
+        dbContext.Emails.Add(CreateTestEmail(to, deliveryKey, "Recent", DateTime.UtcNow.AddDays(-10)));
+    }
+
+    /// <summary>
+    /// Counts the stored emails per recipient address.
+    /// </summary>
+    /// <param name="dbContext">The database context.</param>
+    /// <returns>The number of emails by address, without the addresses that have none.</returns>
+    private static async Task<Dictionary<string, int>> CountEmailsPerAddressAsync(AliasServerDbContext dbContext)
+    {
+        return await dbContext.Emails.GroupBy(e => e.To).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
+    }
+
+    /// <summary>
     /// Initializes the test with test data.
     /// </summary>
     /// <returns>Task.</returns>
@@ -907,9 +1122,6 @@ public class TaskRunnerTests
         // Create user3 with no limit (0 = unlimited)
         var user3 = await TestUserSeeder.CreateTestUserAsync(dbContext, "user3", "user3@test.com", configureGroup: g => g.MaxEmails = 0);
 
-        // The emails' decryption keys all reference user1's delivery key, mirroring the single encryption key used before.
-        var deliveryKey = user1.DeliveryKey;
-
         // Create email claims for each user, linked to their personal manifest
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(user1.Manifest.ManifestId, "user1@test.com"));
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(user2.Manifest.ManifestId, "user2@test.com"));
@@ -920,9 +1132,9 @@ public class TaskRunnerTests
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i); // Different ages for realistic testing
 
-            dbContext.Emails.Add(CreateTestEmail("user1@test.com", deliveryKey, $"User1 Email {i}", dateCreated));
-            dbContext.Emails.Add(CreateTestEmail("user2@test.com", deliveryKey, $"User2 Email {i}", dateCreated));
-            dbContext.Emails.Add(CreateTestEmail("user3@test.com", deliveryKey, $"User3 Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("user1@test.com", user1.DeliveryKey, $"User1 Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("user2@test.com", user2.DeliveryKey, $"User2 Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("user3@test.com", user3.DeliveryKey, $"User3 Email {i}", dateCreated));
         }
 
         await dbContext.SaveChangesAsync();
@@ -945,9 +1157,6 @@ public class TaskRunnerTests
         // Create user3 with no age limit (0 = unlimited)
         var user3 = await TestUserSeeder.CreateTestUserAsync(dbContext, "user3", "user3@test.com", configureGroup: g => g.MaxEmailAgeDays = 0);
 
-        // The emails' decryption keys all reference user1's delivery key, mirroring the single encryption key used before.
-        var deliveryKey = user1.DeliveryKey;
-
         // Create email claims for each user, linked to their personal manifest
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(user1.Manifest.ManifestId, "user1@test.com"));
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(user2.Manifest.ManifestId, "user2@test.com"));
@@ -968,9 +1177,9 @@ public class TaskRunnerTests
 
         foreach (var date in testDates)
         {
-            dbContext.Emails.Add(CreateTestEmail("user1@test.com", deliveryKey, $"User1 Email {date:yyyy-MM-dd}", date));
-            dbContext.Emails.Add(CreateTestEmail("user2@test.com", deliveryKey, $"User2 Email {date:yyyy-MM-dd}", date));
-            dbContext.Emails.Add(CreateTestEmail("user3@test.com", deliveryKey, $"User3 Email {date:yyyy-MM-dd}", date));
+            dbContext.Emails.Add(CreateTestEmail("user1@test.com", user1.DeliveryKey, $"User1 Email {date:yyyy-MM-dd}", date));
+            dbContext.Emails.Add(CreateTestEmail("user2@test.com", user2.DeliveryKey, $"User2 Email {date:yyyy-MM-dd}", date));
+            dbContext.Emails.Add(CreateTestEmail("user3@test.com", user3.DeliveryKey, $"User3 Email {date:yyyy-MM-dd}", date));
         }
 
         await dbContext.SaveChangesAsync();
@@ -990,9 +1199,6 @@ public class TaskRunnerTests
         // Create user without specific limit (0 = use global limit)
         var userWithoutLimit = await TestUserSeeder.CreateTestUserAsync(dbContext, "userwithoutLimit", "userwithoutLimit@test.com", configureGroup: g => g.MaxEmails = 0);
 
-        // The emails' decryption keys all reference the first user's delivery key, mirroring the single encryption key used before.
-        var deliveryKey = userWithLimit.DeliveryKey;
-
         // Create email claims, linked to each user's personal manifest
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(userWithLimit.Manifest.ManifestId, "userwithLimit@test.com"));
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(userWithoutLimit.Manifest.ManifestId, "userwithoutLimit@test.com"));
@@ -1002,8 +1208,8 @@ public class TaskRunnerTests
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i);
 
-            dbContext.Emails.Add(CreateTestEmail("userwithLimit@test.com", deliveryKey, $"Limited User Email {i}", dateCreated));
-            dbContext.Emails.Add(CreateTestEmail("userwithoutLimit@test.com", deliveryKey, $"Unlimited User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("userwithLimit@test.com", userWithLimit.DeliveryKey, $"Limited User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("userwithoutLimit@test.com", userWithoutLimit.DeliveryKey, $"Unlimited User Email {i}", dateCreated));
         }
 
         await dbContext.SaveChangesAsync();
@@ -1030,9 +1236,6 @@ public class TaskRunnerTests
             u.CreatedAt = DateTime.UtcNow.AddDays(-100);
         });
 
-        // The emails' decryption keys all reference the active user's delivery key, mirroring the single encryption key used before.
-        var deliveryKey = activeUser.DeliveryKey;
-
         // Create email claims for each user, linked to their personal manifest
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(activeUser.Manifest.ManifestId, "activeuser@test.com"));
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(inactiveUser.Manifest.ManifestId, "inactiveuser@test.com"));
@@ -1042,15 +1245,15 @@ public class TaskRunnerTests
         for (int i = 0; i < 10; i++)
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i);
-            dbContext.Emails.Add(CreateTestEmail("activeuser@test.com", deliveryKey, $"Active User Email {i}", dateCreated));
-            dbContext.Emails.Add(CreateTestEmail("inactiveuser@test.com", deliveryKey, $"Inactive User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("activeuser@test.com", activeUser.DeliveryKey, $"Active User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("inactiveuser@test.com", inactiveUser.DeliveryKey, $"Inactive User Email {i}", dateCreated));
         }
 
         // Create 15 emails for old user
         for (int i = 0; i < 15; i++)
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i);
-            dbContext.Emails.Add(CreateTestEmail("olduser@test.com", deliveryKey, $"Old User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("olduser@test.com", oldUser.DeliveryKey, $"Old User Email {i}", dateCreated));
         }
 
         await dbContext.SaveChangesAsync();
@@ -1070,9 +1273,6 @@ public class TaskRunnerTests
         // Create inactive user (no recent activity for 45 days)
         var inactiveUser = await TestUserSeeder.CreateTestUserAsync(dbContext, "inactiveuser", "inactiveuser@test.com", configureUser: u => u.LastActivityDate = DateTime.UtcNow.AddDays(-45));
 
-        // The emails' decryption keys all reference the active user's delivery key, mirroring the single encryption key used before.
-        var deliveryKey = activeUser.DeliveryKey;
-
         // Create email claims for each user, linked to their personal manifest
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(activeUser.Manifest.ManifestId, "activeuser@test.com"));
         dbContext.EmailClaims.Add(TestUserSeeder.CreateEmailClaim(inactiveUser.Manifest.ManifestId, "inactiveuser@test.com"));
@@ -1081,14 +1281,14 @@ public class TaskRunnerTests
         for (int i = 0; i < 20; i++)
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i);
-            dbContext.Emails.Add(CreateTestEmail("activeuser@test.com", deliveryKey, $"Active User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("activeuser@test.com", activeUser.DeliveryKey, $"Active User Email {i}", dateCreated));
         }
 
         // Create 15 emails for inactive user (should be reduced to MaxEmailsPerInactiveUser)
         for (int i = 0; i < 15; i++)
         {
             var dateCreated = DateTime.UtcNow.AddDays(-i);
-            dbContext.Emails.Add(CreateTestEmail("inactiveuser@test.com", deliveryKey, $"Inactive User Email {i}", dateCreated));
+            dbContext.Emails.Add(CreateTestEmail("inactiveuser@test.com", inactiveUser.DeliveryKey, $"Inactive User Email {i}", dateCreated));
         }
 
         await dbContext.SaveChangesAsync();

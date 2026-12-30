@@ -38,7 +38,8 @@ public class RateLimit
     public RateLimitType LimitType { get; set; } = RateLimitType.AliasCreation;
 
     /// <summary>
-    /// Gets or sets the group this rule applies to (per-group override). Null for tier-level and global rules.
+    /// Gets or sets the personal group of the account this rule applies to; the shared groups it owns count towards the same
+    /// limit. Null for tier-level and global rules.
     /// </summary>
     public Guid? GroupId { get; set; }
 

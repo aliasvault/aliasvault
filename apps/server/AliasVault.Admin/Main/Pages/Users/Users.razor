@@ -11,9 +11,9 @@
 <PageHeader
     BreadcrumbItems="@BreadcrumbItems"
     Title="@(TotalRecords > 0 ? $"Users ({TotalRecords:N0})" : "Users")"
-    Description="This page shows an overview of all registered users and the associated vaults.">
+    Description="This page shows an overview of all registered users. The numbers include the shared folders a user owns, not the ones they are a member of.">
     <CustomActions>
-        <RefreshButton OnClick="() => RefreshData(CancellationToken.None)" ButtonText="Refresh" />
+        <RefreshButton OnClick="() => RefreshData()" ButtonText="Refresh" />
         <LinkButton Href="users/invites" Text="+ Invite" />
     </CustomActions>
 </PageHeader>
@@ -26,11 +26,11 @@
             <div class="w-3/4">
                 <div class="relative">
                     <SearchIcon />
-                    <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search users..." class="w-full px-4 ps-10 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                    <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search users..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                 </div>
             </div>
             <div class="w-1/4">
-                <select @bind="SelectedUserFilter" class="w-full px-4 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                <select @bind="SelectedUserFilter" class="w-full px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
                     <option value="">All Users</option>
                     <option value="active">Active Users</option>
                     <option value="inactive">Inactive Users</option>
@@ -64,6 +64,7 @@ else
                     <SortableTableColumn>@RelativeTimeFormatter.Format(user.LastActivityDate)</SortableTableColumn>
                     <SortableTableColumn>@user.CredentialCount</SortableTableColumn>
                     <SortableTableColumn>@user.EmailClaimCount</SortableTableColumn>
+                    <SortableTableColumn>@user.SharedFolderCount</SortableTableColumn>
                     <SortableTableColumn>@StatisticsService.FormatKilobytes(user.VaultStorageInKb)</SortableTableColumn>
                 </SortableTableRow>
             }
@@ -78,6 +79,7 @@ else
         new TableColumn { Title = "Last Activity", PropertyName = "LastActivityDate" },
         new TableColumn { Title = "# Credentials", PropertyName = "CredentialCount" },
         new TableColumn { Title = "# Email aliases", PropertyName = "EmailClaimCount" },
+        new TableColumn { Title = "# Shared folders", PropertyName = "SharedFolderCount" },
         new TableColumn { Title = "Storage", PropertyName = "VaultStorageInKb" },
     ];
 
@@ -104,9 +106,7 @@ else
             if (_searchTerm != value)
             {
                 _searchTerm = value;
-                _searchCancellationTokenSource?.Cancel();
-                _searchCancellationTokenSource = new CancellationTokenSource();
-                _ = RefreshData(_searchCancellationTokenSource.Token);
+                _ = RefreshData();
             }
         }
     }
@@ -121,9 +121,7 @@ else
             if (_selectedUserFilter != value)
             {
                 _selectedUserFilter = value;
-                _searchCancellationTokenSource?.Cancel();
-                _searchCancellationTokenSource = new CancellationTokenSource();
-                _ = RefreshData(_searchCancellationTokenSource.Token);
+                _ = RefreshData();
             }
         }
     }
@@ -135,7 +133,7 @@ else
     {
         SortColumn = sort.column;
         SortDirection = sort.direction;
-        await RefreshData(CancellationToken.None);
+        await RefreshData();
     }
 
     private void NavigateToUser(string userId)
@@ -155,18 +153,22 @@ else
     {
         if (firstRender)
         {
-            await RefreshData(CancellationToken.None);
+            await RefreshData();
         }
     }
 
     private void HandlePageChanged(int newPage)
     {
         CurrentPage = newPage;
-        _ = RefreshData(CancellationToken.None);
+        _ = RefreshData();
     }
 
-    private async Task RefreshData(CancellationToken cancellationToken = default)
+    private async Task RefreshData()
     {
+        // A slower earlier load must not overwrite this one.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = _searchCancellationTokenSource.Token;
         try
         {
             IsLoading = true;
@@ -180,7 +182,7 @@ else
 
             query = ApplySearchFilter(query, dbContext);
             query = ApplyUserFilter(query, inactivityCutoffDate);
-            query = ApplySort(query, dbContext);
+            query = ApplySort(query);
 
             TotalRecords = await query.CountAsync(cancellationToken);
             var users = await query
@@ -195,8 +197,9 @@ else
                     x.User.Blocked,
                     x.User.LastActivityDate,
                     x.VaultStorageKb,
-                    CredentialCount = dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount),
-                    EmailClaimCount = dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId),
+                    x.CredentialCount,
+                    EmailClaimCount = x.AliasCount,
+                    x.SharedFolderCount,
                 })
                 .ToListAsync(cancellationToken);
 
@@ -238,6 +241,7 @@ else
                     LastActivityDate = user.LastActivityDate,
                     CredentialCount = user.CredentialCount,
                     EmailClaimCount = user.EmailClaimCount,
+                    SharedFolderCount = user.SharedFolderCount,
                     VaultStorageInKb = user.VaultStorageKb,
                     MatchedPreviousUsernames = previousUsernames.GetValueOrDefault(user.Id) ?? [],
                 };
@@ -333,23 +337,21 @@ else
     /// <summary>
     /// Apply sort to the query.
     /// </summary>
-    private IQueryable<UserWithVaultStorage> ApplySort(IQueryable<UserWithVaultStorage> query, AliasServerDbContext dbContext)
+    private IQueryable<UserWithVaultStorage> ApplySort(IQueryable<UserWithVaultStorage> query)
     {
         var ascending = SortDirection == SortDirection.Ascending;
-        return SortColumn switch
+        var sorted = SortColumn switch
         {
             "CreatedAt" => ascending ? query.OrderBy(x => x.User.CreatedAt) : query.OrderByDescending(x => x.User.CreatedAt),
             "UserName" => ascending ? query.OrderBy(x => x.User.UserName) : query.OrderByDescending(x => x.User.UserName),
             "LastActivityDate" => ascending ? query.OrderBy(x => x.User.LastActivityDate ?? x.User.CreatedAt) : query.OrderByDescending(x => x.User.LastActivityDate ?? x.User.CreatedAt),
-            "CredentialCount" => ascending
-                ? query.OrderBy(x => dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount))
-                : query.OrderByDescending(x => dbContext.VaultManifests.Where(m => m.OwnerGroupId == x.User.PersonalGroupId).Sum(m => m.CredentialsCount)),
-            "EmailClaimCount" => ascending
-                ? query.OrderBy(x => dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId))
-                : query.OrderByDescending(x => dbContext.EmailClaims.Count(c => c.State != EmailClaimState.Removed && c.VaultManifest!.OwnerGroupId == x.User.PersonalGroupId)),
+            "CredentialCount" => ascending ? query.OrderBy(x => x.CredentialCount) : query.OrderByDescending(x => x.CredentialCount),
+            "EmailClaimCount" => ascending ? query.OrderBy(x => x.AliasCount) : query.OrderByDescending(x => x.AliasCount),
+            "SharedFolderCount" => ascending ? query.OrderBy(x => x.SharedFolderCount) : query.OrderByDescending(x => x.SharedFolderCount),
             "VaultStorageInKb" => ascending ? query.OrderBy(x => x.VaultStorageKb) : query.OrderByDescending(x => x.VaultStorageKb),
             _ => ascending ? query.OrderBy(x => x.User.Id) : query.OrderByDescending(x => x.User.Id),
         };
+        return sorted.ThenBy(x => x.User.Id);
     }
 
     protected override void Dispose(bool disposing)

@@ -14,19 +14,7 @@
                 <SortableTableColumn>@TimeZoneService.FormatTime(StartOf(job))</SortableTableColumn>
                 <SortableTableColumn>@(EndOf(job) is { } end ? TimeZoneService.FormatTime(end) : "-")</SortableTableColumn>
                 <SortableTableColumn>
-                    @{
-                        string bgColor = job.Status switch
-                        {
-                            TaskRunnerJobStatus.Pending => "bg-yellow-500",
-                            TaskRunnerJobStatus.Running => "bg-blue-500",
-                            TaskRunnerJobStatus.Finished => "bg-green-500",
-                            TaskRunnerJobStatus.Error => "bg-red-500",
-                            _ => "bg-gray-500"
-                        };
-                    }
-                    <span class="px-2 py-1 rounded-full text-white @bgColor">
-                        @job.Status
-                    </span>
+                    <StatusPill Enabled="true" TextTrue="@job.Status.ToString()" Color="@GetStatusColor(job.Status)" />
                 </SortableTableColumn>
                 <SortableTableColumn>@(job.IsOnDemand ? "Yes" : "No")</SortableTableColumn>
                 <SortableTableColumn Title="@job.ErrorMessage">
@@ -109,4 +97,15 @@
         SortDirection = sort.direction;
         await RefreshData();
     }
+
+    /// <summary>
+    /// Gets the pill color for a job status.
+    /// </summary>
+    private static string GetStatusColor(TaskRunnerJobStatus status) => status switch
+    {
+        TaskRunnerJobStatus.Running => "amber",
+        TaskRunnerJobStatus.Finished => "green",
+        TaskRunnerJobStatus.Error => "red",
+        _ => "gray",
+    };
 }

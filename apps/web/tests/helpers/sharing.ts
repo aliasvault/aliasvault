@@ -28,7 +28,7 @@ export type SharingPair = {
  */
 export async function openSharingPair(owner: WebApp, newApp: () => Promise<WebApp>, apiUrl: string): Promise<SharingPair> {
   const [ownerUser, memberUser] = await Promise.all([createTestUser(apiUrl), createTestUser(apiUrl)]);
-  await Promise.all([ownerUser, memberUser].map(user => setCapability(apiUrl, user.username, 'vault-sharing', true)));
+  await Promise.all([ownerUser, memberUser].map(user => setCapability(apiUrl, user.username, 'folder-sharing', true)));
   const member = await newApp();
   await Promise.all([owner.login(ownerUser.username, ownerUser.password), member.login(memberUser.username, memberUser.password)]);
   return { owner, member, ownerUser, memberUser };
@@ -80,6 +80,21 @@ export async function inviteWithFingerprint(owner: WebApp, folderName: string, f
   // The wizard closes once the invitation is sent, back in the people dialog.
   await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
   await expect(owner.page.getByText(en.sharing.invitationSent)).toBeVisible();
+  await owner.page.getByRole('button', { name: 'Close' }).click();
+}
+
+/**
+ * Invite someone verified before to a folder, which shares the folder, and close the people dialog.
+ */
+export async function inviteVerifiedPerson(owner: WebApp, folderName: string, username: string): Promise<void> {
+  await owner.openFolder(folderName);
+  await owner.page.locator('#folder-people').click();
+  await owner.page.locator('#invite-someone-new').click();
+  await owner.page.locator(`[data-person-option="${username}"]`).click();
+  await owner.page.locator('#invite-wizard-next').click();
+  await acceptInviteAccess(owner, folderName);
+  await owner.page.locator('#invite-wizard-confirm').click();
+  await expect(owner.page.locator(`[data-person="${username}"]`)).toContainText(en.common.invited, { timeout: 10000 });
   await owner.page.getByRole('button', { name: 'Close' }).click();
 }
 

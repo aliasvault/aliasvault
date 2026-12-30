@@ -8,6 +8,7 @@
 namespace AliasServerDb;
 
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using AliasServerDb.Models;
 using AliasVault.Shared.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -116,6 +117,12 @@ public class AuthLog
     /// </summary>
     [MaxLength(255)]
     public string? AdditionalInfo { get; set; }
+
+    /// <summary>
+    /// Gets or sets what a sharing event is about, as JSON (see <see cref="SharingLogMetadata"/>).
+    /// </summary>
+    [Column(TypeName = "jsonb")]
+    public string? Metadata { get; set; }
 
     /// <summary>
     /// Gets or sets the request path of the authentication event.

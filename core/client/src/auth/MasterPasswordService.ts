@@ -171,7 +171,7 @@ export class MasterPasswordService {
 
   /**
    * Change the master password and rotate every encryption key: a new Account Key, personal vault key, account keypair and
-   * signing keypair, with the personal vault re-encrypted and every shared-vault grant rewrapped. The Rust engine does the rotation.
+   * signing keypair, with the personal vault re-encrypted and every shared manifest grant rewrapped. The Rust engine does the rotation.
    * @param webApi - the API client to use
    * @param runRotation - runs the engine's rotation operation
    * @param currentPassword - the current master password

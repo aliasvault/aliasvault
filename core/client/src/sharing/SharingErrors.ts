@@ -3,7 +3,7 @@ import { AppErrorCode, formatErrorWithCode } from '../api/errors/AppErrorCodes';
 
 import { sharingErrorMessage, type SharingTranslate } from './SharingView';
 
-import type { SharingResultBase } from '../sync/VaultSync';
+import type { EngineOperationResultBase } from '../sync/VaultSync';
 
 /**
  * Error thrown by a failed sharing operation, carrying the message to show.
@@ -39,7 +39,7 @@ export function sharingFailureMessage(error: unknown, t: SharingTranslate): stri
  * @param result - what the operation returned.
  * @param t - the host's translation function.
  */
-export function unwrapSharingResult(result: SharingResultBase, t: SharingTranslate): void {
+export function unwrapSharingResult(result: EngineOperationResultBase, t: SharingTranslate): void {
   if (result.success) {
     return;
   }
@@ -52,6 +52,6 @@ export function unwrapSharingResult(result: SharingResultBase, t: SharingTransla
     throw new SharingOperationError(formatErrorWithCode(t('common.errors.vaultIsLocked'), AppErrorCode.VAULT_LOCKED));
   }
 
-  const code = result.apiErrorCode ?? result.error ?? result.errorCode;
+  const code = result.apiErrorCode ?? result.errorCode;
   throw new SharingOperationError(sharingErrorMessage(result.apiErrorCode, t) ?? unknownErrorMessage(code, t));
 }

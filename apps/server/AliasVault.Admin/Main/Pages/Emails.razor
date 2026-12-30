@@ -9,6 +9,7 @@
     Title="@(TotalRecords > 0 ? $"Emails ({TotalRecords:N0})" : "Emails")"
     Description="This page shows all received mails by this AliasVault server. All email fields except 'To' are encrypted with the public key of the receiving vault and are unreadable by the server.">
     <CustomActions>
+        <LinkButton Color="secondary" Href="aliases" Text="Email aliases" />
         <RefreshButton OnClick="() => RefreshData(CancellationToken.None)" ButtonText="Refresh" />
     </CustomActions>
 </PageHeader>
@@ -20,7 +21,7 @@
         <div class="mb-3">
             <div class="relative">
                 <SearchIcon />
-                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search emails..." class="w-full px-4 ps-10 py-2 border rounded text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search emails..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
             </div>
         </div>
     </div>
@@ -51,7 +52,13 @@ else
                             <div class="flex flex-col gap-1">
                                 @foreach (var recipient in viewModel.Recipients)
                                 {
-                                    <UserNameDisplay User="@recipient" />
+                                    <div>
+                                        <UserNameDisplay User="@recipient.Owner" EmptyText="No owner" />
+                                        @if (recipient.SharedFolderId is Guid folderId)
+                                        {
+                                            <div class="mt-1"><SharedFolderLink ManifestId="@folderId" Name="@recipient.SharedFolderName" /></div>
+                                        }
+                                    </div>
                                 }
                             </div>
                         }
@@ -172,8 +179,7 @@ else
             }
 
             // An email is stored once and its key is wrapped for every vault that claimed the alias at delivery time.
-            // Resolve each of those vaults to its owner: the user behind a personal group, or the group's name for
-            // a shared vault.
+            // Resolve each of those vaults to its owner.
             var emailIds = emailList.Select(x => x.Id).ToList();
             var recipients = await dbContext.EmailDecryptionKeys
                 .Where(d => emailIds.Contains(d.EmailId))
@@ -181,10 +187,12 @@ else
                 {
                     d.EmailId,
                     GroupId = d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId,
-                    GroupName = d.VaultManifestDeliveryKey.VaultManifest.OwnerGroup.Name,
-                    Owner = dbContext.AliasVaultUsers.Where(u => u.PersonalGroupId == d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId).Select(u => new { u.Id, u.UserName, u.Blocked }).FirstOrDefault(),
+                    SharedFolderId = d.VaultManifestDeliveryKey.VaultManifest.OwnerGroup.Type == GroupType.Shared ? (Guid?)d.VaultManifestDeliveryKey.VaultManifestId : null,
+                    Owner = dbContext.GroupMembers.Where(g => g.GroupId == d.VaultManifestDeliveryKey.VaultManifest.OwnerGroupId && g.Role == GroupRole.Owner).Select(g => new UserDisplay { UserId = g.UserId, UserName = g.User.UserName, Blocked = g.User.Blocked }).FirstOrDefault(),
                 })
                 .ToListAsync(cancellationToken);
+
+            var folderNames = await SharedFolderQueries.GetNamesAsync(dbContext, recipients.Select(r => r.SharedFolderId), cancellationToken);
 
             EmailViewModelList = emailList.Select(email => new EmailViewModel
             {
@@ -192,9 +200,7 @@ else
                 Recipients = recipients
                     .Where(r => r.EmailId == email.Id)
                     .DistinctBy(r => r.GroupId)
-                    .Select(r => r.Owner != null
-                        ? new UserDisplay { UserId = r.Owner.Id, UserName = r.Owner.UserName, Blocked = r.Owner.Blocked }
-                        : new UserDisplay { UserName = r.GroupName })
+                    .Select(r => new EmailRecipient(r.Owner, r.SharedFolderId, folderNames.GetValueOrDefault(r.SharedFolderId ?? Guid.Empty)))
                     .ToList(),
             }).ToList();
 
@@ -252,8 +258,10 @@ else
     private sealed class EmailViewModel
     {
         public Email Email { get; set; } = new();
-        public List<UserDisplay> Recipients { get; set; } = [];
+        public List<EmailRecipient> Recipients { get; set; } = [];
     }
+
+    private sealed record EmailRecipient(UserDisplay? Owner, Guid? SharedFolderId, string? SharedFolderName);
 
     protected override void Dispose(bool disposing)
     {

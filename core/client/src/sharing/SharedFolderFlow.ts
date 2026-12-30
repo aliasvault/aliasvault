@@ -6,7 +6,7 @@ import { hasOtherPeople, isGroupOwner, sharingView, type SharedFolder } from './
 
 import type { IDatabaseClient } from '../database/BaseRepository';
 import type { FolderRef, FolderRepository } from '../database/repositories/FolderRepository';
-import type { SharedManifestResult, SharingResultBase, VaultSync } from '../sync/VaultSync';
+import type { EngineOperationResultBase, SharedManifestResult, VaultSync } from '../sync/VaultSync';
 import type { LeavingEmail } from '../sync/VaultSyncEngine';
 
 /** The vault client's folder moves between manifests. */
@@ -27,10 +27,10 @@ export interface ISharedFolderHost {
 }
 
 /** Result of sharing a personal folder: the shared folder it became. */
-export type ShareFolderResult = SharingResultBase & { folder?: SharedFolder };
+export type ShareFolderResult = EngineOperationResultBase & { folder?: SharedFolder };
 
 /** Result of moving a shared folder's contents out: the personal folder they are in now. */
-export type MoveToPersonalResult = SharingResultBase & { personalFolder?: FolderRef };
+export type MoveToPersonalResult = EngineOperationResultBase & { personalFolder?: FolderRef };
 
 /** The aliases could not move, so nothing did. */
 class AliasesRefusedError extends Error {
@@ -38,7 +38,7 @@ class AliasesRefusedError extends Error {
    * Create the error.
    * @param result - what the engine reported.
    */
-  public constructor(public readonly result: SharingResultBase) {
+  public constructor(public readonly result: EngineOperationResultBase) {
     super('The email aliases could not be moved');
   }
 }
@@ -61,7 +61,7 @@ async function moveAliases(host: ISharedFolderHost, aliases: LeavingEmail[], man
  * @param message - what failed.
  * @param error - what the step threw.
  */
-function failed(message: string, error: unknown): SharingResultBase {
+function failed(message: string, error: unknown): EngineOperationResultBase {
   if (error instanceof AliasesRefusedError) {
     logExpected(message, error);
     return error.result;

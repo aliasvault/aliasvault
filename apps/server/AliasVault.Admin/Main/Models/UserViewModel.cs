@@ -28,17 +28,22 @@ public class UserViewModel
     public DateTime CreatedAt { get; set; }
 
     /// <summary>
-    /// Gets or sets the number of credentials in the current vault revision.
+    /// Gets or sets the number of credentials the user owns, including the ones in their own shared folders.
     /// </summary>
     public int CredentialCount { get; set; }
 
     /// <summary>
-    /// Gets or sets the number of email aliases the vault still carries.
+    /// Gets or sets the number of active email aliases the user owns, including the ones in their own shared folders.
     /// </summary>
     public int EmailClaimCount { get; set; }
 
     /// <summary>
-    /// Gets or sets the kilobytes the vault occupies on the server, all revisions included.
+    /// Gets or sets the number of shared folders the user owns.
+    /// </summary>
+    public int SharedFolderCount { get; set; }
+
+    /// <summary>
+    /// Gets or sets the kilobytes everything the user owns occupies on the server, all revisions included.
     /// </summary>
     public long VaultStorageInKb { get; set; }
 

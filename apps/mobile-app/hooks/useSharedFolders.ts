@@ -1,3 +1,4 @@
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { folderHasAliases } from '@aliasvault/client/email/FolderAliases';
 import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
@@ -10,7 +11,6 @@ import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
 import { EngineOperations } from '@/utils/EngineOperations';
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -59,7 +59,7 @@ type FolderRemoval = {
 };
 
 /**
- * Load the sharing overview while vault sharing is enabled: when the screen gains focus, after every sync, and on request.
+ * Load the sharing overview while folder sharing is enabled: when the screen gains focus, after every sync, and on request.
  */
 export function useSharedFolders(): SharedFolders {
   const { t } = useTranslation();
@@ -70,7 +70,7 @@ export function useSharedFolders(): SharedFolders {
   const runWithPassword = usePasswordConfirmedAction();
   const [isRemoving, setIsRemoving] = useState(false);
   const isScreenOpenRef = useRef(false);
-  const isEnabled = useCapabilities()(CapabilityKeys.VaultSharing);
+  const isEnabled = useCapabilities()(CapabilityKeys.FolderSharing);
   const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useState<ReturnType<typeof sharingView>>(sharingView(null));
   const [invitationNames, setInvitationNames] = useState<Record<string, string>>({});
@@ -93,9 +93,9 @@ export function useSharedFolders(): SharedFolders {
       setInvitationNames(names);
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
-    } catch {
+    } catch (error) {
       // The vault keeps showing what it already knew; an unreachable server puts the app in offline mode, like a vault sync does.
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(error)) {
         await setIsOffline(true);
         return;
       }

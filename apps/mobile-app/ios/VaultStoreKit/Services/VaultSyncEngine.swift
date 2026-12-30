@@ -85,8 +85,7 @@ public final class VaultSyncEngine {
             "dirtyScopes": syncState.isDirty ? vaultStore.getDirtyScopes() : [],
             "privateEmailDomains": metadata?.privateEmailDomains ?? [],
             "forcePull": forcePull,
-            "minServerVersion": AppInfo.minServerVersion,
-            "isOfflineMode": vaultStore.getOfflineMode()
+            "minServerVersion": AppInfo.minServerVersion
         ]
         if let key = encryptionKey ?? (try? vaultStore.getEncryptionKeyBase64()) {
             request["encryptionKey"] = key

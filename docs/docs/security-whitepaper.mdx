@@ -11,9 +11,9 @@ import Link from '@docusaurus/Link';
 
 **Security architecture, cryptographic design and threat model**
 
-*Version 0.6, 2026-11-11. See [Document information](#document-information).*
+*Version 0.7, 2026-12-29. See [Document information](#document-information).*
 
-This document describes how AliasVault protects user data: which keys exist, where they are created and stored, how clients authenticate, how personal vaults, shared vaults and emails are encrypted, and what the server can and cannot do. It covers the cryptographic design of all clients and the server, the threat model and the known limitations. It does not cover the operational security of AliasVault Cloud or any other deployment, or the security of the platforms the clients run on. The source code implementation of this architecture design is referenced in [Appendix A](#appendix-a-implementation-map).
+This document describes how AliasVault protects user data: the cryptographic design of all clients and the server, the threat model and the known limitations. It does not cover the operational security of AliasVault Cloud or any other deployment, or the security of the platforms the clients run on. [Appendix A](#appendix-a-implementation-map) lists the source code that implements each part.
 
 ## 1. Architecture overview
 
@@ -35,7 +35,9 @@ AliasVault is a password and email alias manager with end-to-end encryption. It 
 
 All of it is open source under the AGPL-3.0 license in one repository: [github.com/aliasvault/aliasvault](https://github.com/aliasvault/aliasvault). The same code runs as AliasVault Cloud ([app.aliasvault.com](https://app.aliasvault.com)), operated by the AliasVault team, and as self-hosted instances. In this document "the server" means whichever of the two a user's clients talk to, and "the server operator" means the party running it; the threat model treats the server as untrusted in both cases.
 
-"Zero-knowledge" is used in one sense: the server never holds a key that decrypts a vault, and never receives vault contents in a form it can read. Vault contents are encrypted on the device before upload, incoming email is encrypted on arrival with the public key of the vault its alias belongs to, and a shared vault's key is stored only encrypted for each member's public key. Three things fall outside this definition. The server handles each incoming email in plaintext for the moment it takes to encrypt it, and it delivers the web app's code (both in [2.2](#22-trust-assumptions)). It also keeps the metadata it needs to route mail and serve accounts ([2.4](#24-what-the-server-knows-and-can-do)).
+A *vault* is either a user's personal vault or a shared folder. A *shared folder* is a separate vault with its own keys that several accounts can open; the apps show it as a folder at the top level of the personal vault ([section 10](#10-folder-sharing)).
+
+"Zero-knowledge" is used in one sense: the server never holds a key that decrypts a vault, and never receives vault contents in a form it can read. Vault contents are encrypted on the device before upload, incoming email is encrypted on arrival with the public key of the vault its alias belongs to, and a shared folder's key is stored only encrypted for each member's public key. What the server is trusted for and what it can see is listed in [2.2](#22-trust-assumptions) and [2.4](#24-what-the-server-knows-and-can-do).
 
 ## 2. Threat model
 
@@ -54,14 +56,14 @@ In order of value:
 ### 2.2. Trust assumptions
 The guarantees in this document hold under the following assumptions.
 
-- **The device and its operating system are trusted.** Everything AliasVault decrypts exists on the device while the vault is unlocked, so malware running with the user's privileges, a rooted or jailbroken device with hostile tooling, a keylogger, or an attacker reading process memory sees what the user sees. AliasVault hardens against this where the platform allows ([section 11](#11-protecting-keys-on-the-device)), but data on a compromised device is outside what it can protect. Locking the vault removes the decrypted vault and the keys from memory as thoroughly as each platform allows, so a device compromised after locking yields ciphertext only.
-- **The client code is authentic.** The user runs an unmodified AliasVault client obtained from an official channel. The browser extensions and the mobile apps are installed once, from the extension stores, the app stores, F-Droid, the GitHub releases or the official downloads website (downloads.aliasvault.com), and do not load code from the server, so a server that later turns malicious cannot change them. The web app, like every web application, loads its code from the server, which lets you reach your vault from any browser without installing software. For the web app, the server and the TLS connection are therefore trusted to deliver the published code; the browser extension and the mobile apps do not depend on this.
-- **The master password is strong and secret.** Anyone holding a copy of the user's encrypted data (the server database, device storage, an export) can run an offline guessing attack at the cost of one Argon2id derivation per guess, and there is no second secret mixed into the derivation. AliasVault requires at least 12 characters and shows a strength indicator, but the strength of the password is the user's choice.
+- **The device and its operating system are trusted.** Everything AliasVault decrypts exists on the device while the vault is unlocked, so malware with the user's privileges, a hostile root or jailbreak, a keylogger or an attacker reading process memory sees what the user sees. AliasVault hardens against this where the platform allows ([section 11](#11-protecting-keys-on-the-device)). Locking removes the decrypted vault and the keys from memory as thoroughly as each platform allows. What stays on the device is the encrypted vault and keys, the session tokens and the data listed in [section 6](#6-vault-operations).
+- **The client code is authentic.** The user runs an unmodified AliasVault client from an official channel. The browser extensions and the mobile apps come from the extension stores, the app stores, F-Droid, the GitHub releases or the official downloads website (downloads.aliasvault.com). They do not load code from the server, so a server that later turns malicious cannot change them. The web app does load its code from the server, so for the web app the server and the TLS connection are trusted to deliver the published code.
+- **The master password is strong and secret.** Anyone holding a copy of the encrypted data (the server database, device storage, an export) can guess the password offline at the cost of one Argon2id derivation per guess. AliasVault requires at least 12 characters and shows a strength indicator.
 - **The standard cryptography is sound.** Argon2id, AES-256-GCM, RSA-OAEP, Ed25519, SRP-6a, HKDF and HMAC with SHA-256, and the platform's random number generator (WebCrypto in browsers, the system generator on iOS and Android).
-- **Members of a shared vault are trusted with that vault.** Every member can read, change, delete and copy everything in the vault, including its emails, and can move its aliases to their personal vault. Removing a member stops their future access through the server; it cannot take back what they already synced ([13.1](#limitation-shared-member-removal)).
+- **Members of a shared folder are trusted with that folder.** Every member can read, change, delete and copy everything in it, including its emails, and can move its items and their aliases to their personal vault. Removing a member stops their future access through the server; it cannot take back what they already synced ([13.1](#limitation-shared-member-removal)).
 - **Account fingerprints are exchanged outside AliasVault.** A client accepts another user's key only when its fingerprint is the account fingerprint its user typed ([10.3](#103-account-fingerprints-and-key-certifications)). This protects against a substituted key only when the fingerprint came from that person over a channel the server does not control.
-- **TLS protects the transport, but vault confidentiality does not depend on it.** The master password never crosses the wire (SRP), and vault data is encrypted before it is sent. A broken TLS connection exposes session tokens and metadata, which could give API access but no decryption. The mobile apps only connect over `https://` and do not pin certificates: any certificate the device trusts is accepted, including a certificate authority the user installed, so that self-hosted servers with a private certificate authority work.
-- **The server operator is trusted at the moment an email arrives.** Email reaches the SMTP service in plaintext, as the protocol requires, and is encrypted in memory before it is stored. Email encryption therefore protects stored email against later access to the database, backups and the API, not against an operator who captures mail as it arrives. Transport from the sender to the SMTP service depends on the sender's use of STARTTLS, which the service offers when certificates are configured.
+- **TLS protects the transport, but vault confidentiality does not depend on it.** The master password never crosses the wire (SRP), and vault data is encrypted before it is sent. A broken TLS connection exposes session tokens and metadata, which could give API access but no decryption. The mobile apps only connect over `https://` and accept any certificate the device trusts, without pinning, so that self-hosted servers with a private certificate authority work.
+- **The server operator is trusted at the moment an email arrives.** Email reaches the SMTP service in plaintext, as the protocol requires, and is encrypted in memory before it is stored. This protects stored email against later access to the database, backups and the API, not against an operator who captures mail as it arrives. Transport from the sender is protected only when the sender uses STARTTLS, which the service offers when certificates are configured.
 
 ### 2.3. Threat actors
 The last column names the mechanism and the section that describes it.
@@ -70,29 +72,33 @@ The last column names the mechanism and the section that describes it.
 |---|---|---|---|
 | **Malicious or compromised server** (operator, insider, intruder, leaked database or backups) | Reads and modifies everything the server stores; controls every API response; serves any public key, setting or version it likes | Read vault or stored email contents; learn the master password or any key; forge or alter vault contents undetected; move data between vaults, fields or users; make a client derive a key below the client-enforced minimum | Client-held key hierarchy ([4](#4-key-derivation-and-key-hierarchy)); AES-256-GCM bound to its slot ([4.1](#41-key-hierarchy), [6](#6-vault-operations)); other users' keys accepted only against their out-of-band provided account fingerprint, grants opened only when signed by the account itself ([10.3](#103-account-fingerprints-and-key-certifications)); client-side Argon2id minimum ([4](#4-key-derivation-and-key-hierarchy)); known limitations: rollback ([13.2](#limitation-rollback)), email on arrival ([2.2](#22-trust-assumptions)) |
 | **Network attacker** (on-path, rogue access point, mis-issued certificate) | Reads and modifies traffic between client and server | Learn the password or any key; read vault contents; impersonate the server to a client during login | SRP with mutual proof ([5](#5-authentication-process)); vault data encrypted before transmission ([6](#6-vault-operations)); TLS |
-| **Malicious website** visited while the extension is installed | Runs scripts in its own page, sends messages to the content script, calls the WebAuthn API | Obtain credentials or passkey signatures for another site; trigger autofill for another origin; read extension storage | Items are suggested on their website's registrable domain, or by name when they have no URL; one item released per user pick, only to the frame it was picked in; filling an item that does not match the page requires confirmation in an extension window; best-effort clickjacking checks on the in-page UI (defense in depth); content-script isolation; WebAuthn origin and relying-party checks ([8](#8-passkey-authentication)) |
-| **Another AliasVault user**, including current and former shared-vault members | Holds their own account, grants they were given, and copies of data they synced | Open a vault they were not invited to; read another user's personal vault; keep receiving a shared vault's mail after removal | One VEK per vault, grants only to invited accounts, per-vault authorization on the server for vaults and their email ([10](#10-vault-sharing)) |
+| **Malicious website** visited while the extension is installed | Runs scripts in its own page, sends messages to the content script, calls the WebAuthn API | Obtain credentials or passkey signatures for another site; trigger autofill for another origin; read extension storage | Logins are suggested only on their own registrable domain, or by name when they have no URL; one item is filled per user pick, into the frame or payment form it was picked in; a login that does not match the page needs confirmation in an extension window; best-effort clickjacking checks; content-script isolation; WebAuthn origin and relying-party checks ([8](#8-passkey-authentication)) |
+| **Another AliasVault user**, including current and former members of a shared folder | Holds their own account, grants they were given, and copies of data they synced | Open a vault they were not invited to; read another user's personal vault; keep receiving mail for the aliases in a shared folder after removal | One VEK per vault, grants only to invited accounts, per-vault authorization on the server for vaults and their email ([10](#10-folder-sharing)) |
 | **Holder of a stolen session token** | Calls the API as the user until the token expires or its session is revoked | Decrypt anything; perform an action that has to be signed with the account signing key, such as moving an alias to another vault or approving a Login with Mobile request | Tokens never decrypt; access tokens live 10 minutes; refresh tokens are stored hashed and rotated on use ([5.3](#53-session-tokens)); the server checks these signatures, and the signing key is never sent to it unencrypted ([4.1](#41-key-hierarchy)); Login with Mobile approvals are also refused from a revoked session ([9.2](#92-login-flow)) |
 | **Holder of a copy of the encrypted data** (server database, device storage, backup, export file) | Unlimited offline computation | Decrypt without the master password or export password | Argon2id with a client-enforced minimum ([4](#4-key-derivation-and-key-hierarchy), [12](#12-vault-exports)); known limitation: the opt-in extension PIN can be guessed offline from a copy of the extension storage ([13.3](#limitation-pin-unlock)) |
-| **Sender of a crafted email** | Sends any content to any alias | Run code in a client; read anything from the vault; learn anything about the recipient | Parser in the memory-safe Rust core; HTML sanitized and rendered in a sandboxed frame without scripts; attachments never opened automatically ([7](#7-email)) |
-| **Person with physical access to a locked device** | Uses the device as found | Unlock without the master password, PIN or biometrics | Device unlock methods with attempt limits ([11](#11-protecting-keys-on-the-device)); anything beyond that is out of scope ([2.5](#25-out-of-scope)) |
+| **Sender of a crafted email** | Sends any content to any alias | Run code in a client; read anything from the vault | Parser in the memory-safe Rust core; HTML sanitized and rendered in a sandboxed frame without scripts; attachments never opened automatically ([7](#7-email)) |
+| **Person with physical access to a locked device** | Uses the device as found | Unlock without the master password, PIN or biometrics | Device unlock methods, with an attempt limit on the PIN ([11](#11-protecting-keys-on-the-device)); anything beyond that is out of scope ([2.5](#25-out-of-scope)) |
 
 ### 2.4. What the server knows and can do
 **Stored in plaintext on the server:**
 
-- Account: username, creation and last-activity times, the SRP salt and verifier, the Argon2id settings of each account unlock method, the TOTP secret and recovery codes when two-factor authentication is enabled, and lockout and block state.
+- Account: current and earlier usernames, creation and last-activity times, the SRP salt and verifier, the Argon2id settings of each account unlock method, the TOTP secret and recovery codes when two-factor authentication is enabled, and lockout and block state.
 - Keys: public keys with their signatures; every private and symmetric key only in encrypted form ([4.1](#41-key-hierarchy)).
-- Vaults: the ciphertext of manifests, data buckets and blobs, with manifest ids, revision numbers, sizes, upload times, ciphertext hashes and a limited history of older versions; the number of items in each vault, reported by the client for operational statistics; and the blobs each vault revision references, with their kind (attachment or logo).
-- Sharing: groups, their members and roles, which accounts hold a grant on which vault, pending invitations, and key certifications (which account verified which other account's signing key).
+- Vaults: the (encrypted) ciphertext of manifests, data buckets and blobs, and a limited history of older versions.
+- Vault metadata: manifest ids, revision numbers, sizes, upload times, ciphertext hashes, the account that uploaded each version, the number of items (reported by the client for operational statistics), and the blobs each revision references with their kind (attachment or logo).
+- Sharing: groups, their members and roles, which accounts hold a grant on which vault, invitations and their outcome, and key certifications (which account verified which other account's signing key).
 - Aliases: every alias address, the vault it belongs to, its state (active, paused, removed) and its creation time.
 - Email: the recipient alias, the time received, the sender's `Date` header, the attachment count and the ciphertext size ([7.4](#74-what-the-server-sees)).
-- Logos: the URL of an item whose logo is fetched through the server's favicon service.
-- Activity: an authentication log with the IP address, a country derived from it, device type, operating system, browser, time and outcome of every login attempt and security-relevant action; the pending Login with Mobile requests ([9](#9-login-with-mobile)).
+- Activity: an authentication log of every login attempt and security-relevant action, with the anonymized IP address, device type, operating system, browser, time and outcome. The last octet of an IPv4 address is removed before it is stored. Sharing events also record the vaults, accounts and aliases involved.
+- Login with Mobile: the login requests, with the requester's anonymized IP address, browser and operating system, for 30 days by default ([9](#9-login-with-mobile)).
 
 **What the server can do:**
 
 - Deny service, delete data and block accounts ([2.5](#25-out-of-scope)), and serve an older version of a vault ([13.2](#limitation-rollback)).
-- Through the admin portal: see the metadata above, disable a user's two-factor authentication, change a username, change or remove a user's aliases, and block or delete an account. Within 7 days by default, it can also undo a password change made without a key rotation ([4.1](#41-key-hierarchy)).
+- Through the admin portal, see the metadata above and:
+    - Block or delete an account, change a username, disable two-factor authentication, and undo a password change made without a key rotation, within 7 days by default ([4.1](#41-key-hierarchy)).
+    - Change or remove aliases, or move one to another account, which then receives its new email but cannot read earlier email.
+    - Remove a member from a shared folder, delete a shared folder, or restore an older version of a vault.
 - Serve modified web app code ([2.2](#22-trust-assumptions)).
 - Read an incoming email at the moment it arrives ([2.2](#22-trust-assumptions)), and deliver an email of its own making to any alias.
 - Answer whether an alias address is taken, which anyone can also learn from the SMTP bounce for an unknown address.
@@ -102,7 +108,7 @@ The last column names the mechanism and the section that describes it.
 - Read vault contents or stored email contents, or learn the master password, the unlock key, the KEK, the Account Key, any VEK, any blob key or any private key.
 - Check a guess of the master password cheaper than one Argon2id derivation per guess: the SRP verifier and the encrypted Account Key cost the same, and the SRP input cannot be turned into the KEK.
 - Modify vault contents, or move ciphertext between vaults, data buckets, blobs or users, without the client refusing it.
-- Give anyone access to a vault: only a holder of the VEK can create a grant, and a client opens a shared vault only with a grant it signed itself.
+- Give anyone access to a vault: only a holder of the VEK can create a grant, and a client opens a shared folder only with a grant it signed itself.
 - Pass a key of its own off as another user's: a client accepts another user's signing key only when its fingerprint is the account fingerprint its user typed, and its own account public key only when it belongs to the private key it holds ([10.3](#103-account-fingerprints-and-key-certifications)).
 - Learn passkey private keys or TOTP secrets stored in a vault, or produce passkey signatures.
 
@@ -114,7 +120,7 @@ AliasVault does not defend against the following, and reports that depend on the
 - Social engineering where the app accurately presents the action and the user approves it.
 - Tampered client builds and compromise of the channels that deliver them (extension and app stores, F-Droid, GitHub, the user's browser), and vulnerabilities in the operating system, browser or hardware.
 - Availability. A malicious server can always refuse to serve or delete data; local copies and exports are the mitigation.
-- Hiding whether a username is registered. On a server with public registration, registration and the username availability check reveal it, rate limited per IP address. When registration requires an invite code, both require a valid code, and the login endpoint answers an unknown username with a substitute SRP response that stays the same across requests; a locked or blocked account still answers with its own error.
+- Hiding whether a username is registered. With public registration, registration and the username availability check reveal it, rate limited per IP address; with invite codes, both require a valid code. The login endpoint answers an unknown username with a substitute SRP response that stays the same across requests, but a locked or blocked account answers with its own error.
 - Side channels on the device, and traffic analysis beyond the metadata listed in [2.4](#24-what-the-server-knows-and-can-do).
 
 ## 3. Cryptographic algorithms
@@ -126,13 +132,13 @@ AliasVault uses only established primitives standardized by NIST and the IETF; h
 | [Argon2id](https://en.wikipedia.org/wiki/Argon2) | Deriving keys from the master password, PIN and export password | [4](#4-key-derivation-and-key-hierarchy), [11](#11-protecting-keys-on-the-device), [12](#12-vault-exports) |
 | [HKDF-SHA256](https://en.wikipedia.org/wiki/HKDF) | Splitting the unlock key into the SRP input and the KEK | [4](#4-key-derivation-and-key-hierarchy) |
 | [SRP-6a](https://en.wikipedia.org/wiki/Secure_Remote_Password_protocol) | Password authentication without sending the password | [5](#5-authentication-process) |
-| [AES-256-GCM](https://en.wikipedia.org/wiki/Galois/Counter_Mode) | Vault contents, blobs, emails, exports and every key in the hierarchy | [4.1](#41-key-hierarchy), [6](#6-vault-operations), [7](#7-email), [9](#9-login-with-mobile), [10](#10-vault-sharing), [11](#11-protecting-keys-on-the-device), [12](#12-vault-exports) |
-| [RSA-OAEP](https://en.wikipedia.org/wiki/Optimal_asymmetric_encryption_padding) | Email encryption, Login with Mobile, vault sharing | [7](#7-email), [9](#9-login-with-mobile), [10](#10-vault-sharing) |
-| [Ed25519](https://en.wikipedia.org/wiki/EdDSA#Ed25519) | Signing what an account publishes or changes | [4.1](#41-key-hierarchy), [7](#7-email), [10](#10-vault-sharing) |
+| [AES-256-GCM](https://en.wikipedia.org/wiki/Galois/Counter_Mode) | Vault contents, blobs, emails, exports and every key in the hierarchy | [4.1](#41-key-hierarchy), [6](#6-vault-operations), [7](#7-email), [9](#9-login-with-mobile), [10](#10-folder-sharing), [11](#11-protecting-keys-on-the-device), [12](#12-vault-exports) |
+| [RSA-OAEP](https://en.wikipedia.org/wiki/Optimal_asymmetric_encryption_padding) | Email encryption, Login with Mobile, folder sharing | [7](#7-email), [9](#9-login-with-mobile), [10](#10-folder-sharing) |
+| [Ed25519](https://en.wikipedia.org/wiki/EdDSA#Ed25519) | Signing what an account publishes or changes | [4.1](#41-key-hierarchy), [7](#7-email), [9](#9-login-with-mobile), [10](#10-folder-sharing) |
 | [HMAC-SHA256](https://en.wikipedia.org/wiki/HMAC) | Blob addresses, passkey PRF, session token (JWT) signing | [5](#5-authentication-process), [6](#6-vault-operations), [8](#8-passkey-authentication) |
 | [SHA-256](https://en.wikipedia.org/wiki/SHA-2) | Integrity checks and key fingerprints | [9](#9-login-with-mobile), [10.3](#103-account-fingerprints-and-key-certifications), [Vault Format and Sync](./security-architecture/vault-format.mdx) |
 | [TOTP](https://en.wikipedia.org/wiki/Time-based_one-time_password) | Two-factor authentication | [5](#5-authentication-process) |
-| [ES256](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) / [RS256](https://en.wikipedia.org/wiki/PKCS_1) | Passkeys (WebAuthn) | [8](#8-passkey-authentication) |
+| [ES256](https://en.wikipedia.org/wiki/Elliptic_Curve_Digital_Signature_Algorithm) / [RS256](https://en.wikipedia.org/wiki/PKCS_1) | Passkeys (WebAuthn); imported passkeys can also use Ed25519 | [8](#8-passkey-authentication) |
 
 ## 4. Key derivation and key hierarchy
 Your master password never leaves your device. It unlocks your Account Key, the key that opens all your vaults and that the server only ever stores in encrypted form. When you log in, it is also used to calculate a proof the server can check without knowing the password itself.
@@ -148,52 +154,56 @@ Your master password never leaves your device. It unlocks your Account Key, the 
 </a>
 
 - Your master password is processed with Argon2id (a memory-hard key derivation function) on your device
-    - Argon2id parameters used for the master password: 64 MiB memory, 5 iterations, parallelism 1, salt = the account's random 32-byte SRP salt (created on the client at registration and stored on the server)
-    - The server sends the salt and the account's settings at login. The client refuses settings below a fixed minimum built into the Rust core (19 MiB, 2 iterations, parallelism 1, the parameters of the first public release), and a device that has logged in before also refuses settings weaker than those it used previously. Older accounts that still use weaker settings are upgraded to the current defaults (64 MiB, 5 iterations) the next time the user logs in with their master password. The password and salt stay the same. The server never stores settings below the current defaults, so the upgrade can only make the settings stronger.
+    - Argon2id parameters used for the master password: 64 MiB memory, 5 iterations, parallelism 1, salt = the account's random 32-byte SRP salt (created on the client at registration and at every password change, and stored on the server)
+    - The server sends the salt and the account's settings at login. The client refuses settings below a minimum built into the Rust core (19 MiB, 2 iterations, parallelism 1, the parameters of the first public release), and a device that is still logged in also refuses settings weaker than those it used before
+    - Accounts with weaker settings are upgraded to the current defaults the next time the user logs in with their master password; the password and salt stay the same. The server refuses new settings below the current defaults, so an upgrade can only make them stronger
 - The derived key is the unlock key. It is never used as-is; two keys are derived from it with HKDF-SHA256, each under its own label:
     - The SRP input (label `AliasVault SRP v1`), for authentication with the server through the SRP protocol
     - The Key Encryption Key (KEK, label `AliasVault KEK v1`), which decrypts the Account Key
-- The SRP input and the KEK are independent: neither can be calculated from the other, or back to the unlock key and the master password. Even if the value used for login were exposed (e.g. in logs), it would not reveal the key that decrypts the Account Key.
+- The SRP input and the KEK are independent: neither can be calculated from the other, or back to the unlock key and the master password. A login value that leaks, for example in logs, does not reveal the key that decrypts the Account Key.
 
 ### 4.1. Key hierarchy
-Every unlock method (e.g. master password) opens the same Account Key, which unlocks a chain of random keys, all created on the client. Each vault has its own key, so giving a user access to a shared vault does not give them access to your personal vault or to other shared vaults:
+Every unlock method (e.g. master password) opens the same Account Key, which unlocks a chain of random keys, all created on the client. Each vault has its own key, so giving a user access to a shared folder does not give them access to your personal vault or to other shared folders:
 
 | Key | What it is | What it protects | Stored on the server as |
 |---|---|---|---|
 | **KEK** (Key Encryption Key) | Derived from an account unlock method; for the master password, with HKDF-SHA256 from the unlock key (its Argon2id output) | The Account Key | Never stored |
 | **AK** (Account Key) | Random 256-bit key, created at registration | The personal VEK and the private keys of both account keypairs | Encrypted with the KEK, one copy per account unlock method |
-| **VEK** (Vault Encryption Key) | Random 256-bit key, one per vault: the personal vault and any shared vaults have separate keys | The vault contents and its blob keys | Encrypted with the owner's AK (personal vault) or with each member's account public key (shared vault) |
-| **Account encryption keypair** | RSA-2048 keypair, one per user | Private key opens the VEKs of shared vaults this user is a member of | Public key in plaintext (signed with the user's account signing key), private key encrypted with the AK |
+| **VEK** (Vault Encryption Key) | Random 256-bit key, one per vault: the personal vault and any shared folders have separate keys | The vault contents and its blob keys | Encrypted with the owner's AK (personal vault) or with each member's account public key (shared folder) |
+| **Account encryption keypair** | RSA-2048 keypair, one per user | Private key opens the VEKs of shared folders this user is a member of | Public key in plaintext (signed with the user's account signing key), private key encrypted with the AK |
 | **Account signing keypair** | Ed25519 keypair, one per user | Signs what the user publishes or changes on the server, such as their RSA public key and grants | Public key in plaintext, private key encrypted with the AK |
 | **Vault Delivery Keypair** | RSA-2048 keypair, one per vault | Private key opens emails for aliases in that vault | Public key in plaintext, private key stored inside the encrypted vault |
 | **Blob key** | Random 256-bit key, one per blob (content stored separately from the rest of the vault, such as the bytes of an attachment or logo) | That blob's bytes | Encrypted with the VEK of the vault the blob belongs to |
 
 **Key vs keypair:** a *key* is a single secret used to encrypt and decrypt (AES-256-GCM). A *keypair* has a public key that can be shared openly to encrypt or verify, and a private key that decrypts or signs and is only stored encrypted.
 
-All symmetric encryption in this chain uses AES-256-GCM, all asymmetric encryption uses RSA-OAEP with SHA-256. The keys and vault data that a client encrypts and the server stores are bound to their place with AES-256-GCM associated data or an RSA-OAEP label ([`aad.rs`](https://github.com/aliasvault/aliasvault/blob/main/core/rust/src/crypto/aad.rs)), so the server cannot move a ciphertext from one slot to another, and a vault served under another vault's id is refused. Data that only exists on the device or that the server encrypts itself, such as the local vault copy and received emails, is encrypted and authenticated with AES-256-GCM in the same way but not bound to a slot; binding it as well is planned for a future format version.
+All symmetric encryption in this chain uses AES-256-GCM, all asymmetric encryption uses RSA-OAEP with SHA-256.
+
+The keys and vault data that a client encrypts and the server stores are bound to their place with AES-256-GCM associated data or an RSA-OAEP label ([`aad.rs`](https://github.com/aliasvault/aliasvault/blob/main/core/rust/src/crypto/aad.rs)). The server cannot move a ciphertext from one slot to another, and a vault served under another vault's id is refused. Data that only exists on the device or that the server encrypts itself, such as the local vault copy and received emails, is authenticated in the same way but not bound to a slot; this is planned for a future format version.
 
 Properties of this hierarchy:
-- **Device unlock methods** (biometrics, PIN, passkey quick unlock) keep their own encrypted copy of the Account Key on the device only, protected by the device keychain, a PIN-derived key or a passkey PRF key, never the password-derived keys. Login with Mobile hands the Account Key over once, encrypted with a one-time RSA key. They keep working after a password change and are set up again after a key rotation. Every unlock walks the same chain from the Account Key down, so all keys below it always become available together.
-- **Additional account unlock methods** can be enabled by encrypting the same Account Key with another KEK, without having to re-encrypt the vault or invalidating existing unlock methods.
-- **Password change** gives the user two options:
-    - **1) Change the password (default)**: only the Account Key (AK) is encrypted again, with the new KEK. Vault contents, attachments and shared vault access stay unchanged, so nothing has to be re-encrypted or uploaded. The user's other devices are signed out and log in again with the new password; device unlock methods keep working. This is a small, quick change and is sufficient in most cases.
-        - **Undoing a password change**: a user who is locked out because they did not save their new password can ask an administrator to restore their old one, within 7 days of the change. For this, the server keeps the previous encrypted Account Key for that period. Only the old password decrypts it, so after a revert only someone who knows that password can log in with it. The administrator cannot decrypt it, log in with it or read the vault, and until a revert it is not sent to any client. A revert signs out all sessions and is logged. The server operator sets the retention period (0 turns it off); a password change with key rotation removes any remaining password history.
-    - **2) Change the password and rotate all keys** (opt-in, [4.2](#42-key-rotation)): also replaces the Account Key and the keys below it, and re-encrypts the personal vault. This is needed when the old password or the keys may have been exposed, for example on a compromised or stolen device: a normal password change does not lock out someone who already used the old password, as they hold the Account Key and it stays the same. A rotation cannot be undone, and changes on another device that were not yet synced are lost. Before it starts, the client asks the user to export a backup of the vault, let their other devices finish syncing and sign out from them, and to confirm they did so. Afterwards, device unlock methods have to be set up again.
+- **Device unlock methods** (biometrics, PIN, passkey quick unlock) keep their own encrypted copy of the Account Key on the device only, protected by the device keychain, a PIN-derived key or a passkey PRF key, never the password-derived keys. They keep working on the device where the password is changed; other devices are signed out and set them up again. After a key rotation they are set up again on every device.
+- **Login with Mobile** hands the Account Key over once, encrypted with a one-time RSA key ([9](#9-login-with-mobile)).
+- **Every unlock walks the same chain** from the Account Key down, so all keys below it always become available together.
+- **More account unlock methods** are possible in this design: each encrypts the same Account Key with another KEK, without re-encrypting the vault. Today the master password is the only one.
+- **Password change** by default encrypts only the Account Key again, with the new KEK. Vault contents, attachments and shared folder access stay unchanged. The user's other devices are signed out and log in again with the new password. This is sufficient in most cases, however the user can choose to also rotate all keys ([4.2](#42-key-rotation)).
+    - **Undoing it**: a user who did not save their new password can ask an administrator to restore the old one within 7 days; the server operator sets this period (0 turns it off). For this the server keeps the previous encrypted Account Key and sends it to no client until a revert. Only the old password decrypts it: the administrator cannot decrypt it, log in with it or read the vault. A revert signs out all sessions and is recorded in the server log.
 
 ### 4.2. Key rotation
-When you change your master password, you can choose to also replace all encryption keys of your account. Without it, a password change keeps the keys ([4.1](#41-key-hierarchy)).
+When you change your master password in the web app, you can choose to also replace all encryption keys of your account. This is needed when the old password or the keys may have been exposed, for example on a stolen device: someone who already obtained the Account Key keeps access after a normal password change, as that key stays the same.
 
+- **Before it starts**: the client asks the user to export a backup, let their other devices finish syncing and sign out from them. A rotation cannot be undone, and changes on other devices that were not yet synced are lost.
 - **Replaced**: the Account Key, the personal VEK, both account keypairs and the personal vault's Vault Delivery Keypair, all created on the client.
 - **Re-encrypted**: the personal vault and its blob keys with the new VEK, and every grant the user holds for the new account public key.
 - **Signed again**: every key certification the user made, with the new signing key, after the client verified it under the old one ([10.3](#103-account-fingerprints-and-key-certifications)).
-- **Unchanged**: blob bytes, shared vault VEKs and received emails, whose old delivery keypair stays in the vault.
-- **Deleted**: the previous personal VEK, the older revisions of the personal vault with the blobs only they refer to, the password history and the old account encryption keypair, as they can only be opened with the old keys. The old signing public keys stay on the server.
+- **Unchanged**: blob bytes, shared folder VEKs and received emails, whose old delivery keypair stays in the vault.
+- **Deleted**: the previous personal VEK, the older revisions of the personal vault with the blobs only they refer to, the password history and the old account encryption keypair, as they can only be opened with the old keys. The old signing keypair stays on the server, still encrypted, but is no longer accepted for new signatures.
 - **All or nothing**: the server applies the rotation in one transaction and refuses it when a blob key or grant is missing or the vault changed in the meantime.
 - **Other devices**: their sessions are revoked, and a device still on the old keys is signed out on its next sync. Device unlock methods have to be set up again, and pending invitations to and from the user are closed.
-- **Scope**: the old keys cannot decrypt anything written to the personal vault after the rotation. Received emails and shared vaults stay under their existing keys ([13.1](#limitation-shared-member-removal)).
+- **Scope**: the old keys cannot decrypt anything written to the personal vault after the rotation. Received emails and shared folders stay under their existing keys ([13.1](#limitation-shared-member-removal)).
 
 ## 5. Authentication process
-Your master password is never sent to the server. Instead, during login, client and server authenticate each other with the SRP protocol: the client proves it holds the key derived from your password, and the server proves it holds the matching verifier, without either side sending its secret. When two-factor authentication is enabled, the server also checks a TOTP code before it issues API session tokens. These tokens give access to your account on the server, but can never decrypt your vaults.
+Your master password is never sent to the server. Instead, during login, client and server authenticate each other with the SRP protocol: the client proves it holds the key derived from your password, and the server proves it holds the matching verifier, without either side sending its secret. When two-factor authentication is enabled, a password login also needs a TOTP code before the server issues API session tokens. These tokens give access to your account on the server, but can never decrypt your vaults.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/5-authentication.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -211,22 +221,25 @@ Your master password is never sent to the server. Instead, during login, client 
 - Client and server each prove they derived the same session key; the client checks the server's proof before accepting any token
 
 ### 5.2. Two-factor authentication
-- Optional: when enabled, a TOTP code from a standard authenticator app is required after the SRP step
-- The server only issues session tokens after the code is verified
+- Optional: when enabled, a login with the master password also requires a TOTP code from a standard authenticator app, or a recovery code. The server only issues session tokens for that login after it verified the code
+- Login with Mobile does not ask for a code, as a device that is already logged in approves it ([9](#9-login-with-mobile))
 - Two-factor authentication protects access to the account on the server. It is not part of the encryption: the TOTP secret and the recovery codes are stored on the server, and a vault is still protected by the master password alone
 
 ### 5.3. Session tokens
-- A short-lived JWT access token (10 minutes, signed with HMAC-SHA256) and a refresh token (8 hours by default, 14 days when the user chooses to stay logged in; both configurable by the server operator). The refresh token is stored hashed on the server, so a database leak does not expose usable tokens, and is rotated on every use, so a copied refresh token stops working once the legitimate client refreshes
-- Tokens grant API access only; they never decrypt anything
-- The user can see their active sessions and authentication log in the security settings of the clients and revoke any session
+- The access token is a JWT that lives 10 minutes, signed with HMAC-SHA256. The refresh token lives 8 hours by default, or 14 days when the user chooses to stay logged in; the server operator can change both refresh token lifetimes
+- The refresh token is stored hashed on the server, so a database leak does not expose usable tokens. It is rotated on every use, so a copied refresh token stops working 30 seconds after the legitimate client refreshes
+- The user can see their active sessions and authentication log in the security settings of the clients and revoke any session. A revoked session cannot refresh anymore; an access token it already holds works for at most 10 more minutes
 
 ### 5.4. Brute-force protection
 - After 10 failed login attempts an account is locked for 30 minutes
-- Registration, Login with Mobile, logo fetching and alias availability checks are rate limited per account and per IP address, account fingerprint lookups are rate limited per account, and the server operator can block IP ranges
-- Every login attempt and security-relevant action (password change, key rotation, two-factor changes, logout, shared vault creation, deletion, invitations, joins, leaves and access revocations, key certifications, account deletion) is written to the authentication log with the IP address and client details
+- Password logins, registration and Login with Mobile are rate limited per IP address, logo fetching and account fingerprint lookups per account, and alias availability checks per both. The server operator can also block IP ranges
+- Every login attempt and security-relevant action is written to the authentication log ([2.4](#24-what-the-server-knows-and-can-do)):
+    - Account: registration, logout, username and password changes, key rotation, two-factor changes and account deletion
+    - Shared folders: creating, deleting and turning off sharing, and every invitation, join, leave and removal
+    - Other: key certifications and alias moves
 
 ## 6. Vault operations
-Your vaults are always encrypted on your device before they are uploaded. Each vault (your personal vault and every shared vault) is stored on the server as one encrypted *manifest*, plus separate data buckets and blobs. The server only receives and stores these in encrypted form and can never read their contents.
+Your vaults are always encrypted on your device before they are uploaded. Each vault (your personal vault and every shared folder) is stored on the server as one encrypted *manifest*, plus separate data buckets and blobs. The server only receives and stores these in encrypted form and can never read their contents.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/6-vault-operations.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -238,15 +251,19 @@ Your vaults are always encrypted on your device before they are uploaded. Each v
   />
 </a>
 
-- Vault contents are encrypted and decrypted on the device with AES-256-GCM and only reach the server encrypted
-- The encryption key is the vault's VEK (see [Key hierarchy](#41-key-hierarchy)), not the master password itself
-- Each manifest is encrypted with the VEK of its vault and bound to its manifest id, so the server cannot swap one vault's data for another's. Data that changes often, such as UI settings and usage statistics, is kept in separate *data buckets* that sync on their own, so a small change like a different sort order does not require uploading all items again; how a vault is split into manifests, data buckets and blobs is described in [Vault Format and Sync](./security-architecture/vault-format.mdx#the-storage-format).
-- Some content, such as the bytes of attachments and logos, is stored outside the manifest as separate blobs, each encrypted with its own random blob key; the blob key is encrypted with the VEK of the vault the blob belongs to. A blob is addressed by `HMAC-SHA256(blob reference key, plaintext)`, where the blob reference key is a random secret that lives inside the encrypted manifest, so the server cannot recognize the same file across vaults while every member of a shared vault computes the same address
-- On the device, the vault is only decrypted in memory while it is unlocked. The copy kept on disk stays encrypted with the VEK (AES-256-GCM over the SQLite database), together with the encrypted key hierarchy, so a device can unlock offline. The mobile apps encrypt it with the Rust core; the web app and browser extensions use WebCrypto for speed, in the same format
+- Each manifest is encrypted with AES-256-GCM under the VEK of its vault ([4.1](#41-key-hierarchy)) and bound to its manifest id, so the server cannot swap one vault's data for another's
+- Data that changes often, such as UI settings and usage statistics, is kept in separate *data buckets* that sync on their own, so a small change does not require uploading all items again; the split is described in [Vault Format and Sync](./security-architecture/vault-format.mdx#the-storage-format)
+- The bytes of attachments and logos are stored outside the manifest as separate blobs, each encrypted with its own random blob key; the blob key is encrypted with the VEK of the vault the blob belongs to
+- Clients fetch website logos through the server, which keeps the website address in memory only while it handles the request; the address is not stored or logged
+- A blob is addressed by `HMAC-SHA256(blob reference key, plaintext)`. The blob reference key is a random secret inside the encrypted manifest, so every member of a shared folder computes the same address, while the server cannot recognize the same file across vaults
+- On the device, the vault database is only decrypted in memory while it is unlocked. The copy kept on disk is encrypted with the personal VEK (AES-256-GCM over the SQLite database), together with the encrypted key hierarchy, so a device can unlock offline
+- A few things are kept outside that encrypted copy. To make suggestions while the vault is locked, the mobile apps keep a list of websites, usernames and passkey identifiers (on Android for passkeys only), never passwords or private keys.
 - The server keeps a limited number of older versions of each manifest and data bucket as a backup against potential client-side data corruption; a key rotation deletes the personal vault's older versions ([4.2](#42-key-rotation)). Blobs never change; a blob is deleted once no kept version refers to it anymore
 
 ## 7. Email
 AliasVault encrypts each incoming email in memory as soon as it arrives, with the delivery public key of the vault the alias belongs to, and only writes its content to the database in encrypted form. Only people with access to that vault hold the private key and can read its emails.
+
+This section covers aliases on the AliasVault server's own (private) email domains. The apps also offer email domains of third-party services, such as SpamOK: mail to those addresses is handled by that service and is not protected by what is described here.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/7-email.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -261,9 +278,9 @@ AliasVault encrypts each incoming email in memory as soon as it arrives, with th
 ### 7.1. Key generation and storage
 1. Every vault (personal or shared) has its own Vault Delivery Keypair (RSA-2048), generated locally on the client
     - The private key is stored inside that encrypted vault
-    - The public key is sent to the server together with the vault, signed with the publishing user's account signing key; the server only accepts a key signed by a member allowed to publish it
+    - The public key is sent to the server together with the vault, signed with the account signing key of the vault's owner; the server refuses a key without that signature
 2. Each alias is registered on the server as an *email claim*, which links the alias to the vault it belongs to
-    - Moving an alias to another vault is signed with the user's account signing key, over the alias, both vaults and the current version of the claim; the server only accepts a move signed by the caller, so a stolen session token alone cannot send an alias's future email to another vault
+    - An alias moves along when its item is moved to another vault. The move is signed with the user's account signing key, over the alias, both vaults and the current version of the claim; the server only accepts a move signed by the caller, so a stolen session token alone cannot send an alias's future email to another vault
 
 ### 7.2. Email reception process
 1. When an email is received, the server:
@@ -284,10 +301,10 @@ AliasVault encrypts each incoming email in memory as soon as it arrives, with th
 ### 7.4. What the server sees
 - Email is end-to-end encrypted from the moment it is stored, not from the sender: the SMTP service sees each message in plaintext while it encrypts it ([2.2](#22-trust-assumptions)). Transport from the sender is protected only if the sender uses STARTTLS
 - The recipient alias, the time received, the sender's `Date` header, the attachment count and the ciphertext size stay in plaintext, so the server can list and expire mail without decrypting it. The alias-to-vault mapping is plaintext because the server needs it to route mail
-- Email content is untrusted input. Anyone can send to an alias, so the encryption proves nothing about who wrote a message; the clients treat every email as hostile content
+- Anyone can send to an alias, and the encryption proves nothing about who wrote a message; the clients treat every email as hostile content
 
 ## 8. Passkey authentication
-Your passkeys are stored in your vault and encrypted like the rest of its contents. AliasVault acts as the passkey authenticator (WebAuthn Level 2): it creates each passkey's keypair, keeps the private key in your vault, and only gives websites the public key and signatures. You can use your passkeys in every AliasVault app that supports them.
+Your passkeys are stored in your vault and encrypted like the rest of its contents. AliasVault acts as the passkey authenticator (WebAuthn Level 2): it creates the keypair when you register a passkey, keeps the private key in your vault, and gives websites the public key and signatures, never the private key. You can use your passkeys in the browser extension and the iOS and Android apps.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/8-passkeys.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -309,13 +326,13 @@ Your passkeys are stored in your vault and encrypted like the rest of its conten
 When a website asks to create a passkey:
 - The client creates a new keypair, ES256 (ECDSA P-256) or RS256 (RSA-2048), whichever comes first in the website's list of accepted algorithms
 - The private key is saved as part of the vault, so it is encrypted and synced like any other vault content
-- The website receives the public key in an attestation object with AliasVault's AAGUID (`a11a5faa-9f32-4b8c-8c5d-2f7d13e8c942`) and the flags UP (user present), AT (attested credential data), BE (backup eligible) and BS (backed up), plus UV when the user was verified
+- The website receives the public key in an attestation object with AliasVault's AAGUID (`a11a5faa-9f32-4b8c-8c5d-2f7d13e8c942`) and the flags UP (user present), AT (attested credential data), BE (backup eligible) and BS (backed up), plus UV (user verified), which the browser extension leaves out when the website discourages verification. The mobile apps ask for an unlock before each passkey request; the browser extension counts the unlocked vault as verification and does not ask again
 - The attestation format is "none" or "packed" self-attestation, and the sign count is always 0, as is usual for passkeys that sync between devices
 
 ### 8.3. Passkey authentication process
 When a website asks to sign in with a passkey:
 - The client takes the passkey from the unlocked vault and signs the website's challenge with its private key
-- Only the signature is sent to the website; the private key never leaves the client
+- The website receives the signature, never the private key
 
 ### 8.4. PRF extension
 - Passkeys support the WebAuthn PRF extension (hmac-secret), which lets a website derive a stable secret from a passkey, for example to encrypt its own data
@@ -351,8 +368,8 @@ Two pieces of data travel through the server, both encrypted for the one-time pu
 
 2. **QR code scan (mobile app)**
    - User scans the QR code with their authenticated mobile app
-   - Mobile app retrieves the public key and requester details (browser, OS, IP address) from the server and checks the public key against the hash in the QR code
-   - User picks the verification code shown on the requesting screen out of four options, approves, and confirms with biometrics or PIN
+   - Mobile app retrieves the public key and requester details (browser, OS, anonymized IP address) from the server and checks the public key against the hash in the QR code
+   - User picks the verification code shown on the requesting screen out of four options, approves, and confirms with biometrics, PIN or master password
    - Mobile app encrypts the user's Account Key with the one-time public key generated by the requesting client (RSA-OAEP)
    - Encrypted Account Key is sent to server, signed with the user's account signing key
    - Server temporarily stores the encrypted Account Key and marks the request as fulfilled
@@ -376,74 +393,77 @@ Two pieces of data travel through the server, both encrypted for the one-time pu
 ### 9.3. Request binding and lifetime
 - **Bound to the requesting client**: the QR code holds a hash of the one-time public key, which the mobile app checks, so the server cannot swap in a key of its own. The verification code the user picks in the mobile app is derived from the same key, so a request started by someone else is not approved by accident.
 - **Only the requesting client gets the result**: retrieving it requires a poll secret that the server hands only to the requesting client and stores only as a hash. Someone who sees the QR code or has a copy of the database therefore cannot retrieve it.
-- **Short-lived and one-time**: a request must be approved within 3 minutes and retrieved within 1 minute after that, it can be retrieved only once, and expired requests are cleaned up by the server.
-- **The user is the last check**: the mobile app shows the requester's client, operating system, IP address, location and the time the request was made, and warns with a delay when the request was opened from a link instead of the in-app scanner. Approving a request the user did not start hands the Account Key to whoever started it ([2.5](#25-out-of-scope)).
+- **Short-lived and one-time**: a request must be approved within 3 minutes and retrieved within 1 minute after that, and it can be retrieved only once. The encrypted Account Key is deleted on retrieval, or by a scheduled cleanup when the request was approved but never retrieved.
+- **The user is the last check**: the mobile app shows the requester's client, operating system, anonymized IP address and the time the request was made, and warns with a delay when the request was opened from a link instead of the in-app scanner. Approving a request the user did not start hands the Account Key to whoever started it ([2.5](#25-out-of-scope)).
 
-## 10. Vault sharing
-You can create shared vaults and invite other people to them. In the apps, a shared vault is shown as a shared folder at the top level of your vault. A shared vault is separate from your personal vault and has its own VEK, so members never get access to your personal vault or your master password. Each member receives the shared vault's VEK encrypted for their own account, so the server only stores encrypted copies of it.
+## 10. Folder sharing
+You can share a folder with other people. A shared folder is stored as its own manifest with its own VEK, separate from your personal vault, so members never get access to your personal vault or your master password. Folder sharing is available from version 0.34.0.
 
-<a href={useBaseUrl('/assets/diagrams/whitepaper/10-vault-sharing.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
+<a href={useBaseUrl('/assets/diagrams/whitepaper/10-folder-sharing.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
-    alt="AliasVault vault sharing diagram"
+    alt="AliasVault folder sharing diagram"
     sources={{
-      light: useBaseUrl('/assets/diagrams/whitepaper/10-vault-sharing-light.svg'),
-      dark: useBaseUrl('/assets/diagrams/whitepaper/10-vault-sharing-dark.svg'),
+      light: useBaseUrl('/assets/diagrams/whitepaper/10-folder-sharing-light.svg'),
+      dark: useBaseUrl('/assets/diagrams/whitepaper/10-folder-sharing-dark.svg'),
     }}
   />
 </a>
 
-Every shared vault has its own *group*, which manages the people it is shared with. The creator owns the group and invites people; the others are members.
+Every shared folder has its own *group*, which manages the people it is shared with. The creator is the owner, who invites and removes people; the others are members. All of them have full access to the contents.
 
-Access to a shared vault is called a *grant*: a copy of the vault's VEK encrypted with one member's account public key, which only that member's account private key can decrypt. Every member, the creator included, has their own grant; the server stores the grants but cannot open them.
+Access to a shared folder is called a *grant*: a copy of the folder's VEK encrypted with one member's account public key, which only that member's account private key can decrypt. Every member, the creator included, has their own grant; the server stores the grants but cannot open them.
 
 ### 10.1. Sharing flow
 1. **Creation**
-   - A user creates the shared vault on their client; the server creates its group, owned by that user
-   - The client generates a new VEK and a Vault Delivery Keypair for the vault
-   - The owner's own grant is created: the VEK encrypted with the owner's account public key (RSA-OAEP), signed with the owner's account signing key. The client first checks that this public key belongs to the private key it holds
-   - The vault name is encrypted with the VEK, so only members can read it; the server never sees the name of a shared vault
+   - A user creates the shared folder on their client; the server creates its group, owned by that user
+   - The client generates a new VEK and a Vault Delivery Keypair for the folder
+   - The owner's own grant is created: the VEK encrypted with the owner's account public key (RSA-OAEP), signed with the owner's account signing key
+   - The folder name is encrypted with the VEK; the server never sees it
 
 2. **Invitation**
-   - The first time two people share, the owner types the account fingerprint the other person gave them outside AliasVault. The owner's client checks that the signing key the server returns for that account has this fingerprint, signs a key certification of it and stores it on the server ([10.3](#103-account-fingerprints-and-key-certifications)). Later invitations reuse this certification; without it the invitation is refused
-   - The client accepts the invitee's account public key only when it is signed by the certified signing key. The shared VEK and the vault name are encrypted with that public key and signed by the owner, so the invitee can see which vault they are invited to before accepting
-   - The server verifies the signatures and stores the invitation
+   - The first time two people share, the owner types the account fingerprint the other person gave them outside AliasVault. The owner's client checks it against the signing key the server returns for that account, and stores a signed key certification ([10.3](#103-account-fingerprints-and-key-certifications)). Later invitations reuse it; without it the invitation is refused
+   - The client accepts the invitee's account public key only when it is signed by the certified signing key. The shared VEK and the folder name are encrypted with that public key and signed by the owner. The invitee sees the folder name before accepting; its signature is verified on acceptance
+   - The server verifies the signatures and stores the invitation, which expires after 7 days
 
 3. **Acceptance**
    - The invitee's client requires its own certification of the inviter's signing key. When it has none, for example on the first invitation between the two or after the inviter replaced their keys, it asks for the inviter's account fingerprint and certifies the key first
    - It checks the invitation's grant and name signatures under that key, checks that the encrypted VEK is made out to its own account public key and that the key opens with its private key
-   - It signs the grant with its own account signing key and sends that signature; the server stores the grant as signed by the member and adds the member to the vault's group
-   - From the next sync on, the server includes the shared vault (its encrypted manifest and the member's grant) because the grant is active
-   - Their client opens a shared vault only with a grant it signed itself: it checks the signature under its own signing key, derived from its private key, decrypts the VEK with its account private key, and with it the shared vault
+   - It signs the grant with its own account signing key and sends that signature; the server stores the grant as signed by the member and adds the member to the folder's group
+   - From the next sync on, the server includes the shared folder (its encrypted manifest and the member's grant) because the grant is active
+   - Their client checks its own signature on the grant, decrypts the VEK with its account private key, and opens the shared folder
 
-4. **Revocation**
-   - Removing a member from a shared vault, or leaving it, deletes their grant and their membership of the vault's group on the server. Deleting a shared vault deletes its group
-   - The server no longer provides the shared vault or its email to the removed member, so their access is blocked. The vault keeps its VEK and Vault Delivery Keypair, so the remaining members are not affected
+4. **Revocation and deletion**
+   - Removing a member from a shared folder, or leaving it, deletes their grant and their membership of the folder's group on the server. Leaving, removing a member and deleting the folder each require the user's master password, proven with SRP
+   - The server stops providing the shared folder and its email to the removed member. They may have kept what they already synced, so change the passwords that matter. The folder keeps its VEK and Vault Delivery Keypair, so the remaining members are not affected ([13.1](#limitation-shared-member-removal))
+   - Deleting a shared folder deletes its contents, grants, group and emails on the server. Its aliases go to the owner and stop receiving email, unless an item in the owner's personal vault uses them
+   - When nobody else is in the folder or invited, the owner can turn sharing off instead: their client moves the items, aliases and emails to the personal vault, and the shared folder is deleted
 
 ### 10.2. Access and keys
-- **Group membership alone gives no access**: a group itself holds no keys. A user only gets access to a shared vault after being invited to it and accepting, which gives them their own grant.
+- **Group membership alone gives no access**: a group itself holds no keys. A user only gets access to a shared folder after being invited to it and accepting, which gives them their own grant.
 - **Each key has one job**: the account encryption keypair only receives vault keys, and a Vault Delivery Keypair only decrypts email, so a key stored inside a vault never opens anything outside it.
-- **Grants are tied to their vault**: a grant, and the vault name in an invitation, is encrypted under a label that names the vault, so it cannot be used for another vault.
-- **Grants and keys are signed**: a grant carries an Ed25519 signature by the member who holds it, and a published account public key or delivery key one by the account that published it, each over a message that names its purpose, so a grant cannot be created by someone who merely knows a public key, and a signature made for one purpose does not verify for another. The server checks every signature on upload. A client opens a shared vault only with a grant signed by its own account, and encrypts a vault key only for a public key signed by a signing key its user certified ([10.3](#103-account-fingerprints-and-key-certifications)). A grant the server made up, signed with a key of its own, therefore never opens.
-- **Own keys come from the private key**: a client uses the account public key the server serves as its own only after checking that it is the public half of the private key it holds, and derives its own signing public key from its signing private key. A server that serves another key as the user's own is refused.
-- **Enforcement layers**: access to a vault's contents is enforced by cryptography (no grant, no key). Which vaults the server lists for a user, group membership and roles are enforced by the server. A few guards, such as refusing to delete the folder that represents a shared vault, are enforced only in the client.
+- **Grants are tied to their folder**: a grant, and the folder name in an invitation, is encrypted under a label that names the manifest, so it cannot be used for another folder.
+- **Grants and keys are signed**: the member who holds a grant signs it, and an account signs its account public key and the delivery keys it publishes (Ed25519). Each signature names its purpose and is not valid for another. The server checks signatures on upload, and clients only open grants they signed themselves, so a grant made up by the server never opens.
+- **Own keys come from the private key**: a client checks that the account public key the server serves as its own is the public half of the private key it holds, and derives its own signing public key from its signing private key. Any other key is refused.
+- **Changes are not signed per member**: all members use the same VEK, so a client can verify that a change was made by someone who holds the key, but not by which member.
+- **Enforcement layers**: access to a vault's contents is enforced by cryptography (no grant, no key). Which vaults the server lists for a user, group membership and roles are enforced by the server. A few guards, such as refusing to delete a shared folder like an ordinary folder, are enforced only in the client.
 
 ### 10.3. Account fingerprints and key certifications
 Every account has an account fingerprint, shown in the apps as the "account verification number" under Settings > Folder sharing: 20 decimal digits taken from the SHA-256 of its signing public key under a fixed label (`aliasvault/v1/signing-key-fingerprint`). It is not secret and changes only with a key rotation ([4.2](#42-key-rotation)). The app derives a user's own fingerprint from their signing private key, not from what the server reports.
 
-Two people exchange fingerprints outside AliasVault: in person, by phone or over a channel they already trust. Each types the other's once, the inviter to invite and the invitee to accept. The server returns the account's signing key, and the client refuses it unless its fingerprint is the typed one.
+Two people exchange fingerprints outside AliasVault: in person, by phone or over a channel they already trust. This lets their apps detect a server that hands out a false key. Each types the other's once, the inviter to invite and the invitee to accept. The server returns the account's signing key, and the client refuses it unless its fingerprint is the typed one.
 
 Each check ends in a *key certification*: the checking account's Ed25519 signature over its own account, the other account, that account's username and its signing key (label `aliasvault/v1/sig/key-certification`). The server stores certifications, but clients verify them under their own signing key, so the server can withhold one but not forge one. This means:
 
 - **No certification, no sharing**: without a valid certification the client neither hands out nor accepts a vault key, and asks for the fingerprint.
 - **Everything else depends on the certified key**: it must have signed the account public key a vault key is encrypted to, and the invitation.
 - **The username is certified too**: the server cannot show one verified person's name on another account, neither in an operation nor in the list of verified people.
-- **When the fingerprint is asked again**: the server deletes the certification when the other person changes their username or rotates their keys, or when the user removes them from the people they verified. Vaults already shared stay shared. Leaving or being removed from a shared vault keeps the certification.
+- **When the fingerprint is asked again**: the server deletes the certification when the other person changes their username or rotates their keys, or when the user removes them from the people they verified. Folders already shared stay shared. Leaving or being removed from a shared folder keeps the certification.
 - **Only the owner and each member certify each other**: members do not, as only the owner hands out vault keys.
 
-**What an attack takes.** To pass its own key off as another user's, a malicious server needs a signing key with the same fingerprint: about 10<sup>20</sup> (2<sup>66</sup>) attempts for a given account, or 10<sup>20</sup> / N to match any one of N accounts without a choice of which. The search can run offline, but the match is only of use at the moment another user types that fingerprint; afterwards the client holds the server to the certified key. A successful attack exposes the vaults shared with that account, never the user's personal vault.
+**What an attack takes.** To pass its own key off as another user's, a malicious server needs a signing key with the same fingerprint: about 10<sup>20</sup> (2<sup>66</sup>) attempts for a given account, or 10<sup>20</sup> / N to match any one of N accounts without a choice of which. The search can run offline, but the match is only of use at the moment another user types that fingerprint; afterwards the client holds the server to the certified key. A successful attack exposes the folders shared with that account, never the user's personal vault.
 
 ## 11. Protecting keys on the device
-AliasVault gives you offline access to your data: each device keeps an encrypted copy of your vault together with the encrypted key hierarchy, so once it has synced you can unlock your vault without the network. You can unlock with your master password or a quicker method such as biometrics or a PIN; each method protects a copy of your Account Key that is stored only on that device, and the keys below it are then opened from the encrypted key hierarchy.
+AliasVault gives you offline access to your data: each device keeps an encrypted copy of your vault together with the encrypted key hierarchy, so once it has synced you can unlock your vault without the network (the web app itself still has to load from the server). You can unlock with your master password or a quicker method such as biometrics or a PIN. Each quicker method protects its own copy of your Account Key, stored only on that device, and the keys below it are then opened from the encrypted key hierarchy.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/11-keys-on-the-device.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -457,15 +477,18 @@ AliasVault gives you offline access to your data: each device keeps an encrypted
 
 - **Master password**: the unlock key is derived with Argon2id from the salt and settings cached on the device, the KEK is derived from it with HKDF-SHA256, and the KEK decrypts the Account Key (see [Key derivation and key hierarchy](#4-key-derivation-and-key-hierarchy)).
 - **Biometrics (mobile)**: the Account Key is encrypted with a key held by the device's secure hardware. iOS uses a Keychain item with `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` and the `biometryCurrentSet` access control; Android uses an AndroidKeyStore AES-GCM key with `setUserAuthenticationRequired(true)`, `AUTH_BIOMETRIC_STRONG` and `setInvalidatedByBiometricEnrollment(true)`.
-- **PIN (mobile and browser extension)**: the Account Key is encrypted with AES-256-GCM under a key derived from the PIN with Argon2id (random 16-byte salt, 64 MiB, 3 iterations). The PIN encryption and the attempt policy are implemented once in the Rust core; after 4 failed attempts the encrypted Account Key is deleted and PIN unlock is disabled. A PIN has at least 6 characters: digits only on mobile, any characters in the browser extension. The browser extension appends the SHA-256 of its extension id to the random salt, so a copy of the extension storage alone does not hold the full salt; the extension stores the result in its local storage. On iOS the encrypted Account Key and salt are stored as a Keychain item (this-device-only, available only while a device passcode is set). On Android they are encrypted once more with AES-256-GCM under a key held in the Android Keystore before they are stored in the app's private preferences.
-- **Passkey quick unlock (web app)**: the Account Key is encrypted with a key obtained from a passkey's PRF extension and stored in the browser.
+- **PIN (mobile and browser extension)**: the Account Key is encrypted with AES-256-GCM under a key derived from the PIN with Argon2id (random 16-byte salt, 64 MiB, 3 iterations). After 4 failed attempts the encrypted Account Key is deleted and PIN unlock is disabled. Both are implemented once in the Rust core. A PIN has at least 6 characters: digits only on mobile, any characters in the browser extension.
+    - Browser extension: the result is stored in the extension's local storage. The SHA-256 of the extension id is appended to the random salt, so a copy of the storage alone does not hold the full salt.
+    - iOS: the encrypted Account Key and salt are stored as a Keychain item (this-device-only, available only while a device passcode is set).
+    - Android: they are encrypted once more with AES-256-GCM under a key held in the Android Keystore and stored in the app's private preferences.
+- **Passkey quick unlock (web app)**: the Account Key is encrypted with a key obtained from a passkey's PRF extension and stored in the browser. AliasVault does not require the passkey to ask for a PIN or biometrics, so with some security keys, having the key is enough.
 
 Locking the vault removes the decrypted vault and the Account Key from memory; the encrypted vault stays on the device, so the next unlock can work offline. Logging out instead removes all data from the device, including the encrypted vault and key hierarchy, so logging back in requires a connection to the server.
 
 On Android, the app is excluded from system backups (`allowBackup="false"`), so the encrypted vault and the encrypted keys are not copied to cloud backups. On iOS the Keychain items are marked as this-device-only.
 
 ## 12. Vault exports
-The recommended export format is an encrypted `.avex` file, which can be imported into AliasVault again. It contains the personal vault and the shared folders the user owns, including attachments and logos, encrypted with AES-256-GCM under a key derived with Argon2id (256 MiB, 3 iterations, parallelism 1, random 32-byte salt) from an export password you choose. The salt and Argon2id settings are stored in the file's header, so the password alone is enough to open it again.
+The recommended export format is an encrypted `.avex` file, which can be imported into AliasVault again. It contains the items in the personal vault and in the shared folders the user owns, including passkeys, attachments and logos, but not the trash, settings or received emails. It is encrypted with AES-256-GCM under a key derived with Argon2id (256 MiB, 3 iterations, parallelism 1, random 32-byte salt) from an export password you choose. The salt and Argon2id settings are stored in the file's header, so the password alone is enough to open it again.
 
 <a href={useBaseUrl('/assets/diagrams/whitepaper/12-vault-exports.html')} target="_blank" rel="noopener noreferrer" title="Open full screen">
   <ThemedImage
@@ -479,24 +502,31 @@ The recommended export format is an encrypted `.avex` file, which can be importe
 
 AliasVault also offers two unencrypted formats, to export your data and import it somewhere else. Anyone who gets access to these files can read them, so use them with caution and delete them when you no longer need them:
 - **`.avux`**: the same ZIP archive as inside an `.avex` file, without the encryption
-- **CSV**: your items as plain text, for use in other tools
+- **CSV**: the common fields of your items as plain text, without passkeys, attachments and custom fields, for use in other tools
+
+On iOS and Android, items can also be transferred directly to another password manager through the operating system via Credential Exchange Protocol, including passkeys with their private keys.
 
 ## 13. Known limitations
 These are the known limitations of the current design relative to the [threat model](#2-threat-model), including trade-offs made on purpose. Each applies only to an attacker who already has what the table lists.
 
 | | Limitation | Requires | Effect | Status |
 |---|---|---|---|---|
-| [13.1](#limitation-shared-member-removal) | Revocation from a shared vault is not cryptographic | Former membership of the vault and its newer ciphertext obtained outside the API | Read what was added to that vault after the removal | By design |
+| [13.1](#limitation-shared-member-removal) | Revocation from a shared folder is not cryptographic | Former membership of the folder, and a separate breach of the server's database | Read what was added to that folder after the removal | By design |
 | [13.2](#limitation-rollback) | Vault freshness is not verified | Control of the server | Serve an older vault revision; no reading or changing of contents | By design |
 | [13.3](#limitation-pin-unlock) | PIN unlock in the browser extension | A copy of the extension's storage (forensic access or a compromised device), for a user who turned PIN unlock on | Guess the PIN offline | Opt-in, off by default |
-| [13.4](#limitation-post-quantum) | Public-key algorithms are not yet post-quantum | A quantum computer able to break RSA-2048 or Ed25519, and stored ciphertext or control of the server | Decrypt shared vault keys, emails and Login with Mobile transfers; forge signatures | Post-quantum algorithms planned |
+| [13.4](#limitation-post-quantum) | Public-key algorithms are not yet post-quantum | A quantum computer able to break RSA-2048 or Ed25519, and stored ciphertext or control of the server | Decrypt shared folder keys, emails and Login with Mobile transfers; forge signatures | Post-quantum algorithms planned |
 | [13.5](#limitation-argon2-parameters) | Argon2id floor on a new device | Control of the server while the user logs in on a new device | Guess the master password offline at the OWASP minimum cost | Floor raised after migration |
 
-1. <Link id="limitation-shared-member-removal" />**Revocation from a shared vault is not cryptographic.** The server stops serving the vault and its email to a removed member, and their client deletes its local copy. The VEK and Vault Delivery Keypair stay the same, so the remaining members are not affected. Reading content added after the removal requires both the keys the former member kept and ciphertext the server no longer serves them, such as from a leaked copy of the server database. The remediation is to change the passwords in the shared vault where needed: the former member synced those items before the removal, and no change of keys can take that back. An alias the former member moved to their personal vault before the removal stays theirs, with the email it receives from then on. To also keep anything added later out of reach of the former member, create a new shared vault, move the items and aliases to it, invite the remaining members and delete the old vault, which deletes its data from the server, including its emails.
-2. <Link id="limitation-rollback" />**Clients verify that a vault revision is authentic, not that it is the latest.** The server can serve a revision that members of the vault wrote earlier, or an empty vault, as the current one; it cannot read, change or create vault contents ([2.4](#24-what-the-server-knows-and-can-do)). A client accepts such a revision, so changes made after it are lost and older states of items return. Clients accept older revisions on purpose: a server restored from a backup serves them in the same way, and refusing them would lock users out of their vaults.
-3. <Link id="limitation-pin-unlock" />**PIN unlock in the browser extension is an opt-in convenience.** PIN unlock is off by default, and the PIN setting notes that a PIN can be less secure than the master password. How the PIN protects the Account Key is described in [11](#11-protecting-keys-on-the-device). An attacker with a copy of the extension's storage (forensic access or a compromised device, outside the threat model, [2.5](#25-out-of-scope)) is not bound by the attempt limit and can guess the PIN offline, which is feasible for a 6-digit PIN. Browsers give extensions no hardware-bound key storage; on mobile the Keychain or Keystore prevents this.
-4. <Link id="limitation-post-quantum" />**Public-key algorithms are not yet post-quantum.** Grants, invitations, email keys and Login with Mobile use RSA-2048-OAEP, and accounts sign with Ed25519. Both are expected to be breakable by a large quantum computer, which does not exist today. Vault contents and the keys that protect the personal vault use AES-256-GCM, which is considered quantum-safe. For encryption this matters for stored data: RSA ciphertext kept from today could be decrypted once such a computer exists. Signatures carry no such risk and only need replacing before then. NIST IR 8547 deprecates RSA and EdDSA after 2030 and disallows them after 2035. Every RSA ciphertext and signing key records its algorithm, so post-quantum algorithms can be added next to the current ones without breaking existing data; they will be added once well-reviewed implementations exist on every platform AliasVault supports. Existing keys will then be replaced during a migration period, including a new key for each shared vault, so only copies made before the migration still rely on RSA.
-5. <Link id="limitation-argon2-parameters" />**A new device accepts Argon2id settings down to the OWASP minimum.** Accounts use 64 MiB and 5 iterations, but a device that has never logged in before does not know that, so it accepts any settings down to the OWASP minimum of 19 MiB and 2 iterations ([section 4](#4-key-derivation-and-key-hierarchy)). A malicious server could send that minimum to a new device and obtain one login proof to guess the master password against at the lower cost. A device that logged in before refuses weaker settings than it used, and a leaked database only allows guessing at the account's own settings. The minimum matches the default for accounts until version 0.31.0; once all accounts have migrated to the current defaults, it will be raised to match them.
+1. <Link id="limitation-shared-member-removal" />**Revocation from a shared folder is not cryptographic.** The server stops serving the folder and its email to a removed member, and their client deletes its local copy on its next sync, but the VEK and Vault Delivery Keypair stay the same.
+    - **What a former member can still do**: use anything they copied before the removal. They get nothing newer from the server, and any kept keys only open later content if the server is breached and the former member would get direct access to this breached data.
+    - **Aliases**: an alias the former member moved to their personal vault before the removal stays theirs, with the email it receives from then on.
+    - **Remediation**: change the passwords in the folder where needed. To also keep later additions out of reach, create a new shared folder, move the items to it (their aliases move along), invite the remaining members and delete the old folder, which deletes its data from the server, including its emails.
+2. <Link id="limitation-rollback" />**Clients verify that a vault revision is authentic, not that it is the latest.** The server can serve a revision that members of the vault wrote earlier, or an empty vault, as the current one; it cannot read, change or create vault contents ([2.4](#24-what-the-server-knows-and-can-do)). A client accepts it, so later changes are lost and older states of items return. This is on purpose: a server restored from a backup serves older revisions in the same way, and refusing them would lock users out of their vaults.
+3. <Link id="limitation-pin-unlock" />**PIN unlock in the browser extension is an opt-in convenience.** It is off by default, and the PIN setting notes that a PIN can be less secure than the master password. An attacker with a copy of the extension's storage (outside the threat model, [2.5](#25-out-of-scope)) is not bound by the attempt limit ([11](#11-protecting-keys-on-the-device)) and can guess the PIN offline, which is feasible for a 6-digit PIN. Browsers give extensions no hardware-bound key storage; on mobile the Keychain or Keystore prevents this.
+4. <Link id="limitation-post-quantum" />**Public-key algorithms are not yet post-quantum.** Grants, invitations, email keys and Login with Mobile use RSA-2048-OAEP, and accounts sign with Ed25519. Both are expected to be breakable by a large quantum computer in the future; however, no such computer exists today. Vault contents and the keys that protect the personal vault use AES-256-GCM, which is considered quantum-safe.
+    - **Impact**: RSA ciphertext kept from today could be decrypted once such a computer exists. Signatures only need replacing before then. NIST IR 8547 deprecates RSA and EdDSA after 2030 and disallows them after 2035.
+    - **Plan**: every RSA ciphertext and signing key records its algorithm, so post-quantum algorithms can be added without breaking existing data. This happens once well-reviewed implementations exist on every platform AliasVault supports. Existing keys, including the key of each shared folder, are then replaced during a migration period, so only copies made before it still rely on RSA.
+5. <Link id="limitation-argon2-parameters" />**A new device accepts Argon2id settings down to the OWASP minimum.** Accounts use 64 MiB and 5 iterations, but a device that has never logged in before does not know that and accepts anything from 19 MiB and 2 iterations up ([section 4](#4-key-derivation-and-key-hierarchy)). A malicious server could send that minimum to a new device and obtain one login proof to guess the master password against at the lower cost. A leaked database only allows guessing at the account's own settings. The minimum was the default for accounts until version 0.31.0; once all accounts have migrated to the current defaults, it will be raised to match them.
 
 ## 14. Security assurance and disclosure
 
@@ -522,7 +552,7 @@ The table below maps each security-related topic in this document to the specifi
 | RSA-OAEP and JWK handling | <ul><li><code>core/rust/src/crypto/rsa_oaep.rs</code></li><li><code>core/rust/src/crypto/jwk.rs</code></li><li><code>apps/server/Utilities/AliasVault.Cryptography/Encryption.cs</code></li></ul> |
 | WebCrypto operations | <ul><li><code>core/client/src/crypto/EncryptionUtility.ts</code></li></ul> |
 | Ed25519 signing, verification and account fingerprints | <ul><li><code>core/rust/src/crypto/signing.rs</code></li><li><code>core/rust/src/crypto/key_chain.rs</code></li><li><code>apps/server/Utilities/AliasVault.Cryptography/Signing.cs</code></li></ul> |
-| Vault sharing: grants, invitations, key certifications | <ul><li><code>core/rust/src/vault_sync/sharing.rs</code></li><li><code>core/client/src/sharing/SharingService.ts</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/GroupsController.cs</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/VaultController.cs</code></li></ul> |
+| Folder sharing: grants, invitations, key certifications | <ul><li><code>core/rust/src/vault_sync/sharing.rs</code></li><li><code>core/client/src/sharing/SharingService.ts</code></li><li><code>core/client/src/sharing/SharedFolderFlow.ts</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/GroupsController.cs</code></li><li><code>apps/server/Utilities/AliasVault.Auth/SharedManifestService.cs</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/VaultController.cs</code></li></ul> |
 | Key rotation | <ul><li><code>core/rust/src/crypto/key_chain.rs</code></li><li><code>core/rust/src/crypto/signing.rs</code></li><li><code>core/rust/src/vault_sync/rotation.rs</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/KeyRotationController.cs</code></li></ul> |
 | PIN encryption and attempt policy | <ul><li><code>core/rust/src/crypto/pin.rs</code></li><li><code>apps/browser-extension/src/utils/PinUnlockService.ts</code></li><li><code>apps/mobile-app/ios/VaultStoreKit/VaultStore+Pin.swift</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/VaultPin.kt</code></li></ul> |
 | Login with Mobile | <ul><li><code>core/rust/src/crypto/mobile_login.rs</code></li><li><code>core/rust/src/vault_sync/mobile_login.rs</code></li><li><code>core/client/src/auth/MobileLoginProtocol.ts</code></li><li><code>core/client/src/auth/MobileLoginService.ts</code></li><li><code>apps/mobile-app/ios/VaultStoreKit/VaultStore+Crypto.swift</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/VaultCrypto.kt</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/AuthController.cs</code></li><li><code>apps/server/AliasVault.Api/Helpers/MobileLoginRequestHelper.cs</code></li></ul> |
@@ -534,15 +564,15 @@ The table below maps each security-related topic in this document to the specifi
 | Passkeys | <ul><li><code>core/rust/src/passkey/</code></li><li><code>core/client/src/rust/WasmPasskey.ts</code></li></ul> |
 | Browser extension autofill: fill approval, confirmation window and click checks | <ul><li><code>apps/browser-extension/src/entrypoints/background/AutofillLoginHandler.ts</code></li><li><code>apps/browser-extension/src/entrypoints/background/AutofillSafetyCheckHandler.ts</code></li><li><code>apps/browser-extension/src/entrypoints/popup/pages/autofill/AutofillSafetyCheck.tsx</code></li><li><code>apps/browser-extension/src/utils/security/ClickValidator.ts</code></li><li><code>apps/browser-extension/src/entrypoints/contentScript/Popup.ts</code></li><li><code>core/rust/src/credential_matcher/</code></li></ul> |
 | Passkeys: origin and relying-party checks in the hosts | <ul><li><code>apps/browser-extension/src/utils/passkey/</code></li><li><code>apps/browser-extension/src/entrypoints/background/AutofillPasskeyHandler.ts</code></li><li><code>apps/mobile-app/ios/Autofill/CredentialProviderViewController+Passkey.swift</code></li><li><code>apps/mobile-app/ios/VaultStoreKit/Passkeys/PasskeyAuthenticator.swift</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/credentialprovider/</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/passkey/</code></li></ul> |
-| Email parsing and HTML sanitizing | <ul><li><code>core/rust/src/email_parser/</code></li><li><code>core/client/src/email/EmailHtmlSanitizer.ts</code></li></ul> |
+| Email parsing and HTML sanitizing | <ul><li><code>core/rust/src/email_parser/</code></li><li><code>core/client/src/email/EmailHtmlSanitizer.ts</code></li><li><code>core/client/src/email/EmailHtmlPolicy.ts</code></li><li><code>apps/mobile-app/utils/ConversionUtility.ts</code></li></ul> |
 | Email encryption on receipt | <ul><li><code>apps/server/Utilities/AliasVault.Cryptography/EmailEncryption.cs</code></li><li><code>apps/server/AliasVault.SmtpService/Handlers/DatabaseMessageStore.cs</code></li></ul> |
 | Email decryption on the client | <ul><li><code>core/client/src/email/EmailDecryption.ts</code></li></ul> |
-| Alias moves (signed email claim transfer) | <ul><li><code>apps/server/AliasVault.Api/Controllers/V2/VaultController.cs</code></li></ul> |
+| Alias moves (signed email claim transfer) | <ul><li><code>core/rust/src/vault_sync/email_routing.rs</code></li><li><code>core/rust/src/crypto/signing.rs</code></li><li><code>apps/server/Utilities/AliasVault.Auth/EmailAliasOwnershipService.cs</code></li><li><code>apps/server/AliasVault.Api/Controllers/V2/VaultController.cs</code></li></ul> |
 | API authentication, vault, sharing, email, Login with Mobile | <ul><li><code>apps/server/AliasVault.Api/Controllers/V2/</code></li></ul> |
 | Session tokens | <ul><li><code>apps/server/AliasVault.Api/Services/TokenService.cs</code></li><li><code>apps/server/Utilities/AliasVault.Auth/RefreshTokenHasher.cs</code></li><li><code>apps/server/AliasVault.Api/Program.cs</code></li></ul> |
 | Device key storage and in-memory key handling | <ul><li><code>apps/mobile-app/ios/VaultStoreKit/</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/keystoreprovider/</code></li><li><code>apps/browser-extension/src/entrypoints/background/AuthHandler.ts</code></li><li><code>apps/browser-extension/src/entrypoints/background/VaultMessageHandler.ts</code></li><li><code>apps/browser-extension/src/entrypoints/background/AutolockTimeoutHandler.ts</code></li><li><code>apps/web/src/utils/WebAuthnService.ts</code></li></ul> |
-| Encrypted export | <ul><li><code>core/rust/src/crypto/avex.rs</code></li><li><code>core/client/src/transfer/export/AvexExportService.ts</code></li><li><code>core/client/src/transfer/import/importers/aliasvault/AvexImportService.ts</code></li></ul> |
-| Logo fetching | <ul><li><code>core/client/src/items/FaviconService.ts</code></li><li><code>apps/server/Utilities/AliasVault.FaviconExtractor/</code></li></ul> |
+| Vault export | <ul><li><code>core/client/src/database/repositories/ImportExportRepository.ts</code></li><li><code>core/rust/src/credential_exchange/</code></li><li><code>core/rust/src/crypto/avex.rs</code></li><li><code>core/client/src/transfer/export/AvexExportService.ts</code></li><li><code>core/client/src/transfer/import/importers/aliasvault/AvexImportService.ts</code></li></ul> |
+| Logo fetching | <ul><li><code>apps/server/AliasVault.Api/Controllers/V2/FaviconController.cs</code></li><li><code>core/client/src/items/FaviconService.ts</code></li><li><code>apps/server/Utilities/AliasVault.FaviconExtractor/</code></li></ul> |
 | Legacy conversions (e.g. the sqlite-blob to manifest-v1 storage introduced in 0.31.0) | <ul><li><code>core/client/src/auth/LegacyKeyConversion.ts</code></li><li><code>apps/browser-extension/src/utils/LegacyKeyConversion.ts</code></li><li><code>apps/mobile-app/ios/VaultStoreKit/VaultStore+LegacyKeyConversion.swift</code></li><li><code>apps/mobile-app/android/app/src/main/java/net/aliasvault/app/vaultstore/LegacyKeyConversion.kt</code></li><li><code>core/client/src/sync/VaultManifestMigration.ts</code></li><li><code>apps/server/AliasVault.Api/Filters/LegacyApiGuardFilter.cs</code></li></ul> |
 
 ## Appendix B. Glossary
@@ -552,15 +582,17 @@ The table below maps each security-related topic in this document to the specifi
 | **Unlock key** | The Argon2id output of the master password. Never used as-is: HKDF splits it into the SRP input for login and the KEK. |
 | **Key Encryption Key (KEK)** | Derived from the unlock key with HKDF, decrypts the Account Key. |
 | **Account Key (AK)** | Random key that opens everything the account owns: the personal VEK and the account private keys. |
-| **Vault Encryption Key (VEK)** | Random key of one vault, personal or shared. |
+| **Vault** | The personal vault or a shared folder; each has its own manifest and keys. |
+| **Shared folder** | A vault that several accounts can open, shown in the apps as a folder. |
+| **Vault Encryption Key (VEK)** | Random key of one vault. |
 | **Manifest** | The encrypted document on the server that holds one vault's items. |
 | **Data bucket** | A separately encrypted part of a vault for data that changes often. |
 | **Blob** | The encrypted bytes of one attachment or logo, with its own key. |
 | **Grant** | A vault's VEK encrypted for one member's account public key, signed by the member who holds it. |
 | **Vault Delivery Keypair** | The RSA keypair of a vault that incoming email is encrypted to. |
 | **Email claim** | The server-side record that an alias address belongs to a vault. |
-| **Group** | A set of accounts that can hold shared vaults; a group holds no keys. |
-| **Account fingerprint** | 20 digits derived from an account's signing public key, called "account verification number" in the apps, compared outside AliasVault to verify an account (e.g. before sharing a vault). |
+| **Group** | The accounts a shared folder is shared with; a group holds no keys. |
+| **Account fingerprint** | 20 digits derived from an account's signing public key, called "account verification number" in the apps, compared outside AliasVault to verify an account (e.g. before sharing a folder). |
 | **Key certification** | An account's signature stating that a signing public key belongs to another account with a given username, made after checking its fingerprint. |
 | **Account unlock method** | A server-stored copy of the Account Key under a KEK; today the master password. |
 | **Device unlock method** | A device-only copy of the Account Key protected by biometrics, a PIN or a passkey. |
@@ -582,10 +614,10 @@ The table below maps each security-related topic in this document to the specifi
 
 | | |
 |---|---|
-| **Document version** | 0.6 |
+| **Document version** | 0.7 |
 | **Author** | AliasVault |
-| **Date** | 2026-11-11 |
-| **Applies to** | AliasVault 0.31.0 and later (vault format v1) |
+| **Date** | 2026-12-29 |
+| **Applies to** | AliasVault 0.31.0 and later (vault format v1); folder sharing from 0.34.0 |
 | **Status** | Pending independent review |
 | **Canonical copy** | This page. Source: [`docs/docs/security-whitepaper.mdx`](https://github.com/aliasvault/aliasvault/blob/main/docs/docs/security-whitepaper.mdx) |
 | **Security contact** | security@aliasvault.com, see [SECURITY.md](https://github.com/aliasvault/aliasvault/blob/main/SECURITY.md) |
@@ -594,6 +626,7 @@ The table below maps each security-related topic in this document to the specifi
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.7 | 2026-12-29 | Updated folder sharing details, updated diagrams against version 0.34.0, and restructured text for readability. |
 | 0.6 | 2026-11-11 | Updated browser extension autofill protections. |
 | 0.5 | 2026-10-22 | Converted to whitepaper format: threat model, known limitations and appendices added; updated for the 0.31 vault format. |
 | 0.4 | 2026-09-30 | Raised Argon2id defaults. |

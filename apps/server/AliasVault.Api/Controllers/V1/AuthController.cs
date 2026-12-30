@@ -685,17 +685,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(srpResult.LockedOut ? ApiErrorCode.ACCOUNT_LOCKED : ApiErrorCode.PASSWORD_MISMATCH, 400));
         }
 
-        // Checked before the deletion is logged; the deletion itself checks again under its lock.
-        var refusal = await accountDeletionService.CheckUserMayDeleteAsync(context, user.Id);
-        if (refusal is not null)
-        {
-            return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(refusal.Value, 400));
-        }
-
-        // Log the successful account deletion.
-        await authLoggingService.LogAuthEventSuccessAsync(user.UserName!, AuthEventType.AccountDeletion);
-
-        refusal = await accountDeletionService.DeleteAsync(context, user.Id);
+        var refusal = await accountDeletionService.DeleteAsync(context, user.Id);
         if (refusal is not null)
         {
             return BadRequest(ApiErrorCodeHelper.CreateValidationErrorResponse(refusal.Value, 400));

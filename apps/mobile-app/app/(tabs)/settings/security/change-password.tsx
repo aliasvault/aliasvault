@@ -1,4 +1,5 @@
 import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { IncorrectPasswordError, PasswordChangedElsewhereError } from '@aliasvault/client/auth/MasterPasswordService';
 import { MIN_ACCEPTED_PASSWORD_LENGTH } from '@aliasvault/client/utilities/PasswordStrength';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,8 +8,6 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, KeyboardAvoidingView, Platform } from 'react-native';
-
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { useColors } from '@/hooks/useColorScheme';
 import { useVaultMutate } from '@/hooks/useVaultMutate';
@@ -152,7 +151,7 @@ export default function ChangePasswordScreen(): React.ReactNode {
       });
     } catch (error) {
       console.error('Password change error:', error);
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(error)) {
         await dbContext.setIsOffline(true);
         showAlert(t('common.error'), t('common.errors.serverNotAvailable'));
         return;

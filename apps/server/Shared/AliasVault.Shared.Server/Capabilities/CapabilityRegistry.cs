@@ -19,21 +19,21 @@ public static class CapabilityRegistry
     private static readonly ReadOnlyCollection<CapabilityDefinition> Definitions = new List<CapabilityDefinition>
     {
         new(
-            CapabilityKeys.VaultSharing,
+            CapabilityKeys.FolderSharing,
             CapabilityRuleKind.Entitlement,
             CapabilityValue.On,
-            "Shared vaults: creating a shared vault, giving other people access to it and accepting such access. Currently in beta.",
+            "Shared folders: creating a shared folder, giving other people access to it and accepting such access. Currently in beta.",
             new Version(0, 34, 0)),
         new(
-            CapabilityKeys.VaultSharingMaxFolders,
+            CapabilityKeys.FolderSharingMaxFolders,
             CapabilityRuleKind.Entitlement,
-            "2",
-            "Shared vaults: the number of shared vaults an account can own."),
+            "5",
+            "Shared folders: the number of shared folders an account can own."),
         new(
-            CapabilityKeys.VaultSharingMaxPeople,
+            CapabilityKeys.FolderSharingMaxPeople,
             CapabilityRuleKind.Entitlement,
-            "1",
-            "Shared vaults: the number of other people an account can share with, counted once across all the shared vaults it owns."),
+            "5",
+            "Shared folders: the maximum number of people that can be part of a shared folder."),
         new(
             CapabilityKeys.AccountDeletionFeedback,
             CapabilityRuleKind.Entitlement,

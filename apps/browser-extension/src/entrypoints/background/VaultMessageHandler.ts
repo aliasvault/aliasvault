@@ -7,7 +7,9 @@ import { MasterPasswordService } from '@aliasvault/client/auth/MasterPasswordSer
 import { VaultKeyService } from '@aliasvault/client/auth/VaultKeyService';
 import { isSameItem, manifestForItemIn, type ItemRef } from '@aliasvault/client/database/ItemRef';
 import { SqliteClient } from '@aliasvault/client/database/SqliteClient';
+import { sharedFolderName } from '@aliasvault/client/email/AliasOwner';
 import { FaviconService } from '@aliasvault/client/items/FaviconService';
+import { isSharedFolder } from '@aliasvault/client/items/FolderUtils';
 import { getOrCreateDeviceId } from '@aliasvault/client/platform/DeviceId';
 import { extractRootDomain, isUrlAlreadyLinked, rustCore } from '@aliasvault/client/rust/RustCore';
 import { clearDirtyScopes, getDirtyScopes } from '@aliasvault/client/sync/VaultDirtyState';
@@ -745,7 +747,7 @@ async function syncIsOnHold(): Promise<boolean> {
  * How a captured login relates to the vault: already stored, a new login, a new password for a stored login, or the login of a
  * stored item that has none yet.
  */
-export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string | null } | { kind: 'update' | 'complete'; item: ItemRef; itemName: string; logo: string | null };
+export type CapturedLoginMatch = { kind: 'none' } | { kind: 'new'; logo: string | null } | { kind: 'update' | 'complete'; item: ItemRef; itemName: string; logo: string | null; sharedFolder: string | null };
 
 /**
  * Whether an item holds a username, email or password, which autofill needs to fill a login form.
@@ -816,6 +818,10 @@ export async function classifyCapturedLogin(login: { url: string; domain: string
     }
   }
 
+  // Personal items go first: a shared item somebody else added must not take a password meant for the user's own item.
+  const personalManifestId = sqliteClient.getPersonalManifestId();
+  onDomain.sort((a, b) => Number(isSharedFolder(a, personalManifestId)) - Number(isSharedFolder(b, personalManifestId)));
+
   // The item that filled the login already holds it, also when that item is saved for another site.
   if (filledItem && getFieldValue(filledItem, FieldKey.LoginPassword) === login.password) {
     return { kind: 'none' };
@@ -833,7 +839,9 @@ export async function classifyCapturedLogin(login: { url: string; domain: string
   const target = sameUser.find(item => filledItem !== null && isSameItem(item, filledItem)) ?? sameUser[0] ?? (placeholders.length === 1 ? placeholders[0] : undefined);
   if (target) {
     const kind = hasLoginCredentials(target) ? 'update' : 'complete';
-    return { kind, item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '', logo: itemLogoSrc(target) };
+    const folderLabel = await t('items.folders.folder');
+    const sharedFolder = isSharedFolder(target, personalManifestId) ? sharedFolderName(sqliteClient.folders.getAll(), target.ManifestId, () => folderLabel) : null;
+    return { kind, item: { Id: target.Id, ManifestId: target.ManifestId }, itemName: target.Name ?? '', logo: itemLogoSrc(target), sharedFolder };
   }
   if (!username) {
     return { kind: 'none' };

@@ -1504,6 +1504,49 @@ body {
   text-align: left;
 }
 
+/* The shared folder in its own row; the people badge on its icon marks it as shared, like in the popup. */
+.av-save-prompt__shared-folder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #374151;
+}
+
+.av-save-prompt__shared-folder-icon {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  color: #d68338;
+}
+
+.av-save-prompt__shared-folder-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1f2937;
+  box-shadow: 0 0 0 1px #4b5563;
+}
+
+.av-save-prompt__shared-folder-name {
+  flex: 1;
+  min-width: 0;
+  color: #f3f4f6;
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .av-save-prompt__actions {
   display: flex;
   align-items: center;
@@ -1570,9 +1613,15 @@ body {
   height: 20px;
 }
 
-.av-save-prompt__item-name {
+.av-save-prompt__item {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
+}
+
+.av-save-prompt__item-name {
   color: #f3f4f6;
   font-size: 14px;
   font-weight: 600;

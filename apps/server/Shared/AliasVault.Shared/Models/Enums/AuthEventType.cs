@@ -80,37 +80,52 @@ public enum AuthEventType
     /// <summary>
     /// Represents creation of a shared manifest.
     /// </summary>
-    SharedVaultCreation = 50,
+    SharedManifestCreation = 50,
 
     /// <summary>
     /// Represents deletion of a shared manifest, confirmed with the master password.
     /// </summary>
-    SharedVaultDeletion = 51,
+    SharedManifestDeletion = 51,
 
     /// <summary>
     /// Represents an owner taking a member's access to a shared manifest away, confirmed with the master password.
     /// </summary>
-    SharedVaultAccessRevocation = 52,
+    SharedManifestAccessRevocation = 52,
 
     /// <summary>
     /// Represents a member giving up their own access to a shared manifest, confirmed with the master password.
     /// </summary>
-    SharedVaultLeave = 54,
+    SharedManifestLeave = 54,
 
     /// <summary>
     /// Represents an owner inviting an account to a shared manifest.
     /// </summary>
-    SharedVaultInvitation = 56,
+    SharedManifestInvitation = 56,
 
     /// <summary>
     /// Represents accepting an invitation to a shared manifest, which gives the account its own grant.
     /// </summary>
-    SharedVaultJoin = 57,
+    SharedManifestJoin = 57,
 
     /// <summary>
     /// Represents certifying another account's signing key after checking its account fingerprint.
     /// </summary>
     KeyCertification = 58,
+
+    /// <summary>
+    /// Represents an owner turning a shared manifest back into a personal one.
+    /// </summary>
+    SharedManifestUnshare = 59,
+
+    /// <summary>
+    /// Represents a user moving email aliases to another manifest, or adding new ones to a shared manifest.
+    /// </summary>
+    EmailAliasTransfer = 60,
+
+    /// <summary>
+    /// Represents an admin moving email aliases to another account.
+    /// </summary>
+    EmailAliasAdminTransfer = 61,
 
     /// <summary>
     /// Represents a user account deletion event.

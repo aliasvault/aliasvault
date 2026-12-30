@@ -171,6 +171,14 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
     ) : AppError(message, cause)
 
     /**
+     * Error indicating the account public key the server serves does not belong to this account's private key.
+     */
+    class AccountKeyMismatch(
+        message: String = "The account public key the server serves does not belong to this account's private key",
+        cause: Throwable? = null,
+    ) : AppError(message, cause)
+
+    /**
      * Error indicating a server manifest or bucket does not decrypt.
      */
     class ServerVaultDecryptFailed(
@@ -489,6 +497,7 @@ sealed class AppError(message: String, cause: Throwable? = null) : Exception(mes
             is UnlockKeyRejected -> "E-206"
             is KeyChainUnreadable -> "E-207"
             is KeyOutOfSync -> "E-208"
+            is AccountKeyMismatch -> "E-217"
             is ServerVaultDecryptFailed -> "E-503"
             is ServerVaultHashMismatch -> "E-510"
             is StorageReadFailed -> "E-601"

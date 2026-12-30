@@ -105,7 +105,7 @@ const Settings: React.FC = () => {
   const vault: SettingsGroup = {
     title: t('navigation.vault'),
     rows: [
-      ...(hasCapability(CapabilityKeys.VaultSharing) ? [{ to: '/settings/sharing', label: t('sharing.folderSharingTitle'), description: t('sharing.folderSharingIntro'), icon: 'sharing' as const }] : []),
+      ...(hasCapability(CapabilityKeys.FolderSharing) ? [{ to: '/settings/sharing', label: t('sharing.folderSharingTitle'), description: t('sharing.folderSharingIntro'), icon: 'sharing' as const }] : []),
       { to: '/settings/import-export', label: t('settings.importExport'), description: t('importExport.pageDescription'), icon: 'importExport' },
       { to: '/settings/storage-insights', label: t('settings.storageInsights.title'), description: t('settings.storageInsights.pageDescription'), icon: 'storage' },
     ],

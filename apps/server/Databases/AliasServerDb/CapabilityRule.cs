@@ -29,7 +29,7 @@ public class CapabilityRule
     public Guid Id { get; set; }
 
     /// <summary>
-    /// Gets or sets the capability this rule governs, e.g. "vault-sharing". Free text rather than an enum, so a rule
+    /// Gets or sets the capability this rule governs, e.g. "folder-sharing". Free text rather than an enum, so a rule
     /// may name a key the running build predates; an unknown key matches nothing.
     /// </summary>
     [MaxLength(100)]

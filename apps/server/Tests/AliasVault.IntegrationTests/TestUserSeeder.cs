@@ -63,6 +63,32 @@ public static class TestUserSeeder
     }
 
     /// <summary>
+    /// Creates and persists a shared folder with its own group, a primary delivery key and a grant for everybody in it.
+    /// </summary>
+    /// <param name="dbContext">The database context to create the entities in.</param>
+    /// <param name="owner">The owner of the folder.</param>
+    /// <param name="members">The other people in it.</param>
+    /// <returns>The shared manifest and its delivery key.</returns>
+    public static async Task<(VaultManifest Manifest, VaultManifestDeliveryKey DeliveryKey)> CreateSharedFolderAsync(AliasServerDbContext dbContext, AliasVaultUser owner, params AliasVaultUser[] members)
+    {
+        var now = DateTime.UtcNow;
+        var group = new Group { Id = Guid.NewGuid(), Name = "Shared", Type = GroupType.Shared, CreatedAt = now, UpdatedAt = now };
+        var manifest = new VaultManifest { ManifestId = Guid.NewGuid(), OwnerGroupId = group.Id, StorageFormat = VaultManifestBase.LegacyStorageFormat, RevisionNumber = 1, UpdatedByUserId = owner.Id, CreatedAt = now, UpdatedAt = now };
+        var deliveryKey = new VaultManifestDeliveryKey { Id = Guid.NewGuid(), VaultManifestId = manifest.ManifestId, Algorithm = VaultKeyAlgorithm.RsaOaepSha256, PublicKey = "test-shared-key", IsPrimary = true, CreatedAt = now, UpdatedAt = now };
+        dbContext.Groups.Add(group);
+        dbContext.VaultManifests.Add(manifest);
+        dbContext.VaultManifestDeliveryKeys.Add(deliveryKey);
+        foreach (var user in members.Prepend(owner))
+        {
+            dbContext.VaultManifestAccessKeys.Add(new VaultManifestAccessKey { Id = Guid.NewGuid(), VaultManifestId = manifest.ManifestId, UserId = user.Id, Type = ManifestKeyType.GrantKey, Algorithm = VaultKeyAlgorithm.RsaOaepSha256, EncryptedVek = "test-vek", CreatedAt = now, UpdatedAt = now });
+            dbContext.GroupMembers.Add(new GroupMember { Id = Guid.NewGuid(), GroupId = group.Id, UserId = user.Id, Role = user == owner ? GroupRole.Owner : GroupRole.Member, CreatedAt = now, UpdatedAt = now });
+        }
+
+        await dbContext.SaveChangesAsync();
+        return (manifest, deliveryKey);
+    }
+
+    /// <summary>
     /// Creates an email claim linked to the given manifest. The claim is not yet added to the database context.
     /// </summary>
     /// <param name="vaultManifestId">The manifest that claims the alias.</param>

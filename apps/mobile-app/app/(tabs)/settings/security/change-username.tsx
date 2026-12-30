@@ -1,4 +1,5 @@
-import { apiErrorKey, apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
+import { apiErrorMessage } from '@aliasvault/client/api/errors/ApiErrorMessage';
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { unlockKeyForChallenge } from '@aliasvault/client/auth/DerivationSettings';
 import { SrpAuthService } from '@aliasvault/client/auth/SrpAuthService';
 import { UsernameAvailabilityCheck, type UsernameCheck } from '@aliasvault/client/auth/UsernameAvailabilityCheck';
@@ -9,8 +10,6 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
-
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { useColors } from '@/hooks/useColorScheme';
 
@@ -167,18 +166,12 @@ export default function ChangeUsernameScreen(): React.ReactNode {
   useEffect(() => (): void => availability.cancel(), [availability]);
 
   /**
-   * A check that failed without an error code may mean the server is gone; then the screen shows the offline warning.
+   * A check that could not reach the server puts the screen in offline mode.
    */
   useEffect(() => {
-    if (check.status !== 'unavailable' || apiErrorKey(check.error)) {
-      return;
+    if (check.status === 'unavailable' && isServerUnreachable(check.error)) {
+      void setIsOffline(true);
     }
-
-    void (async (): Promise<void> => {
-      if (await isServerUnreachable()) {
-        await setIsOffline(true);
-      }
-    })();
   }, [check, setIsOffline]);
 
   /**
@@ -252,7 +245,7 @@ export default function ChangeUsernameScreen(): React.ReactNode {
       });
     } catch (error) {
       console.error('Username change error:', error);
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(error)) {
         await setIsOffline(true);
         showAlert(t('common.error'), t('common.errors.serverNotAvailable'));
         return;

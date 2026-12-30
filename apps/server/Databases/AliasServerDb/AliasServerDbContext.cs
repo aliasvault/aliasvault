@@ -527,7 +527,7 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(e => e.UserId).IsUnique().HasFilter("\"IsPrimary\"").HasDatabaseName("UX_UserSigningKeys_User_Primary");
-            builder.HasIndex(e => e.Fingerprint).HasDatabaseName("IX_UserSigningKeys_Fingerprint");
+            builder.HasIndex(e => e.Fingerprint).IsUnique().HasDatabaseName("UX_UserSigningKeys_Fingerprint");
             builder.Property(e => e.Algorithm).HasConversion(v => SigningKeyAlgorithms.ToToken(v), v => SigningKeyAlgorithms.Parse(v));
         });
 
@@ -546,6 +546,9 @@ public class AliasServerDbContext : WorkerStatusDbContext, IDataProtectionKeyCon
 
             builder.HasIndex(e => new { e.CertifierUserId, e.SubjectUserId }).IsUnique().HasDatabaseName("UX_UserKeyCertifications_Certifier_Subject");
         });
+
+        // Sharing events are looked up by the ids in their metadata.
+        modelBuilder.Entity<AuthLog>().HasIndex(l => l.Metadata).HasMethod("gin").HasOperators("jsonb_path_ops").HasFilter("\"Metadata\" IS NOT NULL");
 
         /*
          * Configure EmailClaim - one owning manifest per address.

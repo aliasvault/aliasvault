@@ -187,13 +187,13 @@ async fn rotate(ctx: &mut Ctx) -> Outcome {
         return Ok(Err(KeyRotationRefusal::ServerStateChanged));
     }
 
-    // Every grant this account holds has to open here, or re-encrypting would leave that shared vault unreachable.
+    // Every grant this account holds has to open here, or re-encrypting would leave that shared manifest unreachable.
     let shared_records = keys::shared_manifest_records(ctx).await?;
     let mut shared_veks: HashMap<String, SecretString> = HashMap::new();
     for record in shared_records.values() {
         match keys::open_shared_manifest_vek(ctx, record).await? {
             Some(shared_vek) => drop(shared_veks.insert(record.manifest_id.clone(), shared_vek)),
-            None => return Ok(Err(KeyRotationRefusal::SharedVaultKeyUnavailable)),
+            None => return Ok(Err(KeyRotationRefusal::SharedManifestKeyUnavailable)),
         }
     }
 

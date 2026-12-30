@@ -45,9 +45,10 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
     /// Returns a list of emails for the provided email address.
     /// </summary>
     /// <param name="to">The full email address including @ sign.</param>
+    /// <param name="manifestId">The manifest of the item that shows the address, whose owner an alias limit applies to. Null for the caller's own.</param>
     /// <returns>List of aliases in JSON format.</returns>
     [HttpGet(template: "{to}", Name = "GetEmailBox")]
-    public async Task<IActionResult> GetEmailBox(string to)
+    public async Task<IActionResult> GetEmailBox(string to, [FromQuery] Guid? manifestId = null)
     {
         await using var context = await dbContextFactory.CreateDbContextAsync();
 
@@ -74,10 +75,11 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
              * A vault push skips new aliases over the alias limit, so an unclaimed address usually means the limit was hit.
              * Taken addresses over the lookup limit get the same answer to prevent unwanted enumeration.
              */
-            var remaining = await rateLimitService.GetRemainingAliasAllowancesAsync(context, [user.PersonalGroupId]);
-            if (remaining.TryGetValue(user.PersonalGroupId, out var left) && left <= 0)
+            var quotaGroupId = await ResolveQuotaGroupIdAsync(context, user, manifestId);
+            var remaining = await rateLimitService.GetRemainingAliasAllowancesAsync(context, [quotaGroupId]);
+            if (remaining.TryGetValue(quotaGroupId, out var left) && left <= 0)
             {
-                return ApiError.Result(ApiErrorCode.ALIAS_LIMIT_REACHED, 400);
+                return ApiError.Result(quotaGroupId == user.PersonalGroupId ? ApiErrorCode.ALIAS_LIMIT_REACHED : ApiErrorCode.SHARED_FOLDER_ALIAS_LIMIT_REACHED, 400);
             }
 
             return ApiError.Result(ApiErrorCode.CLAIM_DOES_NOT_EXIST, 400);
@@ -247,5 +249,23 @@ public class EmailBoxController(IAliasServerDbContextFactory dbContextFactory, U
         };
 
         return Ok(returnValue);
+    }
+
+    /// <summary>
+    /// Gets the group a new alias in a manifest is charged to, falling back to the caller's own for a manifest they cannot open.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="user">The calling user.</param>
+    /// <param name="manifestId">The manifest, or null for the caller's personal one.</param>
+    /// <returns>The quota group id.</returns>
+    private static async Task<Guid> ResolveQuotaGroupIdAsync(AliasServerDbContext context, AliasVaultUser user, Guid? manifestId)
+    {
+        var scope = await ManifestAccessHelper.ResolveScopeAsync(context, user.Id, user.PersonalGroupId);
+        if (manifestId is not Guid id || !scope.GrantedManifestIds.Contains(id))
+        {
+            return user.PersonalGroupId;
+        }
+
+        return (await GroupHelper.GetQuotaGroupsAsync(context, [id])).GetValueOrDefault(id, user.PersonalGroupId);
     }
 }

@@ -124,7 +124,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="passkeys-35" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="The private key never leaves the client: websites only receive the public key (at registration) and signatures (at sign-in)." vertex="1">
+        <mxCell id="passkeys-35" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="Websites receive the public key (at registration) and signatures (at sign-in), never the private key." vertex="1">
           <mxGeometry height="40" width="780" x="420" y="680" as="geometry" />
         </mxCell>
         <mxCell id="passkeys-36" parent="1" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#555555;" value="A passkey is vault content: no separate server storage, no separate key. It is stored as part of the encrypted manifest on the server." vertex="1">
@@ -136,7 +136,7 @@
         <mxCell id="passkeys-38" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1" value="AliasVault" vertex="1">
           <mxGeometry x="120" y="762" height="40" width="240" as="geometry" />
         </mxCell>
-        <mxCell id="passkeys-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Passkey authentication 0.31.2" vertex="1">
+        <mxCell id="passkeys-39" parent="1" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" value="Passkey authentication 0.34.0" vertex="1">
           <mxGeometry x="120" y="790" height="30" width="240" as="geometry" />
         </mxCell>
         <mxCell id="passkeys-40" parent="1" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontSize=16;align=left;verticalAlign=top;fillColor=light-dark(#0050ef,#0050ef);strokeColor=light-dark(#001DBC,#001DBC);fontColor=light-dark(#ffffff,#ffffff);fontStyle=1;spacingLeft=6;spacing=0;resizable=0;" value="Legend" vertex="1">

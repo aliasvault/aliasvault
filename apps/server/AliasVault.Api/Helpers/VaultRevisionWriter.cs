@@ -55,7 +55,7 @@ public static class VaultRevisionWriter
     /// <returns>A task.</returns>
     public static async Task LockManifestRevisionsAsync(AliasServerDbContext context, Guid manifestId)
     {
-        await context.Database.AdvisoryLockAsync($"manifest-revisions:{manifestId}");
+        await context.Database.LockManifestRevisionsAsync(manifestId);
     }
 
     /// <summary>

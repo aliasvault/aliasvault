@@ -32,7 +32,7 @@ const VALIDATION_DEBOUNCE_MS = 800;
 const REFUSAL_KEYS: Record<VaultSyncKeyRotationRefusal, TranslationKey> = {
   vaultOutOfDate: 'apiErrors.VAULT_NOT_UP_TO_DATE',
   serverStateChanged: 'apiErrors.VAULT_NOT_UP_TO_DATE',
-  sharedVaultKeyUnavailable: 'common.errors.unexpectedErrorContactSupport',
+  sharedManifestKeyUnavailable: 'common.errors.unexpectedErrorContactSupport',
   vaultUpgradeRequired: 'content.vaultUpgradeRequired',
 };
 

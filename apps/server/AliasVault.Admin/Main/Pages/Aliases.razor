@@ -1,0 +1,310 @@
+@page "/aliases"
+@using AliasVault.Admin.Main.Components.Tables
+@using AliasVault.Auth
+@using AliasVault.Shared.Models.Enums
+@inherits MainBase
+@inject EmailAliasOwnershipService AliasOwnershipService
+
+<LayoutPageTitle>Email aliases</LayoutPageTitle>
+
+<PageHeader
+    BreadcrumbItems="@BreadcrumbItems"
+    Title="@(TotalRecords > 0 ? $"Email aliases ({TotalRecords:N0})" : "Email aliases")"
+    Description="This page shows all email aliases, the account that owns them and the emails the server still stores for them.">
+    <CustomActions>
+        <RefreshButton OnClick="() => RefreshData()" ButtonText="Refresh" />
+    </CustomActions>
+</PageHeader>
+
+@if (IsInitialized)
+{
+    <div class="px-4">
+        <ResponsivePaginator CurrentPage="CurrentPage" PageSize="PageSize" TotalRecords="TotalRecords" OnPageChanged="HandlePageChanged" />
+        <div class="mb-3">
+            <div class="relative">
+                <SearchIcon />
+                <input type="text" @bind-value="SearchTerm" @bind-value:event="oninput" id="search" placeholder="Search by email address or username..." class="w-full px-4 ps-10 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+            </div>
+        </div>
+    </div>
+}
+
+@if (Selected.Count > 0)
+{
+    <div id="transfer-panel" class="p-4 mb-4 mx-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h3 class="mb-1 text-lg font-medium text-gray-900 dark:text-white">Transfer @Selected.Count selected</h3>
+        <p class="mb-3 text-sm text-gray-500 dark:text-gray-400">@string.Join(", ", Selected.Values.Select(a => a.Address))</p>
+        <div class="flex items-center space-x-2">
+            <UsernameAutocomplete @bind-Value="TargetUsername" Id="transfer-username" Placeholder="Username of the new owner" />
+            <Button Color="primary" IsDisabled="@(string.IsNullOrWhiteSpace(TargetUsername) || IsTransferring)" OnClick="TransferSelectedAsync">Transfer</Button>
+            <Button Color="secondary" OnClick="() => Selected.Clear()">Cancel</Button>
+        </div>
+        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">The aliases move to the personal vault of this account, which receives new emails once it has an item with the address. Emails received before stay readable only for the previous owner.</p>
+    </div>
+}
+
+@if (IsLoading)
+{
+    <LoadingIndicator />
+}
+else
+{
+    <div class="overflow-x-auto px-4">
+        <SortableTable Columns="@_tableColumns" SortColumn="@SortColumn" SortDirection="@SortDirection" OnSortChanged="HandleSortChanged">
+            @foreach (var alias in AliasList)
+            {
+                <SortableTableRow>
+                    <SortableTableColumn>
+                        <input type="checkbox" aria-label="Select @alias.Address" checked="@Selected.ContainsKey(alias.Id)" @onchange="() => ToggleSelected(alias)" />
+                    </SortableTableColumn>
+                    <SortableTableColumn IsPrimary="true"><a href="emails?search=@Uri.EscapeDataString(alias.Address)">@alias.Address</a></SortableTableColumn>
+                    <SortableTableColumn>
+                        <UserNameDisplay User="@alias.Owner" EmptyText="No owner" />
+                        @if (alias.SharedFolderId is Guid folderId)
+                        {
+                            <div class="mt-1"><SharedFolderLink ManifestId="@folderId" Name="@alias.SharedFolderName" /></div>
+                        }
+                    </SortableTableColumn>
+                    <SortableTableColumn><StatusPill Enabled="@(alias.State != EmailClaimState.Removed)" TextTrue="@alias.State.ToString()" TextFalse="Removed" Color="@(alias.State == EmailClaimState.Paused ? "amber" : null)" /></SortableTableColumn>
+                    <SortableTableColumn>@alias.EmailCount.ToString("N0")</SortableTableColumn>
+                    <SortableTableColumn>@(alias.LastEmailAt is DateTime lastEmailAt ? TimeZoneService.FormatDateTime(lastEmailAt) : "-")</SortableTableColumn>
+                    <SortableTableColumn>@TimeZoneService.FormatDateTime(alias.CreatedAt)</SortableTableColumn>
+                </SortableTableRow>
+            }
+        </SortableTable>
+    </div>
+}
+
+@code {
+    private readonly List<TableColumn> _tableColumns = [
+        new TableColumn { Title = string.Empty, Sortable = false },
+        new TableColumn { Title = "Email address", PropertyName = "Address" },
+        new TableColumn { Title = "Owner", Sortable = false },
+        new TableColumn { Title = "Status", PropertyName = "State" },
+        new TableColumn { Title = "Emails", PropertyName = "EmailCount" },
+        new TableColumn { Title = "Last email received", PropertyName = "LastEmailAt" },
+        new TableColumn { Title = "Created", PropertyName = "CreatedAt" },
+    ];
+
+    private string _searchTerm = string.Empty;
+    private CancellationTokenSource? _searchCancellationTokenSource;
+
+    private List<AliasViewModel> AliasList { get; set; } = [];
+    private Dictionary<Guid, AliasViewModel> Selected { get; } = [];
+    private string TargetUsername { get; set; } = string.Empty;
+    private bool IsTransferring { get; set; }
+    private bool IsInitialized { get; set; }
+    private bool IsLoading { get; set; } = true;
+    private int CurrentPage { get; set; } = 1;
+    private int PageSize { get; set; } = 50;
+    private int TotalRecords { get; set; }
+    private string SortColumn { get; set; } = "LastEmailAt";
+    private SortDirection SortDirection { get; set; } = SortDirection.Descending;
+
+    private string SearchTerm
+    {
+        get => _searchTerm;
+        set
+        {
+            if (_searchTerm != value)
+            {
+                _searchTerm = value;
+                CurrentPage = 1;
+                _ = RefreshData();
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "Emails", Url = "emails" });
+        BreadcrumbItems.Add(new BreadcrumbItem { DisplayName = "Email aliases" });
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await RefreshData();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _searchCancellationTokenSource?.Cancel();
+            _searchCancellationTokenSource?.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private async Task HandleSortChanged((string column, SortDirection direction) sort)
+    {
+        SortColumn = sort.column;
+        SortDirection = sort.direction;
+        await RefreshData();
+    }
+
+    private async Task HandlePageChanged(int newPage)
+    {
+        CurrentPage = newPage;
+        await RefreshData();
+    }
+
+    private void ToggleSelected(AliasViewModel alias)
+    {
+        if (!Selected.Remove(alias.Id))
+        {
+            Selected.Add(alias.Id, alias);
+        }
+    }
+
+    /// <summary>
+    /// Loads the aliases of the current page.
+    /// </summary>
+    private async Task RefreshData()
+    {
+        // A slower earlier load must not overwrite this one.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource = new CancellationTokenSource();
+        var cancellationToken = _searchCancellationTokenSource.Token;
+        try
+        {
+            IsLoading = true;
+            await InvokeAsync(StateHasChanged);
+
+            await using var dbContext = await DbContextFactory.CreateDbContextAsync(cancellationToken);
+            var query = ApplySearchFilter(dbContext);
+            TotalRecords = await query.CountAsync(cancellationToken);
+            var claims = await ApplySort(dbContext, query).Skip((CurrentPage - 1) * PageSize).Take(PageSize)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Address,
+                    c.State,
+                    c.CreatedAt,
+                    c.VaultManifestId,
+                    GroupId = c.VaultManifest == null ? (Guid?)null : c.VaultManifest.OwnerGroupId,
+                    SharedFolderId = c.VaultManifest != null && c.VaultManifest.OwnerGroup.Type == GroupType.Shared ? c.VaultManifestId : null,
+                })
+                .ToListAsync(cancellationToken);
+
+            // Every group has one owner: the account itself for a personal group, the one who shares it for a shared folder.
+            var groupIds = claims.Select(c => c.GroupId).Distinct().ToList();
+            var owners = await dbContext.GroupMembers.Where(m => groupIds.Contains(m.GroupId) && m.Role == GroupRole.Owner)
+                .Select(m => new { m.GroupId, User = new UserDisplay { UserId = m.UserId, UserName = m.User.UserName, Blocked = m.User.Blocked } })
+                .ToListAsync(cancellationToken);
+            var ownerByGroup = owners.DistinctBy(o => o.GroupId).ToDictionary(o => o.GroupId, o => o.User);
+
+            var folderNames = await SharedFolderQueries.GetNamesAsync(dbContext, claims.Select(c => c.SharedFolderId), cancellationToken);
+
+            var addresses = claims.Select(c => c.Address).ToList();
+            var emails = await dbContext.Emails.Where(e => addresses.Contains(e.To)).GroupBy(e => e.To)
+                .Select(g => new { Address = g.Key, Count = g.Count(), LastAt = g.Max(e => e.DateSystem) })
+                .ToDictionaryAsync(e => e.Address, cancellationToken);
+            AliasList = claims.Select(c => new AliasViewModel(c.Id, c.Address, c.State, c.CreatedAt, emails.GetValueOrDefault(c.Address)?.Count ?? 0, emails.GetValueOrDefault(c.Address)?.LastAt, c.VaultManifestId, c.SharedFolderId, folderNames.GetValueOrDefault(c.SharedFolderId ?? Guid.Empty), c.GroupId is Guid groupId ? ownerByGroup.GetValueOrDefault(groupId) : null)).ToList();
+            IsLoading = false;
+            IsInitialized = true;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when the search term changes while loading.
+        }
+    }
+
+    /// <summary>
+    /// The aliases whose address, or the username of their owner, contains the search term.
+    /// </summary>
+    private IQueryable<EmailClaim> ApplySearchFilter(AliasServerDbContext dbContext)
+    {
+        var term = SearchTerm.Trim();
+        if (term.Length == 0)
+        {
+            return dbContext.EmailClaims;
+        }
+
+        var address = term.ToLowerInvariant();
+        var username = term.ToUpperInvariant();
+        var ownedGroupIds = dbContext.GroupMembers.Where(m => m.Role == GroupRole.Owner && m.User.NormalizedUserName!.Contains(username)).Select(m => m.GroupId);
+        return dbContext.EmailClaims.Where(c => c.Address.Contains(address) || (c.VaultManifest != null && ownedGroupIds.Contains(c.VaultManifest.OwnerGroupId)));
+    }
+
+    private IQueryable<EmailClaim> ApplySort(AliasServerDbContext dbContext, IQueryable<EmailClaim> query)
+    {
+        var ascending = SortDirection == SortDirection.Ascending;
+        var sorted = SortColumn switch
+        {
+            "Address" => ascending ? query.OrderBy(c => c.Address) : query.OrderByDescending(c => c.Address),
+            "State" => ascending ? query.OrderBy(c => c.State) : query.OrderByDescending(c => c.State),
+            "CreatedAt" => ascending ? query.OrderBy(c => c.CreatedAt) : query.OrderByDescending(c => c.CreatedAt),
+            "EmailCount" => ascending ? query.OrderBy(c => dbContext.Emails.Count(e => e.To == c.Address)) : query.OrderByDescending(c => dbContext.Emails.Count(e => e.To == c.Address)),
+
+            // An alias without emails counts as the oldest.
+            _ => ascending
+                ? query.OrderBy(c => dbContext.Emails.Where(e => e.To == c.Address).Max(e => (DateTime?)e.DateSystem) ?? DateTime.UnixEpoch)
+                : query.OrderByDescending(c => dbContext.Emails.Where(e => e.To == c.Address).Max(e => (DateTime?)e.DateSystem) ?? DateTime.UnixEpoch),
+        };
+        return sorted.ThenBy(c => c.Id);
+    }
+
+    /// <summary>
+    /// Transfers the selected aliases after a confirmation.
+    /// </summary>
+    private async Task TransferSelectedAsync()
+    {
+        await using var dbContext = await DbContextFactory.CreateDbContextAsync();
+        var username = TargetUsername.Trim();
+        var normalizedUsername = username.ToUpperInvariant();
+        if (await dbContext.AliasVaultUsers.Where(u => u.NormalizedUserName == normalizedUsername).Select(u => u.Id).FirstOrDefaultAsync() is not { } targetUserId)
+        {
+            GlobalNotificationService.AddErrorMessage($"There is no account with the username {username}.", true);
+            return;
+        }
+
+        var aliases = Selected.Count == 1 ? "1 email alias" : $"{Selected.Count} email aliases";
+        var hasPreviousOwner = Selected.Values.Any(a => a.Owner is not null && (a.Owner.UserId != targetUserId || a.SharedFolderId is not null));
+        var warning = !hasPreviousOwner ? string.Empty : $" The previous owner will no longer receive emails on {(Selected.Count == 1 ? "it" : "them")}.";
+        if (!await ConfirmModalService.ShowConfirmation("Transfer email aliases", $"Transfer {aliases} to {username}?{warning}", "Transfer", "Cancel", isDanger: hasPreviousOwner))
+        {
+            return;
+        }
+
+        ApiErrorCode? error;
+        IsTransferring = true;
+        try
+        {
+            error = await AliasOwnershipService.TransferByAdminAsync(dbContext, Selected.ToDictionary(a => a.Key, a => a.Value.VaultManifestId), targetUserId);
+        }
+        finally
+        {
+            IsTransferring = false;
+        }
+
+        switch (error)
+        {
+            case null:
+                GlobalNotificationService.AddSuccessMessage($"Transferred {aliases} to {username}.", true);
+                Selected.Clear();
+                TargetUsername = string.Empty;
+                break;
+            case ApiErrorCode.USER_NOT_FOUND:
+                GlobalNotificationService.AddErrorMessage($"There is no account with the username {username}.", true);
+                break;
+            default:
+                Selected.Clear();
+                GlobalNotificationService.AddErrorMessage("Nothing was transferred, because an alias changed owner in the meantime. Please select it again.", true);
+                break;
+        }
+
+        await RefreshData();
+    }
+
+    private sealed record AliasViewModel(Guid Id, string Address, EmailClaimState State, DateTime CreatedAt, int EmailCount, DateTime? LastEmailAt, Guid? VaultManifestId, Guid? SharedFolderId, string? SharedFolderName, UserDisplay? Owner);
+}

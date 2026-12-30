@@ -26,4 +26,12 @@ public static class DatabaseFacadeExtensions
     {
         await database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))");
     }
+
+    /// <summary>
+    /// Take the lock that vault writes and alias transfers of a manifest share.
+    /// </summary>
+    /// <param name="database">The database, inside an open transaction.</param>
+    /// <param name="manifestId">The manifest.</param>
+    /// <returns>A task that completes once the lock is held.</returns>
+    public static Task LockManifestRevisionsAsync(this DatabaseFacade database, Guid manifestId) => database.AdvisoryLockAsync($"manifest-revisions:{manifestId}");
 }

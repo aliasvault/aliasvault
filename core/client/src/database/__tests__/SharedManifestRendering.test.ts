@@ -72,7 +72,7 @@ describe('a shared manifest rendered as a folder', () => {
     expect(client.folders.getById({ Id: id, ManifestId: SHARED })?.ParentFolderId).toBe(SHARED);
   });
 
-  it('refuses to rename the folder, the shared vault is renamed from the sharing settings', async () => {
+  it('refuses to rename the folder, the shared folder is renamed from the sharing settings', async () => {
     await expect(client.folders.update(SHARED_ROOT, 'Household')).rejects.toThrow();
     expect(client.executeQuery('SELECT Name FROM Manifests WHERE Id = ?', [SHARED])).toEqual([{ Name: 'Family' }]);
   });
