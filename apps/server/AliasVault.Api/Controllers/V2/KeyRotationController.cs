@@ -235,7 +235,7 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
             });
 
             // 3) The account keypairs. Old encryption keypairs are demoted here and deleted at the end (9), once no grant references
-            // them. Old signing keys stay as demoted history.
+            // them. Old signing keys stay demoted, so their fingerprint can never be registered again.
             await writeContext.UserGrantKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             await writeContext.UserSigningKeys.Where(k => k.UserId == user.Id && k.IsPrimary).ExecuteUpdateAsync(s => s.SetProperty(k => k.IsPrimary, false).SetProperty(k => k.UpdatedAt, now));
             var grantKey = new UserGrantKey
