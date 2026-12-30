@@ -968,7 +968,6 @@ public class VaultController(
                 AccountPublicKey = grant?.UserGrantKeyId != null ? accountPublicKeys.GetValueOrDefault(grant.UserGrantKeyId.Value) : null,
                 GrantSignature = grant?.GrantSignature,
                 GrantSignerUserId = grant?.GrantSignerUserId,
-                GrantSignerPublicKey = grant?.GrantSignerPublicKey,
                 KeyVersion = accessKey?.KeyVersion ?? 0,
             };
         }).ToList();
