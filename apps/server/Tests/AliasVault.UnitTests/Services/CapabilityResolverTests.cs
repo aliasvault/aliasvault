@@ -35,7 +35,7 @@ public class CapabilityResolverTests
     }
 
     /// <summary>
-    /// The sharing limits default to two folders and one other person, and a rule for one user raises them for that user only.
+    /// The sharing limits default to the most the API allows, and a rule for one user raises them for that user only.
     /// </summary>
     [Test]
     public void SharingLimitsDefaultAndPerUserRuleTest()
@@ -45,10 +45,10 @@ public class CapabilityResolverTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxFolders, UserId), Is.EqualTo(2));
-            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxPeople, UserId), Is.EqualTo(1));
+            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxFolders, UserId), Is.EqualTo(20));
+            Assert.That(Limit([], CapabilityKeys.FolderSharingMaxPeople, UserId), Is.EqualTo(10));
             Assert.That(Limit(rules, CapabilityKeys.FolderSharingMaxPeople, UserId), Is.EqualTo(5));
-            Assert.That(Limit(rules, CapabilityKeys.FolderSharingMaxPeople, OtherUserId), Is.EqualTo(1));
+            Assert.That(Limit(rules, CapabilityKeys.FolderSharingMaxPeople, OtherUserId), Is.EqualTo(10));
             Assert.That(CapabilityValue.AsLimit("unlimited"), Is.Zero);
             Assert.That(CapabilityValue.AsLimit("-1"), Is.Zero);
         });

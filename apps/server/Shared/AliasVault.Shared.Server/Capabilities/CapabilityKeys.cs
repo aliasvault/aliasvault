@@ -23,7 +23,7 @@ public static class CapabilityKeys
     public const string FolderSharingMaxFolders = "folder-sharing-max-folders";
 
     /// <summary>
-    /// The most other people an account can share with, counted once across all the shared manifests it owns.
+    /// The maximum number of people that can be part of a shared folder.
     /// </summary>
     public const string FolderSharingMaxPeople = "folder-sharing-max-people";
 

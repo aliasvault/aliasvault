@@ -564,17 +564,8 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
 
             var people = await context.VaultManifestAccessKeys.CountAsync(k => k.VaultManifestId == manifestId && k.Type == ManifestKeyType.GrantKey)
                 + await context.VaultManifestInvitations.CountAsync(i => i.VaultManifestId == manifestId && i.State == VaultManifestInvitationState.Pending);
-            if (people >= MaxPeoplePerSharedManifest)
-            {
-                await transaction.CommitAsync();
-                return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
-            }
-
-            // The people limit counts each other person once across everything the caller owns, open invitations included.
-            await LockSharingLimitsAsync(context, me.Id);
-            var sharedWith = await GetPeopleSharedWithAsync(context, me.Id);
-            var maxPeople = await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.FolderSharingMaxPeople, ClientHeader);
-            if (!sharedWith.Contains(model.UserId) && sharedWith.Count >= maxPeople)
+            var maxPeople = Math.Min(await capabilityService.GetLimitAsync(me.Id, CapabilityKeys.FolderSharingMaxPeople, ClientHeader), MaxPeoplePerSharedManifest);
+            if (people >= maxPeople)
             {
                 await transaction.CommitAsync();
                 return ApiError.Result(ApiErrorCode.SHARED_PERSON_LIMIT_REACHED, 400);
@@ -1333,25 +1324,6 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// The other people who hold access, or an open offer of it, to any shared manifest a user owns.
-    /// </summary>
-    /// <param name="context">Database context.</param>
-    /// <param name="userId">The owning user.</param>
-    /// <returns>Their user ids.</returns>
-    private async Task<HashSet<string>> GetPeopleSharedWithAsync(AliasServerDbContext context, string userId)
-    {
-        var owned = context.OwnedGroupIds(userId, GroupType.Shared);
-        var cutoff = InvitationCutoff();
-        var holders = context.VaultManifestAccessKeys
-            .Where(k => k.Type == ManifestKeyType.GrantKey && k.UserId != userId && context.VaultManifests.Any(m => m.ManifestId == k.VaultManifestId && owned.Contains(m.OwnerGroupId)))
-            .Select(k => k.UserId);
-        var invited = context.VaultManifestInvitations
-            .Where(i => i.State == VaultManifestInvitationState.Pending && i.CreatedAt >= cutoff && owned.Contains(i.GroupId))
-            .Select(i => i.InviteeUserId);
-        return (await holders.Union(invited).ToListAsync()).ToHashSet(StringComparer.Ordinal);
     }
 
     /// <summary>

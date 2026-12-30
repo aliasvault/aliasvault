@@ -27,13 +27,13 @@ public static class CapabilityRegistry
         new(
             CapabilityKeys.FolderSharingMaxFolders,
             CapabilityRuleKind.Entitlement,
-            "2",
+            "20",
             "Shared folders: the number of shared folders an account can own."),
         new(
             CapabilityKeys.FolderSharingMaxPeople,
             CapabilityRuleKind.Entitlement,
-            "1",
-            "Shared folders: the number of other people an account can share with, counted once across all the shared folders it owns."),
+            "10",
+            "Shared folders: the maximum number of people that can be part of a shared folder."),
         new(
             CapabilityKeys.AccountDeletionFeedback,
             CapabilityRuleKind.Entitlement,

@@ -14,7 +14,7 @@ export const CapabilityKeys = {
    */
   FolderSharingMaxFolders: 'folder-sharing-max-folders',
   /**
-   * The most other people an account can share with, counted once across all the shared manifests it owns, as a number.
+   * The maximum number of people that can be part of a shared folder, as a number.
    */
   FolderSharingMaxPeople: 'folder-sharing-max-people',
 
