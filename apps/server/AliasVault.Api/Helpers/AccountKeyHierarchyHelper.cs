@@ -12,6 +12,7 @@ using AliasServerDb.Models;
 using AliasVault.Cryptography;
 using AliasVault.Shared.Models.Enums;
 using AliasVault.Shared.Models.WebApi.V2.Vault;
+using Microsoft.EntityFrameworkCore;
 
 /// <summary>
 /// Validates and stores a client-uploaded account key hierarchy, for registration and the legacy vault migration.
@@ -45,6 +46,18 @@ public static class AccountKeyHierarchyHelper
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Whether a signing key is already registered, as an active or retired key of any account. The unique index decides a race.
+    /// </summary>
+    /// <param name="context">Database context.</param>
+    /// <param name="signingPublicKey">The signing public key (base64).</param>
+    /// <returns>True when the key is taken.</returns>
+    public static async Task<bool> IsSigningKeyTakenAsync(AliasServerDbContext context, string? signingPublicKey)
+    {
+        var fingerprint = Signing.Fingerprint(signingPublicKey);
+        return await context.UserSigningKeys.AnyAsync(k => k.Fingerprint == fingerprint);
     }
 
     /// <summary>

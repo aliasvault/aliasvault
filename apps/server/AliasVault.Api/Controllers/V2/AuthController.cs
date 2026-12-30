@@ -454,6 +454,14 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
             return ApiError.Result(accountKeysError.Value, 400);
         }
 
+        await using (var context = await dbContextFactory.CreateDbContextAsync())
+        {
+            if (await AccountKeyHierarchyHelper.IsSigningKeyTakenAsync(context, accountKeys.SigningPublicKey))
+            {
+                return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
+            }
+        }
+
         if (!UnlockMethodParameterValidator.IsValidKekDerivationParams(model.EncryptionType, model.EncryptionSettings) || !UnlockMethodParameterValidator.WithinSrpCredentialLimits(model.Salt, model.Verifier) || !UnlockMethodParameterValidator.IsValidSrpIdentity(model.SrpIdentity))
         {
             return ApiError.Result(ApiErrorCode.INVALID_ENCRYPTION_PARAMETERS, 400);

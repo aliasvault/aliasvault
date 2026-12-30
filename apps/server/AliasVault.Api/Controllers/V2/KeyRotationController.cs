@@ -160,6 +160,12 @@ public class KeyRotationController(ILogger<KeyRotationController> logger, IAlias
                 return Ok(await CurrentStateAsync(writeContext, user, KeyRotationStatus.Outdated, manifest.ManifestId));
             }
 
+            if (await AccountKeyHierarchyHelper.IsSigningKeyTakenAsync(writeContext, model.AccountKeys.SigningPublicKey))
+            {
+                await tx.RollbackAsync();
+                return ApiError.Result(ApiErrorCode.INVALID_REQUEST, 400);
+            }
+
             var method = await writeContext.UserUnlockMethods.FirstAsync(x => x.Id == unlockMethod.Id);
             var buckets = await writeContext.VaultDataBuckets.Where(x => x.ManifestId == manifest.ManifestId).ToListAsync();
             var heldGrants = await writeContext.VaultManifestAccessKeys.Where(x => x.UserId == user.Id && x.Type == ManifestKeyType.GrantKey).ToListAsync();

@@ -206,28 +206,27 @@ public class GroupsController(IAliasServerDbContextFactory dbContextFactory, Use
             return ApiError.Result(ApiErrorCode.RATE_LIMIT_EXCEEDED, 429);
         }
 
-        // An unknown fingerprint, and a fingerprint shared by two keys, both answer the same, so the endpoint reveals nothing without a full fingerprint.
+        // An incomplete and an unknown fingerprint answer the same, so the endpoint reveals nothing without a full fingerprint.
         var fingerprint = Signing.NormalizeFingerprint(model.Code);
-        var matches = fingerprint.Length != Signing.FingerprintDigits
-            ? []
+        var match = fingerprint.Length != Signing.FingerprintDigits
+            ? null
             : await context.UserSigningKeys
                 .Where(k => k.IsPrimary && k.Fingerprint == fingerprint)
                 .Select(k => new { k.UserId, k.PublicKey, Username = k.User.UserName ?? string.Empty })
-                .Take(2)
-                .ToListAsync();
+                .FirstOrDefaultAsync();
 
-        if (matches.Count != 1 || matches[0].UserId == me.Id)
+        if (match is null || match.UserId == me.Id)
         {
             return ApiError.Result(ApiErrorCode.ACCOUNT_FINGERPRINT_NOT_FOUND, 404);
         }
 
         // The account public key lets the owner's client encrypt a shared manifest's key for an account that is not a member yet.
-        var accountKey = (await GrantHelper.GetPrimaryKeysAsync(context, [matches[0].UserId])).GetValueOrDefault(matches[0].UserId);
+        var accountKey = (await GrantHelper.GetPrimaryKeysAsync(context, [match.UserId])).GetValueOrDefault(match.UserId);
         return Ok(new AccountFingerprintLookupResponse
         {
-            UserId = matches[0].UserId,
-            Username = matches[0].Username,
-            SigningPublicKey = matches[0].PublicKey,
+            UserId = match.UserId,
+            Username = match.Username,
+            SigningPublicKey = match.PublicKey,
             AccountPublicKeyId = accountKey?.PublicKeyId,
             AccountPublicKey = accountKey?.PublicKey,
             AccountPublicKeySignature = accountKey?.PublicKeySignature,

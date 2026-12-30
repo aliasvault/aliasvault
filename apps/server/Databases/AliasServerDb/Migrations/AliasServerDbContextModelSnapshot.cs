@@ -1210,7 +1210,8 @@ namespace AliasServerDb.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Fingerprint")
-                        .HasDatabaseName("IX_UserSigningKeys_Fingerprint");
+                        .IsUnique()
+                        .HasDatabaseName("UX_UserSigningKeys_Fingerprint");
 
                     b.HasIndex("UserId")
                         .IsUnique()
