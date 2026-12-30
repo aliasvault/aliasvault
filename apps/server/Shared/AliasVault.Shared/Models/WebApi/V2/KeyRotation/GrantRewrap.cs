@@ -27,11 +27,13 @@ public class GrantRewrap
     /// <summary>
     /// Gets or sets the manifest's VEK encrypted for the new account public key.
     /// </summary>
+    [StringLength(2000)]
     public required string EncryptedVek { get; set; }
 
     /// <summary>
     /// Gets or sets the algorithm token of the encryption.
     /// </summary>
+    [StringLength(30)]
     public required string Algorithm { get; set; }
 
     /// <summary>

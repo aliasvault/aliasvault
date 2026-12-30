@@ -25,6 +25,9 @@ public static class VaultWriteLimits
     /// <summary>The most claimed addresses one routing push may carry. A sanity bound, not a batching cap: the list is complete per covered manifest.</summary>
     public const int MaxClaimedAddressesPerPush = 10_000;
 
+    /// <summary>The most grants, and the most key certifications, one key rotation may carry.</summary>
+    public const int MaxRewrapsPerRotation = 10_000;
+
     /// <summary>The most blobs one upload request may carry; clients split larger sets into several requests.</summary>
     public const int MaxBlobsPerUpload = 100;
 

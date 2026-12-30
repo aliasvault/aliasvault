@@ -17,6 +17,7 @@ public class CertificationRewrap
     /// <summary>
     /// Gets or sets the user whose key was certified.
     /// </summary>
+    [StringLength(255)]
     public required string SubjectUserId { get; set; }
 
     /// <summary>
@@ -28,6 +29,7 @@ public class CertificationRewrap
     /// <summary>
     /// Gets or sets the certified signing public key (base64), as stored.
     /// </summary>
+    [StringLength(100)]
     public required string SubjectSigningPublicKey { get; set; }
 
     /// <summary>

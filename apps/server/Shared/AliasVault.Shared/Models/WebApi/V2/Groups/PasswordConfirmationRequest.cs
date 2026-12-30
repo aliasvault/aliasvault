@@ -7,14 +7,18 @@
 
 namespace AliasVault.Shared.Models.WebApi.V2.Groups;
 
+using System.ComponentModel.DataAnnotations;
+
 /// <summary>
 /// The SRP proof of the caller's master password, for the sharing actions that are confirmed with it.
 /// </summary>
 public class PasswordConfirmationRequest
 {
     /// <summary>Gets or sets the client's public ephemeral of the SRP handshake started by the initiate endpoint.</summary>
+    [StringLength(1000)]
     public required string ClientPublicEphemeral { get; set; }
 
     /// <summary>Gets or sets the client's SRP session proof.</summary>
+    [StringLength(255)]
     public required string ClientSessionProof { get; set; }
 }
