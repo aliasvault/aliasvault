@@ -1,3 +1,4 @@
+import { isServerUnreachable } from '@aliasvault/client/api/errors/ExpectedFailure';
 import { folderHasAliases } from '@aliasvault/client/email/FolderAliases';
 import { sharingView, type SharedFolder } from '@aliasvault/client/sharing/SharingView';
 import { sharingFailureMessage } from '@aliasvault/client/sharing/SharingErrors';
@@ -10,7 +11,6 @@ import { toast } from 'sonner-native';
 
 import emitter from '@/utils/EventEmitter';
 import { EngineOperations } from '@/utils/EngineOperations';
-import { isServerUnreachable } from '@/utils/ServerReachability';
 
 import { usePasswordConfirmedAction } from '@/hooks/usePasswordConfirmedAction';
 import { useVaultSync } from '@/hooks/useVaultSync';
@@ -93,9 +93,9 @@ export function useSharedFolders(): SharedFolders {
       setInvitationNames(names);
       // The own fingerprint is derived natively from the signing private key, which only the native layer can open.
       setOwnFingerprint(await NativeVaultManager.getSigningKeyFingerprint());
-    } catch {
+    } catch (error) {
       // The vault keeps showing what it already knew; an unreachable server puts the app in offline mode, like a vault sync does.
-      if (await isServerUnreachable()) {
+      if (isServerUnreachable(error)) {
         await setIsOffline(true);
         return;
       }
