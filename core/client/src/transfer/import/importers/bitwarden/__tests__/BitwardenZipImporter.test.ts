@@ -172,4 +172,19 @@ describe('BitwardenZipImporter', () => {
     expect(result.FailedItems.map(failure => [failure.Index, failure.ItemTitle, failure.ExceptionType])).toEqual([[1, 'No key', 'PasskeyImportError'], [2, 'Not a key', 'PasskeyImportError'], [3, 'Not a GUID', 'PasskeyImportError']]);
     expect(result.FailedItems[0].Message).toBe('A passkey of this item could not be imported: see item #1 in the export.');
   });
+
+  it('keeps a passkey whose user handle is longer than WebAuthn allows', async () => {
+    const userHandle = Uint8Array.from({ length: 81 }, (_, index) => index);
+    const fido2Credential = { rpId: 'example.com', credentialId: 'fc79010a-87c7-4131-8409-e71541605729', keyValue: bytesToBase64Url((await generatePasskeyKey()).pkcs8), userHandle: bytesToBase64Url(userHandle) };
+    const dataJson = JSON.stringify({
+      encrypted: false,
+      folders: [],
+      items: [{ id: 'long', type: 1, name: 'Long user handle', login: { uris: [], username: 'jane', password: 'pw', totp: null, fido2Credentials: [fido2Credential] } }],
+    });
+
+    const result = await importBitwardenZip(createZipArchive({ 'data.json': textToZipBytes(dataJson) }), testPasskeyKeys);
+
+    expect(result.FailedItems).toEqual([]);
+    expect(byName(result.Credentials, 'Long user handle').Passkeys![0].UserHandle).toEqual(userHandle);
+  });
 });
