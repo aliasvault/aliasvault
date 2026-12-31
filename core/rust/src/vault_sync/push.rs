@@ -386,7 +386,7 @@ pub(crate) async fn encrypt_payload(ctx: &Ctx, label: &str, plaintext: &str, key
     let packed = vault_codec::pack_payload(plaintext)?;
     let ciphertext = crypto::aes_gcm::encrypt(&packed, key, aad)?;
     ctx.log(format!("[Push] {}: raw {} > compressed {} > encrypted {}.", label, format_kb(plaintext.len()), format_kb(packed.len()), format_kb(ciphertext.len()))).await;
-    let hash = vault_codec::compute_ciphertext_hash(&ciphertext);
+    let hash = vault_codec::sha256_hex(&ciphertext);
     Ok(EncryptedPayload { ciphertext, hash })
 }
 

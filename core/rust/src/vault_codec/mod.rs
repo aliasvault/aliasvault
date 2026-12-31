@@ -27,7 +27,7 @@ pub use manifest::{
 };
 pub use materialize::materialize_as_sqlite;
 pub use logos::logo_id_for;
-pub(crate) use hash::keyed_blob_hash;
+pub(crate) use hash::{keyed_blob_hash, sha256_hex};
 pub(crate) use types::{blob_spec_for, ensure_readable_schema_version};
 pub use types::{bucket_categories, identity_part, is_bucketed_table, is_readable_schema_version, is_skip_table, manifest_scoped_tables, tables_for_category};
 pub use validate::{validate_data_bucket, validate_manifest, ValidationResult};
@@ -41,11 +41,6 @@ pub fn bucket_layout() -> Vec<BucketLayoutEntry> {
             tables: tables_for_category(category).into_iter().map(str::to_string).collect(),
         })
         .collect()
-}
-
-/// The sha256 (lowercase hex) of an uploaded logo's bytes: the `Source` of a custom logo row.
-pub fn logo_content_hash(bytes: &[u8]) -> String {
-    hash::sha256_hex(bytes)
 }
 
 /// A new 32-byte blob reference key (stored as `manifestSalt`), as lowercase hex.
@@ -121,11 +116,6 @@ pub(super) fn unpack_payload_within(plain_bytes: &[u8], limit: u64) -> VaultResu
     Ok(UnpackedPayload::Readable(serde_json::to_string(payload)?))
 }
 
-/// SHA-256 (lowercase hex) of a ciphertext.
-pub fn compute_ciphertext_hash(ciphertext: &[u8]) -> String {
-    hash::sha256_hex(ciphertext)
-}
-
 /// Content fingerprint of a manifest or data bucket payload for change detection: SHA-256 (lowercase hex) of the
 /// canonical JSON without the volatile top-level `canonicalizedAt`.
 pub fn compute_content_fingerprint(payload_json: &str) -> String {
@@ -137,7 +127,7 @@ pub fn compute_content_fingerprint(payload_json: &str) -> String {
             hash::content_hash(&value)
         }
         // An unparsable payload hashes to a stable value that reads as changed, which only forces an upload.
-        Err(_) => hash::sha256_hex(payload_json.as_bytes()),
+        Err(_) => sha256_hex(payload_json.as_bytes()),
     }
 }
 

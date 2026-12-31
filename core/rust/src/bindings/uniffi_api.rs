@@ -144,7 +144,7 @@ pub fn rebuild_email_source(source: Vec<u8>, detached_bodies: Vec<Vec<u8>>) -> R
 /// what [`vault_codec_logo_id_for`] then derives the row id from.
 #[uniffi::export]
 pub fn vault_codec_logo_content_hash(bytes: Vec<u8>) -> String {
-    crate::vault_codec::logo_content_hash(&bytes)
+    crate::vault_codec::sha256_hex(&bytes)
 }
 
 /// The `Logos.Id` to use for the logo `(kind, source)` inside the manifest with id `manifest_id`.

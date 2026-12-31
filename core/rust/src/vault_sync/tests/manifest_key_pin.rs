@@ -36,7 +36,7 @@ impl Shared {
             change(&mut content);
             let packed = vault_codec::pack_payload(&content.to_string()).unwrap();
             let ciphertext = crypto::aes_gcm::encrypt(&packed, new_vek, &crypto::aad::manifest(&self.manifest_id)).unwrap();
-            manifest.ciphertext_hash = Some(vault_codec::compute_ciphertext_hash(&ciphertext));
+            manifest.ciphertext_hash = Some(vault_codec::sha256_hex(&ciphertext));
             manifest.blob = Some(base64_encode(&ciphertext));
             manifest.access["encryptedVek"] = json!(encrypted_vek);
             manifest.access["grantSignature"] = json!(signature);
@@ -201,7 +201,7 @@ fn the_personal_manifest_never_opens_under_a_grant_or_another_id() {
             let public_key = s.account.keys.account_keys.account_public_key.clone();
             server.buckets.clear();
             let personal = server.manifests.get_mut(PERSONAL_MANIFEST_ID).unwrap();
-            personal.ciphertext_hash = Some(vault_codec::compute_ciphertext_hash(&ciphertext));
+            personal.ciphertext_hash = Some(vault_codec::sha256_hex(&ciphertext));
             personal.blob = Some(base64_encode(&ciphertext));
             personal.access = json!({ "keyType": "grant-key", "algorithm": ALGORITHM_RSA_OAEP_SHA256, "encryptedVek": encrypted_vek, "accountPublicKey": public_key, "grantSignerUserId": "me", "grantSignature": signature, "keyVersion": 0 });
             personal.revision += 1;

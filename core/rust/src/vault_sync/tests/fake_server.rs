@@ -424,7 +424,7 @@ impl FakeServer {
 fn encrypt_payload(json: &str, vek: &str, aad: &[u8]) -> (String, String) {
     let packed = vault_codec::pack_payload(json).unwrap();
     let blob = crypto::aes_gcm::encrypt(&packed, vek, aad).unwrap();
-    let hash = vault_codec::compute_ciphertext_hash(&blob);
+    let hash = vault_codec::sha256_hex(&blob);
     (crate::common::encoding::base64_encode(&blob), hash)
 }
 

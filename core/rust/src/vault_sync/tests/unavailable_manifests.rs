@@ -66,7 +66,7 @@ impl Shared {
             content["schemaVersion"] = json!(format_version);
             change(&mut content);
             let ciphertext = crypto::aes_gcm::encrypt(&vault_codec::pack_payload(&content.to_string()).unwrap(), &vek, &aad).unwrap();
-            manifest.ciphertext_hash = Some(vault_codec::compute_ciphertext_hash(&ciphertext));
+            manifest.ciphertext_hash = Some(vault_codec::sha256_hex(&ciphertext));
             manifest.blob = Some(base64_encode(&ciphertext));
         });
     }
@@ -137,7 +137,7 @@ fn a_shared_manifest_that_does_not_open_leaves_the_rest_of_the_vault_working() {
 fn a_damaged_bucket_makes_only_its_shared_manifest_unavailable() {
     let mut shared = Shared::new();
     let ciphertext = crypto::aes_gcm::encrypt(b"x", &shared.vek(), &[]).unwrap();
-    let bucket = super::fake_server::ServerBucket { blob: base64_encode(&ciphertext), ciphertext_hash: vault_codec::compute_ciphertext_hash(&ciphertext), revision: 9 };
+    let bucket = super::fake_server::ServerBucket { blob: base64_encode(&ciphertext), ciphertext_hash: vault_codec::sha256_hex(&ciphertext), revision: 9 };
     shared.server.borrow_mut().buckets.insert((shared.manifest_id.clone(), "stats".to_string()), bucket);
 
     assert_eq!(shared.sync().len(), 1);
@@ -219,7 +219,7 @@ fn a_newer_format_of_the_personal_manifest_still_ends_the_session() {
         let id = server.personal_manifest_id.clone();
         let ciphertext = crypto::aes_gcm::encrypt(&vault_codec::pack_payload(&content.to_string()).unwrap(), &key, &crypto::aad::manifest(&id)).unwrap();
         let personal = server.manifests.get_mut(&id).unwrap();
-        personal.ciphertext_hash = Some(vault_codec::compute_ciphertext_hash(&ciphertext));
+        personal.ciphertext_hash = Some(vault_codec::sha256_hex(&ciphertext));
         personal.blob = Some(base64_encode(&ciphertext));
         personal.revision += 1;
     }

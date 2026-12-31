@@ -27,7 +27,7 @@ fn to_js<T: Serialize>(value: &T) -> Result<JsValue, JsValue> {
 /// what `vaultCodecLogoIdFor` then derives the row id from.
 #[wasm_bindgen(js_name = vaultCodecLogoContentHash)]
 pub fn vault_codec_logo_content_hash_js(bytes: Vec<u8>) -> String {
-    vault_codec::logo_content_hash(&bytes)
+    vault_codec::sha256_hex(&bytes)
 }
 
 /// The `Logos.Id` to use for the logo `(kind, source)` inside the manifest with id `manifestId`.
