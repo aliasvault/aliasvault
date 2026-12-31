@@ -626,12 +626,6 @@ html[data-theme='dark'] .av-install-card__icon {
   text-decoration: none;
 }
 
-.av-action-card__emoji {
-  font-size: 1.85rem;
-  line-height: 1;
-  margin-bottom: 0.85rem;
-}
-
 .av-action-card__title {
   font-size: 1.2rem;
   font-weight: 700;
