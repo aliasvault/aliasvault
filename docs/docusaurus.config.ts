@@ -216,7 +216,7 @@ const config: Config = {
         //   - /misc/dev/* tree            → /contributing/development/*
         //   - /browser-extensions/*       → /installation/browser-extensions/*
         //   - /mobile-apps/*              → /installation/mobile-apps/*
-        createRedirects(existingPath) {
+        createRedirects(existingPath: string) {
           const moves: [string, string][] = [
             ['/contributing/development', '/misc/dev'],
             ['/installation/browser-extensions', '/browser-extensions'],

@@ -1,0 +1,17 @@
+.iconTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  color: var(--ifm-color-primary);
+  background: linear-gradient(to bottom right, rgba(244, 149, 65, 0.15), rgba(244, 149, 65, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(244, 149, 65, 0.15);
+}
+
+.iconTile svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}

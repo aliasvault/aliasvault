@@ -48,12 +48,6 @@
   border: 1px solid var(--ifm-toc-border-color);
   border-radius: 12px;
   background: var(--ifm-background-surface-color);
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.featureCard:hover {
-  transform: translateY(-3px);
-  border-color: var(--ifm-color-primary);
 }
 
 /* When a card is itself a link (e.g. the Explore the docs cards), keep the
@@ -63,11 +57,20 @@ a.featureCard:hover {
   display: block;
   color: inherit;
   text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-.featureEmoji {
-  font-size: 2rem;
-  margin-bottom: 0.75rem;
+/* Only cards that are a link react to the cursor. */
+a.featureCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--ifm-color-primary);
+}
+
+.inlineIcon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  color: var(--ifm-color-primary);
 }
 
 /* Generic content section. */

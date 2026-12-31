@@ -1,51 +1,55 @@
 import type {ReactNode} from 'react';
+import type {UiIconName} from '@aliasvault/models/icons';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 
+import Icon from '@site/src/components/Icon';
+import IconTile from '@site/src/components/IconTile';
+
 import styles from './index.module.css';
 
 type Feature = {
-  emoji: string;
+  icon: UiIconName;
   title: string;
   description: ReactNode;
 };
 
 const FEATURES: Feature[] = [
   {
-    emoji: '🔐',
+    icon: 'shield-check',
     title: 'Zero-Knowledge Encryption',
     description:
       'Your entire vault is encrypted client-side before it reaches the server. Your master password never leaves your device.',
   },
   {
-    emoji: '📧',
+    icon: 'mail',
     title: 'Built-in Email Server',
     description:
       'Generate virtual email addresses for each identity. Emails sent to these addresses are instantly visible in the AliasVault app.',
   },
   {
-    emoji: '🎭',
+    icon: 'identification',
     title: 'Virtual Identities',
     description:
       'Create separate identities for different purposes, each with its own email aliases.',
   },
   {
-    emoji: '🏠',
+    icon: 'home',
     title: 'Self-Hosted',
     description:
       'Run AliasVault on your own infrastructure with Docker: a managed install script or a single all-in-one container.',
   },
   {
-    emoji: '🔓',
+    icon: 'code',
     title: 'Open Source',
     description:
       'Transparent, auditable, and free to use. The full stack is open source on GitHub.',
   },
   {
-    emoji: '🔑',
+    icon: 'key',
     title: 'Passkeys & 2FA',
     description:
       'A built-in WebAuthn authenticator stores passkeys in your vault and syncs them across all your devices.',
@@ -97,7 +101,7 @@ function HomepageFeatures() {
               key={feature.title}
               className={clsx('col col--4', styles.feature)}>
               <div className={styles.featureCard}>
-                <div className={styles.featureEmoji}>{feature.emoji}</div>
+                <IconTile icon={feature.icon} />
                 <Heading as="h3">{feature.title}</Heading>
                 <p>{feature.description}</p>
               </div>
@@ -110,7 +114,7 @@ function HomepageFeatures() {
 }
 
 type DocArea = {
-  emoji: string;
+  icon: UiIconName;
   title: string;
   description: string;
   to: string;
@@ -118,25 +122,25 @@ type DocArea = {
 
 const DOC_AREAS: DocArea[] = [
   {
-    emoji: '🖥️',
+    icon: 'desktop-computer',
     title: 'Self-hosting',
     description: 'Install and run your own AliasVault server with Docker.',
     to: '/installation/',
   },
   {
-    emoji: '🧩',
+    icon: 'view-grid-add',
     title: 'Browser extensions',
     description: 'Set up the extension for Chrome, Firefox, Edge or Safari.',
     to: '/installation/browser-extensions/',
   },
   {
-    emoji: '📱',
+    icon: 'device-mobile',
     title: 'Mobile apps',
     description: 'Get AliasVault on iOS and Android.',
     to: '/installation/mobile-apps/',
   },
   {
-    emoji: '🔐',
+    icon: 'lock-closed',
     title: 'Security & Architecture',
     description: 'How AliasVault protects your data, and the full Security Whitepaper.',
     to: '/security-architecture/',
@@ -158,7 +162,7 @@ function ExploreDocs() {
           {DOC_AREAS.map((area) => (
             <div key={area.title} className={clsx('col col--3', styles.feature)}>
               <Link to={area.to} className={styles.featureCard}>
-                <div className={styles.featureEmoji}>{area.emoji}</div>
+                <IconTile icon={area.icon} />
                 <Heading as="h3">{area.title}</Heading>
                 <p>{area.description}</p>
               </Link>
@@ -177,7 +181,8 @@ function GettingStartedAndContribute() {
         <div className={clsx('row', styles.twoUpRow)}>
           <div className="col col--6">
             <div className={styles.contentCard}>
-              <Heading as="h3">🚀 Getting Started</Heading>
+              <IconTile icon="book-open" />
+              <Heading as="h3">Getting Started</Heading>
               <p>
                 Ready to get started with AliasVault? Spin up your own instance
                 with Docker in minutes, then connect the browser extension and
@@ -190,15 +195,16 @@ function GettingStartedAndContribute() {
           </div>
           <div className="col col--6">
             <div className={styles.contentCard}>
-              <Heading as="h3">🤝 Want to Contribute?</Heading>
+              <IconTile icon="user-group" />
+              <Heading as="h3">Want to Contribute?</Heading>
               <p>Help make AliasVault better for everyone:</p>
               <ul>
                 <li>
-                  <strong>🌍 Translate the UI</strong>: help translate
+                  <Icon name="translate" className={styles.inlineIcon} /> <strong>Translate the UI</strong>: help translate
                   AliasVault into your language.
                 </li>
                 <li>
-                  <strong>👤 Add Name Dictionaries</strong>: provide names for
+                  <Icon name="user" className={styles.inlineIcon} /> <strong>Add Name Dictionaries</strong>: provide names for
                   the identity generator.
                 </li>
               </ul>
