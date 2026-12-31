@@ -48,7 +48,7 @@ export default function NotFoundContent({className}: Props): ReactNode {
             <Link href="https://github.com/aliasvault/aliasvault/issues">
               GitHub
             </Link>{' '}
-            or reach out via the <Link to="/contact/">contact</Link>{' '}
+            or reach out via the <Link to="https://www.aliasvault.com/contact">contact</Link>{' '}
             page.
           </p>
           <div className="margin-top--lg">

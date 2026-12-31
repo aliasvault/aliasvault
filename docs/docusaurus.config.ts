@@ -304,12 +304,6 @@ const config: Config = {
           label: 'Contributing',
         },
         {
-          type: 'doc',
-          docId: 'contact',
-          position: 'left',
-          label: 'Contact',
-        },
-        {
           href: 'https://www.aliasvault.com',
           label: 'Website',
           position: 'right',
@@ -348,12 +342,12 @@ const config: Config = {
         {
           title: 'Community',
           items: [
+            {label: 'Contributing', to: '/contributing/'},
             {
               label: 'GitHub',
               href: 'https://github.com/aliasvault/aliasvault',
             },
-            {label: 'Contributing', to: '/contributing/'},
-            {label: 'Contact', to: '/contact/'},
+            {label: 'Contact', href: 'https://www.aliasvault.com/contact'},
           ],
         },
         {
@@ -367,7 +361,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} AliasVault.`,
+      copyright: `Copyright © 2024-${new Date().getFullYear()} AliasVault.`,
     },
     prism: {
       theme: prismThemes.github,

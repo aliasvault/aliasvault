@@ -51,7 +51,6 @@
   --av-card-bg: #ffffff;
   --av-border: #e3e8ef;
   --av-sidebar-bg: #f7f8fb; /* subtle contrast against the white content column */
-  --av-menu-expanded-bg: rgba(20, 30, 50, 0.05); /* open category header fill */
 
   /* Collapsible / FAQ header bar tints (matching the marketing accordion). */
   --av-collapsible-header-hover: #f4f5f8;
@@ -87,7 +86,6 @@ html[data-theme='dark'] {
   --av-card-bg: #1d2430;
   --av-border: #2a313f;
   --av-sidebar-bg: #212936; /* raised panel matching the web app header/sidebar */
-  --av-menu-expanded-bg: rgba(255, 255, 255, 0.05); /* open category header fill */
 
   --av-collapsible-header-hover: rgba(255, 255, 255, 0.03);
   --av-collapsible-header-open: rgba(255, 255, 255, 0.05);
@@ -232,12 +230,6 @@ html[data-theme='dark'] {
   border-left: 1px solid var(--av-border);
 }
 
-/* A touch more breathing room above each top-level category separates one
- * collapsed/expanded group from the next. */
-.menu > .menu__list > .menu__list-item:not(:first-child) {
-  margin-top: 0.15rem;
-}
-
 .menu__link {
   border-radius: 8px;
   line-height: 1.4;
@@ -251,10 +243,41 @@ html[data-theme='dark'] {
   border-radius: 8px;
 }
 
-/* An expanded category's header keeps a persistent tint (distinct from the
- * flat closed items) so it's obvious which group is currently open. */
-.menu__list-item:not(.menu__list-item--collapsed) > .menu__link--sublist {
-  background-color: var(--av-menu-expanded-bg);
+/* Top level: section headings that stand out by weight and spacing instead of a fill. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link,
+.theme-doc-sidebar-item-link-level-1 > .menu__link {
+  font-weight: 700;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link:not(.menu__link--active, :hover),
+.theme-doc-sidebar-item-link-level-1 > .menu__link:not(.menu__link--active, :hover) {
+  color: var(--ifm-heading-color);
+}
+
+.menu > .menu__list > .theme-doc-sidebar-item-category-level-1:not(:first-child),
+.menu > .menu__list > .theme-doc-sidebar-item-category-level-1 + .menu__list-item {
+  margin-top: 1rem;
+}
+
+/* Subpages: lighter, softer and closer together than the heading above them. */
+.menu__list .menu__list .menu__link {
+  --ifm-menu-link-padding-vertical: 0.3rem;
+  font-weight: 400;
+}
+
+.menu__list .menu__list .menu__link:not(.menu__link--active, :hover) {
+  color: color-mix(in srgb, var(--ifm-color-content) 80%, transparent);
+}
+
+.menu__list .menu__list .menu__link--active {
+  font-weight: 600;
+}
+
+/* Smaller, muted carets so they do not compete with the titles. */
+.menu__link--sublist-caret::after,
+.menu__caret::before {
+  background-size: 1.5rem 1.5rem;
+  opacity: 0.6;
 }
 
 /* Purposefully hidden from sidebar menu. */
