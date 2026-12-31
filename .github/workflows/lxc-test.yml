@@ -5,11 +5,14 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
       - name: Incus
         run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq incus >/dev/null
+          sudo curl -fsSL https://pkgs.zabbly.com/key.asc -o /etc/apt/keyrings/zabbly.asc
+          echo "deb [signed-by=/etc/apt/keyrings/zabbly.asc] https://pkgs.zabbly.com/incus/stable noble main" | sudo tee /etc/apt/sources.list.d/zabbly.list
+          sudo apt-get update -qq; sudo apt-get install -y -qq incus >/dev/null; incus --version
           sudo incus admin init --minimal
           sudo iptables -P FORWARD ACCEPT
           sudo cp testshim/* /usr/local/bin/
@@ -20,11 +23,11 @@ jobs:
       - name: Static address without gateway fails
         run: "! sudo CT_IP=192.168.1.5/24 scripts/proxmox/create-lxc.sh"
       - name: Install
-        run: sudo CT_YES=true scripts/proxmox/create-lxc.sh | sed -E 's/(Password:.{0,12}) .*/\1 ***/'
+        run: sudo CT_YES=true scripts/proxmox/create-lxc.sh | tee install.log | sed -E 's/(Password:.{0,12}) .*/\1 ***/'
       - name: Check
         run: |
           cat > check.sh <<'S'
-          ip=$(sudo incus exec ct100 -- hostname -I | awk '{print $1}')
+          ip=$(sudo incus exec ct100 -- ip -4 -o addr show dev eth0 | awk '{sub("/.*","",$4); print $4}')
           for i in $(seq 40); do curl -fsSk https://$ip/api 2>/dev/null | grep -qx OK && break; sleep 3; done
           set -ex
           [ "$(curl -fsSk https://$ip/api)" = OK ]
@@ -32,6 +35,7 @@ jobs:
           curl -fsSkL https://$ip/admin/user/login | grep -q AliasVault
           S
           bash check.sh
+          grep "https://$(sudo incus exec ct100 -- ip -4 -o addr show dev eth0 | awk '{sub("/.*","",$4); print $4}')$" install.log
           sudo incus config get ct100 security.privileged
           sudo incus exec ct100 -- docker info 2>/dev/null | grep -E 'Storage Driver|Server Version|Operating'
       - name: Survives a container restart
@@ -42,7 +46,7 @@ jobs:
         run: |
           sudo incus exec ct100 --cwd /opt/aliasvault -- sh -c "sed -i 's/^FORCE_HTTPS_REDIRECT=.*/FORCE_HTTPS_REDIRECT=false/' .env && ./install.sh restart" >/dev/null 2>&1
           bash check.sh
-          ip=$(sudo incus exec ct100 -- hostname -I | awk '{print $1}')
+          ip=$(sudo incus exec ct100 -- ip -4 -o addr show dev eth0 | awk '{sub("/.*","",$4); print $4}')
           [ "$(curl -sS http://$ip/api)" = OK ]
       - name: Failure keeps the container and says so
         run: |

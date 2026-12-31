@@ -162,7 +162,8 @@ main() {
     install_aliasvault
 
     local address
-    address=$(pct exec "$CT_ID" -- hostname -I | awk '{ print $1 }')
+    # Read eth0 only: Docker adds its own addresses to the container.
+    address=$(pct exec "$CT_ID" -- ip -4 -o address show dev eth0 scope global | awk 'NR == 1 { sub("/.*", "", $4); print $4 }')
     cat <<EOF
 
 AliasVault is running in container $CT_ID. Open it from your network at:

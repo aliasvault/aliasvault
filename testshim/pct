@@ -4,7 +4,7 @@ set -euo pipefail
 cmd=$1; id=$2; shift 2
 case $cmd in
   create) echo "pct create $id $*" >&2; [[ "$*" == *"--unprivileged 1"* && "$*" == *"nesting=1,keyctl=1"* ]]
-    incus init images:debian/13 "ct$id" -c security.nesting=true >&2 ;;
+    incus init -q images:debian/13 "ct$id" -c security.nesting=true >&2 ;;
   start) incus start "ct$id" ;;
   stop) incus stop "ct$id" ;;
   exec) shift; exec incus exec "ct$id" -T -- "$@" ;;
