@@ -1,5 +1,4 @@
 ---
-sidebar_position: 4
 sidebar_label: "Private vs Public Email Domains"
 ---
 # Private vs Public Email Domains
@@ -12,7 +11,7 @@ Private email domains come in two forms:
 
 2. For self-hosted installations, private domains are domains that you control and configure yourself to connect to your AliasVault server instance.
 
-In both cases, private domains are directly connected to the AliasVault server infrastructure. Any email aliases created using these domains benefit from full end-to-end encryption - emails are encrypted with the receiver's public/private key pair before they are stored on the AliasVault server. These emails can only be decrypted by the receiver's private key that is stored securely in the user's vault. This ensures that no one can read your emails except for you.
+In both cases, private domains are directly connected to the AliasVault server infrastructure. Any email aliases created using these domains benefit from full end-to-end encryption: emails are encrypted with the receiver's public/private key pair before they are stored on the AliasVault server. These emails can only be decrypted by the receiver's private key that is stored securely in the user's vault. This ensures that no one can read your emails except for you.
 
 ---
 
@@ -35,7 +34,7 @@ The following public email domains are currently available through SpamOK:
 ## Important Disclaimers
 Public email domains do have limitations, please be aware of them:
 
-1. **Public Nature**: These are fully public domains - anyone can access any email address as long as they know the name of the alias. The benefit is that this makes these domains fully anonymous because there is no ownership that could be traced back to a specific user. But this also means that there is no privacy guarantee, as your emails can be read by anyone who knows the email address.
+1. **Public Nature**: These are fully public domains: anyone can access any email address as long as they know the name of the alias. The benefit is that this makes these domains fully anonymous because there is no ownership that could be traced back to a specific user. But this also means that there is no privacy guarantee, as your emails can be read by anyone who knows the email address.
 
 2. **No Service Level Agreement**: SpamOK is provided as a free service without any SLA or warranty. Email delivery and service availability are not guaranteed and can be interrupted at any time without notice.
 
@@ -50,4 +49,3 @@ Consider setting up your own email server if you need:
 - Complete control over your email domains
 - Private email addresses where all incoming emails are encrypted before being stored on the AliasVault server. No one can read your emails except for you.
 - Guaranteed service availability
-- Professional or business use

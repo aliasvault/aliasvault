@@ -142,11 +142,13 @@ const config: Config = {
               '/installation/update/v0.23.0.html',
             ],
           },
-          // private-vs-public-email moved from /misc into /installation, then
-          // again under the /installation/docs/ category.
+          // private-vs-public-email moved from /misc via /installation and
+          // /installation/docs to /security-architecture.
           {
-            to: '/installation/docs/private-vs-public-email',
+            to: '/security-architecture/private-vs-public-email',
             from: [
+              '/installation/docs/private-vs-public-email',
+              '/installation/docs/private-vs-public-email.html',
               '/installation/private-vs-public-email',
               '/installation/private-vs-public-email.html',
               '/misc/private-vs-public-email',

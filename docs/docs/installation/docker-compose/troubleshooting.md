@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 sidebar_label: "Troubleshooting"
-pagination_next: installation/docs/private-vs-public-email
+pagination_next: installation/browser-extensions/index
 ---
 # Troubleshooting
 

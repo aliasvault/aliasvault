@@ -9,6 +9,7 @@ const sidebars: SidebarsConfig = {
   securitySidebar: [
     'security-architecture/index',
     'security-architecture/securing-your-account',
+    'security-architecture/private-vs-public-email',
     'security-architecture/security-faq',
     'security-architecture/audits-and-disclosure',
     {
@@ -40,11 +41,6 @@ const sidebars: SidebarsConfig = {
         },
         {type: 'doc', id: 'installation/update', className: 'av-sidebar-hidden'},
       ],
-    },
-    {
-      type: 'category',
-      label: 'Docs',
-      items: ['installation/docs/private-vs-public-email'],
     },
     {
       type: 'category',
