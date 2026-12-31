@@ -168,23 +168,21 @@ const TEST_SEED: &str = "000102030405060708090a0b0c0d0e0f101112131415161718191a1
 
 #[test]
 fn same_seed_yields_same_output() {
-    let json = format!(r#"{{"Type":"diceware","WordCount":5,"Seed":"{TEST_SEED}"}}"#);
-    let a = generate_password(&json).unwrap();
-    let b = generate_password(&json).unwrap();
-    assert_eq!(a, b);
+    let json = r#"{"Type":"diceware","WordCount":5}"#;
+    assert_eq!(generate_password_preview(json, TEST_SEED).unwrap(), generate_password_preview(json, TEST_SEED).unwrap());
+}
+
+#[test]
+fn a_seed_in_the_settings_is_ignored() {
+    let json = format!(r#"{{"Type":"basic","Length":32,"Seed":"{TEST_SEED}"}}"#);
+    assert_ne!(generate_password(&json).unwrap(), generate_password(&json).unwrap());
 }
 
 #[test]
 fn same_seed_different_separator_keeps_words() {
     // With the same seed, only the separator should change; the words stay identical.
-    let dash = generate_password(&format!(
-        r#"{{"Type":"diceware","WordCount":4,"Separator":"Dash","Seed":"{TEST_SEED}"}}"#
-    ))
-    .unwrap();
-    let dot = generate_password(&format!(
-        r#"{{"Type":"diceware","WordCount":4,"Separator":"Dot","Seed":"{TEST_SEED}"}}"#
-    ))
-    .unwrap();
+    let dash = generate_password_preview(r#"{"Type":"diceware","WordCount":4,"Separator":"Dash"}"#, TEST_SEED).unwrap();
+    let dot = generate_password_preview(r#"{"Type":"diceware","WordCount":4,"Separator":"Dot"}"#, TEST_SEED).unwrap();
 
     let dash_words: Vec<&str> = dash.split('-').collect();
     let dot_words: Vec<&str> = dot.split('.').collect();
@@ -195,7 +193,7 @@ fn same_seed_different_separator_keeps_words() {
 #[test]
 fn invalid_seed_falls_back_to_random() {
     // A malformed seed must not error; it falls back to a random seed.
-    let pw = generate_password(r#"{"Type":"diceware","Seed":"not-hex"}"#).unwrap();
+    let pw = generate_password_preview(r#"{"Type":"diceware"}"#, "not-hex").unwrap();
     assert!(!pw.is_empty());
 }
 

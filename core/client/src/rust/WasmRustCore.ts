@@ -58,6 +58,7 @@ export function createWasmRustCore(loadWasm: WasmLoader): IRustCore {
     generateTotpCode: (secret, unixSeconds, algorithm, digits, period): Promise<string | null> => ready(() => core.generateTotpCode(secret, unixSeconds, algorithm, digits, period) ?? null),
 
     generatePassword: (settingsJson): Promise<string> => ready(() => core.generatePassword(settingsJson)),
+    generatePasswordPreview: (settingsJson, seed): Promise<string> => ready(() => core.generatePasswordPreview(settingsJson, seed)),
     getDicewareLanguages: (): Promise<string[]> => ready(() => core.getDicewareLanguages()),
     generateIdentity: (requestJson): Promise<string> => ready(() => core.generateIdentity(requestJson)),
     generateIdentityUsername: (inputJson): Promise<string> => ready(() => core.generateIdentityUsername(inputJson)),

@@ -1731,6 +1731,7 @@ private enum RustCoreDispatcher {
             return try json(code)
 
         case "generatePassword": return try json(try RustCoreFramework.generatePassword(settingsJson: try args.string(0)))
+        case "generatePasswordPreview": return try json(try RustCoreFramework.generatePasswordPreview(settingsJson: try args.string(0), seed: try args.string(1)))
         case "getDicewareLanguages": return try json(RustCoreFramework.getDicewareLanguages())
         case "generateIdentity": return try json(try RustCoreFramework.generateIdentity(requestJson: try args.string(0)))
         case "generateIdentityUsername": return try json(try RustCoreFramework.generateIdentityUsername(inputJson: try args.string(0)))

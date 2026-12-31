@@ -4,7 +4,7 @@ use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
 use crate::credential_matcher::{filter_credentials, CredentialMatcherInput, CredentialMatcherOutput};
-use crate::password_generator::{available_languages, generate_password};
+use crate::password_generator::{available_languages, generate_password, generate_password_preview};
 use crate::vault_codec;
 
 /// Initialize panic hook for better error messages.
@@ -88,6 +88,12 @@ pub fn generate_totp_code_js(secret: &str, unix_seconds: f64, algorithm: &str, d
 #[wasm_bindgen(js_name = generatePassword)]
 pub fn generate_password_js(settings_json: &str) -> Result<String, JsValue> {
     generate_password(settings_json).map_err(js_err)
+}
+
+/// Generate the settings preview: the same 64-character hex `seed` keeps the same password while the settings change.
+#[wasm_bindgen(js_name = generatePasswordPreview)]
+pub fn generate_password_preview_js(settings_json: &str, seed: &str) -> Result<String, JsValue> {
+    generate_password_preview(settings_json, seed).map_err(js_err)
 }
 
 /// Get the list of bundled Diceware language codes (first is the default, English).

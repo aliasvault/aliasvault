@@ -62,11 +62,16 @@ pub fn generate_totp_code(secret: String, unix_seconds: i64, algorithm: String, 
     crate::totp::generate_totp_code(&secret, unix_seconds, &algorithm, digits, period)
 }
 
-/// Generate a password or passphrase from `PasswordSettings` JSON; `Type` selects "basic" or "diceware" and an
-/// optional 64-character hex `Seed` makes the output deterministic for UI previews.
+/// Generate a password or passphrase from `PasswordSettings` JSON; `Type` selects "basic" or "diceware".
 #[uniffi::export]
 pub fn generate_password(settings_json: String) -> Result<String, VaultError> {
     crate::password_generator::generate_password(&settings_json)
+}
+
+/// Generate the settings preview: the same 64-character hex `seed` keeps the same password while the settings change.
+#[uniffi::export]
+pub fn generate_password_preview(settings_json: String, seed: String) -> Result<String, VaultError> {
+    crate::password_generator::generate_password_preview(&settings_json, &seed)
 }
 
 /// List the language codes of all bundled Diceware wordlists (first is the default, English).

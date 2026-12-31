@@ -18,6 +18,7 @@ import uniffi.aliasvault_core.generateIdentity
 import uniffi.aliasvault_core.generateIdentityEmailPrefix
 import uniffi.aliasvault_core.generateIdentityUsername
 import uniffi.aliasvault_core.generatePassword
+import uniffi.aliasvault_core.generatePasswordPreview
 import uniffi.aliasvault_core.generateRandomEmailPrefix
 import uniffi.aliasvault_core.generateTotpCode
 import uniffi.aliasvault_core.getDicewareLanguages
@@ -78,6 +79,7 @@ object RustCoreDispatcher {
             "generateTotpCode" -> generateTotpCode(args.string(0), args.long(1), args.string(2), args.uint(3), args.uint(4))?.let { json(it) } ?: "null"
 
             "generatePassword" -> json(generatePassword(args.string(0)))
+            "generatePasswordPreview" -> json(generatePasswordPreview(args.string(0), args.string(1)))
             "getDicewareLanguages" -> json(getDicewareLanguages())
             "generateIdentity" -> json(generateIdentity(args.string(0)))
             "generateIdentityUsername" -> json(generateIdentityUsername(args.string(0)))

@@ -51,7 +51,7 @@ export function PasswordGeneratorPanel({ initialSettings, onSettingsChange, onPr
 
   const generatePreview = useCallback(async (currentSettings: PasswordSettings, seed: string): Promise<void> => {
     try {
-      const password = await RustCore.generatePassword(currentSettings, seed);
+      const password = await RustCore.generatePasswordPreview(currentSettings, seed);
       setPreviewPassword(password);
       onPreviewChange?.(password);
     } catch (error) {

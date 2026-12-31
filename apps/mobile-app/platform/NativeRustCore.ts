@@ -57,6 +57,7 @@ export const nativeRustCore: IRustCore = {
   generateTotpCode: (secret, unixSeconds, algorithm, digits, period) => call('generateTotpCode', secret, unixSeconds, algorithm, digits, period),
 
   generatePassword: (settingsJson) => call('generatePassword', settingsJson),
+  generatePasswordPreview: (settingsJson, seed) => call('generatePasswordPreview', settingsJson, seed),
   getDicewareLanguages: () => call('getDicewareLanguages'),
   generateIdentity: (requestJson) => call('generateIdentity', requestJson),
   generateIdentityUsername: (inputJson) => call('generateIdentityUsername', inputJson),

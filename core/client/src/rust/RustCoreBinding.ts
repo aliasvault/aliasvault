@@ -33,6 +33,7 @@ export interface IRustCore {
   generateTotpCode(secret: string, unixSeconds: number, algorithm: string, digits: number, period: number): Promise<string | null>;
 
   generatePassword(settingsJson: string): Promise<string>;
+  generatePasswordPreview(settingsJson: string, seed: string): Promise<string>;
   getDicewareLanguages(): Promise<string[]>;
   generateIdentity(requestJson: string): Promise<string>;
   generateIdentityUsername(inputJson: string): Promise<string>;

@@ -82,10 +82,15 @@ export async function selectFaviconTarget(urls: string[]): Promise<FaviconTarget
 /**
  * Generate a password or passphrase from the given settings.
  */
-export async function generatePassword(settings: PasswordSettings, seed?: string): Promise<string> {
-  const effective = await applyEffectiveDicewareLanguage(settings);
-  const payload = seed ? { ...effective, Seed: seed } : effective;
-  return rustCore().generatePassword(JSON.stringify(payload));
+export async function generatePassword(settings: PasswordSettings): Promise<string> {
+  return rustCore().generatePassword(JSON.stringify(await applyEffectiveDicewareLanguage(settings)));
+}
+
+/**
+ * Generate the password settings preview; the same seed (see {@link generateSeed}) keeps the same password while the settings change.
+ */
+export async function generatePasswordPreview(settings: PasswordSettings, seed: string): Promise<string> {
+  return rustCore().generatePasswordPreview(JSON.stringify(await applyEffectiveDicewareLanguage(settings)), seed);
 }
 
 /**
@@ -260,7 +265,7 @@ export async function reencryptAccountKey(encryptedAccountKey: string, oldUnlock
 
 /**
  * Generate a random 32-byte seed as a 64-character hex string, suitable for the
- * `seed` argument of {@link generatePassword}.
+ * `seed` argument of {@link generatePasswordPreview}.
  */
 export function generateSeed(): string {
   const bytes = new Uint8Array(32);

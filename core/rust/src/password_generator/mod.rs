@@ -16,6 +16,7 @@ mod wordlists;
 #[cfg(test)]
 mod tests;
 
+use rand::rngs::StdRng;
 use serde::{Deserialize, Serialize};
 
 use crate::common::error::VaultError;
@@ -107,10 +108,6 @@ pub(crate) struct PasswordSettings {
     pub separator: Separator,
     #[serde(default)]
     pub salt: Salt,
-
-    /// Optional 32-byte RNG seed as 64 hex characters; the same seed gives the same output.
-    #[serde(default)]
-    pub seed: Option<String>,
 }
 
 fn default_length() -> u32 {
@@ -138,22 +135,25 @@ pub fn available_languages() -> Vec<String> {
     wordlists::available_codes().into_iter().map(|c| c.to_string()).collect()
 }
 
-/// Generate a password or passphrase from a JSON-serialized [`PasswordSettings`].
+/// Generate a random password or passphrase from a JSON-serialized [`PasswordSettings`].
 pub fn generate_password(settings_json: &str) -> Result<String, VaultError> {
-    let settings: PasswordSettings = serde_json::from_str(settings_json)?;
-    Ok(generate_from_settings(&settings))
+    generate_with_rng(settings_json, make_rng(None))
 }
 
-/// Generate a password or passphrase from parsed settings.
-fn generate_from_settings(settings: &PasswordSettings) -> String {
-    let mut rng = make_rng(settings.seed.as_deref());
+/// Generate the preview in the apps' password settings. With the same `seed` (32 random bytes as 64 hex characters), a
+/// changed setting shows its effect on the same password instead of on a new random one.
+pub fn generate_password_preview(settings_json: &str, seed: &str) -> Result<String, VaultError> {
+    generate_with_rng(settings_json, make_rng(Some(seed)))
+}
 
-    let mut settings = settings.clone();
+/// Generate a password or passphrase with the given random number generator.
+fn generate_with_rng(settings_json: &str, mut rng: StdRng) -> Result<String, VaultError> {
+    let mut settings: PasswordSettings = serde_json::from_str(settings_json)?;
     settings.length = settings.length.clamp(HARD_MIN_PASSWORD_LENGTH, defaults::MAX_PASSWORD_LENGTH);
     settings.word_count = settings.word_count.clamp(HARD_MIN_WORD_COUNT, defaults::MAX_WORD_COUNT);
 
-    match settings.generator_type {
+    Ok(match settings.generator_type {
         GeneratorType::Basic => basic::generate(&settings, &mut rng),
         GeneratorType::Diceware => diceware::generate(&settings, &mut rng),
-    }
+    })
 }

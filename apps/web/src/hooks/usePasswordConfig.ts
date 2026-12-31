@@ -33,7 +33,7 @@ export function usePasswordConfig(
 
   const generatePreview = useCallback(async (currentSettings: PasswordSettings, currentSeed: string): Promise<void> => {
     try {
-      const password = await RustCore.generatePassword(currentSettings, currentSeed);
+      const password = await RustCore.generatePasswordPreview(currentSettings, currentSeed);
       setPreviewPassword(password);
     } catch (error) {
       console.error('Error generating preview password:', error);
