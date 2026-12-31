@@ -20,13 +20,13 @@ export function isWeakerDerivation(served: string, reference: string): boolean {
 }
 
 /**
- * Throws when `served` is weaker than `reference`, so a server cannot request a cheaper-to-guess login proof than what device used previously (downgrade attack).
+ * Throws when `served` is weaker than `reference` or cannot be read, so a server cannot request a cheaper-to-guess login proof than what device used previously (downgrade attack).
  * @param served - the encryption settings JSON the server sent
  * @param reference - the encryption settings JSON this device already derived the unlock key with
- * @throws Error with {@link AppErrorCode.UNLOCK_SETTINGS_WEAKENED} when the served settings are weaker.
+ * @throws Error with {@link AppErrorCode.UNLOCK_SETTINGS_WEAKENED} when the served settings are weaker or unreadable.
  */
 export function assertNotWeakerDerivation(served: string, reference: string): void {
-  if (isWeakerDerivation(served, reference)) {
+  if (!parseCost(served) || isWeakerDerivation(served, reference)) {
     throw new Error(formatErrorWithCode('The server sent weaker key derivation settings than this device holds', AppErrorCode.UNLOCK_SETTINGS_WEAKENED));
   }
 }

@@ -9,8 +9,8 @@ const ARGON2_OUTPUT_LENGTH: usize = 32;
 
 /*
  * The weakest Argon2id parameters a client accepts from the server, to prevent a KDF downgrade by the server. They match the
- * defaults of the first public release (0.9.0). Clients from 0.32.0 upgrade older accounts at login, so this floor can be
- * raised once all users run 0.32.0+.
+ * defaults of the first public release (0.9.0). Clients from 0.31.2 upgrade older accounts at login, so this floor can be
+ * raised once all accounts have been upgraded.
  */
 const MIN_MEMORY_KIB: u32 = 19456;
 const MIN_ITERATIONS: u32 = 2;
@@ -47,6 +47,11 @@ impl Argon2Params {
     /// The cost parameters from the server's `EncryptionSettings` JSON
     /// (`{"DegreeOfParallelism":1,"MemorySize":65536,"Iterations":5}`); every field is required.
     pub fn from_settings_json(settings_json: &str) -> Result<Self, Argon2Error> {
+        // Serde also reads a struct from an array, which the clients' check for weaker settings cannot read.
+        if !settings_json.trim_start().starts_with('{') {
+            return Err(Argon2Error::InvalidSettings("expected a JSON object".to_string()));
+        }
+
         let parsed: EncryptionSettingsJson = serde_json::from_str(settings_json).map_err(|e| Argon2Error::InvalidSettings(e.to_string()))?;
 
         Ok(Self { memory_kib: parsed.memory_size, iterations: parsed.iterations, parallelism: parsed.degree_of_parallelism })
