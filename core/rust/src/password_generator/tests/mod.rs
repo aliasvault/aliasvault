@@ -190,6 +190,54 @@ fn same_seed_different_separator_keeps_words() {
     assert_ne!(dash, dot);
 }
 
+/// The number of positions at which two previews of the same length differ.
+fn changed_positions(a: &str, b: &str) -> usize {
+    assert_eq!(a.chars().count(), b.chars().count());
+    a.chars().zip(b.chars()).filter(|(x, y)| x != y).count()
+}
+
+#[test]
+fn same_seed_only_replaces_the_characters_a_setting_removes() {
+    // Two extra positions may change, to keep one character of every class.
+    for i in 0..500 {
+        let seed = format!("{i:064x}");
+        let base = generate_password_preview(r#"{"Type":"basic","Length":18}"#, &seed).unwrap();
+
+        let without_numbers = generate_password_preview(r#"{"Type":"basic","Length":18,"UseNumbers":false}"#, &seed).unwrap();
+        let numbers = base.chars().filter(|c| c.is_ascii_digit()).count();
+        assert!(changed_positions(&base, &without_numbers) <= numbers + 2, "{base} -> {without_numbers}");
+
+        let excluded = generate_password_preview(r#"{"Type":"basic","Length":18,"ExcludedChars":"aX7"}"#, &seed).unwrap();
+        let removed = base.chars().filter(|c| "aX7".contains(*c)).count();
+        assert!(changed_positions(&base, &excluded) <= removed + 2, "{base} -> {excluded}");
+    }
+}
+
+#[test]
+fn same_seed_longer_password_keeps_the_start() {
+    // Two positions may change, to keep one character of every class.
+    for i in 0..500 {
+        let seed = format!("{i:064x}");
+        let short = generate_password_preview(r#"{"Type":"basic","Length":18}"#, &seed).unwrap();
+        let long = generate_password_preview(r#"{"Type":"basic","Length":19}"#, &seed).unwrap();
+        assert!(changed_positions(&short, &long[..18]) <= 2, "{short} -> {long}");
+    }
+}
+
+#[test]
+fn basic_characters_are_evenly_distributed() {
+    // 26000 single-class characters: every letter is expected 1000 times, with a standard deviation of about 31.
+    let mut counts = std::collections::HashMap::new();
+    for i in 0..1000 {
+        let json = r#"{"Type":"basic","Length":26,"UseUppercase":false,"UseNumbers":false,"UseSpecialChars":false}"#;
+        for c in generate_password_preview(json, &format!("{i:064x}")).unwrap().chars() {
+            *counts.entry(c).or_insert(0) += 1;
+        }
+    }
+    assert_eq!(counts.len(), 26);
+    assert!(counts.values().all(|n| (800..=1200).contains(n)), "{counts:?}");
+}
+
 #[test]
 fn invalid_seed_falls_back_to_random() {
     // A malformed seed must not error; it falls back to a random seed.

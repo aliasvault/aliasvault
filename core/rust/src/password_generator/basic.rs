@@ -1,6 +1,7 @@
 //! Character-set password generator; the result contains at least one character of every enabled class.
 
-use rand::Rng;
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
 
 use super::{unbiased_index, PasswordSettings};
 
@@ -12,25 +13,66 @@ const SPECIAL_CHARS: &str = "!@#$%^&*()_+-=[]{}|;:,.<>?";
 /// Characters that are easy to confuse when reading or typing.
 const AMBIGUOUS_CHARS: &str = "Il1O0oZzSsBbGg2568|[]{}()<>;:,.`'\"_-";
 
+/// One position of the password, with its own random numbers.
+struct Position {
+    rng: StdRng,
+    /// Random rank that decides which position gives way to a missing class.
+    rank: u64,
+    character: char,
+}
+
+/*
+ * Every position draws from all characters until it finds an allowed one. That is as random as drawing from the allowed
+ * characters directly, but with the same seed a changed setting only affects the positions it applies to, so the settings
+ * preview stays recognizable.
+ */
+
 /// Generate a password from the supplied settings.
 pub fn generate<R: Rng + ?Sized>(settings: &PasswordSettings, rng: &mut R) -> String {
-    let chars = build_character_set(settings);
-    let length = settings.length as usize;
+    let all: Vec<char> = [LOWERCASE_CHARS, UPPERCASE_CHARS, NUMBER_CHARS, SPECIAL_CHARS].concat().chars().collect();
+    let allowed = build_character_set(settings);
 
-    // When the length cannot fit one character per enabled class, a random subset of the classes wins.
-    let mut mandatory = mandatory_characters(settings, rng);
-    if mandatory.len() > length {
-        shuffle(&mut mandatory, rng);
-        mandatory.truncate(length);
+    let mut positions: Vec<Position> = (0..settings.length)
+        .map(|_| {
+            let mut rng = StdRng::from_rng(rng);
+            let rank = rng.next_u64();
+            let character = draw(&all, &allowed, &mut rng);
+            Position { rng, rank, character }
+        })
+        .collect();
+
+    add_missing_classes(&mut positions, &all, settings);
+
+    positions.iter().map(|p| p.character).collect()
+}
+
+/// Draw from `all` until the character is in `allowed`, which must not be empty.
+fn draw(all: &[char], allowed: &[char], rng: &mut StdRng) -> char {
+    loop {
+        let character = all[unbiased_index(rng, all.len())];
+        if allowed.contains(&character) {
+            return character;
+        }
     }
+}
 
-    let mut password = mandatory;
-    while password.len() < length {
-        password.push(chars[unbiased_index(rng, chars.len())]);
+/// Give every enabled class that is missing a random position, taken from a class that occurs more than once.
+fn add_missing_classes(positions: &mut [Position], all: &[char], settings: &PasswordSettings) {
+    let classes = enabled_classes(settings);
+    let count = |positions: &[Position], class: &[char]| positions.iter().filter(|p| class.contains(&p.character)).count();
+
+    for class in &classes {
+        if count(positions, class) > 0 {
+            continue;
+        }
+
+        let spare: Vec<char> = classes.iter().filter(|c| count(positions, c) > 1).flatten().copied().collect();
+
+        // Without a spare position the password is shorter than the number of classes.
+        if let Some(position) = positions.iter_mut().filter(|p| spare.contains(&p.character)).min_by_key(|p| p.rank) {
+            position.character = draw(all, class, &mut position.rng);
+        }
     }
-    shuffle(&mut password, rng);
-
-    password.into_iter().collect()
 }
 
 /// The character set of the enabled classes, lowercase when none is enabled.
@@ -63,30 +105,19 @@ fn build_character_set(settings: &PasswordSettings) -> Vec<char> {
     chars.chars().filter(|c| !settings.use_non_ambiguous_chars || !AMBIGUOUS_CHARS.contains(*c)).collect()
 }
 
-/// One random character per enabled class.
-fn mandatory_characters<R: Rng + ?Sized>(settings: &PasswordSettings, rng: &mut R) -> Vec<char> {
-    let mut mandatory = Vec::new();
-    if settings.use_lowercase {
-        push_one(&mut mandatory, LOWERCASE_CHARS, settings, rng);
-    }
-    if settings.use_uppercase {
-        push_one(&mut mandatory, UPPERCASE_CHARS, settings, rng);
-    }
-    if settings.use_numbers {
-        push_one(&mut mandatory, NUMBER_CHARS, settings, rng);
-    }
-    if settings.use_special_chars {
-        push_one(&mut mandatory, SPECIAL_CHARS, settings, rng);
-    }
-    mandatory
-}
-
-/// Push one random character of `char_set` onto `out`, unless the settings exclude the whole set.
-fn push_one<R: Rng + ?Sized>(out: &mut Vec<char>, char_set: &str, settings: &PasswordSettings, rng: &mut R) {
-    let safe = safe_character_set(char_set, settings);
-    if !safe.is_empty() {
-        out.push(safe[unbiased_index(rng, safe.len())]);
-    }
+/// The allowed characters per enabled class, without the classes that are excluded completely.
+fn enabled_classes(settings: &PasswordSettings) -> Vec<Vec<char>> {
+    [
+        (settings.use_lowercase, LOWERCASE_CHARS),
+        (settings.use_uppercase, UPPERCASE_CHARS),
+        (settings.use_numbers, NUMBER_CHARS),
+        (settings.use_special_chars, SPECIAL_CHARS),
+    ]
+    .into_iter()
+    .filter(|(enabled, _)| *enabled)
+    .map(|(_, chars)| safe_character_set(chars, settings))
+    .filter(|class| !class.is_empty())
+    .collect()
 }
 
 /// A character set without the excluded characters, and without the ambiguous ones when that option is on.
@@ -96,12 +127,4 @@ fn safe_character_set(char_set: &str, settings: &PasswordSettings) -> Vec<char> 
         .filter(|c| !settings.excluded_chars.contains(*c))
         .filter(|c| !settings.use_non_ambiguous_chars || !AMBIGUOUS_CHARS.contains(*c))
         .collect()
-}
-
-/// Fisher-Yates shuffle over `unbiased_index`, so a seed keeps giving the same password.
-fn shuffle<R: Rng + ?Sized>(items: &mut [char], rng: &mut R) {
-    for i in (1..items.len()).rev() {
-        let j = unbiased_index(rng, i + 1);
-        items.swap(i, j);
-    }
 }
