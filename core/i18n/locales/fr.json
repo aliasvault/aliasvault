@@ -16,7 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "L'enregistrement d'un nouveau compte est actuellement désactivé sur ce serveur. Veuillez contacter l'administrateur.",
     "REFRESH_TOKEN_REQUIRED": "Le jeton d'actualisation est requis.",
     "REGISTRATION_FAILED": "Impossible de créer le compte. Veuillez réessayer dans quelques minutes. Si le problème persiste, veuillez contacter le support.",
-    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "Le propriétaire de ce dossier partagé a atteint sa limite d'alias de courriel. Veuillez réessayer plus tard.",
     "UNKNOWN_ERROR": "Une erreur inconnue s'est produite. Merci de réessayer.",
     "USERNAME_ALREADY_IN_USE": "Nom d'utilisateur déjà utilisé.",
     "USERNAME_AVAILABLE": "Ce nom d'utilisateur est disponible.",
@@ -1703,8 +1703,8 @@
       "step1SendFingerprint": "Envoyez votre numéro de vérification (ci-dessus) à la personne qui veut partager un dossier avec vous.",
       "step2Accept": "Leur invitation apparaît dans votre coffre. Ouvrez-la et entrez leur numéro de vérification pour accepter."
     },
-    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
-    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "invitationSummary": "<bold>{{username}}</bold> veut partager le dossier <bold>{{folder}}</bold> avec vous.",
+    "invitationExplanation": "Tout le monde ayant accès à ce dossier peut voir, modifier, déplacer et supprimer tous les éléments, y compris ceux que vous ajoutez. Le propriétaire décide qui a accès.",
     "inviterFingerprintExplanation": "Pour accepter, demandez à <bold>{{username}}</bold> son numéro de vérification et saisissez-le ci-dessous. Il se trouve dans Paramètres > Partage de dossiers.",
     "invitationAccepted": "Vous avez maintenant accès à «{{folder}}».",
     "invitationSent": "Invitation envoyée.",
@@ -1717,9 +1717,9 @@
     "inviteWizardAccept": "Je comprends que cette personne peut voir, changer, déplacer et supprimer tout ce qui est dans «{{folder}}».",
     "acceptFullAccess": "Je comprends que toutes les personnes ayant accès à «{{folder}}» peuvent voir, changer, déplacer et supprimer ses éléments.",
     "fullAccessAliases": "Les e-mails reçus par les alias de courriel de ce dossier sont également partagés.",
-    "sharedFolders": "Shared folders",
-    "limitInUse": "Limit: {{usage}}",
-    "limitReached": "Limit reached",
+    "sharedFolders": "Dossiers partagés",
+    "limitInUse": "Limite : {{usage}}",
+    "limitReached": "Limite atteinte",
     "yourFingerprint": "Numéro de vérification du compte",
     "yourFingerprintDescription": "Les personnes avec lesquelles vous partagez des dossiers ont besoin de ce numéro pour vérifier que c'est bien vous.",
     "sharedFolder": "Dossier partagé",
@@ -1742,8 +1742,8 @@
       "alreadyHasAccess": "Cette personne a déjà accès ou a déjà été invitée.",
       "fingerprintIncorrect": "Ce numéro de vérification n'est pas correct. Vérifiez-le et réessayez.",
       "fingerprintIsOwn": "Ceci est votre propre numéro de vérification. Entrez le numéro de l'autre personne.",
-      "folderLimitReached": "You have reached the maximum number of folders you can share.",
-      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+      "folderLimitReached": "Vous avez atteint le nombre maximum de dossiers que vous pouvez partager.",
+      "peopleLimitReached": "Vous avez atteint le nombre maximum de personnes avec qui vous pouvez partager un dossier."
     }
   },
   "sync": {
