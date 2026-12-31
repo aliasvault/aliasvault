@@ -7,7 +7,7 @@ import { assertNotWeakerDerivation } from './DerivationSettings';
 
 import type { AccountKeyBlobs, AccountKeyHierarchy, SrpEphemeral, SrpSession } from '../rust/RustCoreTypes';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { LegacySrpVerifierUpgrade, LoginResponse } from '@aliasvault/models/webapi';
+import type { LoginResponse } from '@aliasvault/models/webapi';
 
 /**
  * The register request body: the SRP credentials and the account key hierarchy.
@@ -54,14 +54,12 @@ export type PreparedCredentials = {
   passwordHashString: string;
   /** The unlock key (base64): the Argon2id output of the password. */
   unlockKeyBase64: string;
-  /** Set when the account still has a legacy verifier, see {@link LegacySrpVerifierUpgrade}. */
-  legacyVerifierUpgrade?: LegacySrpVerifierUpgrade;
 };
 
 /**
- * What a login proof is made from: the SRP password hash and, for a legacy verifier, its upgrade.
+ * What a login proof is made from: the SRP password hash.
  */
-export type LoginCredentials = Pick<PreparedCredentials, 'passwordHashString' | 'legacyVerifierUpgrade'>;
+export type LoginCredentials = Pick<PreparedCredentials, 'passwordHashString'>;
 
 /**
  * What a new master password needs on both sides: what the server stores to verify it, and the unlock key it derives.
@@ -73,12 +71,6 @@ export type NewPasswordMaterial = {
   encryptionSettings: string;
   unlockKeyBase64: string;
 };
-
-/**
- * The encryption type of accounts from before 0.31.0, whose SRP verifier is made from the unlock key itself. A login replaces it with the default type.
- * TODO: remove once all accounts have logged in on 0.31.0 or later.
- */
-export const LEGACY_ENCRYPTION_TYPE = 'Argon2Id';
 
 /**
  * Default Argon2Id settings for a newly derived unlock key. The type derives the SRP input and the KEK from it with HKDF.
@@ -239,35 +231,6 @@ export class SrpAuthService {
    */
   public static async srpPasswordHash(unlockKeyBase64: string, encryptionType: string): Promise<string> {
     return rustCore().deriveSrpPasswordHash(unlockKeyBase64, encryptionType);
-  }
-
-  /**
-   * {@link prepareCredentials} for a login: an account that still has a legacy verifier also gets its upgrade.
-   * @param password - The user's password
-   * @param loginResponse - The login initiate response
-   * @param username - The username typed by the user, the SRP identity fallback on older servers
-   */
-  public static async prepareLoginCredentials(password: string, loginResponse: LoginResponse, username: string): Promise<PreparedCredentials> {
-    const unlockKeyBase64 = await SrpAuthService.deriveUnlockKey(password, loginResponse.salt, loginResponse.encryptionSettings);
-    return SrpAuthService.loginCredentials(unlockKeyBase64, loginResponse, username);
-  }
-
-  /**
-   * The login credentials of an unlock key derived elsewhere (natively on mobile), see {@link prepareLoginCredentials}.
-   * @param unlockKeyBase64 - The unlock key (base64), the Argon2id output of the password
-   * @param loginResponse - The login initiate response
-   * @param username - The username typed by the user, the SRP identity fallback on older servers
-   */
-  public static async loginCredentials(unlockKeyBase64: string, loginResponse: LoginResponse, username: string): Promise<PreparedCredentials> {
-    const credentials: PreparedCredentials = { passwordHashString: await SrpAuthService.srpPasswordHash(unlockKeyBase64, loginResponse.encryptionType), unlockKeyBase64 };
-    if (loginResponse.encryptionType !== LEGACY_ENCRYPTION_TYPE) {
-      return credentials;
-    }
-
-    const srpIdentity = loginResponse.srpIdentity ?? SrpAuthService.normalizeUsername(username);
-    const upgradedHash = await SrpAuthService.srpPasswordHash(unlockKeyBase64, DEFAULT_ENCRYPTION.type);
-    const srpVerifier = await SrpAuthService.deriveVerifier(await SrpAuthService.derivePrivateKey(loginResponse.salt, srpIdentity, upgradedHash));
-    return { ...credentials, legacyVerifierUpgrade: { srpVerifier, encryptionType: DEFAULT_ENCRYPTION.type } };
   }
 
   /**

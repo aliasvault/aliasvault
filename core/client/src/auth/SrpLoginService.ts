@@ -6,7 +6,7 @@ import { SrpAuthService, type LoginCredentials, type SrpClientSession } from './
 import type { WebApiService } from '../api/WebApiService';
 import type { AccountKeyHierarchy } from '../rust/RustCoreTypes';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
-import type { LegacySrpVerifierUpgrade, LoginResponse, TokenModel, ValidateLoginRequest, ValidateLoginRequest2Fa, ValidateLoginResponse } from '@aliasvault/models/webapi';
+import type { LoginResponse, TokenModel, ValidateLoginRequest, ValidateLoginRequest2Fa, ValidateLoginResponse } from '@aliasvault/models/webapi';
 
 /**
  * The part of an API client the auth requests need.
@@ -25,7 +25,6 @@ type ValidateLoginRequestRecoveryCode = ValidateLoginRequest & {
  */
 export type LoginProof = {
   session: SrpClientSession;
-  legacyVerifierUpgrade?: LegacySrpVerifierUpgrade;
 };
 
 /**
@@ -110,7 +109,7 @@ export class SrpLoginService {
    */
   public async createLoginProof(username: string, credentials: LoginCredentials, loginResponse: LoginResponse): Promise<LoginProof> {
     const session = await SrpAuthService.deriveLoginSession(loginResponse, SrpAuthService.normalizeUsername(username), credentials.passwordHashString);
-    return { session, legacyVerifierUpgrade: credentials.legacyVerifierUpgrade };
+    return { session };
   }
 
   /**
@@ -164,7 +163,7 @@ export class SrpLoginService {
    * @returns The validate request
    */
   private proofModel(username: string, rememberMe: boolean, proof: LoginProof, loginSessionId: string): ValidateLoginRequest {
-    return { username, rememberMe, ...proof.session.proof, loginSessionId, legacyVerifierUpgrade: proof.legacyVerifierUpgrade };
+    return { username, rememberMe, ...proof.session.proof, loginSessionId };
   }
 
   /**
@@ -175,7 +174,7 @@ export class SrpLoginService {
    */
   private async verifiedLoginResponse(session: SrpClientSession, response: Response): Promise<ValidateLoginResponse> {
     const result = await this.parseAuthResponse<ValidateLoginResponse>(response);
-    if (!result.requiresTwoFactor) {
+    if (!result.requiresTwoFactor || result.token) {
       await SrpAuthService.verifyServerProof(session, result.serverSessionProof);
     }
     return result;

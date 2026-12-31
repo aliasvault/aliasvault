@@ -177,7 +177,7 @@ const Login: React.FC = () => {
       const response = await srpUtil.initiateLogin(normalizedUsername);
 
       // Derive the unlock key and the SRP password hash from the password.
-      const prepared = await SrpAuthService.prepareLoginCredentials(password, response, normalizedUsername);
+      const prepared = await SrpAuthService.prepareCredentials(password, response.salt, response.encryptionType, response.encryptionSettings);
       const validateLoginResponse = await srpUtil.validateLogin(normalizedUsername, prepared, rememberMe, response);
 
       if (validateLoginResponse.requiresTwoFactor) {

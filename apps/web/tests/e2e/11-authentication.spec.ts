@@ -208,4 +208,27 @@ test.describe('11. Authentication', () => {
       await expect(page).toHaveURL(/\/unlock\/true$/);
     });
   });
+
+  test('11.9 should send only its proof to a server that cannot prove itself, and refuse the login', async ({ app, testUser }) => {
+    const { page } = app;
+    let request: Record<string, unknown> = {};
+
+    await test.step('a server claims an old account and accepts any password', async () => {
+      await page.route(/\/v2\/auth\/login$/i, async route => {
+        const response = await route.fetch();
+        const encryptionSettings = JSON.stringify({ DegreeOfParallelism: 1, MemorySize: 19456, Iterations: 2 });
+        await route.fulfill({ response, json: { ...await response.json(), encryptionType: 'Argon2Id', encryptionSettings } });
+      });
+      await page.route(/\/v2\/auth\/validate$/i, async route => {
+        request = route.request().postDataJSON() as Record<string, unknown>;
+        await route.fulfill({ json: { requiresTwoFactor: true, token: { token: 'forged', refreshToken: 'forged' }, serverSessionProof: 'AA' } });
+      });
+    });
+
+    await page.goto('/user/login');
+    await app.submitLogin(testUser.username, testUser.password);
+    await expect(page.getByText(/unknown error|went wrong|E-\d{3}/i).first()).toBeVisible();
+    await expect(page.locator('#two-factor-code')).toHaveCount(0);
+    expect(Object.keys(request).sort()).toEqual(['clientPublicEphemeral', 'clientSessionProof', 'loginSessionId', 'rememberMe', 'username']);
+  });
 });

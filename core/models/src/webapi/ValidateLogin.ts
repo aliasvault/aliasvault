@@ -1,13 +1,4 @@
 /**
- * The verifier of the same password and salt under the current encryption type, sent once with a login that answered
- * a legacy (pre-0.31.0, Argon2Id) verifier. TODO: remove once no legacy verifiers are left.
- */
-export type LegacySrpVerifierUpgrade = {
-    srpVerifier: string;
-    encryptionType: string;
-}
-
-/**
  * Validate login request type.
  */
 export type ValidateLoginRequest = {
@@ -16,7 +7,6 @@ export type ValidateLoginRequest = {
     clientPublicEphemeral: string;
     clientSessionProof: string;
     loginSessionId: string;
-    legacyVerifierUpgrade?: LegacySrpVerifierUpgrade;
 }
 
 /**
@@ -29,7 +19,6 @@ export type ValidateLoginRequest2Fa = {
     clientPublicEphemeral: string;
     clientSessionProof: string;
     loginSessionId: string;
-    legacyVerifierUpgrade?: LegacySrpVerifierUpgrade;
 }
 
 /**

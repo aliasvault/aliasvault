@@ -239,7 +239,7 @@ export function handleLoginWithPassword(data: { username: string; password: stri
       const username = SrpAuthService.normalizeUsername(data.username);
       const srp = new SrpLoginService(new WebApiService());
       const loginResponse = await srp.initiateLogin(username);
-      const credentials = await SrpAuthService.prepareLoginCredentials(data.password, loginResponse, username);
+      const credentials = await SrpAuthService.prepareCredentials(data.password, loginResponse.salt, loginResponse.encryptionType, loginResponse.encryptionSettings);
       const proof = await srp.createLoginProof(username, credentials, loginResponse);
       const validation = await srp.validateLoginWithProof(username, proof, data.rememberMe, loginResponse.loginSessionId);
 

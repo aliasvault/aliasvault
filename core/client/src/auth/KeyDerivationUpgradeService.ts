@@ -1,7 +1,6 @@
 import { VaultKeyAlgorithm, type KeyDerivationUpgradeRequest, type PasswordChangeInitiateResponse } from '@aliasvault/models/webapi';
 
 import { isWeakerDerivation } from './DerivationSettings';
-import { verifierTypeAfterLogin } from './LegacySrpVerifier';
 import { MasterPasswordService } from './MasterPasswordService';
 import { DEFAULT_ENCRYPTION, SrpAuthService } from './SrpAuthService';
 
@@ -33,7 +32,8 @@ export type KeyDerivationUpgradeResult = {
 
 /**
  * Raises the key derivation settings of an account created before the current defaults, right after a password login.
- * The password and salt stay the same, so other devices are not affected.
+ * The password and salt stay the same, so other devices are not affected. This also replaces the verifier of accounts from
+ * before 0.31.0. Only call it once the server has proven itself, as it sends a new verifier.
  */
 export class KeyDerivationUpgradeService {
   /**
@@ -56,10 +56,10 @@ export class KeyDerivationUpgradeService {
       return null;
     }
 
-    // Use the salt of the login that just succeeded, and its encryption type (see LegacySrpVerifier), not the ones the challenge reports.
+    // Use the salt of the login that just succeeded, and its encryption type, not the ones the challenge reports.
     const challenge = await webApi.get<PasswordChangeInitiateResponse>('auth/key-derivation-upgrade/initiate');
     const srpIdentity = challenge.srpIdentity ?? SrpAuthService.normalizeUsername(input.username);
-    const currentHash = await SrpAuthService.srpPasswordHash(unlockKeyBase64, verifierTypeAfterLogin(params.encryptionType, challenge.encryptionType));
+    const currentHash = await SrpAuthService.srpPasswordHash(unlockKeyBase64, params.encryptionType);
     const proof = await SrpAuthService.deriveClientProof(params.salt, srpIdentity, currentHash, challenge.serverEphemeral);
 
     const newUnlockKeyBase64 = await input.deriveUnlockKey(params.salt, DEFAULT_ENCRYPTION.settings);
