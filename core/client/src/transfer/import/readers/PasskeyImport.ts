@@ -8,9 +8,8 @@ import type { ImportedCredential } from '../models/ImportedCredential';
 import type { ImportedPasskey } from '../models/ImportedPasskey';
 import type { ImportFileResult } from '../models/ImportFileResult';
 
-/** The WebAuthn size limits of a credential id and a user handle, and the size of an hmac-secret (PRF) secret. */
+/** The WebAuthn size limit of a credential id, and the size of an hmac-secret (PRF) secret. */
 const MAX_CREDENTIAL_ID_BYTES = 1023;
-const MAX_USER_HANDLE_BYTES = 64;
 const PRF_SECRET_BYTES = 32;
 
 /**
@@ -56,15 +55,16 @@ export type PendingPasskeys = {
 };
 
 /**
- * Build an imported passkey from its parts, checking the WebAuthn size limits.
+ * Build an imported passkey from its parts. A user handle over the WebAuthn limit of 64 bytes is kept: some sites
+ * (WeChat) issue one, and the site only recognizes the exact bytes it issued.
  * @param parts - The parts
  * @returns The passkey
- * @throws {ImportException} When the relying party or credential id is missing, or a size limit is exceeded.
+ * @throws {ImportException} When the relying party or credential id is missing, or the credential id is too long.
  */
 export function buildPasskey(parts: PasskeyParts): ImportedPasskey {
   const { RpId: rpId, CredentialId: credentialId, UserHandle: userHandle } = parts;
-  if (isBlank(rpId) || !credentialId || credentialId.length === 0 || credentialId.length > MAX_CREDENTIAL_ID_BYTES || (userHandle?.length ?? 0) > MAX_USER_HANDLE_BYTES) {
-    throw new ImportException(ImportStage.Parse, 'A passkey rpId, credentialId or userHandle is missing or has an invalid length');
+  if (isBlank(rpId) || !credentialId || credentialId.length === 0 || credentialId.length > MAX_CREDENTIAL_ID_BYTES) {
+    throw new ImportException(ImportStage.Parse, 'A passkey rpId or credentialId is missing or has an invalid length');
   }
   return {
     RpId: rpId,
