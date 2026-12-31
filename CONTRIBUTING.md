@@ -136,5 +136,6 @@ We love hearing from the community, and want to keep our GitHub issues useful fo
 - **Comment to add something new.** Comments are most helpful when they add information, such as a use case, details about your setup or steps to reproduce a bug.
 - **Keep each request in one place.** The same request posted on several issues makes them harder to follow. If no issue covers your idea yet, feel free to open a new [feature request](https://github.com/aliasvault/aliasvault/issues/new?template=feature_request.yml).
 - **Subscribe to follow progress.** Work on an issue shows up on it as linked commits and pull requests, so subscribing is the best way to stay up to date.
+- **Respond when a feature request is marked stale.** Feature requests without activity for 90 days and with fewer than 3 👍 may be marked as stale, and closed 14 days later if nobody responds. Planned requests are left open.
 
 To keep discussions readable, comments that don't add new information may be hidden.

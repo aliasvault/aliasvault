@@ -1,0 +1,60 @@
+# This workflow marks inactive feature requests with little interest as stale, and closes them when nobody responds.
+# Scheduled runs only log what they would do until the repository variable STALE_FEATURE_REQUESTS_ENABLED is 'true'.
+name: Stale Feature Requests
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only log what would happen'
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - '.github/scripts/stale-feature-requests*'
+      - '.github/workflows/stale-feature-requests.yml'
+
+concurrency:
+  group: stale-feature-requests-${{ github.event_name == 'pull_request' && github.ref || 'run' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test script
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Run tests
+      run: node --test .github/scripts/stale-feature-requests.test.mjs
+
+  stale:
+    name: Mark and close stale feature requests
+    needs: test
+    # Only run on the upstream repo, never for pull requests.
+    if: github.repository == 'aliasvault/aliasvault' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24'
+
+    - name: Process feature requests
+      run: node .github/scripts/stale-feature-requests.mjs
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || (github.event_name == 'schedule' && vars.STALE_FEATURE_REQUESTS_ENABLED != 'true') }}
