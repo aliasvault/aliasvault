@@ -16,6 +16,10 @@ The following guide will walk you through the steps to install AliasVault on you
 ---
 
 ## 1. Basic Installation
+:::tip Using Proxmox VE?
+The [Proxmox LXC](./advanced/proxmox-lxc.md) script creates a container and does all the steps below for you.
+:::
+
 1. Download the install script to a directory of your choice. All AliasVault files and directories will be created in this directory.
 ```bash
 # Download the install script
