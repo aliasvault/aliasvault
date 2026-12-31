@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "Name Type Status Total Used Available %"
+echo "backup dir disabled 0 0 0 0"
+echo "local dir active 1 1 1 1"
+echo "local-zfs zfspool active 1 1 1 1"

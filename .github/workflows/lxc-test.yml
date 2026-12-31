@@ -1,0 +1,54 @@
+name: Proxmox LXC test
+on: { push: { branches: ["test/proxmox-lxc"] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Incus
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq incus >/dev/null
+          sudo incus admin init --minimal
+          sudo iptables -P FORWARD ACCEPT
+          sudo cp testshim/* /usr/local/bin/
+      - name: Cancel changes nothing
+        run: |
+          printf '1\n1\nn\n' | sudo scripts/proxmox/create-lxc.sh
+          [ -z "$(sudo incus list -f csv)" ]
+      - name: Static address without gateway fails
+        run: "! sudo CT_IP=192.168.1.5/24 scripts/proxmox/create-lxc.sh"
+      - name: Install
+        run: sudo CT_YES=true scripts/proxmox/create-lxc.sh | sed -E 's/(Password:.{0,12}) .*/\1 ***/'
+      - name: Check
+        run: |
+          cat > check.sh <<'S'
+          ip=$(sudo incus exec ct100 -- hostname -I | awk '{print $1}')
+          for i in $(seq 40); do curl -fsSk https://$ip/api 2>/dev/null | grep -qx OK && break; sleep 3; done
+          set -ex
+          [ "$(curl -fsSk https://$ip/api)" = OK ]
+          curl -fsSk https://$ip/ | grep -q '<div id="app"'
+          curl -fsSkL https://$ip/admin/user/login | grep -q AliasVault
+          S
+          bash check.sh
+          sudo incus config get ct100 security.privileged
+          sudo incus exec ct100 -- docker info 2>/dev/null | grep -E 'Storage Driver|Server Version|Operating'
+      - name: Survives a container restart
+        run: sudo incus restart ct100 && sleep 10 && bash check.sh
+      - name: Update
+        run: sudo incus exec ct100 --cwd /opt/aliasvault -- ./install.sh update -y
+      - name: Own reverse proxy
+        run: |
+          sudo incus exec ct100 --cwd /opt/aliasvault -- sh -c "sed -i 's/^FORCE_HTTPS_REDIRECT=.*/FORCE_HTTPS_REDIRECT=false/' .env && ./install.sh restart" >/dev/null 2>&1
+          bash check.sh
+          ip=$(sudo incus exec ct100 -- hostname -I | awk '{print $1}')
+          [ "$(curl -sS http://$ip/api)" = OK ]
+      - name: Failure keeps the container and says so
+        run: |
+          printf '#!/bin/sh\necho 101\n' | sudo tee /usr/local/bin/pvesh >/dev/null
+          sudo sed -i 's|latest/download/install.sh|latest/download/missing.sh|' scripts/proxmox/create-lxc.sh
+          if sudo CT_YES=true scripts/proxmox/create-lxc.sh > out.txt 2>&1; then exit 1; fi
+          tail -8 out.txt; grep -q 'pct destroy 101' out.txt
+      - if: failure()
+        run: sudo incus list; sudo incus exec ct100 -- docker ps -a

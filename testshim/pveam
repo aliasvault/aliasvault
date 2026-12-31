@@ -1,0 +1,2 @@
+#!/bin/sh
+case $1 in available) echo "system          debian-12-standard_12.12-1_amd64.tar.zst"; echo "system          debian-13-standard_13.1-2_amd64.tar.zst";; list) echo "NAME SIZE";; esac
