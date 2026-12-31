@@ -16,7 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "此服务器目前已禁用新账户注册，请联系管理员。",
     "REFRESH_TOKEN_REQUIRED": "刷新令牌为必填项。",
     "REGISTRATION_FAILED": "无法创建账户，请稍后再试。如果问题仍然存在，请联系支持人员。",
-    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "该共享文件夹的所有者已达到电子邮箱别名数量上限。请稍后再试。",
     "UNKNOWN_ERROR": "发生未知错误，请重试。",
     "USERNAME_ALREADY_IN_USE": "用户名已被使用。",
     "USERNAME_AVAILABLE": "用户名可用。",
@@ -1703,8 +1703,8 @@
       "step1SendFingerprint": "请将您的验证码（如上所示）发送给想要与您共享文件夹的人。",
       "step2Accept": "他们的邀请已显示在您的保管库中。打开邀请并输入他们的验证码即可接受。"
     },
-    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
-    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "invitationSummary": "<bold>{{username}}</bold> 想要与您共享文件夹 <bold>{{folder}}</bold>。",
+    "invitationExplanation": "所有拥有此文件夹访问权限的人都可以查看、更改、移动和删除其中的所有内容，包括您添加的内容。所有者决定谁拥有访问权限。",
     "inviterFingerprintExplanation": "要接受此请求，请向 <bold>{{username}}</bold> 索取验证码，并在下方输入。他们可以在“设置 > 文件夹共享”中找到该验证码。",
     "invitationAccepted": "您现在有权访问“{{folder}}”。",
     "invitationSent": "邀请已发送。",
@@ -1717,7 +1717,7 @@
     "inviteWizardAccept": "我知晓此人可以查看、更改、移动和删除“{{folder}}”中的所有内容。",
     "acceptFullAccess": "我知晓“{{folder}}”中的所有人都可以查看、更改、移动和删除其中的项目。",
     "fullAccessAliases": "此文件夹中电子邮件别名收到的电子邮件也会被共享。",
-    "sharedFolders": "Shared folders",
+    "sharedFolders": "共享文件夹",
     "limitInUse": "上限：{{usage}}",
     "limitReached": "已达到上限",
     "yourFingerprint": "账户验证码",
@@ -1742,8 +1742,8 @@
       "alreadyHasAccess": "此人已拥有访问权限或已被邀请。",
       "fingerprintIncorrect": "此验证码不正确。请检查并重试。",
       "fingerprintIsOwn": "这是您自己的验证码。请输入对方的号码。",
-      "folderLimitReached": "You have reached the maximum number of folders you can share.",
-      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+      "folderLimitReached": "您已达到可共享文件夹的最大数量上限。",
+      "peopleLimitReached": "您已达到可与您共享文件夹的最大人数上限。"
     }
   },
   "sync": {
