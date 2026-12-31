@@ -339,6 +339,11 @@ article:not(:has(> nav.theme-doc-breadcrumbs)) > .theme-doc-markdown {
   margin-top: 2.25rem;
 }
 
+/* Markdown always generates a table header row; hide it when all its cells are empty. */
+.theme-doc-markdown thead:not(:has(th:not(:empty))) {
+  display: none;
+}
+
 /* Right-hand table of contents. */
 .table-of-contents {
   font-size: 0.82rem;

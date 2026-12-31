@@ -11,9 +11,9 @@ import Link from '@docusaurus/Link';
 
 **Security architecture, cryptographic design and threat model**
 
-*Version 0.7, 2026-12-29. See [Document information](#document-information).*
+*Version 0.7, 2026-12-31. See [Document information](#document-information).*
 
-This document describes how AliasVault protects user data: the cryptographic design of all clients and the server, the threat model and the known limitations. It does not cover the operational security of AliasVault Cloud or any other deployment, or the security of the platforms the clients run on. [Appendix A](#appendix-a-implementation-map) lists the source code that implements each part.
+This document describes how AliasVault protects user data: the cryptographic design of all clients and the server, the threat model and the known limitations. It does not cover the operational security of AliasVault Cloud or any other deployment, or the security of the platforms the clients run on. [Appendix A](#appendix-a-implementation-map) lists the source code that implements each part. The core cryptographic code has been independently audited, with this whitepaper as a reference ([section 14](#14-audits-and-disclosure)).
 
 ## 1. Architecture overview
 
@@ -528,10 +528,11 @@ These are the known limitations of the current design relative to the [threat mo
     - **Impact**: RSA ciphertext kept from today could be decrypted once such a computer exists. Signatures only need replacing before then. NIST IR 8547 deprecates RSA and EdDSA after 2030 and disallows them after 2035.
     - **Plan**: every RSA ciphertext and signing key records its algorithm, so post-quantum algorithms can be added without breaking existing data. This happens once well-reviewed implementations exist on every platform AliasVault supports. Existing keys, including the key of each shared folder, are then replaced during a migration period, so only copies made before it still rely on RSA.
 
-## 14. Security assurance and disclosure
+## 14. Audits and disclosure
 
 - **Open source.** All apps are developed in one [public repository](https://github.com/aliasvault/aliasvault) under the AGPL-3.0 license. Every release is tagged on GitHub, and the browser extensions, the iOS app and the Android app (Google Play and APK) are built from that source. F-Droid builds the Android app independently from the same source.
-- **Independent review.** AliasVault runs a public responsible disclosure program and has received and fixed reports from independent researchers since 2025; the advisories are published as [GitHub security advisories](https://github.com/aliasvault/aliasvault/security/advisories) and the reporters are credited on the [responsible disclosure page](https://www.aliasvault.com/responsible-disclosure). As of October 2026, preparations for an independent security audit of the cryptographic design and the Rust core are in progress; the report and our response will be published on this page once the audit is complete, expected before the end of January 2027.
+- **Independent audits.** In December 2026, Radically Open Security audited the core cryptographic code of AliasVault, using this whitepaper as a reference. They found 1 Moderate and 9 Low issues. The full report and the current status of every finding are on the [security audits page](https://www.aliasvault.com/audits).
+- **Responsible disclosure.** AliasVault runs a public responsible disclosure program and has received and fixed reports from independent researchers; the advisories are published as [GitHub security advisories](https://github.com/aliasvault/aliasvault/security/advisories) and the reporters are credited on the [responsible disclosure page](https://www.aliasvault.com/responsible-disclosure).
 - **Reporting a vulnerability.** Email security@aliasvault.com. [SECURITY.md](https://github.com/aliasvault/aliasvault/blob/main/SECURITY.md) states what to include, how reports are classified against the threat model of this document, when a CVE is requested, and the disclosure timeline; a machine-readable [security.txt](https://github.com/aliasvault/aliasvault/blob/main/SECURITY.txt) points to the same policy.
 - **Supported versions.** Security fixes are applied to the latest release only.
 
@@ -616,9 +617,8 @@ The table below maps each security-related topic in this document to the specifi
 |---|---|
 | **Document version** | 0.7 |
 | **Author** | AliasVault |
-| **Date** | 2026-12-29 |
+| **Date** | 2026-12-31 |
 | **Applies to** | AliasVault 0.31.0 and later (vault format v1); folder sharing from 0.34.0 |
-| **Status** | Pending independent review |
 | **Canonical copy** | This page. Source: [`docs/docs/security-whitepaper.mdx`](https://github.com/aliasvault/aliasvault/blob/main/docs/docs/security-whitepaper.mdx) |
 | **Security contact** | security@aliasvault.com, see [SECURITY.md](https://github.com/aliasvault/aliasvault/blob/main/SECURITY.md) |
 
@@ -626,7 +626,7 @@ The table below maps each security-related topic in this document to the specifi
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.7 | 2026-12-29 | Updated folder sharing details, updated diagrams against version 0.34.0, and restructured text for readability. |
+| 0.7 | 2026-12-31 | Added security audit, updated folder sharing details, updated diagrams against version 0.34.0, and restructured text for readability. |
 | 0.6 | 2026-11-11 | Updated browser extension autofill protections. |
 | 0.5 | 2026-10-22 | Converted to whitepaper format: threat model, known limitations and appendices added; updated for the 0.31 vault format. |
 | 0.4 | 2026-09-30 | Raised Argon2id defaults. |
