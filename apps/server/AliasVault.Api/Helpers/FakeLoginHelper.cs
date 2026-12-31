@@ -9,8 +9,13 @@ namespace AliasVault.Api.Helpers;
 
 using System.Security.Cryptography;
 using System.Text;
+using AliasServerDb;
+using AliasServerDb.Models;
 using AliasVault.Api.Models;
+using AliasVault.Cryptography;
 using AliasVault.Shared.Server.Utilities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Caching.Memory;
 using SecureRemotePassword;
 
 /// <summary>
@@ -19,6 +24,13 @@ using SecureRemotePassword;
 /// </summary>
 public static class FakeLoginHelper
 {
+    /// <summary>
+    /// How long failed logins are remembered while the username is not locked out.
+    /// </summary>
+    private static readonly TimeSpan FailureRetention = TimeSpan.FromHours(24);
+
+    private static readonly Lock FailureLock = new();
+
     private static readonly Lazy<byte[]> ProfileKey = new(() => HKDF.DeriveKey(HashAlgorithmName.SHA256, Encoding.UTF8.GetBytes(SecretReader.GetJwtKey()), 32, info: Encoding.UTF8.GetBytes("AliasVault fake login profile")));
 
     /// <summary>
@@ -49,6 +61,32 @@ public static class FakeLoginHelper
         var client = new SrpClient();
         var verifier = client.DeriveVerifier(client.DerivePrivateKey(salt, srpIdentity, Convert.ToHexString(digest, 48, 16)));
 
-        return new FakeLoginProfile(salt, verifier, srpIdentity);
+        return new FakeLoginProfile(new AliasVaultUser { UserName = username, SrpIdentity = srpIdentity }, new UserSrpCredentials(salt, verifier, Defaults.EncryptionType, Defaults.EncryptionSettings));
     }
+
+    /// <summary>
+    /// Whether a username that does not exist is locked out, so a lockout does not reveal which usernames exist.
+    /// </summary>
+    /// <param name="cache">IMemoryCache instance.</param>
+    /// <param name="profile">The fake login profile of the username.</param>
+    /// <param name="lockout">The account lockout limits.</param>
+    /// <returns>True while locked out.</returns>
+    public static bool IsLockedOut(IMemoryCache cache, FakeLoginProfile profile, LockoutOptions lockout) => cache.Get<int>(FailureCacheKey(profile)) >= lockout.MaxFailedAccessAttempts;
+
+    /// <summary>
+    /// Counts a failed login. At the limit the count is kept for the lockout time, after which it starts again at zero.
+    /// </summary>
+    /// <param name="cache">IMemoryCache instance.</param>
+    /// <param name="profile">The fake login profile of the username.</param>
+    /// <param name="lockout">The account lockout limits.</param>
+    public static void RecordFailure(IMemoryCache cache, FakeLoginProfile profile, LockoutOptions lockout)
+    {
+        lock (FailureLock)
+        {
+            var failures = cache.Get<int>(FailureCacheKey(profile)) + 1;
+            cache.Set(FailureCacheKey(profile), failures, failures >= lockout.MaxFailedAccessAttempts ? lockout.DefaultLockoutTimeSpan : FailureRetention);
+        }
+    }
+
+    private static string FailureCacheKey(FakeLoginProfile profile) => $"fake-login-failures_{profile.User.SrpIdentity}";
 }
