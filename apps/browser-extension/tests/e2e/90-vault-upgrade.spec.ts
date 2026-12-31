@@ -10,7 +10,7 @@ import * as OTPAuth from 'otpauth';
 
 import { test, expect, TestClient, Timeouts } from '../fixtures';
 import { getVaultSnapshot } from '../helpers/manifest-v2-api';
-import { readLegacyVaultFixture, restoreLegacyVault, type LegacyVaultFixture, type LegacyVaultItem } from '../helpers/test-api';
+import { enableTwoFactor, generateTotpCode, readLegacyVaultFixture, restoreLegacyVault, type LegacyVaultFixture, type LegacyVaultItem } from '../helpers/test-api';
 
 import type { Page } from '@playwright/test';
 
@@ -325,5 +325,31 @@ test.describe.serial('90. Vault upgrades', () => {
       await third.goToVault();
       await expect(third.popup.getByText(fixture.expectedItemNames[0], { exact: true })).toBeVisible();
     });
+  });
+
+  test('90.4 should upgrade the key derivation settings at a password login with two-factor authentication', async ({ testUser, apiUrl }) => {
+    test.slow();
+    const fixture = readLegacyVaultFixture('0.1.0');
+    await restoreLegacyVault(apiUrl, testUser.username, fixture);
+
+    client = await TestClient.create();
+    clients.push(client);
+    await client.configureApiUrl(apiUrl);
+    await client.attemptLogin(testUser.username, fixture.password);
+    await upgradeLegacyDatabase(client);
+    await upgradeStorageFormat(client);
+    await client.goToVault();
+    const totpSecret = await enableTwoFactor(apiUrl, testUser.token!.token);
+    expect(await servedDerivation(apiUrl, testUser.username)).toEqual({ encryptionType: 'Argon2Id', memorySize: 19456, iterations: 2 });
+
+    const other = await TestClient.create();
+    clients.push(other);
+    await other.configureApiUrl(apiUrl);
+    await other.attemptLogin(testUser.username, fixture.password);
+    await other.popup.locator('input#twoFactorCode').fill(generateTotpCode(totpSecret));
+    await other.popup.getByRole('button', { name: 'Verify' }).click();
+    await expect.poll(() => servedDerivation(apiUrl, testUser.username), { timeout: Timeouts.LONG }).toEqual({ encryptionType: 'Argon2IdHkdf', memorySize: 65536, iterations: 5 });
+    await other.goToVault();
+    await expect(other.popup.getByText(fixture.expectedItemNames[0], { exact: true })).toBeVisible();
   });
 });

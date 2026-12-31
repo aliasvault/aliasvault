@@ -4,7 +4,7 @@ import { logExpected } from '../utilities/Diagnostics';
 
 import { KeyDerivationUpgradeService } from './KeyDerivationUpgradeService';
 import { MasterPasswordService } from './MasterPasswordService';
-import { SrpAuthService } from './SrpAuthService';
+import { DEFAULT_ENCRYPTION, SrpAuthService } from './SrpAuthService';
 import { SrpLoginService } from './SrpLoginService';
 import { VaultKeyService, type KeyChainKey } from './VaultKeyService';
 
@@ -31,6 +31,15 @@ export type PasswordUnlockOptions = {
   webApi?: WebApiService;
   /** The account to unlock; defaults to the stored username. */
   username?: string;
+};
+
+/**
+ * A key derivation upgrade prepared at the password step of a login, only for {@link UnlockService.applyKeyDerivationUpgrade}.
+ */
+export type PendingKeyDerivationUpgrade = {
+  currentParams: UnlockKeyDerivationParams;
+  currentUnlockKeyBase64: string;
+  newUnlockKeyBase64: string;
 };
 
 /**
@@ -112,10 +121,41 @@ export class UnlockService {
    * @param username - the username, the SRP identity fallback for older servers
    */
   public static async upgradeKeyDerivation(password: string, derivationParams: UnlockKeyDerivationParams, unlockKeyBase64: string, webApi: WebApiService, username: string): Promise<void> {
+    const pendingUpgrade = await UnlockService.prepareKeyDerivationUpgrade(password, derivationParams, unlockKeyBase64);
+    if (pendingUpgrade) {
+      await UnlockService.applyKeyDerivationUpgrade(pendingUpgrade, webApi, username);
+    }
+  }
+
+  /**
+   * The part of {@link upgradeKeyDerivation} that needs the password, for a host that cannot keep it until the login completes.
+   * @param password - the master password the user logs in with
+   * @param derivationParams - the derivation parameters the login used
+   * @param unlockKeyBase64 - the unlock key the login derived
+   * @returns The upgrade to apply once the login completes, or undefined when none is needed or preparing it failed.
+   */
+  public static async prepareKeyDerivationUpgrade(password: string, derivationParams: UnlockKeyDerivationParams, unlockKeyBase64: string): Promise<PendingKeyDerivationUpgrade | undefined> {
     if (!KeyDerivationUpgradeService.needsUpgrade(derivationParams.encryptionSettings)) {
-      return;
+      return undefined;
     }
 
+    try {
+      const { salt, encryptionType, encryptionSettings } = derivationParams;
+      const newUnlockKeyBase64 = await SrpAuthService.deriveUnlockKey(password, salt, DEFAULT_ENCRYPTION.settings);
+      return { currentParams: { salt, encryptionType, encryptionSettings }, currentUnlockKeyBase64: unlockKeyBase64, newUnlockKeyBase64 };
+    } catch (err) {
+      logExpected('Key derivation upgrade failed', err);
+      return undefined;
+    }
+  }
+
+  /**
+   * Send an upgrade from {@link prepareKeyDerivationUpgrade} to the server, once the login completed.
+   * @param pendingUpgrade - the prepared upgrade
+   * @param webApi - the API client, holding the new session's tokens
+   * @param username - the username, the SRP identity fallback for older servers
+   */
+  public static async applyKeyDerivationUpgrade(pendingUpgrade: PendingKeyDerivationUpgrade, webApi: WebApiService, username: string): Promise<void> {
     try {
       const encryptedAccountKey = await getPlatform().storage.get<string>(StorageKeys.ENCRYPTED_ACCOUNT_KEY);
       if (!encryptedAccountKey) {
@@ -124,11 +164,11 @@ export class UnlockService {
 
       const result = await KeyDerivationUpgradeService.upgradeIfNeeded({
         webApi,
-        params: derivationParams,
-        unlockKeyBase64,
+        params: pendingUpgrade.currentParams,
+        unlockKeyBase64: pendingUpgrade.currentUnlockKeyBase64,
         encryptedAccountKey,
-        /** Derives with the password the user logged in with. */
-        deriveUnlockKey: (salt, encryptionSettings) => SrpAuthService.deriveUnlockKey(password, salt, encryptionSettings),
+        /** Already derived with the login's salt and the default settings. */
+        deriveUnlockKey: async () => pendingUpgrade.newUnlockKeyBase64,
         username,
       });
       if (result) {

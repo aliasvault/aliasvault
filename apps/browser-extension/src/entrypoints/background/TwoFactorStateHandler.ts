@@ -3,6 +3,7 @@
  */
 
 import type { LoginProof } from '@aliasvault/client/auth/SrpLoginService';
+import type { PendingKeyDerivationUpgrade } from '@aliasvault/client/auth/UnlockService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
 /**
@@ -15,6 +16,8 @@ export type TwoFactorState = {
   proof: LoginProof;
   unlockKeyBase64: string;
   derivationParams: UnlockKeyDerivationParams;
+  /** Only set when the account needs a key derivation upgrade. */
+  pendingUpgrade?: PendingKeyDerivationUpgrade;
 };
 
 /**

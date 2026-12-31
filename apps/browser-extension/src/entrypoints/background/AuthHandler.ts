@@ -21,6 +21,7 @@ import { IncorrectPinError, InvalidPinFormatError, PinLockedError, removeAndDisa
 import type { BackgroundAuthResult } from '@/utils/types/messaging/BackgroundAuthResult';
 
 import type { MobileLoginResult } from '@aliasvault/client/auth/MobileLoginService';
+import type { PendingKeyDerivationUpgrade } from '@aliasvault/client/auth/UnlockService';
 import type { KeyChainKey } from '@aliasvault/client/auth/VaultKeyService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
@@ -242,17 +243,20 @@ export function handleLoginWithPassword(data: { username: string; password: stri
       const proof = await srp.createLoginProof(username, credentials, loginResponse);
       const validation = await srp.validateLoginWithProof(username, proof, data.rememberMe, loginResponse.loginSessionId);
 
+      // Only set for an account with older key derivation settings. Prepared before the 2FA step, so the password does not have to be kept for it.
+      const pendingUpgrade = await UnlockService.prepareKeyDerivationUpgrade(data.password, loginResponse, credentials.unlockKeyBase64);
+
       if (validation.requiresTwoFactor) {
         // Kept in memory for the 2FA step, which may come from a reopened popup. The server accepts the same proof again.
         const { salt, encryptionType, encryptionSettings } = loginResponse;
-        handleStoreTwoFactorState({ username, rememberMe: data.rememberMe, loginSessionId: loginResponse.loginSessionId, proof, unlockKeyBase64: credentials.unlockKeyBase64, derivationParams: { salt, encryptionType, encryptionSettings } });
+        handleStoreTwoFactorState({ username, rememberMe: data.rememberMe, loginSessionId: loginResponse.loginSessionId, proof, unlockKeyBase64: credentials.unlockKeyBase64, derivationParams: { salt, encryptionType, encryptionSettings }, pendingUpgrade });
         return { status: 'twoFactorRequired', username, rememberMe: data.rememberMe };
       }
       if (!validation.token) {
         return { status: 'error', error: { key: 'common.errors.unknownError', wrongPassword: false } };
       }
 
-      return await completeLogin(username, validation.token.token, validation.token.refreshToken, { unlockKey: credentials.unlockKeyBase64 }, loginResponse, data.password);
+      return await completeLogin(username, validation.token.token, validation.token.refreshToken, { unlockKey: credentials.unlockKeyBase64 }, loginResponse, pendingUpgrade);
     } catch (err) {
       return failureResult('Login error', err);
     }
@@ -277,7 +281,7 @@ export function handleLoginWithTwoFactor(data: { code: string }): Promise<Backgr
       }
 
       handleClearTwoFactorState();
-      return await completeLogin(state.username, validation.token.token, validation.token.refreshToken, { unlockKey: state.unlockKeyBase64 }, state.derivationParams);
+      return await completeLogin(state.username, validation.token.token, validation.token.refreshToken, { unlockKey: state.unlockKeyBase64 }, state.derivationParams, state.pendingUpgrade);
     } catch (err) {
       return failureResult('2FA error', err);
     }
@@ -302,7 +306,7 @@ export function handleLoginWithMobile(data: MobileLoginResult): Promise<Backgrou
  * Store the session of an accepted login and pull its vault. A password login also raises older key derivation
  * settings to the current defaults.
  */
-async function completeLogin(username: string, token: string, refreshToken: string, key: KeyChainKey, derivationParams: UnlockKeyDerivationParams, password?: string): Promise<BackgroundAuthResult> {
+async function completeLogin(username: string, token: string, refreshToken: string, key: KeyChainKey, derivationParams: UnlockKeyDerivationParams, pendingUpgrade?: PendingKeyDerivationUpgrade): Promise<BackgroundAuthResult> {
   await storage.setItem(StorageKeys.USERNAME, username);
   await storage.setItem(StorageKeys.ACCESS_TOKEN, token);
   await storage.setItem(StorageKeys.REFRESH_TOKEN, refreshToken);
@@ -313,8 +317,8 @@ async function completeLogin(username: string, token: string, refreshToken: stri
     await webApi.revokeTokens();
     await handleClearSession();
   });
-  if (password && 'unlockKey' in key) {
-    await UnlockService.upgradeKeyDerivation(password, derivationParams, key.unlockKey, webApi, username);
+  if (pendingUpgrade) {
+    await UnlockService.applyKeyDerivationUpgrade(pendingUpgrade, webApi, username);
   }
 
   // Content scripts are told once the vault is pulled: before that there is nothing to autofill from.
