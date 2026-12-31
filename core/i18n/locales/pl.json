@@ -16,7 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Rejestracja nowych kont jest obecnie wyłączona na tym serwerze. Skontaktuj się z administratorem.",
     "REFRESH_TOKEN_REQUIRED": "Wymagany jest token odświeżania.",
     "REGISTRATION_FAILED": "Nie można utworzyć konta. Spróbuj ponownie za kilka minut. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
-    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "Właściciel tego udostępnionego folderu osiągnął limit aliasów e-mail. Spróbuj ponownie później.",
     "UNKNOWN_ERROR": "Wystąpił nieznany błąd. Spróbuj ponownie.",
     "USERNAME_ALREADY_IN_USE": "Nazwa użytkownika jest już używana.",
     "USERNAME_AVAILABLE": "Nazwa użytkownika jest dostępna.",
@@ -1703,8 +1703,8 @@
       "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
       "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
     },
-    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
-    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "invitationSummary": "<bold>{{username}}</bold> chce ci udostępnić folder <bold>{{folder}}</bold>.",
+    "invitationExplanation": "Każdy z dostępem do tego folderu może zobaczyć, zmienić, przenieść i usunąć wszystkie elementy, w tym te, które dodasz. Właściciel decyduje, kto ma dostęp.",
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
     "invitationSent": "Invitation sent.",
@@ -1717,9 +1717,9 @@
     "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
     "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
     "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
-    "sharedFolders": "Shared folders",
-    "limitInUse": "Limit: {{usage}}",
-    "limitReached": "Limit reached",
+    "sharedFolders": "Udostępnione foldery",
+    "limitInUse": "Wykorzystano: {{usage}}",
+    "limitReached": "Osiągnięto limit",
     "yourFingerprint": "Account verification number",
     "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
     "sharedFolder": "Shared folder",
@@ -1742,8 +1742,8 @@
       "alreadyHasAccess": "This person already has access or has already been invited.",
       "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
       "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
-      "folderLimitReached": "You have reached the maximum number of folders you can share.",
-      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+      "folderLimitReached": "Osiągnięto maksymalną liczbę folderów, które możesz udostępnić.",
+      "peopleLimitReached": "Osiągnięto maksymalną liczbę osób, z którymi możesz udostępniać folder."
     }
   },
   "sync": {
