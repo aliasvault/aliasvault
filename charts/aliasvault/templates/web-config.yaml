@@ -1,0 +1,152 @@
+{{- $fullname := include "aliasvault.fullname" . }}
+{{- $deploymentMode := "helm" }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $fullname }}-web
+  labels:
+    {{- include "aliasvault.labels" . | nindent 4 }}
+data:
+  # The image entrypoints rewrite files inside the image, which needs root. These files replace that step.
+  appsettings.json: |
+    {{- dict "SupportEmail" .Values.config.supportEmail "DeploymentMode" $deploymentMode "TermsUrl" "" | toPrettyJson | nindent 4 }}
+  # Based on apps/server/nginx-80-443.conf. TLS is terminated by the Ingress or Route.
+  nginx.conf: |
+    pid /tmp/nginx.pid;
+
+    events {
+        worker_connections 1024;
+    }
+
+    http {
+        client_max_body_size {{ .Values.config.maxUploadSizeMb }}M;
+        client_body_temp_path /tmp/client_body;
+        proxy_temp_path /tmp/proxy;
+        fastcgi_temp_path /tmp/fastcgi;
+        uwsgi_temp_path /tmp/uwsgi;
+        scgi_temp_path /tmp/scgi;
+
+        upstream client {
+            server {{ $fullname }}-client:3000 max_fails=1 fail_timeout=5s;
+        }
+
+        upstream api {
+            server {{ $fullname }}-api:3001 max_fails=1 fail_timeout=5s;
+        }
+
+        upstream admin {
+            server {{ $fullname }}-admin:3002 max_fails=1 fail_timeout=5s;
+        }
+
+        # Resolve the real client IP once, here, so the upstream apps don't have to.
+        {{- range .Values.config.trustedProxies }}
+        set_real_ip_from {{ . }};
+        {{- end }}
+        real_ip_header X-Forwarded-For;
+        real_ip_recursive on;
+
+        # Only a trusted proxy may tell us that the client used HTTPS.
+        geo $realip_remote_addr $from_trusted_proxy {
+            default 0;
+            {{- range .Values.config.trustedProxies }}
+            {{ . }} 1;
+            {{- end }}
+        }
+
+        map "$from_trusted_proxy:$http_x_forwarded_proto" $client_scheme {
+            default $scheme;
+            "1:https" https;
+        }
+
+        geo $admin_block {
+            {{- if .Values.config.adminIpAllowlist }}
+            default 1;
+            {{- range .Values.config.adminIpAllowlist }}
+            {{ . }} 0;
+            {{- end }}
+            {{- else }}
+            default 0;
+            {{- end }}
+        }
+
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+
+        gzip on;
+        gzip_vary on;
+        gzip_proxied any;
+        gzip_comp_level 6;
+        gzip_buffers 16 8k;
+        gzip_http_version 1.1;
+        gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript application/wasm;
+
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $client_scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        # Never pass on a client's own value: the admin app trusts this header.
+        proxy_set_header X-Forwarded-Host "";
+
+        server {
+            listen 8080;
+            server_name _;
+
+            add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+            add_header X-Content-Type-Options "nosniff" always;
+            add_header X-Frame-Options "SAMEORIGIN" always;
+            add_header Cross-Origin-Resource-Policy "same-origin" always;
+            add_header Content-Security-Policy "frame-ancestors 'self'" always;
+            add_header X-AliasVault-Deployment "{{ $deploymentMode }}" always;
+
+            root /usr/share/nginx/html;
+
+            proxy_intercept_errors on;
+            error_page 502 503 504 =503 /status.html;
+
+            location = /nginx-health {
+                access_log off;
+                return 200;
+            }
+
+            location = /status.html {
+                internal;
+                try_files /status.html =404;
+                add_header Cache-Control "no-cache, no-store, must-revalidate";
+            }
+
+            location /admin {
+                # Blocked clients get the client app, so the response doesn't reveal that /admin exists.
+                error_page 418 = @admin_fallback;
+                error_page 502 503 504 =503 /status.html;
+                if ($admin_block) {
+                    return 418;
+                }
+
+                proxy_pass http://admin;
+                proxy_set_header Host $http_host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-Proto $client_scheme;
+                proxy_set_header X-Forwarded-For $remote_addr;
+                proxy_set_header X-Forwarded-Host "";
+                proxy_set_header X-Forwarded-Prefix /admin/;
+
+                # WebSocket support for Blazor Server
+                proxy_http_version 1.1;
+                proxy_set_header Upgrade $http_upgrade;
+                proxy_set_header Connection "upgrade";
+                proxy_read_timeout 86400;
+            }
+
+            location /api {
+                proxy_pass http://api;
+            }
+
+            location / {
+                proxy_pass http://client;
+            }
+
+            location @admin_fallback {
+                proxy_pass http://client;
+            }
+        }
+    }

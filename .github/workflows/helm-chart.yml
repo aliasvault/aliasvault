@@ -1,0 +1,64 @@
+# Lints the Helm chart and installs it with the released images on a local Kubernetes cluster.
+name: Helm Chart
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'charts/**'
+      - '.github/workflows/helm-chart.yml'
+  pull_request:
+    paths:
+      - 'charts/**'
+      - '.github/workflows/helm-chart.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Lint and install
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHART: charts/aliasvault
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Lint
+        run: |
+          helm lint --strict "$CHART"
+          helm template aliasvault "$CHART" --set platform=openshift --set route.enabled=true > openshift.yaml
+          if grep -E 'runAsUser|runAsGroup|fsGroup' openshift.yaml; then
+            echo "OpenShift manifests must leave the user to the SCC"
+            exit 1
+          fi
+
+      # The restricted Pod Security Standard is comparable to the restricted-v2 SCC of OpenShift.
+      - name: Create cluster
+        run: |
+          kind create cluster --wait 2m
+          kubectl create namespace aliasvault
+          kubectl label namespace aliasvault pod-security.kubernetes.io/enforce=restricted
+          kubectl config set-context --current --namespace=aliasvault
+
+      - name: Install
+        run: |
+          helm install aliasvault "$CHART" -f "$CHART/ci/test-values.yaml"
+          "$CHART/ci/smoke-test.sh"
+
+      - name: Upgrade to an arbitrary user ID, like OpenShift assigns
+        run: |
+          before=$(kubectl get secret aliasvault-secrets -o jsonpath='{.data}' | sha256sum)
+          helm upgrade aliasvault "$CHART" -f "$CHART/ci/test-values.yaml" -f "$CHART/ci/arbitrary-uid-values.yaml"
+          "$CHART/ci/smoke-test.sh"
+          after=$(kubectl get secret aliasvault-secrets -o jsonpath='{.data}' | sha256sum)
+          [ "$before" = "$after" ] || { echo "Upgrade changed the generated secrets"; exit 1; }
+
+      - name: Show state on failure
+        if: failure()
+        run: |
+          kubectl get pods,events
+          kubectl logs -l app.kubernetes.io/instance=aliasvault --prefix --tail=50 --all-containers

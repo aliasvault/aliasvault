@@ -1,0 +1,110 @@
+{{- /* The .NET services share one shape: same user, secrets, writable paths and database settings. */}}
+{{- $fullname := include "aliasvault.fullname" . }}
+{{- $api := dict "component" "api" "image" "api" "port" 3001 "resources" .Values.api.resources
+    "keys" (list "jwt_key") "optionalKeys" list
+    "env" (dict
+      "PUBLIC_REGISTRATION_ENABLED" .Values.config.publicRegistrationEnabled
+      "IP_LOGGING_ENABLED" .Values.config.ipLoggingEnabled
+      "MAX_UPLOAD_SIZE_MB" .Values.config.maxUploadSizeMb
+      "PRIVATE_EMAIL_DOMAINS" (join "," .Values.config.privateEmailDomains)
+      "HIDDEN_PRIVATE_EMAIL_DOMAINS" (join "," .Values.config.hiddenPrivateEmailDomains)) }}
+{{- $admin := dict "component" "admin" "image" "admin" "port" 3002 "resources" .Values.admin.resources
+    "keys" list "optionalKeys" (list "admin_password_hash")
+    "env" (dict "IP_LOGGING_ENABLED" .Values.config.ipLoggingEnabled) }}
+{{- $taskRunner := dict "component" "task-runner" "image" "task-runner" "resources" .Values.taskRunner.resources
+    "keys" list "optionalKeys" list "env" dict }}
+{{- range list $api $admin $taskRunner }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-{{ .component }}
+  labels:
+    {{- include "aliasvault.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+spec:
+  replicas: 1
+  # Never run two versions next to each other: the API migrates the database when it starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "aliasvault.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ .component }}
+  template:
+    metadata:
+      labels:
+        {{- include "aliasvault.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ .component }}
+      annotations:
+        checksum/secret: {{ printf "%s|%s" $.Values.secrets.adminPasswordHash $.Values.secrets.adminPasswordGeneratedAt | sha256sum }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "aliasvault.podSettings" $ | nindent 6 }}
+      securityContext:
+        {{- include "aliasvault.podSecurityContext" (dict "root" $ "uid" 1654) | nindent 8 }}
+      containers:
+        - name: {{ .component }}
+          image: {{ include "aliasvault.image" (dict "root" $ "name" .image) | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          securityContext:
+            {{- include "aliasvault.containerSecurityContext" $ | nindent 12 }}
+          env:
+            {{- include "aliasvault.databaseEnv" $ | nindent 12 }}
+            {{- range $key, $value := .env }}
+            - name: {{ $key }}
+              value: {{ $value | toString | quote }}
+            {{- end }}
+          {{- if .port }}
+          ports:
+            - name: http
+              containerPort: {{ .port }}
+          # The port opens after the database is migrated, which can take long for a large database.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 360
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            {{- if eq .component "api" }}
+            httpGet:
+              path: /api
+              port: http
+            timeoutSeconds: 5
+            {{- else }}
+            tcpSocket:
+              port: http
+            {{- end }}
+            periodSeconds: 10
+          {{- end }}
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+          volumeMounts:
+            {{- include "aliasvault.appVolumeMounts" $ | nindent 12 }}
+      volumes:
+        {{- include "aliasvault.appVolumes" (dict "root" $ "keys" .keys "optionalKeys" .optionalKeys) | nindent 8 }}
+{{- if .port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-{{ .component }}
+  labels:
+    {{- include "aliasvault.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+spec:
+  selector:
+    {{- include "aliasvault.selectorLabels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+  ports:
+    - name: http
+      port: {{ .port }}
+      targetPort: http
+{{- end }}
+{{- end }}

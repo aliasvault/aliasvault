@@ -1,0 +1,24 @@
+AliasVault {{ .Chart.AppVersion }} is starting. The first start creates the database, which can take a minute:
+
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+
+{{ if .Values.ingress.enabled -}}
+Open https://{{ .Values.ingress.host }}
+{{- else if .Values.route.enabled -}}
+Find the address with:
+
+  oc -n {{ .Release.Namespace }} get route {{ include "aliasvault.fullname" . }}
+{{- else -}}
+No Ingress or Route is enabled. To try AliasVault on http://localhost:8080:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "aliasvault.fullname" . }}-reverse-proxy 8080
+{{- end }}
+{{- if not (or .Values.secrets.existingSecret .Values.secrets.adminPasswordHash) }}
+
+No admin password is set, so you can't log in to /admin yet. See:
+https://docs.aliasvault.com/installation/kubernetes/#admin-password
+{{- end }}
+{{- if not .Values.secrets.existingSecret }}
+
+Back up the Secret {{ include "aliasvault.secretName" . }}. It is not deleted when you uninstall.
+{{- end }}

@@ -1,0 +1,109 @@
+{{- if .Values.smtp.enabled }}
+{{- $name := printf "%s-smtp" (include "aliasvault.fullname" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "aliasvault.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smtp
+spec:
+  replicas: {{ .Values.smtp.replicas }}
+  selector:
+    matchLabels:
+      {{- include "aliasvault.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: smtp
+  template:
+    metadata:
+      labels:
+        {{- include "aliasvault.labels" . | nindent 8 }}
+        app.kubernetes.io/component: smtp
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- include "aliasvault.podSettings" . | nindent 6 }}
+      securityContext:
+        {{- include "aliasvault.podSecurityContext" (dict "root" . "uid" 1654) | nindent 8 }}
+        # Lets the service bind ports 25 and 587 without root. A safe sysctl, scoped to this pod.
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      containers:
+        - name: smtp
+          image: {{ include "aliasvault.image" (dict "root" . "name" "smtp") | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- include "aliasvault.containerSecurityContext" . | nindent 12 }}
+          env:
+            {{- include "aliasvault.databaseEnv" . | nindent 12 }}
+            - name: PRIVATE_EMAIL_DOMAINS
+              value: {{ required "config.privateEmailDomains is required when smtp.enabled is true" (join "," .Values.config.privateEmailDomains) | quote }}
+            - name: SMTP_ADVERTISED_HOSTNAME
+              value: {{ .Values.smtp.advertisedHostname | quote }}
+            - name: SMTP_TLS_ENABLED
+              value: {{ ternary "true" "false" (not (empty .Values.smtp.tls.existingSecret)) | quote }}
+          ports:
+            - name: smtp
+              containerPort: 25
+            - name: submission
+              containerPort: 587
+          # The port opens once the API has migrated the database.
+          startupProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 5
+            failureThreshold: 360
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.smtp.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "aliasvault.appVolumeMounts" . | nindent 12 }}
+            {{- if .Values.smtp.tls.existingSecret }}
+            - name: certificate
+              mountPath: /certificates/smtp
+              readOnly: true
+            {{- end }}
+      volumes:
+        {{- include "aliasvault.appVolumes" (dict "root" . "keys" list "optionalKeys" (list "abuse_metrics_salt")) | nindent 8 }}
+        {{- with .Values.smtp.tls.existingSecret }}
+        - name: certificate
+          secret:
+            secretName: {{ . }}
+            defaultMode: 0440
+            items:
+              - key: {{ $.Values.smtp.tls.key }}
+                path: smtp.pem
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "aliasvault.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smtp
+  {{- with .Values.smtp.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.smtp.service.type }}
+  {{- if ne .Values.smtp.service.type "ClusterIP" }}
+  externalTrafficPolicy: {{ .Values.smtp.service.externalTrafficPolicy }}
+  {{- end }}
+  selector:
+    {{- include "aliasvault.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: smtp
+  ports:
+    - name: smtp
+      port: 25
+      targetPort: smtp
+    - name: submission
+      port: 587
+      targetPort: submission
+{{- end }}

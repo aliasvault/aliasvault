@@ -1,0 +1,41 @@
+# Publishes the Helm chart to oci://ghcr.io/aliasvault/charts/aliasvault, with the release version as chart version.
+name: Release Helm Chart
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'AliasVault version to publish the chart for (e.g., 0.34.0). Its images must exist.'
+        required: true
+        type: string
+
+jobs:
+  publish:
+    name: Publish to GHCR
+    # Forks cannot write to the aliasvault namespace.
+    if: github.repository == 'aliasvault/aliasvault'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Detect version
+        id: detect
+        uses: ./.github/actions/detect-release-version
+        with:
+          version_tag: ${{ inputs.version_tag }}
+
+      - name: Package and push
+        env:
+          VERSION: ${{ steps.detect.outputs.version }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          helm package charts/aliasvault --version "$VERSION" --app-version "$VERSION"
+          echo "$GHCR_TOKEN" | helm registry login ghcr.io --username "$GHCR_USER" --password-stdin
+          helm push "aliasvault-$VERSION.tgz" oci://ghcr.io/aliasvault/charts

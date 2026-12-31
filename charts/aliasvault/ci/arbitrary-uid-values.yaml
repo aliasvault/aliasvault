@@ -1,0 +1,8 @@
+# Mimics the user that the OpenShift restricted-v2 SCC assigns: a random UID in group 0.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000660000
+  runAsGroup: 0
+  fsGroup: 1000660000
+  seccompProfile:
+    type: RuntimeDefault

@@ -1,0 +1,51 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $fullname := include "aliasvault.fullname" . }}
+{{- /* The apps trust the client IP headers set by the reverse proxy, so nothing else may reach them. */}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-apps
+  labels:
+    {{- include "aliasvault.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "aliasvault.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [api, admin, client, task-runner]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "aliasvault.selectorLabels" . | nindent 14 }}
+              app.kubernetes.io/component: reverse-proxy
+{{- if .Values.postgresql.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $fullname }}-postgres
+  labels:
+    {{- include "aliasvault.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "aliasvault.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "aliasvault.selectorLabels" . | nindent 14 }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values: [api, admin, smtp, task-runner]
+      ports:
+        - port: postgres
+{{- end }}
+{{- end }}

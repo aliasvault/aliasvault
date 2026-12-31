@@ -1,0 +1,7 @@
+# Used by .github/workflows/helm-chart.yml
+config:
+  privateEmailDomains: [example.com]
+smtp:
+  enabled: true
+  service:
+    type: ClusterIP

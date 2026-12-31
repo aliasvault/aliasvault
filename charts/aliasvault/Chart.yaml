@@ -1,0 +1,18 @@
+apiVersion: v2
+name: aliasvault
+description: Self-hosted AliasVault, an end-to-end encrypted password manager with a built-in email alias server, for Kubernetes and OpenShift
+type: application
+# version and appVersion are both set to the AliasVault version when a release is published.
+version: 0.33.1
+appVersion: "0.33.1"
+kubeVersion: ">=1.27.0-0"
+home: https://www.aliasvault.com
+icon: https://raw.githubusercontent.com/aliasvault/aliasvault/main/apps/web/public/favicon.png
+sources:
+  - https://github.com/aliasvault/aliasvault
+keywords:
+  - password-manager
+  - email-alias
+  - openshift
+annotations:
+  artifacthub.io/license: AGPL-3.0-only

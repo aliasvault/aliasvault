@@ -1,0 +1,94 @@
+{{- /* The two nginx containers: the client app and the reverse proxy in front of everything. */}}
+{{- $fullname := include "aliasvault.fullname" . }}
+{{- $client := dict "component" "client" "image" "client" "port" 3000 "settings" .Values.client "path" "/"
+    "args" (list "-g" "daemon off; pid /tmp/nginx.pid;")
+    "file" "appsettings.json" "mountPath" "/usr/share/nginx/html/appsettings.json" }}
+{{- $proxy := dict "component" "reverse-proxy" "image" "reverse-proxy" "port" 8080 "settings" .Values.reverseProxy "path" "/nginx-health"
+    "args" (list "-g" "daemon off;")
+    "file" "nginx.conf" "mountPath" "/etc/nginx/nginx.conf" }}
+{{- range list $client $proxy }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-{{ .component }}
+  labels:
+    {{- include "aliasvault.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+spec:
+  replicas: {{ .settings.replicas }}
+  selector:
+    matchLabels:
+      {{- include "aliasvault.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ .component }}
+  template:
+    metadata:
+      labels:
+        {{- include "aliasvault.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ .component }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/web-config.yaml") $ | sha256sum }}
+        {{- with $.Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- include "aliasvault.podSettings" $ | nindent 6 }}
+      securityContext:
+        {{- include "aliasvault.podSecurityContext" (dict "root" $ "uid" 101) | nindent 8 }}
+      containers:
+        - name: {{ .component }}
+          image: {{ include "aliasvault.image" (dict "root" $ "name" .image) | quote }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          command: ["nginx"]
+          args:
+            {{- toYaml .args | nindent 12 }}
+          securityContext:
+            {{- include "aliasvault.containerSecurityContext" $ | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .port }}
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: {{ .path }}
+              port: http
+            periodSeconds: 10
+          resources:
+            {{- toYaml .settings.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: {{ .mountPath }}
+              subPath: {{ .file }}
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/nginx
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $fullname }}-web
+        - name: tmp
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-{{ .component }}
+  labels:
+    {{- include "aliasvault.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+spec:
+  selector:
+    {{- include "aliasvault.selectorLabels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ .component }}
+  ports:
+    - name: http
+      port: {{ .port }}
+      targetPort: http
+{{- end }}

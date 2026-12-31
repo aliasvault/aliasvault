@@ -1,0 +1,164 @@
+# Platform the chart is installed on: "auto", "kubernetes" or "openshift".
+# "auto" selects OpenShift when the cluster serves the route.openshift.io/v1 API.
+# Set it explicitly when manifests are rendered without cluster access (helm template).
+# On OpenShift no user, group or fsGroup is set, so the restricted-v2 SCC assigns them.
+platform: auto
+
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  registry: ghcr.io/aliasvault
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+# AliasVault settings, see .env.example in the AliasVault repository for a description of each.
+config:
+  publicRegistrationEnabled: true
+  ipLoggingEnabled: true
+  maxUploadSizeMb: 100
+  supportEmail: ""
+  # Domains the SMTP service accepts email for. Also requires smtp.enabled.
+  privateEmailDomains: []
+  hiddenPrivateEmailDomains: []
+  # IPv4 CIDRs that may open /admin. Empty allows everyone.
+  adminIpAllowlist: []
+  # CIDRs of the ingress controller or router whose X-Forwarded-For and X-Forwarded-Proto are trusted.
+  # Narrow this to your cluster's pod network where possible. Empty trusts nothing.
+  trustedProxies:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+secrets:
+  # Name of an existing Secret with the keys jwt_key and postgres_password.
+  # Optional keys: admin_password_hash ("<hash>|<timestamp>") and abuse_metrics_salt.
+  # Required for tools that render the chart without cluster access, such as Argo CD: a generated
+  # Secret would get new random values on every render.
+  # When empty, a Secret is generated on install, reused on upgrade and kept on uninstall.
+  existingSecret: ""
+  # Hash and creation time of the admin password, only used for the generated Secret. The admin user is not
+  # created while this is empty. To change the password, set a new hash and a newer time.
+  adminPasswordHash: ""
+  adminPasswordGeneratedAt: ""
+
+# Built-in single instance PostgreSQL. Disable it to use externalDatabase.
+postgresql:
+  enabled: true
+  persistence:
+    size: 8Gi
+    # Empty uses the cluster's default StorageClass.
+    storageClassName: ""
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+externalDatabase:
+  host: ""
+  port: 5432
+  database: aliasvault
+  user: aliasvault
+  # Secret that holds the password. Empty reads postgres_password from the AliasVault Secret.
+  existingSecret: ""
+  existingSecretPasswordKey: password
+
+# The API, admin and task runner always run as a single replica: login state is kept in memory.
+api:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+admin:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 192Mi
+    limits:
+      memory: 768Mi
+
+taskRunner:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+client:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+reverseProxy:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 256Mi
+
+# Receives email for config.privateEmailDomains.
+smtp:
+  enabled: false
+  replicas: 1
+  # Hostname in the SMTP banner, should match the PTR record of the public IP.
+  advertisedHostname: ""
+  tls:
+    # Secret with the certificate and private key combined in one PEM value.
+    existingSecret: ""
+    key: tls-combined.pem
+  service:
+    # Ingress and Route only carry HTTP, so email needs a LoadBalancer or NodePort.
+    type: LoadBalancer
+    # Local keeps the sender's IP address.
+    externalTrafficPolicy: Local
+    annotations: {}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+# AliasVault needs HTTPS: browsers only offer the required crypto APIs in a secure context.
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tls:
+    enabled: true
+    secretName: aliasvault-tls
+
+# OpenShift Route with edge TLS termination. Empty host lets OpenShift generate one.
+route:
+  enabled: false
+  host: ""
+  annotations:
+    # The admin app keeps a WebSocket open.
+    haproxy.router.openshift.io/timeout: 1h
+
+# Only allow the reverse proxy to reach the apps, and only the apps to reach PostgreSQL.
+networkPolicy:
+  enabled: true
+
+# Applied to every pod.
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# Overrides the generated pod securityContext of the app pods (not of PostgreSQL).
+podSecurityContext: {}
