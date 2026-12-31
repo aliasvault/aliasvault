@@ -220,7 +220,7 @@
     "automatic": "Otomatik",
     "back": "Geri",
     "backspace": "Backspace",
-    "beforeYouContinue": "Before you continue:",
+    "beforeYouContinue": "Devam etmede önce:",
     "cancel": "İptal",
     "clipboardCountdown": {
       "clearClipboardButton": "Panoyu Temizle"
@@ -235,13 +235,13 @@
     "createAsNewItem": "Create as new item",
     "customFields": "Custom Fields",
     "datePlaceholder": "YYYY-AA-GG",
-    "decline": "Decline",
+    "decline": "Reddet",
     "delete": "Sil",
-    "deleteAll": "Delete all",
+    "deleteAll": "Hepsini sil",
     "deleteItemConfirmDescription": "Are you sure you want to delete this item?",
     "disabled": "Disabled",
     "dismiss": "Dismiss",
-    "download": "Download",
+    "download": "İndir",
     "duplicate": "Duplicate",
     "duplicateErrorMessage": "Failed to duplicate item.",
     "duplicateSuccessMessage": "Item duplicated successfully.",
@@ -288,16 +288,16 @@
     },
     "expand": "Expand",
     "generate": "Oluştur",
-    "goToVault": "Go to vault",
+    "goToVault": "Kasaya git",
     "help": "Yardım",
     "hide": "Gizle",
     "hideDetails": "Detayları Gizle",
     "hidePassword": "Şifreyi Gizle",
-    "highRiskAction": "This is a high-risk action.",
+    "highRiskAction": "Bu yüksek riskli bir işlem.",
     "home": "Ana Sayfa",
     "invitation": "Invitation",
-    "invite": "Invite",
-    "invited": "Invited",
+    "invite": "Davet et",
+    "invited": "Davet edildi",
     "lastChanged": "Changed: {{time}}",
     "lastUsed": "Used: {{time}}",
     "loadMore": "Daha fazla yükle",
@@ -307,10 +307,10 @@
     "loadingTotpCodes": "Loading TOTP codes...",
     "loadingVault": "Kasa Yükleniyor...",
     "lockVault": "Kasayı kilitle",
-    "loggedIn": "Logged in",
+    "loggedIn": "Olarak giriş yapıldı",
     "logout": "Çıkış yap",
     "member": "Member",
-    "more": "More",
+    "more": "Daha fazla",
     "moreCount": "+{{count}} more",
     "moreOptions": "Daha Fazla Seçenek",
     "moveDown": "Move Down",
@@ -318,10 +318,10 @@
     "never": "Asla",
     "next": "İleri",
     "no": "Hayır",
-    "none": "None",
+    "none": "Hiçbiri",
     "notes": "Notlar",
     "notice": "Bildirim",
-    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
+    "offlineMessage": "Çevrimdışısın. Bu özelliği kullanmak için lütfen internete bağlanın.",
     "offlineMode": "Operating in offline mode",
     "ok": "Tamam",
     "open": "Açık",
@@ -332,7 +332,7 @@
     "passkeys": "Geçiş Anahtarları",
     "password": "Parola",
     "passwordStrength": {
-      "fair": "Good",
+      "fair": "İyi",
       "good": "Güzel",
       "strong": "Mükemmel",
       "title": "Şifre Güvenlik Seviyesi",
@@ -343,16 +343,16 @@
     "qrCode": "QR code",
     "recentEmails": "Son e-postalar",
     "refresh": "Yenile",
-    "remove": "Remove",
+    "remove": "Kaldır",
     "resizeField": "Drag to resize field",
     "retry": "Tekrar dene",
     "save": "Kaydet",
-    "saving": "Saving...",
-    "select": "Select",
+    "saving": "Kaydediliyor...",
+    "select": "Seç",
     "selectItemMessage": "Select an item to view its details",
     "selection": {
-      "count": "{{count}} selected",
-      "selectAll": "Select all"
+      "count": "{{count}} seçildi",
+      "selectAll": "Hepsini seç"
     },
     "settings": "Ayarlar",
     "share": "Paylaş",
@@ -366,7 +366,7 @@
       "title": "Öneriler"
     },
     "syncVaultData": "Sync vault data",
-    "syncingChanges": "Syncing changes...",
+    "syncingChanges": "Değişiklikler senkronize ediliyor...",
     "timeAgo": {
       "days_one": "{{count}} gün önce",
       "days_other": "{{count}} gün önce",
@@ -392,7 +392,7 @@
     "verifyingPassword": "Parola doğrulanıyor…",
     "withdraw": "Withdraw",
     "yes": "Onayla",
-    "you": "You"
+    "you": "Sen"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -436,8 +436,8 @@
     "emailDetails": "E-posta Detayları",
     "emailNotFound": "E-posta bulunamadı",
     "formatHtml": "HTML",
-    "formatPlain": "Text",
-    "formatSource": "Source",
+    "formatPlain": "Metin",
+    "formatSource": "Kaynak",
     "formatSwitchTitle": "Switch email format",
     "from": "Gönderici:",
     "fromColumn": "Gönderici",
@@ -462,7 +462,7 @@
       "emailDeletedSuccess": "Email deleted successfully",
       "noEmailBody": "[This email has no body.]"
     },
-    "noEmails": "No emails found",
+    "noEmails": "E posta bulunamadı",
     "preview": {
       "selectEmailMessage": "Select an email to view its contents"
     },
@@ -471,7 +471,7 @@
       "subjectColumn": "Konu"
     },
     "row": {
-      "newEmailTooltip": "New email"
+      "newEmailTooltip": "Yeni e posta"
     },
     "sizeKB": "KB",
     "title": "E-postalar",
@@ -485,7 +485,7 @@
     "cardholderName": "Cardholder Name",
     "city": "City",
     "company": "Company",
-    "country": "Country",
+    "country": "Ülke",
     "cvv": "CVV",
     "email": "E-Posta",
     "expiryMonth": "Expiry Month",
@@ -499,10 +499,10 @@
     "notes": "Notlar",
     "password": "Parola",
     "phone": "Telefon",
-    "pin": "PIN",
-    "postalCode": "Postal Code",
-    "state": "State",
-    "streetAddress": "Street Address",
+    "pin": "Şifre",
+    "postalCode": "Posta kodu",
+    "state": "Eyalet/İlçe",
+    "streetAddress": "Sokak Adresi",
     "username": "Kullanıcı Adı",
     "websiteUrl": "Website URL"
   },
@@ -521,7 +521,7 @@
     "exportEncryptedWarningMessage": "This will create an encrypted export of your entire vault. You will need to provide a password to encrypt the export file.\n\nAre you sure you want to continue?",
     "exportPasswordConfirmTitle": "Confirm Export",
     "exportPasswordModal": {
-      "confirmExportPasswordLabel": "Confirm Password",
+      "confirmExportPasswordLabel": "Şifreyi Onayla",
       "createEncryptedExportButton": "Create Encrypted Export",
       "exportPasswordLabel": "Encryption Password"
     },
@@ -636,9 +636,9 @@
       "title": "Alias"
     },
     "creditCard": {
-      "addNew": "Add new card",
+      "addNew": "Yeni kart ekle",
       "description": "A credit or debit card with its number, expiry date and security code.",
-      "title": "Card"
+      "title": "Kart"
     },
     "deleteSectionDescription": "All fields in this section will also be deleted.",
     "deleteSectionTitle": "Delete section \"{{name}}\"?",
@@ -654,7 +654,7 @@
       "hidden": "Gizlendi",
       "password": "Parola",
       "phone": "Telefon",
-      "text": "Text",
+      "text": "Metin",
       "textArea": "Text Area",
       "url": "URL"
     },
@@ -664,7 +664,7 @@
       "sections": {
         "address": "Address",
         "contact": "Contact",
-        "personal": "Personal"
+        "personal": "Kişisel"
       },
       "title": "Identity"
     },
@@ -747,17 +747,17 @@
       "title": "Item Options"
     },
     "createNewAliasFor": "Create new alias for",
-    "currentSiteMatch": "For {{domain}}",
+    "currentSiteMatch": "{{domain}} için",
     "delete": {
       "deleteItemDescription": "Are you sure you want to delete this item? It will be moved to the recently deleted items and permanently deleted after {{days}} days.",
       "deleteItemNotFoundError": "Error deleting. Item not found.",
       "deleteSuccessMessage": "Item successfully deleted.",
-      "noCancelButton": "No, cancel",
-      "yesImSureButton": "Yes, I'm sure"
+      "noCancelButton": "Hayır, iptal",
+      "yesImSureButton": "Evet, eminim"
     },
     "deleteConfirm": "Are you sure you want to delete this item? This action cannot be undone.",
     "deleteHistoryConfirm": "Are you sure you want to delete this history record?",
-    "deleteItem": "Delete Item",
+    "deleteItem": "Öğeyi sil",
     "dicewareCapitalizationOption": {
       "Lowercase": "Lowercase",
       "TitleCase": "Title Case",
@@ -786,37 +786,37 @@
       "deleteConfirm": "Emin Misin ?",
       "title": "{{field}} history"
     },
-    "fileSavedTo": "File saved to",
+    "fileSavedTo": "Dosya şuraya kaydedildi",
     "filters": {
-      "showFolders": "Folders",
+      "showFolders": "Klasörler",
       "totp": "2 Aşamalı Doğrulama Kodları"
     },
     "folderSelector": {
-      "noFolder": "No folder",
+      "noFolder": "Klasör yok",
       "noFoldersAvailable": "No folders available. Create a folder from the vault home page."
     },
     "folders": {
-      "createFolder": "Create Folder",
-      "deleteFolder": "Delete Folder",
-      "deleteFolderAndItems": "Delete folder and all items",
+      "createFolder": "Klasör oluştur",
+      "deleteFolder": "Klasörü sil",
+      "deleteFolderAndItems": "Bütün klasörleri ve öğeleeri sil",
       "deleteFolderAndItemsDescription": "{{count}} item(s) will be moved to Recently Deleted.",
-      "deleteFolderKeepItems": "Delete folder only",
+      "deleteFolderKeepItems": "Sadece klasörü sil",
       "deleteFolderKeepItemsDescription": "Items will be moved to the parent folder.",
       "deleteModal": {
         "deleteFolderAndContentsDescription": "Move {{count}} item(s) to trash",
         "deleteFolderAndContentsTitle": "Delete folder and contents",
         "deleteFolderDescription": "How would you like to delete the folder \"{{name}}\"?"
       },
-      "editFolder": "Edit Folder",
+      "editFolder": "Klasörü düzenle",
       "emptyFolderHint": "This folder is empty. To move items to this folder, edit the item and select this folder.",
-      "folder": "Folder",
-      "folderName": "Folder Name",
+      "folder": "Klasör",
+      "folderName": "Klasör adı",
       "folderNamePlaceholder": "e.g., Work, Personal",
       "modal": {
-        "folderNamePlaceholder": "Enter folder name"
+        "folderNamePlaceholder": "Klasör ismi gir"
       },
-      "newFolder": "New Folder",
-      "selectFolder": "Select Folder"
+      "newFolder": "Yeni Klasör",
+      "selectFolder": "Klasör seç"
     },
     "fullName": "Ad Soyad",
     "hasAttachments": "Has attachments",
@@ -832,8 +832,8 @@
       "gridViewOption": "Grid View",
       "importButtonText": "Import from KeePass, Bitwarden, Chrome, Firefox...",
       "importItemsText": "If you previously used a different password manager, you can import your items from it.",
-      "loadingMore": "Loading more...",
-      "noItemsTitle": "No items yet",
+      "loadingMore": "Daha fazlası yükleniyor...",
+      "noItemsTitle": "Öğe yok",
       "pageDescription": "Find all of your items below.",
       "tableViewOption": "Table View",
       "viewModeLabel": "View Mode"
@@ -848,20 +848,20 @@
     "includeUppercaseLetters": "Include uppercase letters",
     "itemCreated": "Item Created",
     "itemCreatedMessage": "Your new item has been added to your vault and is ready to use.",
-    "itemDetails": "Item Details",
+    "itemDetails": "Öğe detayları",
     "itemName": "Ad",
     "loginCredentials": "Giriş bilgileri",
     "logo": {
       "builtin": {
         "bank": "Banking",
-        "default": "Default",
+        "default": "Varsayılan",
         "dev": "Development",
-        "game": "Games",
-        "health": "Health",
-        "mail": "Mail",
-        "media": "Media",
+        "game": "Oyunlar",
+        "health": "Sağlık",
+        "mail": "Posta",
+        "media": "Medya",
         "shopping": "Shopping",
-        "social": "Social",
+        "social": "Sosyal",
         "travel": "Travel",
         "work": "Work"
       },
@@ -904,7 +904,7 @@
       "includeSpecialCharsLabel": "Include special characters (!@#$%^&*)",
       "includeUppercaseLabel": "Include uppercase letters (A-Z)",
       "passwordLengthLabel": "Password Length: {{length}}",
-      "previewLabel": "Preview",
+      "previewLabel": "Ön İzleme",
       "saveGloballyButton": "Save Globally",
       "settingsUpdatedMessage": "Password generation settings updated globally.",
       "useJustOnceButton": "Use Just Once"
@@ -950,62 +950,62 @@
       "searchHelpText": "Type a term to search for, this can be the service name, description or email address.",
       "searchTooShortMessage": "Please type more chars",
       "searchingForMessage": "Searching for \"{{search}}\"",
-      "searchingMessage": "Searching..."
+      "searchingMessage": "Aranıyor..."
     },
     "selection": {
-      "move": "Move",
-      "moveTitle_one": "Move {{count}} item?",
-      "moveTitle_other": "Move {{count}} items?",
+      "move": "Taşı",
+      "moveTitle_one": "{{count}} öğe taşınsınmı?",
+      "moveTitle_other": "{{count}} öğe taşınsınmı?",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
-      "deleteTitle_one": "Delete {{count}} item?",
-      "deleteTitle_other": "Delete {{count}} items?",
+      "deleteTitle_one": "{{count}} öğe silinsinmi?",
+      "deleteTitle_other": "{{count}} öğe silinsinmi?",
       "deleteDescription": "Deleted items are moved to Recently Deleted and permanently deleted after {{days}} days.",
       "deleteShared": "Items in a shared folder are deleted for everyone with access to that folder.",
-      "moved_one": "Moved {{count}} item",
-      "moved_other": "Moved {{count}} items",
-      "movedTo_one": "Moved {{count}} item to {{folder}}",
-      "movedTo_other": "Moved {{count}} items to {{folder}}",
-      "deleted_one": "Deleted {{count}} item",
-      "deleted_other": "Deleted {{count}} items"
+      "moved_one": "{{count}} öğe taşındı",
+      "moved_other": "{{count}} öğe taşındı",
+      "movedTo_one": "{{count}} öğe şuraya taşındı {{folder}}",
+      "movedTo_other": "{{count}} öğe şuraya taşındı {{folder}}",
+      "deleted_one": "{{count}} öğe silindi",
+      "deleted_other": "{{count}} öğe silindi"
     },
-    "searchPlaceholder": "Search vault...",
+    "searchPlaceholder": "Kasayı ara...",
     "selectEmailDomain": "E-posta Alan Adını Seç",
     "separator": "Separator",
     "serviceUrl": "Hizmet URL'i",
     "sort": {
       "dateCreated": "Date created",
       "groups": {
-        "last30Days": "Last 30 days",
-        "last7Days": "Last 7 days",
-        "older": "Older",
-        "today": "Today"
+        "last30Days": "Son 30 gün",
+        "last7Days": "Son 7 gün",
+        "older": "Daha eski",
+        "today": "Bugün"
       },
-      "lastModified": "Last modified",
-      "lastUsed": "Last used",
+      "lastModified": "Son değiştirilme tarihi",
+      "lastUsed": "En son kullanılan",
       "name": "Ad",
       "title": "Sort by"
     },
     "switchBackToOriginalApp": "Switch back to the original app to continue.",
     "tags": "Tags",
-    "title": "Items",
+    "title": "Öğeler",
     "toasts": {
-      "emailCopied": "Email copied to clipboard",
-      "itemCreated": "Item created successfully",
-      "itemDeleted": "Item deleted successfully",
-      "itemUpdated": "Item updated successfully",
+      "emailCopied": "E-posta panoya kopyalandı",
+      "itemCreated": "Öğe başarıyla oluşturuldu",
+      "itemDeleted": "Öğe başarıyla silindi",
+      "itemUpdated": "Öğe başarıyla güncellendi",
       "itemsMerged": "Items merged successfully",
-      "passwordCopied": "Password copied to clipboard",
+      "passwordCopied": "Şifre panoya kopyalandı",
       "totpCodeCopied": "TOTP code copied to clipboard",
-      "urlCopied": "URL copied to clipboard",
-      "usernameCopied": "Username copied to clipboard"
+      "urlCopied": "URL panoya kopyalandı",
+      "usernameCopied": "Kullanıcı adı panoya kopyalandı"
     },
     "trash": {
       "confirmDeleteMessage": "This action cannot be undone. The item will be permanently removed from your vault.",
-      "confirmDeleteTitle": "Permanently delete item?",
+      "confirmDeleteTitle": "Ögeler kalıcı olarak silinsinmi?",
       "confirmEmptyAllMessage": "This will permanently delete {{count}} item(s). This action cannot be undone.",
       "confirmEmptyAllTitle": "Delete all items?",
       "daysRemaining": "Permanently deleted in {{days}} days",
-      "deleteFailed": "Failed to delete item.",
+      "deleteFailed": "Ögeler silinemedi.",
       "description": "Items below will be permanently deleted after 30 days. You can restore or permanently delete them sooner.",
       "emptyAllPartialFailed": "Failed to delete {{count}} item(s).",
       "noItems": "No recently deleted items",
@@ -1020,10 +1020,10 @@
     },
     "untitled": "Untitled",
     "urlContextMenu": {
-      "copyLink": "Copy Link",
-      "openLink": "Open Link",
-      "shareLink": "Share Link",
-      "title": "URL Options"
+      "copyLink": "Bağlantıyı Kopyala",
+      "openLink": "Bağlantıyı aç",
+      "shareLink": "Bağlantıyı Paylaş",
+      "title": "URL seçenekleri"
     },
     "vaultSyncFailed": "Kasa senkronizasyonu başarısız oldu",
     "vaultSyncedSuccessfully": "Kasa başarıyla senkronize edildi",
@@ -1033,11 +1033,11 @@
       "itemNotFoundError": "This item does not exist (anymore). Please try again.",
       "passkeyHelpText": "Passkeys are created through the browser extension or mobile apps when prompted by a website. They cannot be manually edited or created through the web app. To remove this passkey, edit this item and delete the passkey. To replace or create a new passkey, visit the website and follow its prompts.",
       "storedItemDescription": "Below you can view and copy the stored login details for this item.",
-      "viewItemTitle": "View item"
+      "viewItemTitle": "Ögeleri görüntüle"
     },
-    "viewHistory": "View history",
-    "welcomeTitle": "Welcome to AliasVault!",
-    "wordCount": "Words"
+    "viewHistory": "Geçmişi Görüntüle",
+    "welcomeTitle": "AliasVault'a HOŞGELDİN!",
+    "wordCount": "Kelimeler"
   },
   "loadingScreen": {
     "errors": {
@@ -1065,7 +1065,7 @@
   },
   "logout": {
     "loggingOutDescription": "Securely unloading your data and logging you out. Please wait.",
-    "loggingOutTitle": "Logging out",
+    "loggingOutTitle": "Çıkış yapılıyor",
     "logoutAnyway": "Yinede çıkış yap",
     "unsyncedChangesTitle": "Unsynced Changes",
     "unsyncedChangesWarning": "You have unsynced changes that will be lost if you log out now. Are you sure you want to continue?"
@@ -1079,26 +1079,26 @@
     "authRequiredMessage": "Please enable Biometrics or PIN unlock method in the main AliasVault app to use autofill.",
     "autofillConfirmFillTitle": "Fill in {{app}}?",
     "autofillFailedToRetrieve": "Failed to retrieve, open app",
-    "autofillNoMatchFound": "No match found",
-    "autofillOpenApp": "Open app",
+    "autofillNoMatchFound": "Eşleşme Bulunamadı",
+    "autofillOpenApp": "Uygulamayı aç",
     "autofillServiceDescription": "AliasVault AutoFill",
     "autofillTrustApp": "Trust {{app}}",
     "autofillTrustAppMessage": "This app is asking for your {{domain}} login. Once trusted, it can request passwords and passkeys for any website until you remove it in the Autofill settings.",
-    "autofillTrustAppTitle": "Trust this app?",
-    "autofillVaultLocked": "Vault locked",
+    "autofillTrustAppTitle": "Bu uygulamaya güvenmek istiyor musun?",
+    "autofillVaultLocked": "Kasa kilitli",
     "biometricStoreKeySubtitle": "Authenticate to securely store your encryption key in the Android Keystore. This enables secure access to your vault.",
     "biometricStoreKeyTitle": "Store Encryption Key",
     "biometricUnlockVaultSubtitle": "Authenticate to access your vault",
     "checkingConnection": "Checking connection",
     "chooseUsernameMessage": "This website may require either your username or your email address to log in",
-    "commonCopy": "Copy",
+    "commonCopy": "Kopyala",
     "connectionErrorMessage": "No connection to the server can be made. Please check your internet connection and try creating the passkey again.",
-    "connectionErrorTitle": "Connection Error",
-    "createNewItem": "Create New Item",
+    "connectionErrorTitle": "Bağlantı Hatası",
+    "createNewItem": "Yeni Öge Oluştur",
     "createPasskeyExplanation": "This creates a new passkey and stores it in your vault. It will be automatically synced across all your devices that use AliasVault.",
     "createPasskeySubtitle": "Register a new passkey for this website. It will be securely stored in your vault and automatically synced across your devices with AliasVault.",
-    "creatingPasskey": "Creating passkey",
-    "emailCopied": "Email copied",
+    "creatingPasskey": "Geçiş anahtarı oluşturuluyor",
+    "emailCopied": "E-posta kopyalandı",
     "emailPrefix": "E-Posta: ",
     "errorBiometricCancelled": "Biometric authentication cancelled",
     "errorEncryptionKeyFailed": "Failed to retrieve encryption key",
@@ -1147,7 +1147,7 @@
     "passwordChangedMessage": "Your password has been changed. Please sign in again.",
     "passwordChangedTitle": "Password Changed",
     "passwordCopied": "Password copied",
-    "passwordUnlockError": "Failed to verify password",
+    "passwordUnlockError": "Şifre Doğrulanamadı",
     "pinConfirmSubtitle": "Re-enter your PIN to confirm",
     "pinDeviceNotUnlocked": "Your device did not confirm it is unlocked. Lock your device, unlock it with your device PIN, pattern or password and try again.",
     "pinIncorrectAttemptsRemaining": "Incorrect PIN. {{count}} attempts remaining",
@@ -1157,54 +1157,54 @@
     "pinSetupTitle": "Setup PIN",
     "replacePasskey": "Replace Passkey",
     "replacePasskeyExplanation": "This will replace the existing passkey with a new one. Please be aware that your old passkey will be overwritten and no longer accessible. If you wish to create a separate passkey instead, go back to the previous screen.",
-    "searchItems": "Search items...",
-    "selectItem": "Select Item",
-    "selectPasskey": "Select Passkey",
+    "searchItems": "Ögeleri ara...",
+    "selectItem": "Öge seç",
+    "selectPasskey": "Geçiş anahtarı seç",
     "selectPasskeyToReplace": "Or, replace an existing passkey",
     "selectTextToInsert": "Select Text to Insert",
     "selectTextToInsertMessage": "Select the text to insert into the focused input field",
     "serverUnavailableMessage": "The server is currently unavailable. Please try again later.",
-    "serverUnavailableTitle": "Server Unavailable",
+    "serverUnavailableTitle": "Sunucuya Ulaşılamıyor",
     "serverVersionNotSupportedTitle": "Server Update Required",
     "sessionExpiredMessage": "Your session has expired. Please sign in again.",
-    "sessionExpiredTitle": "Session Expired",
+    "sessionExpiredTitle": "Oturum Süresi Doldu",
     "totpCode": "TOTP Kodu",
     "totpCodeCopied": "TOTP code copied",
     "untitledCredential": "this credential",
-    "usernameCopied": "Username copied",
+    "usernameCopied": "Kullanıcı adı kopyalandı",
     "usernamePrefix": "Kullanıcı Adı: ",
-    "versionNotSupportedTitle": "Update Required",
-    "viewDetails": "View Details",
+    "versionNotSupportedTitle": "Güncelleme Gerekli",
+    "viewDetails": "Ayrıntıları Göster",
     "website": "Web Sitesi"
   },
   "navigation": {
-    "vault": "Vault"
+    "vault": "Kasa"
   },
   "passkeys": {
     "authenticate": {
-      "noPasskeysFound": "No passkeys found for this site",
-      "selectPasskey": "Select a passkey to sign in:",
+      "noPasskeysFound": "Bu site için geçiş anahtarı bulunamadı",
+      "selectPasskey": "Giriş yapmak için geçiş anahtarı seçin:",
       "signInFor": "Sign in with passkey for",
-      "title": "Sign in with Passkey"
+      "title": "Geçiş Anahtarı ile giriş yap"
     },
     "bypass": {
-      "alwaysForSite": "Always for this site",
+      "alwaysForSite": "Bu site için her zaman",
       "description": "How long would you like to use the browser's passkey provider for {{origin}}?",
-      "thisTimeOnly": "This time only"
+      "thisTimeOnly": "Sadece bu seferlik"
     },
     "create": {
-      "attachPasskey": "Add Passkey",
+      "attachPasskey": "Geçiş Anahtarı Ekle",
       "attachingToCredential": "Adding passkey to: {{serviceName}}",
-      "confirmReplace": "Confirm Replace",
+      "confirmReplace": "Değişimi Onayla",
       "createFor": "Create a new passkey for",
-      "createNewPasskey": "Create New Passkey",
+      "createNewPasskey": "Yeni Geçiş Anahtarı Oluştur",
       "replacingPasskey": "Replacing passkey: {{displayName}}",
       "selectExistingLogin": "Add to existing login:",
       "selectExistingLoginDescription": "Attach this passkey to an existing login credential for this site.",
       "selectPasskeyToReplace": "Select a passkey to replace:",
-      "title": "Create Passkey",
+      "title": "Geçiş Anahtarı Oluştur",
       "titleLabel": "Başlık",
-      "titlePlaceholder": "Enter a name for this passkey",
+      "titlePlaceholder": "Bu geçiş anahtarına isim girin",
       "unsupportedAlgorithm": "This website requires a passkey type that AliasVault doesn't support."
     },
     "helpText": "Passkeys are created on the website when prompted. They cannot be manually edited. To remove this passkey, you can delete it from this credential. To replace this passkey or create a new one, visit the website and follow its prompts.",
@@ -1219,16 +1219,16 @@
   },
   "settings": {
     "about": {
-      "contactSupport": "Contact support",
-      "documentation": "Documentation",
-      "privacyPolicy": "Privacy policy",
-      "reportIssue": "Report an issue",
-      "sourceCode": "Source code",
-      "title": "About",
+      "contactSupport": "Destek Ekibi ile iletişime geçin",
+      "documentation": "Dökümanlar",
+      "privacyPolicy": "Gizlilik Politikası",
+      "reportIssue": "Bir sorun bildir",
+      "sourceCode": "Kaynak kodu",
+      "title": "Hakkında",
       "website": "Web Sitesi"
     },
-    "accountSecurity": "Account Security",
-    "advancedOptions": "Advanced Options",
+    "accountSecurity": "Hesap Güvenliği",
+    "advancedOptions": "Gelişmiş Seçenekler",
     "androidAutofillSettings": {
       "buttonTip": "Eğer yukarıdaki buton çalışmazsa, güvenlik ayarları nedeniyle engellenmiş olabilir. Manuel olarak Android Ayarları → Genel Yönetim → Parolalar ve otomatik doldurma bölümüne gidebilirsiniz.",
       "docsLink": "View more Android specific information here.",
@@ -1242,20 +1242,20 @@
       "trustedAppsDescription": "Apps you allowed to request passwords and passkeys from your vault although AliasVault could not verify them automatically. Remove an app to be asked again."
     },
     "apiUrlHint": "The API endpoint URL (usually client URL + /api)",
-    "appVersion": "App version",
-    "appearance": "Appearance",
+    "appVersion": "Uygulama sürümü",
+    "appearance": "Görünüş",
     "apps": {
       "browserExtensionsDescription": "The AliasVault browser extension allows you to autofill existing credentials on any website. It also allows you to generate new aliases during registration, access received emails on all of your aliases, and view your aliases and identities.",
-      "browserExtensionsTitle": "Browser Extensions",
-      "comingSoonText": "Coming soon",
-      "downloadButton": "Download",
-      "installButton": "Install",
+      "browserExtensionsTitle": "Tarayıcı Eklentileri",
+      "comingSoonText": "Çok yakında",
+      "downloadButton": "İndir",
+      "installButton": "Yükle",
       "mobileAppsDescription": "The AliasVault mobile app allows you to access your aliases and identities on the go, view and manage received emails, and generate new aliases anytime. Your data is fully protected with on-device biometric authentication.",
-      "mobileAppsTitle": "Mobile Apps",
+      "mobileAppsTitle": "Mobil Uygulamalar",
       "pageDescription": "Install browser extensions and mobile apps to access your vault from all your devices and automatically fill credentials on websites.",
       "pageTitle": "Extensions & Apps"
     },
-    "autoCopyTotpOnAutofill": "Auto-copy 2FA code",
+    "autoCopyTotpOnAutofill": "İki adımlı doğrulama kodu otomatik kopyalansın",
     "autoCopyTotpOnAutofillDescription": "Automatically copy the first 2FA code to clipboard after autofilling credentials",
     "autoLock": "Otomatik Kilit Süresi",
     "autoLockOptions": {
@@ -1281,21 +1281,21 @@
     "autofillMatchingUrlSubdomain": "URL + subdomain",
     "autofillPopupAutoOpen": "Auto-open popup",
     "autofillPopupAutoOpenDescription": "Open the autofill popup when you click a field. When off, click the AliasVault icon in the field instead.",
-    "autofillSettings": "Autofill Settings",
+    "autofillSettings": "Otomatik doldurma ayarları",
     "autofillSetup": {
       "alreadyConfigured": "Yapılandırma tamamlandı",
       "howToEnable": "How to enable Autofill & Passkeys:"
     },
-    "batteryOptimizationActive": "Battery optimization is blocking background tasks",
+    "batteryOptimizationActive": "Pil optimizasyonu arka plan işlemlerini engelliyor",
     "batteryOptimizationDisabled": "Background clipboard clearing enabled",
     "batteryOptimizationHelpDescription": "Android's battery optimization prevents reliable clipboard clearing when the app is in the background. Disabling battery optimization for AliasVault allows precise background clipboard clearing and automatically grants necessary alarm permissions.",
     "batteryOptimizationHelpTitle": "Enable Background Clipboard Clearing",
-    "blockScreenshots": "Block Screenshots",
+    "blockScreenshots": "Ekran Görüntülerini Engelle",
     "blockScreenshotsDescription": "Blocks screenshots and screen recordings of the app.",
     "browserAutofill": {
       "description": "Turn off so only AliasVault shows autofill suggestions.",
       "title": "{{browser}} built-in autofill",
-      "turnOff": "Turn off"
+      "turnOff": "Kapat"
     },
     "clearAllDisabledSites": "Clear all disabled sites",
     "clipboardClear": "Panoyu Temizle",
@@ -1350,19 +1350,19 @@
       "dateTimeTitle": "Date and time",
       "defaultEmailDomainDescription": "Set the default email domain that will be used when creating new credentials.",
       "defaultEmailDomainDescriptionNote": "Note: Email received on private domains are end-to-end encrypted and can only be read by you, while email received on public domains can be read by anyone that knows the receiving email address.",
-      "defaultEmailDomainLabel": "Default email domain",
+      "defaultEmailDomainLabel": "Varsayılan E-posta Domaini",
       "defaultEmailDomainLearnMore": "Learn more about the difference",
-      "emailSettingsTitle": "Email Settings",
+      "emailSettingsTitle": "E-Posta Ayarları",
       "privateDomainsDisabledLabel": "No private email domains configured",
       "privateDomainsLabel": "Private Domains",
       "publicDomainsLabel": "Public Domains",
       "timeFormatLabel": "Time format",
-      "timeZoneLabel": "Time zone"
+      "timeZoneLabel": "Zaman Dilimi"
     },
-    "globalSettings": "Global Settings",
+    "globalSettings": "Genel Ayarlar",
     "groups": {
-      "autofill": "Autofill",
-      "general": "General",
+      "autofill": "Otomatik Doldur",
+      "general": "Genel",
       "generators": "Generators",
       "screenPrivacy": "Screen privacy"
     },
@@ -1377,13 +1377,13 @@
       "genderOptions": {
         "female": "Kadın",
         "male": "Erkek",
-        "other": "Other",
+        "other": "Diğer",
         "random": "Rastgele"
       },
       "languageDescription": "Yeni kimlikler oluşturulurken kullanılacak dili belirleyin."
     },
-    "importExport": "Import / Export",
-    "importFromFileTitle": "Import from file",
+    "importExport": "İçeri/Dışarı aktar",
+    "importFromFileTitle": "Dosyadan içe aktar",
     "importSectionTitle": "Import",
     "importWebNote": "To import passwords from a file, please use the AliasVault web app.",
     "iosAutofillSettings": {
@@ -1396,51 +1396,51 @@
       "step4": "4. “AliasVault”u etkinleştirin",
       "step5": "5. Çakışmaları önlemek için diğer parola sağlayıcılarını (örn. “iCloud Anahtar Zinciri”) devre dışı bırakın"
     },
-    "keyboardShortcuts": "Keyboard Shortcuts",
+    "keyboardShortcuts": "Klavye Kısayolları",
     "language": "Dil",
-    "languageAndRegion": "Language and region",
+    "languageAndRegion": "Dil ve bölge",
     "languageAndRegionDescription": "Set the app language and how dates and times are shown.",
     "languageSystemMessage": "Uygulama dilini değiştirmek için, cihaz ayarlarınızdan AliasVault için tercih edilen dili yapılandırın.",
-    "light": "Light",
-    "lock": "Lock",
+    "light": "Parlaklık",
+    "lock": "Kilit",
     "loginSave": {
-      "blockedSites": "Blocked sites",
+      "blockedSites": "Engellenen siteler",
       "blockedSitesDescription": "Sites where the save prompt will never appear.",
-      "clearAllBlockedSites": "Clear all blocked sites",
+      "clearAllBlockedSites": "Engellenen siteleri temizle",
       "description": "Show a prompt to save login credentials when you submit a login form on a website.",
       "title": "Save Login Prompt"
     },
     "openSettings": "Ayarları Aç",
     "openWebApp": "Open web app",
-    "passkeySettings": "Passkey Settings",
+    "passkeySettings": "Geçiş Anahtarı Ayarları",
     "passwordConfirm": {
       "exportDescription": "For security reasons, please enter your master password to confirm this export."
     },
-    "passwordGenerator": "Password Generator",
+    "passwordGenerator": "Şifre Oluştur",
     "passwordGeneratorSettings": {
-      "configureButton": "Configure",
+      "configureButton": "Düzenle",
       "description": "Configure the default password generator settings for newly created items, including password length, character sets, and passphrase language.",
       "passwordGeneratorSettingsLabel": "Default password generator settings"
     },
     "qrScanner": {
       "mobileLogin": {
-        "approve": "Approve login",
+        "approve": "Girişi Onayla",
         "codeMismatch": "The number does not match. The login request was declined.",
         "confirmMessage": "Another device is asking to log in with your account. It will get full access to your vault. Only continue if you started this login yourself.",
         "confirmSubtitle": "Re-authenticate to approve login on another device.",
-        "confirmTitle": "Confirm Login Request",
+        "confirmTitle": "Giriş İsteğini Onayla",
         "openedFromLink": "Only continue if you just scanned this QR code with your own camera. If you got here by tapping a link or a button, decline.",
         "requestExpired": "This login request has expired. Please generate a new QR code.",
         "selectCode": "Tap the number shown on the other device",
         "successDescription": "The remote device has been successfully logged in."
       },
       "scanningMessage": "Scan AliasVault QR code",
-      "title": "QR Code Scanner"
+      "title": "Karekod Okuyucu"
     },
     "resetAllSiteSettings": "Reset all site-specific settings",
     "resetVault": {
-      "pageTitle": "Reset Vault",
-      "resetVaultConfirmButton": "Reset my vault",
+      "pageTitle": "Kasayı Sıfırla",
+      "resetVaultConfirmButton": "Kasamı Sıfırla",
       "resetVaultConfirmUsernameLabel": "To continue, please type your username to confirm",
       "resetVaultContinueButton": "Continue with vault reset",
       "resetVaultDeletionIrreversibleNote": "This deletion is irreversible and cannot be undone",
@@ -1452,7 +1452,7 @@
       "resetVaultItemsDeletedNote": "All encrypted items in your vault will be permanently deleted",
       "resetVaultPasswordIncorrect": "The password you entered is incorrect.",
       "resetVaultPleaseNote": "Please note:",
-      "resetVaultProgressMessage": "Resetting vault...",
+      "resetVaultProgressMessage": "Kasa Sıfırlanıyor...",
       "resetVaultSettingsKeptNote": "Your account settings and preferences will be preserved",
       "resetVaultSuccessMessage": "Your vault has been successfully reset. All items have been deleted and you can now start fresh.",
       "resetVaultUsernameDoesNotMatch": "The username you entered does not match your account username.",
@@ -1518,7 +1518,7 @@
       "changeUsername": {
         "currentUsername": "Current Username",
         "description": "Change the username you log in with.",
-        "newUsername": "New Username",
+        "newUsername": "Yeni Kullanıcı Adı",
         "newUsernameLogin": "From now on, you log in with your new username on every device.",
         "oldUsernameFreed": "Your old username becomes available right away, so anyone can register it.",
         "otherDevicesSignedOut": "All your other devices are signed out and need to log in again with your new username.",
@@ -1529,7 +1529,7 @@
         "accountDeleted": "Hesap başarıyla silindi",
         "confirmationMessage": "Hesabınızı silmek istediğinizden tamamen emin misiniz? Bu işlem geri alınamaz.",
         "deleteAccount": "Hesabı Sil",
-        "deleteMyAccount": "Delete My Account",
+        "deleteMyAccount": "Hesabımı Sil",
         "deletingAccount": "Hesap siliniyor...",
         "errorProcessingRequest": "An error occurred while processing the request.",
         "failedToDelete": "Hesap silinemedi. Lütfen tekrar deneyin.",
@@ -1602,9 +1602,9 @@
       }
     },
     "serverConfiguration": "Server Configuration",
-    "serverUrl": "Server URL",
+    "serverUrl": "Sunucu URL'si",
     "serverUrlHint": "The address of your self-hosted AliasVault instance",
-    "serverVersion": "Server version",
+    "serverVersion": "Sunucu Sürümü",
     "sessionsAndLogs": "Sessions & Logs",
     "sessionsAndLogsDescription": "See where you are logged in and review recent login attempts.",
     "showAutofillFor": "Show autofill for",
@@ -1612,12 +1612,12 @@
     "storageInsights": {
       "breakdownLogosLabel": "Logos",
       "breakdownTitle": "Storage usage breakdown",
-      "columnCreated": "Created",
-      "columnFilename": "Filename",
+      "columnCreated": "Oluşturuldu",
+      "columnFilename": "Dosya Adı",
       "columnItem": "Item",
-      "columnItemCount": "Used by",
-      "columnSize": "Size",
-      "countsTitle": "Overview",
+      "columnItemCount": "Kullanılarak",
+      "columnSize": "Boyut",
+      "countsTitle": "Genel Bakış",
       "deleteAllLogosButton": "Delete all logos",
       "deleteAllLogosConfirmMessage": "This removes every stored logo from your vault and clears the logo on each credential. You can re-download them at any time. Continue?",
       "deleteAllLogosConfirmTitle": "Delete all logos?",
@@ -1640,24 +1640,24 @@
       "topLogosTitle": "Largest logos"
     },
     "temporaryUntil": "until",
-    "theme": "Theme",
+    "theme": "Tema",
     "twoColumnLayout": "Two-column layout",
     "twoColumnLayoutDescription": "Shows the list and the selected item side by side in landscape.",
     "unlockMethod": {
-      "confirmPin": "Confirm PIN",
-      "confirmPinDescription": "Enter your PIN again to confirm",
+      "confirmPin": "PIN'i doğrula",
+      "confirmPinDescription": "Onaylamak için PIN'i tekrar girin",
       "enterNewPinDescription": "Enter a PIN of at least 6 characters. Letters and symbols are allowed.",
       "incorrectPin": "Incorrect PIN. {{attemptsRemaining}} attempts remaining.",
       "incorrectPinSingular": "Incorrect PIN. 1 attempt remaining.",
       "introText": "Choose how you want to unlock your vault. You can use your master password (always available) or set up a PIN code for faster access. After 3 failed PIN attempts, you'll need to use your master password.",
       "invalidPinFormat": "Invalid PIN format",
-      "pinDescription": "Unlock vault with PIN code",
+      "pinDescription": "PIN koduyla kasayı kilitle",
       "pinLocked": "PIN unlock has been disabled. Please use your master password to unlock your vault.",
-      "pinMismatch": "PINs do not match",
+      "pinMismatch": "PIN'ler eşleşmiyor",
       "pinSecurityWarning": "PIN unlock in the browser extension can be less secure than your master password, as PINs typically have lower entropy and may be brute-forced if your device is compromised. Use it only on devices you fully trust.",
       "setupPin": "Setup PIN Code"
     },
-    "useDefault": "Use default",
+    "useDefault": "Varsayılanı Kullan",
     "validation": {
       "apiUrlInvalid": "Please enter a valid API URL",
       "serverUrlInvalid": "Please enter a valid server URL"
@@ -1678,13 +1678,13 @@
       "keystoreAndroid": "Android Keystore",
       "keystoreIOS": "iOS Anahtar Zinciri",
       "passwordHelp": "Kasayı açmak için ana parolanızı tekrar girin. Bu her zaman ikinci bir seçenek olarak etkin durumdadır.",
-      "pin": "PIN Code",
+      "pin": "PIN Kodu",
       "pinDescription": "Use a custom PIN code to unlock your vault more quickly.",
       "pinDisabled": "PIN unlock has been disabled",
       "pinEnabled": "PIN unlock enabled successfully",
       "touchId": "Touch ID"
     },
-    "version": "Version"
+    "version": "Sürüm"
   },
   "sharing": {
     "peopleTitle": "People with access",
@@ -1693,7 +1693,7 @@
     "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
     "folderSharingTitle": "Folder sharing",
     "folderSharingIntro": "Share folders with other people.",
-    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderStepsTitle": "Bir Klasör Paylaş",
     "shareFolderSteps": {
       "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
       "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
@@ -1703,14 +1703,14 @@
       "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
       "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
     },
-    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationSummary": "<bold>{{username}}</bold> seninle <bold>{{folder}}</bold> dosyasını paylaşmak istiyor.",
     "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
     "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
     "invitationAccepted": "You now have access to “{{folder}}”.",
-    "invitationSent": "Invitation sent.",
-    "invitePeople": "Invite someone",
+    "invitationSent": "Davetiye gönderildi.",
+    "invitePeople": "Birini davet et",
     "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
-    "turnOffSharing": "Turn off sharing",
+    "turnOffSharing": "Paylaşmayı Aç",
     "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
     "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
     "inviteWizardConfirm": "Check that this is the person you want to invite:",
@@ -1756,29 +1756,29 @@
       "description": "Please wait while your vault is initialized. This may take a moment.",
       "title": "Vault decryption in progress"
     },
-    "offline": "Offline",
+    "offline": "Çevrimdışı",
     "page": {
-      "pageTitle": "Sync"
+      "pageTitle": "Senkronizasyon"
     },
-    "pending": "Pending sync",
+    "pending": "Senkronizasyon bekleniyor",
     "stillOffline": "Still offline",
-    "syncFailed": "Sync failed",
-    "syncing": "Syncing...",
-    "tapToRetry": "Tap to retry sync",
+    "syncFailed": "Senkronizasyon başarısız oldu",
+    "syncing": "Senkronize ediliyor...",
+    "tapToRetry": "Senkronize etmeyi birdaha denemek için tıklayın",
     "versionNotSupported": {
       "contactSupport": "If the issue persists, contact our support team for help.",
       "notCompatible": "The version of this vault is not compatible with your client.",
-      "title": "Vault version not supported",
+      "title": "Kasa sürümü desteklenmiyor",
       "updateInstructions": "Please update to the latest version of AliasVault, refresh this page, and try again."
     }
   },
   "totp": {
     "addCode": "2FA kodu ekle",
-    "addName": "Add a name (optional)",
+    "addName": "İsim ekle (Opsiyonel)",
     "addTotpCodeDescription": "Add a two-factor authenticator code",
     "addTotpCodeModalTitle": "Add 2FA TOTP Code",
-    "algorithm": "Algorithm",
-    "closeFormButton": "Close form",
+    "algorithm": "Algoritma",
+    "closeFormButton": "Formu kapat",
     "defaultName": "Authenticator",
     "deleteCodeConfirmation": "Are you sure you want to delete this TOTP code?",
     "deleteCodeTitle": "Delete TOTP code",
@@ -1815,12 +1815,12 @@
       "selfHostedServer": "Self-Hosted Server",
       "selfHostedWarning": "If you're using a self-hosted server, make sure to also update your self-hosted instance as otherwise logging in to the web client will stop working.",
       "unableToGetVersionInfo": "Unable to get version information. Please try again.",
-      "upgradeFailed": "Upgrade Failed"
+      "upgradeFailed": "Güncelleme Başarısız Oldu"
     },
-    "newVersion": "New available version:",
+    "newVersion": "Yeni Kullanılabilir Sürüm:",
     "noDescriptionAvailable": "No description available for this version.",
     "otherDevicesWarning": "After this upgrade, your other AliasVault apps need version {{version}} or newer. Older apps and browser extensions sign out and ask to be updated before they can open your vault again.",
-    "startUpgradeButton": "Start upgrade process",
+    "startUpgradeButton": "Güncellemeyi Başlat",
     "status": {
       "applyingDatabaseMigrations": "Applying database migrations...",
       "applyingMigration": "Applying migration {{current}} of {{total}}...",
@@ -1829,18 +1829,18 @@
     },
     "subtitle": "AliasVault has updated and your vault needs to be upgraded. This should only take a few seconds.",
     "successOtherDevices": "Your vault is ready to use. Make sure to update the AliasVault app on your other devices as well.",
-    "successTitle": "Vault upgraded",
-    "title": "Upgrade Vault",
-    "upgrade": "Upgrade",
+    "successTitle": "Kasa Güncellendi",
+    "title": "Kasayı Güncelle",
+    "upgrade": "Güncelle",
     "upgradeDescription": "AliasVault has been updated and your vault needs to be upgraded. This should only take a few seconds.",
     "upgradeFailedError": "Database upgrade failed. Please try again or contact support.",
     "upgradeRequiredDescription": "An upgrade is required to support the following changes: {{changes}}",
     "upgradeSuccessMessage": "Vault upgrade successful.",
-    "upgrading": "Upgrading...",
-    "versionInformation": "Version Information",
-    "whatsNew": "What's New",
+    "upgrading": "Güncelleniyor...",
+    "versionInformation": "Sürüm Bilgisi",
+    "whatsNew": "Yenilikler",
     "whatsNewDescription": "An upgrade is required to support the following changes:",
-    "yourVault": "Your vault version:"
+    "yourVault": "Kasanızın Sürümü:"
   },
   "validation": {
     "digitCount": "Please enter {{min}} to {{max}} digits",
@@ -1866,17 +1866,17 @@
     },
     "topMenu": {
       "betaLabel": "BETA",
-      "enableDarkMode": "Switch to dark mode",
-      "enableLightMode": "Switch to light mode",
-      "logOut": "Log out"
+      "enableDarkMode": "Karanlık moda geç",
+      "enableLightMode": "Aydınlık moda geç",
+      "logOut": "Çıkış yap"
     },
     "welcome": {
       "createFirstIdentityButton": "Create Your First Identity",
       "extensionsAppsTipContent": "Install the AliasVault browser extension and mobile app to create aliases and autofill forms directly from your browser and smartphone.",
       "extensionsAppsTipTitle": "Browser Extensions and Mobile Apps",
       "finishingTutorialMessage": "Finishing tutorial...",
-      "getStartedButton": "Get Started",
-      "howAliasVaultWorksStepTitle": "How AliasVault Works",
+      "getStartedButton": "Başla",
+      "howAliasVaultWorksStepTitle": "AliasVault nasıl çalışır",
       "howItWorksIntro": "When you need to sign up for a new service:",
       "howItWorksStep1": "AliasVault generates a random identity with a secure private email address",
       "howItWorksStep2": "Use this information to sign up for the service",
@@ -1885,8 +1885,8 @@
       "masterPasswordTipContent": "Your master password is required to decrypt your vault. Never share it with anyone and store it in a secure location. Warning: If you lose your master password, your data cannot be recovered - not even by our team.",
       "masterPasswordTipTitle": "Keep Your Master Password Safe",
       "readyToStartMessage": "Now that you know how AliasVault works, let's create your first secure identity!",
-      "readyToStartTitle": "Ready to Start?",
-      "soonSuffix": "(Soon)",
+      "readyToStartTitle": "Başlamaya Hazır Mısın?",
+      "soonSuffix": "(Yakında)",
       "tipsStepTitle": "Tips",
       "tutorialStepTitle": "Tutorial",
       "twoFactorTipContent": "Two-factor authentication adds an extra layer of security to your account. It requires you to enter a code from your authenticator app or provide a recovery code before your encrypted vault can be accessed.",
