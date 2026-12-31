@@ -128,7 +128,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     [HttpPost("validate")]
     public async Task<IActionResult> Validate([FromBody] ValidateLoginRequest model)
     {
-        var (user, serverSession, unlockMethodId, error) = await ValidateUserAndPassword(model);
+        var (user, serverSession, error) = await ValidateUserAndPassword(model);
         if (error is not null)
         {
             return error;
@@ -150,7 +150,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         // Reset failed login attempts.
         await userManager.ResetAccessFailedCountAsync(user);
         await authLoggingService.LogAuthEventSuccessAsync(model.Username, AuthEventType.Login);
-        await UpgradeLegacySrpVerifierAsync(unlockMethodId, model);
 
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
         return Ok(new ValidateLoginResponse(false, serverSession!.Proof, tokenModel));
@@ -164,7 +163,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     [HttpPost("validate-2fa")]
     public async Task<IActionResult> Validate2Fa([FromBody] ValidateLoginRequest2Fa model)
     {
-        var (user, serverSession, unlockMethodId, error) = await ValidateUserAndPassword(model);
+        var (user, serverSession, error) = await ValidateUserAndPassword(model);
         if (error is not null)
         {
             return error;
@@ -195,7 +194,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         // Validation of 2-FA token is successful, user is authenticated.
         await userManager.ResetAccessFailedCountAsync(user);
         await authLoggingService.LogAuthEventSuccessAsync(model.Username, AuthEventType.TwoFactorAuthentication);
-        await UpgradeLegacySrpVerifierAsync(unlockMethodId, model);
 
         // Generate and return the JWT token.
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
@@ -210,7 +208,7 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     [HttpPost("validate-recovery-code")]
     public async Task<IActionResult> ValidateRecoveryCode([FromBody] ValidateLoginRequestRecoveryCode model)
     {
-        var (user, serverSession, unlockMethodId, error) = await ValidateUserAndPassword(model);
+        var (user, serverSession, error) = await ValidateUserAndPassword(model);
         if (error is not null)
         {
             return error;
@@ -245,7 +243,6 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         // Recovery code is valid, user is authenticated.
         await userManager.ResetAccessFailedCountAsync(user);
         await authLoggingService.LogAuthEventSuccessAsync(model.Username, AuthEventType.TwoFactorAuthentication);
-        await UpgradeLegacySrpVerifierAsync(unlockMethodId, model);
 
         // Generate and return the JWT token.
         var tokenModel = await GenerateNewTokensForUser(user, extendedLifetime: model.RememberMe);
@@ -1385,55 +1382,20 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     /// Validates the user and SRP session (password), then records usage of the proven unlock method.
     /// </summary>
     /// <param name="model">ValidateLoginRequest model.</param>
-    /// <returns>User, SrpSession and the proven unlock method if validation succeeded, IActionResult as error on error.</returns>
-    private async Task<(AliasVaultUser? User, SrpSession? ServerSession, Guid? UnlockMethodId, IActionResult? Error)> ValidateUserAndPassword(ValidateLoginRequest model)
+    /// <returns>User and SrpSession if validation succeeded, IActionResult as error on error.</returns>
+    private async Task<(AliasVaultUser? User, SrpSession? ServerSession, IActionResult? Error)> ValidateUserAndPassword(ValidateLoginRequest model)
     {
         var result = await tokenService.ValidateUserAndPasswordAsync(model.Username, model.ClientPublicEphemeral, model.ClientSessionProof, model.LoginSessionId);
         if (result.Error is not null)
         {
-            return (null, null, null, ApiError.Result(result.Error.Value, 400));
+            return (null, null, ApiError.Result(result.Error.Value, 400));
         }
 
         // Record usage of this unlock method for statistics purposes.
         await using var context = await dbContextFactory.CreateDbContextAsync();
         await AuthHelper.TouchUnlockMethodLastUsedAsync(context, result.UnlockMethodId, timeProvider.GetUtcNow().UtcDateTime);
 
-        return (result.User, result.ServerSession, result.UnlockMethodId, null);
-    }
-
-    /// <summary>
-    /// Replace the legacy verifier of the unlock method a completed login proved with the upgraded one the client sent.
-    /// </summary>
-    /// <param name="unlockMethodId">The unlock method the login proved; null for a legacy account, which keeps its verifier.</param>
-    /// <param name="model">The validate request carrying the upgraded verifier.</param>
-    /// <returns>Task.</returns>
-    private async Task UpgradeLegacySrpVerifierAsync(Guid? unlockMethodId, ValidateLoginRequest model)
-    {
-        /*
-         * Only after the whole login (2FA included): the proof shows the client holds the password, and the upgraded
-         * verifier keeps that same password and salt, so this is no password change. A legacy account (no unlock method
-         * row) is skipped on purpose: v1 clients can still sign in to it and only know the legacy verifier.
-         */
-        var upgrade = model.LegacyVerifierUpgrade;
-        if (unlockMethodId is null || upgrade is null || upgrade.EncryptionType != Defaults.EncryptionType || string.IsNullOrEmpty(upgrade.SrpVerifier) || upgrade.SrpVerifier.Length > UnlockMethodParameterValidator.MaxVerifierLength)
-        {
-            return;
-        }
-
-        await using var context = await dbContextFactory.CreateDbContextAsync();
-        var unlockMethod = await context.UserUnlockMethods.FirstOrDefaultAsync(x => x.Id == unlockMethodId.Value);
-        var metadata = VaultKeyMetadata.Parse(unlockMethod?.Metadata);
-        if (unlockMethod is null || metadata.EncryptionType != Defaults.LegacyEncryptionType)
-        {
-            return;
-        }
-
-        metadata.SrpVerifier = upgrade.SrpVerifier;
-        metadata.EncryptionType = Defaults.EncryptionType;
-        var newMetadataJson = metadata.ToJson();
-
-        // Conditional on the row being unchanged since it was read (a password change bumps UpdatedAt), so a concurrent change wins.
-        await context.UserUnlockMethods.Where(x => x.Id == unlockMethod.Id && x.UpdatedAt == unlockMethod.UpdatedAt).ExecuteUpdateAsync(s => s.SetProperty(x => x.Metadata, newMetadataJson));
+        return (result.User, result.ServerSession, null);
     }
 
     /// <summary>
