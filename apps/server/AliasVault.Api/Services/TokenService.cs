@@ -202,7 +202,7 @@ public class TokenService(IAliasServerDbContextFactory dbContextFactory, UserMan
         if (user == null)
         {
             await authLoggingService.LogAuthEventFailAsync(username, AuthEventType.Login, AuthFailureReason.InvalidUsername);
-            return new LoginProofResult(null, null, null, ApiErrorCode.USER_NOT_FOUND);
+            return new LoginProofResult(null, null, null, RefuseFakeLogin(username, loginSessionId));
         }
 
         // Check if the account is locked out.
@@ -256,6 +256,29 @@ public class TokenService(IAliasServerDbContextFactory dbContextFactory, UserMan
 
         rng.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
+    }
+
+    /// <summary>
+    /// Counts a failed login for a username that does not exist and returns the error an existing account answers with.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <param name="loginSessionId">The login session id.</param>
+    /// <returns>The error code to answer with.</returns>
+    private ApiErrorCode RefuseFakeLogin(string username, string? loginSessionId)
+    {
+        var profile = FakeLoginHelper.Create(username);
+        if (FakeLoginHelper.IsLockedOut(cache, profile, userManager.Options.Lockout))
+        {
+            return ApiErrorCode.ACCOUNT_LOCKED;
+        }
+
+        // Like for an existing account, only an attempt that answers a started login counts.
+        if (AuthHelper.ConsumeSrpSession(cache, profile.User, loginSessionId))
+        {
+            FakeLoginHelper.RecordFailure(cache, profile, userManager.Options.Lockout);
+        }
+
+        return ApiErrorCode.USER_NOT_FOUND;
     }
 
     /// <summary>

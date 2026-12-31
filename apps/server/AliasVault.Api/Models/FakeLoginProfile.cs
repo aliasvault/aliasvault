@@ -7,10 +7,12 @@
 
 namespace AliasVault.Api.Models;
 
+using AliasServerDb;
+using AliasServerDb.Models;
+
 /// <summary>
-/// The SRP values a non-existent username answers with, the same on every request.
+/// The user and SRP credentials a non-existent username answers with, the same on every request.
 /// </summary>
-/// <param name="Salt">The SRP salt.</param>
-/// <param name="Verifier">The SRP verifier the server ephemeral is created from.</param>
-/// <param name="SrpIdentity">The SRP identity.</param>
-public sealed record FakeLoginProfile(string Salt, string Verifier, string SrpIdentity);
+/// <param name="User">The user, which is never stored.</param>
+/// <param name="Credentials">The SRP credentials, which no password matches.</param>
+public sealed record FakeLoginProfile(AliasVaultUser User, UserSrpCredentials Credentials);

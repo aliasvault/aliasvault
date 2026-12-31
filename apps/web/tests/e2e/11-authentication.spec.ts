@@ -2,7 +2,7 @@
  * Category 11: Authentication (requires API)
  */
 import { test, expect } from '../fixtures';
-import { createTestUser, TEST_LOGIN_RATE_LIMIT_BUCKET_HEADER, TEST_LOGIN_RATE_LIMIT_HEADER } from '../helpers/test-api';
+import { createTestUser, generateTestUsername, TEST_LOGIN_RATE_LIMIT_BUCKET_HEADER, TEST_LOGIN_RATE_LIMIT_HEADER } from '../helpers/test-api';
 
 import type { Page } from '@playwright/test';
 
@@ -10,6 +10,11 @@ import type { Page } from '@playwright/test';
  * Whether the auto-lock has started, which stores the return URL before it locks the vault.
  */
 const autoLockStarted = async (page: Page): Promise<boolean> => (await page.evaluate(() => localStorage.getItem('returnUrl'))) !== null;
+
+/**
+ * An error answer without its trace id, which differs per request.
+ */
+const withoutTraceId = (answer: string): string => answer.replace(/"traceId":"[^"]*"/, '');
 
 test.describe('11. Authentication', () => {
   test('11.1 should log in and log out', async ({ app, testUser }) => {
@@ -207,6 +212,34 @@ test.describe('11. Authentication', () => {
       await page.clock.runFor('00:30');
       await expect(page).toHaveURL(/\/unlock\/true$/);
     });
+  });
+
+  test('11.8 should lock out a username that does not exist like an existing account', async ({ app, testUser }) => {
+    test.slow();
+    const { page } = app;
+    const lockoutAfter = 10;
+
+    /**
+     * Fail to log in until the lockout and return the status and error code of every login request along the way.
+     */
+    const failUntilLockedOut = async (username: string): Promise<string[]> => {
+      const answers: string[] = [];
+      await page.goto('/user/login');
+      for (let i = 0; i <= lockoutAfter; i++) {
+        const response = page.waitForResponse((r) => /\/v2\/auth\/login$/i.test(r.url()) && r.request().method() === 'POST');
+        await app.submitLogin(username, 'wrong-password');
+        const login = await response;
+        answers.push(`${login.status()} ${login.ok() ? '' : await login.text()}`);
+        await expect(page.getByText(i < lockoutAfter ? /Invalid username or password|Account temporarily locked/ : 'Account temporarily locked')).toBeVisible();
+        await expect(page.locator('#login-button')).toBeEnabled();
+      }
+      return answers;
+    };
+
+    const existing = await failUntilLockedOut(testUser.username);
+    const unknown = await failUntilLockedOut(generateTestUsername());
+    expect(existing.filter(answer => answer.startsWith('200'))).toHaveLength(lockoutAfter);
+    expect(unknown.map(withoutTraceId)).toEqual(existing.map(withoutTraceId));
   });
 
   test('11.9 should send only its proof to a server that cannot prove itself, and refuse the login', async ({ app, testUser }) => {

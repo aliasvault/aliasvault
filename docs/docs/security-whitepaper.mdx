@@ -120,7 +120,7 @@ AliasVault does not defend against the following, and reports that depend on the
 - Social engineering where the app accurately presents the action and the user approves it.
 - Tampered client builds and compromise of the channels that deliver them (extension and app stores, F-Droid, GitHub, the user's browser), and vulnerabilities in the operating system, browser or hardware.
 - Availability. A malicious server can always refuse to serve or delete data; local copies and exports are the mitigation.
-- Hiding whether a username is registered. With public registration, registration and the username availability check reveal it, rate limited per IP address; with invite codes, both require a valid code. The login endpoint answers an unknown username with a substitute SRP response that stays the same across requests, but a locked or blocked account answers with its own error.
+- Hiding whether a username is registered. With public registration, registration and the username availability check reveal it, rate limited per IP address; with invite codes, both require a valid code. The login endpoint answers an unknown username with a substitute SRP response that stays the same across requests, and locks it after failed attempts like an existing account. An account blocked by an administrator answers with its own error.
 - Side channels on the device, and traffic analysis beyond the metadata listed in [2.4](#24-what-the-server-knows-and-can-do).
 
 ## 3. Cryptographic algorithms
@@ -231,7 +231,7 @@ Your master password is never sent to the server. Instead, during login, client 
 - The user can see their active sessions and authentication log in the security settings of the clients and revoke any session. A revoked session cannot refresh anymore; an access token it already holds works for at most 10 more minutes
 
 ### 5.4. Brute-force protection
-- After 10 failed login attempts an account is locked for 30 minutes
+- After 10 failed login attempts an account is locked for 30 minutes. A username that does not exist is locked in the same way
 - Password logins, registration and Login with Mobile are rate limited per IP address, logo fetching and account fingerprint lookups per account, and alias availability checks per both. The server operator can also block IP ranges
 - Every login attempt and security-relevant action is written to the authentication log ([2.4](#24-what-the-server-knows-and-can-do)):
     - Account: registration, logout, username and password changes, key rotation, two-factor changes and account deletion

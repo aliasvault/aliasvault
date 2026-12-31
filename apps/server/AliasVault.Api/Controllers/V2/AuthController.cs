@@ -91,7 +91,8 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
         {
             // Log the attempt internally
             await authLoggingService.LogAuthEventFailAsync(model.Username, AuthEventType.Login, AuthFailureReason.InvalidUsername);
-            return FakeLoginResponse(FakeLoginHelper.Create(model.Username));
+            var profile = FakeLoginHelper.Create(model.Username);
+            return FakeLoginHelper.IsLockedOut(cache, profile, userManager.Options.Lockout) ? ApiError.Result(ApiErrorCode.ACCOUNT_LOCKED, 400) : FakeLoginResponse(profile);
         }
 
         // Check if the account is locked out.
@@ -1429,8 +1430,9 @@ public class AuthController(IAliasServerDbContextFactory dbContextFactory, UserM
     /// <returns>IActionResult.</returns>
     private OkObjectResult FakeLoginResponse(FakeLoginProfile profile)
     {
-        // Always generate a new ephemeral, as this is also done for existing users.
-        var fakeEphemeral = Srp.GenerateEphemeralServer(profile.Verifier);
-        return Ok(new LoginInitiateResponse(profile.Salt, fakeEphemeral.Public, Defaults.EncryptionType, Defaults.EncryptionSettings, profile.SrpIdentity, AuthHelper.CreateSrpSessionId()));
+        // Cached like the exchange of an existing user, so the validate step can count the failed attempt.
+        var loginSessionId = AuthHelper.CreateSrpSessionId();
+        var serverEphemeral = AuthHelper.CreateSrpEphemeral(cache, profile.User, SrpPurpose.Login, profile.Credentials, loginSessionId);
+        return Ok(new LoginInitiateResponse(profile.Credentials.Salt, serverEphemeral, profile.Credentials.EncryptionType, profile.Credentials.EncryptionSettings, profile.User.SrpIdentity!, loginSessionId));
     }
 }
