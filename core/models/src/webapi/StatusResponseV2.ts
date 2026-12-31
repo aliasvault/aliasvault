@@ -29,10 +29,12 @@ export type EmailDomains = {
 }
 
 /**
- * Response of GET /v2/Status/public: the server settings a logged out client needs for its login page.
+ * Response of GET /v2/Status/public: the server settings that apply to every client, also when logged out.
  */
 export type PublicStatusResponse = {
   publicRegistrationEnabled: boolean;
+  /** The maximum size of a request body in megabytes. */
+  maxUploadSizeMb: number;
 }
 
 /**

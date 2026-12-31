@@ -73,6 +73,7 @@ config.IpLoggingEnabled = bool.Parse(ipLoggingEnabled);
 // Configure maximum upload size (applies to vault syncs and any other client uploads).
 var maxUploadSizeMb = int.TryParse(Environment.GetEnvironmentVariable("MAX_UPLOAD_SIZE_MB"), out var parsedMb) && parsedMb > 0 ? parsedMb : 100;
 var maxUploadSizeBytes = (long)maxUploadSizeMb * 1024 * 1024;
+config.MaxUploadSizeMb = maxUploadSizeMb;
 
 builder.WebHost.ConfigureKestrel(options =>
 {

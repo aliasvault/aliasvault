@@ -20,6 +20,11 @@ public class Config : SharedConfig
     public virtual bool PublicRegistrationEnabled { get; set; }
 
     /// <summary>
+    /// Gets or sets the maximum size of a request body in megabytes.
+    /// </summary>
+    public int MaxUploadSizeMb { get; set; } = 100;
+
+    /// <summary>
     /// Gets or sets the list of private email domains that are available.
     /// </summary>
     public List<string> PrivateEmailDomains { get; set; } = [];

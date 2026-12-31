@@ -94,7 +94,7 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
     }
 
     /// <summary>
-    /// Status endpoint for logged out clients: the server settings the login page needs.
+    /// Status endpoint that needs no login: the server settings that apply to every client.
     /// </summary>
     /// <returns>The public status response.</returns>
     [AllowAnonymous]
@@ -104,6 +104,7 @@ public class StatusController(IAliasServerDbContextFactory dbContextFactory, Use
         return Ok(new StatusModels.PublicStatusResponse
         {
             PublicRegistrationEnabled = config.PublicRegistrationEnabled,
+            MaxUploadSizeMb = config.MaxUploadSizeMb,
         });
     }
 }

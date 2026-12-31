@@ -1,6 +1,9 @@
 /**
  * Category 20: Items (requires API)
  */
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 import { test, expect } from '../fixtures';
 
 import type { Locator } from '@playwright/test';
@@ -779,6 +782,52 @@ test.describe('20. Items', () => {
       await page.getByRole('button', { name: 'Items will be moved to the parent folder.' }).click();
       await expect(pill('Child')).toHaveCount(0);
       expect(page.url()).toBe(url);
+    });
+  });
+
+  test('20.16 should accept attachments up to the upload limit of the server', async ({ app, testUser }) => {
+    test.slow();
+    const { page } = app;
+    const itemName = 'Large attachments';
+    const files = ['first.bin', 'second.bin'].map(name => ({ name, mimeType: 'application/octet-stream', buffer: randomBytes(12 * 1024 * 1024) }));
+
+    await test.step('open the attachments of a new login', async () => {
+      await app.createLogin(itemName);
+      await page.getByRole('link', { name: 'Edit item' }).click();
+      await page.locator('[data-add-field-menu]').last().click();
+      await page.getByRole('button', { name: 'Attachments', exact: true }).click();
+    });
+
+    await test.step('a file over the limit of the server is refused', async () => {
+      await page.route('**/v2/status/public', async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), maxUploadSizeMb: 11 } });
+      });
+      await page.locator('input[type="file"]').setInputFiles(files[0]);
+      await expect(page.getByText('File size exceeds 11MB limit.', { exact: false })).toBeVisible();
+      await expect(page.getByText(files[0].name, { exact: false })).toHaveCount(0);
+      await page.unroute('**/v2/status/public');
+    });
+
+    await test.step('files within the limit are saved', async () => {
+      await page.locator('input[type="file"]').setInputFiles(files);
+      for (const file of files) {
+        await expect(page.getByText(file.name, { exact: false })).toBeVisible();
+      }
+      await app.saveItemButton().click();
+      await expect(page.getByText('Item updated successfully')).toBeVisible({ timeout: 60_000 });
+    });
+
+    await test.step('the files are complete after a new login', async () => {
+      await app.logout();
+      await app.login(testUser.username, testUser.password);
+      await app.openVault();
+      await page.locator('.credential-card', { hasText: itemName }).click();
+      for (const file of files) {
+        const download = page.waitForEvent('download');
+        await page.getByTitle(file.name).click();
+        expect(readFileSync(await (await download).path()).equals(file.buffer)).toBe(true);
+      }
     });
   });
 });

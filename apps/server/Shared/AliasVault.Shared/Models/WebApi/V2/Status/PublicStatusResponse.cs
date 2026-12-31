@@ -8,7 +8,7 @@
 namespace AliasVault.Shared.Models.WebApi.V2.Status;
 
 /// <summary>
-/// Response for GET /v2/Status/public: the server settings a logged out client needs for its login page.
+/// Response for GET /v2/Status/public: the server settings that apply to every client, also when logged out.
 /// </summary>
 public class PublicStatusResponse
 {
@@ -16,4 +16,9 @@ public class PublicStatusResponse
     /// Gets or sets a value indicating whether anyone can register; when false, only with an invite.
     /// </summary>
     public bool PublicRegistrationEnabled { get; set; }
+
+    /// <summary>
+    /// Gets or sets the maximum size of a request body in megabytes.
+    /// </summary>
+    public int MaxUploadSizeMb { get; set; }
 }

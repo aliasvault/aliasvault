@@ -1,5 +1,8 @@
+import { DEFAULT_PUBLIC_STATUS, fetchPublicStatus } from '@aliasvault/client/api/PublicStatusService';
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useWebApi } from '@/context/WebApiContext';
 
 import type { Attachment } from '@aliasvault/models/vault';
 
@@ -8,14 +11,15 @@ type AttachmentUploaderProps = {
   onAttachmentsChange: (attachments: Attachment[]) => void;
 };
 
-/** Largest file accepted. */
-const MAX_FILE_SIZE = 1024 * 1024 * 10;
+/** Room in the upload request for what is sent along with the encrypted file. */
+const UPLOAD_OVERHEAD_BYTES = 64 * 1024;
 
 /**
  * File picker and list for the attachments of an item.
  */
 const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({ attachments, onAttachmentsChange }) => {
   const { t } = useTranslation();
+  const webApi = useWebApi();
   const originalIds = useRef<string[]>(attachments.map(a => a.Id));
   const [statusMessage, setStatusMessage] = useState('');
   const visible = attachments.filter(a => !a.IsDeleted);
@@ -27,11 +31,12 @@ const AttachmentUploader: React.FC<AttachmentUploaderProps> = ({ attachments, on
     const files = Array.from(event.target.files ?? []);
     event.target.value = '';
     setStatusMessage(t('attachmentUploader.uploading'));
+    const { maxUploadSizeMb } = await fetchPublicStatus(webApi) ?? DEFAULT_PUBLIC_STATUS;
     let current = attachments;
     for (const file of files) {
       try {
-        if (file.size > MAX_FILE_SIZE) {
-          throw new Error(t('importExport.serviceCard.importErrorFileTooLarge', { size: MAX_FILE_SIZE / 1024 / 1024 }));
+        if (file.size > maxUploadSizeMb * 1024 * 1024 - UPLOAD_OVERHEAD_BYTES) {
+          throw new Error(t('importExport.serviceCard.importErrorFileTooLarge', { size: maxUploadSizeMb }));
         }
         if (file.size === 0) {
           throw new Error(t('attachmentUploader.fileEmpty', { filename: file.name }));
