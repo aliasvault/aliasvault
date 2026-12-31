@@ -1,2 +1,2 @@
 #!/bin/sh
-case $1 in available) echo "system          debian-12-standard_12.12-1_amd64.tar.zst"; echo "system          debian-13-standard_13.1-2_amd64.tar.zst";; list) echo "NAME SIZE";; esac
+case $1 in available) echo "system          debian-13-standard_13.6-1_amd64.tar.zst amd64"; echo "system          ubuntu-24.04-standard_24.04-2_amd64.tar.zst amd64"; echo "system          ubuntu-26.04-standard_26.04-1_amd64.tar.zst amd64";; list) echo "NAME SIZE";; esac

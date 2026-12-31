@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates an unprivileged Debian LXC container on a Proxmox VE host and installs AliasVault
+# Creates an unprivileged Ubuntu LXC container on a Proxmox VE host and installs AliasVault
 # in it with install.sh. Run this as root on the Proxmox VE host.
 #
 # Every setting below can be overridden with an environment variable, for example:
@@ -86,10 +86,10 @@ EOF
 create_container() {
     local template network
 
-    info "Downloading the Debian 13 template"
+    info "Downloading the Ubuntu 26.04 LTS template"
     pveam update >/dev/null
-    template=$(pveam available --section system | awk '$2 ~ /^debian-13-standard.*amd64/ { print $2 }' | sort -V | tail -n 1)
-    [ -n "$template" ] || fail "No Debian 13 template is available."
+    template=$(pveam available --section system | awk '$2 ~ /^ubuntu-26\.04-standard.*amd64/ { print $2 }' | sort -V | tail -n 1)
+    [ -n "$template" ] || fail "No Ubuntu 26.04 template is available. This script needs Proxmox VE 9.1 or newer."
     if [[ "$(pveam list "$CT_TEMPLATE_STORAGE")" != *"$template"* ]]; then
         pveam download "$CT_TEMPLATE_STORAGE" "$template" >/dev/null
     fi
@@ -126,16 +126,16 @@ create_container() {
 # shellcheck disable=SC2016 # The quoted code runs, and expands its variables, inside the container.
 install_aliasvault() {
     info "Installing Docker"
-    # Follows https://docs.docker.com/engine/install/debian/
+    # Follows https://docs.docker.com/engine/install/ubuntu/
     pct exec "$CT_ID" -- bash -euo pipefail -c '
         export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
         apt-get update -qq
         apt-get upgrade -y -qq >/dev/null
         apt-get install -y -qq ca-certificates curl openssl >/dev/null
         install -m 0755 -d /etc/apt/keyrings
-        curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+        curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
         . /etc/os-release
-        echo "deb [signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $VERSION_CODENAME stable" \
+        echo "deb [signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" \
             > /etc/apt/sources.list.d/docker.list
         apt-get update -qq
         apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-compose-plugin >/dev/null
