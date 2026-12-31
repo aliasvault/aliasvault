@@ -65,7 +65,7 @@
       "description": "An error occurred while loading your vault. If this problem persists, please contact support.",
       "hideDetails": "Hide error details",
       "showDetails": "Show error details",
-      "title": "Vault Error"
+      "title": "Kasa hatası"
     }
   },
   "attachmentUploader": {
@@ -149,12 +149,12 @@
     "scanQrCode": "Scan this QR code with your AliasVault mobile app to log in and unlock your vault.",
     "setup": {
       "createAccountButton": "Hesap Oluştur",
-      "creatingStepTitle": "Creating Vault",
+      "creatingStepTitle": "Kasa Oluşturuluyor",
       "passwordStep": {
-        "confirmMasterPasswordLabel": "Confirm Master Password",
+        "confirmMasterPasswordLabel": "Ana Şifreyi Onayla",
         "confirmMasterPasswordPlaceholder": "Confirm your master password",
         "importantNote": "Important: This master password will be used to encrypt your vault. It should be a long, complex string that you can remember. If you forget this password, your data will be permanently inaccessible.",
-        "masterPasswordPlaceholder": "Enter your master password",
+        "masterPasswordPlaceholder": "Ana şifrenizi girin",
         "securityPoint1": "Your master password never leaves your device",
         "securityPoint2": "The server has no access to your unencrypted data",
         "securityPoint3": "Even the server admin cannot restore your access if you forget this password",
@@ -212,12 +212,12 @@
   "common": {
     "accept": "Accept",
     "add": "Ekle",
-    "added": "Added",
+    "added": "Eklendi",
     "alias": "Alias",
-    "all": "All",
+    "all": "Hepsi",
     "attachmentDownloadFailed": "Ek dosya indirilemedi",
     "attachments": "Ekler",
-    "automatic": "Automatic",
+    "automatic": "Otomatik",
     "back": "Geri",
     "backspace": "Backspace",
     "beforeYouContinue": "Before you continue:",
