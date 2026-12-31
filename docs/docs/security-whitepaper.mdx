@@ -91,6 +91,7 @@ The last column names the mechanism and the section that describes it.
 - Email: the recipient alias, the time received, the sender's `Date` header, the attachment count and the ciphertext size ([7.4](#74-what-the-server-sees)).
 - Activity: an authentication log of every login attempt and security-relevant action, with the anonymized IP address, device type, operating system, browser, time and outcome. The last octet of an IPv4 address is removed before it is stored. Sharing events also record the vaults, accounts and aliases involved.
 - Login with Mobile: the login requests, with the requester's anonymized IP address, browser and operating system, for 30 days by default ([9](#9-login-with-mobile)).
+- After account deletion: the alias addresses, no longer linked to an account ([7.1](#71-key-generation-and-storage)); the authentication log, including the username, until its retention period ends (30 days by default); and, if the username was ever changed, the record of those changes. The username itself becomes available for registration again.
 
 **What the server can do:**
 
@@ -281,6 +282,7 @@ This section covers aliases on the AliasVault server's own (private) email domai
     - The public key is sent to the server together with the vault, signed with the account signing key of the vault's owner; the server refuses a key without that signature
 2. Each alias is registered on the server as an *email claim*, which links the alias to the vault it belongs to
     - An alias moves along when its item is moved to another vault. The move is signed with the user's account signing key, over the alias, both vaults and the current version of the claim; the server only accepts a move signed by the caller, so a stolen session token alone cannot send an alias's future email to another vault
+    - An alias is never released for reuse. When a user deletes an alias, its claim stays reserved for the same vault, which can activate it again. When an account is deleted, its claims remain without an owner: the server rejects email to these addresses, and no account can register them, including a new account of the same person
 
 ### 7.2. Email reception process
 1. When an email is received, the server:

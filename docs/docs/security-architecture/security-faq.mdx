@@ -19,6 +19,23 @@ No. Each email is encrypted the moment it arrives, with the public key of the va
 
 ---
 
+### Can someone else get my email alias after I delete it or my account?
+No. An alias on a private email domain is reserved for the vault it belongs to, and is never released for other users to register.
+
+- **If you delete only the alias**, it stops receiving email but stays reserved for your vault, so you can add it again later.
+- **If you delete your account**, its aliases are permanently retired (orphaned). Email sent to them is rejected and nobody can register them again.
+
+<WhitepaperRefs refs={[{section: '7.1', label: 'Key generation and storage', anchor: '71-key-generation-and-storage'}]} />
+
+---
+
+### Why can a username be reused, but not an email alias?
+A username only identifies an account, for example to log in or to be invited to a shared folder. It becomes available again when you delete your account or change your username. Someone who registers it afterwards gets a new, empty account, without access to your old vault, aliases or emails. Keeping it reserved would permanently show that an account with that name once existed.
+
+An alias receives email, so giving it to someone else could expose messages meant for you. That is why aliases stay reserved and usernames do not. <WhitepaperRefs refs={[{section: '2.4', label: 'What the server knows and can do', anchor: '24-what-the-server-knows-and-can-do'}]} />
+
+---
+
 ### What happens if the AliasVault server would get compromised?
 Your vaults and stored emails stay protected. The server only holds encrypted data, plus some metadata such as your username and alias addresses, and without your master password that data cannot be decrypted. Password guessing is made deliberately slow, so a strong master password cannot realistically be cracked. As with any online service, someone who stays in control of the server could see new emails as they arrive or tamper with the web app. The browser extensions and mobile apps do not load code from the server, so tampering with the web app does not affect them. <WhitepaperRefs refs={[{section: '2.4', label: 'What the server knows and can do', anchor: '24-what-the-server-knows-and-can-do'}]} />
 

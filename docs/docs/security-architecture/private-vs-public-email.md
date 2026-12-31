@@ -13,6 +13,8 @@ Private email domains come in two forms:
 
 In both cases, private domains are directly connected to the AliasVault server infrastructure. Any email aliases created using these domains benefit from full end-to-end encryption: emails are encrypted with the receiver's public/private key pair before they are stored on the AliasVault server. These emails can only be decrypted by the receiver's private key that is stored securely in the user's vault. This ensures that no one can read your emails except for you.
 
+An alias on a private domain is also yours alone: it is never released for other users to register, even after you delete it or your account. See the [Security FAQ](./security-faq.mdx#can-someone-else-get-my-email-alias-after-i-delete-it-or-my-account) for details.
+
 ---
 
 ## Public Email Domains
