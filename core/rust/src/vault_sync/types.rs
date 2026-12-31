@@ -809,9 +809,6 @@ pub struct SharedManifestDto {
     pub manifest_id: String,
     pub encrypted_vek: String,
     /// The account public key the grant was encrypted to.
-    // LEGACY: builds before 0.31.0 stored this record with `encryptionPublicKey`. TODO: remove the alias once every
-    // client has re-stored its records on 0.31.0+.
-    #[serde(alias = "encryptionPublicKey")]
     pub account_public_key: String,
     pub algorithm: String,
     /// The manifest's blob reference key (its `manifestSalt`).
