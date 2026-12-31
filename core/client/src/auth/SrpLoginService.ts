@@ -1,7 +1,7 @@
 import { ApiRequestError } from '../api/errors/ApiRequestError';
 import { throwIfServerPredatesV2Api } from '../sync/LegacyStorageModelMigration';
 
-import { SrpAuthService, type LoginCredentials, type SrpClientSession } from './SrpAuthService';
+import { SrpAuthService, type SrpClientSession } from './SrpAuthService';
 
 import type { WebApiService } from '../api/WebApiService';
 import type { AccountKeyHierarchy } from '../rust/RustCoreTypes';
@@ -18,13 +18,6 @@ export type SrpLoginApi = Pick<WebApiService, 'rawFetch'> & Partial<Pick<WebApiS
  */
 type ValidateLoginRequestRecoveryCode = ValidateLoginRequest & {
   recoveryCode: string;
-};
-
-/**
- * A login proof derived once from the password, reusable for every validate request of the same login session.
- */
-export type LoginProof = {
-  session: SrpClientSession;
 };
 
 /**
@@ -78,92 +71,91 @@ export class SrpLoginService {
   /**
    * Validate login with the server using the locally generated ephemeral and session proof.
    * @param username - The username
-   * @param credentials - The SRP password hash and, for a legacy verifier, its upgrade
+   * @param passwordHashString - The SRP password hash (uppercase hex)
    * @param rememberMe - Whether to request an extended token lifetime
    * @param loginResponse - The initiate response
    * @returns The validate response
    */
-  public async validateLogin(username: string, credentials: LoginCredentials, rememberMe: boolean, loginResponse: LoginResponse): Promise<ValidateLoginResponse> {
-    return this.validateLoginWithProof(username, await this.createLoginProof(username, credentials, loginResponse), rememberMe, loginResponse.loginSessionId);
+  public async validateLogin(username: string, passwordHashString: string, rememberMe: boolean, loginResponse: LoginResponse): Promise<ValidateLoginResponse> {
+    return this.validateLoginWithProof(username, await this.createLoginProof(username, passwordHashString, loginResponse), rememberMe, loginResponse.loginSessionId);
   }
 
   /**
    * Validate login with a 2FA authenticator code.
    * @param username - The username
-   * @param credentials - The SRP password hash and, for a legacy verifier, its upgrade
+   * @param passwordHashString - The SRP password hash (uppercase hex)
    * @param rememberMe - Whether to request an extended token lifetime
    * @param loginResponse - The initiate response
    * @param code2Fa - The authenticator code
    * @returns The validate response
    */
-  public async validateLogin2Fa(username: string, credentials: LoginCredentials, rememberMe: boolean, loginResponse: LoginResponse, code2Fa: number): Promise<ValidateLoginResponse> {
-    return this.validateLogin2FaWithProof(username, await this.createLoginProof(username, credentials, loginResponse), rememberMe, loginResponse.loginSessionId, code2Fa);
+  public async validateLogin2Fa(username: string, passwordHashString: string, rememberMe: boolean, loginResponse: LoginResponse, code2Fa: number): Promise<ValidateLoginResponse> {
+    return this.validateLogin2FaWithProof(username, await this.createLoginProof(username, passwordHashString, loginResponse), rememberMe, loginResponse.loginSessionId, code2Fa);
   }
 
   /**
    * Derive the proof of a login session from the password hash, so a caller can keep the proof instead of the hash.
    * @param username - The username
-   * @param credentials - The SRP password hash and, for a legacy verifier, its upgrade
+   * @param passwordHashString - The SRP password hash (uppercase hex)
    * @param loginResponse - The initiate response
    * @returns The login proof
    */
-  public async createLoginProof(username: string, credentials: LoginCredentials, loginResponse: LoginResponse): Promise<LoginProof> {
-    const session = await SrpAuthService.deriveLoginSession(loginResponse, SrpAuthService.normalizeUsername(username), credentials.passwordHashString);
-    return { session };
+  public async createLoginProof(username: string, passwordHashString: string, loginResponse: LoginResponse): Promise<SrpClientSession> {
+    return SrpAuthService.deriveLoginSession(loginResponse, SrpAuthService.normalizeUsername(username), passwordHashString);
   }
 
   /**
    * Validate login with a 2FA authenticator code, using a proof from {@link createLoginProof}.
    * @param username - The username
-   * @param proof - The login proof
+   * @param session - The client session of the login
    * @param rememberMe - Whether to request an extended token lifetime
    * @param loginSessionId - The login session id from the initiate response
    * @param code2Fa - The authenticator code
    * @returns The validate response
    */
-  public async validateLogin2FaWithProof(username: string, proof: LoginProof, rememberMe: boolean, loginSessionId: string, code2Fa: number): Promise<ValidateLoginResponse> {
-    const model: ValidateLoginRequest2Fa = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginSessionId), code2Fa };
-    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate-2fa', model));
+  public async validateLogin2FaWithProof(username: string, session: SrpClientSession, rememberMe: boolean, loginSessionId: string, code2Fa: number): Promise<ValidateLoginResponse> {
+    const model: ValidateLoginRequest2Fa = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, session, loginSessionId), code2Fa };
+    return this.verifiedLoginResponse(session, await this.post('auth/validate-2fa', model));
   }
 
   /**
    * Validate login with the server using a proof from {@link createLoginProof}.
    * @param username - The username
-   * @param proof - The login proof
+   * @param session - The client session of the login
    * @param rememberMe - Whether to request an extended token lifetime
    * @param loginSessionId - The login session id from the initiate response
    * @returns The validate response
    */
-  public async validateLoginWithProof(username: string, proof: LoginProof, rememberMe: boolean, loginSessionId: string): Promise<ValidateLoginResponse> {
-    const model: ValidateLoginRequest = this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginSessionId);
-    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate', model));
+  public async validateLoginWithProof(username: string, session: SrpClientSession, rememberMe: boolean, loginSessionId: string): Promise<ValidateLoginResponse> {
+    const model: ValidateLoginRequest = this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, session, loginSessionId);
+    return this.verifiedLoginResponse(session, await this.post('auth/validate', model));
   }
 
   /**
    * Validate login with a 2FA recovery code.
    * @param username - The username
-   * @param credentials - The SRP password hash and, for a legacy verifier, its upgrade
+   * @param passwordHashString - The SRP password hash (uppercase hex)
    * @param rememberMe - Whether to request an extended token lifetime
    * @param loginResponse - The initiate response
    * @param recoveryCode - The recovery code
    * @returns The validate response
    */
-  public async validateLoginRecoveryCode(username: string, credentials: LoginCredentials, rememberMe: boolean, loginResponse: LoginResponse, recoveryCode: string): Promise<ValidateLoginResponse> {
-    const proof = await this.createLoginProof(username, credentials, loginResponse);
-    const model: ValidateLoginRequestRecoveryCode = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, proof, loginResponse.loginSessionId), recoveryCode };
-    return this.verifiedLoginResponse(proof.session, await this.post('auth/validate-recovery-code', model));
+  public async validateLoginRecoveryCode(username: string, passwordHashString: string, rememberMe: boolean, loginResponse: LoginResponse, recoveryCode: string): Promise<ValidateLoginResponse> {
+    const session = await this.createLoginProof(username, passwordHashString, loginResponse);
+    const model: ValidateLoginRequestRecoveryCode = { ...this.proofModel(SrpAuthService.normalizeUsername(username), rememberMe, session, loginResponse.loginSessionId), recoveryCode };
+    return this.verifiedLoginResponse(session, await this.post('auth/validate-recovery-code', model));
   }
 
   /**
    * Build the fields every validate request carries.
    * @param username - The normalized username
    * @param rememberMe - Whether to request an extended token lifetime
-   * @param proof - The login proof
+   * @param session - The client session of the login
    * @param loginSessionId - The login session id from the initiate response
    * @returns The validate request
    */
-  private proofModel(username: string, rememberMe: boolean, proof: LoginProof, loginSessionId: string): ValidateLoginRequest {
-    return { username, rememberMe, ...proof.session.proof, loginSessionId };
+  private proofModel(username: string, rememberMe: boolean, session: SrpClientSession, loginSessionId: string): ValidateLoginRequest {
+    return { username, rememberMe, ...session.proof, loginSessionId };
   }
 
   /**

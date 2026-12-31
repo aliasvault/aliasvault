@@ -178,7 +178,7 @@ const Login: React.FC = () => {
 
       // Derive the unlock key and the SRP password hash from the password.
       const prepared = await SrpAuthService.prepareCredentials(password, response.salt, response.encryptionType, response.encryptionSettings);
-      const validateLoginResponse = await srpUtil.validateLogin(normalizedUsername, prepared, rememberMe, response);
+      const validateLoginResponse = await srpUtil.validateLogin(normalizedUsername, prepared.passwordHashString, rememberMe, response);
 
       if (validateLoginResponse.requiresTwoFactor) {
         setLoginResponse(response);
@@ -211,7 +211,7 @@ const Login: React.FC = () => {
       if (!/^\d{6}$/.test(code)) {
         throw new Error(t('common.errors.invalidCode'));
       }
-      const validateLoginResponse = await srpUtil.validateLogin2Fa(username, credentials, rememberMe || rememberMachine, loginResponse, parseInt(code, 10));
+      const validateLoginResponse = await srpUtil.validateLogin2Fa(username, credentials.passwordHashString, rememberMe || rememberMachine, loginResponse, parseInt(code, 10));
       await processLoginVerify(validateLoginResponse, credentials.unlockKeyBase64, loginResponse);
     } catch (err) {
       setErrors(await toErrorMessages(err));
@@ -232,7 +232,7 @@ const Login: React.FC = () => {
       if (!loginResponse || !credentials) {
         throw new Error(t('auth.loginForm.loginRequestErrorMessage'));
       }
-      const validateLoginResponse = await srpUtil.validateLoginRecoveryCode(username, credentials, rememberMe, loginResponse, recoveryCode.trim());
+      const validateLoginResponse = await srpUtil.validateLoginRecoveryCode(username, credentials.passwordHashString, rememberMe, loginResponse, recoveryCode.trim());
       await processLoginVerify(validateLoginResponse, credentials.unlockKeyBase64, loginResponse);
     } catch (err) {
       setErrors(await toErrorMessages(err));

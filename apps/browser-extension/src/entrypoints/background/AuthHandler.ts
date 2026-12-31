@@ -240,7 +240,7 @@ export function handleLoginWithPassword(data: { username: string; password: stri
       const srp = new SrpLoginService(new WebApiService());
       const loginResponse = await srp.initiateLogin(username);
       const credentials = await SrpAuthService.prepareCredentials(data.password, loginResponse.salt, loginResponse.encryptionType, loginResponse.encryptionSettings);
-      const proof = await srp.createLoginProof(username, credentials, loginResponse);
+      const proof = await srp.createLoginProof(username, credentials.passwordHashString, loginResponse);
       const validation = await srp.validateLoginWithProof(username, proof, data.rememberMe, loginResponse.loginSessionId);
 
       // Only set for an account with older key derivation settings. Prepared before the 2FA step, so the password does not have to be kept for it.

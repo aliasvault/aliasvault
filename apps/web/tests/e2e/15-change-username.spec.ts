@@ -191,7 +191,7 @@ test.describe('15. Username change', () => {
     const login = async (username: string): Promise<void> => {
       const challenge = await loginApi.initiateLogin(username);
       const credentials = await SrpAuthService.prepareCredentials(testUser.password, challenge.salt, challenge.encryptionType, challenge.encryptionSettings);
-      await loginApi.validateLogin(username, credentials, false, challenge);
+      await loginApi.validateLogin(username, credentials.passwordHashString, false, challenge);
     };
 
     const firstUsername = generateTestUsername();

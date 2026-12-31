@@ -57,11 +57,6 @@ export type PreparedCredentials = {
 };
 
 /**
- * What a login proof is made from: the SRP password hash.
- */
-export type LoginCredentials = Pick<PreparedCredentials, 'passwordHashString'>;
-
-/**
  * What a new master password needs on both sides: what the server stores to verify it, and the unlock key it derives.
  */
 export type NewPasswordMaterial = {

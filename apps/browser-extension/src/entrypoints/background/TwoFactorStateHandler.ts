@@ -2,7 +2,7 @@
  * In-memory 2FA state handler for persisting login state during popup close/reopen.
  */
 
-import type { LoginProof } from '@aliasvault/client/auth/SrpLoginService';
+import type { SrpClientSession } from '@aliasvault/client/auth/SrpAuthService';
 import type { PendingKeyDerivationUpgrade } from '@aliasvault/client/auth/UnlockService';
 import type { UnlockKeyDerivationParams } from '@aliasvault/models/metadata';
 
@@ -13,7 +13,7 @@ export type TwoFactorState = {
   username: string;
   rememberMe: boolean;
   loginSessionId: string;
-  proof: LoginProof;
+  proof: SrpClientSession;
   unlockKeyBase64: string;
   derivationParams: UnlockKeyDerivationParams;
   /** Only set when the account needs a key derivation upgrade. */

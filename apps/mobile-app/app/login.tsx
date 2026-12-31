@@ -407,7 +407,7 @@ export default function LoginScreen() : React.ReactNode {
       await new Promise(resolve => requestAnimationFrame(resolve));
       const validationResponse = await srpUtil.validateLogin(
         SrpAuthService.normalizeUsername(credentials.username),
-        passwordCredentials,
+        passwordCredentials.passwordHashString,
         true,
         initiateLoginResponse
       );
@@ -463,7 +463,7 @@ export default function LoginScreen() : React.ReactNode {
 
       const validationResponse = await srpUtil.validateLogin2Fa(
         SrpAuthService.normalizeUsername(credentials.username),
-        loginCredentials,
+        loginCredentials.passwordHashString,
         true,
         initiateLoginResponse,
         parseInt(twoFactorCode)
