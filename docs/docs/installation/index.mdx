@@ -4,7 +4,11 @@ hide_table_of_contents: true
 ---
 # Self-host Install
 
-AliasVault can be self-hosted in two ways. Both use and require Docker, but they differ in how TLS, updates and the surrounding setup are handled. Pick the one that fits your setup.
+There are two official ways to self-host AliasVault, and a few [community methods](./community/index.mdx) for other platforms.
+
+## Official install methods
+
+These are maintained and supported by the AliasVault team. Both use and require Docker, but they differ in how TLS, updates and the surrounding setup are handled. Pick the one that fits your setup.
 
 <div className="av-install-choice">
   <a className="av-install-card av-install-card--featured" href="./script/">
@@ -57,7 +61,7 @@ AliasVault can be self-hosted in two ways. Both use and require Docker, but they
   </a>
 </div>
 
-## Side-by-side comparison
+### Side-by-side comparison
 
 <div className="av-compare-wrap">
   <table className="av-compare">
@@ -107,7 +111,7 @@ AliasVault can be self-hosted in two ways. Both use and require Docker, but they
 Both methods use the same bind-mount directories (`/database`, `/certificates`, `/logs`, `/secrets`), so you can stop one setup and install the other on top of the same data.
 :::
 
-## System requirements
+### System requirements
 
 - 64-bit Linux (Ubuntu or RHEL-based recommended)
 - 1 vCPU, 1 GB RAM and 5 GB free disk space (16 GB total disk recommended)

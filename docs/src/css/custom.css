@@ -285,6 +285,11 @@ html[data-theme='dark'] {
   display: none;
 }
 
+/* No previous/next buttons in the Self-host Install section: the sidebar covers navigation there. */
+html[class*='docs-doc-id-installation/'] .pagination-nav {
+  display: none;
+}
+
 /* --------------------------------------------------------------- Content -- */
 
 /* Standalone doc pages (Architecture, Help & Support) have no sidebar, so
