@@ -954,18 +954,18 @@
     },
     "selection": {
       "move": "نقل",
-      "moveTitle_one": "نقل عنصر واحد ({{count}})؟",
+      "moveTitle_one": "هل تريد نقل {{count}} عنصر؟",
       "moveTitle_other": "نقل {{count}} عنصر؟",
       "moveOutOfShared": "ستُنقل العناصر خارج المجلد المشترك، لذا لن يتمكن الآخرون من عرضها بعد ذلك.",
-      "deleteTitle_one": "حذف عنصر واحد ({{count}})؟",
+      "deleteTitle_one": "هل تريد حذف {{count}} عنصر؟",
       "deleteTitle_other": "حذف {{count}} عنصر؟",
       "deleteDescription": "تُنقل العناصر المحذوفة إلى «العناصر المحذوفة مؤخرًا» وتُحذف نهائيًا بعد {{days}} يومًا.",
       "deleteShared": "عند حذف عناصر من مجلد مشترك، تُحذف لدى جميع من لديهم صلاحية الوصول إلى ذلك المجلد.",
-      "moved_one": "تم نقل عنصر واحد ({{count}})",
+      "moved_one": "تم نقل العنصر ({{count}})",
       "moved_other": "تم نقل {{count}} عنصر",
-      "movedTo_one": "تم نقل عنصر واحد ({{count}}) إلى {{folder}}",
+      "movedTo_one": "تم نقل العنصر ({{count}}) إلى {{folder}}",
       "movedTo_other": "تم نقل {{count}} عنصر إلى {{folder}}",
-      "deleted_one": "تم حذف عنصر واحد ({{count}})",
+      "deleted_one": "تم حذف العنصر ({{count}})",
       "deleted_other": "تم حذف {{count}} عنصر"
     },
     "searchPlaceholder": "البحث في الخزنة...",
@@ -1434,7 +1434,7 @@
         "selectCode": "اضغط على الرقم الظاهر على الجهاز الآخر",
         "successDescription": "تم تسجيل الدخول على الجهاز البعيد بنجاح."
       },
-      "scanningMessage": "امسح رمز QR الخاص بـAliasVault",
+      "scanningMessage": "امسح رمز QR الخاص بتطبيق AliasVault",
       "title": "ماسح رموز QR"
     },
     "resetAllSiteSettings": "إعادة ضبط جميع الإعدادات الخاصة بالمواقع",
