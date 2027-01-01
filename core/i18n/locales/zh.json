@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "此服务器目前已禁用新账户注册，请联系管理员。",
     "REFRESH_TOKEN_REQUIRED": "刷新令牌为必填项。",
     "REGISTRATION_FAILED": "无法创建账户，请稍后再试。如果问题仍然存在，请联系支持人员。",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "该共享文件夹的所有者已达到电子邮箱别名数量上限。请稍后再试。",
     "UNKNOWN_ERROR": "发生未知错误，请重试。",
     "USERNAME_ALREADY_IN_USE": "用户名已被使用。",
     "USERNAME_AVAILABLE": "用户名可用。",
@@ -29,8 +30,8 @@
     "USERNAME_TOO_LONG": "用户名过长：不能超过 40 个字符。",
     "USERNAME_TOO_SHORT": "用户名过短：必须至少 3 个字符。",
     "USER_NOT_FOUND": "用户名或密码无效，请重试。",
-    "VAULT_ERROR": "本地密码库不是最新的。请刷新页面同步密码库后重试。",
-    "VAULT_NOT_UP_TO_DATE": "您的密码库不是最新的。请同步您的密码库后重试。"
+    "VAULT_ERROR": "本地保管库不是最新的。请刷新页面同步保管库后重试。",
+    "VAULT_NOT_UP_TO_DATE": "您的保管库不是最新的。请同步您的保管库后重试。"
   },
   "app": {
     "appName": "AliasVault",
@@ -53,18 +54,18 @@
     },
     "reinitialize": {
       "attemptingToUnlockMessage": "正在尝试解锁。",
-      "vaultAutoLockedMessage": "超时后密码库已自动锁定。"
+      "vaultAutoLockedMessage": "超时后保管库已自动锁定。"
     },
     "status": {
-      "decryptingVault": "正在解密密码库",
-      "unlockingVault": "正在解锁密码库…"
+      "decryptingVault": "正在解密保管库",
+      "unlockingVault": "正在解锁保管库…"
     },
     "vaultError": {
       "copyErrorDetails": "复制错误详情",
-      "description": "加载您的密码库时发生错误。如果问题仍然存在，请联系支持人员。",
+      "description": "加载您的保管库时发生错误。如果问题仍然存在，请联系支持人员。",
       "hideDetails": "隐藏错误详情",
       "showDetails": "显示错误详情",
-      "title": "密码库错误"
+      "title": "保管库错误"
     }
   },
   "attachmentUploader": {
@@ -79,15 +80,15 @@
   "auth": {
     "authCode": "身份验证码",
     "authCodeNote": "注：如果您无法访问您的身份验证器设备，您可以通过网站登录并使用恢复码重置您的双因素验证。",
-    "biometricPrompt": "您想使用 {{biometric}} 来解锁密码库吗？",
-    "browseVault": "浏览密码库内容",
-    "confirmLogout": "确定要退出登录吗？您需要使用主密码重新登录才能访问密码库。",
+    "biometricPrompt": "您想使用 {{biometric}} 来解锁保管库吗？",
+    "browseVault": "浏览保管库内容",
+    "confirmLogout": "确定要退出登录吗？您需要使用主密码重新登录才能访问保管库。",
     "connectingTo": "正在连接",
-    "createNewVault": "创建新密码库",
+    "createNewVault": "创建新保管库",
     "enableBiometric": "启用 {{biometric}}？",
     "enterAuthCode": "输入 6 位数代码",
-    "enterPassword": "输入您的密码以解锁密码库",
-    "enterPinToUnlock": "输入您的 PIN 以解锁密码库",
+    "enterPassword": "输入您的密码以解锁保管库",
+    "enterPinToUnlock": "输入您的 PIN 以解锁保管库",
     "errors": {
       "credentialsRequired": "用户名和密码是必填项",
       "enterPassword": "请输入您的密码",
@@ -98,7 +99,7 @@
       "serverCertificateNotTrusted": "无法与 AliasVault 服务器建立安全连接：其 SSL 证书无效或不受此设备信任。如果您的服务器使用自签名证书，请先在此设备上安装并信任该证书。"
     },
     "forgotPassword": {
-      "contactAdministrator": "如果您最近更改了密码且使用新密码登录遇到困难，请注意服务器管理员可能能够恢复您密码库的早期备份来帮助您。若情况如此，请联系服务器管理员。",
+      "contactAdministrator": "如果您最近更改了密码且使用新密码登录遇到困难，请注意服务器管理员可能能够恢复您保管库的早期备份来帮助您。若情况如此，请联系服务器管理员。",
       "contactSupportWithEmail": "如果您最近更改了密码且登录遇到困难，请通过 {{email}} 联系支持人员寻求帮助。",
       "lostPasswordTitle": "丢失密码",
       "newAccountRequired": "如果您不记得密码，需要创建一个新账户。请注意，这将导致您所有的数据丢失。",
@@ -130,7 +131,7 @@
     "masterPassword": "主密码",
     "maxAttemptsReached": "解锁尝试次数过多，出于安全考虑，您已被退出登录。",
     "mobileUnlock": {
-      "scanQrCodeDescription": "使用 AliasVault 移动端应用扫描该二维码，即可登录并解锁您的密码库。"
+      "scanQrCodeDescription": "使用 AliasVault 移动端应用扫描该二维码，即可登录并解锁您的保管库。"
     },
     "mobileUnlockVerificationCode": "当应用要求输入时，请输入此数字。",
     "noAccountYet": "还没有账户？",
@@ -145,14 +146,14 @@
       "usernameOrEmailLabel": "您的用户名或邮箱"
     },
     "rememberMe": "记住我",
-    "scanQrCode": "使用 AliasVault 移动端应用扫描该二维码，即可登录并解锁您的密码库。",
+    "scanQrCode": "使用 AliasVault 移动端应用扫描该二维码，即可登录并解锁您的保管库。",
     "setup": {
       "createAccountButton": "创建账户",
-      "creatingStepTitle": "创建密码库",
+      "creatingStepTitle": "创建保管库",
       "passwordStep": {
         "confirmMasterPasswordLabel": "确认主密码",
         "confirmMasterPasswordPlaceholder": "确认您的主密码",
-        "importantNote": "重要须知：此主密码将用于加密您的密码库。它应该是一个您能记住的长而复杂的字符串。如果您忘记了这个密码，您的数据将永久无法访问。",
+        "importantNote": "重要须知：此主密码将用于加密您的保管库。它应该是一个您能记住的长而复杂的字符串。如果您忘记了这个密码，您的数据将永久无法访问。",
         "masterPasswordPlaceholder": "输入您的主密码",
         "securityPoint1": "您的主密码永远不会离开您的设备",
         "securityPoint2": "服务器无法访问您的未加密数据",
@@ -186,16 +187,16 @@
     "twoFactorTitle": "请输入来自您身份验证器应用的身份验证码",
     "unlockPage": {
       "connectionFailedError": "与 AliasVault 服务器的连接失败。请（稍后）再试一次。",
-      "enterMasterPasswordDescription": "输入您的主密码以解锁密码库。",
+      "enterMasterPasswordDescription": "输入您的主密码以解锁保管库。",
       "loggingInWithWebAuthn": "正在使用通行密钥登录…",
-      "quickUnlockDescription": "使用通行密钥快速解锁您的密码库。或者使用密码作为备用方式登录。",
+      "quickUnlockDescription": "使用通行密钥快速解锁您的保管库。或者使用密码作为备用方式登录。",
       "unlockButton": "解锁",
       "unlockWithMobileButton": "使用移动应用解锁",
       "unlockWithWebAuthn": "使用通行密钥解锁",
       "webAuthnNotSupportedError": "您当前的浏览器不支持 WebAuthn PRF 扩展。请改用密码登录。"
     },
-    "unlockTitle": "解锁您的密码库",
-    "unlockVault": "解锁密码库",
+    "unlockTitle": "解锁您的保管库",
+    "unlockVault": "解锁保管库",
     "unlockWithBiometric": "使用 {{biometric}} 解锁",
     "unlockWithMobile": "使用移动应用解锁",
     "unlockWithPassword": "使用密码解锁",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "正在验证身份验证码"
   },
   "common": {
+    "accept": "接受",
     "add": "添加",
     "added": "已添加",
     "alias": "别名",
@@ -233,6 +235,7 @@
     "createAsNewItem": "创建为新项目",
     "customFields": "自定义字段",
     "datePlaceholder": "YYYY-MM-DD",
+    "decline": "拒绝",
     "delete": "删除",
     "deleteAll": "全部删除",
     "deleteItemConfirmDescription": "您确定要删除此项目吗？",
@@ -257,40 +260,44 @@
     "errors": {
       "backgroundUnresponsive": "扩展的后台服务未响应。请关闭并重新打开该扩展；如果问题仍然存在，请重启浏览器。",
       "clientNotSupported": "此版本的 AliasVault 已不再受服务器支持。请更新至最新版本。",
-      "clientOutdated": "由于密码库版本已升级，因此 AliasVault 无法打开您的密码库。请更新 AliasVault 以继续使用。",
+      "clientOutdated": "由于保管库版本已升级，因此 AliasVault 无法打开您的保管库。请更新 AliasVault 以继续使用。",
       "contactSupportAt": "请通过 {{email}} 联系支持人员。",
       "invalidCode": "请输入有效的 6 位身份验证码。",
-      "keyChainUnreadable": "您的密码正确，但无法打开您的密码库加密密钥。请联系支持人员。",
-      "mergeFailed": "合并密码库更改失败，请重试。",
+      "keyChainUnreadable": "您的密码正确，但无法打开您的保管库加密密钥。请联系支持人员。",
+      "mergeFailed": "合并保管库更改失败，请重试。",
       "mobileLoginRequestDeclined": "您的移动设备登录请求被拒绝。",
       "mobileLoginRequestExpired": "移动端登录请求超时，请重新加载页面后重试。",
       "passwordChanged": "您的密码已更改过，出于安全考虑，请重新登录。",
       "serverNotAvailable": "AliasVault 服务器不可用。请稍后重试，若问题持续请联系支持人员。",
       "serverOutdated": "AliasVault 服务器需要更新，以便与此版本的 AliasVault 兼容。请稍后再试。如果您使用的是自托管服务器，请联系您的服务器管理员。",
       "sessionExpired": "您的会话已过期。请重新登录。",
-      "syncConflictMaxRetries": "多次尝试后仍无法同步密码库，请稍后重试。",
+      "syncConflictMaxRetries": "多次尝试后仍无法同步保管库，请稍后重试。",
+      "tooManyAttempts": "尝试次数过多，请稍后再试。",
       "unexpectedErrorContactSupport": "发生意外错误。请重试，如果问题仍然存在，请联系支持人员。",
       "unknownError": "发生未知错误。",
       "unknownErrorTryAgain": "发生未知错误，请重试。",
       "updateRequiredTitle": "需要更新",
-      "vaultDataUnreadable": "您的密码库数据无法读取，因此您目前无法访问这些数据。请联系支持人员。",
-      "vaultIsLocked": "密码库已锁定",
-      "vaultLoadError": "加载您的密码库时出现错误。请复制以下错误详情并联系支持人员寻求帮助。",
-      "vaultLoadErrorTitle": "您的密码库无法加载",
-      "vaultNotAvailable": "密码库不可用",
-      "vaultSyncTimeout": "密码库同步超时。这可能是由于密码库过大或网络连接速度较慢造成的。请重试。",
-      "vaultTooLarge": "密码库过大，服务器无法接受。请尝试移除一些项目或附件以减小其大小，然后重试。",
+      "vaultDataUnreadable": "您的保管库数据无法读取，因此您目前无法访问这些数据。请联系支持人员。",
+      "vaultIsLocked": "保管库已锁定",
+      "vaultLoadError": "加载您的保管库时出现错误。请复制以下错误详情并联系支持人员寻求帮助。",
+      "vaultLoadErrorTitle": "您的保管库无法加载",
+      "vaultNotAvailable": "保管库不可用",
+      "vaultSyncTimeout": "保管库同步超时。这可能是由于保管库过大或网络连接速度较慢造成的。请重试。",
+      "vaultTooLarge": "保管库过大，服务器无法接受。请尝试移除一些项目或附件以减小其大小，然后重试。",
       "wrongPassword": "密码错误，请重试。"
     },
     "expand": "展开",
     "generate": "生成",
-    "goToVault": "转到密码库",
+    "goToVault": "转到保管库",
     "help": "帮助",
     "hide": "隐藏",
     "hideDetails": "隐藏详情",
     "hidePassword": "隐藏密码",
     "highRiskAction": "这是高风险操作。",
     "home": "主页",
+    "invitation": "邀请",
+    "invite": "邀请",
+    "invited": "已邀请",
     "lastChanged": "上次更改：{{time}}",
     "lastUsed": "上次使用：{{time}}",
     "loadMore": "加载更多",
@@ -298,11 +305,13 @@
     "loadingAttachments": "加载附件中…",
     "loadingEmails": "加载邮件中…",
     "loadingTotpCodes": "加载 TOTP 验证码中…",
-    "loadingVault": "正在加载密码库…",
-    "lockVault": "锁定密码库",
+    "loadingVault": "正在加载保管库…",
+    "lockVault": "锁定保管库",
     "loggedIn": "已登录",
     "logout": "退出登录",
+    "member": "成员",
     "more": "更多",
+    "moreCount": "+{{count}} 个",
     "moreOptions": "更多选项",
     "moveDown": "下移",
     "moveUp": "上移",
@@ -312,11 +321,13 @@
     "none": "无",
     "notes": "备注",
     "notice": "注意",
+    "offlineMessage": "您处于离线状态。请连接到互联网以使用此功能。",
     "offlineMode": "正在离线模式运行",
     "ok": "确定",
     "open": "打开",
     "openInNewWindow": "在新窗口中打开",
     "or": "或",
+    "owner": "所有者",
     "pageNavigation": "页面导览",
     "passkeys": "通行密钥",
     "password": "密码",
@@ -349,12 +360,12 @@
     "showDetails": "显示详情",
     "showList": "显示列表",
     "showPassword": "显示密码",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "第 {{current}} 步，共 {{total}} 步",
     "success": "成功",
     "suggestions": {
       "title": "建议"
     },
-    "syncVaultData": "同步密码库数据",
+    "syncVaultData": "同步保管库数据",
     "syncingChanges": "正在同步更改…",
     "timeAgo": {
       "days_one": "{{count}} 天前",
@@ -377,9 +388,11 @@
     "updateApp": "更新应用",
     "use": "使用",
     "username": "用户名",
-    "vaultSaveError": "无法保存对密码库的更改，请重试。",
+    "vaultSaveError": "无法保存对保管库的更改，请重试。",
     "verifyingPassword": "验证密码中…",
-    "yes": "是"
+    "withdraw": "撤回",
+    "yes": "是",
+    "you": "您"
   },
   "content": {
     "autofillCard": "自动填充支付卡",
@@ -412,7 +425,7 @@
       "updateTitle": "更新 AliasVault 中的密码？"
     },
     "vaultLocked": "AliasVault 已锁定。",
-    "vaultUpgradeRequired": "需要升级密码库。"
+    "vaultUpgradeRequired": "需要升级保管库。"
   },
   "emails": {
     "date": "日期：",
@@ -450,7 +463,6 @@
       "noEmailBody": "[这封邮件无正文。]"
     },
     "noEmails": "未找到邮件",
-    "offlineMessage": "您处于离线状态，请连接互联网以加载邮件。",
     "preview": {
       "selectEmailMessage": "选择一封邮件查看其内容"
     },
@@ -495,31 +507,32 @@
     "websiteUrl": "网站 URL"
   },
   "importExport": {
-    "exportAvexButton": "导出加密的密码库 (.avex)",
-    "exportAvexDescription": "对您的整个密码库进行密码保护备份。包含所有项目、通行密钥和附件。可用作手动备份或在其他 AliasVault 服务器恢复。",
-    "exportAvexTitle": "加密的完整密码库导出",
-    "exportAvuxButton": "导出未加密的密码库 (.avux)",
-    "exportAvuxDescription": "将整个密码库导出为未加密的 ZIP 兼容存档。包含所有项目、通行密钥和附件。",
-    "exportAvuxTitle": "未加密的完整密码库导出",
+    "exportAvexButton": "导出加密的保管库 (.avex)",
+    "exportAvexDescription": "对您的整个保管库进行密码保护备份。包含所有项目、通行密钥和附件。可用作手动备份或在其他 AliasVault 服务器恢复。",
+    "exportAvexTitle": "加密的完整保管库导出",
+    "exportAvuxButton": "导出未加密的保管库 (.avux)",
+    "exportAvuxDescription": "将整个保管库导出为未加密的 ZIP 兼容存档。包含所有项目、通行密钥和附件。",
+    "exportAvuxTitle": "未加密的完整保管库导出",
     "exportCsvButton": "导出到 CSV",
     "exportCsvDescription": "基本的导出文件，可用于导入到其他密码管理器。不含通行密钥或附件。",
     "exportCsvTitle": "CSV 导出",
     "exportEncryptedPasswordDescription": "请使用一份独一无二的强密码来加密此导出文件，解密导出文件时需要此密码。若您丢失此密码，将无法恢复导出的数据。",
     "exportEncryptedPasswordTitle": "设置导出密码",
-    "exportEncryptedWarningMessage": "这将创建一份包含您整个密码库的加密导出文件。您需要提供密码来加密导出文件。\n\n您确定要继续吗？",
+    "exportEncryptedWarningMessage": "这将创建一份包含您整个保管库的加密导出文件。您需要提供密码来加密导出文件。\n\n您确定要继续吗？",
     "exportPasswordConfirmTitle": "确认导出",
     "exportPasswordModal": {
       "confirmExportPasswordLabel": "确认密码",
       "createEncryptedExportButton": "创建加密的导出",
       "exportPasswordLabel": "加密密码"
     },
-    "exportSectionDescription": "导出您的密码库，以便在 AliasVault 服务器之间或与其他密码管理器之间转移凭据。",
-    "exportSuccessMessage": "您的密码库已成功导出。",
-    "exportWarningMessage": "警告：将您的密码库导出到未加密文件将以明文形式暴露您的所有密码和敏感信息。仅在受信任的计算机上执行此操作，并确保您：\n\n• 将导出的文件存储在安全的位置\n• 不再需要时删除该文件\n• 切勿与他人共享导出的文件\n\n您确定要继续导出吗？",
-    "exportingVaultMessage": "正在导出密码库…",
+    "exportSectionDescription": "导出您的保管库，以便在 AliasVault 服务器之间或与其他密码管理器之间转移凭据。",
+    "exportSharedFoldersNotice": "其他人与您共享的文件夹不包含在内。",
+    "exportSuccessMessage": "您的保管库已成功导出。",
+    "exportWarningMessage": "警告：将您的保管库导出到未加密文件将以明文形式暴露您的所有密码和敏感信息。仅在受信任的计算机上执行此操作，并确保您：\n\n• 将导出的文件存储在安全的位置\n• 不再需要时删除该文件\n• 切勿与他人共享导出的文件\n\n您确定要继续导出吗？",
+    "exportingVaultMessage": "正在导出保管库…",
     "importSectionDescription": "选择要从中导入数据的服务。",
     "importSectionTitle": "导入密码",
-    "pageDescription": "在此页面上，您可以导入和导出您的密码库。",
+    "pageDescription": "在此页面上，您可以导入和导出您的保管库。",
     "passwordIncorrect": "您输入的密码不正确，请重试。",
     "passwordVerificationFailed": "验证密码时出错，请重试。",
     "recommendedLabel": "推荐",
@@ -529,7 +542,7 @@
       "decryptAndContinueButton": "解密并继续",
       "decryptingFile": "解密文件中…",
       "decryptionErrorGeneric": "文件解密失败。请检查文件是否损坏，然后重试。",
-      "decryptionPasswordHint": "这是您在创建加密导出文件（.avex 文件）时设置的密码，不是您的密码库主密码。",
+      "decryptionPasswordHint": "这是您在创建加密导出文件（.avex 文件）时设置的密码，不是您的保管库主密码。",
       "decryptionPasswordLabel": "解密密码",
       "duplicateCredentialsWarning": "发现 {{count}} 个重复项目，将不会导入。",
       "encryptedFilePasswordPrompt": "此文件已加密。请输入您创建导出文件时使用的密码。",
@@ -555,18 +568,18 @@
       "noLogoText": "无徽标",
       "noNewCredentials": "未找到需要导入的新项目。",
       "previewInstructions": "在继续之前，请检查以下检测到的凭据是否正确：",
-      "savingCredentials": "正在将凭据保存到密码库… {{current}} / {{total}}",
+      "savingCredentials": "正在将凭据保存到保管库… {{current}} / {{total}}",
       "serviceColumn": "服务",
       "supportedFormats": "支持的格式",
-      "syncingVault": "正在将密码库同步到服务器…",
+      "syncingVault": "正在将保管库同步到服务器…",
       "uploadExportFileText": "上传您的 {{service}} 导出文件："
     },
     "services": {
       "aegisInstructionsPart1": "若要导入 Aegis 验证码，您需要将其导出为未加密的 JSON 文件。您可以在 Aegis 中执行此操作：前往“设置” > “导入与导出” > “导出”，选择“Aegis (.JSON)”格式，并关闭加密选项。",
       "aliasVaultDescription": "从 AliasVault 备份导入",
       "aliasVaultInstructionsPart1": "导入您之前创建的 AliasVault 备份文件。",
-      "bitwardenDescription": "从您的 Bitwarden 密码库导入密码",
-      "bitwardenInstructionsPart1": "要导入您的 Bitwarden 密码库，您需要先导出它。您可以登录您的 Bitwarden 账户，转到“工具”菜单，然后选择“导出保险库”来完成此操作。",
+      "bitwardenDescription": "从您的 Bitwarden 保管库导入密码",
+      "bitwardenInstructionsPart1": "要导入您的 Bitwarden 保管库，您需要先导出它。您可以登录您的 Bitwarden 账户，转到“工具”菜单，然后选择“导出保险库”来完成此操作。",
       "chromeDescription": "从您的 Chrome 密码管理器导入密码",
       "chromeInstructionsPart1": "要导入您的 Chrome 密码管理器中的密码，您需要将其导出为 CSV 文件。您可以通过登录您的 Chrome 浏览器，进入“设置”菜单 > “密码和自动填充” > “谷歌密码管理器”，然后点击“导出密码”来完成此操作。",
       "dashlaneDescription": "从您的 Dashlane 账户导入密码",
@@ -589,23 +602,23 @@
       "genericCsvStep4": "另存为 CSV 格式并在下方上传",
       "genericCsvTemplateDownloadError": "CSV 模板下载失败。请重试。",
       "keePassDescription": "从 KeePass 导入密码",
-      "keePassInstructionsPart1": "要导入您的 KeePass 密码库，您需要将其导出为 CSV 文件。您可以通过进入“文件”菜单并选择“导出”（至 CSV）来完成此操作。",
+      "keePassInstructionsPart1": "要导入您的 KeePass 保管库，您需要将其导出为 CSV 文件。您可以通过进入“文件”菜单并选择“导出”（至 CSV）来完成此操作。",
       "keePassXCDescription": "从 KeePassXC 导入密码",
-      "keePassXCInstructionsPart1": "要导入 KeePassXC 密码库，您需要将其导出为 CSV 文件。您可以前往“数据库”菜单，选择“导出”（CSV 文件）。",
-      "lastPassDescription": "从您的 LastPass 密码库导入密码",
-      "lastPassInstructionsPart1": "要导入您的 LastPass 密码库，您需要将其导出为 CSV 文件。您可以通过登录您的 LastPass 账户，进入左侧边栏的“高级选项”并选择“导出” > “LastPass CSV 文件”来完成此操作。",
+      "keePassXCInstructionsPart1": "要导入 KeePassXC 保管库，您需要将其导出为 CSV 文件。您可以前往“数据库”菜单，选择“导出”（CSV 文件）。",
+      "lastPassDescription": "从您的 LastPass 保管库导入密码",
+      "lastPassInstructionsPart1": "要导入您的 LastPass 保管库，您需要将其导出为 CSV 文件。您可以通过登录您的 LastPass 账户，进入左侧边栏的“高级选项”并选择“导出” > “LastPass CSV 文件”来完成此操作。",
       "nordPassDescription": "从 NordPass 导入密码",
-      "nordPassInstructionsPart1": "要导入您的 NordPass 密码，您需要将其导出为 CSV 文件。您可以通过打开 NordPass 应用或网页版密码库，进入“设置”>“导出项目”，然后选择 CSV 格式来完成此操作。",
-      "onePasswordDescription": "从您的 1Password 密码库导入密码",
-      "onePasswordInstructionsPart1": "要导入您的 1Password 密码库，您需要先将其导出。您可以通过在 1Password 8 桌面应用程序（Windows / MacOS / Linux）中登录您的 1Password 账户，然后转到“文件”菜单并选择“导出”来完成此操作。",
+      "nordPassInstructionsPart1": "要导入您的 NordPass 密码，您需要将其导出为 CSV 文件。您可以通过打开 NordPass 应用或网页版保管库，进入“设置”>“导出项目”，然后选择 CSV 格式来完成此操作。",
+      "onePasswordDescription": "从您的 1Password 保管库导入密码",
+      "onePasswordInstructionsPart1": "要导入您的 1Password 保管库，您需要先将其导出。您可以通过在 1Password 8 桌面应用程序（Windows / MacOS / Linux）中登录您的 1Password 账户，然后转到“文件”菜单并选择“导出”来完成此操作。",
       "otpAuthListDescription": "从 otpauth:// URL 列表中导入双因素验证码",
       "otpAuthListInstructionsPart1": "上传一个文本文件（.txt），每行包含一个 otpauth:// URL。许多身份验证器应用都可以导出这种格式的代码。",
       "protonPassDescription": "从 Proton Pass 导入密码",
-      "protonPassInstructionsPart1": "要导入您的 Proton Pass 密码库，您需要先将其导出。您可以在 Proton Pass 浏览器扩展中转到“设置”>“导出”来执行此操作。",
+      "protonPassInstructionsPart1": "要导入您的 Proton Pass 保管库，您需要先将其导出。您可以在 Proton Pass 浏览器扩展中转到“设置”>“导出”来执行此操作。",
       "roboformDescription": "从 RoboForm 导入密码",
       "roboformInstructionsPart1": "要导入您的 RoboForm 密码，您需要将其导出为 CSV 文件。您可以打开 RoboForm，依次点击“RoboForm”菜单 > “选项” > “账户和数据” > “导出”，然后选择 CSV 格式来完成此操作。",
       "strongboxDescription": "从 Strongbox 导入密码",
-      "strongboxInstructionsPart1": "要导入您的 Strongbox 密码库，您需要将其导出为 CSV 文件。您可以通过进入“文件”菜单并选择“导出数据库”（至 CSV）来完成此操作。",
+      "strongboxInstructionsPart1": "要导入您的 Strongbox 保管库，您需要将其导出为 CSV 文件。您可以通过进入“文件”菜单并选择“导出数据库”（至 CSV）来完成此操作。",
       "template": "模板",
       "twoFactorAppDescription": "从 {{service}} 导入双因素验证码",
       "twoFactorMergeHint": "每个代码均作为独立项目导入。若要将代码添加到现有的登录中，请右键点击该项目并选择“合并”。",
@@ -684,7 +697,7 @@
       "passkeyWillBeDeleted": "保存此项目后，此通行密钥将被删除。",
       "removeField": "移除字段",
       "saveWithoutLoginNotSuggested": "此项目没有用户名、电子邮件或密码，因此不会显示在自动填充建议中。是否仍然保存？",
-      "savingVaultMessage": "正在保存密码库…",
+      "savingVaultMessage": "正在保存保管库…",
       "typeChangeRemovesFields": "更改项目类型会从该项目中移除以下内容：{{fields}}",
       "typeChangeRemovesFieldsTitle": "字段将被移除"
     },
@@ -700,15 +713,15 @@
     "autofillLinkExisting": {
       "confirmMessage": "确定要将“{{url}}”链接到此凭据吗？",
       "confirmTitle": "链接到凭据？",
-      "intro": "从您的密码库中选择一个现有凭据，链接到“{{target}}”。",
+      "intro": "从您的保管库中选择一个现有凭据，链接到“{{target}}”。",
       "title": "链接到现有凭据"
     },
     "autofillOpenApp": {
       "appOrUrlLabel": "应用或 URL",
-      "createNewDescription": "为此应用或 URL 添加新的凭据到您的密码库中。",
+      "createNewDescription": "为此应用或 URL 添加新的凭据到您的保管库中。",
       "createNewTitle": "创建新凭据",
       "description": "选择对请求自动填充的应用或网站执行的操作。",
-      "findExistingDescription": "从您的密码库中选择一个现有凭据，链接到上面的地址。",
+      "findExistingDescription": "从您的保管库中选择一个现有凭据，链接到上面的地址。",
       "title": "自动填充请求"
     },
     "autofillUrlAdded": {
@@ -780,7 +793,7 @@
     },
     "folderSelector": {
       "noFolder": "无文件夹",
-      "noFoldersAvailable": "没有可用的文件夹。请从密码库主页创建文件夹。"
+      "noFoldersAvailable": "没有可用的文件夹。请从保管库主页创建文件夹。"
     },
     "folders": {
       "createFolder": "创建文件夹",
@@ -810,7 +823,7 @@
     "hasPasskey": "含通行密钥",
     "hasTotp": "含双因素验证码",
     "home": {
-      "createFirstItemManuallyText": "手动创建您的第一个密码库项目。",
+      "createFirstItemManuallyText": "手动创建您的第一个保管库项目。",
       "emptyFolderMessage": "此文件夹为空。",
       "failedToCreateFolder": "创建文件夹失败。",
       "failedToDeleteFolder": "删除文件夹失败。",
@@ -834,7 +847,7 @@
     "includeUppercase": "大写字母（A-Z）",
     "includeUppercaseLetters": "包含大写字母",
     "itemCreated": "项目已创建",
-    "itemCreatedMessage": "新项目已添加到您的密码库并可供使用。",
+    "itemCreatedMessage": "新项目已添加到您的保管库并可供使用。",
     "itemDetails": "项目详情",
     "itemName": "名称",
     "loginCredentials": "登录凭据",
@@ -870,7 +883,7 @@
       "keep": "需保留的项目",
       "chooseValues": "需保留的字段值：",
       "combined": "所有其他字段的值被合并到合并后的项目中。",
-      "differentFolders": "只有当两项均位于您自己的密码库中，或均位于同一个共享文件夹内时，才能将它们合并。",
+      "differentFolders": "只有当两项均位于您自己的保管库中，或均位于同一个共享文件夹内时，才能将它们合并。",
       "differentTypes": "这些项目类型无法相互合并：{{types}}。"
     },
     "noAttachments": "无附件。",
@@ -933,7 +946,7 @@
     "saveItem": "保存项目",
     "search": {
       "noResultsFoundMessage": "未找到结果",
-      "searchEntireVault": "搜索整个密码库",
+      "searchEntireVault": "搜索整个保管库",
       "searchHelpText": "输入要搜索的条目，可以是服务名称、描述或邮箱地址。",
       "searchTooShortMessage": "请输入更多字符",
       "searchingForMessage": "正在搜索“{{search}}”",
@@ -943,7 +956,6 @@
       "move": "移动",
       "moveTitle_one": "移动 {{count}} 个项目？",
       "moveTitle_other": "移动 {{count}} 个项目？",
-      "moveIntoShared": "所有有权访问共享文件夹的人，均可查看、编辑和删除已移动的项目。",
       "moveOutOfShared": "被移动的项目离开共享文件夹，因此其他人将无法查看它们。",
       "deleteTitle_one": "删除 {{count}} 个项目？",
       "deleteTitle_other": "删除 {{count}} 个项目？",
@@ -956,7 +968,7 @@
       "deleted_one": "已删除 {{count}} 个项目",
       "deleted_other": "已删除 {{count}} 个项目"
     },
-    "searchPlaceholder": "搜索密码库…",
+    "searchPlaceholder": "搜索保管库…",
     "selectEmailDomain": "选择邮箱域",
     "separator": "分隔符",
     "serviceUrl": "服务 URL",
@@ -988,7 +1000,7 @@
       "usernameCopied": "用户名已复制到剪贴板"
     },
     "trash": {
-      "confirmDeleteMessage": "此操作无法撤销。该项目将从您的密码库中永久移除。",
+      "confirmDeleteMessage": "此操作无法撤销。该项目将从您的保管库中永久移除。",
       "confirmDeleteTitle": "永久删除项目吗？",
       "confirmEmptyAllMessage": "这将永久删除 {{count}} 个项目。此操作无法撤销。",
       "confirmEmptyAllTitle": "删除所有项目？",
@@ -1013,9 +1025,9 @@
       "shareLink": "分享链接",
       "title": "URL 选项"
     },
-    "vaultSyncFailed": "密码库同步失败",
-    "vaultSyncedSuccessfully": "密码库同步成功",
-    "vaultUpToDate": "密码库已为最新",
+    "vaultSyncFailed": "保管库同步失败",
+    "vaultSyncedSuccessfully": "保管库同步成功",
+    "vaultUpToDate": "保管库已为最新",
     "view": {
       "generatedItemDescription": "您可以在下方查看和复制此项目的详情。发送到所示地址的任何邮件都将自动显示在此页面上。",
       "itemNotFoundError": "此项目不存在，请重试。",
@@ -1073,26 +1085,26 @@
     "autofillTrustApp": "信任 {{app}}",
     "autofillTrustAppMessage": "此应用正在请求您的 {{domain}} 登录信息。如果信任，它就可以请求任何网站的密码和通行密钥，直到您在自动填充设置中将其移除为止。",
     "autofillTrustAppTitle": "信任此应用？",
-    "autofillVaultLocked": "密码库已锁定",
-    "biometricStoreKeySubtitle": "进行认证即可将您的加密密钥安全存储至 Android 密钥库中，这将确保您能安全访问密码库。",
+    "autofillVaultLocked": "保管库已锁定",
+    "biometricStoreKeySubtitle": "进行认证即可将您的加密密钥安全存储至 Android 密钥库中，这将确保您能安全访问保管库。",
     "biometricStoreKeyTitle": "存储加密密钥",
-    "biometricUnlockVaultSubtitle": "请验证身份以访问您的密码库",
+    "biometricUnlockVaultSubtitle": "请验证身份以访问您的保管库",
     "checkingConnection": "检查连接中",
     "chooseUsernameMessage": "此网站可能需要您的用户名或邮箱地址才能登录",
     "commonCopy": "复制",
     "connectionErrorMessage": "无法连接到服务器。请检查您的互联网连接，然后重试创建通行密钥。",
     "connectionErrorTitle": "连接错误",
     "createNewItem": "创建新项目",
-    "createPasskeyExplanation": "这将创建一个新的通行密钥并将其存储在您的密码库中。它将自动同步到您所有使用 AliasVault 的设备。",
-    "createPasskeySubtitle": "为此网站注册一个新的通行密钥。它将安全地存储在您的密码库中，并通过 AliasVault 在您的设备间自动同步。",
+    "createPasskeyExplanation": "这将创建一个新的通行密钥并将其存储在您的保管库中。它将自动同步到您所有使用 AliasVault 的设备。",
+    "createPasskeySubtitle": "为此网站注册一个新的通行密钥。它将安全地存储在您的保管库中，并通过 AliasVault 在您的设备间自动同步。",
     "creatingPasskey": "正在创建通行密钥",
     "emailCopied": "邮箱已复制",
     "emailPrefix": "邮箱：",
     "errorBiometricCancelled": "已取消生物识别认证",
     "errorEncryptionKeyFailed": "检索加密密钥失败",
     "errorUnlockMethodRequired": "请在 AliasVault 主应用中启用生物识别或 PIN 码认证以继续",
-    "errorUnlockVaultFirst": "请先在 AliasVault 应用中解锁密码库",
-    "errorVaultDecryptFailed": "解密密码库失败",
+    "errorUnlockVaultFirst": "请先在 AliasVault 应用中解锁保管库",
+    "errorVaultDecryptFailed": "解密保管库失败",
     "failedToLoadCredentials": "加载凭据失败",
     "itemsLoadError": "加载项目失败，请打开 AliasVault 应用检查更新。",
     "linkUrlPromptLinkAction": "链接并填充",
@@ -1127,7 +1139,7 @@
     "passkeyInfoIcon": "信息图标",
     "passkeyReplacing": "正在替换通行密钥...",
     "passkeyRetrieving": "正在检索通行密钥...",
-    "passkeySaving": "正在保存至密码库...",
+    "passkeySaving": "正在保存至保管库...",
     "passkeySelectToReplace": "或者替换现有的通行密钥：",
     "passkeySyncing": "正在与服务器同步...",
     "passkeyVerifying": "验证中...",
@@ -1166,7 +1178,7 @@
     "website": "网站"
   },
   "navigation": {
-    "vault": "密码库"
+    "vault": "保管库"
   },
   "passkeys": {
     "authenticate": {
@@ -1227,7 +1239,7 @@
       "step1": "1. 点击下方按钮进入 Android 设置，将「自动填充首选服务」更改为「AliasVault」",
       "step2": "2. 部分应用（如 Google Chrome）可能需在其设置中手动配置，以允许第三方自动填充应用。但大多数应用默认应支持自动填充。",
       "trustedApps": "信任的应用",
-      "trustedAppsDescription": "您已允许某些应用从您的密码库请求密码和通行密钥，不过 AliasVault 无法自动验证它们。移除应用后，将再次询问。"
+      "trustedAppsDescription": "您已允许某些应用从您的保管库请求密码和通行密钥，不过 AliasVault 无法自动验证它们。移除应用后，将再次询问。"
     },
     "apiUrlHint": "API 端点 URL（通常为客户端 URL + /api）",
     "appVersion": "应用版本",
@@ -1240,7 +1252,7 @@
       "installButton": "安装",
       "mobileAppsDescription": "AliasVault 移动应用允许您随时随地访问您的别名和身份，查看和管理收到的邮件，并随时生成新的别名。您的数据通过设备上的生物识别认证得到全面保护。",
       "mobileAppsTitle": "移动应用",
-      "pageDescription": "安装浏览器扩展和移动应用，以便从所有设备访问您的密码库，并在网站上自动填写凭据。",
+      "pageDescription": "安装浏览器扩展和移动应用，以便从所有设备访问您的保管库，并在网站上自动填写凭据。",
       "pageTitle": "扩展与应用"
     },
     "autoCopyTotpOnAutofill": "自动复制双因素验证码",
@@ -1257,10 +1269,10 @@
       "8hours": "8 小时"
     },
     "autoLockSettings": {
-      "description": "选择应用在需要重新验证前可在后台停留的时间。您需要使用面容 ID 或输入密码再次解锁密码库。"
+      "description": "选择应用在需要重新验证前可在后台停留的时间。您需要使用面容 ID 或输入密码再次解锁保管库。"
     },
-    "autoLockTimeoutDescription": "无操作一段时间后自动锁定密码库",
-    "autoLockTimeoutHelp": "密码库仅在达到指定的无操作时长后才会锁定（未使用自动填充功能或未打开扩展弹窗）。无论此设置如何，关闭浏览器时密码库始终会锁定。",
+    "autoLockTimeoutDescription": "无操作一段时间后自动锁定保管库",
+    "autoLockTimeoutHelp": "保管库仅在达到指定的无操作时长后才会锁定（未使用自动填充功能或未打开扩展弹窗）。无论此设置如何，关闭浏览器时保管库始终会锁定。",
     "autofill": "自动填充与通行密钥",
     "autofillMatchingDefault": "URL + 子域名 + 名称通配符",
     "autofillMatchingMode": "自动填充匹配模式",
@@ -1320,10 +1332,10 @@
     "disableBatteryOptimization": "禁用电池优化",
     "disabledSites": "禁用的网站",
     "disabledSitesDescription": "自动填充弹窗不会出现的网站。",
-    "exportConfirmTitle": "导出密码库",
+    "exportConfirmTitle": "导出保管库",
     "exportSectionTitle": "导出",
     "exportToFileTitle": "导出到文件",
-    "exportWarning": "警告：将您的密码库导出到未加密文件将以明文形式暴露您的所有密码和敏感信息。请您仅在受信任的设备上执行此操作，并确保您：\n\n• 将导出的文件存储在安全的位置\n• 不再需要时删除该文件\n• 切勿与他人共享导出的文件\n\n您确定要继续导出吗？",
+    "exportWarning": "警告：将您的保管库导出到未加密文件将以明文形式暴露您的所有密码和敏感信息。请您仅在受信任的设备上执行此操作，并确保您：\n\n• 将导出的文件存储在安全的位置\n• 不再需要时删除该文件\n• 切勿与他人共享导出的文件\n\n您确定要继续导出吗？",
     "general": {
       "aliasGenerationAgeRangeDescription": "设置生成新身份的默认年龄范围。这将影响分配给已生成身份的出生日期。",
       "aliasGenerationGenderDescription": "设置生成新身份时的默认性别偏好。",
@@ -1414,7 +1426,7 @@
       "mobileLogin": {
         "approve": "批准登录",
         "codeMismatch": "数字不匹配。登录请求已被拒绝。",
-        "confirmMessage": "另一台设备正在请求使用您的账户登录。它将获得您密码库的完全访问权限。请仅在您自己发起此登录操作的情况下继续。",
+        "confirmMessage": "另一台设备正在请求使用您的账户登录。它将获得您保管库的完全访问权限。请仅在您自己发起此登录操作的情况下继续。",
         "confirmSubtitle": "重新认证以批准在另一台设备上登录。",
         "confirmTitle": "确认登录请求",
         "openedFromLink": "只有当你您使用自己的相机扫描此二维码后才继续。如果您是通过点击链接或按钮进入此页面，请拒绝。",
@@ -1427,25 +1439,25 @@
     },
     "resetAllSiteSettings": "重置所有网站特定设置",
     "resetVault": {
-      "pageTitle": "重置密码库",
-      "resetVaultConfirmButton": "重置我的密码库",
+      "pageTitle": "重置保管库",
+      "resetVaultConfirmButton": "重置我的保管库",
       "resetVaultConfirmUsernameLabel": "要继续，请输入您的用户名以确认",
-      "resetVaultContinueButton": "继续重置密码库",
+      "resetVaultContinueButton": "继续重置保管库",
       "resetVaultDeletionIrreversibleNote": "此删除不可逆，且无法撤销",
-      "resetVaultEmailAliasesKeptNote": "您的邮件别名将得到保留，并可在重置密码库后重新使用",
+      "resetVaultEmailAliasesKeptNote": "您的邮件别名将得到保留，并可在重置保管库后重新使用",
       "resetVaultEnterPasswordLabel": "输入您的密码以确认",
-      "resetVaultErrorMessage": "重置密码库时出错，请重试。",
+      "resetVaultErrorMessage": "重置保管库时出错，请重试。",
       "resetVaultFinalWarning": "最终警告：您即将永久删除您的所有项目！",
       "resetVaultIrreversibleNote": "此操作不可撤销",
-      "resetVaultItemsDeletedNote": "您密码库中的所有加密项目都将被永久删除",
+      "resetVaultItemsDeletedNote": "您保管库中的所有加密项目都将被永久删除",
       "resetVaultPasswordIncorrect": "您输入的密码不正确。",
       "resetVaultPleaseNote": "请注意：",
-      "resetVaultProgressMessage": "正在重置密码库…",
+      "resetVaultProgressMessage": "正在重置保管库…",
       "resetVaultSettingsKeptNote": "您的账户设置和偏好将得到保留",
-      "resetVaultSuccessMessage": "您的密码库已成功重置。所有项目均已删除，您现在可以重新开始了。",
+      "resetVaultSuccessMessage": "您的保管库已成功重置。所有项目均已删除，您现在可以重新开始了。",
       "resetVaultUsernameDoesNotMatch": "您输入的用户名与您的账户用户名不匹配。",
       "section": {
-        "description": "此选项允许您完全清空您的密码库，同时保留您的账户和邮件别名。如果您想从另一密码管理器导入数据后重新开始，或者想清除所有现有凭据重新开始，请使用此选项。"
+        "description": "此选项允许您完全清空您的保管库，同时保留您的账户和邮件别名。如果您想从另一密码管理器导入数据后重新开始，或者想清除所有现有凭据重新开始，请使用此选项。"
       }
     },
     "rightClickContextMenu": "右键上下文菜单",
@@ -1521,21 +1533,22 @@
         "deletingAccount": "正在删除账户…",
         "errorProcessingRequest": "处理请求时发生错误。",
         "failedToDelete": "删除账户失败，请重试。",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "我们有哪些可以改进的地方？您的回答有助于我们改进 AliasVault。",
+        "feedbackLabel": "您为什么选择离开？（可选）",
         "finalWarning": "最终警告：输入您的密码以永久删除账户。",
         "initiatingDeletion": "开始删除账户",
         "permanentActionWarning": "警告：此操作不可撤销，您的所有数据都将被永久删除。",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "键入 <bold>{{username}}</bold> 以确认",
         "verifyingWithServer": "与服务器验证中",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "您创建的任何电子邮件别名都无法被任何人再次使用，包括您自己的新账户",
         "warningRecovery": "您的帐户在删除后将无法被恢复",
-        "warningVaults": "所有加密密码库（包括您所有的凭据）将被永久删除"
+        "warningVaults": "所有加密保管库（包括您所有的凭据）将被永久删除",
+        "deleteSharedFoldersFirst": "删除账户前，请先删除共享文件夹。"
       },
       "deleteAccountSection": {
         "description": "永久删除您的账户及所有相关数据。此操作无法撤销。"
       },
-      "description": "管理您的账户和密码库安全设置。",
+      "description": "管理您的账户和保管库安全设置。",
       "disable2fa": {
         "codeHint": "输入来自身份验证器应用的代码，或者输入您尚未使用的一个恢复码。",
         "confirmDisableButton": "确认禁用双因素验证（2FA）",
@@ -1547,7 +1560,7 @@
       },
       "enable2fa": {
         "failedToEnable2Fa": "启用双因素验证失败。",
-        "pageDescription": "启用双因素验证可提高您密码库的安全性。",
+        "pageDescription": "启用双因素验证可提高您保管库的安全性。",
         "pageTitle": "启用双因素验证",
         "qrCodeInstructions": "使用您的身份验证器应用扫描此二维码，或手动输入以下密钥：",
         "twoFactorEnabledSuccess": "双因素验证已成功启用。下次登录时，您需要输入双因素验证码。",
@@ -1555,23 +1568,23 @@
         "verifyAndEnableButton": "验证并启用"
       },
       "keyRotation": {
-        "acknowledge": "我已经备份了我的密码库，并且在其他设备上退出登录",
+        "acknowledge": "我已经备份了我的保管库，并且在其他设备上退出登录",
         "changePasswordAndRotate": "更改密码并轮换密钥",
         "optionRotateKeys": "同时轮换所有加密密钥",
-        "optionRotateKeysDescription": "仅在您怀疑密钥已泄露（例如设备遭到入侵或被盗）时才需要此操作。它会重新加密您的密码库，并使所有其他设备退出登录。",
+        "optionRotateKeysDescription": "仅在您怀疑密钥已泄露（例如设备遭到入侵或被盗）时才需要此操作。它会重新加密您的保管库，并使所有其他设备退出登录。",
         "riskAfterwards": "随后，在您的其他设备上重新登录，并再次设置 PIN、通行密钥或生物识别解锁方式。",
-        "riskBackup": "请先导出密码库备份（设置 > 导入/导出）。密钥轮换操作无法撤销。",
+        "riskBackup": "请先导出保管库备份（设置 > 导入/导出）。密钥轮换操作无法撤销。",
         "riskSignOut": "请等待其他设备完成同步，然后从这些设备上退出登录。若设备保持登录状态，其中尚未同步的更改将会丢失。"
       },
       "passkeyUnlock": {
         "disableButton": "禁用通行密钥解锁",
-        "disabledDescription": "默认情况下，重新加载 AliasVault 页面或标签页需要您重新输入主密码。使用通行密钥，您可以即刻解锁密码库。启用后，您的主密码将使用通行密钥的 PRF 扩展进行本地加密。注意：通行密钥仅适用于您启用它的当前设备和浏览器。",
+        "disabledDescription": "默认情况下，重新加载 AliasVault 页面或标签页需要您重新输入主密码。使用通行密钥，您可以即刻解锁保管库。启用后，您的主密码将使用通行密钥的 PRF 扩展进行本地加密。注意：通行密钥仅适用于您启用它的当前设备和浏览器。",
         "enableButton": "启用通行密钥解锁",
-        "enableErrorMessage": "启用快速解锁密码库时出错，请（稍后）重试。",
-        "enabledDescription": "您的主密码已使用通行密钥 PRF 加密并存储在本地。重新加载 AliasVault 页面或标签页即可使用通行密钥解锁密码库。如果您希望禁用通行密钥解锁，可以使用下方的按钮。您的主密码仍然可以用来解锁密码库。",
+        "enableErrorMessage": "启用快速解锁保管库时出错，请（稍后）重试。",
+        "enabledDescription": "您的主密码已使用通行密钥 PRF 加密并存储在本地。重新加载 AliasVault 页面或标签页即可使用通行密钥解锁保管库。如果您希望禁用通行密钥解锁，可以使用下方的按钮。您的主密码仍然可以用来解锁保管库。",
         "experimentalWarning": "此功能目前仅支持 AliasVault 浏览器扩展和 iOS 应用，Android 版本即将推出。如果遇到任何问题，可以随时禁用此功能。",
         "successDisabledMessage": "通行密钥解锁已成功禁用。",
-        "successEnabledMessage": "通行密钥解锁已成功启用。下次您的密码库被锁定时，您可以使用创建的通行密钥解锁。",
+        "successEnabledMessage": "通行密钥解锁已成功启用。下次您的保管库被锁定时，您可以使用创建的通行密钥解锁。",
         "title": "通行密钥解锁",
         "webAuthnNotSupportedError": "您当前的浏览器不支持 WebAuthn PRF 扩展，请尝试使用其他浏览器。"
       },
@@ -1585,7 +1598,7 @@
       "twoFactor": {
         "disabledMessage": "双因素验证当前已禁用。为提高您的账户安全性，建议您启用此功能。",
         "enabledMessage": "双因素验证当前已启用。",
-        "notEnabledWarning": "您的密码库目前仅可通过主密码访问。我们建议您启用双因素验证，以提高账户安全性。"
+        "notEnabledWarning": "您的保管库目前仅可通过主密码访问。我们建议您启用双因素验证，以提高账户安全性。"
       }
     },
     "serverConfiguration": "服务器配置",
@@ -1606,20 +1619,20 @@
       "columnSize": "大小",
       "countsTitle": "概览",
       "deleteAllLogosButton": "删除所有徽标",
-      "deleteAllLogosConfirmMessage": "此操作会从您的密码库中删除所有存储的徽标，并清除每个凭据的徽标。您可以随时重新下载它们。是否继续？",
+      "deleteAllLogosConfirmMessage": "此操作会从您的保管库中删除所有存储的徽标，并清除每个凭据的徽标。您可以随时重新下载它们。是否继续？",
       "deleteAllLogosConfirmTitle": "删除所有徽标？",
       "deleteAllLogosSuccessMessage": "移除了 {{count}} 个项目的徽标。",
       "itemsWithAttachmentsLabel": "带附件项目",
       "itemsWithLogosLabel": "带徽标项目",
       "logoManagementDescription": "所有徽标均取自各个项目网站的 favicon。您可以删除所有徽标以释放空间，或重新下载以更新版本。",
       "logoManagementTitle": "管理徽标",
-      "pageDescription": "查看您的密码库大小估算值。为了获得最佳同步性能，建议您保持密码库较小，并删除不需要的项目。",
+      "pageDescription": "查看您的保管库大小估算值。为了获得最佳同步性能，建议您保持保管库较小，并删除不需要的项目。",
       "redownloadAllLogosButton": "重新下载所有徽标",
-      "redownloadAllLogosConfirmMessage": "此操作会为每个包含网站 URL 的凭据重新获取 favicon，替换现有的徽标。此过程可能需要一些时间，具体取决于您的密码库大小。是否继续？",
+      "redownloadAllLogosConfirmMessage": "此操作会为每个包含网站 URL 的凭据重新获取 favicon，替换现有的徽标。此过程可能需要一些时间，具体取决于您的保管库大小。是否继续？",
       "redownloadAllLogosConfirmTitle": "重新下载所有徽标？",
       "redownloadAllLogosSuccessMessage": "更新了 {{count}} 个项目的徽标。",
-      "serverTotalDescription": "服务器上存储的加密密码库的确切大小，包括附件和徽标。",
-      "serverTotalTitle": "服务器上的密码库大小",
+      "serverTotalDescription": "服务器上存储的加密保管库的确切大小，包括附件和徽标。",
+      "serverTotalTitle": "服务器上的保管库大小",
       "title": "存储洞察",
       "topAttachmentsDescription": "前 10 个最大的文件附件。不再需要的话可以删除。",
       "topAttachmentsTitle": "最大的附件",
@@ -1636,10 +1649,10 @@
       "enterNewPinDescription": "请输入至少 6 个字符的 PIN 码。可以使用字母和符号。",
       "incorrectPin": "PIN 码错误，剩余 {{attemptsRemaining}} 次尝试。",
       "incorrectPinSingular": "PIN 码错误，剩余 1 次尝试。",
-      "introText": "选择您解锁密码库的方式。您可以使用主密码（始终可用），也可以设置 PIN 码以便快捷访问。PIN 码输入错误 3 次后，您需要使用主密码。",
+      "introText": "选择您解锁保管库的方式。您可以使用主密码（始终可用），也可以设置 PIN 码以便快捷访问。PIN 码输入错误 3 次后，您需要使用主密码。",
       "invalidPinFormat": "PIN 格式无效",
-      "pinDescription": "使用 PIN 码解锁密码库",
-      "pinLocked": "PIN 码解锁已禁用，请使用您的主密码解锁您的密码库。",
+      "pinDescription": "使用 PIN 码解锁保管库",
+      "pinLocked": "PIN 码解锁已禁用，请使用您的主密码解锁您的保管库。",
       "pinMismatch": "PIN 不一致",
       "pinSecurityWarning": "浏览器扩展中的 PIN 码解锁可能不如您的主密码安全，因为 PIN 码的熵值通常较低，若您的设备遭到入侵，则可能被暴力破解。请仅在您完全信任的设备上使用该方式。",
       "setupPin": "设置 PIN 码"
@@ -1649,39 +1662,99 @@
       "apiUrlInvalid": "请输入有效的 API URL",
       "serverUrlInvalid": "请输入有效的服务器 URL"
     },
-    "vaultUnlock": "密码库解锁方式",
+    "vaultUnlock": "保管库解锁方式",
     "vaultUnlockSettings": {
       "biometricDisabledMessage": "AliasVault 的{{biometric}}已禁用。如需使用，请先在设备设置中启用它。",
       "biometricEnabled": "{{biometric}} 现已成功启用",
-      "biometricHelp": "使用生物识别解锁您的密码库，经由 {{keystore}} 加密。",
+      "biometricHelp": "使用生物识别解锁您的保管库，经由 {{keystore}} 加密。",
       "biometricNotAvailable": "{{biometric}} 不可用",
       "biometricUnavailableHelp": "{{biometric}}不可用。点击打开设置和/或前往设备设置启用并配置它。",
       "biometricUnavailableHelpAndroid": "您的设备不支持生物识别。Android 系统需要强类（第 3 类）生物识别，例如指纹或受支持的安全人脸识别。",
       "biometrics": "生物识别",
-      "description": "选择您想要的密码库解锁方式。",
+      "description": "选择您想要的保管库解锁方式。",
       "faceId": "面容 ID",
       "faceIdTouchId": "面容 ID / 触控 ID",
       "featureRequiresPasscode": "此功能需要在您的设备上启用密码。",
       "keystoreAndroid": "Android 密钥库",
       "keystoreIOS": "iOS 钥匙串",
-      "passwordHelp": "重新输入完整主密码以解锁密码库。这始终作为回退选项启用。",
+      "passwordHelp": "重新输入完整主密码以解锁保管库。这始终作为回退选项启用。",
       "pin": "PIN 码",
-      "pinDescription": "使用自定义 PIN 码快速解锁密码库。",
+      "pinDescription": "使用自定义 PIN 码快速解锁保管库。",
       "pinDisabled": "PIN 解锁已禁用",
       "pinEnabled": "PIN 解锁已成功启用",
       "touchId": "触控 ID"
     },
     "version": "版本"
   },
+  "sharing": {
+    "peopleTitle": "有权访问的人员",
+    "shareFolderHint": "邀请其他人与他们共享此文件夹。",
+    "unavailableHint": "无法打开此共享文件夹。请退出并重新登录，如果问题仍然存在，请联系支持人员。",
+    "unavailableUpdateHint": "更新 AliasVault 以打开此共享文件夹。",
+    "folderSharingTitle": "文件夹共享",
+    "folderSharingIntro": "与他人共享文件夹。",
+    "shareFolderStepsTitle": "共享文件夹",
+    "shareFolderSteps": {
+      "step1CreateFolder": "在您的保管库中创建一个文件夹，或打开一个现有文件夹。",
+      "step2InviteSomeone": "点击文件夹顶部的人员图标，然后选择“邀请他人”。"
+    },
+    "joinFolderStepsTitle": "加入别人与你共享的文件夹",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "请将您的验证码（如上所示）发送给想要与您共享文件夹的人。",
+      "step2Accept": "他们的邀请已显示在您的保管库中。打开邀请并输入他们的验证码即可接受。"
+    },
+    "invitationSummary": "<bold>{{username}}</bold> 想要与您共享文件夹 <bold>{{folder}}</bold>。",
+    "invitationExplanation": "所有拥有此文件夹访问权限的人都可以查看、更改、移动和删除其中的所有内容，包括您添加的内容。所有者决定谁拥有访问权限。",
+    "inviterFingerprintExplanation": "要接受此请求，请向 <bold>{{username}}</bold> 索取验证码，并在下方输入。他们可以在“设置 > 文件夹共享”中找到该验证码。",
+    "invitationAccepted": "您现在有权访问“{{folder}}”。",
+    "invitationSent": "邀请已发送。",
+    "invitePeople": "邀请他人",
+    "pendingFingerprintTip": "将您的验证码发送给您邀请的人，以便他们接受邀请。",
+    "turnOffSharing": "关闭共享",
+    "removePersonConfirm": "您已与 {{username}} 共享的文件夹将保持共享状态。",
+    "inviteWizardFingerprintHint": "输入您要邀请的人的验证码。他们可以在“设置 > 文件夹共享”中找到它。您只需输入一次。",
+    "inviteWizardConfirm": "请确认这是您要邀请的人：",
+    "inviteWizardAccept": "我知晓此人可以查看、更改、移动和删除“{{folder}}”中的所有内容。",
+    "acceptFullAccess": "我知晓“{{folder}}”中的所有人都可以查看、更改、移动和删除其中的项目。",
+    "fullAccessAliases": "此文件夹中电子邮件别名收到的电子邮件也会被共享。",
+    "sharedFolders": "共享文件夹",
+    "limitInUse": "上限：{{usage}}",
+    "limitReached": "已达到上限",
+    "yourFingerprint": "账户验证码",
+    "yourFingerprintDescription": "与您共享文件夹的人需要这个号码来验证您的身份。",
+    "sharedFolder": "共享文件夹",
+    "leaveSharedFolder": "离开文件夹",
+    "leaveSharedFolderConfirm": "您将失去对该文件夹中所有内容的访问权限。",
+    "withdrawInvitationConfirm": "撤回对 {{username}} 的邀请？",
+    "revokeAccessConfirm": "{{username}} 将不再拥有此文件夹的访问权限。",
+    "deleteSharedFolderConfirm": "删除“{{folder}}”及其所有项目？该文件夹也会从所有与您共享过该文件夹的用户处删除。此操作无法撤销。",
+    "deleteSharedFolderWithAliasesConfirm": "删除“{{folder}}”及其所有项目和电子邮件别名？该文件夹也会从所有与您共享过该文件夹的用户处删除。此操作无法撤销。",
+    "turnOffSharingPasswordPrompt": "请输入您的主密码，将此文件夹中的所有内容移动到您的个人保管库。",
+    "aliasOwner": {
+      "inPersonalVault": "此电子邮件别名属于您的个人保管库，因此此文件夹中的其他人无法阅读其中的邮件。",
+      "inSharedFolder": "此电子邮件别名属于共享文件夹“{{folder}}”。",
+      "moveAlong": "这些电子邮件别名也将移动：",
+      "moveHere": "将别名移至此处",
+      "moveToSharedFolderConfirm": "发给 {{email}} 的新邮件将发送到“{{folder}}”，其中所有人都可以阅读。",
+      "moveToPersonalVaultConfirm": "只有您才能阅读发送给 {{email}} 的电子邮件。"
+    },
+    "errors": {
+      "alreadyHasAccess": "此人已拥有访问权限或已被邀请。",
+      "fingerprintIncorrect": "此验证码不正确。请检查并重试。",
+      "fingerprintIsOwn": "这是您自己的验证码。请输入对方的号码。",
+      "folderLimitReached": "您已达到可共享文件夹的最大数量上限。",
+      "peopleLimitReached": "您已达到可与您共享文件夹的最大人数上限。"
+    }
+  },
   "sync": {
     "backOnline": "重新上线",
     "decryptError": {
-      "errorDescription": "本地解密您的密码库时发生错误。您的数据目前无法访问。请（稍后）重试或联系支持人员。",
-      "errorTitle": "密码库解密错误。"
+      "errorDescription": "本地解密您的保管库时发生错误。您的数据目前无法访问。请（稍后）重试或联系支持人员。",
+      "errorTitle": "保管库解密错误。"
     },
     "decrypting": {
-      "description": "请等待您的密码库初始化，这可能需要一点时间。",
-      "title": "正在解密密码库"
+      "description": "请等待您的保管库初始化，这可能需要一点时间。",
+      "title": "正在解密保管库"
     },
     "offline": "离线",
     "page": {
@@ -1694,8 +1767,8 @@
     "tapToRetry": "点击重试同步",
     "versionNotSupported": {
       "contactSupport": "如果问题仍然存在，请联系我们的支持团队寻求帮助。",
-      "notCompatible": "此密码库版本与您的客户端不兼容。",
-      "title": "密码库版本不受支持",
+      "notCompatible": "此保管库版本与您的客户端不兼容。",
+      "title": "保管库版本不受支持",
       "updateInstructions": "请将 AliasVault 更新至最新版本，刷新此页面，然后重试。"
     }
   },
@@ -1746,7 +1819,7 @@
     },
     "newVersion": "新可用版本：",
     "noDescriptionAvailable": "此版本无可用说明。",
-    "otherDevicesWarning": "升级后，您的其他 AliasVault 应用需要使用 {{version}} 或更高版本。旧版应用和浏览器扩展将退出登录并请求更新，之后才能再次打开您的密码库。",
+    "otherDevicesWarning": "升级后，您的其他 AliasVault 应用需要使用 {{version}} 或更高版本。旧版应用和浏览器扩展将退出登录并请求更新，之后才能再次打开您的保管库。",
     "startUpgradeButton": "开始升级过程",
     "status": {
       "applyingDatabaseMigrations": "正在迁移应用数据库……",
@@ -1754,20 +1827,20 @@
       "committingChanges": "正在提交更改…",
       "preparingUpgrade": "正在准备升级…"
     },
-    "subtitle": "AliasVault 已更新，您的密码库需要升级，这只需要几秒钟时间。",
-    "successOtherDevices": "您的密码库已准备就绪。请确保在其他设备上也更新 AliasVault 应用。",
-    "successTitle": "密码库已升级",
-    "title": "升级密码库",
+    "subtitle": "AliasVault 已更新，您的保管库需要升级，这只需要几秒钟时间。",
+    "successOtherDevices": "您的保管库已准备就绪。请确保在其他设备上也更新 AliasVault 应用。",
+    "successTitle": "保管库已升级",
+    "title": "升级保管库",
     "upgrade": "升级",
-    "upgradeDescription": "AliasVault 已更新，您的密码库需要升级。这只需几秒钟时间。",
+    "upgradeDescription": "AliasVault 已更新，您的保管库需要升级。这只需几秒钟时间。",
     "upgradeFailedError": "数据库升级失败。请重试或联系支持人员。",
     "upgradeRequiredDescription": "需要升级才能支持以下更改：{{changes}}",
-    "upgradeSuccessMessage": "密码库升级成功。",
+    "upgradeSuccessMessage": "保管库升级成功。",
     "upgrading": "升级中…",
     "versionInformation": "版本信息",
     "whatsNew": "新功能",
     "whatsNewDescription": "需要升级才能支持以下更改：",
-    "yourVault": "您的密码库版本："
+    "yourVault": "您的保管库版本："
   },
   "validation": {
     "digitCount": "请输入 {{min}} 到 {{max}} 位数字",
@@ -1776,12 +1849,12 @@
     "required": "此字段为必填项"
   },
   "vault": {
-    "checkingForVaultUpdates": "检查密码库更新中",
-    "checkingVaultUpdates": "检查密码库更新",
-    "mergingVault": "正在合并密码库更改...",
-    "savingChangesToVault": "正在保存对密码库的更改",
-    "syncingUpdatedVault": "同步更新后的密码库",
-    "syncingVault": "正在同步密码库"
+    "checkingForVaultUpdates": "检查保管库更新中",
+    "checkingVaultUpdates": "检查保管库更新",
+    "mergingVault": "正在合并保管库更改...",
+    "savingChangesToVault": "正在保存对保管库的更改",
+    "syncingUpdatedVault": "同步更新后的保管库",
+    "syncingVault": "正在同步保管库"
   },
   "web": {
     "footer": {
@@ -1789,7 +1862,7 @@
       "tipCreateShortcut": "提示：使用 g+c（前往创建）快捷键快速创建新别名。",
       "tipFindShortcut": "提示：使用 g+f（前往查找）快捷键聚焦搜索栏。",
       "tipHomeShortcut": "提示：使用 g+h（前往首页）快捷键返回主页。",
-      "tipLockShortcut": "提示：使用 g+l（前往锁定）快捷键锁定密码库。"
+      "tipLockShortcut": "提示：使用 g+l（前往锁定）快捷键锁定保管库。"
     },
     "topMenu": {
       "betaLabel": "测试版",
@@ -1809,16 +1882,16 @@
       "howItWorksStep2": "使用此信息注册服务",
       "howItWorksStep3": "收到的邮件会显示在本应用中，并可在浏览器中打开",
       "howItWorksStep4": "您的真实邮箱地址和其他个人信息将保持私密",
-      "masterPasswordTipContent": "解密您的密码库需要主密码。切勿与任何人分享，并将其存储在安全的位置。警告：如果您丢失主密码，您的数据将无法恢复——即使我们的团队也无法恢复。",
+      "masterPasswordTipContent": "解密您的保管库需要主密码。切勿与任何人分享，并将其存储在安全的位置。警告：如果您丢失主密码，您的数据将无法恢复——即使我们的团队也无法恢复。",
       "masterPasswordTipTitle": "妥善保管您的主密码",
       "readyToStartMessage": "既然您已经了解 AliasVault 的工作原理，我们来创建您的首个安全身份吧！",
       "readyToStartTitle": "准备好开始了吗？",
       "soonSuffix": "（即将推出）",
       "tipsStepTitle": "提示",
       "tutorialStepTitle": "教程",
-      "twoFactorTipContent": "双因素验证为您的账户增加了额外的安全层。您需要输入身份验证器的验证码或提供恢复代码，才能访问加密的密码库。",
+      "twoFactorTipContent": "双因素验证为您的账户增加了额外的安全层。您需要输入身份验证器的验证码或提供恢复代码，才能访问加密的保管库。",
       "twoFactorTipTitle": "在安全设置中启用双因素验证",
-      "welcomeMessage": "您的密码库已成功创建！通过为每个注册的服务创建唯一别名，保护您的在线隐私。让我们了解 AliasVault 的工作原理，然后创建您的第一个安全别名。"
+      "welcomeMessage": "您的保管库已成功创建！通过为每个注册的服务创建唯一别名，保护您的在线隐私。让我们了解 AliasVault 的工作原理，然后创建您的第一个安全别名。"
     }
   }
 }

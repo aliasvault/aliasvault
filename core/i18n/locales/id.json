@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Pendaftaran akun baru saat ini dinonaktifkan di server ini. Silakan hubungi administrator.",
     "REFRESH_TOKEN_REQUIRED": "Token refresh diperlukan.",
     "REGISTRATION_FAILED": "Tidak dapat membuat akun. Silakan coba lagi beberapa menit lagi. Jika masalah ini masih berlanjut, silakan hubungi bagian dukungan.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Terjadi kesalahan tidak diketahui. Coba lagi.",
     "USERNAME_ALREADY_IN_USE": "Nama pengguna sudah ada yang pakai.",
     "USERNAME_AVAILABLE": "Nama pengguna tersedia.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Memverifikasi kode autentikasi"
   },
   "common": {
+    "accept": "Accept",
     "add": "Tambah",
     "added": "Added",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Create as new item",
     "customFields": "Kolom khusus",
     "datePlaceholder": "YYYY-MM-DD",
+    "decline": "Decline",
     "delete": "Hapus",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Apakah Anda yakin Anda ingin menghapus item ini?",
@@ -269,6 +272,7 @@
       "serverOutdated": "The AliasVault server needs to be updated to work with this version of AliasVault. Please try again later. If you use a self-hosted server, please contact your server administrator.",
       "sessionExpired": "Sesi Anda telah berakhir. Harap masuk kembali.",
       "syncConflictMaxRetries": "Tidak dapat menyinkronkan vault setelah beberapa kali mencoba. Silakan coba lagi nanti.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "An unexpected error occurred. Please try again, and contact support if the problem persists.",
       "unknownError": "Terjadi kesalahan yang tidak diketahui.",
       "unknownErrorTryAgain": "Terjadi kesalahan tidak diketahui. Coba lagi.",
@@ -291,6 +295,9 @@
     "hidePassword": "Sembunyikan kata sandi",
     "highRiskAction": "This is a high-risk action.",
     "home": "Halaman utama",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Changed: {{time}}",
     "lastUsed": "Used: {{time}}",
     "loadMore": "Muat lebih banyak",
@@ -302,7 +309,9 @@
     "lockVault": "Kunci brankas",
     "loggedIn": "Sudah masuk",
     "logout": "Keluar",
+    "member": "Member",
     "more": "More",
+    "moreCount": "+{{count}} more",
     "moreOptions": "More options",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -312,11 +321,13 @@
     "none": "Tidak ada",
     "notes": "Catatan",
     "notice": "Perhatian",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Menjalankan dalam mode offline",
     "ok": "OK",
     "open": "Open",
     "openInNewWindow": "Buka di jendela baru",
     "or": "atau",
+    "owner": "Owner",
     "pageNavigation": "Page navigation",
     "passkeys": "Kunci Akses",
     "password": "Kata sandi",
@@ -379,7 +390,9 @@
     "username": "Nama Pengguna",
     "vaultSaveError": "Gagal menyimpan perubahan ke vault. Silakan coba lagi.",
     "verifyingPassword": "Memverifikasi kata sandi...",
-    "yes": "Ya"
+    "withdraw": "Withdraw",
+    "yes": "Ya",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Email ini tidak memiliki isi.]"
     },
     "noEmails": "Tidak ada email yang ditemukan",
-    "offlineMessage": "Anda sedang offline. Silakan hubungkan ke internet untuk memuat email Anda.",
     "preview": {
       "selectEmailMessage": "Pilih sebuah email untuk melihat isinya"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Kata Sandi Enkripsi"
     },
     "exportSectionDescription": "Ekspor vault Anda untuk memindahkan kredensial antar server AliasVault atau ke pengelola kata sandi lainnya.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Brankas Anda telah diekspor dengan sukses.",
     "exportWarningMessage": "Peringatan: Mengekspor vault Anda ke berkas yang tidak terenkripsi akan membuat semua kata sandi dan informasi sensitif Anda terpapar dalam bentuk teks biasa. Lakukan hal ini hanya pada komputer yang tepercaya dan pastikan Anda:\n\n• Menyimpan berkas hasil ekspor di lokasi yang aman\n• Menghapus berkas tersebut saat Anda tidak lagi membutuhkannya\n• Jangan pernah membagikan berkas hasil ekspor kepada orang lain\n\nApakah Anda yakin ingin melanjutkan proses ekspor?",
     "exportingVaultMessage": "Mengekspor Brankas...",
@@ -943,7 +956,6 @@
       "move": "Move",
       "moveTitle_one": "Move {{count}} item?",
       "moveTitle_other": "Move {{count}} items?",
-      "moveIntoShared": "Everyone with access to the shared folder will be able to see, edit and delete the moved items.",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
       "deleteTitle_one": "Delete {{count}} item?",
       "deleteTitle_other": "Delete {{count}} items?",
@@ -1530,7 +1542,8 @@
         "verifyingWithServer": "Melakukan verifikasi dengan server",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Akun Anda tidak dapat dipulihkan setelah dihapus",
-        "warningVaults": "Semua brankas terenkripsi yang berisi seluruh kredensial Anda akan dihapus secara permanen"
+        "warningVaults": "Semua brankas terenkripsi yang berisi seluruh kredensial Anda akan dihapus secara permanen",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Hapus akun Anda dan semua data yang terkait secara permanen. Tindakan ini tidak dapat dibatalkan."
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Versi"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Kembali online",

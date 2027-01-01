@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Rejestracja nowych kont jest obecnie wyłączona na tym serwerze. Skontaktuj się z administratorem.",
     "REFRESH_TOKEN_REQUIRED": "Wymagany jest token odświeżania.",
     "REGISTRATION_FAILED": "Nie można utworzyć konta. Spróbuj ponownie za kilka minut. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "Właściciel tego udostępnionego folderu osiągnął limit aliasów e-mail. Spróbuj ponownie później.",
     "UNKNOWN_ERROR": "Wystąpił nieznany błąd. Spróbuj ponownie.",
     "USERNAME_ALREADY_IN_USE": "Nazwa użytkownika jest już używana.",
     "USERNAME_AVAILABLE": "Nazwa użytkownika jest dostępna.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Weryfikacja kodu uwierzytelniającego"
   },
   "common": {
+    "accept": "Akceptuj",
     "add": "Dodaj",
     "added": "Dodane",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Utwórz nowy element",
     "customFields": "Pola niestandardowe",
     "datePlaceholder": "RRRR-MM-DD",
+    "decline": "Odrzuć",
     "delete": "Usuń",
     "deleteAll": "Usuń wszystko",
     "deleteItemConfirmDescription": "Czy na pewno chcesz usunąć ten element?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Serwer AliasVault musi zostać zaktualizowany, aby działać z tą wersją AliasVault. Spróbuj ponownie później. Jeśli korzystasz z własnego serwera, skontaktuj się z administratorem serwera.",
       "sessionExpired": "Twoja sesja wygasła. Prosimy o zalogowanie się ponownie.",
       "syncConflictMaxRetries": "Nie można zsynchronizować sejfu po wielu próbach. Spróbuj ponownie później.",
+      "tooManyAttempts": "Zbyt wiele prób. Spróbuj ponownie później.",
       "unexpectedErrorContactSupport": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną",
       "unknownError": "Wystąpił nieznany błąd.",
       "unknownErrorTryAgain": "Wystąpił nieznany błąd. Spróbuj ponownie.",
@@ -291,6 +295,9 @@
     "hidePassword": "Ukryj hasło",
     "highRiskAction": "Jest to działanie wysokiego ryzyka.",
     "home": "Panel główny",
+    "invitation": "Zaproszenie",
+    "invite": "Zaproś",
+    "invited": "Zaproszeni",
     "lastChanged": "Zmieniono: {{time}}",
     "lastUsed": "Użyto: {{time}}",
     "loadMore": "Załaduj więcej",
@@ -302,7 +309,9 @@
     "lockVault": "Zablokuj sejf",
     "loggedIn": "Zalogowano",
     "logout": "Wyloguj się",
+    "member": "Członek",
     "more": "Więcej",
+    "moreCount": "+{{count}} więcej",
     "moreOptions": "Więcej opcji",
     "moveDown": "Przenieś w dół",
     "moveUp": "Przenieś w górę",
@@ -312,11 +321,13 @@
     "none": "Brak",
     "notes": "Notatki",
     "notice": "Uwaga",
+    "offlineMessage": "Jesteś offline. Połącz się z Internetem, aby korzystać z tej funkcji.",
     "offlineMode": "Praca w trybie offline",
     "ok": "Ok",
     "open": "Otwórz",
     "openInNewWindow": "Otwórz w nowym oknie",
     "or": "lub",
+    "owner": "Właściciel",
     "pageNavigation": "Nawigacja po stronie",
     "passkeys": "Klucze dostępu",
     "password": "Hasło",
@@ -349,7 +360,7 @@
     "showDetails": "Pokaż szczegóły",
     "showList": "Pokaż listę",
     "showPassword": "Pokaż hasło",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Krok {{current}} z {{total}}",
     "success": "Gotowe",
     "suggestions": {
       "title": "Sugestie"
@@ -379,7 +390,9 @@
     "username": "Nazwa użytkownika",
     "vaultSaveError": "Nie udało się zapisać zmian w sejfie. Spróbuj ponownie.",
     "verifyingPassword": "Weryfikacja hasła...",
-    "yes": "Tak"
+    "withdraw": "Wycofaj",
+    "yes": "Tak",
+    "you": "Ty"
   },
   "content": {
     "autofillCard": "Uzupełnij kartę",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Ten e-mail nie zawiera treści.]"
     },
     "noEmails": "Nie znaleziono wiadomości e-mail",
-    "offlineMessage": "Jesteś offline. Połącz się z Internetem, aby załadować wiadomości e-mail.",
     "preview": {
       "selectEmailMessage": "Wybierz wiadomość e-mail, aby wyświetlić jej zawartość"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Hasło szyfrowania"
     },
     "exportSectionDescription": "Eksportuj swój sejf do przenoszenia danych logowania pomiędzy serwerami AliasVault lub do innego menedżera haseł.",
+    "exportSharedFoldersNotice": "Foldery, które inni udostępniają z Tobą, nie są uwzględnione.",
     "exportSuccessMessage": "Twój sejf został pomyślnie wyeksportowany.",
     "exportWarningMessage": "Ostrzeżenie: Eksportowanie sejfu do niezaszyfrowanego pliku spowoduje ujawnienie wszystkich haseł i poufnych informacji w postaci zwykłego tekstu. Wykonuj tę czynność wyłącznie na zaufanych komputerach i upewnij się, że:\n\n• Eksportowany plik jest przechowywany w bezpiecznej lokalizacji.\n• Plik zostanie usunięty, gdy nie będzie już potrzebny.\n• Eksportowany plik nie zostanie udostępniony innym osobom.\n\nCzy na pewno chcesz kontynuować eksport?",
     "exportingVaultMessage": "Eksportowanie sejfu...",
@@ -943,7 +956,6 @@
       "move": "Przenieś",
       "moveTitle_one": "Przenieś element {{count}}?",
       "moveTitle_other": "Przenieś elementy {{count}}?",
-      "moveIntoShared": "Każdy z dostępem do udostępnionego folderu będzie mógł zobaczyć, edytować i usuwać przeniesione elementy.",
       "moveOutOfShared": "Przeniesione elementy opuszczą udostępniony folder, więc inne osoby nie będą już mogły ich zobaczyć.",
       "deleteTitle_one": "Usunąć element {{count}}?",
       "deleteTitle_other": "Usunąć elementy {{count}}?",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Usuwanie konta...",
         "errorProcessingRequest": "Wystąpił błąd podczas przetwarzania żądania.",
         "failedToDelete": "Nie udało się usunąć konta. Spróbuj ponownie.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Czy jest coś, co możemy poprawić? Twoja odpowiedź pomaga nam tworzyć lepszy AliasVault.",
+        "feedbackLabel": "Dlaczego rezygnujesz? (opcjonalnie)",
         "finalWarning": "Ostatnie ostrzeżenie: wprowadź swoje hasło, aby trwale usunąć swoje konto.",
         "initiatingDeletion": "Rozpoczęcie procesu usuwania konta",
         "permanentActionWarning": "Ostrzeżenie: Ta czynność jest nieodwracalna i nie można jej cofnąć. Wszystkie dane zostaną trwale usunięte.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Wpisz <bold>{{username}}</bold>, aby potwierdzić",
         "verifyingWithServer": "Weryfikacja z serwerem",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Każdy utworzony przez Ciebie alias e-mailowy, nigdy więcej nie może zostać użyty przez nikogo, nawet przez Twoje nowe konto",
         "warningRecovery": "Po usunięciu konta nie można go odzyskać",
-        "warningVaults": "Wszystkie zaszyfrowane sejfy zawierające wszystkie Twoje dane uwierzytelniające zostaną trwale usunięte"
+        "warningVaults": "Wszystkie zaszyfrowane sejfy zawierające wszystkie Twoje dane uwierzytelniające zostaną trwale usunięte",
+        "deleteSharedFoldersFirst": "Usuń udostępnione foldery, zanim usuniesz swoje konto."
       },
       "deleteAccountSection": {
         "description": "Trwale usuń swoje konto i wszystkie powiązane dane. Tego działania nie można cofnąć."
@@ -1672,6 +1685,66 @@
       "touchId": "Odcisk palca"
     },
     "version": "Wersja"
+  },
+  "sharing": {
+    "peopleTitle": "Osoby mające dostęp",
+    "shareFolderHint": "Zaproś innych do wspólnego udostępniania tego folderu.",
+    "unavailableHint": "Ten udostępniony folder nie może zostać otwarty. Wyloguj się i zaloguj ponownie lub skontaktuj się z pomocą techniczną, jeśli nie pomoże.",
+    "unavailableUpdateHint": "Zaktualizuj AliasVault, aby otworzyć ten udostępniony folder.",
+    "folderSharingTitle": "Udostępnianie folderu",
+    "folderSharingIntro": "Udostępnij foldery innym osobom.",
+    "shareFolderStepsTitle": "Udostępnij folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Utwórz folder w sejfie lub otwórz istniejący.",
+      "step2InviteSomeone": "Naciśnij ikonę osób na górze folderu i wybierz Zaproś kogoś."
+    },
+    "joinFolderStepsTitle": "Dołącz do folderu udostępnionego tobie",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Wyślij swój numer weryfikacyjny (powyżej) do osoby, która chce udostępnić ci folder.",
+      "step2Accept": "Zaproszenie pojawia się w Twoim sejfie. Otwórz go i wprowadź ich numer weryfikacyjny, aby zaakceptować."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> chce ci udostępnić folder <bold>{{folder}}</bold>.",
+    "invitationExplanation": "Każdy z dostępem do tego folderu może zobaczyć, zmienić, przenieść i usunąć wszystkie elementy, w tym te, które dodasz. Właściciel decyduje, kto ma dostęp.",
+    "inviterFingerprintExplanation": "Aby zaakceptować, zapytaj <bold>{{username}}</bold> o numer weryfikacyjny i wprowadź go poniżej. Można je znaleźć w Ustawieniach > Udostępnianie folderów.",
+    "invitationAccepted": "Masz teraz dostęp do \"{{folder}}\".",
+    "invitationSent": "Zaproszenie wysłane.",
+    "invitePeople": "Zaproś kogoś",
+    "pendingFingerprintTip": "Wyślij swój numer weryfikacyjny do osób, które zaprosiłeś, aby mogli zaakceptować.",
+    "turnOffSharing": "Wyłącz udostępnianie",
+    "removePersonConfirm": "Foldery już zostały udostępnione dla {{username}}.",
+    "inviteWizardFingerprintHint": "Wprowadź numer weryfikacyjny osoby, którą chcesz zaprosić. Mogą go w Ustawieniach > Udostępnianie folderów. Musisz wprowadzić je tylko raz.",
+    "inviteWizardConfirm": "Sprawdź, czy jest to osoba, którą chcesz zaprosić:",
+    "inviteWizardAccept": "Rozumiem, że ta osoba może zobaczyć, zmienić, przenosić i usuwać wszystko w „{{folder}}”.",
+    "acceptFullAccess": "Rozumiem, że każdy może zobaczyć, zmienić, przenieść i usunąć swoje elementy w \"{{folder}}\".",
+    "fullAccessAliases": "Wiadomości otrzymane przez aliasy e-mail w tym folderze, również są udostępniane.",
+    "sharedFolders": "Udostępnione foldery",
+    "limitInUse": "Wykorzystano: {{usage}}",
+    "limitReached": "Osiągnięto limit",
+    "yourFingerprint": "Numer weryfikacyjny konta",
+    "yourFingerprintDescription": "Osoby, którym udostępniasz foldery, potrzebują tego numeru, aby sprawdzić, czy to naprawdę Ty.",
+    "sharedFolder": "Udostępniony folder",
+    "leaveSharedFolder": "Opuść folder",
+    "leaveSharedFolderConfirm": "Stracisz dostęp do wszystkiego w tym folderze.",
+    "withdrawInvitationConfirm": "Wycofać zaproszenie dla {{username}}?",
+    "revokeAccessConfirm": "{{username}} nie będzie już miał dostępu do tego folderu.",
+    "deleteSharedFolderConfirm": "Usunąć \"{{folder}}\" i wszystkie jego elementy? Folder zostanie usunięty wszystkim, z którymi się podzieliłeś. Tej operacji nie można cofnąć.",
+    "deleteSharedFolderWithAliasesConfirm": "Usunąć \"{{folder}}\" i wszystkie jego aliasy e-mail? Folder zostanie usunięty wszystkim, z którymi się go podzieliłeś. Tej operacji nie można cofnąć.",
+    "turnOffSharingPasswordPrompt": "Wprowadź hasło główne, aby przenieść wszystko w tym folderze do swojego sejfu osobistego.",
+    "aliasOwner": {
+      "inPersonalVault": "Ten alias e-mail należy do Twojego sejfu osobistego, więc inni w tym folderze nie mogą odczytać jego wiadomości.",
+      "inSharedFolder": "Ten alias e-mail należy do udostępnionego folderu “{{folder}}”.",
+      "moveAlong": "Te aliasy e-mail również się przeniosą:",
+      "moveHere": "Przenieś alias tutaj",
+      "moveToSharedFolderConfirm": "Nowe e-maile dla {{email}} trafią do „{{folder}}”, gdzie każdy w niej będzie mógł je przeczytać.",
+      "moveToPersonalVaultConfirm": "Wiadomości do {{email}} będą dostępne tylko dla ciebie."
+    },
+    "errors": {
+      "alreadyHasAccess": "Ta osoba ma już dostęp lub została już zaproszona.",
+      "fingerprintIncorrect": "Ten numer weryfikacyjny jest nieprawidłowy. Sprawdź go i spróbuj ponownie.",
+      "fingerprintIsOwn": "To jest twój własny numer weryfikacyjny. Wprowadź numer innej osoby.",
+      "folderLimitReached": "Osiągnięto maksymalną liczbę folderów, które możesz udostępnić.",
+      "peopleLimitReached": "Osiągnięto maksymalną liczbę osób, z którymi możesz udostępniać folder."
+    }
   },
   "sync": {
     "backOnline": "Ponownie online",

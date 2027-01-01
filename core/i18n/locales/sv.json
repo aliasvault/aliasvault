@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Registrering av nytt konto är för närvarande inaktiverat på denna server. Kontakta administratören.",
     "REFRESH_TOKEN_REQUIRED": "Uppdaterings-token krävs.",
     "REGISTRATION_FAILED": "Kunde inte skapa kontot. Försök igen om några minuter. Om problemet kvarstår, vänligen kontakta support.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Ett okänt fel inträffade. Försök igen.",
     "USERNAME_ALREADY_IN_USE": "Användarnamnet används redan.",
     "USERNAME_AVAILABLE": "Användarnamnet är tillgängligt.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Verifierar autentiseringskod"
   },
   "common": {
+    "accept": "Accept",
     "add": "Lägg till",
     "added": "Tillagd",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Skapa som ett nytt objekt",
     "customFields": "Anpassade fält",
     "datePlaceholder": "ÅÅÅÅ-MM-DD",
+    "decline": "Decline",
     "delete": "Radera",
     "deleteAll": "Ta bort allt",
     "deleteItemConfirmDescription": "Är du säker på att du vill radera det här objektet?",
@@ -269,6 +272,7 @@
       "serverOutdated": "AliasVault-servern måste uppdateras för att fungera med denna version av AliasVault. Försök igen senare. Om du använder en egenhostad server, kontakta din serveradministratör.",
       "sessionExpired": "Din session har löpt ut. Logga in igen.",
       "syncConflictMaxRetries": "Kunde inte synkronisera valvet trots flera försök. Försök igen senare.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "Ett oväntat fel uppstod. Försök igen och kontakta supporten om problemet kvarstår.",
       "unknownError": "Ett okänt fel har inträffat.",
       "unknownErrorTryAgain": "Ett okänt fel inträffade. Försök igen.",
@@ -291,6 +295,9 @@
     "hidePassword": "Dölj lösenord",
     "highRiskAction": "Detta är en åtgärd som innebär hög risk.",
     "home": "Hem",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Ändrat: {{time}}",
     "lastUsed": "Använt: {{time}}",
     "loadMore": "Läs in fler",
@@ -302,7 +309,9 @@
     "lockVault": "Lås valvet",
     "loggedIn": "Inloggad",
     "logout": "Logga ut",
+    "member": "Member",
     "more": "Mer",
+    "moreCount": "+{{count}} more",
     "moreOptions": "Fler alternativ",
     "moveDown": "Flytta ned",
     "moveUp": "Flytta upp",
@@ -312,11 +321,13 @@
     "none": "Inget",
     "notes": "Anteckningar",
     "notice": "Meddelande",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Arbetar i offlineläge",
     "ok": "OK",
     "open": "Öppna",
     "openInNewWindow": "Öppna i nytt fönster",
     "or": "eller",
+    "owner": "Owner",
     "pageNavigation": "Sidnavigering",
     "passkeys": "Passkeys",
     "password": "Lösenord",
@@ -349,7 +360,7 @@
     "showDetails": "Visa detaljer",
     "showList": "Visa lista",
     "showPassword": "Visa lösenord",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Steg {{current}} av {{total}}",
     "success": "Lyckades",
     "suggestions": {
       "title": "Förslag"
@@ -379,7 +390,9 @@
     "username": "Användarnamn",
     "vaultSaveError": "Det gick inte att spara ändringarna i valvet. Försök igen.",
     "verifyingPassword": "Verifierar lösenord...",
-    "yes": "Ja"
+    "withdraw": "Withdraw",
+    "yes": "Ja",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofyll kort",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Detta e-postmeddelande saknar innehåll.]"
     },
     "noEmails": "Inga e-postmeddelanden hittades",
-    "offlineMessage": "Du är offline. Anslut till internet för att ladda dina e-postmeddelanden.",
     "preview": {
       "selectEmailMessage": "Välj ett e-postmeddelande för att se dess innehåll"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Krypteringslösenord"
     },
     "exportSectionDescription": "Exportera ditt valv för att flytta inloggningsuppgifter mellan AliasVault-servrar eller till en annan lösenordshanterare.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Ditt valv har exporterats.",
     "exportWarningMessage": "Varning: Om du exporterar ditt valv till en okrypterad fil exponeras alla dina lösenord och känsliga uppgifter i klartext. Gör endast detta på datorer du litar på och se till att du:\n\n• Lagrar den exporterade filen på en säker plats\n• Raderar filen när du inte längre behöver den\n• Aldrig delar den exporterade filen med andra\n\nÄr du säker på att du vill fortsätta med exporten?",
     "exportingVaultMessage": "Exporterar valv...",
@@ -943,7 +956,6 @@
       "move": "Flytta",
       "moveTitle_one": "Flytta {{count}} objekt?",
       "moveTitle_other": "Flytta {{count}} objekt?",
-      "moveIntoShared": "Alla med åtkomst till den delade mappen kommer att kunna se, redigera och radera de flyttade objekten.",
       "moveOutOfShared": "Objekten flyttas ut ur den delade mappen och blir därmed inte längre synliga för andra användare.",
       "deleteTitle_one": "Radera {{count}} objekt?",
       "deleteTitle_other": "Radera {{count}} objekt?",
@@ -1489,7 +1501,7 @@
         "confirmNewPassword": "Bekräfta nytt lösenord",
         "currentPassword": "Nuvarande lösenord",
         "currentPasswordIncorrect": "Nuvarande lösenord är inkorrekt",
-        "description": "Ändra ditt huvudlösenord kommer att logga ut dina andra enheter, vilket kräver att du loggar in igen med det nya lösenordet.",
+        "description": "Om du ändrar ditt huvudlösenord loggas du ut från övriga enheter och måste logga in igen med det nya lösenordet.",
         "enterCurrentPassword": "Ange nuvarande lösenord",
         "enterNewPassword": "Ange nytt lösenord",
         "failedToChange": "Det gick inte att ändra lösenord. Försök igen.",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Raderar konto...",
         "errorProcessingRequest": "Ett fel uppstod vid bearbetningen av denna begäran.",
         "failedToDelete": "Det gick inte att ta bort kontot. Försök igen.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Finns det någonting vi skulle kunna förbättra? Ditt svar hjälper oss göra AliasVault bättre.",
+        "feedbackLabel": "Varför vill du lämna tjänsten? (frivilligt)",
         "finalWarning": "Slutgiltig varning: Ange ditt lösenord för att permanent radera ditt konto.",
         "initiatingDeletion": "Initierar borttagning av konto",
         "permanentActionWarning": "Varning: Denna åtgärd är permanent och kan inte ångras. Alla dina data kommer att raderas permanent.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Skriv ditt <bold>{{username}}</bold> för att bekräfta",
         "verifyingWithServer": "Verifierar med servern",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Email-alias som du skapat kan aldrig användas igen av någon, vilket även gäller nya konton du skapar",
         "warningRecovery": "Ditt konto kan inte återställas efter raderingen",
-        "warningVaults": "Alla krypterade valv som innehåller alla dina inloggningsuppgifter kommer att raderas permanent"
+        "warningVaults": "Alla krypterade valv som innehåller alla dina inloggningsuppgifter kommer att raderas permanent",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Radera ditt konto permanent och all tillhörande data. Detta kan inte ångras."
@@ -1569,7 +1582,7 @@
         "enableButton": "Aktivera Passkeyupplåsning",
         "enableErrorMessage": "Ett fel uppstod när Quick Vault Unlock skulle aktiveras. Försök igen (senare)",
         "enabledDescription": "Ditt huvudlösenord krypteras med lösenordet PRF och lagras lokalt. När du laddar om AliasVault-sidan eller fliken, kan du låsa upp ditt valv med din passkey. Om du vill inaktivera upplåsning via passkey kan du göra det med knappen nedan. Huvudlösenordet fungerar fortfarande för att låsa upp valvet.",
-        "experimentalWarning": "Denna funktion stöds för närvarande av AliasVault-webbläsartillägget och iOS-appen. Android-support kommer snart. Om du upplever några problem, kan du inaktivera den här funktionen när som helst.",
+        "experimentalWarning": "Denna funktion stöds för närvarande av AliasVaults webbläsartillägg och iOS-appen. Android-support kommer snart. Om du upplever några problem, kan du när som helst inaktivera den här funktionen.",
         "successDisabledMessage": "Passkeyupplåsning har inaktiverats.",
         "successEnabledMessage": "Passkeyupplåsning har aktiverats. Nästa gång ditt valv är låst, kan du låsa upp det med din skapade passkey.",
         "title": "Upplåsning med passkey",
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Version"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Tillbaka online",

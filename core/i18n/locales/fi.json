@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Uuden tilin rekisteröinti on poistettu käytöstä tällä palvelimella. Ota yhteyttä järjestelmänvalvojaan.",
     "REFRESH_TOKEN_REQUIRED": "Päivitysvarmenne vaaditaan.",
     "REGISTRATION_FAILED": "Could not create the account. Please try again in a few minutes. If this problem persists, please contact support.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Tapahtui tuntematon virhe. Yritä uudelleen.",
     "USERNAME_ALREADY_IN_USE": "Käyttäjänimi on jo käytössä.",
     "USERNAME_AVAILABLE": "Käyttäjänimi on saatavilla.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Todennuskoodia tarkistetaan"
   },
   "common": {
+    "accept": "Accept",
     "add": "Lisää",
     "added": "Added",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Create as new item",
     "customFields": "Räätälöidyt kentät",
     "datePlaceholder": "VVVV-KK-PP",
+    "decline": "Decline",
     "delete": "Poista",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Haluatko varmasti poistaa tämän kohteen?",
@@ -269,6 +272,7 @@
       "serverOutdated": "The AliasVault server needs to be updated to work with this version of AliasVault. Please try again later. If you use a self-hosted server, please contact your server administrator.",
       "sessionExpired": "Istuntosi on vanhentunut. Kirjaudu sisään uudelleen.",
       "syncConflictMaxRetries": "Could not sync vault after multiple attempts. Please try again later.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "An unexpected error occurred. Please try again, and contact support if the problem persists.",
       "unknownError": "Tapahtui tuntematon virhe.",
       "unknownErrorTryAgain": "Tapahtui tuntematon virhe. Yritä uudelleen.",
@@ -291,6 +295,9 @@
     "hidePassword": "Piilota salasana",
     "highRiskAction": "This is a high-risk action.",
     "home": "Koti",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Changed: {{time}}",
     "lastUsed": "Used: {{time}}",
     "loadMore": "Lataa lisää",
@@ -302,7 +309,9 @@
     "lockVault": "Lukitse holvi",
     "loggedIn": "Sisäänkirjautuneena",
     "logout": "Uloskirjautuminen",
+    "member": "Member",
     "more": "More",
+    "moreCount": "+{{count}} more",
     "moreOptions": "More options",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -312,11 +321,13 @@
     "none": "Ei mitään",
     "notes": "Muistiinpanot",
     "notice": "Huomautus",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Operating in offline mode",
     "ok": "OK",
     "open": "Open",
     "openInNewWindow": "Avaa uudessa ikkunassa",
     "or": "tai",
+    "owner": "Owner",
     "pageNavigation": "Page navigation",
     "passkeys": "Todennusavaimet",
     "password": "Salasana",
@@ -379,7 +390,9 @@
     "username": "Käyttäjätunnus",
     "vaultSaveError": "Failed to save changes to the vault. Please try again.",
     "verifyingPassword": "Varmistetaan salasanaa...",
-    "yes": "Kyllä"
+    "withdraw": "Withdraw",
+    "yes": "Kyllä",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Tällä sähköpostilla ei ole runkoa.]"
     },
     "noEmails": "Sähköposteja ei löytynyt",
-    "offlineMessage": "Olet offline-tilassa. Ole hyvä ja yhdistä internetiin ladataksesi sähköpostiosoitteesi.",
     "preview": {
       "selectEmailMessage": "Valitse sähköposti nähdäksesi sen sisällön"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Encryption Password"
     },
     "exportSectionDescription": "Export your vault to move credentials between AliasVault servers or to another password manager.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Your vault has been exported successfully.",
     "exportWarningMessage": "Varoitus: Holvisi vienti salaamattomaan tiedostoon paljastaa kaikki salasanasi ja arkaluonteiset tiedot pelkässä tekstissä. Tee tämä vain luotettavilla tietokoneilla ja varmista, että seuraavat ehdot täyttyvät:\n\n• Tallenna viety tiedosto turvalliseen paikkaan\n• Poista tiedosto, kun et enää tarvitse sitä\n• Älä koskaan jaa vietyä tiedostoa muiden kanssa\n\nOletko varma, että haluat jatkaa vientiä?",
     "exportingVaultMessage": "Exporting vault...",
@@ -943,7 +956,6 @@
       "move": "Move",
       "moveTitle_one": "Move {{count}} item?",
       "moveTitle_other": "Move {{count}} items?",
-      "moveIntoShared": "Everyone with access to the shared folder will be able to see, edit and delete the moved items.",
       "moveOutOfShared": "The moved items leave the shared folder, so other people will no longer be able to see them.",
       "deleteTitle_one": "Delete {{count}} item?",
       "deleteTitle_other": "Delete {{count}} items?",
@@ -1530,7 +1542,8 @@
         "verifyingWithServer": "Varmistetaan palvelimella",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Tiliäsi ei voi palauttaa poistamisen jälkeen",
-        "warningVaults": "Kaikki salatut holvit, jotka sisältävät kaikki käyttäjätunnuksesi, poistetaan pysyvästi"
+        "warningVaults": "Kaikki salatut holvit, jotka sisältävät kaikki käyttäjätunnuksesi, poistetaan pysyvästi",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Poista tilisi ja kaikki siihen liittyvät tiedot pysyvästi. Tätä toimia ei voi kumota."
@@ -1672,6 +1685,66 @@
       "touchId": "Kosketustunniste"
     },
     "version": "Versio"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Takaisin linjoilla!",

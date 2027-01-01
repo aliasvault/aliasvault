@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Înregistrarea de conturi noi este momentan dezactivată pe acest server. Contactează administratorul.",
     "REFRESH_TOKEN_REQUIRED": "Este necesar un token de actualizare.",
     "REGISTRATION_FAILED": "Nu s-a putut crea contul. Încercați din nou peste câteva minute. Dacă problema persistă, contactați serviciul de asistență.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "A apărut o eroare necunoscută. Încearcă din nou.",
     "USERNAME_ALREADY_IN_USE": "Numele de utilizator este deja utilizat.",
     "USERNAME_AVAILABLE": "Numele de utilizator este disponibil.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Se verifică codul de autentificare"
   },
   "common": {
+    "accept": "Accept",
     "add": "Adaugă",
     "added": "Adăugat",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Creează ca element nou",
     "customFields": "Câmpuri personalizate",
     "datePlaceholder": "AAAA-LL-ZZ",
+    "decline": "Decline",
     "delete": "Șterge",
     "deleteAll": "Șterge tot",
     "deleteItemConfirmDescription": "Sigur dorești să ștergi acest element?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Serverul AliasVault trebuie actualizat pentru a funcționa cu această versiune a aplicației AliasVault. Încearcă din nou mai târziu. Dacă folosești un server propriu, contactează administratorul serverului.",
       "sessionExpired": "Sesiunea ta a expirat. Autentifică-te din nou.",
       "syncConflictMaxRetries": "Sincronizarea seifului a eșuat după mai multe încercări. Reîncearcă mai târziu.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "A apărut o eroare neașteptată. Reîncercați sau contactați asistența dacă problema persistă.",
       "unknownError": "A apărut o eroare necunoscută.",
       "unknownErrorTryAgain": "A apărut o eroare necunoscută. Încearcă din nou.",
@@ -291,6 +295,9 @@
     "hidePassword": "Ascunde parola",
     "highRiskAction": "Această acțiune prezintă riscuri ridicate.",
     "home": "Acasă",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Modificat: {{time}}",
     "lastUsed": "Utilizat: {{time}}",
     "loadMore": "Încarcă mai multe",
@@ -302,7 +309,9 @@
     "lockVault": "Blochează seiful",
     "loggedIn": "Autentificat",
     "logout": "Deconectare",
+    "member": "Member",
     "more": "Mai multe",
+    "moreCount": "+{{count}} more",
     "moreOptions": "Mai multe opțiuni",
     "moveDown": "Mută în jos",
     "moveUp": "Mută în sus",
@@ -312,11 +321,13 @@
     "none": "Niciunul",
     "notes": "Notițe",
     "notice": "Notificare",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Funcționează în modul offline",
     "ok": "OK",
     "open": "Deschide",
     "openInNewWindow": "Deschide în fereastră nouă",
     "or": "sau",
+    "owner": "Owner",
     "pageNavigation": "Navigare între pagini",
     "passkeys": "Passkeys",
     "password": "Parolă",
@@ -349,7 +360,7 @@
     "showDetails": "Afișează detalii",
     "showList": "Afișează lista",
     "showPassword": "Afișează parola",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Pasul {{current}} din {{total}}",
     "success": "Succes",
     "suggestions": {
       "title": "Sugestii"
@@ -379,7 +390,9 @@
     "username": "Nume utilizator",
     "vaultSaveError": "Nu s-au putut salva modificările în seif. Încearcă din nou.",
     "verifyingPassword": "Se verifică parola...",
-    "yes": "Da"
+    "withdraw": "Withdraw",
+    "yes": "Da",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autocompletare card",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Acest e-mail nu are conținut.]"
     },
     "noEmails": "Nu s-au găsit e-mailuri",
-    "offlineMessage": "Ești offline. Conectarea la internet este necesară pentru a încărca e-mailurile tale.",
     "preview": {
       "selectEmailMessage": "Selectați un e-mail pentru a-i vizualiza conținutul"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Parolă de criptare"
     },
     "exportSectionDescription": "Exportă seiful tău pentru a muta datele de autentificare între serverele AliasVault sau către un alt manager de parole.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Seiful tău a fost exportat cu succes.",
     "exportWarningMessage": "Atenție: Exportarea seifului într-un fișier necriptat va expune toate parolele și informațiile sensibile în format text simplu. Fă acest lucru doar pe computere de încredere și asigură-te că:\n\n• Păstrezi fișierul exportat într-o locație sigură\n• Ștergi fișierul atunci când nu mai ai nevoie de el\n• Nu partajezi niciodată fișierul exportat cu alte persoane\n\nEști sigur că vrei să continui exportul?",
     "exportingVaultMessage": "Se exportă seiful...",
@@ -943,7 +956,6 @@
       "move": "Mută",
       "moveTitle_one": "Muți {{count}} element?",
       "moveTitle_other": "Muți {{count}} elemente?",
-      "moveIntoShared": "Oricine are acces la folderul partajat va putea vizualiza, edita și șterge elementele mutate.",
       "moveOutOfShared": "Elementele mutate părăsesc folderul partajat, astfel încât ceilalți utilizatori nu le vor mai putea vedea.",
       "deleteTitle_one": "Ștergi {{count}} element?",
       "deleteTitle_other": "Ștergi {{count}} elemente?",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Se șterge contul...",
         "errorProcessingRequest": "A apărut o eroare la procesarea solicitării.",
         "failedToDelete": "Ștergerea contului a eșuat. Încearcă din nou.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Există ceva ce am putea îmbunătăți? Răspunsul tău ne ajută să facem AliasVault mai bun.",
+        "feedbackLabel": "De ce pleci? (opțional)",
         "finalWarning": "Avertisment final: Introdu parola pentru a șterge definitiv contul.",
         "initiatingDeletion": "Se inițiază ștergerea contului",
         "permanentActionWarning": "Avertisment: Această acțiune este permanentă și ireversibilă. Toate datele tale vor fi șterse definitiv.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Introdu <bold>{{username}}</bold> pentru a confirma",
         "verifyingWithServer": "Se verifică cu serverul",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Aliasurile de e-mail pe care le-ai creat nu vor mai putea fi utilizate niciodată de nimeni, nici măcar de tine, inclusiv într-un cont nou",
         "warningRecovery": "Contul nu poate fi recuperat după ștergere",
-        "warningVaults": "Toate seifurile criptate, care includ toate datele tale de autentificare, vor fi șterse definitiv"
+        "warningVaults": "Toate seifurile criptate, care includ toate datele tale de autentificare, vor fi șterse definitiv",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Șterge definitiv contul tău și toate datele asociate. Această acțiune este ireversibilă."
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Versiune"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Revenit online",

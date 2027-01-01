@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "L'enregistrement d'un nouveau compte est actuellement désactivé sur ce serveur. Veuillez contacter l'administrateur.",
     "REFRESH_TOKEN_REQUIRED": "Le jeton d'actualisation est requis.",
     "REGISTRATION_FAILED": "Impossible de créer le compte. Veuillez réessayer dans quelques minutes. Si le problème persiste, veuillez contacter le support.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "Le propriétaire de ce dossier partagé a atteint sa limite d'alias de courriel. Veuillez réessayer plus tard.",
     "UNKNOWN_ERROR": "Une erreur inconnue s'est produite. Merci de réessayer.",
     "USERNAME_ALREADY_IN_USE": "Nom d'utilisateur déjà utilisé.",
     "USERNAME_AVAILABLE": "Ce nom d'utilisateur est disponible.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Vérification du code d'authentification"
   },
   "common": {
+    "accept": "Accepter",
     "add": "Ajouter",
     "added": "Ajouté",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Créer un nouvel élément",
     "customFields": "Champs Personnalisés",
     "datePlaceholder": "AAAA-MM-JJ",
+    "decline": "Refuser",
     "delete": "Supprimer",
     "deleteAll": "Supprimer tout",
     "deleteItemConfirmDescription": "Êtes-vous certain de vouloir supprimer cet élément?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Le serveur AliasVault doit être mis à jour pour fonctionner avec cette version d'AliasVault. Veuillez réessayer ultérieurement. Si vous utilisez un serveur autohébergé, veuillez contacter l'administrateur de votre serveur.",
       "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
       "syncConflictMaxRetries": "Impossible de synchroniser le coffre-fort après plusieurs tentatives. Veuillez réessayer plus tard.",
+      "tooManyAttempts": "Trop de tentatives. Veuillez réessayer plus tard.",
       "unexpectedErrorContactSupport": "Une erreur inattendue s'est produite. Veuillez réessayer et contacter le support si le problème persiste.",
       "unknownError": "Une erreur inconnue s'est produite.",
       "unknownErrorTryAgain": "Une erreur inconnue s'est produite. Merci de réessayer.",
@@ -291,6 +295,9 @@
     "hidePassword": "Cacher le mot de passe",
     "highRiskAction": "Il s'agit d'une action à haut risque.",
     "home": "Accueil",
+    "invitation": "Invitation",
+    "invite": "Inviter",
+    "invited": "Invité",
     "lastChanged": "Modifié : {{time}}",
     "lastUsed": "Utilisé : {{time}}",
     "loadMore": "Voir plus",
@@ -302,7 +309,9 @@
     "lockVault": "Verrouiller le coffre-fort",
     "loggedIn": "Connecté(e)",
     "logout": "Se déconnecter",
+    "member": "Membre",
     "more": "Plus",
+    "moreCount": "+ {{count}} autres",
     "moreOptions": "Plus d'options",
     "moveDown": "Descendre",
     "moveUp": "Monter",
@@ -312,11 +321,13 @@
     "none": "Aucun",
     "notes": "Notes",
     "notice": "Notification",
+    "offlineMessage": "Vous êtes déconnecté. Veuillez vous connecter à Internet pour utiliser cette fonctionnalité.",
     "offlineMode": "Fonctionnement en mode hors ligne",
     "ok": "D'accord",
     "open": "Ouvrir",
     "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
     "or": "ou",
+    "owner": "Propriétaire",
     "pageNavigation": "Navigation par page",
     "passkeys": "Clés d'accès",
     "password": "Mot de passe",
@@ -349,7 +360,7 @@
     "showDetails": "Afficher les détails",
     "showList": "Afficher la liste",
     "showPassword": "Afficher le mot de passe",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Étape {{current}} sur {{total}}",
     "success": "Succès",
     "suggestions": {
       "title": "Suggestions"
@@ -379,7 +390,9 @@
     "username": "Nom d'utilisateur",
     "vaultSaveError": "Impossible d'enregistrer les modifications dans le coffre-fort. Veuillez réessayer.",
     "verifyingPassword": "Vérification du mot de passe...",
-    "yes": "Oui"
+    "withdraw": "Retirer",
+    "yes": "Oui",
+    "you": "Vous"
   },
   "content": {
     "autofillCard": "Remplissage automatique de la carte",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Cet email n'a pas de corps.]"
     },
     "noEmails": "Aucun email trouvé",
-    "offlineMessage": "Vous êtes déconnecté. Veuillez vous connecter à internet pour charger vos e-mails.",
     "preview": {
       "selectEmailMessage": "Sélectionnez un email pour afficher son contenu"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Mot de passe de chiffrement"
     },
     "exportSectionDescription": "Exportez votre coffre-fort pour déplacer vos identifiants entre les serveurs AliasVault ou vers un autre gestionnaire de mots de passe.",
+    "exportSharedFoldersNotice": "Les dossiers que d'autres partagent avec vous ne sont pas inclus.",
     "exportSuccessMessage": "Votre coffre-fort a été exporté avec succès.",
     "exportWarningMessage": "Attention : Exporter votre coffre vers un fichier non chiffré exposera tous vos mots de passe et vos informations sensibles en texte simple. Ne le faites que sur des ordinateurs de confiance et assurez-vous que vous :\n\n• Stockez le fichier exporté dans un emplacement sécurisé\n• Supprimez le fichier quand vous n'en avez plus besoin\n• Ne partagez jamais le fichier exporté avec d'autres\n\nÊtes-vous sûr de vouloir continuer l'exportation?",
     "exportingVaultMessage": "Export du coffre-fort...",
@@ -943,7 +956,6 @@
       "move": "Déplacer",
       "moveTitle_one": "Déplacer {{count}} élément ?",
       "moveTitle_other": "Déplacer {{count}} éléments ?",
-      "moveIntoShared": "Toutes les personnes ayant accès au dossier partagé pourront voir, éditer et supprimer les éléments déplacés.",
       "moveOutOfShared": "Les éléments déplacés quittent le dossier partagé, donc les autres ne pourront plus les voir.",
       "deleteTitle_one": "Supprimer {{count}} élément ?",
       "deleteTitle_other": "Supprimer {{count}} éléments ?",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Suppression du compte...",
         "errorProcessingRequest": "Une erreur est survenue lors du traitement de la requête.",
         "failedToDelete": "Échec de la suppression du compte. Veuillez réessayer.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "Y a-t-il quelque chose que nous pourrions améliorer ? Votre réponse nous aide à améliorer AliasVault.",
+        "feedbackLabel": "Pourquoi partez-vous ? (facultatif)",
         "finalWarning": "Dernier avertissement : Entrez votre mot de passe pour supprimer définitivement votre compte.",
         "initiatingDeletion": "Initialisation de la suppression du compte",
         "permanentActionWarning": "Attention : cette action est irréversible. Toutes vos données seront définitivement supprimées.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Tapez <bold>{{username}}</bold> pour confirmer",
         "verifyingWithServer": "Vérification par le serveur",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Tous les alias de courriel que vous avez créés ne peuvent plus jamais être utilisés par quiconque, y compris un nouveau compte à votre propre nom",
         "warningRecovery": "Votre compte ne peut pas être récupéré après suppression",
-        "warningVaults": "Tous les coffres-fort cryptés qui incluent tous vos identifiants seront définitivement supprimés"
+        "warningVaults": "Tous les coffres-fort cryptés qui incluent tous vos identifiants seront définitivement supprimés",
+        "deleteSharedFoldersFirst": "Supprimez vos dossiers partagés avant de supprimer votre compte."
       },
       "deleteAccountSection": {
         "description": "Supprimez définitivement votre compte et toutes les données associées. Cette action est irréversible."
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Version"
+  },
+  "sharing": {
+    "peopleTitle": "Personnes ayant accès",
+    "shareFolderHint": "Invitez des gens à partager ce dossier avec eux.",
+    "unavailableHint": "Ce dossier partagé n'a pas pu être ouvert. Déconnectez-vous et reconnectez-vous, ou contactez le support si cela ne vous aide pas.",
+    "unavailableUpdateHint": "Mettre à jour AliasVault pour ouvrir ce dossier partagé.",
+    "folderSharingTitle": "Partage de dossier",
+    "folderSharingIntro": "Partager des dossiers avec d'autres personnes.",
+    "shareFolderStepsTitle": "Partager un dossier",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Créez un dossier dans votre coffre, ou ouvrez-en un existant.",
+      "step2InviteSomeone": "Appuyez sur l’icône des personnes en haut du dossier et choisissez Inviter quelqu’un."
+    },
+    "joinFolderStepsTitle": "Rejoindre un dossier que quelqu'un partage avec vous",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Envoyez votre numéro de vérification (ci-dessus) à la personne qui veut partager un dossier avec vous.",
+      "step2Accept": "Leur invitation apparaît dans votre coffre. Ouvrez-la et entrez leur numéro de vérification pour accepter."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> veut partager le dossier <bold>{{folder}}</bold> avec vous.",
+    "invitationExplanation": "Tout le monde ayant accès à ce dossier peut voir, modifier, déplacer et supprimer tous les éléments, y compris ceux que vous ajoutez. Le propriétaire décide qui a accès.",
+    "inviterFingerprintExplanation": "Pour accepter, demandez à <bold>{{username}}</bold> son numéro de vérification et saisissez-le ci-dessous. Il se trouve dans Paramètres > Partage de dossiers.",
+    "invitationAccepted": "Vous avez maintenant accès à «{{folder}}».",
+    "invitationSent": "Invitation envoyée.",
+    "invitePeople": "Inviter quelqu’un",
+    "pendingFingerprintTip": "Envoyez votre numéro de vérification aux personnes que vous avez invitées, afin qu'elles puissent accepter.",
+    "turnOffSharing": "Désactiver le partage",
+    "removePersonConfirm": "Les dossiers que vous partagez déjà avec {{username}} restés partagés.",
+    "inviteWizardFingerprintHint": "Entrez le numéro de vérification de la personne que vous souhaitez inviter. Il se trouve dans Paramètres > Partage de dossiers. Vous n'avez besoin de le saisir qu'une seule fois.",
+    "inviteWizardConfirm": "Vérifiez que c'est la personne que vous voulez inviter :",
+    "inviteWizardAccept": "Je comprends que cette personne peut voir, changer, déplacer et supprimer tout ce qui est dans «{{folder}}».",
+    "acceptFullAccess": "Je comprends que toutes les personnes ayant accès à «{{folder}}» peuvent voir, changer, déplacer et supprimer ses éléments.",
+    "fullAccessAliases": "Les e-mails reçus par les alias de courriel de ce dossier sont également partagés.",
+    "sharedFolders": "Dossiers partagés",
+    "limitInUse": "Limite : {{usage}}",
+    "limitReached": "Limite atteinte",
+    "yourFingerprint": "Numéro de vérification du compte",
+    "yourFingerprintDescription": "Les personnes avec lesquelles vous partagez des dossiers ont besoin de ce numéro pour vérifier que c'est bien vous.",
+    "sharedFolder": "Dossier partagé",
+    "leaveSharedFolder": "Quitter le dossier",
+    "leaveSharedFolderConfirm": "Vous perdez l'accès à tout ce qui se trouve dans ce dossier.",
+    "withdrawInvitationConfirm": "Retirer l'invitation pour {{username}}?",
+    "revokeAccessConfirm": "{{username}} n'aura plus accès à ce dossier.",
+    "deleteSharedFolderConfirm": "Supprimer «{{folder}}» et tous ses éléments? Le dossier sera également supprimé pour tous ceux avec qui vous l'avez partagé. Cela ne peut pas être annulé.",
+    "deleteSharedFolderWithAliasesConfirm": "Supprimer «{{folder}}» et tous ses éléments? Le dossier sera également supprimé pour tous ceux avec qui vous l'avez partagé. Cela ne peut pas être annulé.",
+    "turnOffSharingPasswordPrompt": "Entrez votre mot de passe maître pour déplacer tout ce qui se trouve dans ce dossier vers votre coffre personnel.",
+    "aliasOwner": {
+      "inPersonalVault": "Cet alias d'email appartient à votre coffre personnel, donc les autres personnes de ce dossier ne peuvent pas lire ses e-mails.",
+      "inSharedFolder": "Cet alias de courriel appartient au dossier partagé «{{folder}}».",
+      "moveAlong": "Ces alias d'email seront aussi déplacés :",
+      "moveHere": "Déplacer l'alias ici",
+      "moveToSharedFolderConfirm": "Les nouveaux e-mails pour {{email}} iront dans «{{folder}}», où tout le monde pourra les lire.",
+      "moveToPersonalVaultConfirm": "Les e-mails pour {{email}} ne seront lisibles que par vous."
+    },
+    "errors": {
+      "alreadyHasAccess": "Cette personne a déjà accès ou a déjà été invitée.",
+      "fingerprintIncorrect": "Ce numéro de vérification n'est pas correct. Vérifiez-le et réessayez.",
+      "fingerprintIsOwn": "Ceci est votre propre numéro de vérification. Entrez le numéro de l'autre personne.",
+      "folderLimitReached": "Vous avez atteint le nombre maximum de dossiers que vous pouvez partager.",
+      "peopleLimitReached": "Vous avez atteint le nombre maximum de personnes avec qui vous pouvez partager un dossier."
+    }
   },
   "sync": {
     "backOnline": "Retour en ligne",

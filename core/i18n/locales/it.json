@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "La registrazione di nuovi account è disabilitata su questo server. Contatta l'amministratore.",
     "REFRESH_TOKEN_REQUIRED": "È necessario aggiornare il token.",
     "REGISTRATION_FAILED": "Impossibile creare l'account. Per favore riprova tra qualche minuto. Se il problema persiste, contatta l'assistenza.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "Il proprietario di questa cartella condivisa ha raggiunto il suo limite per gli alias email. Riprova più tardi.",
     "UNKNOWN_ERROR": "Si è verificato un errore sconosciuto. Riprova.",
     "USERNAME_ALREADY_IN_USE": "Il nome utente è già in uso.",
     "USERNAME_AVAILABLE": "Nome utente disponibile.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Verifica codice di autenticazione"
   },
   "common": {
+    "accept": "Accetta",
     "add": "Aggiungi",
     "added": "Aggiunto",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Crea come un nuovo elemento",
     "customFields": "Campi Personalizzati",
     "datePlaceholder": "AAAA-MM-GG",
+    "decline": "Rifiuta",
     "delete": "Elimina",
     "deleteAll": "Elimina tutto",
     "deleteItemConfirmDescription": "Sei sicuro di voler rimuovere questo elemento?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Il server AliasVault deve essere aggiornato per funzionare con questa versione. Riprova più tardi. Se utilizzi un server self-hosted, contatta l'amministratore del server.",
       "sessionExpired": "La tua sessione è scaduta. Effettua di nuovo il login.",
       "syncConflictMaxRetries": "Impossibile sincronizzare la cassaforte dopo più tentativi. Riprova più tardi.",
+      "tooManyAttempts": "Troppi tentativi. Riprova più tardi.",
       "unexpectedErrorContactSupport": "Si è verificato un errore imprevisto. Riprova o contatta l'assistenza se il problema persiste.",
       "unknownError": "Si è verificato un errore sconosciuto.",
       "unknownErrorTryAgain": "Si è verificato un errore sconosciuto. Riprova.",
@@ -291,6 +295,9 @@
     "hidePassword": "Nascondi password",
     "highRiskAction": "Questa è un'azione ad alto rischio.",
     "home": "Home",
+    "invitation": "Invito",
+    "invite": "Invita",
+    "invited": "Invitato",
     "lastChanged": "Modificato: {{time}}",
     "lastUsed": "Utilizzato: {{time}}",
     "loadMore": "Carica altro",
@@ -302,7 +309,9 @@
     "lockVault": "Blocca cassaforte",
     "loggedIn": "Accesso effettuato",
     "logout": "Esci",
+    "member": "Membro",
     "more": "Altro",
+    "moreCount": "+ altri {{count}}",
     "moreOptions": "Altre opzioni",
     "moveDown": "Sposta giù",
     "moveUp": "Sposta su",
@@ -312,11 +321,13 @@
     "none": "Vuoto",
     "notes": "Note",
     "notice": "Avviso",
+    "offlineMessage": "Sei offline. Connetti a internet per utilizzare questa funzione.",
     "offlineMode": "Funzionamento in modalità offline",
     "ok": "OK",
     "open": "Apri",
     "openInNewWindow": "Apri in una nuova finestra",
     "or": "o",
+    "owner": "Proprietario",
     "pageNavigation": "Navigazione pagina",
     "passkeys": "Passkey",
     "password": "Password",
@@ -349,7 +360,7 @@
     "showDetails": "Mostra dettagli",
     "showList": "Mostra elenco",
     "showPassword": "Mostra password",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Fase {current} di {total}",
     "success": "Successo",
     "suggestions": {
       "title": "Suggerimenti"
@@ -379,7 +390,9 @@
     "username": "Nome utente",
     "vaultSaveError": "Impossibile salvare le modifiche nella cassaforte. Riprovare.",
     "verifyingPassword": "Verifica password...",
-    "yes": "Sì"
+    "withdraw": "Ritira",
+    "yes": "Sì",
+    "you": "Tu"
   },
   "content": {
     "autofillCard": "Riempimento automatico della carta",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Questa email non ha nessun corpo.]"
     },
     "noEmails": "Nessuna email trovata",
-    "offlineMessage": "Sei offline. Collegati a internet per caricare le email.",
     "preview": {
       "selectEmailMessage": "Seleziona un'email per visualizzarne il contenuto"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Password di Crittografia"
     },
     "exportSectionDescription": "Esporta la tua cassaforte per spostare le credenziali tra i server AliasVault o in un altro gestore di password.",
+    "exportSharedFoldersNotice": "Le cartelle che gli altri condividono con voi non sono incluse.",
     "exportSuccessMessage": "La tua cassaforte è stata esportata con successo.",
     "exportWarningMessage": "Attenzione: Esportare la cassaforte in un file non cifrato esporrà tutte le password e le informazioni sensibili in testo semplice. Fallo solo su computer affidabili e assicurarti di:\n\n• Conservare il file esportato in una posizione sicura\n• Eliminare il file quando non ne hai più bisogno\n• Non condividere mai il file esportato con altri\n\nSei sicuro di voler continuare con l'esportazione?",
     "exportingVaultMessage": "Esportazione cassaforte...",
@@ -943,7 +956,6 @@
       "move": "Sposta",
       "moveTitle_one": "Spostare {{count}} elemento?",
       "moveTitle_other": "Spostare {{count}} elementi?",
-      "moveIntoShared": "Chiunque abbia accesso alla cartella condivisa sarà in grado di vedere, modificare ed eliminare gli elementi spostati.",
       "moveOutOfShared": "Gli elementi spostati lasciano la cartella condivisa, quindi altre persone non saranno più in grado di vederli.",
       "deleteTitle_one": "Cancellare {{count}} elemento?",
       "deleteTitle_other": "Cancellare ",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Eliminazione account...",
         "errorProcessingRequest": "Si è verificato un errore elaborando la richiesta.",
         "failedToDelete": "Eliminazione account fallita. Riprova.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "C'è qualcosa che potremmo migliorare? La tua risposta ci aiuta a migliorare AliasVault.",
+        "feedbackLabel": "Perché stai andando via? (opzionale)",
         "finalWarning": "Avviso finale: inserisci la password per cancellare definitivamente il tuo account.",
         "initiatingDeletion": "Inizio cancellazione account",
         "permanentActionWarning": "Attenzione: questa azione è irreversibile. Tutti i tuoi dati saranno cancellati definitivamente.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Digita <bold>{{username}}</bold> per confermare",
         "verifyingWithServer": "Verifica con il server",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Qualsiasi alias email che hai creato non potrà mai essere utilizzato di nuovo da nessuno, neanche da un tuo nuovo account",
         "warningRecovery": "Il tuo account non potrà essere recuperato dopo l'eliminazione",
-        "warningVaults": "Tutte le cassaforti criptate, inclusi i dati delle tue credenziali, saranno cancellate definitivamente"
+        "warningVaults": "Tutte le cassaforti criptate, inclusi i dati delle tue credenziali, saranno cancellate definitivamente",
+        "deleteSharedFoldersFirst": "Elimina le cartelle condivise prima di eliminare il tuo account."
       },
       "deleteAccountSection": {
         "description": "Cancella definitivamente il tuo account e tutti i dati associati. Questa azione non può essere annullata."
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Versione"
+  },
+  "sharing": {
+    "peopleTitle": "Persone con accesso",
+    "shareFolderHint": "Invita qualcuno per condividere questa cartella con loro.",
+    "unavailableHint": "Questa cartella condivisa non può essere aperta. Esci e accedi di nuovo, o contatta l'assistenza se non hai ancora risolto.",
+    "unavailableUpdateHint": "Aggiorna AliasVault per aprire questa cartella condivisa.",
+    "folderSharingTitle": "Condivisione cartelle",
+    "folderSharingIntro": "Condividi le cartelle con altre persone.",
+    "shareFolderStepsTitle": "Condividi una cartella",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Crea una cartella nella tua cassaforte o aprine una esistente.",
+      "step2InviteSomeone": "Premi l'icona delle persone nella parte superiore della cartella e scegli Invita qualcuno."
+    },
+    "joinFolderStepsTitle": "Unisciti a una cartella che qualcuno condivide con te",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Invia il tuo numero di verifica (sopra) alla persona che vuole condividere una cartella con te.",
+      "step2Accept": "Il loro invito appare nella tua cassaforte. Aprilo e inserisci il numero di verifica da accettare."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> vuole condividere la cartella <bold>{{folder}}</bold> con te.",
+    "invitationExplanation": "Chiunque abbia accesso a questa cartella può vedere, modificare, spostare ed eliminare tutti gli elementi, compresi quelli che aggiungi. Il proprietario decide chi ha accesso.",
+    "inviterFingerprintExplanation": "Per accettare, chiedi a <bold>{{username}}</bold> il numero di verifica e inseriscilo qui sotto. Possono trovarlo in Impostazioni > Condivisione cartelle.",
+    "invitationAccepted": "Ora hai accesso a “{{folder}}”.",
+    "invitationSent": "Invito spedito.",
+    "invitePeople": "Invita qualcuno",
+    "pendingFingerprintTip": "Invia il tuo numero di verifica alle persone che hai invitato, in modo che possano accettare.",
+    "turnOffSharing": "Disattiva condivisione",
+    "removePersonConfirm": "Le cartelle che condividi già con {{username}} rimangono condivise.",
+    "inviteWizardFingerprintHint": "Inserisci il numero di verifica della persona che vuoi invitare. Possono trovarlo in Impostazioni > Condivisione cartelle. È necessario inserirlo solo una volta.",
+    "inviteWizardConfirm": "Verificare che questa sia la persona che si desidera invitare:",
+    "inviteWizardAccept": "Comprendo che questa persona può vedere, cambiare, spostare e cancellare tutto in “{{folder}}”.",
+    "acceptFullAccess": "Comprendo che tutti in “{{folder}}” possono vedere, cambiare, spostare ed eliminare i suoi oggetti.",
+    "fullAccessAliases": "Anche le email ricevute dagli alias in questa cartella sono condivise.",
+    "sharedFolders": "Cartelle condivise",
+    "limitInUse": "Limite: {{usage}}",
+    "limitReached": "Limite raggiunto",
+    "yourFingerprint": "Numero di verifica account",
+    "yourFingerprintDescription": "Le persone con cui condividi le cartelle necessitano di questo numero per verificare che sia davvero tu.",
+    "sharedFolder": "Cartella condivisa",
+    "leaveSharedFolder": "Lascia la cartella",
+    "leaveSharedFolderConfirm": "Hai perso l'accesso a qualsiasi cosa in questa cartella.",
+    "withdrawInvitationConfirm": "Ritira l'invito per {{username}}?",
+    "revokeAccessConfirm": "{{username}} non avrà più accesso a questa cartella.",
+    "deleteSharedFolderConfirm": "Eliminare «{{folder}}» e tutti i suoi elementi? La cartella sarà eliminata anche per tutti coloro con cui l'hai condivisa. Questo processo non può essere annullato.",
+    "deleteSharedFolderWithAliasesConfirm": "Eliminare “{{folder}}” e tutti i suoi elementi e alias di posta elettronica? La cartella sarà anche eliminata per tutti coloro con cui l'hai condivisa. Questo processo non può essere annullato.",
+    "turnOffSharingPasswordPrompt": "Inserisci la tua password principale per spostare tutto ciò che si trova in questa cartella nella tua cassaforte personale.",
+    "aliasOwner": {
+      "inPersonalVault": "Questo alias email appartiene alla tua cassaforte personale, per cui nessun altro in questa cartella potrà leggere le sue email.",
+      "inSharedFolder": "Questo alias email appartiene alla cartella condivisa “{{folder}}” .",
+      "moveAlong": "Anche questi alias email saranno spostati:",
+      "moveHere": "Sposta l'alias qui",
+      "moveToSharedFolderConfirm": "Le nuove email per {{email}} andranno in “{{folder}}”, dove tutti possono leggerle.",
+      "moveToPersonalVaultConfirm": "Le email per {{email}} saranno leggibili solo da te."
+    },
+    "errors": {
+      "alreadyHasAccess": "Questa persona ha già accesso o è già stata invitata.",
+      "fingerprintIncorrect": "Questo numero di verifica non è corretto. Controllalo e riprova.",
+      "fingerprintIsOwn": "Questo è il tuo numero di verifica personale. Inserisci il numero dell'altra persona.",
+      "folderLimitReached": "Hai raggiunto il numero massimo di cartelle che puoi condividere.",
+      "peopleLimitReached": "Hai raggiunto il numero massimo di persone con cui puoi condividere una cartella."
+    }
   },
   "sync": {
     "backOnline": "Torna online",

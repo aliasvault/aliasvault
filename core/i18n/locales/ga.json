@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Tá clárú cuntais nua díchumasaithe ar an bhfreastalaí seo faoi láthair. Téigh i dteagmháil leis an riarthóir le do thoil.",
     "REFRESH_TOKEN_REQUIRED": "Tá comhartha athnuachana ag teastáil.",
     "REGISTRATION_FAILED": "Níorbh fhéidir an cuntas a chruthú. Déan iarracht arís i gceann cúpla nóiméad. Má leanann an fhadhb seo, déan teagmháil leis an bhfoireann tacaíochta.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Tharla earráid anaithnid. Déan iarracht arís.",
     "USERNAME_ALREADY_IN_USE": "Tá an t-ainm úsáideora in úsáid cheana féin.",
     "USERNAME_AVAILABLE": "Tá ainm úsáideora ar fáil.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Cód fíordheimhnithe á fhíorú"
   },
   "common": {
+    "accept": "Accept",
     "add": "Cuir leis",
     "added": "Curtha leis",
     "alias": "Alias",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Cruthaigh mar mhír nua",
     "customFields": "Réimsí Saincheaptha",
     "datePlaceholder": "BBBB-MM-LL",
+    "decline": "Decline",
     "delete": "Scrios",
     "deleteAll": "Scrios gach rud",
     "deleteItemConfirmDescription": "An bhfuil tú cinnte gur mian leat an mhír seo a scriosadh?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Caithfear freastalaí AliasVault a nuashonrú chun oibriú leis an leagan seo de AliasVault. Déan iarracht arís níos déanaí, le do thoil. Má úsáideann tú freastalaí féin-óstáilte, déan teagmháil le riarthóir do fhreastalaí, le do thoil.",
       "sessionExpired": "Tá do sheisiún imithe in éag. Logáil isteach arís le do thoil.",
       "syncConflictMaxRetries": "Níorbh fhéidir an cruinneachán a shioncrónú tar éis roinnt iarrachtaí. Déan iarracht arís ar ball.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "Tharla earráid gan choinne. Déan iarracht arís, le do thoil, agus déan teagmháil leis an tacaíocht má leanann an fhadhb ar aghaidh.",
       "unknownError": "Tharla earráid anaithnid.",
       "unknownErrorTryAgain": "Tharla earráid anaithnid. Déan iarracht arís.",
@@ -291,6 +295,9 @@
     "hidePassword": "Folaigh pasfhocal",
     "highRiskAction": "Is gníomh ardriosca é seo.",
     "home": "Baile",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Athraithe: {{time}}",
     "lastUsed": "Úsáidte: {{time}}",
     "loadMore": "Luchtaigh níos mó",
@@ -302,7 +309,9 @@
     "lockVault": "Glasáil cruinneachán",
     "loggedIn": "Logáilte isteach",
     "logout": "Logáil Amach",
+    "member": "Member",
     "more": "Tuilleadh",
+    "moreCount": "+{{count}} more",
     "moreOptions": "Tuilleadh roghanna",
     "moveDown": "Bog síos",
     "moveUp": "Bog Suas",
@@ -312,11 +321,13 @@
     "none": "Dada",
     "notes": "Nótaí",
     "notice": "Fógra",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Ag oibriú i mód as líne",
     "ok": "Ceart go leor",
     "open": "Oscailte",
     "openInNewWindow": "Oscail i bhfuinneog nua",
     "or": "nó",
+    "owner": "Owner",
     "pageNavigation": "Nascleanúint leathanaigh",
     "passkeys": "Eochracha pas",
     "password": "Pasfhocal",
@@ -349,7 +360,7 @@
     "showDetails": "Taispeáin sonraí",
     "showList": "Taispeáin liosta",
     "showPassword": "Taispeáin pasfhocal",
-    "stepProgress": "Step {{current}} of {{total}}",
+    "stepProgress": "Céim {{current}} as {{total}}",
     "success": "Rath",
     "suggestions": {
       "title": "Moltaí"
@@ -379,7 +390,9 @@
     "username": "Ainm úsáideora",
     "vaultSaveError": "Theip ar athruithe a shábháil sa chruinneachán. Déan iarracht arís.",
     "verifyingPassword": "Ag fíorú an phasfhocail...",
-    "yes": "Tá"
+    "withdraw": "Withdraw",
+    "yes": "Tá",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Cárta uathlíonta",
@@ -450,7 +463,6 @@
       "noEmailBody": "[Níl aon chorp sa ríomhphost seo.]"
     },
     "noEmails": "Níor aimsíodh aon ríomhphoist",
-    "offlineMessage": "Tá tú as líne. Ceangail leis an idirlíon le do ríomhphoist a luchtú.",
     "preview": {
       "selectEmailMessage": "Roghnaigh ríomhphost chun a bhfuil ann a fheiceáil"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Pasfhocal Criptithe"
     },
     "exportSectionDescription": "Easpórtáil do cruinneachán chun dintiúir a bhogadh idir freastalaithe AliasVault nó chuig bainisteoir pasfhocail eile.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Easpórtáladh do chruinneachán go rathúil.",
     "exportWarningMessage": "Rabhadh: Má easpórtálann tú do cruinneachán go comhad neamhchriptithe, nochtfar do phasfhocal agus faisnéis íogair go léir i ngnáth-théacs. Ná déan é seo ach ar ríomhairí iontaofa agus cinntigh go bhfuil:\n\n• Stóráil an comhad easpórtáilte i suíomh slán\n• Scrios an comhad nuair nach bhfuil sé uait a thuilleadh\n• Ná roinn an comhad easpórtáilte riamh le daoine eile\n\nAn bhfuil tú cinnte gur mhaith leat leanúint leis an easpórtáil?",
     "exportingVaultMessage": "Cruinneachán á onnmhairiú...",
@@ -943,7 +956,6 @@
       "move": "Bog",
       "moveTitle_one": "Bog {{count}} mír?",
       "moveTitle_other": "Bog {{count}} mír?",
-      "moveIntoShared": "Beidh gach duine a bhfuil rochtain aige ar an bhfillteán comhroinnte in ann na míreanna a aistríodh a fheiceáil, a chur in eagar agus a scriosadh.",
       "moveOutOfShared": "Fágann na míreanna a aistríodh an fillteán comhroinnte, mar sin ní bheidh daoine eile in ann iad a fheiceáil a thuilleadh.",
       "deleteTitle_one": "Scrios {{count}} mír?",
       "deleteTitle_other": "Scrios {{count}} mhír?",
@@ -1521,16 +1533,17 @@
         "deletingAccount": "Cuntas á scriosadh...",
         "errorProcessingRequest": "Tharla earráid agus an t-iarratas á phróiseáil.",
         "failedToDelete": "Theip ar an gcuntas a scriosadh. Déan iarracht arís.",
-        "feedbackDescription": "Is there something we could improve? Your answer helps us make AliasVault better.",
-        "feedbackLabel": "Why are you leaving? (optional)",
+        "feedbackDescription": "An bhfuil rud éigin ann a d’fhéadfaimis a fheabhsú? Cabhraíonn do fhreagra linn AliasVault a dhéanamh níos fearr.",
+        "feedbackLabel": "Cén fáth a bhfuil tú ag imeacht? (roghnach)",
         "finalWarning": "Rabhadh deiridh: Cuir isteach do phasfhocal chun do chuntas a scriosadh go buan.",
         "initiatingDeletion": "Scriosadh cuntais á thionscnamh",
         "permanentActionWarning": "Rabhadh: Tá an gníomh seo buan agus ní féidir é a chealú. Scriosfar do chuid sonraí go léir go buan.",
-        "typeUsernameToConfirm": "Type <bold>{{username}}</bold> to confirm",
+        "typeUsernameToConfirm": "Clóscríobh <bold>{{username}}</bold> le deimhniú",
         "verifyingWithServer": "Ag fíorú leis an bhfreastalaí",
-        "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
+        "warningAliasesUnusable": "Ní féidir le duine ar bith aon leasainmneacha ríomhphoist a chruthaigh tú a úsáid arís, lena n-áirítear cuntas nua de do chuid féin",
         "warningRecovery": "Ní féidir do chuntas a aisghabháil tar éis scriosadh",
-        "warningVaults": "Scriosfar go buan na cruinneacháin chriptithe go léir ina bhfuil do chuid dintiúir go léir"
+        "warningVaults": "Scriosfar go buan na cruinneacháin chriptithe go léir ina bhfuil do chuid dintiúir go léir",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Scrios do chuntas agus na sonraí gaolmhara go léir go buan. Ní féidir an gníomh seo a chealú."
@@ -1672,6 +1685,66 @@
       "touchId": "ID dteagmháil"
     },
     "version": "Leagan"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Ar ais ar líne",

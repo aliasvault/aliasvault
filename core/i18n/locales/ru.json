@@ -16,6 +16,7 @@
     "PUBLIC_REGISTRATION_DISABLED": "Регистрация новых аккаунтов на этом сервере отключена. Пожалуйста, свяжитесь с администратором.",
     "REFRESH_TOKEN_REQUIRED": "Требуется токен обновления.",
     "REGISTRATION_FAILED": "Не удалось создать учетную запись. Повторите попытку через несколько минут. Если проблема сохранится, обратитесь в службу поддержки.",
+    "SHARED_FOLDER_ALIAS_LIMIT_REACHED": "The owner of this shared folder has reached their limit for email aliases. Please try again later.",
     "UNKNOWN_ERROR": "Произошла неизвестная ошибка. Пожалуйста, попробуйте снова.",
     "USERNAME_ALREADY_IN_USE": "Имя пользователя уже используется.",
     "USERNAME_AVAILABLE": "Имя пользователя доступно.",
@@ -209,6 +210,7 @@
     "verifyingAuthCode": "Проверка кода аутентификации"
   },
   "common": {
+    "accept": "Accept",
     "add": "Добавить",
     "added": "Добавлено",
     "alias": "Псевдоним",
@@ -233,6 +235,7 @@
     "createAsNewItem": "Создать как новую запись",
     "customFields": "Пользовательские поля",
     "datePlaceholder": "ГГГГ-ММ-ДД",
+    "decline": "Decline",
     "delete": "Удалить",
     "deleteAll": "Delete all",
     "deleteItemConfirmDescription": "Вы уверены, что хотите удалить эту запись?",
@@ -269,6 +272,7 @@
       "serverOutdated": "Для работы с этой версией приложения необходимо обновить сервер AliasVault. Повторите попытку позже. Если вы используете собственный сервер, свяжитесь с его администратором.",
       "sessionExpired": "Срок действия сессии истек. Войдите снова.",
       "syncConflictMaxRetries": "Ошибка синхронизации хранилища. Повторите попытку позже.",
+      "tooManyAttempts": "Too many attempts. Please try again later.",
       "unexpectedErrorContactSupport": "Произошла непредвиденная ошибка. Повторите попытку или обратитесь в службу поддержки, если проблема не исчезнет.",
       "unknownError": "Произошла неизвестная ошибка.",
       "unknownErrorTryAgain": "Произошла неизвестная ошибка. Пожалуйста, попробуйте снова.",
@@ -291,6 +295,9 @@
     "hidePassword": "Скрыть пароль",
     "highRiskAction": "Действие с высоким риском.",
     "home": "Главная",
+    "invitation": "Invitation",
+    "invite": "Invite",
+    "invited": "Invited",
     "lastChanged": "Изменено: {{time}}",
     "lastUsed": "Использовано: {{time}}",
     "loadMore": "Загрузить ещё",
@@ -302,7 +309,9 @@
     "lockVault": "Заблокировать хранилище",
     "loggedIn": "Вход выполнен",
     "logout": "Выйти",
+    "member": "Member",
     "more": "Ещё",
+    "moreCount": "+{{count}} more",
     "moreOptions": "Другие параметры",
     "moveDown": "Move Down",
     "moveUp": "Move Up",
@@ -312,11 +321,13 @@
     "none": "Ничего",
     "notes": "Заметки",
     "notice": "Примечание",
+    "offlineMessage": "You are offline. Please connect to the internet to use this feature.",
     "offlineMode": "Работа в автономном режиме",
     "ok": "ОК",
     "open": "Открыть",
     "openInNewWindow": "Открыть в новом окне",
     "or": "или",
+    "owner": "Owner",
     "pageNavigation": "Навигация по страницам",
     "passkeys": "Ключи доступа",
     "password": "Пароль",
@@ -379,7 +390,9 @@
     "username": "Логин",
     "vaultSaveError": "Не удалось сохранить изменения в хранилище. Попробуйте еще раз.",
     "verifyingPassword": "Проверка пароля...",
-    "yes": "Да"
+    "withdraw": "Withdraw",
+    "yes": "Да",
+    "you": "You"
   },
   "content": {
     "autofillCard": "Autofill card",
@@ -450,7 +463,6 @@
       "noEmailBody": "[У этого письма нет текста.]"
     },
     "noEmails": "Электронные письма не найдены",
-    "offlineMessage": "Вы не в сети. Пожалуйста, подключитесь к Интернету, чтобы загрузить свои электронные письма.",
     "preview": {
       "selectEmailMessage": "Выберите письмо, чтобы просмотреть его содержимое"
     },
@@ -514,6 +526,7 @@
       "exportPasswordLabel": "Пароль шифрования"
     },
     "exportSectionDescription": "Экспортируйте хранилище для переноса данных между серверами AliasVault или в другой менеджер паролей.",
+    "exportSharedFoldersNotice": "Folders that others share with you are not included.",
     "exportSuccessMessage": "Хранилище успешно экспортировано.",
     "exportWarningMessage": "Экспорт хранилища в незашифрованный файл сделает все ваши пароли и конфиденциальную информацию доступными в виде обычного текста. Делайте это только на доверенных устройствах и убедитесь, что вы:\n\n• Храните экспортированный файл в надежном месте\n• Удаляете файл, когда он больше не нужен\n• Никогда не делитесь экспортированным файлом с другими\n\nВы уверены, что хотите продолжить экспорт?",
     "exportingVaultMessage": "Экспорт хранилища...",
@@ -943,7 +956,6 @@
       "move": "Переместить",
       "moveTitle_one": "Переместить {{count}} запись?",
       "moveTitle_other": "Переместить {{count}} записей?",
-      "moveIntoShared": "Все, у кого есть доступ к общей папке, смогут просматривать, изменять и удалять перемещённые записи.",
       "moveOutOfShared": "Перемещённые записи покинут общую папку, поэтому другие участники больше не смогут их видеть.",
       "deleteTitle_one": "Удалить {{count}} запись?",
       "deleteTitle_other": "Удалить записи ({{count}})?",
@@ -1530,7 +1542,8 @@
         "verifyingWithServer": "Проверка с помощью сервера",
         "warningAliasesUnusable": "Any email aliases you created can never be used again by anyone, including a new account of your own",
         "warningRecovery": "Ваша учетная запись не может быть восстановлена после удаления",
-        "warningVaults": "Все зашифрованные хранилища, включая все ваши учетные данные, будут безвозвратно удалены"
+        "warningVaults": "Все зашифрованные хранилища, включая все ваши учетные данные, будут безвозвратно удалены",
+        "deleteSharedFoldersFirst": "Delete your shared folders before you delete your account."
       },
       "deleteAccountSection": {
         "description": "Навсегда удалить ваш аккаунт и все связанные данные. Это действие нельзя отменить."
@@ -1672,6 +1685,66 @@
       "touchId": "Touch ID"
     },
     "version": "Версия"
+  },
+  "sharing": {
+    "peopleTitle": "People with access",
+    "shareFolderHint": "Invite people to share this folder with them.",
+    "unavailableHint": "This shared folder could not be opened. Log out and log in again, or contact support if that does not help.",
+    "unavailableUpdateHint": "Update AliasVault to open this shared folder.",
+    "folderSharingTitle": "Folder sharing",
+    "folderSharingIntro": "Share folders with other people.",
+    "shareFolderStepsTitle": "Share a folder",
+    "shareFolderSteps": {
+      "step1CreateFolder": "Create a folder in your vault, or open an existing one.",
+      "step2InviteSomeone": "Press the people icon at the top of the folder and choose Invite someone."
+    },
+    "joinFolderStepsTitle": "Join a folder someone shares with you",
+    "joinFolderSteps": {
+      "step1SendFingerprint": "Send your verification number (above) to the person who wants to share a folder with you.",
+      "step2Accept": "Their invitation appears in your vault. Open it and enter their verification number to accept."
+    },
+    "invitationSummary": "<bold>{{username}}</bold> wants to share the folder <bold>{{folder}}</bold> with you.",
+    "invitationExplanation": "Everyone with access to this folder can see, change, move and delete all items, including those you add. The owner decides who has access.",
+    "inviterFingerprintExplanation": "To accept, ask <bold>{{username}}</bold> for their verification number and enter it below. They can find it in Settings > Folder sharing.",
+    "invitationAccepted": "You now have access to “{{folder}}”.",
+    "invitationSent": "Invitation sent.",
+    "invitePeople": "Invite someone",
+    "pendingFingerprintTip": "Send your verification number to the people you invited, so they can accept.",
+    "turnOffSharing": "Turn off sharing",
+    "removePersonConfirm": "Folders you already share with {{username}} stay shared.",
+    "inviteWizardFingerprintHint": "Enter the verification number of the person you want to invite. They can find it in Settings > Folder sharing. You only need to enter it once.",
+    "inviteWizardConfirm": "Check that this is the person you want to invite:",
+    "inviteWizardAccept": "I understand that this person can see, change, move and delete everything in “{{folder}}”.",
+    "acceptFullAccess": "I understand that everyone in “{{folder}}” can see, change, move and delete its items.",
+    "fullAccessAliases": "Emails received by the email aliases in this folder are shared too.",
+    "sharedFolders": "Shared folders",
+    "limitInUse": "Limit: {{usage}}",
+    "limitReached": "Limit reached",
+    "yourFingerprint": "Account verification number",
+    "yourFingerprintDescription": "People you share folders with need this number to check that it's really you.",
+    "sharedFolder": "Shared folder",
+    "leaveSharedFolder": "Leave folder",
+    "leaveSharedFolderConfirm": "You lose access to everything in this folder.",
+    "withdrawInvitationConfirm": "Withdraw the invitation for {{username}}?",
+    "revokeAccessConfirm": "{{username}} will no longer have access to this folder.",
+    "deleteSharedFolderConfirm": "Delete “{{folder}}” and all its items? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "deleteSharedFolderWithAliasesConfirm": "Delete “{{folder}}” and all its items and email aliases? The folder will also be deleted for everyone you shared it with. This cannot be undone.",
+    "turnOffSharingPasswordPrompt": "Enter your master password to move everything in this folder to your personal vault.",
+    "aliasOwner": {
+      "inPersonalVault": "This email alias belongs to your personal vault, so others in this folder cannot read its emails.",
+      "inSharedFolder": "This email alias belongs to the shared folder “{{folder}}”.",
+      "moveAlong": "These email aliases will move too:",
+      "moveHere": "Move alias here",
+      "moveToSharedFolderConfirm": "New emails for {{email}} will go to “{{folder}}”, where everyone in it can read them.",
+      "moveToPersonalVaultConfirm": "Emails for {{email}} will only be readable by you."
+    },
+    "errors": {
+      "alreadyHasAccess": "This person already has access or has already been invited.",
+      "fingerprintIncorrect": "This verification number is not correct. Check it and try again.",
+      "fingerprintIsOwn": "This is your own verification number. Enter the number of the other person.",
+      "folderLimitReached": "You have reached the maximum number of folders you can share.",
+      "peopleLimitReached": "You have reached the maximum number of people you can share a folder with."
+    }
   },
   "sync": {
     "backOnline": "Восстановить подключение",
