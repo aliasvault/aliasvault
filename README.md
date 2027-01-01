@@ -1,5 +1,4 @@
 # <img src="https://github.com/user-attachments/assets/933c8b45-a190-4df6-913e-b7c64ad9938b" width="35" alt="AliasVault"> AliasVault
-AliasVault is a privacy-first password and email alias manager. Create unique identities, strong passwords, and random email aliases for every website you use. Fully end-to-end encrypted, with a built-in email server and zero third-party dependencies.
 
 [<img src="https://img.shields.io/github/v/release/aliasvault/aliasvault?include_prereleases&logo=github&label=Release">](https://github.com/aliasvault/aliasvault/releases)
 [![E2E Tests - Web](https://github.com/aliasvault/aliasvault/actions/workflows/e2e-tests-web.yml/badge.svg)](https://github.com/aliasvault/aliasvault/actions/workflows/e2e-tests-web.yml)
@@ -9,16 +8,18 @@ AliasVault is a privacy-first password and email alias manager. Create unique id
 [<img alt="Discord" src="https://img.shields.io/discord/1309300619026235422?logo=discord&logoColor=%237289da&label=Discord&color=%237289da">](https://discord.gg/DsaXMTEtpF)
 [<img src="https://opencollective.com/aliasvault/tiers/badge.svg">](https://opencollective.com/aliasvault)
 
+AliasVault is a privacy-first password and email alias manager. Create unique identities, strong passwords, and random email aliases for every website you use. Fully end-to-end encrypted, with a built-in email server and zero third-party dependencies.
+
+- **Independently audited:** in December 2026, Radically Open Security reviewed the cryptography that protects your vault. They found no critical or high-risk issues, and call AliasVault *"a solid project based on a mature concept"*. [Read more about the audit](https://www.aliasvault.com/blog/first-security-audit).
+- **Established in 2024:** actively developed and in the final stage of public beta, with the 1.0 release scheduled for Q1 2027.
+- **Fully open source:** the server, all apps and the cryptographic core are public under the AGPL-3.0 license.
+- **Independent:** founded and led by [Leendert de Borst](https://www.aliasvault.com/about), supported by a community of volunteers. Self-funded, without investors. Self-hosting is free and includes every feature.
+
 <a href="https://app.aliasvault.com">Try the cloud version 🔥</a> | <a href="https://www.aliasvault.com?utm_source=gh-readme">Website </a> | <a href="https://docs.aliasvault.com?utm_source=gh-readme">Documentation </a> | <a href="#self-hosting">Self-host instructions</a>
 
 **⭐ Star us on GitHub, it motivates us a lot!**
 
 If you enjoy using AliasVault, please also consider leaving a review on our apps or browser extensions, and share it with your friends or colleagues. Your support helps others discover a privacy-first alternative to traditional & closed-source password managers.
-
-## About
-Built on 15 years of experience, AliasVault is independent, open-source, self-hostable and community-driven. It’s the response to a web that tracks everything: a way to take back control of your digital privacy and help you stay secure online.
-
-– Leendert de Borst ([@lanedirt](https://github.com/lanedirt)), Creator of AliasVault
 
 ## Screenshots
 
@@ -105,6 +106,8 @@ AliasVault takes security seriously and implements various measures to protect y
 - Your master password never leaves your device.
 - Zero-knowledge architecture ensures the server never has access to your unencrypted data
 
+**Independent audit:** in December 2026, [Radically Open Security](https://www.radicallyopensecurity.com) audited selected cryptographic code that protects your vault. The audit found 1 Moderate and 9 Low severity issues. The Moderate and 4 of the Low issues are fixed in version 0.33.0, and the other 5 are still open and tracked on GitHub. The server and email service were not part of this audit. The full report and the status of every finding are on the [security audits page](https://www.aliasvault.com/audits).
+
 The full security design and threat model are described in the [Security Whitepaper](https://docs.aliasvault.com/security-whitepaper). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Features & Roadmap
@@ -130,9 +133,9 @@ Core features that are being worked on:
 - [x] Multi-language support across all client applications
 - [x] Passkeys
 - [x] Data model improvements (more flexible aliases and credential types, folder support, offline mode etc.)
-- [ ] Usability improvements (save credentials when browsing, more credential types, mobile app feature-parity with web app)
+- [x] Usability improvements (save credentials when browsing, more credential types, mobile app feature-parity with web app)
+- [ ] Folder sharing (securely share passwords and aliases with family or others)
 - [ ] Support for FIDO2/WebAuthn hardware keys
-- [ ] Adding support for family/team sharing (organization features)
 
 👉 [View the full AliasVault roadmap here](https://github.com/aliasvault/aliasvault/issues/731)
 
