@@ -135,7 +135,7 @@
     },
     "mobileUnlockVerificationCode": "أدخل هذا الرقم عندما يطلبه التطبيق.",
     "noAccountYet": "ليس لديك حساب بعد؟",
-    "passwordAttemptsWarning": "كلمة المرور غير صحيحة. سيُسجّل خروجك إذا بلغ عدد المحاولات الخاطئة الإضافية {{remainingAttempts}}.",
+    "passwordAttemptsWarning": "كلمة المرور غير صحيحة. سيُسجَّل خروجك إذا أدخلت كلمة مرور خاطئة {{remainingAttempts}} مرة أخرى.",
     "passwordPlaceholder": "أدخل كلمة المرور",
     "pinInput": "إدخال رمز PIN",
     "register": {
@@ -444,9 +444,9 @@
     "home": {
       "autoRefreshEnabledTooltip": "التحديث التلقائي مفعّل",
       "bulkDeleteEmailConfirmation": "لا يمكن التراجع عن هذا الإجراء.",
-      "bulkDeleteEmailSuccess_one": "تم حذف رسالة بريد إلكتروني واحدة ({{count}})",
+      "bulkDeleteEmailSuccess_one": "تم حذف {{count}} رسالة بريد إلكتروني",
       "bulkDeleteEmailSuccess_other": "تم حذف {{count}} رسالة بريد إلكتروني",
-      "bulkDeleteEmailTitle_one": "هل تريد حذف رسالة بريد إلكتروني واحدة ({{count}})؟",
+      "bulkDeleteEmailTitle_one": "هل تريد حذف {{count}} رسالة بريد إلكتروني؟",
       "bulkDeleteEmailTitle_other": "هل تريد حذف {{count}} رسالة بريد إلكتروني؟",
       "claimDoesNotExistError": "حدث خطأ أثناء محاولة تحميل رسائل البريد الإلكتروني. يُرجى تعديل أي سجل لبيانات الاعتماد وحفظه لمزامنة قاعدة البيانات، ثم المحاولة مرة أخرى.",
       "noEmailClaimsMessage": "لا تستخدم أي عناوين بريد إلكتروني خاصة (حتى الآن). أنشئ اسمًا مستعارًا جديدًا واستخدم عنوان بريد إلكتروني خاصًا يدعمه AliasVault. ستظهر هنا جميع رسائل البريد الإلكتروني الواردة إلى هذه العناوين الخاصة.",
@@ -509,10 +509,10 @@
   "importExport": {
     "exportAvexButton": "تصدير الخزنة بصيغة مشفّرة (.avex)",
     "exportAvexDescription": "نسخة احتياطية محمية بكلمة مرور لخزنتك بالكامل. تتضمن جميع العناصر ومفاتيح المرور والمرفقات. استخدمها للنسخ الاحتياطي اليدوي و/أو لاستعادة الخزنة على خادم AliasVault آخر.",
-    "exportAvexTitle": "تصدير الخزنة بالكامل بصيغة مشفّرة",
+    "exportAvexTitle": "تصدير الخزنة المشفّرة بالكامل",
     "exportAvuxButton": "تصدير الخزنة بصيغة غير مشفّرة (.avux)",
     "exportAvuxDescription": "تصدير الخزنة بالكامل في أرشيف غير مشفّر ومتوافق مع ZIP. يتضمن جميع العناصر ومفاتيح المرور والمرفقات.",
-    "exportAvuxTitle": "تصدير الخزنة بالكامل بصيغة غير مشفّرة",
+    "exportAvuxTitle": "تصدير الخزنة غير المشفّرة بالكامل",
     "exportCsvButton": "تصدير إلى CSV",
     "exportCsvDescription": "تصدير أساسي لاستيراد البيانات إلى تطبيقات أخرى لإدارة كلمات المرور. لا يتضمن مفاتيح المرور أو المرفقات.",
     "exportCsvTitle": "تصدير بصيغة CSV",
@@ -563,7 +563,7 @@
       "importFromServiceTitle": "استيراد من {{service}}",
       "importPartialFailureWarning": "عدد العناصر التي تعذّر تحليلها وسيتم تخطيها: {{count}}.",
       "importSuccessMessage": "عدد العناصر المستوردة بنجاح: {{count}}.",
-      "moreCredentials": "... وبيانات اعتماد إضافية ({{count}})",
+      "moreCredentials": "... و{{count}} من بيانات الاعتماد الإضافية",
       "newItemsImportInfo": "عدد العناصر الجديدة التي ستُستورد: {{count}}.",
       "noLogoText": "لا يوجد شعار",
       "noNewCredentials": "لم يُعثر على أي عناصر جديدة لاستيرادها.",
@@ -732,7 +732,7 @@
       "hidden": "مخفي عن الملء التلقائي",
       "show": "إظهار في الملء التلقائي"
     },
-    "avoidAmbiguousCharacters": "تجنّب الأحرف المتشابهة (o، 0، إلخ.)",
+    "avoidAmbiguousCharacters": "تجنّب الأحرف الغامضة (o، 0، إلخ)",
     "avoidAmbiguousChars": "تجنّب الأحرف المتشابهة",
     "capitalization": "حالة الأحرف",
     "cardInformation": "معلومات البطاقة",
@@ -799,11 +799,11 @@
       "createFolder": "إنشاء مجلد",
       "deleteFolder": "حذف المجلد",
       "deleteFolderAndItems": "حذف المجلد وجميع العناصر",
-      "deleteFolderAndItemsDescription": "سيُنقل {{count}} من العناصر إلى العناصر المحذوفة مؤخرًا.",
+      "deleteFolderAndItemsDescription": "العناصر التي ستُنقل إلى العناصر المحذوفة مؤخرًا: {{count}}.",
       "deleteFolderKeepItems": "حذف المجلد فقط",
       "deleteFolderKeepItemsDescription": "ستُنقل العناصر إلى المجلد الأصل.",
       "deleteModal": {
-        "deleteFolderAndContentsDescription": "نقل {{count}} من العناصر إلى سلة المهملات",
+        "deleteFolderAndContentsDescription": "نقل العناصر إلى سلة المهملات (العدد: {{count}})",
         "deleteFolderAndContentsTitle": "حذف المجلد ومحتوياته",
         "deleteFolderDescription": "كيف تريد حذف المجلد \"{{name}}\"؟"
       },
@@ -1239,7 +1239,7 @@
       "step1": "1. افتح إعدادات Android باستخدام الزر أدناه، وغيّر \"الخدمة المفضلة للملء التلقائي\" إلى \"AliasVault\"",
       "step2": "2. قد تتطلب بعض التطبيقات، مثل Google Chrome، ضبط إعداداتها يدويًا للسماح باستخدام تطبيقات الملء التلقائي التابعة لجهات خارجية. ومع ذلك، يُفترض أن يعمل الملء التلقائي في معظم التطبيقات افتراضيًا.",
       "trustedApps": "التطبيقات الموثوقة",
-      "trustedAppsDescription": "التطبيقات التي سمحت لها بطلب كلمات المرور ومفاتيح المرور من خزنتك رغم تعذّر تحقّق AliasVault منها تلقائيًا. أزِل تطبيقًا من القائمة ليُطلب منك الإذن مجددًا."
+      "trustedAppsDescription": "التطبيقات التي سمحت لها بطلب كلمات المرور ومفاتيح المرور من خزنتك رغم أن AliasVault تعذّر عليه التحقق منها تلقائيًا. أزِل تطبيقًا من القائمة ليُطلب منك الإذن مجددًا."
     },
     "apiUrlHint": "رابط نقطة نهاية API (عادةً رابط العميل + /api)",
     "appVersion": "إصدار التطبيق",
@@ -1288,7 +1288,7 @@
     },
     "batteryOptimizationActive": "تحسين استهلاك البطارية يمنع تنفيذ المهام في الخلفية",
     "batteryOptimizationDisabled": "مسح الحافظة في الخلفية مفعّل",
-    "batteryOptimizationHelpDescription": "يحول تحسين استهلاك البطارية في Android دون ضمان مسح الحافظة عندما يكون التطبيق في الخلفية. يتيح تعطيل تحسين استهلاك البطارية لتطبيق AliasVault مسح الحافظة في الخلفية في الوقت المحدّد بدقة، ويمنح أذونات المنبّهات اللازمة تلقائيًا.",
+    "batteryOptimizationHelpDescription": "يمنع تحسين استهلاك البطارية في Android مسح الحافظة بموثوقية عندما يكون التطبيق في الخلفية. يتيح تعطيل تحسين استهلاك البطارية لتطبيق AliasVault مسح الحافظة في الخلفية في الوقت المحدّد بدقة، ويمنح أذونات المنبّهات اللازمة تلقائيًا.",
     "batteryOptimizationHelpTitle": "تفعيل مسح الحافظة في الخلفية",
     "blockScreenshots": "منع لقطات الشاشة",
     "blockScreenshotsDescription": "يمنع التقاط لقطات لشاشة التطبيق وتسجيلها.",
@@ -1324,8 +1324,8 @@
       "importTitle": "استيراد من تطبيق آخر",
       "noExportersAndroid": "لم يُعثر على تطبيق يمكنه تصدير كلمات المرور إلى AliasVault. تأكّد من تثبيت التطبيق الآخر وتحديثه إلى أحدث إصدار.",
       "notAvailableAndroid": "يتطلب الاستيراد من تطبيق آخر خدمات Google Play، وهي إما غير مثبّتة على هذا الجهاز أو غير محدّثة.",
-      "summaryCustomFields": "تم حفظ عناصر من نوع غير متوفر في AliasVault كحقول مخصّصة (العدد: {{count}}).",
-      "summaryUnsupported": "تم تخطّي بيانات اعتماد لا يمكن تخزينها في AliasVault (العدد: {{count}})."
+      "summaryCustomFields": "العناصر المحفوظة كحقول مخصّصة لعدم توفر نوعها في AliasVault: {{count}}.",
+      "summaryUnsupported": "بيانات الاعتماد التي تم تخطّيها لتعذّر تخزينها في AliasVault: {{count}}."
     },
     "customApiUrl": "رابط API",
     "dark": "داكن",
