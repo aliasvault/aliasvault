@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import type {
+  WebAuthnAvailabilityResponseDetail,
   WebAuthnCreateEventDetail,
   WebAuthnGetEventDetail,
   WebAuthnCreateResponseDetail,
@@ -67,6 +68,73 @@ export function installWebAuthnOverride(): void {
     }
     return bytes.buffer;
   }
+
+  /**
+   * Ask the content script whether AliasVault handles passkeys on this page; false when it does not answer in time.
+   */
+  function isProviderEnabled(): Promise<boolean> {
+    return new Promise((resolve) => {
+      const requestId = Math.random().toString(36).substr(2, 9);
+
+      /**
+       * Stop listening and return the answer.
+       */
+      const finish = (enabled: boolean): void => {
+        clearTimeout(timeout);
+        window.removeEventListener('aliasvault:webauthn:availability:response', handler as EventListener);
+        resolve(enabled);
+      };
+
+      /**
+       * Handles the response event from the content script.
+       */
+      const handler = (e: CustomEvent<WebAuthnAvailabilityResponseDetail>): void => {
+        if (e.detail.requestId === requestId) {
+          finish(e.detail.enabled);
+        }
+      };
+
+      const timeout = setTimeout(() => finish(false), 3000);
+      window.addEventListener('aliasvault:webauthn:availability:response', handler as EventListener);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:availability', { detail: { requestId } }));
+    });
+  }
+
+  /**
+   * Report a platform authenticator when AliasVault handles passkeys. On devices without one (e.g. Ubuntu Desktop),
+   * sites such as Google otherwise show a "device does not support passkeys" error before they call credentials.create.
+   */
+  function overrideAvailabilityChecks(): void {
+    const credentialClass = (window as any).PublicKeyCredential;
+    const originalIsAvailable = credentialClass?.isUserVerifyingPlatformAuthenticatorAvailable?.bind(credentialClass);
+    const originalGetCapabilities = credentialClass?.getClientCapabilities?.bind(credentialClass);
+
+    if (originalIsAvailable) {
+      /**
+       * Override isUserVerifyingPlatformAuthenticatorAvailable (monkey patch)
+       */
+      credentialClass.isUserVerifyingPlatformAuthenticatorAvailable = async (): Promise<boolean> => {
+        return await originalIsAvailable() || await isProviderEnabled();
+      };
+    }
+
+    if (originalGetCapabilities) {
+      /**
+       * Override getClientCapabilities (monkey patch)
+       */
+      credentialClass.getClientCapabilities = async (): Promise<Record<string, boolean>> => {
+        const capabilities = await originalGetCapabilities();
+        if (capabilities.userVerifyingPlatformAuthenticator && capabilities.passkeyPlatformAuthenticator) {
+          return capabilities;
+        }
+        return await isProviderEnabled()
+          ? { ...capabilities, userVerifyingPlatformAuthenticator: true, passkeyPlatformAuthenticator: true }
+          : capabilities;
+      };
+    }
+  }
+
+  overrideAvailabilityChecks();
 
   /**
    * Override credentials.create (monkey patch)

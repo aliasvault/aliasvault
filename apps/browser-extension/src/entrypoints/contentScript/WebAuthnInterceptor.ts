@@ -75,6 +75,17 @@ export function isSameOriginWithAncestors(currentWindow: Window = window): boole
 }
 
 /**
+ * Dispatch an event to the page. Firefox only lets the page read the detail after cloning it into the page context.
+ */
+function dispatchToPage(eventName: string, detail: any): void {
+  const eventDetail = typeof cloneInto !== 'undefined'
+    ? cloneInto(JSON.parse(JSON.stringify(detail)), (window as any).wrappedJSObject || window)
+    : detail;
+
+  window.dispatchEvent(new CustomEvent(eventName, { detail: eventDetail }));
+}
+
+/**
  * Initialize the WebAuthn interceptor
  */
 export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
@@ -82,35 +93,24 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
     return;
   }
 
+  // Tell the page script whether AliasVault handles passkeys in this frame
+  window.addEventListener('aliasvault:webauthn:availability', async (event: any) => {
+    const requestId = event.detail?.requestId;
+    if (typeof requestId !== 'string') {
+      return;
+    }
+
+    const enabled = isSameOriginWithAncestors() && await isWebAuthnInterceptionEnabled();
+    dispatchToPage('aliasvault:webauthn:availability:response', { requestId, enabled });
+  });
+
   // Listen for WebAuthn create events from the page
   window.addEventListener('aliasvault:webauthn:create', async (event: any) => {
     const detail = cloneWebAuthnEventDetail<WebAuthnCreateEventDetail>(event.detail);
     const requestId = typeof detail?.requestId === 'string' ? detail.requestId : undefined;
 
-    /**
-     * Helper to dispatch event with Firefox compatibility
-     * Firefox has strict cross-context security, so we serialize to JSON and back
-     */
-    const dispatchResponse = (detail: any): void => {
-      let eventDetail: any;
-
-      /*
-       * For Firefox, we need to ensure the detail is accessible in the page context
-       * cloneInto is a global function in Firefox content scripts
-       */
-      if (typeof cloneInto !== 'undefined') {
-        // Firefox: serialize and clone into page context
-        const serialized = JSON.parse(JSON.stringify(detail));
-        eventDetail = cloneInto(serialized, (window as any).wrappedJSObject || window);
-      } else {
-        // Chrome/Edge: direct assignment works
-        eventDetail = detail;
-      }
-
-      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:create:response', {
-        detail: eventDetail
-      }));
-    };
+    /** Send the response for this request back to the page. */
+    const dispatchResponse = (detail: any): void => dispatchToPage('aliasvault:webauthn:create:response', detail);
 
     try {
       if (!isSameOriginWithAncestors()) {
@@ -187,30 +187,8 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
     const detail = cloneWebAuthnEventDetail<WebAuthnGetEventDetail>(event.detail);
     const requestId = typeof detail?.requestId === 'string' ? detail.requestId : undefined;
 
-    /**
-     * Helper to dispatch event with Firefox compatibility
-     * Firefox has strict cross-context security, so we serialize to JSON and back
-     */
-    const dispatchResponse = (detail: any): void => {
-      let eventDetail: any;
-
-      /*
-       * For Firefox, we need to ensure the detail is accessible in the page context
-       * cloneInto is a global function in Firefox content scripts
-       */
-      if (typeof cloneInto !== 'undefined') {
-        // Firefox: serialize and clone into page context
-        const serialized = JSON.parse(JSON.stringify(detail));
-        eventDetail = cloneInto(serialized, (window as any).wrappedJSObject || window);
-      } else {
-        // Chrome/Edge: direct assignment works
-        eventDetail = detail;
-      }
-
-      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get:response', {
-        detail: eventDetail
-      }));
-    };
+    /** Send the response for this request back to the page. */
+    const dispatchResponse = (detail: any): void => dispatchToPage('aliasvault:webauthn:get:response', detail);
 
     try {
       if (!isSameOriginWithAncestors()) {

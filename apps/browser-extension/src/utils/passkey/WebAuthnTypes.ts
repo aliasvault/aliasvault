@@ -101,3 +101,8 @@ export type WebAuthnGetResponseDetail = {
   cancelled?: boolean;
   error?: string;
 };
+
+export type WebAuthnAvailabilityResponseDetail = {
+  requestId: string;
+  enabled: boolean;
+};

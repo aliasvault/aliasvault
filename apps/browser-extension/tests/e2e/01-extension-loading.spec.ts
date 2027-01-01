@@ -47,4 +47,22 @@ test.describe.serial('1. Extension Loading', () => {
 
     await page.close();
   });
+
+  test('1.4 should report a platform authenticator only while the passkey provider is enabled', async ({ context }) => {
+    const page = await context.newPage();
+    await page.route('https://webauthn-test-domain.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>WebAuthn</title>' }));
+    await page.goto('https://webauthn-test-domain.com/');
+
+    // The test browser has no platform authenticator itself.
+    const readChecks = (): Promise<(boolean | undefined)[]> => page.evaluate(async () => [
+      await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(),
+      (await PublicKeyCredential.getClientCapabilities()).userVerifyingPlatformAuthenticator,
+    ]);
+    expect(await readChecks()).toEqual([true, true]);
+
+    await context.serviceWorkers()[0].evaluate(() => chrome.storage.local.set({ aliasvault_passkey_provider_enabled: false }));
+    expect(await readChecks()).toEqual([false, false]);
+
+    await page.close();
+  });
 });
