@@ -21,11 +21,12 @@ Thanks for your interest in contributing to the AliasVault project! There are pl
 
 Help grow the AliasVault community by:
 
+- Sharing about AliasVault on social media and writing about your experience
+- Spreading the word about online privacy
+- Leaving a review on the browser extension and mobile apps
 - Answering questions and helping users in our [Discord](https://discord.gg/DsaXMTEtpF)
 - Reporting bugs and suggesting improvements
-- Sharing on social media and writing about your experience
-- Creating tutorials and documentation
-- Spreading the word about privacy and self-hosting
+- Creating/updating tutorials and documentation
 
 ## 2. Contributing to Translations
 
