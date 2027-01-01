@@ -10,16 +10,12 @@
 
 AliasVault is a privacy-first password and email alias manager. Create unique identities, strong passwords, and random email aliases for every website you use. Fully end-to-end encrypted, with a built-in email server and zero third-party dependencies.
 
-- **Independently audited:** in December 2026, Radically Open Security reviewed the cryptography that protects your vault. They found no critical or high-risk issues, and call AliasVault *"a solid project based on a mature concept"*. [Read more about the audit](https://www.aliasvault.com/blog/first-security-audit).
-- **Established in 2024:** actively developed and in the final stage of public beta, with the 1.0 release scheduled for Q1 2027.
-- **Fully open source:** the server, all apps and the cryptographic core are public under the AGPL-3.0 license.
-- **Independent:** founded and led by [Leendert de Borst](https://www.aliasvault.com/about), supported by a community of volunteers. Self-funded, without investors. Self-hosting is free and includes every feature.
+- **Independently audited:** in December 2026, Radically Open Security [audited the cryptography](https://www.aliasvault.com/blog/first-security-audit) that protects your vault. They found no critical or high-risk issues, and call AliasVault *"a solid project based on a mature concept"*.
+- **In development since 2024:** in the final stage of public beta, with the 1.0 release scheduled for Q1 2027
+- **Fully open source:** server and all apps under AGPL-3.0, free to self-host with every feature
+- **Independent:** founded and led by [Leendert de Borst](https://www.aliasvault.com/about), supported by volunteers and entirely self-funded
 
 <a href="https://app.aliasvault.com">Try the cloud version 🔥</a> | <a href="https://www.aliasvault.com?utm_source=gh-readme">Website </a> | <a href="https://docs.aliasvault.com?utm_source=gh-readme">Documentation </a> | <a href="#self-hosting">Self-host instructions</a>
-
-**⭐ Star us on GitHub, it motivates us a lot!**
-
-If you enjoy using AliasVault, please also consider leaving a review on our apps or browser extensions, and share it with your friends or colleagues. Your support helps others discover a privacy-first alternative to traditional & closed-source password managers.
 
 ## Screenshots
 
@@ -146,6 +142,8 @@ Feel free to open an issue or discussion on GitHub. We warmly welcome all contri
 AliasVault is open-source and community-driven. If you like what we’re building, consider supporting us through [Open Collective](https://opencollective.com/aliasvault) or through:
 
 <a href="https://www.buymeacoffee.com/lanedirt" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 50px !important;" ></a>
+
+If you enjoy using AliasVault, please also consider leaving a review on our apps or browser extensions, and share it with your friends or colleagues. Your support helps others discover a privacy-first alternative to traditional & closed-source password managers.
 
 ## License
 
