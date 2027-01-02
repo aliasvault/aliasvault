@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E2E Test Two-Factor Modal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f0f0f0;
+    }
+    .wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.5);
+    }
+    section {
+      width: 400px;
+      padding: 2rem;
+      border-radius: 8px;
+      background: #fff;
+    }
+    input {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <p>Page content behind the two-factor modal.</p>
+
+  <!-- A modal made of plain elements (no top layer) that closes on a click outside of it. -->
+  <div class="wrapper">
+    <section role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Multi-Factor Authentication</h2>
+      <form>
+        <input type="text" id="mfa-code" name="mfa-code" aria-label="Enter your 6-digits code" placeholder="Enter your 6-digits code" inputmode="numeric" autocomplete="one-time-code">
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const modal = document.querySelector('[role="dialog"]');
+
+    /** Close the modal, recording which listener did it. */
+    function closeModal(reason) {
+      document.documentElement.dataset.closedBy ??= reason;
+      document.querySelector('.wrapper')?.remove();
+    }
+
+    // React Aria (HeroUI, NextUI): listens in the capture phase and only ignores elements marked as top layer.
+    // Older versions close on pointerup, newer ones on click.
+    let pressedOutside = false;
+    const isOutside = (event) => !event.target.closest('[data-react-aria-top-layer]') && !event.composedPath().includes(modal);
+    document.addEventListener('pointerdown', (event) => { pressedOutside = isOutside(event); }, true);
+    for (const type of ['pointerup', 'click']) {
+      document.addEventListener(type, (event) => {
+        if (pressedOutside && isOutside(event)) {
+          closeModal(`capture ${type}`);
+        }
+      }, true);
+    }
+
+    // Radix, MUI and hand-written modals: listen for events that bubble up to the document.
+    for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {
+      document.addEventListener(type, (event) => {
+        if (!event.composedPath().includes(modal)) {
+          closeModal(`bubbling ${type}`);
+        }
+      });
+    }
+
+    document.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
+  </script>
+</body>
+</html>

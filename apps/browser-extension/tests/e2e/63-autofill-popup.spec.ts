@@ -14,6 +14,7 @@
  * 6. A rich text editor whose iframe body is the saved content: the extension UI stays out of it
  * 7. A page that lays out its html element as a grid: the extension UI does not move the page
  * 8. A login that only shares the root domain, hidden by a login for the exact host: filling it from search offers to add the URL
+ * 9. A 2FA modal that closes on a click outside of it: using the popup does not count as one
  */
 import type { Page } from '@playwright/test';
 
@@ -24,6 +25,9 @@ const CREDENTIAL_NAME = 'Example Site Login';
 const TWO_STEP_CREDENTIAL_NAME = 'Two-Step Site Login';
 const CREDENTIAL_USERNAME = 'user@example.com';
 const CREDENTIAL_PASSWORD = 'ExamplePass123!';
+const TWO_FACTOR_CREDENTIAL_NAME = 'Two-Factor Site Login';
+const TWO_FACTOR_PAGE_URL = 'https://two-factor.example.org/login';
+const TWO_FACTOR_SECRET = 'JBSWY3DPEHPK3PXP';
 const NO_LOGIN_PAGE_URL = 'https://no-login.example.org/login';
 
 /**
@@ -304,6 +308,42 @@ test.describe.serial('63. Autofill Popup', () => {
     await testPage.reload();
     await usernameInput.click();
     expect(await waitForAutofillPopupCredentials(testPage)).toContain(outrankedName);
+    await testPage.close();
+  });
+
+  test('63.11 should keep a 2FA modal that closes on an outside click open while using the popup', async () => {
+    await client.goToVault().then((c) => c.createCredentialWithUrl(TWO_FACTOR_CREDENTIAL_NAME, CREDENTIAL_USERNAME, CREDENTIAL_PASSWORD, TWO_FACTOR_PAGE_URL));
+    await client.goToVault().then((c) => c.clickCredential(TWO_FACTOR_CREDENTIAL_NAME)).then((c) => c.openEditForm());
+    await client.popup.locator(ButtonSelectors.ADD_FIELD_MENU).click();
+    await client.popup.getByRole('button', { name: 'Two-factor authentication' }).click();
+    await client.popup.fill('input#totp-secret', TWO_FACTOR_SECRET);
+    await client.popup.press('input#totp-secret', 'Enter');
+    await expect(client.popup.locator('input#totp-secret')).toBeHidden();
+    await client.saveCredential();
+    await client.popup.locator(ButtonSelectors.EDIT_ITEM).waitFor({ state: 'visible' });
+
+    const testPage = await openTestPage(client.context, TWO_FACTOR_PAGE_URL, 'two-factor-modal.html');
+    const codeInput = testPage.locator('input#mfa-code');
+    const closedBy = (): Promise<string | undefined> => testPage.evaluate(() => document.documentElement.dataset.closedBy);
+
+    await codeInput.click();
+    // The rows are added once their codes are generated, shortly after the popup opens.
+    await expect.poll(() => waitForAutofillPopupCredentials(testPage)).toContain(TWO_FACTOR_CREDENTIAL_NAME);
+
+    await pickCredential(testPage, TWO_FACTOR_CREDENTIAL_NAME);
+    expect(await closedBy()).toBeUndefined();
+    await expect(codeInput).toHaveValue(/^\d{6}$/);
+    await testPage.screenshot({ path: 'tests/screenshots/63.11-two-factor-modal.png' });
+
+    // Clicking the search field does not close it either.
+    await testPage.reload();
+    await codeInput.click();
+    await testPage.locator('aliasvault-ui #aliasvault-search-input').click();
+    expect(await closedBy()).toBeUndefined();
+
+    // A real outside click still closes the modal.
+    await testPage.mouse.click(5, 5);
+    expect(await closedBy()).toBeDefined();
     await testPage.close();
   });
 });
