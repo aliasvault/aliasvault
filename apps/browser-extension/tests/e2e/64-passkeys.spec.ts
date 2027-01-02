@@ -93,4 +93,44 @@ test.describe.serial('64. Passkeys', () => {
 
     await page.close();
   });
+
+  test('64.3 should keep waiting for the user after the pickup timeout', async () => {
+    const page = await openTestPage(client.context, 'https://passkey-slow-domain.com/login');
+
+    // Shorten the 30 second pickup timeout of the page script.
+    await page.evaluate(() => {
+      const originalSetTimeout = window.setTimeout.bind(window);
+      window.setTimeout = ((handler: () => void, delay?: number) => originalSetTimeout(handler, delay === 30000 ? 1000 : delay)) as typeof window.setTimeout;
+    });
+
+    const windowOpened = client.context.waitForEvent('page');
+    await startRequest(page, 'create');
+    const passkeyWindow = await windowOpened;
+    const createButton = passkeyWindow.getByRole('button', { name: 'Create Passkey' });
+    await createButton.waitFor();
+    await page.waitForTimeout(2000);
+    await createButton.click();
+
+    expect((await getResult(page)).type).toBe('public-key');
+    await page.close();
+  });
+
+  test('64.4 should hand a request from a cross-origin iframe to the browser right away', async () => {
+    const page = await openTestPage(client.context, SITE);
+    await page.route('https://passkey-frame-domain.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Frame</title>' }));
+    await page.evaluate(() => {
+      const frame = document.createElement('iframe');
+      frame.src = 'https://passkey-frame-domain.com/';
+      document.body.append(frame);
+      return new Promise((resolve) => frame.addEventListener('load', resolve));
+    });
+
+    const outcome = await page.frame({ url: /passkey-frame-domain/ })!.evaluate(() => Promise.race([
+      navigator.credentials.get({ publicKey: { challenge: new Uint8Array(32) } }).then(() => 'credential', (error) => error.name),
+      new Promise((resolve) => setTimeout(() => resolve('still waiting'), 5000))
+    ]));
+    expect(outcome).toBe('NotAllowedError');
+
+    await page.close();
+  });
 });

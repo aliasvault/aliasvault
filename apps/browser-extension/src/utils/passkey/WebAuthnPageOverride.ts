@@ -246,7 +246,7 @@ export function installWebAuthnOverride(): void {
    */
   function createWithAliasVault(detail: WebAuthnCreateEventDetail): Promise<ProviderCreateCredential | null> {
     return new Promise((resolve, reject) => {
-      // The browser takes over when AliasVault does not answer within 30 seconds.
+      // The browser takes over when AliasVault does not pick up the request within 30 seconds.
       const timeout = setTimeout(onTimeout, 30000);
 
       /**
@@ -254,6 +254,7 @@ export function installWebAuthnOverride(): void {
        */
       function cleanup(): void {
         clearTimeout(timeout);
+        window.removeEventListener('aliasvault:webauthn:received', onReceived as EventListener);
         window.removeEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
       }
 
@@ -263,6 +264,15 @@ export function installWebAuthnOverride(): void {
       function onTimeout(): void {
         cleanup();
         resolve(null);
+      }
+
+      /**
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt.
+       */
+      function onReceived(e: CustomEvent<{ requestId: string }>): void {
+        if (e.detail.requestId === detail.requestId) {
+          clearTimeout(timeout);
+        }
       }
 
       /**
@@ -287,8 +297,10 @@ export function installWebAuthnOverride(): void {
         }
       }
 
-      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:create', { detail }));
+      // Listen before dispatching, as the content script can answer synchronously.
+      window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
       window.addEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:create', { detail }));
     });
   }
 
@@ -297,7 +309,7 @@ export function installWebAuthnOverride(): void {
    */
   function getWithAliasVault(detail: WebAuthnGetEventDetail, abortSignal?: AbortSignal | null): Promise<ProviderGetCredential | null> {
     return new Promise((resolve, reject) => {
-      // The browser takes over when AliasVault does not answer within 30 seconds. A conditional request has no time limit.
+      // The browser takes over when AliasVault does not pick up the request within 30 seconds. A conditional request has no time limit.
       let timeout: ReturnType<typeof setTimeout> | undefined;
       if (detail.mediation !== 'conditional') {
         timeout = setTimeout(onTimeout, 30000);
@@ -308,6 +320,7 @@ export function installWebAuthnOverride(): void {
        */
       function cleanup(): void {
         clearTimeout(timeout);
+        window.removeEventListener('aliasvault:webauthn:received', onReceived as EventListener);
         window.removeEventListener('aliasvault:webauthn:get:response', onResponse as EventListener);
         abortSignal?.removeEventListener('abort', onAbort);
       }
@@ -318,6 +331,15 @@ export function installWebAuthnOverride(): void {
       function onTimeout(): void {
         cleanup();
         resolve(null);
+      }
+
+      /**
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt.
+       */
+      function onReceived(e: CustomEvent<{ requestId: string }>): void {
+        if (e.detail.requestId === detail.requestId) {
+          clearTimeout(timeout);
+        }
       }
 
       /**
@@ -351,8 +373,10 @@ export function installWebAuthnOverride(): void {
         }
       }
 
-      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get', { detail }));
+      // Listen before dispatching, as the content script can answer synchronously.
+      window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
       window.addEventListener('aliasvault:webauthn:get:response', onResponse as EventListener);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get', { detail }));
 
       if (abortSignal?.aborted) {
         onAbort();

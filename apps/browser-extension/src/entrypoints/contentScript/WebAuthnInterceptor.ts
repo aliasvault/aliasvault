@@ -93,6 +93,8 @@ async function askUserInWindow(
   { requestId, publicKey, origin }: WebAuthnCreateEventDetail | WebAuthnGetEventDetail,
   dispatchResponse: (detail: any) => void
 ): Promise<void> {
+  dispatchToPage('aliasvault:webauthn:received', { requestId });
+
   const result = await sendMessage(message, { publicKey, origin });
 
   // Track if user cancelled to enable cooldown
