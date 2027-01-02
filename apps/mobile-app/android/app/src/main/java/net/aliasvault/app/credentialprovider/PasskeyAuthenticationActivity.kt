@@ -385,7 +385,7 @@ class PasskeyAuthenticationActivity : FragmentActivity() {
             put("id", credentialIdB64)
             put("rawId", credentialIdB64)
             put("type", "public-key")
-            put("authenticatorAttachment", "cross-platform")
+            put("authenticatorAttachment", "platform")
 
             put(
                 "response",

@@ -92,8 +92,8 @@ test.describe.serial('64. Passkeys', () => {
 
     created = await getResult(page);
     const { json, rawId, attachment, extensions } = created;
-    expect(attachment).toBe('cross-platform');
-    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'cross-platform', response: { transports: ['internal', 'hybrid'], publicKeyAlgorithm: -7 } });
+    expect(attachment).toBe('platform');
+    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'platform', response: { transports: ['internal', 'hybrid'], publicKeyAlgorithm: -7 } });
     for (const field of ['clientDataJSON', 'attestationObject', 'authenticatorData', 'publicKey']) {
       expect(json.response[field]).toMatch(/^[\w-]+$/);
     }
@@ -112,7 +112,7 @@ test.describe.serial('64. Passkeys', () => {
     await passkeyWindow.getByText('Passkey user').click();
 
     const { json, rawId, extensions } = await getResult(page);
-    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'cross-platform', response: { userHandle: 'AQIDBA' } });
+    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'platform', response: { userHandle: 'AQIDBA' } });
     for (const field of ['clientDataJSON', 'authenticatorData', 'signature']) {
       expect(json.response[field]).toMatch(/^[\w-]+$/);
     }

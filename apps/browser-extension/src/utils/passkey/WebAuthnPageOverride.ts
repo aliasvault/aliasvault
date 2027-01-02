@@ -208,7 +208,7 @@ export function installWebAuthnOverride(): void {
       id,
       rawId: base64ToBuffer(rawId),
       type: 'public-key',
-      authenticatorAttachment: 'cross-platform',
+      authenticatorAttachment: 'platform',
       response,
       /**
        * getClientExtensionResults
@@ -221,7 +221,7 @@ export function installWebAuthnOverride(): void {
         id,
         rawId,
         type: 'public-key',
-        authenticatorAttachment: 'cross-platform',
+        authenticatorAttachment: 'platform',
         response: responseJson,
         clientExtensionResults: extensionResults((base64) => bufferToBase64Url(base64ToBuffer(base64)))
       })
