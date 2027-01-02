@@ -242,12 +242,24 @@ export function installWebAuthnOverride(): void {
   }
 
   /**
+   * Keep the time limit of a site between 30 seconds and 10 minutes, so the user has a fair chance to answer.
+   */
+  function limitUserTimeout(siteTimeout: number): number {
+    return Math.min(Math.max(siteTimeout, 30000), 600000);
+  }
+
+  /**
    * Ask AliasVault to create a passkey. Returns null when the browser should handle the request instead.
    */
-  function createWithAliasVault(detail: WebAuthnCreateEventDetail): Promise<ProviderCreateCredential | null> {
+  function createWithAliasVault(detail: WebAuthnCreateEventDetail, abortSignal?: AbortSignal | null): Promise<ProviderCreateCredential | null> {
     return new Promise((resolve, reject) => {
+      if (abortSignal?.aborted) {
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+        return;
+      }
+
       // The browser takes over when AliasVault does not pick up the request within 30 seconds.
-      const timeout = setTimeout(onTimeout, 30000);
+      let timeout = setTimeout(onTimeout, 30000);
 
       /**
        * Stop listening for an answer.
@@ -256,6 +268,7 @@ export function installWebAuthnOverride(): void {
         clearTimeout(timeout);
         window.removeEventListener('aliasvault:webauthn:received', onReceived as EventListener);
         window.removeEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
+        abortSignal?.removeEventListener('abort', onAbort);
       }
 
       /**
@@ -267,12 +280,35 @@ export function installWebAuthnOverride(): void {
       }
 
       /**
-       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt.
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt and start the time limit of the site.
        */
       function onReceived(e: CustomEvent<{ requestId: string }>): void {
-        if (e.detail.requestId === detail.requestId) {
-          clearTimeout(timeout);
+        if (e.detail.requestId !== detail.requestId) {
+          return;
         }
+
+        clearTimeout(timeout);
+        if (detail.publicKey.timeout) {
+          timeout = setTimeout(onUserTimeout, limitUserTimeout(detail.publicKey.timeout));
+        }
+      }
+
+      /**
+       * The user did not answer within the time limit of the site: close the passkey window.
+       */
+      function onUserTimeout(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
+      }
+
+      /**
+       * The page aborted the request.
+       */
+      function onAbort(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
       }
 
       /**
@@ -300,6 +336,7 @@ export function installWebAuthnOverride(): void {
       // Listen before dispatching, as the content script can answer synchronously.
       window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
       window.addEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
+      abortSignal?.addEventListener('abort', onAbort);
       window.dispatchEvent(new CustomEvent('aliasvault:webauthn:create', { detail }));
     });
   }
@@ -309,6 +346,11 @@ export function installWebAuthnOverride(): void {
    */
   function getWithAliasVault(detail: WebAuthnGetEventDetail, abortSignal?: AbortSignal | null): Promise<ProviderGetCredential | null> {
     return new Promise((resolve, reject) => {
+      if (abortSignal?.aborted) {
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+        return;
+      }
+
       // The browser takes over when AliasVault does not pick up the request within 30 seconds. A conditional request has no time limit.
       let timeout: ReturnType<typeof setTimeout> | undefined;
       if (detail.mediation !== 'conditional') {
@@ -334,12 +376,26 @@ export function installWebAuthnOverride(): void {
       }
 
       /**
-       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt.
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt and start the time limit of the site.
        */
       function onReceived(e: CustomEvent<{ requestId: string }>): void {
-        if (e.detail.requestId === detail.requestId) {
-          clearTimeout(timeout);
+        if (e.detail.requestId !== detail.requestId) {
+          return;
         }
+
+        clearTimeout(timeout);
+        if (detail.publicKey.timeout) {
+          timeout = setTimeout(onUserTimeout, limitUserTimeout(detail.publicKey.timeout));
+        }
+      }
+
+      /**
+       * The user did not answer within the time limit of the site: close the passkey window.
+       */
+      function onUserTimeout(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
       }
 
       /**
@@ -347,7 +403,7 @@ export function installWebAuthnOverride(): void {
        */
       function onAbort(): void {
         cleanup();
-        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get:abort', { detail: { requestId: detail.requestId } }));
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
         reject(new DOMException('The operation was aborted.', 'AbortError'));
       }
 
@@ -376,13 +432,8 @@ export function installWebAuthnOverride(): void {
       // Listen before dispatching, as the content script can answer synchronously.
       window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
       window.addEventListener('aliasvault:webauthn:get:response', onResponse as EventListener);
-      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get', { detail }));
-
-      if (abortSignal?.aborted) {
-        onAbort();
-        return;
-      }
       abortSignal?.addEventListener('abort', onAbort);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get', { detail }));
     });
   }
 
@@ -413,7 +464,7 @@ export function installWebAuthnOverride(): void {
       origin: window.location.origin
     };
 
-    const credential = await createWithAliasVault(detail);
+    const credential = await createWithAliasVault(detail, options.signal);
     return credential ? buildCreateCredential(credential) : originalCreate(options);
   };
 

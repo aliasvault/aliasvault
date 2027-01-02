@@ -8,7 +8,7 @@ import { broadcastVaultUnlocked, handleAwaitPendingAuth, handleLoginWithMobile, 
 import { clearApprovedCardFill, handleGetApprovedCardFill, handleGetCardFillPrompt, handleRequestCardFill, handleResolveCardFillPrompt } from '@/entrypoints/background/AutofillCardHandler';
 import { handleGetIdentityFill, handleGetIdentityItems, handleHasIdentityItems } from '@/entrypoints/background/AutofillIdentityHandler';
 import { handleGenerateTotpCode, handleGetAutofillCredential, handleGetFilteredItems, handleGetItemsWithTotp, handleGetSearchItems, handleGetTotpCodes, handleSearchItemsWithTotp, type AutofillSender } from '@/entrypoints/background/AutofillLoginHandler';
-import { handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
+import { handleAbortWebAuthn, handleGetWebAuthnSettings, handleWebAuthnCreate, handleWebAuthnGet, handlePasskeyPopupResponse, handleGetRequestData, handleDismissPasskeyLockedPopup, handleGetMatchingPasskeys, handleWebAuthnGetAssertion } from '@/entrypoints/background/AutofillPasskeyHandler';
 import { handleGetAutofillSafetyCheck, handleResolveAutofillSafetyCheck } from '@/entrypoints/background/AutofillSafetyCheckHandler';
 import { handleResetAutoLockTimer, handlePopupHeartbeat, handleSetAutoLockTimeout, initializeAutoLockAlarm, handleAutoLockAlarm } from '@/entrypoints/background/AutolockTimeoutHandler';
 import { handleClipboardCopied, handleSetClipboardClearTimeout, handleGetClipboardCountdownState } from '@/entrypoints/background/ClipboardClearHandler';
@@ -428,6 +428,7 @@ export default defineBackground({
     // WebAuthn ceremony bridge (navigator.credentials.create/get interception)
     onMessage('AUTOFILL_PASSKEY_CREATE', ({ data, sender }) => handleValidatedWebAuthnCreate(data, sender));
     onMessage('AUTOFILL_PASSKEY_GET', ({ data, sender }) => handleValidatedWebAuthnGet(data, sender));
+    onMessage('AUTOFILL_PASSKEY_ABORT', ({ data, sender }) => handleAbortWebAuthn(data, sender.tab?.id));
     onMessage('AUTOFILL_PASSKEY_GET_ASSERTION', ({ data, sender }) => handleValidatedWebAuthnGetAssertion(data, sender));
 
     // Inline conditional passkey autofill
