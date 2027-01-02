@@ -13,17 +13,17 @@ const SITE = 'https://passkey-test-domain.com/login';
 /** The time limit in milliseconds that the test site sends with its requests. */
 const SITE_TIMEOUT = 60000;
 
-/** The result of a request on the page: what the site reads from the credential, or the error name. */
-type PasskeyResult = { id?: string; rawId?: string; type?: string; userHandle?: string; prf?: string; error?: string };
+/** The result of a request on the page: the credential as JSON with the values to compare it to, or the error name. */
+type PasskeyResult = { json?: any; rawId?: string; attachment?: string; extensions?: any; error?: string };
 
 /**
  * Start a passkey request on the page without waiting for it; `abort` is exposed as window.abortPasskey.
  */
-async function startRequest(page: Page, type: 'create' | 'get', rpId?: string): Promise<void> {
-  await page.evaluate(({ type, rpId, SITE_TIMEOUT }) => {
+async function startRequest(page: Page, type: 'create' | 'get', extensions: Record<string, unknown> = {}, rpId?: string): Promise<void> {
+  await page.evaluate(({ type, extensions, rpId, SITE_TIMEOUT }) => {
     const controller = new AbortController();
     const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const extensions = { prf: { eval: { first: new Uint8Array(32).fill(7) } } } as AuthenticationExtensionsClientInputs;
+    const withPrf = { ...extensions, prf: { eval: { first: new Uint8Array(32).fill(7) } } } as AuthenticationExtensionsClientInputs;
     const request = type === 'create'
       ? navigator.credentials.create({
         signal: controller.signal,
@@ -33,27 +33,26 @@ async function startRequest(page: Page, type: 'create' | 'get', rpId?: string): 
           rp: { id: rpId, name: 'Passkey test' },
           user: { id: new Uint8Array([1, 2, 3, 4]), name: 'passkey@example.com', displayName: 'Passkey user' },
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-          extensions
+          extensions: withPrf
         }
       })
-      : navigator.credentials.get({ signal: controller.signal, publicKey: { challenge, timeout: SITE_TIMEOUT, extensions } });
+      : navigator.credentials.get({ signal: controller.signal, publicKey: { challenge, timeout: SITE_TIMEOUT, extensions: withPrf } });
 
     const toBase64Url = (buffer: ArrayBuffer): string => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     Object.assign(window, {
       abortPasskey: () => controller.abort(),
       passkeyResult: request.then((credential) => {
         const publicKeyCredential = credential as PublicKeyCredential;
-        const { userHandle } = publicKeyCredential.response as AuthenticatorAssertionResponse;
+        const results = publicKeyCredential.getClientExtensionResults() as any;
         return {
-          id: publicKeyCredential.id,
+          json: JSON.parse(JSON.stringify(publicKeyCredential)),
           rawId: toBase64Url(publicKeyCredential.rawId),
-          type: publicKeyCredential.type,
-          userHandle: userHandle ? toBase64Url(userHandle) : undefined,
-          prf: toBase64Url((publicKeyCredential.getClientExtensionResults() as any).prf.results.first)
+          attachment: publicKeyCredential.authenticatorAttachment,
+          extensions: { ...results, prf: { ...results.prf, results: { first: toBase64Url(results.prf.results.first) } } }
         };
       }, (error) => ({ error: error.name }))
     });
-  }, { type, rpId, SITE_TIMEOUT });
+  }, { type, extensions, rpId, SITE_TIMEOUT });
 }
 
 /**
@@ -81,23 +80,30 @@ test.describe.serial('64. Passkeys', () => {
     await client?.cleanup();
   });
 
-  test('64.1 should create a passkey', async ({ testUser, apiUrl }) => {
+  test('64.1 should create a passkey that the site can read as JSON', async ({ testUser, apiUrl }) => {
     client = await TestClient.create();
     await client.login(apiUrl, testUser.username, testUser.password);
     const page = await openTestPage(client.context, SITE);
 
     const windowOpened = client.context.waitForEvent('page');
-    await startRequest(page, 'create');
+    await startRequest(page, 'create', { credProps: true });
     const passkeyWindow = await windowOpened;
     await passkeyWindow.getByRole('button', { name: 'Create Passkey' }).click();
 
     created = await getResult(page);
-    expect(created).toMatchObject({ id: expect.any(String), rawId: created.id, type: 'public-key' });
+    const { json, rawId, attachment, extensions } = created;
+    expect(attachment).toBe('cross-platform');
+    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'cross-platform', response: { transports: ['internal', 'hybrid'], publicKeyAlgorithm: -7 } });
+    for (const field of ['clientDataJSON', 'attestationObject', 'authenticatorData', 'publicKey']) {
+      expect(json.response[field]).toMatch(/^[\w-]+$/);
+    }
+    expect(extensions.credProps).toEqual({ rk: true });
+    expect(json.clientExtensionResults).toEqual(extensions);
 
     await page.close();
   });
 
-  test('64.2 should sign in with the created passkey', async () => {
+  test('64.2 should sign in with a passkey that the site can read as JSON', async () => {
     const page = await openTestPage(client.context, SITE);
 
     const windowOpened = client.context.waitForEvent('page');
@@ -105,8 +111,15 @@ test.describe.serial('64. Passkeys', () => {
     const passkeyWindow = await windowOpened;
     await passkeyWindow.getByText('Passkey user').click();
 
+    const { json, rawId, extensions } = await getResult(page);
+    expect(json).toMatchObject({ id: rawId, rawId, type: 'public-key', authenticatorAttachment: 'cross-platform', response: { userHandle: 'AQIDBA' } });
+    for (const field of ['clientDataJSON', 'authenticatorData', 'signature']) {
+      expect(json.response[field]).toMatch(/^[\w-]+$/);
+    }
+    expect(json.clientExtensionResults).toEqual(extensions);
+
     // The same PRF salt gives the same output as when the passkey was created.
-    expect(await getResult(page)).toEqual({ ...created, userHandle: 'AQIDBA' });
+    expect(extensions.prf.results).toEqual(created.extensions.prf.results);
 
     await page.close();
   });
@@ -124,7 +137,7 @@ test.describe.serial('64. Passkeys', () => {
     await page.waitForTimeout(2000);
     await createButton.click();
 
-    expect((await getResult(page)).type).toBe('public-key');
+    expect((await getResult(page)).json?.type).toBe('public-key');
     await page.close();
   });
 
@@ -188,14 +201,14 @@ test.describe.serial('64. Passkeys', () => {
 
     let windowCount = 0;
     client.context.on('page', () => windowCount++);
-    await startRequest(page, 'create', 'passkey-related-domain.com');
+    await startRequest(page, 'create', {}, 'passkey-related-domain.com');
     await page.waitForTimeout(500);
     await page.evaluate(() => (window as any).abortPasskey());
     await page.waitForTimeout(3000);
     expect(windowCount).toBe(0);
 
     // The same request does open the window when the site does not abort it.
-    await startRequest(page, 'create', 'passkey-related-domain.com');
+    await startRequest(page, 'create', {}, 'passkey-related-domain.com');
     await expect.poll(() => windowCount).toBe(1);
 
     await page.close();

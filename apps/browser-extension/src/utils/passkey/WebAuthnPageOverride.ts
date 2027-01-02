@@ -138,6 +138,13 @@ export function installWebAuthnOverride(): void {
   overrideAvailabilityChecks();
 
   /**
+   * Helper to convert ArrayBuffer to base64url
+   */
+  function bufferToBase64Url(buffer: ArrayBuffer): string {
+    return bufferToBase64(buffer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  /**
    * Copy the extensions of a request with the PRF salts as base64.
    */
   function serializeExtensions(extensions?: AuthenticationExtensionsClientInputs): any {
@@ -167,9 +174,36 @@ export function installWebAuthnOverride(): void {
   }
 
   /**
-   * Build the PublicKeyCredential for the page.
+   * Build the PublicKeyCredential for the page. `responseJson` is the response as the page reads it through toJSON().
    */
-  function buildCredential(id: string, rawId: string, response: object, prf?: ProviderPrfOutput): Credential {
+  function buildCredential(
+    id: string,
+    rawId: string,
+    response: object,
+    responseJson: object,
+    prf?: ProviderPrfOutput,
+    credProps?: { rk: boolean }
+  ): Credential {
+    /**
+     * The extension results, with the PRF outputs converted by `convert`.
+     */
+    const extensionResults = (convert: (base64: string) => unknown): any => {
+      const extensions: any = {};
+      if (credProps) {
+        extensions.credProps = credProps;
+      }
+      if (prf) {
+        extensions.prf = { ...prf };
+        if (prf.results) {
+          extensions.prf.results = { first: convert(prf.results.first) };
+          if (prf.results.second) {
+            extensions.prf.results.second = convert(prf.results.second);
+          }
+        }
+      }
+      return extensions;
+    };
+
     const credential = defineProperties(Object.create(PublicKeyCredential.prototype), {
       id,
       rawId: base64ToBuffer(rawId),
@@ -179,19 +213,18 @@ export function installWebAuthnOverride(): void {
       /**
        * getClientExtensionResults
        */
-      getClientExtensionResults: () => {
-        const extensions: any = {};
-        if (prf) {
-          extensions.prf = { ...prf };
-          if (prf.results) {
-            extensions.prf.results = { first: base64ToBuffer(prf.results.first) };
-            if (prf.results.second) {
-              extensions.prf.results.second = base64ToBuffer(prf.results.second);
-            }
-          }
-        }
-        return extensions;
-      }
+      getClientExtensionResults: () => extensionResults(base64ToBuffer),
+      /**
+       * The native toJSON() throws on an object that the browser did not create itself.
+       */
+      toJSON: () => ({
+        id,
+        rawId,
+        type: 'public-key',
+        authenticatorAttachment: 'cross-platform',
+        response: responseJson,
+        clientExtensionResults: extensionResults((base64) => bufferToBase64Url(base64ToBuffer(base64)))
+      })
     });
 
     // Ensure the credential is recognized as a PublicKeyCredential instance
@@ -202,43 +235,54 @@ export function installWebAuthnOverride(): void {
   /**
    * Build the credential for credentials.create.
    */
-  function buildCreateCredential(cred: ProviderCreateCredential): Credential {
+  function buildCreateCredential(cred: ProviderCreateCredential, extensions?: AuthenticationExtensionsClientInputs): Credential {
+    const { clientDataJSON, attestationObject, authenticatorData, publicKey, publicKeyAlgorithm } = cred;
+    // Hybrid lets a browser without AliasVault offer the passkey on a phone that has it.
+    const transports = ['internal', 'hybrid'];
     const response = defineProperties(Object.create(AuthenticatorAttestationResponse.prototype), {
-      clientDataJSON: base64ToBuffer(cred.clientDataJSON),
-      attestationObject: base64ToBuffer(cred.attestationObject),
+      clientDataJSON: base64ToBuffer(clientDataJSON),
+      attestationObject: base64ToBuffer(attestationObject),
       /**
        * getTransports
        */
-      getTransports: () => ['internal'],
+      getTransports: () => [...transports],
       /**
        * getAuthenticatorData
        */
-      getAuthenticatorData: () => base64ToBuffer(cred.authenticatorData),
+      getAuthenticatorData: () => base64ToBuffer(authenticatorData),
       /**
        * getPublicKey
        */
-      getPublicKey: () => base64ToBuffer(cred.publicKey),
+      getPublicKey: () => base64ToBuffer(publicKey),
       /**
        * getPublicKeyAlgorithm
        */
-      getPublicKeyAlgorithm: () => cred.publicKeyAlgorithm
+      getPublicKeyAlgorithm: () => publicKeyAlgorithm
     });
 
-    return buildCredential(cred.id, cred.rawId, response, cred.extensions?.prf);
+    // Every AliasVault passkey is discoverable, so a site that asks for credProps gets rk: true.
+    const credProps = extensions?.credProps ? { rk: true } : undefined;
+    const responseJson = { clientDataJSON, attestationObject, authenticatorData, publicKey, publicKeyAlgorithm, transports };
+    return buildCredential(cred.id, cred.rawId, response, responseJson, cred.extensions?.prf, credProps);
   }
 
   /**
    * Build the credential for credentials.get.
    */
   function buildGetCredential(cred: ProviderGetCredential): Credential {
+    const { clientDataJSON, authenticatorData, signature, userHandle } = cred;
     const response = defineProperties(Object.create(AuthenticatorAssertionResponse.prototype), {
-      clientDataJSON: base64ToBuffer(cred.clientDataJSON),
-      authenticatorData: base64ToBuffer(cred.authenticatorData),
-      signature: base64ToBuffer(cred.signature),
-      userHandle: cred.userHandle ? base64ToBuffer(cred.userHandle) : null
+      clientDataJSON: base64ToBuffer(clientDataJSON),
+      authenticatorData: base64ToBuffer(authenticatorData),
+      signature: base64ToBuffer(signature),
+      userHandle: userHandle ? base64ToBuffer(userHandle) : null
     });
 
-    return buildCredential(cred.id, cred.rawId, response, cred.prfResults && { results: cred.prfResults });
+    const responseJson: any = { clientDataJSON, authenticatorData, signature };
+    if (userHandle) {
+      responseJson.userHandle = userHandle;
+    }
+    return buildCredential(cred.id, cred.rawId, response, responseJson, cred.prfResults && { results: cred.prfResults });
   }
 
   /**
@@ -324,7 +368,7 @@ export function installWebAuthnOverride(): void {
         if (e.detail.fallback) {
           resolve(null);
         } else if (e.detail.error) {
-          reject(new Error(e.detail.error));
+          reject(new DOMException(e.detail.error, 'NotAllowedError'));
         } else if (e.detail.credential) {
           resolve(e.detail.credential);
         } else {
@@ -420,7 +464,7 @@ export function installWebAuthnOverride(): void {
         if (e.detail.fallback) {
           resolve(null);
         } else if (e.detail.error) {
-          reject(new Error(e.detail.error));
+          reject(new DOMException(e.detail.error, 'NotAllowedError'));
         } else if (e.detail.credential) {
           resolve(e.detail.credential);
         } else {
@@ -465,7 +509,7 @@ export function installWebAuthnOverride(): void {
     };
 
     const credential = await createWithAliasVault(detail, options.signal);
-    return credential ? buildCreateCredential(credential) : originalCreate(options);
+    return credential ? buildCreateCredential(credential, publicKey.extensions) : originalCreate(options);
   };
 
   /**

@@ -397,6 +397,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
@@ -602,6 +603,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
@@ -813,6 +815,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
