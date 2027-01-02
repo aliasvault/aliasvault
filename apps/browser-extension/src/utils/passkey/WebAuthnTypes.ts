@@ -31,8 +31,17 @@ export type ProviderGetCredential = {
 };
 
 export type ProviderCreateCredentialExtensions = {
-  prf?: {
-    enabled: boolean;
+  prf?: ProviderPrfOutput;
+};
+
+/**
+ * PRF extension output (base64 or base64url encoded).
+ */
+export type ProviderPrfOutput = {
+  enabled?: boolean;
+  results?: {
+    first: string;
+    second?: string;
   };
 };
 

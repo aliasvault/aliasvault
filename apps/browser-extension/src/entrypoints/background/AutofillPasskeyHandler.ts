@@ -38,6 +38,9 @@ type PasskeyPromptAnswer = Omit<PasskeyPopupResponse, 'requestId'>;
 const createPrompt = new WindowPrompt<PasskeyPromptDetails, PasskeyPromptAnswer>('/autofill/passkey-create', { cancelled: true });
 const getPrompt = new WindowPrompt<PasskeyPromptDetails, PasskeyPromptAnswer>('/autofill/passkey-authenticate', { cancelled: true });
 
+/** Page requests that were aborted before their window opened, as a request is validated first. */
+const abortedRequests = new Set<string>();
+
 /**
  * Handle WebAuthn settings request
  */
@@ -86,7 +89,11 @@ export async function handleWebAuthnCreate(data: any, tabId: number | undefined)
     return { fallback: true };
   }
 
-  const { publicKey, origin } = data as WebAuthnCreateRequest;
+  const { requestId, publicKey, origin } = data as WebAuthnCreateRequest;
+  if (abortedRequests.delete(`${tabId}:${requestId}`)) {
+    return { cancelled: true };
+  }
+
   return createPrompt.ask({ type: 'create', origin, publicKey: publicKey as WebAuthnCreationPayload }, tabId);
 }
 
@@ -98,8 +105,23 @@ export async function handleWebAuthnGet(data: any, tabId: number | undefined): P
     return { fallback: true };
   }
 
-  const { publicKey, origin } = data as WebAuthnGetRequest;
+  const { requestId, publicKey, origin } = data as WebAuthnGetRequest;
+  if (abortedRequests.delete(`${tabId}:${requestId}`)) {
+    return { cancelled: true };
+  }
+
   return getPrompt.ask({ type: 'get', origin, publicKey: publicKey as WebAuthnPublicKeyGetPayload, passkeys: [] }, tabId);
+}
+
+/**
+ * Close the passkey window of a tab whose page aborted its request, or keep it from opening.
+ */
+export async function handleAbortWebAuthn(data: { requestId: string }, tabId: number | undefined): Promise<void> {
+  const closedCreate = await createPrompt.cancelForTab(tabId);
+  const closedGet = await getPrompt.cancelForTab(tabId);
+  if (!closedCreate && !closedGet) {
+    abortedRequests.add(`${tabId}:${data.requestId}`);
+  }
 }
 
 /**

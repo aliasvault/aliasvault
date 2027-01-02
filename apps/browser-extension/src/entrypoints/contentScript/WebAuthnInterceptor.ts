@@ -30,6 +30,12 @@ let interceptorInitialized = false;
 let lastCancelledTimestamp = 0;
 const CANCEL_COOLDOWN_MS = 500; // 500ms cooldown after a recent cancellation
 
+/** The requests of this page that are still being handled; an aborted request is removed. */
+const activeRequestIds = new Set<string>();
+
+/** The request the passkey window is open for, if any. */
+let windowRequestId: string | null = null;
+
 /**
  * Check if page is ready for WebAuthn interactions.
  * Safari and other browsers can trigger WebAuthn requests during URL autocomplete
@@ -86,6 +92,40 @@ function dispatchToPage(eventName: string, detail: any): void {
 }
 
 /**
+ * Let the user answer a request in the passkey window and send the answer to the page, unless the page aborts it first.
+ */
+async function askUserInWindow(
+  message: 'AUTOFILL_PASSKEY_CREATE' | 'AUTOFILL_PASSKEY_GET',
+  { requestId, publicKey, origin }: WebAuthnCreateEventDetail | WebAuthnGetEventDetail,
+  dispatchResponse: (detail: any) => void
+): Promise<void> {
+  if (!activeRequestIds.has(requestId)) {
+    return;
+  }
+
+  windowRequestId = requestId;
+  dispatchToPage('aliasvault:webauthn:received', { requestId });
+
+  try {
+    const result = await sendMessage(message, { requestId, publicKey, origin });
+    if (!activeRequestIds.has(requestId)) {
+      return;
+    }
+
+    // Track if user cancelled to enable cooldown
+    if (result?.cancelled) {
+      lastCancelledTimestamp = Date.now();
+    }
+
+    dispatchResponse({ requestId, ...result });
+  } finally {
+    if (windowRequestId === requestId) {
+      windowRequestId = null;
+    }
+  }
+}
+
+/**
  * Initialize the WebAuthn interceptor
  */
 export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
@@ -112,6 +152,10 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
     /** Send the response for this request back to the page. */
     const dispatchResponse = (detail: any): void => dispatchToPage('aliasvault:webauthn:create:response', detail);
 
+    if (requestId) {
+      activeRequestIds.add(requestId);
+    }
+
     try {
       if (!isSameOriginWithAncestors()) {
         dispatchResponse({
@@ -128,8 +172,6 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         });
         return;
       }
-
-      const { publicKey, origin } = detail;
 
       /**
        * Note: We don't block create (registration) requests based on page readiness.
@@ -158,27 +200,14 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         return;
       }
 
-      // Send to background script to handle
-      const result = await sendMessage('AUTOFILL_PASSKEY_CREATE', {
-        publicKey,
-        origin
-      });
-
-      // Track if user cancelled to enable cooldown
-      if (result && typeof result === 'object' && (result as any).cancelled) {
-        lastCancelledTimestamp = Date.now();
-      }
-
-      // Send response back to page
-      dispatchResponse({
-        requestId,
-        ...(typeof result === 'object' && result !== null ? result : {})
-      });
+      await askUserInWindow('AUTOFILL_PASSKEY_CREATE', detail, dispatchResponse);
     } catch (error: any) {
       dispatchResponse({
         requestId,
         error: error.message
       });
+    } finally {
+      activeRequestIds.delete(requestId as string);
     }
   });
 
@@ -189,6 +218,10 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
 
     /** Send the response for this request back to the page. */
     const dispatchResponse = (detail: any): void => dispatchToPage('aliasvault:webauthn:get:response', detail);
+
+    if (requestId) {
+      activeRequestIds.add(requestId);
+    }
 
     try {
       if (!isSameOriginWithAncestors()) {
@@ -239,6 +272,11 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
           ? matching.passkeys
           : [];
 
+        // The page aborted the request during the lookup.
+        if (!activeRequestIds.has(requestId as string)) {
+          return;
+        }
+
         /*
          * Always park the request, even when the vault is locked or nothing matches right now.
          * This so when the vault is unlocked and passkeys are available, they are immediately offered.
@@ -276,38 +314,31 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         return;
       }
 
-      // Send to background script to handle (opens the passkey modal popup)
-      const result = await sendMessage('AUTOFILL_PASSKEY_GET', {
-        publicKey,
-        origin
-      });
-
-      // Track if user cancelled to enable cooldown
-      if (result && typeof result === 'object' && (result as any).cancelled) {
-        lastCancelledTimestamp = Date.now();
-      }
-
-      // Send response back to page
-      dispatchResponse({
-        requestId,
-        ...(typeof result === 'object' && result !== null ? result : {})
-      });
+      await askUserInWindow('AUTOFILL_PASSKEY_GET', detail, dispatchResponse);
     } catch (error: any) {
       dispatchResponse({
         requestId,
         error: error.message
       });
+    } finally {
+      activeRequestIds.delete(requestId as string);
     }
   });
 
   /*
-   * The page aborted a conditional get() (typically to re-arm it with a fresh challenge). Drop
-   * our parked request for that id.
+   * The page aborted a request (for a conditional get() typically to re-arm it with a fresh challenge). Drop the parked
+   * request or close the passkey window.
    */
-  window.addEventListener('aliasvault:webauthn:get:abort', (event: any) => {
+  window.addEventListener('aliasvault:webauthn:abort', (event: any) => {
     const abortedId = event?.detail?.requestId;
-    if (typeof abortedId === 'string') {
-      clearConditionalPasskeyRequestIfMatches(abortedId);
+    if (typeof abortedId !== 'string') {
+      return;
+    }
+
+    activeRequestIds.delete(abortedId);
+    clearConditionalPasskeyRequestIfMatches(abortedId);
+    if (windowRequestId === abortedId) {
+      void sendMessage('AUTOFILL_PASSKEY_ABORT', { requestId: abortedId }).catch(() => {});
     }
   });
 

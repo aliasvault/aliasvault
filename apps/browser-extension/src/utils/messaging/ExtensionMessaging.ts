@@ -89,6 +89,7 @@ export interface IExtensionMessageProtocol {
   AUTOFILL_LOGIN_GET_FILTERED_ITEMS(data: { pageTitle: string; matchingMode?: string; includeRecentlySelected?: boolean; onlyAliases?: boolean }): ItemsResponse;
   AUTOFILL_LOGIN_SEARCH_ITEMS(data: { searchTerm: string; onlyAliases?: boolean }): ItemsResponse;
   AUTOFILL_OPEN_POPUP(data: { elementIdentifier: string; popupType?: string }): BoolResponse;
+  AUTOFILL_PASSKEY_ABORT(data: { requestId: string }): void;
   AUTOFILL_PASSKEY_CREATE(data: any): any;
   AUTOFILL_PASSKEY_DISMISS_LOCKED_POPUP(): void;
   AUTOFILL_PASSKEY_GET(data: any): any;

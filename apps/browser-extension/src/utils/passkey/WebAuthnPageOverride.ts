@@ -12,7 +12,8 @@ import type {
   WebAuthnCreateResponseDetail,
   WebAuthnGetResponseDetail,
   ProviderCreateCredential,
-  ProviderGetCredential
+  ProviderGetCredential,
+  ProviderPrfOutput
 } from '@/utils/passkey/WebAuthnTypes';
 
 /**
@@ -137,6 +138,350 @@ export function installWebAuthnOverride(): void {
   overrideAvailabilityChecks();
 
   /**
+   * Helper to convert ArrayBuffer to base64url
+   */
+  function bufferToBase64Url(buffer: ArrayBuffer): string {
+    return bufferToBase64(buffer).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  /**
+   * Copy the extensions of a request with the PRF salts as base64.
+   */
+  function serializeExtensions(extensions?: AuthenticationExtensionsClientInputs): any {
+    if (!extensions) {
+      return undefined;
+    }
+
+    const serialized: any = { ...extensions };
+    if (serialized.prf?.eval) {
+      const prfEval: any = { first: bufferToBase64(serialized.prf.eval.first) };
+      if (serialized.prf.eval.second) {
+        prfEval.second = bufferToBase64(serialized.prf.eval.second);
+      }
+      serialized.prf = { eval: prfEval };
+    }
+    return serialized;
+  }
+
+  /**
+   * Define enumerable properties on an object, which also works for names its prototype has as read-only getters.
+   */
+  function defineProperties<T extends object>(target: T, values: Record<string, unknown>): T {
+    for (const [key, value] of Object.entries(values)) {
+      Object.defineProperty(target, key, { value, writable: typeof value === 'function', enumerable: true, configurable: true });
+    }
+    return target;
+  }
+
+  /**
+   * Build the PublicKeyCredential for the page. `responseJson` is the response as the page reads it through toJSON().
+   */
+  function buildCredential(
+    id: string,
+    rawId: string,
+    response: object,
+    responseJson: object,
+    prf?: ProviderPrfOutput,
+    credProps?: { rk: boolean }
+  ): Credential {
+    /**
+     * The extension results, with the PRF outputs converted by `convert`.
+     */
+    const extensionResults = (convert: (base64: string) => unknown): any => {
+      const extensions: any = {};
+      if (credProps) {
+        extensions.credProps = credProps;
+      }
+      if (prf) {
+        extensions.prf = { ...prf };
+        if (prf.results) {
+          extensions.prf.results = { first: convert(prf.results.first) };
+          if (prf.results.second) {
+            extensions.prf.results.second = convert(prf.results.second);
+          }
+        }
+      }
+      return extensions;
+    };
+
+    const credential = defineProperties(Object.create(PublicKeyCredential.prototype), {
+      id,
+      rawId: base64ToBuffer(rawId),
+      type: 'public-key',
+      authenticatorAttachment: 'platform',
+      response,
+      /**
+       * getClientExtensionResults
+       */
+      getClientExtensionResults: () => extensionResults(base64ToBuffer),
+      /**
+       * The native toJSON() throws on an object that the browser did not create itself.
+       */
+      toJSON: () => ({
+        id,
+        rawId,
+        type: 'public-key',
+        authenticatorAttachment: 'platform',
+        response: responseJson,
+        clientExtensionResults: extensionResults((base64) => bufferToBase64Url(base64ToBuffer(base64)))
+      })
+    });
+
+    // Ensure the credential is recognized as a PublicKeyCredential instance
+    Object.defineProperty(credential, Symbol.toStringTag, { value: 'PublicKeyCredential', configurable: true });
+    return credential;
+  }
+
+  /**
+   * Build the credential for credentials.create.
+   */
+  function buildCreateCredential(cred: ProviderCreateCredential, extensions?: AuthenticationExtensionsClientInputs): Credential {
+    const { clientDataJSON, attestationObject, authenticatorData, publicKey, publicKeyAlgorithm } = cred;
+    // Hybrid lets a browser without AliasVault offer the passkey on a phone that has it.
+    const transports = ['internal', 'hybrid'];
+    const response = defineProperties(Object.create(AuthenticatorAttestationResponse.prototype), {
+      clientDataJSON: base64ToBuffer(clientDataJSON),
+      attestationObject: base64ToBuffer(attestationObject),
+      /**
+       * getTransports
+       */
+      getTransports: () => [...transports],
+      /**
+       * getAuthenticatorData
+       */
+      getAuthenticatorData: () => base64ToBuffer(authenticatorData),
+      /**
+       * getPublicKey
+       */
+      getPublicKey: () => base64ToBuffer(publicKey),
+      /**
+       * getPublicKeyAlgorithm
+       */
+      getPublicKeyAlgorithm: () => publicKeyAlgorithm
+    });
+
+    // Every AliasVault passkey is discoverable, so a site that asks for credProps gets rk: true.
+    const credProps = extensions?.credProps ? { rk: true } : undefined;
+    const responseJson = { clientDataJSON, attestationObject, authenticatorData, publicKey, publicKeyAlgorithm, transports };
+    return buildCredential(cred.id, cred.rawId, response, responseJson, cred.extensions?.prf, credProps);
+  }
+
+  /**
+   * Build the credential for credentials.get.
+   */
+  function buildGetCredential(cred: ProviderGetCredential): Credential {
+    const { clientDataJSON, authenticatorData, signature, userHandle } = cred;
+    const response = defineProperties(Object.create(AuthenticatorAssertionResponse.prototype), {
+      clientDataJSON: base64ToBuffer(clientDataJSON),
+      authenticatorData: base64ToBuffer(authenticatorData),
+      signature: base64ToBuffer(signature),
+      userHandle: userHandle ? base64ToBuffer(userHandle) : null
+    });
+
+    const responseJson: any = { clientDataJSON, authenticatorData, signature };
+    if (userHandle) {
+      responseJson.userHandle = userHandle;
+    }
+    return buildCredential(cred.id, cred.rawId, response, responseJson, cred.prfResults && { results: cred.prfResults });
+  }
+
+  /**
+   * Keep the time limit of a site between 30 seconds and 10 minutes, so the user has a fair chance to answer.
+   */
+  function limitUserTimeout(siteTimeout: number): number {
+    return Math.min(Math.max(siteTimeout, 30000), 600000);
+  }
+
+  /**
+   * Ask AliasVault to create a passkey. Returns null when the browser should handle the request instead.
+   */
+  function createWithAliasVault(detail: WebAuthnCreateEventDetail, abortSignal?: AbortSignal | null): Promise<ProviderCreateCredential | null> {
+    return new Promise((resolve, reject) => {
+      if (abortSignal?.aborted) {
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+        return;
+      }
+
+      // The browser takes over when AliasVault does not pick up the request within 30 seconds.
+      let timeout = setTimeout(onTimeout, 30000);
+
+      /**
+       * Stop listening for an answer.
+       */
+      function cleanup(): void {
+        clearTimeout(timeout);
+        window.removeEventListener('aliasvault:webauthn:received', onReceived as EventListener);
+        window.removeEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
+        abortSignal?.removeEventListener('abort', onAbort);
+      }
+
+      /**
+       * Let the browser handle the request.
+       */
+      function onTimeout(): void {
+        cleanup();
+        resolve(null);
+      }
+
+      /**
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt and start the time limit of the site.
+       */
+      function onReceived(e: CustomEvent<{ requestId: string }>): void {
+        if (e.detail.requestId !== detail.requestId) {
+          return;
+        }
+
+        clearTimeout(timeout);
+        if (detail.publicKey.timeout) {
+          timeout = setTimeout(onUserTimeout, limitUserTimeout(detail.publicKey.timeout));
+        }
+      }
+
+      /**
+       * The user did not answer within the time limit of the site: close the passkey window.
+       */
+      function onUserTimeout(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
+      }
+
+      /**
+       * The page aborted the request.
+       */
+      function onAbort(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+      }
+
+      /**
+       * AliasVault answered the request.
+       */
+      function onResponse(e: CustomEvent<WebAuthnCreateResponseDetail>): void {
+        if (e.detail.requestId !== detail.requestId) {
+          return;
+        }
+
+        cleanup();
+
+        if (e.detail.fallback) {
+          resolve(null);
+        } else if (e.detail.error) {
+          reject(new DOMException(e.detail.error, 'NotAllowedError'));
+        } else if (e.detail.credential) {
+          resolve(e.detail.credential);
+        } else {
+          // Cancelled: reject explicitly, as a null result reads as "no credential support" to most sites.
+          reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
+        }
+      }
+
+      // Listen before dispatching, as the content script can answer synchronously.
+      window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
+      window.addEventListener('aliasvault:webauthn:create:response', onResponse as EventListener);
+      abortSignal?.addEventListener('abort', onAbort);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:create', { detail }));
+    });
+  }
+
+  /**
+   * Ask AliasVault to sign in with a passkey. Returns null when the browser should handle the request instead.
+   */
+  function getWithAliasVault(detail: WebAuthnGetEventDetail, abortSignal?: AbortSignal | null): Promise<ProviderGetCredential | null> {
+    return new Promise((resolve, reject) => {
+      if (abortSignal?.aborted) {
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+        return;
+      }
+
+      // The browser takes over when AliasVault does not pick up the request within 30 seconds. A conditional request has no time limit.
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      if (detail.mediation !== 'conditional') {
+        timeout = setTimeout(onTimeout, 30000);
+      }
+
+      /**
+       * Stop listening for an answer.
+       */
+      function cleanup(): void {
+        clearTimeout(timeout);
+        window.removeEventListener('aliasvault:webauthn:received', onReceived as EventListener);
+        window.removeEventListener('aliasvault:webauthn:get:response', onResponse as EventListener);
+        abortSignal?.removeEventListener('abort', onAbort);
+      }
+
+      /**
+       * Let the browser handle the request.
+       */
+      function onTimeout(): void {
+        cleanup();
+        resolve(null);
+      }
+
+      /**
+       * AliasVault picked up the request: stop the timer that would open the browser's own passkey prompt and start the time limit of the site.
+       */
+      function onReceived(e: CustomEvent<{ requestId: string }>): void {
+        if (e.detail.requestId !== detail.requestId) {
+          return;
+        }
+
+        clearTimeout(timeout);
+        if (detail.publicKey.timeout) {
+          timeout = setTimeout(onUserTimeout, limitUserTimeout(detail.publicKey.timeout));
+        }
+      }
+
+      /**
+       * The user did not answer within the time limit of the site: close the passkey window.
+       */
+      function onUserTimeout(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
+      }
+
+      /**
+       * The page aborted the request.
+       */
+      function onAbort(): void {
+        cleanup();
+        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:abort', { detail: { requestId: detail.requestId } }));
+        reject(new DOMException('The operation was aborted.', 'AbortError'));
+      }
+
+      /**
+       * AliasVault answered the request.
+       */
+      function onResponse(e: CustomEvent<WebAuthnGetResponseDetail>): void {
+        if (e.detail.requestId !== detail.requestId) {
+          return;
+        }
+
+        cleanup();
+
+        if (e.detail.fallback) {
+          resolve(null);
+        } else if (e.detail.error) {
+          reject(new DOMException(e.detail.error, 'NotAllowedError'));
+        } else if (e.detail.credential) {
+          resolve(e.detail.credential);
+        } else {
+          // Cancelled: reject explicitly, as a null result reads as "no credential support" to most sites.
+          reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
+        }
+      }
+
+      // Listen before dispatching, as the content script can answer synchronously.
+      window.addEventListener('aliasvault:webauthn:received', onReceived as EventListener);
+      window.addEventListener('aliasvault:webauthn:get:response', onResponse as EventListener);
+      abortSignal?.addEventListener('abort', onAbort);
+      window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get', { detail }));
+    });
+  }
+
+  /**
    * Override credentials.create (monkey patch)
    */
   navigator.credentials.create = async function(options?: CredentialCreationOptions) : Promise<Credential | null> {
@@ -144,220 +489,27 @@ export function installWebAuthnOverride(): void {
       return originalCreate(options);
     }
 
-    // Send event to content script
-    const requestId = Math.random().toString(36).substr(2, 9);
-
-    // Serialize PRF extensions if present (convert ArrayBuffers to base64)
-    let serializedExtensions: any = undefined;
-    if (options.publicKey.extensions) {
-      serializedExtensions = { ...options.publicKey.extensions };
-      if (serializedExtensions.prf?.eval) {
-        const prfEval: any = { first: bufferToBase64(serializedExtensions.prf.eval.first) };
-        if (serializedExtensions.prf.eval.second) {
-          prfEval.second = bufferToBase64(serializedExtensions.prf.eval.second);
-        }
-        serializedExtensions.prf = { eval: prfEval };
-      }
-    }
-
-    const eventDetail: WebAuthnCreateEventDetail = {
-      requestId,
+    const { publicKey } = options;
+    const detail: WebAuthnCreateEventDetail = {
+      requestId: Math.random().toString(36).substr(2, 9),
       publicKey: {
-        ...options.publicKey,
-        challenge: bufferToBase64(options.publicKey.challenge),
+        ...publicKey,
+        challenge: bufferToBase64(publicKey.challenge),
         user: {
-          ...options.publicKey.user,
-          id: bufferToBase64(options.publicKey.user.id)
+          ...publicKey.user,
+          id: bufferToBase64(publicKey.user.id)
         },
-        excludeCredentials: options.publicKey.excludeCredentials?.map(cred => ({
+        excludeCredentials: publicKey.excludeCredentials?.map(cred => ({
           ...cred,
           id: bufferToBase64(cred.id)
         })),
-        extensions: serializedExtensions
+        extensions: serializeExtensions(publicKey.extensions)
       },
       origin: window.location.origin
     };
-    const event = new CustomEvent<WebAuthnCreateEventDetail>('aliasvault:webauthn:create', {
-      detail: eventDetail
-    });
-    window.dispatchEvent(event);
 
-    // Wait for response
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        cleanup();
-        // Timeout - fall back to native
-        originalCreate(options).then(resolve).catch(reject);
-      }, 30000); // 30 second timeout
-
-      /**
-       * cleanup
-       */
-      function cleanup() : void {
-        clearTimeout(timeout);
-        window.removeEventListener('aliasvault:webauthn:create:response', handler as EventListener);
-      }
-
-      /**
-       * handler
-       */
-      function handler(e: CustomEvent<WebAuthnCreateResponseDetail>) : void {
-        if (e.detail.requestId !== requestId) {
-          return;
-        }
-
-        cleanup();
-
-        if (e.detail.fallback) {
-          // User chose to use native implementation
-          originalCreate(options).then(resolve).catch(reject);
-        } else if (e.detail.error) {
-          reject(new Error(e.detail.error));
-        } else if (e.detail.credential) {
-          // Create a proper credential object with required methods
-          const cred: ProviderCreateCredential = e.detail.credential;
-          try {
-            // Create response object with proper prototype
-            const response = Object.create(AuthenticatorAttestationResponse.prototype);
-            const clientDataJSONBuffer = base64ToBuffer(cred.clientDataJSON);
-            Object.defineProperties(response, {
-              clientDataJSON: {
-                value: clientDataJSONBuffer,
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              attestationObject: {
-                value: base64ToBuffer(cred.attestationObject),
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              getTransports: {
-                /**
-                 * getTransports
-                 */
-                value: function() : string[] {
-                  return ['internal'];
-                },
-                writable: true,
-                enumerable: true,
-                configurable: true
-              },
-              getAuthenticatorData: {
-                /**
-                 * getAuthenticatorData
-                 */
-                value: function() : ArrayBuffer {
-                  return base64ToBuffer(cred.authenticatorData);
-                },
-                writable: true,
-                enumerable: true,
-                configurable: true
-              },
-              getPublicKey: {
-                /**
-                 * getPublicKey
-                 */
-                value: function() : ArrayBuffer {
-                  return base64ToBuffer(cred.publicKey);
-                },
-                writable: true,
-                enumerable: true,
-                configurable: true
-              },
-              getPublicKeyAlgorithm: {
-                /**
-                 * getPublicKeyAlgorithm
-                 */
-                value: function() : number {
-                  return cred.publicKeyAlgorithm;
-                },
-                writable: true,
-                enumerable: true,
-                configurable: true
-              }
-            });
-
-            // Create credential object with proper prototype chain
-            const credential = Object.create(PublicKeyCredential.prototype);
-            Object.defineProperties(credential, {
-              id: {
-                value: cred.id,
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              type: {
-                value: 'public-key',
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              rawId: {
-                value: base64ToBuffer(cred.rawId),
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              authenticatorAttachment: {
-                value: 'cross-platform',
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              response: {
-                value: response,
-                writable: false,
-                enumerable: true,
-                configurable: true
-              },
-              getClientExtensionResults: {
-                /**
-                 * getClientExtensionResults
-                 */
-                value: function() : any {
-                  const extensions: any = {};
-                  if (cred.extensions?.prf) {
-                    extensions.prf = { ...cred.extensions.prf };
-                    // Convert PRF results from base64url to ArrayBuffer if present
-                    if ((cred.extensions.prf as any).results) {
-                      extensions.prf.results = {
-                        first: base64ToBuffer((cred.extensions.prf as any).results.first)
-                      };
-                      if ((cred.extensions.prf as any).results.second) {
-                        extensions.prf.results.second = base64ToBuffer((cred.extensions.prf as any).results.second);
-                      }
-                    }
-                  }
-                  return extensions;
-                },
-                writable: true,
-                enumerable: true,
-                configurable: true
-              }
-            });
-
-            // Ensure the credential is recognized as a PublicKeyCredential instance
-            Object.defineProperty(credential, Symbol.toStringTag, {
-              value: 'PublicKeyCredential',
-              writable: false,
-              enumerable: false,
-              configurable: true
-            });
-
-            resolve(credential);
-          } catch (error) {
-            reject(error);
-          }
-        } else {
-          // Cancelled: reject like the browser does, a null result reads as "no credential support" to most sites.
-          reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
-        }
-      }
-
-      window.addEventListener('aliasvault:webauthn:create:response', handler as EventListener);
-    });
+    const credential = await createWithAliasVault(detail, options.signal);
+    return credential ? buildCreateCredential(credential, publicKey.extensions) : originalCreate(options);
   };
 
   /**
@@ -368,222 +520,24 @@ export function installWebAuthnOverride(): void {
       return originalGet(options);
     }
 
-    // Send event to content script
-    const requestId = Math.random().toString(36).substr(2, 9);
-
-    // Serialize PRF extensions if present (convert ArrayBuffers to base64)
-    let serializedExtensions: any = undefined;
-    if (options.publicKey.extensions) {
-      serializedExtensions = { ...options.publicKey.extensions };
-      if (serializedExtensions.prf?.eval) {
-        const prfEval: any = { first: bufferToBase64(serializedExtensions.prf.eval.first) };
-        if (serializedExtensions.prf.eval.second) {
-          prfEval.second = bufferToBase64(serializedExtensions.prf.eval.second);
-        }
-        serializedExtensions.prf = { eval: prfEval };
-      }
-    }
-
-    const eventDetail: WebAuthnGetEventDetail = {
-      requestId,
+    const { publicKey } = options;
+    const detail: WebAuthnGetEventDetail = {
+      requestId: Math.random().toString(36).substr(2, 9),
       publicKey: {
-        ...options.publicKey,
-        challenge: bufferToBase64(options.publicKey.challenge),
-        allowCredentials: options.publicKey.allowCredentials?.map(cred => ({
+        ...publicKey,
+        challenge: bufferToBase64(publicKey.challenge),
+        allowCredentials: publicKey.allowCredentials?.map(cred => ({
           ...cred,
           id: bufferToBase64(cred.id)
         })),
-        extensions: serializedExtensions
+        extensions: serializeExtensions(publicKey.extensions)
       },
       origin: window.location.origin,
       mediation: options.mediation
     };
-    const event = new CustomEvent<WebAuthnGetEventDetail>('aliasvault:webauthn:get', {
-      detail: eventDetail
-    });
-    window.dispatchEvent(event);
 
-    // Wait for response to our injected event
-    return new Promise((resolve, reject) => {
-      let timeout: ReturnType<typeof setTimeout> | undefined;
-      const abortSignal = options.signal;
-
-      // Set up timeout handling for modal requests (not "conditional" mediation)
-      if (options.mediation === 'conditional') {
-        /*
-         * If this is a conditional mediation request, do NOT set a timeout.
-         * The request should remain pending until the user interacts or navigates away.
-         */
-        timeout = undefined;
-      } else {
-        /*
-         * For normal modal (non-conditional) requests, set a 30-second timeout.
-         * When user didn't select a passkey within 30 seconds, fall back to native.
-         */
-        timeout = setTimeout(() => {
-          cleanup();
-          // On timeout, fall back to the native implementation.
-          originalGet(options).then(resolve).catch(reject);
-        }, 30000);
-      }
-
-      /**
-       * Removes listeners and clears timeout if it was set.
-       */
-      function cleanup() : void {
-        if (timeout !== undefined) {
-          clearTimeout(timeout);
-        }
-        window.removeEventListener('aliasvault:webauthn:get:response', handler as EventListener);
-        if (abortSignal) {
-          abortSignal.removeEventListener('abort', onAbort);
-        }
-      }
-
-      /**
-       * Handles the abort event from the content script.
-       */
-      function onAbort() : void {
-        cleanup();
-        window.dispatchEvent(new CustomEvent('aliasvault:webauthn:get:abort', {
-          detail: { requestId }
-        }));
-        reject(new DOMException('The operation was aborted.', 'AbortError'));
-      }
-
-      /**
-       * Handles the response event from the content script.
-       */
-      function handler(e: CustomEvent<WebAuthnGetResponseDetail>) : void {
-        // Only handle responses matching this requestId
-        if (e.detail.requestId !== requestId) {
-          return;
-        }
-
-        cleanup();
-
-        if (e.detail.fallback) {
-          // User or system fell back to native credentials.get
-          originalGet(options).then(resolve).catch(reject);
-        } else if (e.detail.error) {
-          // An error occurred in our extension, reject the promise with the error
-          reject(new Error(e.detail.error));
-        } else if (e.detail.credential) {
-          // Create a proper credential object with required methods
-          const cred: ProviderGetCredential = e.detail.credential;
-
-          // Create response object with proper prototype
-          const response = Object.create(AuthenticatorAssertionResponse.prototype);
-          Object.defineProperties(response, {
-            clientDataJSON: {
-              value: base64ToBuffer(cred.clientDataJSON),
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            authenticatorData: {
-              value: base64ToBuffer(cred.authenticatorData),
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            signature: {
-              value: base64ToBuffer(cred.signature),
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            userHandle: {
-              value: cred.userHandle ? base64ToBuffer(cred.userHandle) : null,
-              writable: false,
-              enumerable: true,
-              configurable: true
-            }
-          });
-
-          // Create credential object with proper prototype chain
-          const credential = Object.create(PublicKeyCredential.prototype);
-          Object.defineProperties(credential, {
-            id: {
-              value: cred.id,
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            type: {
-              value: 'public-key',
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            rawId: {
-              value: base64ToBuffer(cred.rawId),
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            authenticatorAttachment: {
-              value: 'cross-platform',
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            response: {
-              value: response,
-              writable: false,
-              enumerable: true,
-              configurable: true
-            },
-            getClientExtensionResults: {
-              /**
-               * getClientExtensionResults
-               */
-              value: function() : any {
-                const extensions: any = {};
-                if (cred.prfResults) {
-                  extensions.prf = {
-                    results: {
-                      first: base64ToBuffer(cred.prfResults.first)
-                    }
-                  };
-                  if (cred.prfResults.second) {
-                    extensions.prf.results.second = base64ToBuffer(cred.prfResults.second);
-                  }
-                }
-                return extensions;
-              },
-              writable: true,
-              enumerable: true,
-              configurable: true
-            }
-          });
-
-          // Ensure the credential is recognized as a PublicKeyCredential instance
-          Object.defineProperty(credential, Symbol.toStringTag, {
-            value: 'PublicKeyCredential',
-            writable: false,
-            enumerable: false,
-            configurable: true
-          });
-
-          resolve(credential);
-        } else {
-          // Cancelled: reject like the browser does, a null result reads as "no credential support" to most sites.
-          reject(new DOMException('The operation either timed out or was not allowed.', 'NotAllowedError'));
-        }
-      }
-
-      window.addEventListener('aliasvault:webauthn:get:response', handler as EventListener);
-
-      // If the page already aborted, settle immediately; otherwise listen for a later abort.
-      if (abortSignal) {
-        if (abortSignal.aborted) {
-          onAbort();
-          return;
-        }
-        abortSignal.addEventListener('abort', onAbort);
-      }
-    });
+    const credential = await getWithAliasVault(detail, options.signal);
+    return credential ? buildGetCredential(credential) : originalGet(options);
   };
 
   /*

@@ -65,6 +65,7 @@ export type PasskeyPopupResponse = {
  * WebAuthn create request
  */
 export type WebAuthnCreateRequest = {
+  requestId: string;
   publicKey: unknown;
   origin: string;
 };
@@ -73,6 +74,7 @@ export type WebAuthnCreateRequest = {
  * WebAuthn get request
  */
 export type WebAuthnGetRequest = {
+  requestId: string;
   publicKey: {
     allowCredentials?: Array<{ id: string }>;
   };

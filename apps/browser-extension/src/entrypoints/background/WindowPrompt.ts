@@ -29,13 +29,7 @@ export class WindowPrompt<TDetails, TAnswer> {
    * Open the window and wait for the answer. One question per tab: a newer one replaces an unanswered one.
    */
   public async ask(details: TDetails, tabId: number | undefined): Promise<TAnswer> {
-    if (tabId !== undefined) {
-      for (const [requestId, pending] of this.pending) {
-        if (pending.tabId === tabId) {
-          await this.settle(requestId, this.cancelAnswer);
-        }
-      }
-    }
+    await this.cancelForTab(tabId);
 
     const requestId = crypto.randomUUID();
     const url = browser.runtime.getURL('/popup.html') + `#${this.route}?` + new URLSearchParams({ requestId }).toString();
@@ -76,6 +70,20 @@ export class WindowPrompt<TDetails, TAnswer> {
         await this.settle(requestId, this.cancelAnswer);
       });
     });
+  }
+
+  /**
+   * Cancel the unanswered questions of a tab and close their windows. Returns false when the tab has none.
+   */
+  public async cancelForTab(tabId: number | undefined): Promise<boolean> {
+    let cancelled = false;
+    for (const [requestId, pending] of this.pending) {
+      if (tabId !== undefined && pending.tabId === tabId) {
+        await this.settle(requestId, this.cancelAnswer);
+        cancelled = true;
+      }
+    }
+    return cancelled;
   }
 
   /**

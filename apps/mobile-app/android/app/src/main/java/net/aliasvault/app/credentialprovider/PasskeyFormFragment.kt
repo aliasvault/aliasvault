@@ -386,7 +386,7 @@ class PasskeyFormFragment : Fragment() {
                 put("id", credentialIdB64)
                 put("rawId", credentialIdB64)
                 put("type", "public-key")
-                put("authenticatorAttachment", "cross-platform")
+                put("authenticatorAttachment", "platform")
                 put(
                     "response",
                     JSONObject().apply {
@@ -397,6 +397,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
@@ -591,7 +592,7 @@ class PasskeyFormFragment : Fragment() {
                 put("id", credentialIdB64)
                 put("rawId", credentialIdB64)
                 put("type", "public-key")
-                put("authenticatorAttachment", "cross-platform")
+                put("authenticatorAttachment", "platform")
                 put(
                     "response",
                     JSONObject().apply {
@@ -602,6 +603,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
@@ -802,7 +804,7 @@ class PasskeyFormFragment : Fragment() {
                 put("id", credentialIdB64)
                 put("rawId", credentialIdB64)
                 put("type", "public-key")
-                put("authenticatorAttachment", "cross-platform")
+                put("authenticatorAttachment", "platform")
                 put(
                     "response",
                     JSONObject().apply {
@@ -813,6 +815,7 @@ class PasskeyFormFragment : Fragment() {
                             "transports",
                             org.json.JSONArray().apply {
                                 put("internal")
+                                put("hybrid")
                             },
                         )
                         put("publicKey", Helpers.bytesToBase64url(passkeyResult.publicKeyDER))
