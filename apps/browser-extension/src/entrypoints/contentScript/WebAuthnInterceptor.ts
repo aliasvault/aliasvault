@@ -86,6 +86,24 @@ function dispatchToPage(eventName: string, detail: any): void {
 }
 
 /**
+ * Let the user answer a request in the passkey window and send the answer to the page.
+ */
+async function askUserInWindow(
+  message: 'AUTOFILL_PASSKEY_CREATE' | 'AUTOFILL_PASSKEY_GET',
+  { requestId, publicKey, origin }: WebAuthnCreateEventDetail | WebAuthnGetEventDetail,
+  dispatchResponse: (detail: any) => void
+): Promise<void> {
+  const result = await sendMessage(message, { publicKey, origin });
+
+  // Track if user cancelled to enable cooldown
+  if (result?.cancelled) {
+    lastCancelledTimestamp = Date.now();
+  }
+
+  dispatchResponse({ requestId, ...result });
+}
+
+/**
  * Initialize the WebAuthn interceptor
  */
 export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
@@ -129,8 +147,6 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         return;
       }
 
-      const { publicKey, origin } = detail;
-
       /**
        * Note: We don't block create (registration) requests based on page readiness.
        * Registration is always user-initiated (button click), so it's never spurious.
@@ -158,22 +174,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         return;
       }
 
-      // Send to background script to handle
-      const result = await sendMessage('AUTOFILL_PASSKEY_CREATE', {
-        publicKey,
-        origin
-      });
-
-      // Track if user cancelled to enable cooldown
-      if (result && typeof result === 'object' && (result as any).cancelled) {
-        lastCancelledTimestamp = Date.now();
-      }
-
-      // Send response back to page
-      dispatchResponse({
-        requestId,
-        ...(typeof result === 'object' && result !== null ? result : {})
-      });
+      await askUserInWindow('AUTOFILL_PASSKEY_CREATE', detail, dispatchResponse);
     } catch (error: any) {
       dispatchResponse({
         requestId,
@@ -276,22 +277,7 @@ export async function initializeWebAuthnInterceptor(_ctx: any): Promise<void> {
         return;
       }
 
-      // Send to background script to handle (opens the passkey modal popup)
-      const result = await sendMessage('AUTOFILL_PASSKEY_GET', {
-        publicKey,
-        origin
-      });
-
-      // Track if user cancelled to enable cooldown
-      if (result && typeof result === 'object' && (result as any).cancelled) {
-        lastCancelledTimestamp = Date.now();
-      }
-
-      // Send response back to page
-      dispatchResponse({
-        requestId,
-        ...(typeof result === 'object' && result !== null ? result : {})
-      });
+      await askUserInWindow('AUTOFILL_PASSKEY_GET', detail, dispatchResponse);
     } catch (error: any) {
       dispatchResponse({
         requestId,
