@@ -176,8 +176,20 @@ async function popupTypesWithMatchingItems(popupTypes: PopupType[]): Promise<Pop
 /** Mount inline UIs next to the body, not in it: in a rich text editor frame the body is the content that gets saved. */
 const UI_MOUNT = { anchor: 'body', append: 'after' } as const;
 
+/** Press events kept inside inline UIs, so a page modal that closes on an outside click stays open while the user clicks in them. */
+const PRESS_EVENTS = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
+
 /** Shadow root mode for inline UIs: open only in E2E builds (WXT_E2E_BUILD) so the test harness can inspect them. */
 const SHADOW_ROOT_MODE = import.meta.env.WXT_E2E_BUILD === 'true' ? 'open' : 'closed';
+
+/**
+ * Mark the UI host as a top layer element for React Aria (HeroUI, NextUI). Its modals see presses in the capture phase, before
+ * {@link PRESS_EVENTS} are stopped, and only leave elements with this attribute out of their outside click and focus checks.
+ * @param host - The shadow host created by createShadowRootUi.
+ */
+function markAsReactAriaTopLayer(host: HTMLElement): void {
+  host.setAttribute('data-react-aria-top-layer', 'true');
+}
 
 /**
  * Move the `<style>` element WXT injects into the shadow root to an adopted stylesheet, which a page CSP does not block.
@@ -215,6 +227,7 @@ async function createSavePromptContainer(ctx: Parameters<typeof createShadowRoot
       ...UI_MOUNT,
       mode: SHADOW_ROOT_MODE,
       css: contentStyles,
+      isolateEvents: PRESS_EVENTS,
       /**
        * Hand out the container once it is mounted.
        */
@@ -230,6 +243,7 @@ async function createSavePromptContainer(ctx: Parameters<typeof createShadowRoot
       },
     }).then((ui) => {
       adoptShadowRootStyles(ui.shadow);
+      markAsReactAriaTopLayer(ui.shadowHost);
       ui.mount();
     }).catch(reject);
   });
@@ -276,6 +290,7 @@ export default defineContentScript({
       ...UI_MOUNT,
       mode: SHADOW_ROOT_MODE,
       css: contentStyles,
+      isolateEvents: PRESS_EVENTS,
       /**
        * Handle mount.
        */
@@ -627,6 +642,7 @@ export default defineContentScript({
 
     // Mount the UI to create the shadow root
     adoptShadowRootStyles(ui.shadow);
+    markAsReactAriaTopLayer(ui.shadowHost);
     ui.autoMount();
   },
 });
